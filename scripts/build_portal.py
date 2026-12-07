@@ -1055,6 +1055,8 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   .badge.tone-green {{ background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }}
   .badge.tone-red {{ background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }}
   .badge.tone-blue {{ background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }}
+  .badge.tone-purple {{ background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }}
+  .badge.tone-muted {{ background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }}
   .badge.tone-purple {{ background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }}
 
   .panel-card {{
@@ -1519,6 +1521,9 @@ def render_portal_index(registry: list[dict]):
         stress_chip = ""
         sr = r.get("stress_ruler")
         sr_attrs = ""
+        # Compute initial badge from stress ruler if available, else valuation status
+        badge_label = r.get("status_badge", "")
+        badge_tone = r.get("status_tone", "blue")
         if r.get("has_stress_test"):
             entry_txt = f"｜試單 {html.escape(r['stress_entry'])}" if r.get("stress_entry") else ""
             st_mini_bar = ""
@@ -1531,7 +1536,20 @@ def render_portal_index(registry: list[dict]):
                 p_el, p_eh = spct(sr["entry_low"]), spct(sr["entry_high"])
                 p_sl = spct(sr["sell_low"])
                 p_sc = max(3.0, min(97.0, spct(sr["current"])))
-                sr_attrs = f' data-sr-low="{s_low:.2f}" data-sr-high="{s_high:.2f}"'
+                sr_attrs = (
+                    f' data-sr-low="{s_low:.2f}" data-sr-high="{s_high:.2f}"'
+                    f' data-sr-ph="{sr["panic_high"]}" data-sr-eh="{sr["entry_high"]}" data-sr-sl="{sr["sell_low"]}"'
+                )
+                cur_p = sr["current"]
+                if cur_p <= sr["panic_high"]:
+                    badge_label, badge_tone = "加碼", "purple"
+                elif cur_p <= sr["entry_high"]:
+                    badge_label, badge_tone = "試單", "green"
+                elif cur_p >= sr["sell_low"]:
+                    badge_label, badge_tone = "賣出", "red"
+                else:
+                    diff_pct = (sr["entry_high"] / cur_p - 1) * 100
+                    badge_label, badge_tone = f"觀望｜距試單 {diff_pct:.1f}%", "muted"
                 st_mini_bar = f"""
                 <div class="mini-ruler" style="margin-top:6px">
                   <div class="mini-bar">
@@ -1560,7 +1578,7 @@ def render_portal_index(registry: list[dict]):
            data-mid="{r.get('mid') or ''}"
            data-hot="{r.get('hot') or ''}"{sr_attrs}
            data-search="{html.escape((r['ticker'] + ' ' + r['company_name'] + ' ' + r['subtitle']).lower())}"
-           data-status="{html.escape(r['status_badge'])}"
+           data-status="{html.escape(badge_label)}"
            data-stress="{'1' if r.get('has_stress_test') else '0'}">
           <div class="sc-top">
             <div class="sc-id">
@@ -1572,7 +1590,7 @@ def render_portal_index(registry: list[dict]):
             </div>
             <div class="sc-price-box">
               <div class="sc-cur mono">{price_str}</div>
-              <span class="badge tone-{r.get('status_tone','blue')}">{html.escape(r.get('status_badge',''))}</span>
+              <span class="badge tone-{badge_tone}">{html.escape(badge_label)}</span>
             </div>
           </div>
           {vz_bar}
@@ -1688,6 +1706,8 @@ def render_portal_index(registry: list[dict]):
   .badge.tone-green {{ background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }}
   .badge.tone-red {{ background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }}
   .badge.tone-blue {{ background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }}
+  .badge.tone-purple {{ background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }}
+  .badge.tone-muted {{ background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }}
 
   .mini-ruler {{ position: relative; padding: 6px 0; }}
   .mini-bar {{ display: flex; height: 8px; border-radius: 999px; overflow: hidden; }}
@@ -1729,9 +1749,9 @@ def render_portal_index(registry: list[dict]):
   <div class="filter-bar">
     <button class="f-btn active" onclick="setMode('ALL', this)">全部 ({total_stocks})</button>
     <button class="f-btn" onclick="setMode('STRESS', this)">🛡️ 已做反方壓測 ({total_stress})</button>
-    <button class="f-btn" onclick="setMode('便宜', this)">🟢 便宜區</button>
-    <button class="f-btn" onclick="setMode('合理', this)">🔵 合理區</button>
-    <button class="f-btn" onclick="setMode('過熱', this)">🔴 過熱區</button>
+    <button class="f-btn" onclick="setMode('BUY', this)">🟢 試單 / 加碼 / 便宜</button>
+    <button class="f-btn" onclick="setMode('WAIT', this)">⚪ 觀望 / 合理</button>
+    <button class="f-btn" onclick="setMode('SELL', this)">🔴 賣出 / 過熱</button>
   </div>
 
   <div class="cards-grid" id="cardsGrid">
@@ -1752,8 +1772,11 @@ def render_portal_index(registry: list[dict]):
     document.querySelectorAll('.stock-card').forEach(card => {{
       const matchKw = !kw || card.dataset.search.includes(kw);
       let matchMode = true;
+      const st = card.dataset.status || '';
       if (curMode === 'STRESS') matchMode = card.dataset.stress === '1';
-      else if (curMode !== 'ALL') matchMode = card.dataset.status.includes(curMode);
+      else if (curMode === 'BUY') matchMode = st.includes('試單') || st.includes('加碼') || st.includes('便宜');
+      else if (curMode === 'WAIT') matchMode = st.includes('觀望') || st.includes('合理');
+      else if (curMode === 'SELL') matchMode = st.includes('賣出') || st.includes('過熱');
       card.style.display = (matchKw && matchMode) ? '' : 'none';
     }});
   }}
@@ -1781,13 +1804,6 @@ def render_portal_index(registry: list[dict]):
         const curEl = card.querySelector('.sc-cur');
         if (curEl) curEl.textContent = '$' + p.toFixed(2);
         if (!isNaN(cheap) && !isNaN(mid) && !isNaN(hot)) {{
-          let label = '過熱區', tone = 'red';
-          if (p < cheap) {{ label = '便宜區'; tone = 'green'; }}
-          else if (p < mid) {{ label = '合理偏便宜'; tone = 'blue'; }}
-          else if (p < hot) {{ label = '合理偏貴'; tone = 'amber'; }}
-          card.dataset.status = label;
-          const badge = card.querySelector('.badge');
-          if (badge) {{ badge.textContent = label; badge.className = 'badge tone-' + tone; }}
           const lowB = cheap * 0.82, highB = hot * 1.18;
           const pct = Math.max(3, Math.min(97, (p - lowB) / (highB - lowB) * 100));
           const dot = card.querySelector('.mini-dot:not(.st-mini-dot)');
@@ -1795,10 +1811,32 @@ def render_portal_index(registry: list[dict]):
         }}
         const srLow = parseFloat(card.dataset.srLow);
         const srHigh = parseFloat(card.dataset.srHigh);
+        const srPh = parseFloat(card.dataset.srPh);
+        const srEh = parseFloat(card.dataset.srEh);
+        const srSl = parseFloat(card.dataset.srSl);
+        const badge = card.querySelector('.badge');
         if (!isNaN(srLow) && !isNaN(srHigh) && srHigh > srLow) {{
           const spct = Math.max(3, Math.min(97, (p - srLow) / (srHigh - srLow) * 100));
           const sdot = card.querySelector('.st-mini-dot');
           if (sdot) sdot.style.left = spct.toFixed(1) + '%';
+          let label = '', tone = 'muted';
+          if (p <= srPh) {{ label = '加碼'; tone = 'purple'; }}
+          else if (p <= srEh) {{ label = '試單'; tone = 'green'; }}
+          else if (p >= srSl) {{ label = '賣出'; tone = 'red'; }}
+          else {{
+            const diffPct = ((srEh / p - 1) * 100).toFixed(1);
+            label = `觀望｜距試單 ${{diffPct}}%`;
+            tone = 'muted';
+          }}
+          card.dataset.status = label;
+          if (badge) {{ badge.textContent = label; badge.className = 'badge tone-' + tone; }}
+        }} else if (!isNaN(cheap) && !isNaN(mid) && !isNaN(hot)) {{
+          let label = '過熱', tone = 'red';
+          if (p < cheap) {{ label = '便宜'; tone = 'green'; }}
+          else if (p < mid) {{ label = '合理偏便宜'; tone = 'blue'; }}
+          else if (p < hot) {{ label = '合理偏貴'; tone = 'amber'; }}
+          card.dataset.status = label;
+          if (badge) {{ badge.textContent = label; badge.className = 'badge tone-' + tone; }}
         }}
         const dEl = card.querySelector('.sc-date');
         if (dEl) {{
