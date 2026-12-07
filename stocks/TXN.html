@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TXN 投資研究閱讀儀表板｜Texas Instruments Incorporated</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: var(--text-bright); color: var(--bg); font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 6px; white-space: nowrap; }
+  .pin-line { width: 2px; height: 44px; background: var(--text-bright); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TXN.html" selected>TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">TXN</span>
+        <span class="co-name">Texas Instruments Incorporated</span>
+        <span class="badge tone-red" id="hdrZoneBadge">過熱區</span>
+        <span class="co-sub">全球類比晶片龍頭，自有 12 吋廠進入現金流收成期｜2026-12-08（含第四階段重算與反方壓測）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (7)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (29)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">基準股價（12/7 收盤）</div>
+          <div class="kpi-val">$274.31</div>
+          <div class="kpi-sub">距 6 月高點 $332.28 跌 17.5%｜比中樞貴 16.9%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">$60.55 億</div>
+          <div class="kpi-sub">年增 27.7%｜工業 +40%、資料中心 +95%</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">最新季毛利率（GAAP）</div>
+          <div class="kpi-val">64.2%</div>
+          <div class="kpi-sub">連升三季｜但落後對手 ADI 調整後 9～10 個百分點</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">近 12 月自由現金流</div>
+          <div class="kpi-val">$73.18 億</div>
+          <div class="kpi-sub">不含 CHIPS 補助款，占營收 35%｜含補助為 $84.22 億</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">存貨天數</div>
+          <div class="kpi-val">194 天</div>
+          <div class="kpi-sub">存貨 $46.72 億處高位｜中國營收占 23% 具政策風險</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">24.4 倍</div>
+          <div class="kpi-sub">分母 EPS $11.24（年增 +45.8%，已高於上輪高峰）</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$274.31</span>
+            <span class="badge tone-amber" id="valZoneBadge">過熱區</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $274.31</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $202.32</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$234.58</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $269.76</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:71.1%">
+          <div class="pin-tag" id="valCurPinTag">現價 $274.31</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:23.9%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:44.3%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:31.9%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:23.9%">$202.32</div>
+        <div class="ruler-tick mid-tick" style="left:45.1%">▲ 中樞 $234.58</div>
+        <div class="ruler-tick" style="left:68.1%">$269.76</div>
+      </div>
+      <div class='val-note'>中樞採上輪高峰 2022 年底 20.87 倍（貼近對手 ADI 20.25 倍）；若分母打七五折至 $8.43，現價本益比將達 32.5 倍</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境下緣 (18.0x)</div>
+              <div class="sc-price">$182.09</div>
+              <div class="sc-diff">-33.6%</div>
+            </div>
+            
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境上緣 (20.25x)</div>
+              <div class="sc-price">$204.89</div>
+              <div class="sc-diff">-25.3%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (20.87x)</div>
+              <div class="sc-price">$234.58</div>
+              <div class="sc-diff">-14.5%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (23.20x)</div>
+              <div class="sc-price">$286.84</div>
+              <div class="sc-diff">+4.6%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位 (30.2x)</div>
+              <div class="sc-price">$340.00</div>
+              <div class="sc-diff">+23.9%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（不追現價 $274；回測 $215–$232 再小倉位試單）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-07 收盤 $274.31｜已自高點 $332.28 回檔 17.45%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$175–$195</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$215–$232</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$234.58</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$280–$305+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:71.1%">
+          <div class="pin-tag" id="stCurPinTag">現價 $274.31</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:12.4%"></div>
+          <div class="r-zone r-panic" style="width:11.8%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:11.8%"></div>
+          <div class="r-zone r-cheap" style="width:10.0%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:28.4%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:25.6%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:18.3%">$175–195</div>
+        <div class="ruler-tick green-tick" style="left:41.1%">$215–232</div>
+        <div class="ruler-tick mid-tick" style="left:47.6%">▲ $234.58</div>
+        <div class="ruler-tick red-tick" style="left:74.4%">$280+</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$175 – $195</div>
+          <div class="az-sub">15.6–17.3x｜撿屍備案（-28.9%~-36.2%）</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$215 – $232</div>
+          <div class="az-sub">19.1–20.6x｜投入 1/4~1/3 倉，低於校準中樞與 ADI 倍數</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$234.58</div>
+          <div class="az-sub">20.87x｜沿用原中樞不重複打折（距現價 -14.5%）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$280 – $305</div>
+          <div class="az-sub">24.9–27.1x｜高於過熱線即分批獲利了結（+2.1%~+11.2%）</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$202.32</strong>
+          <span class="crash-diff">現價 -26.24%（高點 -39.11%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$162.19</strong>
+          <span class="crash-diff">現價 -40.87%（高點 -51.19%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$131.51</strong>
+          <span class="crash-diff">現價 -52.06%（高點 -60.42%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>CHIPS 法案補貼累計沖減晶圓廠帳面成本 <span class='num'>$45.1 億</span>，實質替毛利率墊高約 <span class='num'>2 個百分點</span>，且 <span class='num'>35%</span> 投資抵減開工大限就在 2026-12-31。</li><li>為籌資 <span class='num'>$75 億</span>現金併購 Silicon Labs，今年前九個月回購大砍 <span class='num'>78%</span> 反被員工行權稀釋，流通股數罕見淨增加約 <span class='num'>700 萬股</span>。</li><li>扣掉政府補貼（占宣稱值 <span class='num'>18.7%</span>）與股票獎勵後，真實自由現金流殖利率僅 <span class='num'>2.57%</span>（<span class='num'>38.9 倍</span>），新股利就吃掉 <span class='num'>86.3%</span>。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>蓋廠燒錢期結束進入收成期：資本支出降至 <span class='num'>$20</span>～<span class='num'>30 億</span>，近 12 月自由現金流 <span class='num'>$73.18 億</span>（不含補助款），為 2025 全年近三倍。</li><li>多引擎全面復甦：工業年增逾 <span class='num'>40%</span> 創四年新高、資料中心年增約 <span class='num'>95%</span>（占營收 <span class='num'>13%</span>），車用亦年增十幾 %，且第四季淡季財測持平優於預期。</li><li>自有 12 吋廠成本與規模優勢強：未封裝成本省約 <span class='num'>40%</span>，工廠變滿帶動 Q3 增量毛利率達 <span class='num'>90%</span>，財務體質與現金流全面勝過對手 ADI 與 Microchip。</li><li>股利連續 23 年調高（最新調升 <span class='num'>7%</span>），分析師近 <span class='num'>30 天</span> 26 次上修 2027 年獲利預估，高盛與 Cantor 近期同步調高評等。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>成長與定價能力雙輸對手：類比市占五年從約 <span class='num'>19%</span> 降至約 <span class='num'>15%</span>，Q3 成長慢於 ADI（<span class='num'>32%</span> vs <span class='num'>42%</span>），毛利率更落後 ADI 調整後 9～<span class='num'>10 個百分點</span>。</li><li>中國營收占 <span class='num'>23%</span> 且貢獻 Q3 近三成成長，正面臨 2027-01-10 中美休兵到期、反傾銷調查隨時重啟，以及聖邦等陸廠國產替代壓力。</li><li>景氣循環已近高峰且能見度偏低：存貨高達 <span class='num'>$46.72 億</span>（<span class='num'>194 天</span>），法說會拒給訂單出貨比、2027 漲價幅度與資本支出數字，景氣一反轉毛利率會急摔。</li><li>現價 <span class='num'>$274.31</span> 已入過熱區，賠率極差：往上至最好情境僅 <span class='num'>+4.6%</span>，往下回合理中樞 <span class='num'>-14.5%</span>、碰最傷情境達 <span class='num'>-25.3%</span>～<span class='num'>-33.6%</span>。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-31</div><div class="tl-event">CHIPS 法案 35% 投資抵減開工期限（延長尚未定案）</div></div><div class="tl-item"><div class="tl-date">2027-01-10</div><div class="tl-event">中美貿易休兵到期（觀察中國反傾銷調查是否重啟）</div></div><div class="tl-item"><div class="tl-date">2027-01-26</div><div class="tl-event">TI 第四季財報與 2027 Q1 財測（關鍵驗證點，估）</div></div><div class="tl-item"><div class="tl-date">2027-02-04</div><div class="tl-event">Silicon Labs 收購合約首期限（若差審批可自動延長）＆ Microchip／MPS 財報</div></div><div class="tl-item"><div class="tl-date">2027-02 月</div><div class="tl-event">TI 年度資本管理說明會（公布 2027 資本支出與配息計畫）</div></div><div class="tl-item"><div class="tl-date">2027-02-17</div><div class="tl-event">對手 ADI 下一季財報（估）</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>德州儀器蓋廠燒錢的幾年剛結束，正進入收成期。第一，工業、車用回溫，資料中心年增約 <span class='num'>95%</span>，第三季營收年增 <span class='num'>27.7%</span>，毛利率連升三季，是好事。第二，資本支出大降，近十二個月自由現金流 <span class='num'>73 億美元</span>，是 2025 全年的近三倍，也是好事。第三，類比晶片市占率五年從約 <span class='num'>19%</span> 掉到約 <span class='num'>15%</span>，中國又占營收 <span class='num'>23%</span>，是壞事。第四階段算合理價時，現金流會把價格往上推；但市占在掉、景氣也不在谷底，本益比（股價除以每股盈餘）要給多高，等第二階段跟對手比完再定。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>跟類比晶片的 ADI（代號 ADI）和微控制器的 Microchip（代號 MCHP）比完，TI 是「最會賺現金、最不會長」的一家。第一，現金流和財務體質兩家都贏，近十二個月自由現金流（扣掉蓋廠後的現金）<span class='num'>73 億美元</span>，是好事。第二，成長兩家都輸，TI 類比年增 <span class='num'>32%</span> 本身不差，但 ADI 長 <span class='num'>42%</span>，同一波景氣 TI 分到的比較少，是相對的壞事。第三，ADI 毛利率（賣價扣成本剩幾成）高 <span class='num'>9 個百分點</span>，Microchip 微控制器市占也排在 TI 前面，是壞事；TI 說 2027 年有漲價機會，但沒給幅度。成長和毛利率都輸，第四階段算合理價時給的倍數（股價是每股盈餘的幾倍）不該比 ADI 高。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>TI（德州儀器）這季成績單漂亮，股價一個月跌 <span class='num'>7%</span> 是整個晶片類股在跌，TI 反而抗跌。第一，毛利率（賣價扣成本剩幾成）連升三季到 <span class='num'>64.2%</span>，主要靠工廠變滿，是好事，但景氣一轉會倒過來。第二，營收年增 <span class='num'>27.7%</span>，中國貢獻快三成的增加金額，是好事也是政策風險。第三，訂單、2027 年價格和資本支出都沒給數字，看不出景氣還能走多遠，是不確定。第四階段算合理價時，可以用較高的獲利當分母；但毛利率有景氣成分，倍數（股價是每股盈餘的幾倍）不該再往上加。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>TI（德州儀器）現在 <span class='num'>274.31 美元</span>，落在「過熱」。便宜是低於 202.32，合理是 202.32 到不到 269.76（中樞 234.58），過熱是 269.76 以上；現價比中樞貴約 <span class='num'>17%</span>。把價格壓低的有兩件事：未來一年的獲利預估已比上一輪景氣最高點多約兩成，高峰的獲利只該給高峰年份的倍數；對手 ADI 扣掉併購攤提後毛利率高約 <span class='num'>10 個百分點</span>（照帳面高約 5 個），也只值約 <span class='num'>20 倍</span>。撐住價格的是獲利預估要多長四成多。三區的前提是照 TI 上一輪景氣高峰年份的倍數給價；華爾街目標價中位數換算約 <span class='num'>30 倍</span>，如果市場的看法對，三區偏低。這是粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">寫完後的大事（2026-12-07 補）</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">1. Silicon Labs 收購總價…</a><a class="toc-link" href="#s1-sec-9" data-target="s1-sec-9">2. 存貨 46.7 億，夠賣 194 …</a><a class="toc-link" href="#s1-sec-10" data-target="s1-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>TXN 快速看懂　第1階段：快速摸底基本面</h1>
+          <div class="source-chip">來源：TXN_快速看懂_第1階段_2026-11-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-11-22，股價用 2026-11-20 收盤；2026-12-07 照新規則修正格式、補寫完後的大事，原有數字沒重查）</li><li>補充：2026-12-08 依第三階段 ChatGPT 檢查更正：毛利率是連升三季（不是四季）；增量毛利率 90% 和公司長期 75% 到 85% 口徑不同（舊檔 舊版/TXN_快速看懂_第1階段_2026-12-08第十一版.txt）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>德州儀器蓋廠燒錢的幾年剛結束，正進入收成期。第一，工業、車用回溫，資料中心年增約 <span class='num'>95%</span>，第三季營收年增 <span class='num'>27.7%</span>，毛利率連升三季，是好事。第二，資本支出大降，近十二個月自由現金流 <span class='num'>73 億美元</span>，是 2025 全年的近三倍，也是好事。第三，類比晶片市占率五年從約 <span class='num'>19%</span> 掉到約 <span class='num'>15%</span>，中國又占營收 <span class='num'>23%</span>，是壞事。第四階段算合理價時，現金流會把價格往上推；但市占在掉、景氣也不在谷底，本益比（股價除以每股盈餘）要給多高，等第二階段跟對手比完再定。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card update-panel">
+              <div class="section-label amber">LATEST UPDATES｜寫完後的大事（2026-12-07 補）</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>晶片股大起大落，TI 跟著動：</strong>11/23 TI 收 <span class='num'>291.19 美元</span>，漲 <span class='num'>10.4%</span>，同一天費半 ETF（SOXX，買進一籃子美國半導體股的基金，和下面說的費城半導體指數走勢相近）漲 <span class='num'>13.6%</span>。11/24 對手 ADI 公布財報，營收比預期好，但下一季獲利率往下、2027 年擴產要多花一倍以上，ADI 盤中跌約 <span class='num'>15%</span>；TI 那天收 258.44，跌 <span class='num'>11.2%</span>，SOXX 跌 <span class='num'>8.3%</span>，大部分是整個類股一起跌。12/4 TI 收 282.19。</li>
+<li><strong class='leadin'>執行長說 2027 年有漲價機會，但沒給幅度：</strong>12/1 執行長 Haviv Ilan 在瑞銀（UBS）投資人會議說，需求大於供給，第三季已經看到一點漲價，機會在 2027 年以後，但要看需求，也不想把客戶鎖住；他也說沒看到客戶囤貨。12/1 TI 收 295.00，漲 <span class='num'>3.7%</span>，SOXX 漲 <span class='num'>5.0%</span>，沒有跑贏類股。2027 年價格細節要等 2027-01-26 第四季法說會。</li>
+<li><strong class='leadin'>收購 Silicon Labs 沒有新進度：</strong>到 12/5 巡查查了新聞和公司公告，查不到中國審批結果，執行長 12/1 仍說目標 2027 上半年完成。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>德州儀器（Texas Instruments，代號 TXN，大家常叫它 TI）1930 年在德州起家，那時是幫石油公司用震波找油的探勘公司，1951 年才改成現在的名字。1958 年 TI 工程師 Jack Kilby（後來因這項發明拿到 2000 年諾貝爾物理獎）做出世界第一顆積體電路（把很多電子元件做在同一片矽上，就是今天說的晶片），1967 年 TI 又做出第一台手持電子計算機。所以很多人對它的印象還停在學生用的 TI 繪圖計算機，但計算機現在只占營收約 <span class='num'>1%</span>。它真正的生意是類比晶片（處理電壓、電流、溫度、聲音這些真實世界訊號的晶片），像一家自己開工廠的電子零件大賣場：賣八萬多種便宜的基本零件，十萬多家客戶從工廠機器、汽車到手機都要用。</p>
+<p class='body-para'>最近最大的轉折是蓋廠期結束。TI 從 2022 年起在德州 Sherman（達拉斯北邊的城市）、猶他州 Lehi（鹽湖城南邊的城市）蓋大型 12 吋晶圓廠，2023 到 2025 年每年資本支出（蓋廠、買設備的錢）<span class='num'>45 億</span>到 <span class='num'>51 億美元</span>，賺來的現金幾乎都拿去蓋廠。偏偏同時碰上景氣下滑，股價從 2021 年 10 月到 2023 年 10 月跌了 <span class='num'>30%</span>。2026 年新廠蓋好，資本支出降到 <span class='num'>20 億</span>到 <span class='num'>30 億</span>，需求又同時回來，自由現金流（賺進的現金扣掉蓋廠買設備的錢）一下子跳上來。同一年它宣布用現金買下 Silicon Labs（做無線連網晶片的公司），每股 <span class='num'>231 美元</span>，企業價值（收購股權的錢加上對方的債務、扣掉對方的現金）約 <span class='num'>75 億美元</span>，用現金加借錢付。Silicon Labs 做的是「會上網的小腦」：把微控制器和藍牙、Wi-Fi（無線網路）這類無線連網功能做進同一顆晶片，用在智慧家電、智慧電表、工廠感測器和醫療穿戴裝置。TI 自己也做微控制器，但無線這塊較弱，買下來是要補強嵌入式處理。同一年 TI 也換了財務長；執行長 Haviv Ilan 從 2026 年起兼任董事長。</p>
+<p class='body-para'>查詢日 2026-11-22（星期日），股價用 2026-11-20（星期五）收盤 <span class='num'>263.75 美元</span>，市值約 <span class='num'>2,410 億美元</span>，比 2026 年 6 月 22 日的歷史收盤高點 <span class='num'>332.28 美元</span>低約 <span class='num'>21%</span>。這個月有三次單日大動。11/5 跌 <span class='num'>10.7%</span>，那天期中選舉後晶片股集體被賣，高通財測又不好，費城半導體指數跌 <span class='num'>12%</span>、ADI 跌 <span class='num'>11%</span>。11/9 漲 <span class='num'>6.6%</span>，同一天中美宣布休兵延長，但我查了路透和財經新聞，查不到報導直接說是這個原因。11/20 跌 <span class='num'>7.7%</span>，那天是全市場晶片股大跌，費城半導體指數跌 <span class='num'>10.7%</span>、那斯達克跌 <span class='num'>5.3%</span>，原因是市場懷疑 AI 投資的錢撐不撐得住，也擔心民主黨掌國會後會限制資料中心用電、加嚴出口管制。11/5 和 11/20 都是整個產業一起動，不是 TI 自己出事；11/9 我沒查同業那天漲跌，原因不確定。</p>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>八成營收靠類比晶片，這一季除了個人電子持平，主要市場都在長，只有雜項業務在掉。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>類比晶片是老本行也是金雞母：</strong>第三季（2026 年 7 到 9 月）營收 <span class='num'>49.1 億美元</span>，占全公司 <span class='num'>81%</span>，年增 <span class='num'>32%</span>、季增 <span class='num'>12.5%</span>。2025 全年 <span class='num'>140 億</span>，占 <span class='num'>79%</span>。這塊的營業利益率（營收扣掉生產成本和營業費用後剩幾成）<span class='num'>51%</span>，是全公司最賺的。下面兩類的金額財報未單獨揭露。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>電源管理晶片：</strong>把電池或插座的電，轉成各個零件要的電壓。</li>
+<li><strong class='leadin'>訊號晶片：</strong>把感測器量到的溫度、聲音，轉成電腦看得懂的數字。</li>
+</ul>
+<li><strong class='leadin'>嵌入式處理是正在變好的第二條腿：</strong>嵌入式處理是把一顆小電腦晶片「嵌」在機器裡，專門負責控制那台機器，不像手機、電腦什麼都能做。第三季營收 <span class='num'>8.58 億</span>，占 <span class='num'>14%</span>，年增 <span class='num'>21%</span>、季增 <span class='num'>8.9%</span>。2025 全年 <span class='num'>27 億</span>，占 <span class='num'>15%</span>。營業利益率只有 <span class='num'>26%</span>，但公司說 Lehi 新廠把原本外包代工的晶圓收回自己做，這塊毛利率一年拉高約 <span class='num'>10 個百分點</span>。</li>
+</ul>
+<p class='body-para'>下面四類各賣多少，財報未單獨揭露。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>微控制器：</strong>最便宜、最常見，一顆晶片裡就有運算、記憶體和周邊功能，像洗衣機、汽車電動窗的「小腦」。</li>
+<li><strong class='leadin'>處理器：</strong>比微控制器強，做比較複雜的運算，例如影像處理。</li>
+<li><strong class='leadin'>無線連網晶片：</strong>讓機器能連藍牙、Wi-Fi（無線網路），買 Silicon Labs 就是要補這塊。</li>
+<li><strong class='leadin'>雷達晶片：</strong>例如汽車用來偵測前方的車和人。</li>
+</ul>
+<li><strong class='leadin'>「其他」是唯一掉隊的：</strong>第三季 <span class='num'>2.86 億</span>，占 <span class='num'>5%</span>，年減 <span class='num'>6%</span>、季減 <span class='num'>7.7%</span>，金額小，影響不大。下面各項金額財報未單獨揭露。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>DLP（用上百萬面微小鏡子反射光來成像的技術）投影晶片：</strong>投影機裡控制畫面的晶片。</li>
+<li><strong class='leadin'>計算機：</strong>學生用的 TI 繪圖計算機。</li>
+<li><strong class='leadin'>權利金：</strong>別人用 TI 專利付的錢。</li>
+</ul>
+<li><strong class='leadin'>主要市場大多回溫：</strong>公司只講各終端市場的成長率，金額財報未單獨揭露。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>工業：</strong>第三季年增超過 <span class='num'>40%</span>，四年來第一次創新高，回到 2022 年第三季的水準；2025 全年占 <span class='num'>33%</span>。</li>
+<li><strong class='leadin'>車用：</strong>第三季年增十幾 %；2025 全年占 <span class='num'>33%</span>。</li>
+<li><strong class='leadin'>資料中心：</strong>第三季年增約 <span class='num'>95%</span>，已經占營收 <span class='num'>13%</span>；2025 全年只占 <span class='num'>9%</span>。</li>
+<li><strong class='leadin'>個人電子（手機、筆電）：</strong>第三季和去年同季持平。</li>
+</ul>
+<li><strong class='leadin'>中國反而長得最快：</strong>照客戶總部所在地分，第三季：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>美國：</strong><span class='num'>23.5 億</span>、占 <span class='num'>39%</span>，年增 <span class='num'>26%</span>、季增 <span class='num'>10%</span>。</li>
+<li><strong class='leadin'>中國：</strong><span class='num'>13.9 億</span>、占 <span class='num'>23%</span>，年增 <span class='num'>37%</span>、季增 <span class='num'>14%</span>，各地區長最快。</li>
+<li><strong class='leadin'>中國和日本以外的其他亞洲：</strong>季增只有 <span class='num'>4.8%</span>，各地區最慢。日本和其他地區這裡不列。</li>
+</ul>
+</ul>
+<p class='body-para'>公司說車用主要靠中國和美國帶動，油電混合車和電動車長得快。這代表 TI 對中國的依賴沒有降，中美摩擦（例如中國對美國類比晶片的反傾銷調查）會直接打到這塊。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>沒有按月按年固定收的生意：</strong>TI 一顆一顆賣晶片，沒有訂閱或維修收入，財報未單獨揭露任何固定收的部分。景氣變差時沒有保底收入，上一輪谷底營收少了 <span class='num'>22%</span>。</li>
+</ul>
+<p class='body-para'>這代表 TI 這次是全面復甦，不是只靠 AI 一條線；單一市場踩煞車，對股價的傷害比較小。</p>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>它自己設計、自己製造、自己賣，賺的是品項多、量大的錢。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游大半自己包：</strong>TI 是整合元件製造商（自己設計晶片，也自己有晶圓廠，不靠台積電這類代工廠）。它向上游買矽晶圓、化學品和設備，在北德州、猶他州 Lehi、緬因州的晶圓廠做晶片，再到馬來西亞、菲律賓封裝測試。主力是三處 12 吋新廠：德州 Richardson（達拉斯旁的城市）、德州 Sherman、猶他州 Lehi；政府 CHIPS 補助的三座大型 12 吋廠就在 Sherman 和 Lehi，年報沒拆各地幾座。這些新廠要接三種量：客戶新需求、原本外包給代工廠的晶圓、從舊 6 吋廠搬過來的產品。最後兩座 6 吋廠在達拉斯和 Sherman，年報寫計畫關閉，2025 年認列裁員和關廠費用約 <span class='num'>0.85 億美元</span>；哪天正式停產，我查了年報、季報、法說會和新聞，都查不到確切日期。12 吋晶圓（直徑 300 毫米的矽片）比 8 吋大，一片能切更多顆。公司說同一顆晶片在 12 吋晶圓上做，還沒封裝前的成本約便宜 <span class='num'>40%</span>。</li>
+<li><strong class='leadin'>下游客戶又多又散：</strong>客戶超過十萬家，約一半營收來自前 50 大以外的客戶。八成以上營收是直接賣，分兩條路：客戶在 ti.com（TI 官方網站）下單，或由 TI 自己的業務團隊直接談，兩者比例公司沒公布；不到兩成靠經銷商（一家全球經銷商加幾家區域經銷商）。一般人碰得到的地方很多：汽車的電池管理和車燈、工廠的馬達控制、醫療設備、手機筆電的充電晶片，還有 AI 伺服器機櫃裡的電源。</li>
+<li><strong class='leadin'>資料中心是新長出來的客戶：</strong>公司說它在資料中心賣約一萬種料號（不同型號的產品），從機櫃電源到伺服器主機板上的電源和保護晶片都有。公司也說，從 2027 年起每台人形機器人可能用到 500 到 <span class='num'>1,000 美元</span>的 TI 晶片。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>比喻：</strong>TI 像一間自己有工廠的大型五金批發行。螺絲、插座、開關每樣都不貴，但十萬個師傅天天要用，師傅設計圖畫好了也懶得換牌子。它不靠一顆爆紅產品，靠品項多、量大、工廠成本低。所以對股價來說，TI 比較像電子業的景氣溫度計，跟著整個產業循環走。</p>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>自家工廠的成本優勢有數字撐，但定價權沒那麼強，市占率過去五年在掉。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>對手是誰：</strong>最大戰場是類比晶片（處理真實世界訊號的晶片），用在工業和車用，對手是 ADI（亞德諾，類比晶片第二大廠，也在搶資料中心電源）。嵌入式處理的對手是 Microchip（微控制器大廠）。中國本地類比晶片的對手是聖邦（中國本土類比晶片大廠，它的年報點名 TI、ADI、英飛凌、ST 是主導市場的外商）。三家都沒查到和 TI 有合作或共同開發的關係。</li>
+<li><strong class='leadin'>TI 自己的工廠，這條有數字：</strong>12 吋晶圓成本便宜約 <span class='num'>40%</span>，而且廠是自己的，景氣好時多出來的營收大多變成利潤。第三季公司說增量毛利率（多賺的每一塊營收裡，有幾成變成毛利）約 <span class='num'>90%</span>（這季對上一季）；公司長期說的 <span class='num'>75%</span> 到 <span class='num'>85%</span> 是扣掉折舊、拉長到一年看的口徑，兩個數字不能直接比。</li>
+<li><strong class='leadin'>品項多又直接賣，這條也有數字：</strong>八萬多種產品、十萬多家客戶、八成直接賣，代表 TI 很早就知道客戶在設計什麼新產品，能先把晶片放進客戶的設計圖。</li>
+<li><strong class='leadin'>TI 說規模是優勢，市占卻在掉：</strong>招銀國際引用業界統計，TI 的類比晶片市占率 2024 年約 <span class='num'>15%</span>，五年前約 <span class='num'>19%</span>。另一家研究機構 Omdia 算 2023 年電源與類比晶片，TI 占 <span class='num'>11.4%</span>，仍是第一名。兩個數字年份和算的範圍不同，不能直接比，但方向一致：TI 還是最大，只是份額在縮。前因後果是：TI 蓋廠期間產能大增，2023 年主動降價搶單，招銀國際說這引發類比晶片價格戰，2025 年 TI 又分三輪調整價格（報告沒寫是漲是降）。所以 TI 還是老大，但贏的方式是便宜，不是別人做不出來。</li>
+<li><strong class='leadin'>毛利率在升，主要靠工廠變滿，也有一部分是漲價：</strong>帳面毛利率（營收扣掉生產成本後剩幾成）從 2025 年第三季的 <span class='num'>57.4%</span> 掉到第四季的 <span class='num'>55.9%</span> 後，連升三季到 <span class='num'>58.0%</span>、<span class='num'>61.4%</span>、<span class='num'>64.2%</span>。公司說 2026 上半年價格持平，下半年類比晶片小漲；媒體報導 TI 今年發過好幾次漲價通知，但漲價貢獻幾個百分點，公司沒揭露。所以毛利率上升主要是工廠變滿，固定成本被更多營收攤掉，下半年再加上一點漲價。2027 年的價格談判正在進行。執行長 12/1 說需求大於供給、2027 年以後有漲價機會，但沒給幅度，細節要等 2027-01-26 法說會。</li>
+</ul>
+<p class='body-para'>這代表 TI 的利潤很看工廠滿不滿，景氣一轉弱，毛利率也會掉得快。第四階段不該把它當成有強定價權的公司給高倍數；執行長說的 2027 年漲價機會，要等 1 月看到數字再改這個判斷。</p>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>現金流剛從谷底大翻身，借款不少但撐得住；上一輪谷底營收掉過兩成多，是壞情況的參考。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收三年先蹲後跳：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2023 年：</strong><span class='num'>175 億美元</span>，年減 <span class='num'>12.5%</span>。</li>
+<li><strong class='leadin'>2024 年：</strong><span class='num'>156 億</span>，年減 <span class='num'>10.7%</span>。</li>
+<li><strong class='leadin'>2025 年：</strong><span class='num'>177 億</span>，年增 <span class='num'>13.0%</span>。</li>
+<li><strong class='leadin'>2026 年第三季：</strong><span class='num'>60.6 億</span>，年增 <span class='num'>27.7%</span>。</li>
+</ul>
+<li><strong class='leadin'>利潤率跟著工廠滿不滿走：</strong>毛利率是營收扣掉生產成本剩幾成，營業利益率是再扣掉營業費用剩幾成。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2023 年：</strong>毛利率 <span class='num'>62.9%</span>，營業利益率 <span class='num'>41.8%</span>。</li>
+<li><strong class='leadin'>2024 年：</strong>毛利率 <span class='num'>58.1%</span>，營業利益率 <span class='num'>34.9%</span>。</li>
+<li><strong class='leadin'>2025 年：</strong>毛利率 <span class='num'>57.0%</span>，營業利益率 <span class='num'>34.1%</span>。</li>
+<li><strong class='leadin'>2026 年第三季：</strong>毛利率 <span class='num'>64.2%</span>，營業利益率 <span class='num'>47.5%</span>。</li>
+</ul>
+<li><strong class='leadin'>自由現金流是這次最大的變化：</strong>自由現金流是營業賺進的現金減掉資本支出，這裡不算政府補助。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2023 年：</strong><span class='num'>13.5 億</span>。</li>
+<li><strong class='leadin'>2024 年：</strong><span class='num'>15.0 億</span>。</li>
+<li><strong class='leadin'>2025 年：</strong><span class='num'>26.0 億</span>。</li>
+<li><strong class='leadin'>近十二個月（2025 年第四季到 2026 年第三季）：</strong><span class='num'>73.2 億</span>，占營收 <span class='num'>35%</span>。原因是資本支出從 2023 年的 <span class='num'>51 億</span>降到近十二個月的 <span class='num'>26 億</span>。公司自己公布的自由現金流 <span class='num'>84 億</span>有加上 CHIPS（美國補助國內晶片廠的晶片法案）的補助款，多出的約 <span class='num'>11 億</span>就是近十二個月領到的補助，兩個數字口徑不同，不要混著比。</li>
+</ul>
+<li><strong class='leadin'>現金與借款撐得住：</strong>9 月底現金加短期投資 <span class='num'>81 億</span>，借款本金 <span class='num'>136.5 億</span>，平均利率 <span class='num'>4.11%</span>。11 月 9 日又發了 <span class='num'>20 億</span>公司債，準備付 Silicon Labs 的收購款。9 月底的借款約等於 1.9 年的自由現金流，加上新債約 2.1 年，收購前壓力不大；收購完成時如果再動用 <span class='num'>50 億</span>專用貸款，借款會再變多。</li>
+<li><strong class='leadin'>股利曾經發得比賺得多：</strong>2025 年股利 <span class='num'>50 億</span>加買回 <span class='num'>15 億</span>，共 <span class='num'>65 億</span>，是當年自由現金流 <span class='num'>26 億</span>的 <span class='num'>2.5 倍</span>，差額靠存款和借錢補。2026 年前九個月股利 <span class='num'>39 億</span>加買回 <span class='num'>2.3 億</span>，共 <span class='num'>41 億</span>，占同期自由現金流 <span class='num'>60 億</span>的 <span class='num'>69%</span>，回到賺得夠付。股利連續 23 年調高，最近一次加 <span class='num'>7%</span>。但流通股一年反而多 <span class='num'>0.55%</span>，買回沒有讓股數變少。</li>
+<li><strong class='leadin'>上一輪景氣谷底是壞情況的參考：</strong>營收從 2022 年 <span class='num'>200 億</span>掉到 2024 年 <span class='num'>156 億</span>，少了 <span class='num'>22%</span>；毛利率從 <span class='num'>68.8%</span> 掉到 <span class='num'>58.1%</span>。股價從 2021 年 10 月的 <span class='num'>201 美元</span>跌到 2023 年 10 月的 <span class='num'>141 美元</span>，跌 <span class='num'>30%</span>；2007 到 2009 年金融海嘯那輪跌了 <span class='num'>65%</span>。</li>
+</ul>
+<p class='body-para'>這代表最壞情況大約是營收少兩成、股價跌三成以上。現在是現金流最好看的時候，但已經不是在谷底買。</p>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>五個地雷沒有一個標「有問題」，但有三個「部分有問題」：客戶集中、借款（收購和存貨）、重大事件（收購審批）；最大的變數是中國。</p>
+<p class='body-para'><strong class='leadin'>先檢查五個地雷：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（沒問題）：</strong>流通股一年多 <span class='num'>0.55%</span>（<span class='num'>9.09 億</span>股到 <span class='num'>9.14 億</span>股）。股票報酬費用（發給員工的股票，算成公司費用）2025 年占營收 <span class='num'>2.4%</span>，2026 年前九個月 <span class='num'>2.0%</span>；同類類比晶片公司大約 <span class='num'>2%</span> 到 <span class='num'>6%</span>（ADI 2026 會計年度 <span class='num'>2.4%</span>、Microchip 2026 會計年度 <span class='num'>5.5%</span>），TI 不算高。沒有可轉債。</li>
+<li><strong class='leadin'>控制權與關係人交易（沒問題）：</strong>只有一種普通股，沒有超級投票權。公司政策禁止董事和高管拿股票去質押，委託書（開股東會前寄給股東的說明文件）寫目前沒有人質押。委託書的關係人交易段只有審核政策，沒有列出具體交易。</li>
+<li><strong class='leadin'>客戶集中（部分有問題）：</strong>有一家沒具名的客戶占營收 <span class='num'>12%</span>，它一減單，TI 營收就少一塊。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>十萬家客戶、一半營收在前 50 大以外。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>這家是終端客戶（真正把晶片裝進產品的客戶，不算經銷商），2024 和 2025 年都占營收 <span class='num'>12%</span>，主要買類比晶片。2023 年沒有客戶超過一成，代表這家是近兩年才變大的。公司沒揭露是誰；我查了年報（10-K）和網路新聞，查不到可靠的具名報導；合約能不能提前解約也沒揭露。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月的年報，看這個比例是升是降。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>收購完成後借款會明顯變多，存貨也偏多，需求一放慢，利潤會先被壓下來。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>現有借款 2027 年到期 <span class='num'>11.5 億</span>，手上 <span class='num'>81 億</span>現金就夠還。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>1. Silicon Labs 收購總價（含對方的現金和債務）約 75 億美元，除了新發的 20 億公司債，還準備了 50 億、一年期、還沒動用的專用貸款（只能拿來付收購款的貸款）。第三季季報（10-Q，美國上市公司每季交給證管會的報告）的資金段沒寫多少現金放在海外子公司；這要看，是因為海外的錢匯回來付收購款可能要先繳稅、比較慢。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-9" class="panel-card content-panel">
+              <h2>2. 存貨 46.7 億，夠賣 194 天，偏多；2025 年底不能取消的採購承諾 14.4 億，2027 年要付 4.4 億。需求一放慢，這些存貨就有打折賣的風險。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>收購交割（公司預計 2027 上半年）時借多少錢，和 2027-01-26 第四季財報的存貨天數。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>重大事件（部分有問題）：</strong>收購 Silicon Labs 卡在中國審查，審批沒過談不成時，TI 要付 <span class='num'>4.99 億美元</span>分手費。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>官司。查過美國國際貿易委員會（可以下令禁止產品進口的機關），沒找到告 TI 的案子。法院有幾件專利官司，例如 Lock Semiconductor（告 TI 專利侵權的公司）2026 年 4 月在德州東區法院告 TI 的微控制器侵權，Ascale Technologies（另一家告 TI 專利侵權的公司）一案 9 月被法院送去調解。公司說這些都不重大。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>Silicon Labs 收購價每股 <span class='num'>231 美元</span>現金，2026 年 2 月 4 日宣布，還沒交割。這 <span class='num'>231 美元</span>是 TI 付給 Silicon Labs 股東的錢，TI 付現金、不發新股，所以 TI 的股數不會變多，TI 股東的持股不會被稀釋；代價是借款變多、存款變少，見上面借款與資金那項。對方股東 4 月同意，美國反壟斷審查 5 月過，新加坡 8 月過，只剩中國市場監管總局（中國管反壟斷的機關）8 月初受理。媒體 Capitol Forum 9 月報導中國準備進入第二階段審查，也就是要審更久；公司說預計 2027 上半年完成。合約期限是 2027 年 2 月 4 日，審批沒過完可以延到 2028 年 2 月 4 日。買的理由有三個。第一，補強嵌入式處理的無線連網晶片，執行長宣布時說這是嵌入式處理策略的里程碑。第二，產品線大約多 1,200 種。第三，Silicon Labs 原本交給外面代工廠做的無線微控制器，要搬回 TI 自己的工廠生產，讓新廠更滿、成本更低。收購還沒完成；執行長 12/1 說 Silicon Labs 最近的生意比當初預想的好（沒說是哪方面），所以當初買它的理由到現在沒變。要留意的是，TI 本來就有自己的無線微控制器，兩邊產品會重疊，之後哪些留、哪些砍，公司還沒說。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>中國市場監管總局的審批結果，和 2027 年 2 月 4 日合約期限前會不會延期。</p>
+<p class='body-para'><strong class='leadin'>政府決定（不算進地雷標籤）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>CHIPS 法案補助（已定案）：</strong>政府最多直接補助 <span class='num'>16 億美元</span>給 TI 三座 12 吋廠，目前領了 <span class='num'>6.3 億</span>。另外還有 <span class='num'>35%</span> 的投資抵減（蓋廠買設備的錢有 <span class='num'>35%</span> 可以抵稅）。2026 年前九個月，這兩項讓 TI 拿到 <span class='num'>14.8 億</span>現金，帳上還有約 <span class='num'>21 億</span>等著收。抵減只適用 2026 年 12 月 31 日前開工的工程。「支持延長」是想把這個開工期限往後延，讓 2027 年以後才開工的新廠也能抵：參議院財政委員會兩黨領袖 Crapo（共和黨）和 Wyden（民主黨）2026-08-05 發聲明支持，國會也有法案（BASIC Act）提議延到 2030 年底。聲明不是法律，到 12/8 我查了參議院財政委員會網站和稅務、產業新聞，查不到法案通過，照現行規定期限就是今年底。已開工的 Sherman、Lehi 廠照樣能抵；2027 年以後要蓋的新廠，延不延長差的是三成五的抵稅，會直接影響 TI 之後蓋廠的成本。</li>
+<li><strong class='leadin'>中國對美國類比晶片的反傾銷調查（已暫停，可恢復）：</strong>反傾銷調查是查外國貨有沒有賤價傾銷，查實就加關稅。中國商務部 2025 年 9 月立案，針對介面晶片（讓不同零件互相傳資料）、隔離晶片（高壓和低壓電路之間傳訊號又不觸電）、閘極驅動晶片（控制大電流開關），這些都是 TI 的主力產品。2025 年 11 月中美達成協議後暫停，但可以重新啟動。中美休兵延到 2027 年 1 月 10 日，那是下一個決定日。反傾銷調查時，商務部會寄問卷給被查的公司（例如 TI、ADI），要它們填在中國和美國各賣多少、賣多少錢、成本多少，再拿來算有沒有傾銷、要加多少關稅；所以問卷寄出，代表暫停的調查可能重新動起來。11 月 12 日有一則小網站（ad-hoc-news，轉述印度媒體 Economic Times）的報導說問卷又寄出了，但我 11/22 查中國商務部網站沒看到新公告，12/5 巡查也查不到恢復調查的公告，是不是真的重啟還不能確定。公司和分析師都沒算影響金額，查不到。中國客戶占營收 <span class='num'>23%</span>，這是最大的單一政策風險。</li>
+<li><strong class='leadin'>期中選舉換黨（只是政見）：</strong>2026 年 11 月 3 日期中選舉，民主黨拿下參眾兩院，明年 1 月就任。Hakeem Jeffries（眾議院民主黨領袖）說要停掉川普的關稅；外界也預期民主黨會加嚴對中國的出口管制、管資料中心的用電。對 TI 的影響金額查不到。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>經營團隊：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>新團隊剛到位，接班計畫查不到：</strong>執行長 Haviv Ilan（57 歲）2023 年 4 月接任，在 TI 做了二十多年，2026 年起兼董事長；前任董事長 Rich Templeton 2025 年底退休。財務長 Rafael Lizardi 退休，2026 年 8 月 1 日由 Julie Knecht（新任財務長）接任。公開資料查不到下一任執行長的接班安排。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>三大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>工業才剛回到前高：</strong>工業占營收三分之一，第三季是四年來第一次創新高，工廠設備換代如果持續，這塊還有得長。</li>
+<li><strong class='leadin'>資料中心是新引擎：</strong>年增約 <span class='num'>95%</span>，已占營收 <span class='num'>13%</span>，AI 伺服器越耗電，需要的電源晶片越多。</li>
+<li><strong class='leadin'>工廠變滿的利潤槓桿：</strong>增量毛利率（多賺的營收有幾成變毛利）約 <span class='num'>90%</span>，加上資本支出降到 <span class='num'>20 億</span>到 <span class='num'>30 億</span>，營收每多一點，現金流就多很多。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>三大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>中國：</strong>營收占 <span class='num'>23%</span>，反傾銷調查隨時可以恢復，本地對手聖邦第三季營收年增 <span class='num'>74%</span>，正在搶國產替代的生意。</li>
+<li><strong class='leadin'>價格與市占：</strong>市占五年少了約四個百分點，2027 年價格談判結果要到 1 月才知道。</li>
+<li><strong class='leadin'>景氣反轉：</strong>上一輪谷底營收少兩成、毛利率少十個百分點，現在存貨又夠賣 <span class='num'>194 天</span>，需求一轉弱，利潤會掉得比營收快。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這對你代表：</strong>TI 現在的好消息大多已經寫在財報上，下一步要看的是 2027 年 1 月 26 日的第四季財報，看 2027 年價格和第一季指引。</div></div>
+            </article>
+            
+            <article id="s1-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>工廠蓋完了，現金流是 2025 年的近三倍。工業才剛回到前高，資料中心又長出來，而增量毛利率 <span class='num'>90%</span> 代表每多賣一點都很賺。股利連續 23 年調高，股價比高點低了兩成。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>TI 類比晶片市占率五年掉了約四個百分點，2023 年還主動降價搶單。中國占營收四分之一，政策隨時翻臉。景氣循環總會反轉，存貨又偏多，到時毛利率會掉得很快。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在於：</strong>這波需求能不能撐到 2027 年以後。能撐，TI 的工廠會一直很滿，現金流繼續放大，現在的價格就不貴；撐不住，利潤和股價都會像 2023 年那樣一起往下。第一個驗證點是 1 月的第四季財報。</p>
+<p class='body-para'>想看 TI 跟 ADI、Microchip 正面比，打「對手比較」；不比對手就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">寫完後的大事（2026-12-08 補）</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">三家各像什麼</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">0、為什麼挑這兩家</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">1、產品與技術</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">3、成長</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">4、賺錢能力</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">5、財務體質與研發花多少</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">6、經營團隊與賺的錢怎麼用</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-11" data-target="s2-sec-11">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>TXN 快速看懂　第2階段：對手比較（ADI、Microchip）</h1>
+          <div class="source-chip">來源：TXN_快速看懂_第2階段_2026-11-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-11-22；TI 用 2026 年第三季，ADI 用 2026 會計年度第四季（到 2026-10-31），Microchip 用 2027 會計年度第二季（到 2026-09-30）；這一階段沒有用到股價；2026-12-08 照新規則修正格式、補寫完後的大事，原有數字沒重查）</li><li>補充：2026-11-28 快速看懂巡查依 ADI 2026 會計年度 10-K（年報，2026-11-24）換掉經銷商占比、兩大經銷商占比、台積電代工說法等引用，結論不變；2026-11-25 依 ADI 2026 會計年度第四季財報（2026-11-24）更新 ADI 數字，六題勝負不變；第 4 題賺錢能力照新數字偏向輸，因 ADI 這季比 TI 晚一個月結束，先維持平手，等 TI 第四季再判（舊檔在 舊版/TXN_快速看懂_第2階段_2026-11-22版.txt）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>跟類比晶片的 ADI（代號 ADI）和微控制器的 Microchip（代號 MCHP）比完，TI 是「最會賺現金、最不會長」的一家。第一，現金流和財務體質兩家都贏，近十二個月自由現金流（扣掉蓋廠後的現金）<span class='num'>73 億美元</span>，是好事。第二，成長兩家都輸，TI 類比年增 <span class='num'>32%</span> 本身不差，但 ADI 長 <span class='num'>42%</span>，同一波景氣 TI 分到的比較少，是相對的壞事。第三，ADI 毛利率（賣價扣成本剩幾成）高 <span class='num'>9 個百分點</span>，Microchip 微控制器市占也排在 TI 前面，是壞事；TI 說 2027 年有漲價機會，但沒給幅度。成長和毛利率都輸，第四階段算合理價時給的倍數（股價是每股盈餘的幾倍）不該比 ADI 高。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card update-panel">
+              <div class="section-label amber">LATEST UPDATES｜寫完後的大事（2026-12-08 補）</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>執行長說 2027 年有漲價機會，但沒給幅度：</strong>12/1 執行長 Haviv Ilan 在瑞銀（UBS）投資人會議說，需求大於供給，第三季已經看到一點漲價，機會在 2027 年以後，但要看需求，也不想把客戶鎖住。這讓第 4 題「賣不到 ADI 的好價錢」多了一個變數，但沒有數字，判決不變，要等 2027-01-26 第四季財報。</li>
+<li><strong class='leadin'>ADI 第四季財報已換進正文：</strong>ADI 11/24 公布第四季和全年年報，正文的 ADI 數字 11/25、11/28 已換成新的，六題勝負沒變。</li>
+<li><strong class='leadin'>收購 Silicon Labs 沒有新進度：</strong>TI 正花約 <span class='num'>75 億美元</span>買這家無線微控制器公司，只剩中國市場監管總局的反壟斷審查；到 12/5 查了新聞和公司公告，查不到中國審批結果，執行長 12/1 仍說目標 2027 上半年完成。</li>
+<li><strong class='leadin'>兩家對手季底後沒有發債或增資：</strong>查了 SEC（美國證管會）申報和新聞，到 12/7 ADI 10 月底以後、Microchip 9 月底以後都沒查到新發債或增資。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'></div><div class='takeaway'><span class='tk-icon'>◆</span><div>三家都賣晶片給工廠、汽車和資料中心，個性卻很不一樣。TI 像自己有工廠的大型五金批發行：八萬多種便宜的基本零件，量大、成本低，靠工廠滿載賺錢。ADI（亞德諾，Analog Devices，代號 ADI，類比晶片第二大廠）像精品五金行：零件數量差不多，但專做高性能、比較貴的那種，最近還兩度漲價，搶 AI 伺服器電源最積極。Microchip（美國微控制器老廠，代號 MCHP）像剛從谷底爬回來的老店：2025 年營收少了四成，創辦期的老闆回鍋整頓，現在反彈得最猛。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div>名詞先講清楚。類比晶片是處理電壓、電流、溫度這些真實世界訊號的晶片，TI 八成營收靠它。微控制器（MCU）是裝在機器裡負責控制的小電腦晶片，洗衣機、汽車電動窗都靠它，是 TI「嵌入式處理」部門的主力。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，TI 贏在現金多、費用省、工廠是自己的；輸在長得慢、賣不到 ADI 的好價錢，微控制器也做不過 Microchip。</div></div>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>0、為什麼挑這兩家</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>最大戰場類比一定比 ADI，第二戰場嵌入式比 Microchip，兩家代表兩種不同的威脅。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先找戰場：</strong>TI 第三季類比（處理真實訊號的晶片）占營收 <span class='num'>81%</span>，嵌入式處理占 <span class='num'>14%</span>。嵌入式不到兩成，但 TI 正花約 <span class='num'>75 億美元</span>買 Silicon Labs（做無線連網微控制器的公司；微控制器是機器裡的控制小電腦）來補這塊，猶他州 Lehi（鹽湖城南邊的城市）新廠也把嵌入式晶圓收回自己做，代表公司把它當重點，所以也算一個戰場。</li>
+<li><strong class='leadin'>ADI 在類比和 TI 正面打：</strong>ADI 整家公司只有一個部門，賣類比、混合訊號（類比和數位做在同一顆）、電源和數位訊號處理（把聲音、影像這類訊號用數學快速運算）晶片，公司沒有再拆類比占多少。它搶的是 TI 同一群工業、汽車和資料中心客戶。ADI 代表的威脅是「賣得比你貴，還先卡位新技術」。</li>
+<li><strong class='leadin'>Microchip 在微控制器和類比兩邊都跟 TI 打：</strong>它 9 月季（7 到 9 月）微控制器占營收 <span class='num'>47.8%</span>，類比占 <span class='num'>28.3%</span>，加起來 <span class='num'>76%</span>。它代表的威脅是「微控制器做得比你大，而且谷底反彈最快」。</li>
+<li><strong class='leadin'>合作關係查過：</strong>TI 和 ADI 都是 Nvidia 800 伏特直流供電架構（讓 AI 機櫃改用高電壓供電、少浪費電的新設計）的合作廠商，是同一家客戶的供應商名單，不是彼此合作。三家之間都沒查到共同開發或共同投標。</li>
+<li><strong class='leadin'>聖邦排第三，這次沒比：</strong>聖邦（深圳上市，代號 300661）是中國本地類比晶片廠，代表的威脅是「中國客戶改買國產」。沒比有三個原因。第一，它太小，前九個月 TI 光賣給中國客戶的營收，就是聖邦全部營收的 <span class='num'>5.7 倍</span>。第二，它用人民幣和中國會計準則，也沒拆部門利潤，很難和 TI 同口徑比。第三，中國客戶改買國產這個風險，第一階段已經寫過。不過它在變大：2026-10-26 宣布用約 <span class='num'>8.3 億人民幣</span>現金買下申矽凌（上海做溫度感測器和介面晶片的公司）<span class='num'>58%</span> 股份，補齊產品線，所以它是要盯的第三家。</li>
+</ul>
+<p class='body-para'>這代表這次比的是 TI 九成五營收所在的兩個戰場，結論可以直接拿去看第四階段的倍數。</p>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>1、產品與技術</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>對 ADI 平手，對 Microchip 輸。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>TI 賣便宜的標準零件：</strong>八萬多種產品，大多在自己的 12 吋晶圓廠做（12 吋晶圓是直徑 300 毫米的矽片，一片能切更多顆）。公司說同一顆晶片在 12 吋上做，封裝（把晶片切下來、包上外殼）前的成本便宜約 <span class='num'>40%</span>，這是公司說法。第三方數字是研究機構 TechInsights 統計 2025 年全球車用半導體（含記憶體）市占，TI <span class='num'>7.8%</span>、全球第三，ADI 不在前五。</li>
+<li><strong class='leadin'>ADI 賣貴的高性能零件：</strong>約 7.5 萬種產品，超過一半晶圓交給台積電等代工廠做（代工是自己不蓋廠、請別人代做）。它在新技術上常先跑一步。例子是電池健康檢測：電化學阻抗頻譜（EIS）是在電池裡打很小的訊號、量反應，提早知道電池會不會過熱。ADI 說小鵬汽車是全球第一家把 ADI 的 EIS 用在量產車的車廠。TI 同類的新晶片 BQ79826Z-Q1（電動車電池管理晶片）一次能管 26 顆電芯（電池組裡一顆顆的小電池），但量產要等 2026 年底。</li>
+<li><strong class='leadin'>TI 對 ADI 判平手：</strong>TI 贏在成本、品項和車用市占，ADI 贏在高性能和新技術先量產。這一題的結論：TI 是量販冠軍，ADI 是精品冠軍，兩邊各守一塊。</li>
+<li><strong class='leadin'>Microchip 的微控制器比 TI 大：</strong>微控制器是控制用的小電腦晶片。研究機構 Omdia 統計 2025 年全球微控制器市場（只算微控制器），前五名是英飛凌（德國車用晶片廠）<span class='num'>23.2%</span>、NXP（恩智浦，荷蘭車用晶片廠）<span class='num'>19.4%</span>、瑞薩（日本）<span class='num'>15.6%</span>、意法（歐洲）<span class='num'>13.0%</span>、Microchip <span class='num'>7.5%</span>，TI 不在前五。Microchip 2026 會計年度（到 2026 年 3 月底）約三成五營收來自自家美國晶圓廠做的產品，六成五來自外包代工廠做的產品，最先進的 12 吋晶圓全部外包；但公司說它的微控制器和類比已經有三十年的客戶基礎，這是公司說法。</li>
+<li><strong class='leadin'>TI 對 Microchip 判輸：</strong>輸在第三方市占，TI 自己花 <span class='num'>75 億</span>買 Silicon Labs 補無線微控制器，也等於承認這塊不夠強。這一題的結論：TI 在嵌入式是追趕者，不是領先者。</li>
+<li><strong class='leadin'>專利官司雙向查過：</strong>三家的年報、季報都沒有點名彼此，也沒查到 TI 和 ADI、TI 和 Microchip 互告的案子。告 TI 的多是專門收專利費的公司。</li>
+</ul>
+<p class='body-para'>這代表 TI 的護城河是「便宜又供貨穩」，不是「別人做不出來」。</p>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>兩家都平手，各有綁客戶的方法；查了三家年報、季報和新聞，都查不到誰從誰手上搶走大單。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>TI 客戶最分散、但有一家大客戶：</strong>客戶超過十萬家，八成以上直接賣給客戶。要注意的是有一家終端客戶（真正把晶片裝進產品的公司）2024、2025 年都占營收 <span class='num'>12%</span>，公司沒說是誰。TI 沒有揭露長約或訂單餘額（客戶已下單、還沒出貨的總金額）。</li>
+<li><strong class='leadin'>ADI 靠經銷商和新技術綁客戶：</strong>經銷商（先買進晶片再轉賣給小客戶的中間商）占 2026 會計年度全年營收約 <span class='num'>57%</span>（第三季 <span class='num'>58%</span>），最大兩家經銷商 2026 會計年度各占 <span class='num'>25%</span> 和 <span class='num'>17%</span>（前一年 <span class='num'>24%</span> 和 <span class='num'>13%</span>），沒有直接客戶超過一成。第四季 ADI 把經銷商手上的庫存從夠賣不到 6 週的量，補回夠賣 6～7 週。它花 <span class='num'>15 億美元</span>，2026 年 7 月 7 日完成買下 Empower（做「整合式穩壓器」，把供電零件直接放進 AI 晶片封裝裡）。媒體 2026 年 11 月 17 日報導 Empower 的客戶包括 Nvidia 和 Marvell（美國資料中心晶片公司），ADI 沒證實。</li>
+<li><strong class='leadin'>Microchip 用長約綁客戶：</strong>長約（客戶先付錢、預訂未來幾年的貨）讓 Microchip 9 月底帳上有 <span class='num'>3 億美元</span>預收款。它說訂單出貨比（新接訂單除以出貨，高於 1 代表訂單比出貨多）明顯高於 1。最大經銷商 Arrow（美國電子零件經銷商）占營收 <span class='num'>11%</span>。</li>
+<li><strong class='leadin'>搶單查過：</strong>三家之間都查不到某家大客戶換供應商的公開報導。ADI 在資料中心說「設計採用明顯增加」（客戶決定把它的晶片畫進新產品），第四季又說資料中心訂單出貨比高於 1，TI 說要在資料中心「拿到更多插槽」（客戶產品裡留給某顆晶片的位置），兩邊都是公司說法。</li>
+<li><strong class='leadin'>判決：</strong>對 ADI 平手，TI 贏在客戶廣、直接賣，ADI 贏在新技術先拿到具名客戶。對 Microchip 平手，TI 贏在客戶分散，Microchip 贏在長約和預收款。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>TI 的客戶不容易一次跑掉，但新技術的大單 ADI 比較常先拿到，對股價是中性偏小壞。</div></div>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>兩家都輸，TI 是三家裡長最慢的。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>同一戰場比類比：</strong>TI 第三季類比（處理真實訊號的晶片）年增 <span class='num'>31.7%</span>。ADI 最新一季（2026 年 8 月初到 10 月 31 日，比 TI 晚約一個月結束）年增 <span class='num'>42.2%</span>。ADI 工業年增 <span class='num'>55%</span>、資料中心連兩季超過一倍，TI 工業年增四成多、資料中心約 <span class='num'>95%</span>，每塊都慢一點。</li>
+<li><strong class='leadin'>同一戰場比嵌入式：</strong>TI 嵌入式（微控制器這類控制晶片）年增 <span class='num'>21.0%</span>，Microchip 微控制器年增 <span class='num'>32.5%</span>。Microchip 連類比都長 <span class='num'>42.8%</span>，比 TI 類比快。</li>
+<li><strong class='leadin'>整家公司比：</strong>TI 年增 <span class='num'>27.7%</span>；ADI（它只有一個部門）和 Microchip 剛好都是 <span class='num'>42.2%</span>。</li>
+<li><strong class='leadin'>Microchip 快，有一半是底太低：</strong>Microchip 營收 2025 會計年度少了 <span class='num'>42%</span>，近十二個月 <span class='num'>56 億</span>還比 2024 年度低約兩成七。TI 近十二個月 <span class='num'>208 億</span>，已經比 2022 年的前高多約 <span class='num'>4%</span>。所以 Microchip 是「從坑裡爬出來」，TI 是「已經回到山頂再往上」。</li>
+<li><strong class='leadin'>下一季指引：</strong>三家下一季營收中值都比去年同季多三到四成，TI 約 <span class='num'>37%</span>、ADI 約 <span class='num'>39%</span>（2026 年 11 月到 2027 年 1 月）、Microchip 約 <span class='num'>35%</span>。TI 指引比 Microchip 略高，但這是公司預估；判決看已經實現的這一季，TI 兩個戰場都比較慢。</li>
+<li><strong class='leadin'>明年目標：</strong>三家都沒給 2027 年數字。ADI 11 月 24 日說產能足夠支撐 2027 會計年度「高於季節性」（比往年同期的正常起伏更好）的成長，但財務長補充這是講產能、不是全年財測；另說資料中心電源和光通訊 2027 年都會大幅成長，這些是公司說法。檢查點依序是 TI 2027 年 1 月 26 日、Microchip 約 2 月 4 日、ADI 約 2 月 17 日。</li>
+<li><strong class='leadin'>判決：</strong>對 ADI 輸，輸在 AI 和工業兩個最大的成長來源都長得比較慢。對 Microchip 輸，但差距有一半是 Microchip 基期低。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>同一波景氣裡 TI 拿到的比較少，第一階段說「成長三家最慢」得到確認，對股價是壞事。</div></div>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>對 ADI 平手，對 Microchip 輸。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>名詞：</strong>毛利率是營收扣掉生產成本後剩幾成，代表每顆晶片賣得多好。營業利益率是再扣掉研發、管銷後剩幾成。調整後數字是公司自己扣掉併購攤提（買公司多付的錢分年攤成費用）等項目的版本，不是會計準則的帳面數字。</li>
+<li><strong class='leadin'>TI 類比對 ADI，毛利率輸 <span class='num'>9 個百分點</span>：</strong>TI 類比部門毛利率 <span class='num'>65.4%</span>，部門數字本來就不含併購攤提。ADI 第四季帳面毛利率 <span class='num'>69.3%</span>，扣掉併購攤提的調整後是 <span class='num'>74.5%</span>，兩個比較接近同口徑；上一季是 <span class='num'>72.5%</span>，差距從 <span class='num'>7 個百分點</span>拉大到 9 個。ADI 說下一季毛利率會降到約 <span class='num'>74%</span>，原因是每年年底假期自家晶圓廠都會停工放假，今年也一樣：停工時機器沒在生產，廠房折舊、人事這些固定成本照付，攤到比較少的產量上，每顆晶片成本變高。這是季節性小降，不是生意變差，ADI 同時預估下一季營收比往年同期的正常起伏更好。漲價這次沒給數字，只說舊產品平均單價在上升。媒體報導 ADI 2026 年 2 月、9 月兩度全面漲價；TI 也發過漲價通知，但公司說下半年類比只是小漲。</li>
+<li><strong class='leadin'>營業利益率變成 ADI 小贏：</strong>TI 類比部門營業利益率 <span class='num'>51.0%</span>。ADI 第四季帳面 <span class='num'>42.7%</span>，調整後 <span class='num'>52.3%</span>（上一季 <span class='num'>50.0%</span>），下一季財測約 <span class='num'>50.5%</span>。ADI 的調整後仍含股票獎勵（發給員工的股票，算成費用），和 TI 部門數字口徑接近，但不完全一樣。上一季 TI 靠費用省把毛利的差距追回來，這一季只追回大部分。</li>
+<li><strong class='leadin'>TI 嵌入式對 Microchip，兩項都輸：</strong>TI 嵌入式部門毛利率 <span class='num'>54.5%</span>、營業利益率 <span class='num'>26.5%</span>。Microchip 沒有拆部門利潤，整家公司帳面毛利率 <span class='num'>65.9%</span>；營業利益率扣掉併購攤提和特別費用約 <span class='num'>34.7%</span>，仍含股票獎勵。Microchip 這季有約 <span class='num'>5,300 萬美元</span>不會重複的授權收入，就算假設這筆全是毛利、整筆扣掉，毛利率仍比 TI 嵌入式高約十個百分點。</li>
+<li><strong class='leadin'>判決：</strong>對 ADI 先維持平手，ADI 贏在單價，TI 贏在費用；照 ADI 第四季新數字偏向輸，但 ADI 這季比 TI 晚一個月結束，等 TI 第四季（2027 年 1 月 26 日）同期再判，TI 第四季類比營業利益率沒升到 <span class='num'>52%</span> 以上（追上 ADI 第四季調整後的 <span class='num'>52.3%</span>）就改判輸。對 Microchip 輸，輸在嵌入式本身就不夠賺。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>TI 不是靠賣貴賺錢，是靠工廠滿、費用省；執行長說 2027 年以後有漲價機會，但沒給幅度，在看到數字前，景氣一轉時 TI 仍沒有 ADI 那種漲價的墊子，對股價是小壞。</div></div>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>兩家都贏，這是 TI 最大的優勢。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現金和借款：</strong>TI 9 月底現金加短期投資 <span class='num'>81 億</span>，借款 <span class='num'>136.5 億</span>，11 月又發 <span class='num'>20 億</span>公司債。ADI 10 月底現金加短期投資 <span class='num'>52 億</span>、借款 <span class='num'>114 億</span>（含 9 月發的 <span class='num'>30 億</span>公司債，用途包括付 Alif（做 AI 微控制器的公司）收購款）。Microchip 9 月底現金 <span class='num'>4.6 億</span>，借款 <span class='num'>55.5 億</span>，另有 <span class='num'>14.85 億美元</span>強制轉換特別股（到期一定變成普通股的特別股）。</li>
+<li><strong class='leadin'>借款要幾年還清：</strong>用近十二個月自由現金流（營業賺進的現金扣掉蓋廠買設備的錢）算，TI 約 1.9 年（加上 11 月新發的 <span class='num'>20 億</span>約 2.1 年，和 ADI 差不多）、ADI 約 2.1 年，Microchip 約 3.8 年。但 TI 的 Silicon Labs 收購還沒付錢，付完這個數字會變大。</li>
+<li><strong class='leadin'>自由現金流占營收：</strong>TI <span class='num'>35.2%</span>、ADI <span class='num'>35.9%</span>、Microchip <span class='num'>26.0%</span>。金額上 TI <span class='num'>73 億</span>，是 ADI <span class='num'>54.5 億</span>的 <span class='num'>1.3 倍</span>。ADI 2027 會計年度資本支出要從 <span class='num'>7.3 億</span>拉到 16～<span class='num'>19 億</span>，自由現金流會被吃掉一塊。</li>
+<li><strong class='leadin'>研發（開發新產品的錢）：</strong>最近一個完整年度，TI <span class='num'>20.8 億</span>、占營收 <span class='num'>11.8%</span>，ADI <span class='num'>20.8 億</span>、占 <span class='num'>13.7%</span>，Microchip 占 <span class='num'>23.0%</span>。比例 TI 最低，金額和 ADI 差不多（兩家年度不同），是 Microchip 的 <span class='num'>1.9 倍</span>。</li>
+<li><strong class='leadin'>股票獎勵與股數：</strong>股票獎勵（發給員工的股票，會讓股數變多）最新一季占營收 TI <span class='num'>1.6%</span>、ADI <span class='num'>2.2%</span>、Microchip <span class='num'>4.4%</span>。股數一年 TI 多 <span class='num'>0.55%</span>、ADI 少 <span class='num'>1.5%</span>、Microchip 多 <span class='num'>0.7%</span>。Microchip 的特別股 2028 年 3 月要轉成約 2,377 萬到 <span class='num'>2,912 萬股</span>，等於股數再多 <span class='num'>4%</span> 到 <span class='num'>5%</span>。</li>
+<li><strong class='leadin'>季底到今天的發債、增資：</strong>TI 11 月發 <span class='num'>20 億</span>公司債（上面已寫）；ADI 10 月底以後、Microchip 9 月底以後，到 12/7 查 SEC 申報和新聞都沒查到新發債或增資。</li>
+<li><strong class='leadin'>判決：</strong>對 ADI 贏，贏在現金多 <span class='num'>1.6 倍</span>、現金流大 <span class='num'>1.3 倍</span>、股票獎勵低；輸在股數沒在減。差距比上一季小，因為 ADI 9 月發債後現金變多。對 Microchip 贏，各項都贏。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>TI 的錢最多、最不怕景氣差，這是第四階段倍數的底氣。</div></div>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>對 ADI 平手，對 Microchip 贏。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>TI 新團隊、錢剛從蓋廠轉出來：</strong>執行長 Haviv Ilan 2023 年 4 月接任，57 歲，不是創辦人；查了年報和公司網站，接班安排查不到。蓋廠支出從每年約 <span class='num'>50 億</span>降到 <span class='num'>20 億</span>到 <span class='num'>30 億</span>，股利連續 23 年調高，買回很少，大錢押在 Silicon Labs。</li>
+<li><strong class='leadin'>ADI 老將坐鎮、錢回給股東：</strong>Vincent Roche（ADI 執行長兼董事長）2013 年 5 月當執行長，做了十三年半，1988 年就進公司。共同創辦人 Ray Stata 還在董事會。ADI 目標把自由現金流 <span class='num'>100%</span> 還給股東，2026 會計年度股利加買回 <span class='num'>54.1 億</span>，占自由現金流 <span class='num'>99%</span>，所以股數在減。它也一直靠併購長大：2017 年買 Linear（Linear Technology，美國類比晶片公司）、2022 年買 Maxim（Maxim Integrated，美國類比晶片公司），今年又買 Empower 和 Alif（做 AI 微控制器，11 月 3 日完成），等於走進 TI 的嵌入式地盤。</li>
+<li><strong class='leadin'>Microchip 老闆回鍋、二號人物剛走：</strong>Steve Sanghi（Microchip 執行長）70 歲，1991 到 2021 年當執行長，2024 年 11 月回鍋。營運長 2026 年 8 月離職去別家當執行長，接班安排沒揭露。它不買回、股利不加，現金優先還債。</li>
+<li><strong class='leadin'>投票權：</strong>TI 只有一種普通股。ADI 和 Microchip 有沒有特殊投票權，這次沒讀委託書（公司寄給股東的投票說明書）。</li>
+<li><strong class='leadin'>判決：</strong>對 ADI 平手，ADI 贏在團隊穩定、會回饋股東，TI 贏在蓋廠期剛過、現金流正在放大。對 Microchip 贏，贏在 TI 執行長上任三年多、蓋廠期剛過；Microchip 執行長已 70 歲、二號人物剛走、接班安排沒揭露。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>TI 的錢接下來花得好不好，要看 Silicon Labs 買得值不值，這是 TI 第一次大筆併購，對股價是要盯的變數。</div></div>
+<p class='body-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>對 ADI：</strong>1 勝 4 平 1 輸（贏財務體質，平產品、客戶、賺錢能力、經營，輸成長）。</li>
+<li><strong class='leadin'>對 Microchip：</strong>2 勝 1 平 3 輸（贏財務體質、經營，平客戶，輸產品、成長、賺錢能力）。</li>
+<li><strong class='leadin'>贏的兩點：</strong>第一，現金流與財務體質，兩家都贏。第二，經營團隊與用錢，對 Microchip 贏、對 ADI 平手：蓋廠期剛過，現金流正在放大。</li>
+<li><strong class='leadin'>輸的兩點：</strong>第一，成長，兩家都比 TI 快。第二，定價和嵌入式，ADI 毛利率（賣價扣成本剩幾成）高 <span class='num'>9 個百分點</span>，Microchip 微控制器市占排在 TI 前面。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>一句總評：</strong>TI 是三家裡最穩的提款機，但不是長最快、也不是最會賣貴的那家。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong>類比晶片和微控制器不太靠這個。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>TI、ADI、Microchip：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>TI 中：</strong>客戶超過十萬家、八成以上直接賣，但沒揭露長約或訂單餘額。</li>
+<li><strong class='leadin'>ADI 中：</strong>新技術先拿到具名客戶（小鵬汽車的電池檢測），但近六成營收經過經銷商，綁得沒那麼緊。</li>
+<li><strong class='leadin'>Microchip 中：</strong>用長約綁客戶，9 月底帳上有 <span class='num'>3 億美元</span>預收款。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>TI 強：</strong>營收、自由現金流三家最大，車用半導體市占全球第三，大多在自己的 12 吋廠做。</li>
+<li><strong class='leadin'>ADI 中：</strong>營收第二，超過一半晶圓交給代工廠，成本省不到自己蓋廠那一段。</li>
+<li><strong class='leadin'>Microchip 弱：</strong>營收只有 TI 約四分之一，六成五營收來自外包晶圓。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、技術）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>ADI 強：</strong>高性能產品賣得貴，兩度全面漲價後調整後毛利率 <span class='num'>74.5%</span>，比 TI 類比高 <span class='num'>9 個百分點</span>。</li>
+<li><strong class='leadin'>TI 中：</strong>八萬多種產品、車用市占第三，但賣不到 ADI 的價錢。</li>
+<li><strong class='leadin'>Microchip 中：</strong>說微控制器有三十年客戶基礎（公司說法），第三方市占排第五。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住倍數的：</strong>財務體質和現金流兩家都贏，規模優勢這類護城河也是三家最強，景氣變差時 TI 最不需要減股利或借新錢，這部分值得不打折。但護城河只是支持理由，不能單獨把中樞（第四階段合理價的中間值）拉高。</li>
+<li><strong class='leadin'>該打折的：</strong>成長和定價都輸 ADI（亞德諾）。同一波景氣，ADI 長得快、賣得貴，TI 的倍數不該比 ADI 高。嵌入式輸 Microchip，Silicon Labs 收購是補課，效益還沒看到，不該先算進價格。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>第一，全業界在漲價，TI 和 ADI 2026 年都發過漲價通知；漲價讓這幾季毛利率好看，景氣一轉，漲價通常最先吐回去。第二，ADI 用 Empower、Alif 兩筆收購卡位 AI 電源和 AI 微控制器，這兩塊正是 TI 說要拿更多插槽（客戶產品裡的晶片位置）的地方。</li>
+<li><strong class='leadin'>中樞方向：</strong>第四階段 11/23 已交稿，11/25 依 ADI 第四季財報檢查過，結論是不用重算；這次修正沒改任何勝負，中樞方向不變。</li>
+<li><strong class='leadin'>地雷標籤（第一階段替五個風險項目打的分數）：</strong>不用改。查了三家年報、季報和法院新聞，沒查到新官司，「重大事件」維持部分有問題；客戶集中、借款與資金也維持部分有問題。</li>
+<li><strong class='leadin'>追蹤清單新加三件：</strong>類比晶片漲價潮、ADI 卡位 AI 電源與微控制器、TI 收購 Silicon Labs 補嵌入式。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-11" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>TI 的錢最多、借款壓力和 ADI 一樣低，工廠是自己的，費用又最省。現在長得慢，是因為它已經站上前高，不是生意變差。等新廠更滿、Silicon Labs 補上無線微控制器（控制用小電腦晶片），嵌入式的利潤率還有很大的追趕空間。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>同一波 AI 和工業景氣，ADI 長得快、賣得貴，還用併購搶先卡位新技術；微控制器 TI 又排不進前五。TI 只能靠工廠滿載，景氣一轉，它沒有定價力可以撐。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在於：</strong>TI 的「便宜又穩」在景氣好時會不會一直輸給 ADI 的「貴又快」。ADI 11 月 24 日的財報是第一個答案：它又長得更快、毛利率差距拉大到 <span class='num'>9 個百分點</span>，但也說景氣在中段、產能到處吃緊。下一個答案是 TI 2027 年 1 月 26 日的第四季財報和 2027 年價格方向。</p>
+<p class='body-para'>想看 TI 最新一季財報和法說會的細節，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">寫完後的大事（2026-12-08 補）</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">1、毛利率連升到 64%，能撐多久？</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">2、營收多出 13 億，誰長最快、哪一塊…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">3、訂單、2027 年價格和資本支出都沒…</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">4、接下來的數字：第四季和 2027 年…</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">其他查過的</a><a class="toc-link" href="#s3-sec-8" data-target="s3-sec-8">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-9" data-target="s3-sec-9">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>TXN 快速看懂　第3階段：最新一季財報與法說會（2026 年第三季）</h1>
+          <div class="source-chip">來源：TXN_快速看懂_第3階段_2026-11-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（3 條）</summary>
+          <ul><li>（查詢日 2026-11-22，股價用 2026-11-20（星期五）收盤 263.75 美元；財報 2026-10-21 盤後公布；2026-12-08 照新規則修正格式、補寫完後的大事，原有數字沒重查）</li><li>補充：2026-12-08 第三階段問答串照新格式改寫（先挑三件事、第 4 題接下來的數字、其他查過的、這對第四階段代表什麼），舊檔在 舊版/TXN_快速看懂_第3階段_2026-11-22版.txt</li><li>補充：2026-12-08 已過 ChatGPT 檢查，依檢查改自由現金流口徑（前九個月扣補助款和抵稅效益後約 5.5 倍）、毛利率連升三季、增量毛利率口徑、稅率與一次性項目、第四季收購費用與資本支出區間、營業利益拆解、11/9 發債日、中國反傾銷範圍、車用庫存與人形機器人說法、1 月法說會說法、債券淨收與買回條件；不確定 4 條：Zacks 11/14 共識細項、S&amp;P 11/10 共識歷史版本、Silicon Labs 是否只剩中國審批、沒有一次性付現與內部人三類 0 股（修改前版本在 舊版/TXN_快速看懂_第3階段_2026-12-08ChatGPT檢查前版.txt）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>TI（德州儀器）這季成績單漂亮，股價一個月跌 <span class='num'>7%</span> 是整個晶片類股在跌，TI 反而抗跌。第一，毛利率（賣價扣成本剩幾成）連升三季到 <span class='num'>64.2%</span>，主要靠工廠變滿，是好事，但景氣一轉會倒過來。第二，營收年增 <span class='num'>27.7%</span>，中國貢獻快三成的增加金額，是好事也是政策風險。第三，訂單、2027 年價格和資本支出都沒給數字，看不出景氣還能走多遠，是不確定。第四階段算合理價時，可以用較高的獲利當分母；但毛利率有景氣成分，倍數（股價是每股盈餘的幾倍）不該再往上加。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card update-panel">
+              <div class="section-label amber">LATEST UPDATES｜寫完後的大事（2026-12-08 補）</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>執行長說 2027 年有漲價機會，但沒給幅度：</strong>2026-12-01 執行長 Haviv Ilan 在瑞銀（UBS）投資人會議說，需求大於供給，第三季已經看到一點漲價，更大的機會在 2027 年以後，但要看需求。媒體整理他另一段話：照第四季財測中間值，2026 年自由現金流（扣掉蓋廠後的現金）每股約 <span class='num'>10 美元</span>，低於他說的長期趨勢水準每股 <span class='num'>12 美元</span>。第 3 題「2027 年價格沒給數字」仍然成立，要等 2027-01-26 第四季財報。</li>
+<li><strong class='leadin'>對手 ADI 公布第四季：</strong>ADI（亞德諾，類比晶片第二大廠）2026-11-24 公布，資料中心占營收約 <span class='num'>13%</span>、一年成長超過一倍；2027 會計年度資本支出要從約 <span class='num'>7 億美元</span>拉到 <span class='num'>16 億</span>到 <span class='num'>19 億美元</span>擴產。這不改 TI 這季的成績；對 TI 來說，同一波 AI 伺服器電源需求有對手在加產能搶，但也說明這波需求不只 TI 看到。</li>
+<li><strong class='leadin'>收購芯科科技沒有新進度：</strong>TI 正用現金收購 Silicon Labs（芯科科技，做無線連網晶片的公司），只剩中國市場監管總局（負責反壟斷審查的機關）核准；到 2026-12-05 查了新聞和兩家公司公告，查不到審批結果，執行長 12/1 仍說目標 2027 上半年完成。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>營收年增 <span class='num'>28%</span>、每股盈餘打敗預期、第四季財測又比市場想的高，為什麼財報後一個月，TI 股價還是跌了 <span class='num'>7%</span>？答案是整個晶片類股被往下砍，TI 跌得比費城半導體指數輕很多；這份財報本身是好的，本業強在工廠變滿，不是靠一次性收入。</p>
+<p class='body-para'>TI 在 2026 年 10 月 21 日美股收盤後公布第三季（7 到 9 月）財報，所以 10/22 是市場第一天反應。那天 TI 跌 <span class='num'>1.8%</span>，可是費城半導體指數（30 檔美國主要晶片股組成的指數，簡稱費半）跌 <span class='num'>6.7%</span>、那斯達克跌 <span class='num'>2.6%</span>。媒體說原因是晶片設備商 Lam Research（科林研發）說設備供應卡住，Meta 又大增 AI 支出，市場擔心花這麼多錢回不了本。TI 在很差的一天跑贏費半約 <span class='num'>5 個百分點</span>。到 10/29 收盤，TI 比財報公布前漲約 <span class='num'>10%</span>，費半幾乎沒動；這段漲幅和財報後券商一路上修獲利預估的時間對得上，但 10/23 以後的漲跌混了別的消息，不全算成財報造成的。</p>
+<p class='body-para'><strong class='leadin'>11 月有三次單日漲跌超過 <span class='num'>5%</span>，漲跌幅都和費半相近，看起來是跟著整個類股動：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>11/5 跌 <span class='num'>10.7%</span>：</strong>期中選舉後晶片股集體被賣，費半同日跌 <span class='num'>12.25%</span>。</li>
+<li><strong class='leadin'>11/9 漲 <span class='num'>6.6%</span>：</strong>費半同日漲 <span class='num'>6.9%</span>。那天也是 TI <span class='num'>20 億美元</span>公司債交割、交申報的日子，但這是 10/26 就定價的事，看不出對股價有多少影響。</li>
+<li><strong class='leadin'>11/20 跌 <span class='num'>7.7%</span>：</strong>費半同日跌 <span class='num'>10.7%</span>、那斯達克跌 <span class='num'>5.3%</span>。媒體說原因是 AI 投資的錢撐不撐得住、民主黨大勝後反對蓋資料中心的聲音變大，還有出口管制會不會變嚴。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>算總帳：</strong>10/21 到 11/20，TI 跌 <span class='num'>7.3%</span>，費半跌 <span class='num'>26.9%</span>，TI 跑贏約 <span class='num'>20 個百分點</span>。市場不是在懷疑 TI 這一季，而是在把整個晶片類股的估值往下砍。留在 TI 身上的疑問只有一個：這麼好的毛利率，有多少是景氣循環送的。</p>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>1、毛利率連升到 64%，能撐多久？</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>這季毛利率是近五季最高，主要靠工廠變滿，能撐到工廠變空為止，景氣一轉就會倒過來；這要看訂單，但公司沒給訂單數字，所以第四階段不能把它當成常態。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率連升三季：</strong>從 2025 年第三季的 <span class='num'>57.4%</span> 掉到第四季的 <span class='num'>55.9%</span> 後，連升三季到 <span class='num'>58.0%</span>、<span class='num'>61.4%</span>、<span class='num'>64.2%</span>。營業成本只多 <span class='num'>7.4%</span>，營收卻多 <span class='num'>27.7%</span>，所以毛利率比去年同季的 <span class='num'>57.4%</span> 拉高 <span class='num'>6.8 個百分點</span>。</li>
+<li><strong class='leadin'>多賣的錢九成變毛利：</strong>增量毛利率是每多賣 1 塊錢，有幾毛變成毛利。這季比上一季多賣 <span class='num'>5.92 億美元</span>，毛利多了 <span class='num'>5.35 億</span>，等於 <span class='num'>90%</span>。公司長期的說法是 <span class='num'>75%</span> 到 <span class='num'>85%</span>，但那是扣掉折舊、拉長到一年比的口徑，這裡的 <span class='num'>90%</span> 是單季、含折舊，不能直接比；改用一年比，帳面毛利多 <span class='num'>11.64 億</span>、營收多 <span class='num'>13.13 億</span>，約 <span class='num'>89%</span>。財務長說這季毛利率主要是營收變多，也有一點漲價和產品組合（賣比較多高毛利的產品）的幫忙。</li>
+<li><strong class='leadin'>為什麼工廠滿就賺：</strong>TI 的工廠是自己的，折舊和人力這些固定成本不隨產量變，工廠越滿，每顆晶片分攤的成本越低。這也是兩面刃：工廠一變空，毛利率會跟著往下掉。2023 年就發生過，毛利率從 2022 年景氣高峰的 <span class='num'>68.8%</span> 一年掉到 <span class='num'>62.9%</span>。現在的 <span class='num'>64.2%</span> 離上次高峰還差 <span class='num'>4.6 個百分點</span>，但已經回到接近高峰的水準。</li>
+<li><strong class='leadin'>費用幾乎沒漲：</strong>研發費年增 <span class='num'>2.3%</span>、管銷費年增 <span class='num'>4.2%</span>，兩項合計占營收 <span class='num'>16.6%</span>，去年同季是 <span class='num'>20.6%</span>。</li>
+<li><strong class='leadin'>還在漲的折舊：</strong>折舊是把蓋廠、買設備的錢分很多年攤成成本。這季折舊 <span class='num'>5.55 億</span>，年增 <span class='num'>11.7%</span>，是新廠陸續生產造成的，只是漲得比營收慢。</li>
+<li><strong class='leadin'>問答沒答清楚的：</strong>摩根士丹利問毛利率，財務長說長期還是用扣掉折舊的 <span class='num'>75%</span> 到 <span class='num'>85%</span> 估、拉長到一年看比較準，但沒說這季多出來的部分有多少是漲價、會不會延續。</li>
+<li><strong class='leadin'>說法和財報對不上的：</strong>財務長口頭說嵌入式處理（微控制器部門）的毛利率一年改善約 <span class='num'>10 個百分點</span>，但用 10-Q（季報）裡各部門營收和成本的明細算，是從 <span class='num'>47.4%</span> 升到 <span class='num'>54.5%</span>，只多 <span class='num'>7.2 個百分點</span>。方向一樣，幅度差了快三成，沒有分析師追問。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這代表：</strong>獲利是本業賺的，第四階段可以拿它當估值分母（拿來乘倍數的獲利）的基礎；但這季多賣的錢有近九成變毛利，財務長說主要來自營收變多、工廠變滿，倍數不該因為這季的毛利率再往上加。</div></div>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>2、營收多出 13 億，誰長最快、哪一塊有風險？</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>九成來自類比晶片，工業和資料中心長最快；中國貢獻了快三成的增加金額，是政策風險最大的一塊。</p>
+<p class='body-para'><strong class='leadin'>這季營收 <span class='num'>60.55 億美元</span>，比去年同季多 <span class='num'>13.13 億</span>，各部門貢獻如下：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>類比晶片：</strong>處理電壓、電流、溫度這些真實世界訊號的晶片，分成電源管理和訊號鏈（把感測器訊號放大、轉成數位的晶片）兩條產品線，兩條都成長，訊號鏈較快。這季營收 <span class='num'>49.11 億</span>、年增 <span class='num'>32%</span>，多了 <span class='num'>11.82 億</span>，占增加金額的九成。</li>
+<li><strong class='leadin'>嵌入式處理：</strong>主要是微控制器（裝在機器裡負責控制的小電腦晶片）。這季營收 <span class='num'>8.58 億</span>、年增 <span class='num'>21%</span>，多了 <span class='num'>1.49 億</span>，約占一成一。執行長說嵌入式的景氣循環比類比晚約一年。</li>
+<li><strong class='leadin'>其他部門：</strong>DLP（用上百萬片微小鏡子投影的晶片）投影晶片和學生用計算機，營收 <span class='num'>2.86 億</span>、年減 <span class='num'>6%</span>，少了 <span class='num'>0.18 億</span>，是唯一掉隊的。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>再從客戶所在的終端市場看，公司只給成長幅度，沒給金額：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>工業：</strong>營收年增超過 <span class='num'>40%</span>，四年來第一次超過 2022 年第三季的最高紀錄，最強的是航太國防、電網能源、測試量測和機器人。</li>
+<li><strong class='leadin'>資料中心：</strong>營收年增約 <span class='num'>95%</span>，占營收約 <span class='num'>13%</span>。照公司給的約數推，大約貢獻增加金額的三成，但公司沒揭露準確金額。TI 賣進資料中心的產品型號約一萬種，例如 AI 伺服器機櫃裡的溫度監控、散熱和電源晶片。</li>
+<li><strong class='leadin'>車用：</strong>年增十幾 %，美國和中國帶頭。問答裡執行長說車用客戶手上庫存不多、他看不到囤貨；但這是他的觀察，客戶不會把庫存數字告訴 TI，所以車用成長是不是塞貨，沒有數字可以驗證。</li>
+<li><strong class='leadin'>中國：</strong>依客戶總部所在地，中國營收 <span class='num'>13.92 億</span>、年增 <span class='num'>37%</span>，占營收 <span class='num'>23%</span>，貢獻了增加金額的 <span class='num'>28%</span>。中國對美國類比晶片的反傾銷調查（查有沒有賤價傾銷，查定了可以課懲罰性關稅）2025 年 11 月起暫停、可以重啟。調查只針對從美國進口的部分類比晶片，這些產品占 TI 中國營收多少，公司沒公布，所以 <span class='num'>28%</span> 不能直接當成會受影響的範圍。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這代表：</strong>分母有本業和多個市場撐，不是單一客戶；但中國占了快三成的成長，反傾銷影響多大又算不出來，政策風險要算進第四階段的風險清單。</div></div>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>3、訂單、2027 年價格和資本支出都沒給，能見度夠嗎？</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>判斷景氣還能走多遠的三個數字這季都拿不到，能見度比上一季差，要等 2027 年 1 月和 2 月。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>訂單出貨比沒給：</strong>訂單出貨比是新接訂單除以出貨，大於 1 代表訂單比出貨多。摩根大通在問答直接問，公司只說需求很廣、交期變長，沒給數字。TI 不公布訂單餘額（客戶已下單、還沒出貨的金額）的數字，也不公布剩餘履約義務（已簽約、還沒認列的營收）或客戶數，10-Q 也搜不到。</li>
+<li><strong class='leadin'>口頭說法比上一季保守：</strong>訂單餘額只有口頭說法、沒有數字。這季說它「和需求環境一致」，沒說有沒有增加；上一季說的是在整季持續增加。</li>
+<li><strong class='leadin'>看得到的需求訊號：</strong>交期（客戶下單到拿到貨要等多久）稍微變長；公司說產能已經預留到 2027 年以後，有些工業和資料中心客戶來求救時，TI 已承諾 2027 年以後的供貨。這是需求還在增加的訊號，但沒有數字可以和營收比快慢。</li>
+<li><strong class='leadin'>2027 年價格：</strong>執行長說 1 月法說會（暫定 2027-01-26）會多講一些，沒承諾給具體價格。</li>
+<li><strong class='leadin'>2027 年資本支出沒答：</strong>美國券商 Bernstein（伯恩斯坦）問 2027 年資本支出會比 2026 年高還低，執行長說要看需求，2 月的資本管理說明再講，只說營收一年長一成和長十幾 %，要花的資本支出不一樣，沒給金額。</li>
+<li><strong class='leadin'>第四季資本支出可能跳高：</strong>公司說 2026 全年資本支出（蓋廠、買設備的錢）<span class='num'>20 億</span>到 <span class='num'>30 億</span>，目標偏上緣。前九個月花了 <span class='num'>16.53 億</span>。照全年 <span class='num'>20 億</span>到 <span class='num'>30 億</span>算，第四季會花 <span class='num'>3.47 億</span>到 <span class='num'>13.47 億</span>；第三季是 <span class='num'>4.63 億</span>。公司說目標偏上緣，照上緣算是第三季的 <span class='num'>2.9 倍</span>，執行長說能不能接近上緣要看設備交貨。花到上緣，第四季自由現金流會跟著變少。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這代表：</strong>能見度偏低，第四階段給的合理倍數沒有往高調的理由；資本支出花到上緣的話，第四季自由現金流會下滑。</div></div>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>4、接下來的數字：第四季和 2027 年，公司和分析師怎麼看？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>2026 年第四季營收財測中間值 <span class='num'>60.5 億美元</span>，比財報前共識 <span class='num'>57.3 億</span>高 <span class='num'>5.6%</span>；每股盈餘中間值 <span class='num'>2.62 美元</span>，比財報前共識 2.29 高 <span class='num'>14%</span>。公司說第四季毛利率和第三季差不多。財報後分析師把 2027 年每股盈餘共識從 9.98 上修到 11.29。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第四季財測：</strong>營收 <span class='num'>58 億</span>到 <span class='num'>63 億</span>、每股盈餘 2.45 到 <span class='num'>2.79 美元</span>。兩個區間的下限都比第三季的 <span class='num'>60.55 億</span>和 2.62 低、上限比較高，所以只能說照中間值是持平。第四季通常是淡季，美國券商 Stifel（斯蒂費爾）算過去五年平均季減 <span class='num'>5.4%</span>，持平代表需求比平常強。和 2025 年第四季比，營收年增 <span class='num'>37%</span>、每股盈餘年增 <span class='num'>106%</span>。</li>
+<li><strong class='leadin'>TI 只給下一季：</strong>TI 不給全年目標。券商 Freedom Broker（自由經紀）說這是連續第三季「成績打敗預期、財測又高於預期」；再前一次（2026 年 1 月）每股盈餘略低於共識。</li>
+<li><strong class='leadin'>全年對一次：</strong>前九個月營收 <span class='num'>163.43 億</span>加第四季財測中間值，2026 全年約 <span class='num'>223.9 億</span>，和 S&amp;P（標普全球，彙整分析師預估的公司）共識 <span class='num'>224.0 億</span>幾乎一樣。每股盈餘直接相加約 9.06，各季股數不同，只是粗算；S&amp;P 共識是 9.09，和 Zacks 的 8.99 不同，是兩家收的分析師不一樣。</li>
+<li><strong class='leadin'>第四季利潤率：</strong>財務長說毛利率和第三季差不多、營業費用持平或小增、稅率約 <span class='num'>13%</span>。財務長說第四季收購費用和第三季差不多（第三季 <span class='num'>700 萬美元</span>）。TI 只公布照會計準則算的數字，不另外給排除股票報酬等項目的「調整後」數字，第四季財測也是照會計準則估的，已經含收購費用。</li>
+<li><strong class='leadin'>共識上修：</strong>Zacks（彙整分析師預估的研究公司）2026-11-14 的 2027 年每股盈餘共識 <span class='num'>11.29 美元</span>，約一個月前是 9.98，多了 <span class='num'>13%</span>，13 位分析師裡 12 位上修、沒人下修。Zacks 的 2026 年每股盈餘共識從 8.48 上修到 8.99，第四季從 2.22 上修到 2.61。2027 年營收共識財報當天約 <span class='num'>251.9 億</span>（Investing.com，2026-10-22），2026-11-10 約 <span class='num'>263.0 億</span>（S&amp;P），來源不同，只看方向。</li>
+<li><strong class='leadin'>目標價：</strong>S&amp;P 統計 35 位分析師平均 <span class='num'>338.79 美元</span>（2026-11-10）。財報後至少 10 家調高，例如摩根大通 340 到 <span class='num'>365 美元</span>、Bernstein 290 到 310；UBS（瑞銀）從 380 調低到 360，理由是估值偏高、成長之後會放慢。看空的高盛（250）和摩根士丹利（278）也調高了，但仍在 11/20 收盤 263.75 附近。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>其他查過的</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>營收、每股盈餘都打敗財報前共識；每股盈餘超過公司財測上緣，營收高於財測中間值、在區間內。其餘沒有會改結論的事。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>和預期比：</strong>營收 <span class='num'>60.55 億</span>，比共識 <span class='num'>59.2 億</span>多 <span class='num'>2.3%</span>，落在公司財測 <span class='num'>56.5 億</span>到 <span class='num'>61.5 億</span>的中間偏上。每股盈餘 <span class='num'>2.62 美元</span>，比共識 2.42 多 <span class='num'>8%</span>，超過財測上緣 2.57。</li>
+<li><strong class='leadin'>去年同季的一次性費用：</strong>2025 年第三季有 <span class='num'>0.85 億</span>重整及其他費用，包括關掉最後一批 6 吋舊產線，扣掉後每股盈餘年增從 <span class='num'>77%</span> 變成約 <span class='num'>68%</span>。</li>
+<li><strong class='leadin'>本業和業外：</strong>營業利益多了 <span class='num'>12.11 億</span>，是毛利多 <span class='num'>11.64 億</span>，加上去年同季有、今年沒有的 <span class='num'>0.85 億</span>重整及其他費用，再扣今年的收購費用 <span class='num'>0.07 億</span>和研發管銷多的 <span class='num'>0.31 億</span>；其他業外收入（主要是利息收入）只多 <span class='num'>0.10 億</span>，利息支出兩季都是 <span class='num'>1.41 億</span>。</li>
+<li><strong class='leadin'>稅率：</strong>實際 <span class='num'>13.5%</span>，比財測假設的 <span class='num'>13%</span> 高。所得稅本來照全年稅率算是 <span class='num'>3.90 億</span>，有 <span class='num'>0.10 億</span>個別稅務利益，帳上變 <span class='num'>3.80 億</span>；財務長說個別稅務項目讓每股比原本財測少 1 美分。公司說 2027 年稅率約 <span class='num'>13%</span> 到 <span class='num'>14%</span>，是正常水準，不是一次性的。</li>
+<li><strong class='leadin'>一次性項目：</strong>收購 Silicon Labs 的交易相關費用 <span class='num'>700 萬美元</span>，不到營收的 <span class='num'>0.2%</span>；另有上面那筆 <span class='num'>0.10 億</span>個別稅務利益。</li>
+<li><strong class='leadin'>股票報酬：</strong>公司用股票當員工薪水的一部分，不付現金但會稀釋股東，這季 <span class='num'>0.95 億</span>，去年同季 <span class='num'>0.93 億</span>，占營收 <span class='num'>1.6%</span>；帳面獲利已經扣掉。</li>
+<li><strong class='leadin'>自由現金流：</strong>TI 的算法另外加回 CHIPS（美國晶片法案，補助在本土蓋晶圓廠）的補助款。這季是 <span class='num'>29.56 億</span>，等於營運現金 <span class='num'>34.19 億</span>減資本支出 <span class='num'>4.63 億</span>，這季沒有另外收到補助款，但營運現金裡含 <span class='num'>0.79 億</span>的晶片法案抵稅效益；去年同季 <span class='num'>10.68 億</span>。把發給員工的股票也當成本扣掉，是 <span class='num'>28.61 億</span>。前九個月 <span class='num'>70.93 億</span>；另外收到的補助款 <span class='num'>11.04 億</span>和抵稅效益 <span class='num'>3.80 億</span>都扣掉，是 <span class='num'>56.09 億</span>，去年同期同樣扣掉是 <span class='num'>10.28 億</span>，約 <span class='num'>5.5 倍</span>。</li>
+<li><strong class='leadin'>營運資金：</strong>前九個月客戶還沒付的錢（應收帳款）多了 <span class='num'>6.57 億</span>，現金晚點才收到，是營收變多的正常結果；存貨減少，收回 <span class='num'>1.32 億</span>現金；還沒繳的稅多了 <span class='num'>4.35 億</span>，之後會流出。沒有罰款、和解、補稅這類一次性付現。</li>
+<li><strong class='leadin'>存貨：</strong><span class='num'>46.72 億</span>、夠賣 <span class='num'>194 天</span>，2025 年底是 <span class='num'>222 天</span>；公司說這是景氣低點刻意先做的庫存，現在拿來應付急單。</li>
+<li><strong class='leadin'>財報後發債：</strong>10/26 定價、11/9 交割 <span class='num'>20 億美元</span>公司債，平均利率約 <span class='num'>5.4%</span>，一年多付約 <span class='num'>1.08 億</span>利息，扣掉費用淨收約 <span class='num'>19.87 億</span>，用來付部分 Silicon Labs 收購款；照債券條款，到期限收購還沒完成、合約終止，或 TI 判斷無法完成，就得用面額的 <span class='num'>101%</span> 加上還沒付的利息把這批債買回。</li>
+<li><strong class='leadin'>財報後其他消息：</strong>到 11/22 查了 SEC 申報和新聞，沒有財測更新、沒有高管異動。</li>
+<li><strong class='leadin'>法說會該問卻沒人問的：</strong>9 位分析師裡好幾位先恭喜，沒人問 Silicon Labs 的中國審批進度、中國反傾銷和關稅，以及第四季資本支出跳高後自由現金流會降多少。</li>
+<li><strong class='leadin'>沒數字的長期題材：</strong>執行長預期人形機器人 2027 年會有很多開始量產，每台用到的 TI 晶片約 500 到 <span class='num'>1,000 美元</span>，但他也說不知道會做多少台；馬來西亞新的封裝測試廠正在提高產能，猶他州 Lehi（TI 晶圓廠所在的城市）第二座廠房外殼接近完工。這些不算進合理價，記在追蹤清單（之後要盯的事件）。</li>
+<li><strong class='leadin'>內部人（2026-05-22 到 11-22）：</strong>市場買進、繳稅賣股（拿到股票後到市場賣一部分繳稅）、10b5-1 預設計畫（事先排好的自動賣股計畫）賣出都是 0 股；扣股抵稅（公司直接扣股票抵稅，不到市場賣）這次沒有分開查。其他賣出 7 人共 46,726 股、約 <span class='num'>1,415 萬美元</span>，其中五位董事 10/27 到 11/12 把多年前拿到的員工認股權換成股票後當場賣掉，共 29,726 股、約 <span class='num'>909 萬美元</span>。執行長和財務長都沒賣，賣出只占流通股數約十萬分之五，也沒有人逢低買進，看不出內部人看壞或看好。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-8" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母（核對第四階段用的獲利）：</strong>2026 年第四季財測營收中間值 <span class='num'>60.5 億</span>、每股盈餘中間值 <span class='num'>2.62 美元</span>；2027 年每股盈餘共識 11.29（Zacks 2026-11-14），約一個月前是 9.98，上修 <span class='num'>13%</span>（第 4 題）。</li>
+<li><strong class='leadin'>合理倍數往哪調的理由：</strong>這季多賣的錢近九成變毛利，毛利率已接近上次景氣高峰；訂單和 2027 年價格都不公布，能見度偏低。兩件都是合理倍數不往高調的理由（第 1、3 題）。</li>
+<li><strong class='leadin'>風險：</strong>中國占這季營收增加金額的 <span class='num'>28%</span>，反傾銷調查暫停、可以重啟，受影響的產品占多少沒公布（第 2 題）。</li>
+<li><strong class='leadin'>現金、借款和股數：</strong>第三季底現金加短期投資約 <span class='num'>81.4 億美元</span>，還沒算 11/9 新發公司債淨收的約 <span class='num'>19.87 億</span>；發債後借款本金約 <span class='num'>156.5 億</span>；流通股數 913,770,316 股（10-Q 封面，2026-10-14）（其他查過的）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-9" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>這一個月 TI 跌 <span class='num'>7%</span>，看不出是財報造成的。財報隔天它在晶片股大跌中跑贏費半約 <span class='num'>5 個百分點</span>，一個月下來跑贏約 <span class='num'>20 個百分點</span>。</p>
+<p class='body-para'><strong class='leadin'>看多的人會說：</strong>營收、獲利、財測連續三季超過預期，工業創四年新高，資料中心營收年增約 <span class='num'>95%</span>，每多賣 1 塊錢有 9 毛變毛利。自由現金流前九個月扣掉晶片法案的補助款和抵稅效益，仍是去年同期的約 <span class='num'>5.5 倍</span>，券商把 2027 年每股盈餘共識上修 <span class='num'>13%</span>。</p>
+<p class='body-para'><strong class='leadin'>看空的人會說：</strong>毛利率 <span class='num'>64.2%</span> 主要來自工廠變滿加一點漲價，這是景氣循環在幫忙；訂單數字不公布，2027 年價格和資本支出都還沒講，中國又是成長貢獻大、政策風險最大的一塊。照媒體整理執行長 12/1 的說法，2026 年每股自由現金流約 <span class='num'>10 美元</span>，還低於他說的長期趨勢水準 <span class='num'>12 美元</span>。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在於：</strong>第四階段要拿哪一個獲利當分母，是相信 2027 年每股盈餘 <span class='num'>11 美元</span>以上的數字，還是打個折、算進景氣會反轉。11/24 對手 ADI（亞德諾）財報和 12/1 執行長的說法都已經過了，兩者都沒給 TI 2027 年的價格或訂單數字；下一個驗證點是 2027-01-26 第四季財報（2027 年價格）和 2 月的資本管理說明（2027 年資本支出）。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、這家公司該用哪把尺量？（選對估值指標…</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、三把尺交叉比對（現在到底貴不貴？）</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、推算便宜／合理／過熱三個具體股價</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">4、刺破估值泡泡（現在買進是在賭什麼？）</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>TXN 快速看懂　第4階段：快速看懂合理價格</h1>
+          <div class="source-chip">來源：TXN_快速看懂_第4階段_2026-12-08.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（4 條）</summary>
+          <ul><li>（查詢日 2026-12-08，股價用 2026-12-07（星期一）美股收盤 274.31 美元；最新一季是 2026 年第三季，2026-10-21 盤後公布）</li><li>補充：2026-12-08 已過 ChatGPT 檢查（不確定 4 條：GNG 第四季 2.65 對 TickerBase 2.62、ADI 拖累幾個百分點、反傾銷調查現況、財務體質勝負），依檢查改：股價改用定案收盤 274.31（原寫 274.35）、ADI 與 MPS 收盤價、黃仁勳回任日期、分母驗算說法、ADI 調整後口徑與毛利率兩種口徑、Silicon Labs 收購金額與期限、中美休兵範圍、第一季淡季的根據改用 TI 過去五年第一季、63.5 億的界線寫法；三個價位不變（修改前版本在 舊版/TXN_快速看懂_第4階段_2026-12-08版.txt）</li><li>補充：2026-12-08 已過 Gemini 壓測審稿（3 條：租約說法改在出處、CHIPS 沖減折舊與股數淨增加記進疑問檔、最傷情境再拉開已有分母七五折那段），依 Gemini 壓測回饋改反推隱含成長出處的租約說法；三個價位不變（修改前版本在 舊版/TXN_快速看懂_第4階段_2026-12-08Gemini前版.txt）</li><li>補充：2026-12-08 第四階段問答串整篇重寫，取代 2026-11-23 版（舊檔留著當歷史：TXN_快速看懂_第4階段_2026-11-23.txt）。和舊版比，合理中樞、過熱線都下降，現價從「合理偏貴」換到「過熱」（各變多少見開頭段）。</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>TI（德州儀器）現在 <span class='num'>274.31 美元</span>，落在「過熱」。便宜是低於 202.32，合理是 202.32 到不到 269.76（中樞 234.58），過熱是 269.76 以上；現價比中樞貴約 <span class='num'>17%</span>。把價格壓低的有兩件事：未來一年的獲利預估已比上一輪景氣最高點多約兩成，高峰的獲利只該給高峰年份的倍數；對手 ADI 扣掉併購攤提後毛利率高約 <span class='num'>10 個百分點</span>（照帳面高約 5 個），也只值約 <span class='num'>20 倍</span>。撐住價格的是獲利預估要多長四成多。三區的前提是照 TI 上一輪景氣高峰年份的倍數給價；華爾街目標價中位數換算約 <span class='num'>30 倍</span>，如果市場的看法對，三區偏低。這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'><strong class='leadin'>先問一個問題：</strong>TI（德州儀器） 比 6 月的高點還低 <span class='num'>17%</span>，華爾街目標價又在 <span class='num'>340 美元</span>，為什麼這次算出來反而是「過熱」？</p>
+<p class='body-para'>2026-12-07（星期一）收盤 <span class='num'>274.31 美元</span>，市值約 <span class='num'>2,506.56 億美元</span>，比 2026-06-22 的 52 週收盤高點 332.28 低 <span class='num'>17.45%</span>。最近兩週從 11/20 的 263.75 走到 274.31，淨漲 <span class='num'>4.00%</span>，但中間像坐雲霄飛車，有兩天單日漲跌超過 <span class='num'>5%</span>：</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>11/23 漲 <span class='num'>10.40%</span>：</strong>那天開盤前 Nvidia（輝達）公告，董事會 11/22 已讓黃仁勳回任執行長，費城半導體指數（30 檔美國主要晶片股組成的指數，簡稱費半）一天漲 <span class='num'>14.0%</span>。同一天美國券商 Cantor 把 TI 調成「加碼」，理由是類比晶片的景氣中段會拉長。TI 漲得比費半少，主要是跟著整個類股反彈。</li>
+<li><strong class='leadin'>11/24 跌 <span class='num'>11.25%</span>：</strong>對手 ADI（亞德諾，類比晶片第二大廠）公布財報，當天跌 <span class='num'>17.37%</span>；追蹤費半的基金 SOXX 跌 <span class='num'>8.27%</span>。11/25 我們拆過，TI 的跌幅大部分是類股一起跌，ADI 拖累約 1 到 <span class='num'>3 個百分點</span>（推估）。</li>
+</ul>
+<p class='body-para'>之後幾天小漲小跌。12/4 跌 <span class='num'>4.22%</span>、12/7 再跌 <span class='num'>2.79%</span>：華爾街日報 12/4 報導 OpenAI 營收落後內部目標，市場又懷疑 AI 投資回不回得了本，費半 12/4 跌 <span class='num'>6.40%</span>，SOXX 12/7 再跌 <span class='num'>4.17%</span>。TI 這兩天跌得比類股少。</p>
+<p class='body-para'><strong class='leadin'>照第 3 題的三區，現價落在「過熱」：</strong>比合理中樞 234.58 貴 <span class='num'>16.94%</span>，比過熱線 269.76 高 <span class='num'>1.69%</span>。跌了 <span class='num'>17%</span> 還過熱，答案在分母和倍數兩邊。分母那邊，分析師估的未來一年獲利已比上一輪最好的 2022 年多約兩成，現在是景氣高峰附近的獲利。倍數那邊，這次照第二階段的結論，TI 不該比 ADI 貴太多，而 ADI 財報後只剩約 <span class='num'>20 倍</span>。</p>
+<p class='body-para'>和 11/23 那版比，中樞從 246.2 降到 234.58，過熱線從 279.8 降到 269.76；股價卻從 263.75 漲到 274.31，所以從「合理偏貴」換到「過熱」。華爾街目標價中位數 <span class='num'>340 美元</span>，等於用約 <span class='num'>30 倍</span>看 TI，比 TI 上一輪景氣高峰時的 21 到 <span class='num'>23 倍</span>高很多。</p>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、這家公司該用哪把尺量？（選對估值指標）</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>用未來十二個月預估本益比，現在是 <span class='num'>24.4048 倍</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>尺選本益比：</strong>本益比是股價除以每股一年賺多少錢（叫每股盈餘），代表用今天的價格買，要幾年的獲利才回本，<span class='num'>24.4 倍</span>就是約 24 年。TI（德州儀器） 每年都穩定賺錢，用它量最直接。</li>
+<li><strong class='leadin'>分母是未來四季的預估：</strong>「未來十二個月」是從現在往後數四季，也就是 2026 年第四季到 2027 年第三季，不用快過完的 2026 年，因為股價買的是未來。每股盈餘用分析師預估的平均，叫「共識」，四季分別是：</li>
+<ul class='sub-list'>
+<li>2026 年第四季 <span class='num'>2.65 美元</span></li>
+<li>2027 年第一季 <span class='num'>2.62 美元</span></li>
+<li>2027 年第二季 <span class='num'>2.71 美元</span></li>
+<li>2027 年第三季 <span class='num'>3.26 美元</span></li>
+</ul>
+<li><strong class='leadin'>分母就是 11.24：</strong>四季加起來 <span class='num'>11.24 美元</span>，下面說的「分母」就是它。274.31 除以 11.24，等於 <span class='num'>24.4048 倍</span>。</li>
+<li><strong class='leadin'>分母和公司說法對得上：</strong>TI 自己給的第四季每股盈餘預測（公司自己給的下一季預測，叫財測）中間值 2.62，共識 2.65 只高 <span class='num'>1.1%</span>，兩個數字很接近；GNG（彙整分析師預估的網站）顯示過去 <span class='num'>30 天</span>，分析師對 2027 年的預估有 26 次上修、0 次下修，財報後確實有在改。2027 全年共識 <span class='num'>11.59 美元</span>，最低 9.79、最高 13.50；後兩季用的 BusinessQuant（另一個彙整分析師逐季預估的網站），2027 年四季加起來也落在這個範圍裡（這只能驗全年，驗不了單季）。</li>
+<li><strong class='leadin'>口徑先講清楚：</strong>TI 的每股盈餘是帳面數字（照會計準則算的），已經扣掉股票獎勵（公司用股票發給員工的薪水），併購攤提也幾乎沒有。下一題比對手時，對手都換成同樣扣掉股票獎勵的口徑。</li>
+<li><strong class='leadin'>市值和企業價值：</strong>10-Q（美國公司每季交給證管會的財報）封面寫 2026-10-14 有 913,770,316 股，乘 274.31 約 <span class='num'>2,506.56 億美元</span>。企業價值是市值加借款減現金，代表連債一起買下整家公司要花多少錢，約 <span class='num'>2,560.69 億</span>。</li>
+<li><strong class='leadin'>新債不影響：</strong>11/9 新發的 <span class='num'>20 億</span>公司債，借進來的錢和現金同時增加，一進一出不影響企業價值。</li>
+<li><strong class='leadin'>現金流當輔助尺：</strong>近十二個月營業賺進的現金 <span class='num'>98.96 億</span>，扣掉蓋廠買設備的資本支出 <span class='num'>25.78 億</span>，剩下的叫自由現金流。除以市值等於每年拿回 <span class='num'>2.92%</span>，美國十年期公債殖利率約 <span class='num'>5.01%</span>，所以現價買的是未來成長，不是現在的現金。</li>
+<li><strong class='leadin'>反推市場在算什麼成長：</strong>假設折現率（把未來的錢換成今天價值時每年打的折）<span class='num'>10%</span>、第十年後每年長 <span class='num'>3%</span>，現價要求未來十年自由現金流每年長 <span class='num'>15.01%</span>。</li>
+</ul>
+<p class='body-para'>這比 TI 自己 2021 到 2025 年自由現金流每年少 <span class='num'>19.8%</span> 好很多，但那五年是蓋廠高峰；和共識未來一年每股盈餘多長 <span class='num'>45.78%</span> 比，則只要三分之一。</p>
+<p class='body-para'>一年 <span class='num'>15%</span> 連續十年，對獲利跟著景氣起落的公司是偏激進的要求，要靠蓋廠結束後現金流大回升才撐得住。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>收購不改算法：</strong>TI 正用現金收購 Silicon Labs（芯科科技，做無線連網晶片），每股付 <span class='num'>231 美元</span>，整筆交易的企業價值約 <span class='num'>75 億美元</span>，只占 TI 市值約 <span class='num'>3%</span>，不到兩成，主算照現在的公司算。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>這代表什麼：</strong>尺很單純，<span class='num'>24.4 倍</span>就是市場現在給 TI 的價錢。問題在這個價錢要跟誰比。</p>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、三把尺交叉比對（現在到底貴不貴？）</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>跟自己的歷史比在中低段，跟對手 ADI 比偏貴，跟華爾街比便宜。三把尺打架時，要先看 TI（德州儀器） 現在在景氣的哪個位置。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>TI 自己的五個年底：</strong>歷年年底的未來十二個月預估本益比，和第 1 題是同一種倍數。每年一句發生什麼：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2021 年 <span class='num'>23.20 倍</span>：</strong>營收（公司賣東西收進來的錢）長 <span class='num'>26.85%</span>，全球缺晶片、客戶搶貨，市場卻只給 <span class='num'>23 倍</span>，因為大家知道缺貨總會結束。</li>
+<li><strong class='leadin'>2022 年 <span class='num'>20.87 倍</span>：</strong>每股盈餘 <span class='num'>9.41 美元</span>創紀錄，但美國快速升息，費半一年跌 <span class='num'>35.83%</span>，市場在賭景氣要反轉。</li>
+<li><strong class='leadin'>2023 年 <span class='num'>26.82 倍</span>：</strong>營收掉 <span class='num'>12.53%</span>，毛利率（營收扣掉生產成本剩幾成）從 <span class='num'>68.76%</span> 降到 <span class='num'>62.90%</span>，股價跌得比獲利少，倍數反而升。</li>
+<li><strong class='leadin'>2024 年 <span class='num'>33.87 倍</span>：</strong>營收再掉 <span class='num'>10.72%</span>，每股盈餘只剩 <span class='num'>5.20 美元</span>，是谷底，分母小，倍數被撐到五年最高。</li>
+<li><strong class='leadin'>2025 年 <span class='num'>29.98 倍</span>：</strong>營收回升 <span class='num'>13.05%</span>，市場開始買回升，倍數還在高檔。</li>
+</ul>
+<li><strong class='leadin'>規律是谷底貴、高峰便宜：</strong>五年中位數 <span class='num'>26.82 倍</span>，最高 33.87、最低 20.87。TI 是景氣循環股（獲利跟著景氣大起大落的公司），谷底時倍數最高，高峰時倍數最低。現在 <span class='num'>24.4048 倍</span>，比 5 個年底中的 2 個高、3 個低，在中低段。</li>
+<li><strong class='leadin'>十年也是同一個故事：</strong>superworth（整理個股歷年倍數的網站）有十年每天的同種倍數，中位數 <span class='num'>24.0 倍</span>，最低 <span class='num'>18.0 倍</span>（2022 年 7 月），最高 <span class='num'>43.0 倍</span>（2024 年 11 月）。</li>
+<li><strong class='leadin'>ADI 長得慢卻比較賺：</strong>ADI 12/7 收盤 339.26，未來十二個月調整後每股盈餘 <span class='num'>16.75 美元</span>，等於 <span class='num'>20.2543 倍</span>。ADI 的調整後數字有扣股票獎勵；排除的主要是併購攤提，另外還排除併購交易費、特殊費用和部分稅務項目，和 TI 的帳面口徑接近但不完全一樣。</li>
+<li><strong class='leadin'>每 <span class='num'>1%</span> 成長付幾倍：</strong>用「未來十二個月比近四季」的每股盈餘成長，同一種算法比：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>ADI：</strong>成長 <span class='num'>28.35%</span>，每 <span class='num'>1%</span> 成長付 <span class='num'>0.7144 倍</span></li>
+<li><strong class='leadin'>TI：</strong>成長 <span class='num'>45.78%</span>，每 <span class='num'>1%</span> 成長付 <span class='num'>0.5331 倍</span></li>
+</ul>
+<li><strong class='leadin'>TI 成長快是從谷底爬回來：</strong>TI 近四季每股只有 <span class='num'>7.71 美元</span>，其中 2025 年第四季只有 1.27，基期低，所以成長率被放大。TI 幾乎沒有併購攤提，所以拿 ADI 扣掉併購攤提的毛利率比，ADI 高 <span class='num'>10.3 個百分點</span>（ADI 2026 年 8 到 10 月那季調整後 <span class='num'>74.5%</span>，TI 7 到 9 月 <span class='num'>64.2%</span>）；照帳面比，ADI 是 <span class='num'>69.3%</span>，高 <span class='num'>5.1 個百分點</span>。第二階段的結論是 TI 對 ADI 一勝四平一輸，賺錢能力輸，所以 TI 每 <span class='num'>1%</span> 成長付得比較少，不代表 TI 比較便宜。</li>
+<li><strong class='leadin'>Microchip（微控制器對手）只當對照：</strong>它未來十二個月調整後 <span class='num'>14.63 倍</span>，但它的調整後數字沒扣股票獎勵，口徑和 TI 對不上，所以只看不推價。</li>
+<li><strong class='leadin'>MPS 是成長最快那塊的對手：</strong>資料中心是 TI 成長最快的業務（第三季法說會說年增約 <span class='num'>95%</span>），在這裡正面搶伺服器電源晶片的是 MPS（芯源系統）。扣掉股票獎勵後 MPS 是 <span class='num'>38.6624 倍</span>，每股成長 <span class='num'>70.60%</span>，每 <span class='num'>1%</span> 成長付 <span class='num'>0.5476 倍</span>。拿這個價乘 TI 的 <span class='num'>45.78%</span>，TI 值約 <span class='num'>25.07 倍</span>。</li>
+<li><strong class='leadin'>華爾街比我樂觀：</strong>StockAnalysis 網站列的 S&amp;P Global（彙整各家分析師預估的資料商）統計，35 位分析師，21 位看多、13 位中立、1 位看空。目標價（分析師估一年後的股價）最低 278、中位數 340、最高 422。</li>
+<li><strong class='leadin'>最近三家的動作：</strong></li>
+<ul class='sub-list'>
+<li>Cantor（美國券商）11/23 從中立升到加碼，目標價 340 調到 385，理由是類比晶片景氣中段會拉長、TI 自己有產能。</li>
+<li>瑞銀（UBS）11/24 維持買進，目標價 360 降到 310，理由查了 StockAnalysis 分析師列表和幾家財經新聞都沒找到。</li>
+<li>高盛 12/3 從賣出升到中立，目標價 250 調到 325，理由是工業需求在回升，但股價上檔有限。</li>
+</ul>
+<li><strong class='leadin'>目標價換成倍數：</strong>中位數 340 除以分母 11.24，等於 <span class='num'>30.2491 倍</span>。目標價是一年後的價格，改除以一年後的四季預估 13.09，也要 <span class='num'>25.9740 倍</span>。兩個都比下一題的中樞 <span class='num'>20.87 倍</span>高很多。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>這代表什麼：</strong>自己的歷史說「中低段」，ADI 說「偏貴」，華爾街說「便宜」。差別在現在是不是景氣高峰，下一題就用這個來定價。</p>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、推算便宜／合理／過熱三個具體股價</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>合理價的中心點（叫合理中樞）是 <span class='num'>234.58 美元</span>。便宜是低於 <span class='num'>202.32 美元</span>，合理是 202.32 到不到 269.76，過熱是 269.76 以上；現價 274.31 在過熱。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>照中位數會是 <span class='num'>301 美元</span>：</strong>本益比（股價是每股一年獲利的幾倍）五個年底的中位數是 <span class='num'>26.82 倍</span>。分析師估的未來四季每股盈餘是 <span class='num'>11.24 美元</span>，因為本益比＝股價 ÷ 每股盈餘，它在除號下面，下面都叫它「分母」。26.82 乘 11.24，等於 <span class='num'>301.46 美元</span>。照我這套做法的預設，中樞就是它，現價還比它便宜。</li>
+<li><strong class='leadin'>為什麼不用中位數：</strong>2023 到 2025 年，TI（德州儀器）的獲利掉到谷底，股價卻跌得比獲利少，所以倍數反而被撐高。現在的分母 11.24，已經比上一輪獲利最高的 2022 年 <span class='num'>9.41 美元</span>多 <span class='num'>19.45%</span>，是景氣高峰附近的獲利。拿谷底的高倍數乘高峰的獲利，等於好處算兩次。所以拿掉谷底那三年，只剩獲利在高峰附近的 2021、2022 年。</li>
+<li><strong class='leadin'>用開飲料店比喻：</strong>夏天生意好、冬天生意差，你要頂下這家店，不會拿夏天的好生意乘冬天才有的高倍數出價。TI 的分母是夏天的數字，倍數就要用夏天的行情。</li>
+<li><strong class='leadin'>歷史只剩兩年，另拿兩個市場倍數當參考：</strong>照我這套做法，歷史年份剩不到三年時，要再拿兩個市場上的倍數圍出一個參考範圍，看中樞離它多遠。</li>
+<ul class='sub-list'>
+<li>華爾街分析師目標價中位數 <span class='num'>340 美元</span>，除以再往後一年那四季（2027 年第四季到 2028 年第三季）的每股盈餘預估 13.09：<span class='num'>25.9740 倍</span>。</li>
+<li>資料中心對手 MPS（伺服器電源晶片廠）的本益比除以它的成長率，代表每多 <span class='num'>1%</span> 成長市場付幾倍；這個價乘 TI 的成長率 <span class='num'>45.78%</span>：<span class='num'>25.07 倍</span>。</li>
+</ul>
+<li><strong class='leadin'>中樞比這個範圍低很多，有兩個理由：</strong>第一，TI 未來四季比近四季多長 <span class='num'>45.78%</span>，是因為近四季的獲利還在從谷底回升，基期低；看全年，2027 年共識只比 2026 年多約 <span class='num'>28%</span>。拿 MPS 的價乘被放大的成長率，會把 TI 估得太貴。第二，華爾街目標價本來就比較樂觀，換算的倍數比 TI 上一輪高峰時任何一個年底都高。所以這兩個倍數只當「市場現在願意付多少」的參考，不拿來定中樞。</li>
+<li><strong class='leadin'>合理中樞 <span class='num'>20.87 倍</span>、<span class='num'>234.58 美元</span>：</strong>高峰那兩年，2022 年底是 <span class='num'>20.87 倍</span>，2021 年底是 <span class='num'>23.20 倍</span>。選較低的 <span class='num'>20.87 倍</span>，是因為前面拿 TI 和 ADI（亞德諾，類比晶片第二大廠）逐項比的結論：兩家成長差不多，TI 毛利率（賣價扣成本剩幾成）扣掉併購攤提後卻低約 <span class='num'>10 個百分點</span>（照帳面低約 5 個），倍數不該比 ADI 的 <span class='num'>20.2543 倍</span>高太多。</li>
+<li><strong class='leadin'>不再往下壓的理由：</strong>TI 的財務體質和現金流，贏 ADI 和 Microchip（微控制器對手）這兩家對手，所以倍數不用比 ADI 再打折。ADI 只是用來在兩年裡選低的那一年，不再從 <span class='num'>20.87 倍</span>另外往下扣。算式：20.87 × 11.24 ＝ 234.5788，進位到分 234.58。用高峰年份的倍數當中樞，是我的判斷。</li>
+<li><strong class='leadin'>如果你不同意只用 <span class='num'>20.87 倍</span>：</strong>改用兩年平均 <span class='num'>22.035 倍</span>，中樞是 <span class='num'>247.67 美元</span>，現價仍比它貴 <span class='num'>10.76%</span>，結論還是偏貴。</li>
+<li><strong class='leadin'>三區首尾相接：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>202.32 美元</span>（不到 <span class='num'>18.0000 倍</span>）。<span class='num'>18 倍</span>是十年裡最低的倍數，出現在 2022 年 7 月市場最怕景氣反轉的時候。算式 18 × 11.24 ＝ 202.32。</li>
+<li><strong class='leadin'>合理偏便宜：</strong>202.32 到不到 <span class='num'>234.58 美元</span>（<span class='num'>18.0000 倍</span>以上、不到 <span class='num'>20.8700 倍</span>）。</li>
+<li><strong class='leadin'>合理偏貴：</strong>234.58 到不到 <span class='num'>269.76 美元</span>（<span class='num'>20.8700 倍</span>以上、不到 <span class='num'>24.0000 倍</span>）。</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>269.76 美元</span>以上（<span class='num'>24.0000 倍</span>以上）。算式 24 × 11.24 ＝ 269.76。</li>
+</ul>
+<li><strong class='leadin'>過熱線為什麼是 <span class='num'>24 倍</span>：</strong><span class='num'>24 倍</span>是 TI 十年每天倍數的中位數，這是另一個統計，不是上面五個年底的 <span class='num'>26.82 倍</span>。十年中位數是好年壞年混在一起的行情。景氣高峰的獲利還給到這個倍數，等於假設高峰的獲利會一直維持，也就是在賭這一輪上坡不會結束。</li>
+<li><strong class='leadin'>現價在過熱：</strong>274.31 比中樞 234.58 貴 <span class='num'>16.94%</span>，比過熱線 269.76 高 <span class='num'>1.69%</span>，要跌 <span class='num'>26.24%</span> 才到便宜線 202.32。</li>
+<li><strong class='leadin'>分母打七五折，更過熱：</strong>TI 是景氣循環股（獲利跟著景氣大起大落的公司），未來四季的獲利預估又比近四季多四成多，所以把分母打七五折到 8.43 再算一次。如果未來一年獲利只有共識（分析師預估的平均）的七成五，三區會變成便宜低於 151.74、中樞 175.94、過熱 202.32 以上（都進位到分），現價等於 <span class='num'>32.5397 倍</span>，落在過熱。</li>
+<li><strong class='leadin'>另外兩個檢查不用做：</strong>分母 11.24 遠高於近五年實際每股盈餘的中位數 7.07，分母本身不是谷底的數字，不用改拿正常年份的獲利當分母再算一次。股票獎勵（公司用股票發給員工的薪水）只占 2025 年營收 <span class='num'>2.37%</span>，不到 <span class='num'>5%</span>；自由現金流（營業賺的現金扣掉蓋廠支出）又是正的，所以不用把股票獎勵另外當成本扣掉再算。</li>
+</ul>
+<p class='body-para'>這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>4、刺破估值泡泡（現在買進是在賭什麼？）</h2>
+              <p class='lead-para'><strong class='leadin'>結論：</strong>現價在賭景氣上坡至少再走一年。用現在的分母算，TI（德州儀器）是 <span class='num'>24.4 倍</span>，比上一輪高峰的 20.87 到 <span class='num'>23.20 倍</span>都高；要等一年後獲利照預估長上去，倍數才降回中樞附近。最怕的是 2027 年 1 月底財報給的第一季財測。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現價要成立需要什麼：</strong>照中樞 <span class='num'>20.87 倍</span>，274.31 要站得住，一年後那時的未來四季（2027 年第四季到 2028 年第三季）每股盈餘至少要 <span class='num'>13.1438 美元</span>。分析師現在估 13.09，還差 <span class='num'>0.41%</span>。換個說法，如果一年後分母照預估到 13.09，現價等於 <span class='num'>20.9557 倍</span>，剛好在中樞倍數附近。</li>
+<li><strong class='leadin'>和反推的成長對照：</strong>第 1 題用現金流折現法倒算（把現價當成未來現金流的總值，算出現金每年要長多少），市場要求自由現金流十年每年長 <span class='num'>15.01%</span>。這裡倒推要求一年後的獲利照預估長到 <span class='num'>13.14 美元</span>左右。兩邊都在說：現價把分析師的樂觀預估全算進去了，沒留緩衝。</li>
+<li><strong class='leadin'>最傷的是第一季財測：</strong>TI 約 2027-01-26 公布第四季財報，會給 2027 年第一季營收財測（公司自己給的下一季預測，是一個區間，這裡看中間值）。第四季財測中間值是 <span class='num'>60.5 億美元</span>。如果第一季中間值低於 <span class='num'>57.5 億</span>，等於季減約 <span class='num'>5%</span>。TI 過去五年（2022 到 2026 年）的第一季營收，平均只比前一年第四季少 <span class='num'>0.86%</span>，只有景氣下坡的 2023、2024 年分別少 <span class='num'>6.23%</span>、<span class='num'>10.20%</span>。所以季減約 <span class='num'>5%</span> 已經比平常淡季差、接近下坡年份，我把它當成景氣轉彎的訊號，這是我的判斷。</li>
+<li><strong class='leadin'>最傷情境會打兩下：</strong>第一下打分母，分析師會把未來四季每股盈餘往下修約一成，到 <span class='num'>10.116 美元</span>。第二下打倍數，市場會回到十年最低的 <span class='num'>18 倍</span>，到 ADI 現在的 <span class='num'>20.2543 倍</span>之間。10.116 乘這兩個倍數，股價約 182.09 到 <span class='num'>204.89 美元</span>。</li>
+<li><strong class='leadin'>分母變了，三區要重算：</strong>用 10.116 重算，便宜線降到 182.09，中樞 211.13，過熱線 242.79（都進位到分）。182.09 剛好在新的便宜線上，204.89 在新的合理偏便宜；現在的 274.31 在新三區裡是過熱。</li>
+<li><strong class='leadin'>最好情境是第一季淡季不淡：</strong>如果第一季營收財測中間值在 <span class='num'>63.5 億</span>以上，比第四季財測中間值多約 <span class='num'>5%</span>，分析師會把分母往上修約一成，到 <span class='num'>12.364 美元</span>。</li>
+<li><strong class='leadin'>最好情境的倍數最多 <span class='num'>23.20 倍</span>：</strong>那是 2021 年底的倍數。那年全球缺晶片，營收長 <span class='num'>26.85%</span>，是高峰年份裡最高的倍數。不用 2024 年谷底的 <span class='num'>33.87 倍</span>，因為那是獲利掉到谷底撐出來的。12.364 乘 23.20，股價約 <span class='num'>286.84 美元</span>。</li>
+<li><strong class='leadin'>最好情境的新三區：</strong>便宜線 222.56，中樞 258.04，過熱線 296.74（都進位到分）。286.84 落在新的合理偏貴，還沒過熱。</li>
+<li><strong class='leadin'>三個幅度比一比：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>回到中樞：</strong>−<span class='num'>14.48%</span></li>
+<li><strong class='leadin'>最好情境：</strong><span class='num'>+4.57%</span></li>
+<li><strong class='leadin'>最傷情境：</strong>−<span class='num'>33.62%</span> 到 −<span class='num'>25.31%</span></li>
+</ul>
+</ul>
+<p class='body-para'>往上的空間比往下小很多，這就是「過熱」的意思。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>景氣走到哪：</strong>近十二個月營收 <span class='num'>207.66 億美元</span>，已經比上一輪最高的 2022 年 <span class='num'>200.28 億</span>多。分母 11.24 也已經超過上一輪最高的 9.41。第三季毛利率（賣價扣成本剩幾成）<span class='num'>64.2%</span>，還在往上一輪高點 <span class='num'>68.76%</span> 爬。獲利在上坡的後段，分母在景氣高峰附近，不是谷底。</li>
+<li><strong class='leadin'>還沒定案的政策先不算進價格：</strong>第一篇報告（第一階段）列了幾項政府決定，都還沒定案，三區不因此加減：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>中美貿易休兵：</strong>中國 2026-11-09 宣布延到 2027-01-10；美國 11/10 公告的是把 178 項中國商品的關稅豁免延到 2027-01-09，並把海運造船相關措施暫停到 2027-01-10，不是所有加徵的關稅都暫停。</li>
+<li><strong class='leadin'>中國對美國類比晶片的反傾銷調查：</strong>查外國貨是不是賤價傾銷，查實就加關稅；目前暫停，可以重啟。</li>
+<li><strong class='leadin'>CHIPS（美國補貼本土晶片廠的晶片法案）的投資抵減：</strong>用抵稅補貼在美國蓋廠，2026 年底後才開工的廠不能抵。</li>
+</ul>
+<li><strong class='leadin'>政策消息出來時，TI 沒被單獨懲罰：</strong>過去一年這幾項和 11/3 美國期中選舉公布當天和隔天，TI 大致跟著整個晶片類股和 ADI 一起動。例如 11/5（選後第二個交易日）TI 一天跌 <span class='num'>10.70%</span>，追蹤費城半導體指數的基金 SOXX 同天跌 <span class='num'>12.15%</span>。</li>
+<li><strong class='leadin'>沒有政策成真價：</strong>政策成真價是「政策確實發生時的合理價」，要有人算出影響金額才算得出來。這幾項都沒有政府、公司或分析師算出對 TI 的影響金額，所以不算。牽涉金額最大的是中國，中國客戶占第三季營收 <span class='num'>23%</span>。</li>
+<li><strong class='leadin'>接下來的時間表：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2026-12-31：</strong>CHIPS 投資抵減的開工期限，延長還沒定案。</li>
+<li><strong class='leadin'>2027-01-10：</strong>中美貿易休兵到期。</li>
+<li><strong class='leadin'>約 2027-01-26：</strong>TI 第四季財報與第一季財測。</li>
+<li><strong class='leadin'>約 2027-02-04：</strong>Microchip（微控制器對手）、MPS（伺服器電源晶片對手）財報。</li>
+<li><strong class='leadin'>2027-02-04：</strong>TI 正在收購 Silicon Labs（芯科科技，做無線連網晶片），到這天還沒完成，任一方可以解約；如果只差監管核准，期限會自動延到 2027-08-04，再延到 2028-02-04。公司預計 2027 年上半年完成。</li>
+<li><strong class='leadin'>2027 年 2 月：</strong>TI 每年向投資人說明資本支出和配息計畫的會議，會講 2027 年蓋廠花多少錢。</li>
+<li><strong class='leadin'>約 2027-02-17：</strong>ADI 下一季財報。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>TI（德州儀器）股價比 6 月高點跌了 <span class='num'>17%</span>，華爾街目標價中位數又在 <span class='num'>340 美元</span>，為什麼還過熱？</p>
+<p class='body-para'>看多的人說，未來四季的獲利預估比近四季多四成多。用本益比除以成長率，TI 每 <span class='num'>1%</span> 成長只付 <span class='num'>0.53 倍</span>，ADI 是 <span class='num'>0.71 倍</span>。高盛、Cantor（美國券商）最近都調高評等，執行長 12/1 說需求大於供給，2027 年有漲價機會。</p>
+<p class='body-para'>看空的人說，分母已經是景氣高峰的獲利，上一輪高峰市場只給 21 到 <span class='num'>23 倍</span>。ADI 扣掉併購攤提後毛利率高 <span class='num'>10 個百分點</span>，也只給 <span class='num'>20 倍</span>。分母打個七五折，現價就是 <span class='num'>32.5 倍</span>。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>這一輪類比晶片（處理電壓、溫度、聲音這些真實訊號和電源的晶片，TI 的主力產品）的上坡，2027 年還走不走得下去。2027-01-26 左右，TI 的第一季財測會給第一個答案：中間值低於 <span class='num'>57.5 億</span>，市場會解讀成轉彎；<span class='num'>63.5 億</span>以上，代表淡季不淡、上坡還在；在兩者之間，就是照常的淡季，要看法說會怎麼講 2027 年。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>TXN 快速看懂：追蹤清單（共 7 項）</h1>
+        <div class="source-chip">來源：TXN_快速看懂追蹤清單_2026-11-22.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">價格與毛利</span>
+              <h2>1. 類比晶片漲價潮</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-22；ADI 財報討論 2026-11-25；快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>TI 2026 年發過多次漲價通知、公司說下半年類比小漲；ADI 2026 年 2 月、9 月兩度全面漲價，2026-11-24 法說會沒給漲價數字、只說舊產品平均單價在上升；2026-12-01 TI 執行長在 UBS 會議說需求大於供給、第三季已看到一點漲價，「機會在 2027 年以後」但沒給漲幅、取決於需求，也不想鎖住客戶；沒看到客戶囤貨、車用客戶庫存偏低，嵌入式交期開始拉長；2027 年價格等 2027-01-26 法說會</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>TI 類比部門毛利率與營收、和 ADI 的毛利率差距（第三季 <span class='num'>65.4%</span> 對 <span class='num'>72.5%</span>）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第二動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">對手競爭</span>
+              <h2>2. ADI 卡位 AI 電源與 AI 微控制器</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-22；ADI 財報討論 2026-11-25</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>ADI 2026-07-07 完成收購 Empower（<span class='num'>15 億美元</span>，整合式穩壓器）、2026-11-03 完成收購 Alif（<span class='num'>13.5 億美元</span>，AI 微控制器）；ADI 2026-11-24 第四季資料中心占營收約 <span class='num'>13%</span>、年增超過 <span class='num'>100%</span>，2027 會計年度資本支出要從 <span class='num'>7.33 億</span>拉到 16～<span class='num'>19 億</span>擴產</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>TI 資料中心電源與嵌入式處理（微控制器）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第二動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">併購動態</span>
+              <h2>3. TI 收購 Silicon Labs 補嵌入式</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-22；快速看懂第三階段 2026-11-22；快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>已簽約未交割，只剩中國市場監管總局審查，公司預計 2027 上半年完成；Mergermarket 2026-08-20 報導中國市場監管總局已正式受理申報（2026-04 送件，消息來源兩位知情人士，公司未證實），新加坡競爭委員會 2026-08-07 已通過；到 2026-12-05 查不到審批結果（執行長 12/1 仍說目標 2027 上半年完成、SLAB 比計畫好）；SLAB 2026-11-27 收 221.34、收購價 231，差 <span class='num'>4.4%</span>；2026-11-09 已發 <span class='num'>20 億</span>公司債（收購沒完成要以 <span class='num'>101%</span> 買回），另有 <span class='num'>50 億</span>未動用專用貸款</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>嵌入式處理部門（第三季毛利率 <span class='num'>54.5%</span>、營業利益率 <span class='num'>26.5%</span>）、借款與現金（借款本金約 <span class='num'>156.5 億</span>）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第一動、第四動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">資本支出</span>
+              <h2>4. 2027 年資本支出與擴產節奏</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-11-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 全年資本支出 <span class='num'>20 億</span>到 <span class='num'>30 億</span>、目標偏上緣，第四季可能花到約 <span class='num'>13.5 億</span>；2027 年資本支出要等 2027 年 2 月資本管理說明；後段封測設備交期變長</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>自由現金流、馬來西亞封測廠、猶他州 Lehi 第二座廠房</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第四動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">長期題材</span>
+              <h2>5. 人形機器人等長期題材</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-11-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>執行長說人形機器人 2027 年開始大量生產，每台用到 TI 晶片約 500 到 <span class='num'>1,000 美元</span>，但沒給台數或營收；航太國防、電網能源也點名為成長來源</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>工業終端市場（類比與嵌入式）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第二動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">中國政策風險</span>
+              <h2>6. 中美休兵到期與中國反傾銷調查</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第四階段 2026-11-23；快速看懂巡查 2026-12-05（查不到商務部恢復調查公告或休兵新消息）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>中美休兵延到 2027-01-10（中國 2026-11-09 宣布）；中國對美國類比晶片反傾銷調查 2025-11 起暫停、可重啟，2026-11-12 有問卷寄出的報導但查不到商務部新公告；沒人算出對 TI 的影響金額</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>中國營收（第三季 <span class='num'>13.92 億</span>、占 <span class='num'>23%</span>）、介面、隔離、閘極驅動晶片</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第四動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">政府補貼</span>
+              <h2>7. CHIPS 法案投資抵減的開工期限</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第四階段 2026-11-23；快速看懂巡查 2026-12-05（查不到延長定案；Holland &amp; Knight 2026-10 仍寫 2026-12-31）；快速看懂第一階段問答 2026-12-08（補 BASIC Act，仍查不到通過）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>現行規定 2026-12-31 以後才開工的廠不能抵；參議院財政委員會兩黨領袖 Crapo、Wyden 2026-08-05 發聲明支持延長，國會有 BASIC Act 提議延到 2030-12-31；到 2026-12-08 查不到法案通過</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>TI 2027 年以後新廠資本支出能抵多少稅、自由現金流</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第四動）</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>TXN 快速看懂：待查疑問清單（共 29 題）</h1>
+        <div class="source-chip">來源：TXN_快速看懂疑問_2026-11-22.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 29 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (29)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">會影響結論的 (4)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">業務與客戶 (2)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">借款與資金 (2)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">經營團隊 (1)</button><button class="filter-pill" onclick="filterQA('qag-4', this)">政府決定 (1)</button><button class="filter-pill" onclick="filterQA('qag-5', this)">第二階段（對手比較，2026-11-22）新增 (5)</button><button class="filter-pill" onclick="filterQA('qag-6', this)">第三階段（最新一季財報，2026-11-22）新增 (6)</button><button class="filter-pill" onclick="filterQA('qag-7', this)">第四階段（合理價，2026-11-23）新增 (3)</button><button class="filter-pill" onclick="filterQA('qag-8', this)">第四階段重寫（合理價，2026-12-08）新增 (5)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【會影響結論的】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>1、中國對美國類比晶片反傾銷調查會不會重啟：</strong>2025-09-13 立案、2025-11-01 中美協議後暫停、可重新啟動（出處：Microchip 10-Q 風險段，2026 年 11 月）。2026-11-12 有報導說問卷又寄出、<span class='num'>37 天</span>內回覆（出處：ad-hoc-news 引 Economic Times，2026-11-12），但查不到中國商務部新公告。要查：商務部公告原文、中美休兵 2027-01-10 到期後的處理、公司或分析師算的影響金額。中國客戶占第三季營收 1,392÷6,055＝<span class='num'>23.0%</span>（出處：TI 2026 年第三季 10-Q 營收拆分；自算）。查到商務部正式公告或休兵到期結果才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>2、Silicon Labs 收購的中國市場監管總局審查：</strong>8 月初受理（出處：Silicon Labs 第二季 10-Q、新聞，2026 年 8 月）；Capitol Forum 2026-09-10 報導準備進入第二階段審查。合約期限 2027-02-04，可延到 2027-08-04、2028-02-04；審批原因談不成 TI 付 <span class='num'>4.99 億美元</span>（出處：Silicon Labs 8-K，2026-02-04；DEFM14A，2026-03-27）。要查：是否進入第二階段、有沒有附條件（例如賣掉部分業務、保證對中國供貨）。查到市場監管總局決定才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3、2027 年價格：</strong>公司說 2026 上半年價格持平、下半年類比小漲，2027 年價格談判中，1 月法說會說明（出處：TI 第三季法說會逐字稿，2026-10-21）。要查：2027-01-26 第四季財報法說會給的 2027 年價格方向。毛利率四季 <span class='num'>55.9%</span>、<span class='num'>58.0%</span>、<span class='num'>61.4%</span>、<span class='num'>64.2%</span> 的上升主要靠產能利用率（自算：各季毛利÷營收），價格方向會決定能不能守住。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>4、市占率：</strong>類比市占 2024 年約 <span class='num'>15%</span>、五年前約 <span class='num'>19%</span>（出處：招銀國際類比晶片產業報告，WSTS 資料）。要查：2025 年最新市占、TI 2023 年起降價搶單後是否拿回市占。（第二階段補：TechInsights 2025 年車用晶片市占 TI <span class='num'>7.8%</span>、全球第三，出處：英飛凌公司簡報 2026-05 引 TechInsights 2026 年 4 月；Omdia 2025 年微控制器前五名英飛凌 <span class='num'>23.2%</span>、NXP <span class='num'>19.4%</span>、瑞薩 <span class='num'>15.6%</span>、意法 <span class='num'>13.0%</span>、Microchip <span class='num'>7.5%</span>，TI 不在前五，出處：英飛凌簡報 2026-05、英飛凌新聞稿 2026-03-10。類比總市占 2025 年仍查不到。）</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【業務與客戶】 <span class="count-chip">2 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5、占營收 <span class='num'>12%</span> 的終端客戶是誰：</strong>2024、2025 年各占 <span class='num'>12%</span>，主要在類比部門，2023 年沒有客戶達一成（出處：TI 2025 年 10-K 附註 1 Major customer，2026-02-06）。公司沒揭露，網路查不到可靠具名報導（2026-11-22）。要查：客戶名稱、合約條件、2026 年比例（2027 年 2 月 10-K）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>6、存貨偏高：</strong>存貨 <span class='num'>46.72 億</span>、<span class='num'>194 天</span>（出處：TI 第三季財報新聞稿 EX99.1，2026-10-21）。要查：第四季存貨天數有沒有降、公司目標天數。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【借款與資金】 <span class="count-chip">2 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7、CHIPS 投資抵減開工期限：</strong><span class='num'>35%</span> 抵減只適用 2026-12-31 前開工的工程；參議院財政委員會兩黨領袖支持延長（出處：KOTRA，2026 年 11 月）。要查：延長法案是否通過；TI 帳上 CHIPS 應收 <span class='num'>11.00 億</span>＋<span class='num'>10.36 億</span>＝<span class='num'>21.36 億</span>何時收到（出處：TI 第三季 10-Q 資產附註；自算）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8、收購後借款：</strong>9 月底借款本金 <span class='num'>136.5 億</span>（出處：第三季 10-Q），2026-11-09 新發 <span class='num'>20 億</span>公司債（出處：TI 8-K，2026-11-09），另有 <span class='num'>50 億</span> <span class='num'>364 天</span>未動用專用貸款。要查：收購完成時實際借多少、合併後借款對自由現金流倍數、Silicon Labs 綜效 <span class='num'>4.5 億美元</span>（出處：Reuters，2026-02-04）的進度。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【經營團隊】 <span class="count-chip">1 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>9、執行長接班安排：</strong>Haviv Ilan 2023-04-01 接任、57 歲（出處：TI 8-K 2023-01-20；2025 年 10-K），公開資料查不到接班安排（2026-11-22）。要查：委託書或新聞有無接班人選。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-4">
+          <h2>【政府決定】 <span class="count-chip">1 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>10、期中選舉後新國會的關稅與出口管制：</strong>民主黨 2026-11-03 拿下參眾兩院、明年 1 月就任；Jeffries 說要停掉川普關稅（出處：Financial Express，2026 年 11 月）。要查：新國會對晶片出口管制、232 條款晶片關稅的實際提案，以及對 TI 的影響金額（目前查不到）。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-5">
+          <h2>【第二階段（對手比較，2026-11-22）新增】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11、TI 毛利率上升有多少是漲價：</strong>媒體報導 TI 2026 年發過 4 月、7 月、10 月與 9 月 1 日多次漲價通知（出處：Aetrix 2026-09-03 更新、Mobius Materials 2026-10-20），公司說下半年類比只是小漲（出處：TI 第三季法說會逐字稿，2026-10-21）。ADI 2026-02-01、09-13 兩度漲價（出處：TrendForce 2025-12-19、chipapex 2026-08-11），ADI 財務長說下一季調整後毛利率約 <span class='num'>74%</span>（出處：ADI 第三季法說會，2026-08-19）。TI 類比部門毛利率 3,214÷4,911＝<span class='num'>65.4%</span>，ADI 調整後 <span class='num'>72.5%</span>（自算；出處：TI 第三季 10-Q 部門附註、ADI 財報新聞稿 2026-08-19）。要查：TI 2027-01-26 法說會講的 2027 年價格方向、價格對毛利率貢獻幾個百分點；查到公司量化說法才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12、ADI 卡位 AI 電源與 AI 微控制器：</strong>Empower <span class='num'>15 億美元</span> 2026-07-07 完成（出處：ADI 第三季 10-Q 附註 11）、Alif <span class='num'>13.5 億美元</span>加最多 <span class='num'>2 億</span> 2026-11-03 完成（出處：ADI 新聞稿 2026-09-09、ADI 投資人關係網站）。ADI 資料中心光通訊與電源年增都超過 <span class='num'>100%</span>（出處：ADI 第三季法說會），TI 資料中心年增約 <span class='num'>95%</span>（出處：TI 第三季法說會）。要查：ADI 2026-11-24 第四季財報的資料中心營收與 2027 年說法、TI 第四季資料中心成長；有沒有大客戶從 TI 轉到 ADI 的公開證據。【2026-11-25 補查】ADI 第四季資料中心占營收約 <span class='num'>13%</span>、年增超過 <span class='num'>100%</span>（連兩季），2026 會計年度全年年增超過 <span class='num'>90%</span>，光通訊長得比電源快；公司說 2027 會計年度資料中心電源與光通訊都會大幅成長，2027 第一季起資料中心獨立列成一個終端市場（出處：ADI 財報新聞稿與法說會 2026-11-24）。大客戶從 TI 轉到 ADI 的公開證據：仍查不到（看過 ADI 新聞稿、法說會）。TI 第四季資料中心成長等 2027-01-26 左右財報。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>13、TI 嵌入式利潤率落後：</strong>TI 嵌入式毛利率 468÷858＝<span class='num'>54.5%</span>、營業利益率 <span class='num'>26.5%</span>（自算；出處：TI 第三季 10-Q 部門附註）；Microchip 帳面毛利率 <span class='num'>65.9%</span>、扣併購攤提與特別費用的營業利益率 <span class='num'>34.7%</span>（自算；出處：Microchip 10-Q 2026-11-05）。要查：Silicon Labs 交割後嵌入式毛利率與營業利益率、Lehi 收回代工後的毛利率改善幅度（公司說一年約 <span class='num'>10 個百分點</span>，出處：TI 第三季法說會）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>14、長約與訂單綁定：</strong>Microchip 9 月底遞延收入 <span class='num'>4.088 億美元</span>中 <span class='num'>3.006 億</span>是長約收到的現金（出處：Microchip 10-Q 2026-11-05）；TI 10-K、10-Q 沒揭露長約或訂單餘額。要查：TI 是否有客戶預付或產能預留合約，查到公司揭露才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15、Microchip 特別股轉換稀釋（對手資料，給第四階段對照用）：</strong><span class='num'>148.5 萬股</span> <span class='num'>7.50%</span> 強制轉換特別股 2028-03-15 轉成約 2,377 萬至 <span class='num'>2,912 萬股</span>，占流通股 <span class='num'>5.442 億</span>的 <span class='num'>4.4%</span> 至 <span class='num'>5.4%</span>（自算；出處：Microchip 10-Q 附註）。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-6">
+          <h2>【第三階段（最新一季財報，2026-11-22）新增】 <span class="count-chip">6 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16、訂單與訂單餘額：</strong>TI 不揭露新接訂單、訂單出貨比、訂單餘額或剩餘履約義務（出處：TI 2026 年第三季 10-Q 搜尋 backlog、performance obligation 無結果）。第三季法說會被問訂單出貨比沒給數字，只說訂單餘額和需求環境一致；第二季法說會說訂單餘額整季增加（出處：TI 第二、三季法說會逐字稿，2026-07-22、2026-10-21）。要查：12/1 UBS 會議或 2027-01-26 法說會有沒有訂單或交期的量化說法；查到量化數字或明確「訂單轉弱／轉強」說法才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17、增量毛利率 <span class='num'>90%</span> 能否持續、漲價占多少：</strong>第三季比第二季多賣 <span class='num'>5.92 億</span>、毛利多 <span class='num'>5.35 億</span>，增量毛利率 <span class='num'>90.4%</span>（自算：(3,887－3,352)÷(6,055－5,463)；出處：TI 第二、三季 10-Q）；公司長期 <span class='num'>75%</span>～<span class='num'>85%</span> 是扣折舊、拉長到一年比的口徑，和單季含折舊的 <span class='num'>90.4%</span> 不能直接比；一年比帳面約 <span class='num'>88.7%</span>（11.64÷13.13，2026-12-08 依 ChatGPT 檢查補）；原因是營收、漲價和產品組合，未拆比例（出處：第三季法說會）。要查：價格對毛利率貢獻幾個百分點（和第 3、11 題一起看）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18、嵌入式毛利率改善幅度對不上：</strong>財務長說一年約 <span class='num'>10 個百分點</span>（出處：第三季法說會）；部門附註算 468÷858＝<span class='num'>54.5%</span> 對 336÷709＝<span class='num'>47.4%</span>，差 <span class='num'>7.2 個百分點</span>（自算；出處：TI 第三季 10-Q 部門附註）。要查：口徑差在哪（是否指扣折舊或某段期間），查到公司說明才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19、第四季與 2027 年資本支出：</strong>2026 全年 20～<span class='num'>30 億</span>、目標偏上緣，前九個月 <span class='num'>16.53 億</span>，第四季最多約 <span class='num'>13.47 億</span>（自算：3,000－1,653；出處：第三季 10-Q、法說會）。2027 年資本支出 2 月資本管理說明才講（出處：第三季法說會）。要查：2026 實際全年數、2027 年區間，和對自由現金流的影響。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20、新債與收購失敗條款：</strong>2026-11-09 發行 <span class='num'>20 億美元</span>公司債（<span class='num'>5.000%</span>～<span class='num'>5.750%</span>，平均 <span class='num'>5.40%</span>，一年利息約 <span class='num'>1.08 億</span>；自算），收購未在期限前完成須以 <span class='num'>101%</span> 贖回、無託管帳戶（出處：TI 424B5 2026-10-28；Terrain Labs 引 8-K 附件 4.1，2026-11-13）。借款本金約 <span class='num'>156.5 億</span>（自算：13,650＋2,000；出處：第三季 10-Q 附註 6）。要查：<span class='num'>50 億</span>專用貸款是否因此縮減（說明書與 10-Q 都沒寫）、收購完成時實際動用多少。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21、中國營收占比與成長：</strong>第三季中國營收 <span class='num'>13.92 億</span>、年增 <span class='num'>36.6%</span>、占 <span class='num'>23%</span>，貢獻年增金額約 <span class='num'>28%</span>（自算：(1,392－1,019)÷1,313；出處：第三季 10-Q 地區別營收）。和第 1 題反傾銷一起看：查到反傾銷結果或公司估算影響金額才算解決。<div class='qa-note'>（第 3 題補：第三季法說會說 2026 下半年類比價格小漲、2027 年價格 1 月法說會說明，仍未解決。第 6 題補：第三季存貨 <span class='num'>46.72 億</span>、<span class='num'>194 天</span>，第二季 <span class='num'>196 天</span>、2025 年底 <span class='num'>222 天</span>（出處：第三季財報新聞稿、10-Q），公司沒給目標天數，仍未解決。第 8 題補：<span class='num'>20 億</span>公司債已於 2026-11-09 交割，見第 20 題。）</div></span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-7">
+          <h2>【第四階段（合理價，2026-11-23）新增】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22、ADI 第四季財報後倍數與成長：</strong>合理中樞用的支持理由之一是 ADI 成長和 TI 差不多、倍數較低（ADI 2027 會計年度每股成長 <span class='num'>28.2%</span>，TI 2027 年 <span class='num'>27.8%</span>；出處：Finabase 2026-11-20 共識）；用的是 ADI 2026-11-24 財報前的共識。要查：ADI 第四季財報與 2027 會計年度第一季財測後的共識與倍數；倍數或成長變動讓 TI 中樞該移超過約 <span class='num'>5%</span> 才算要重算。【2026-11-25 補查】ADI 2027 會計年度每股盈餘共識 16.47（S&amp;P，StockAnalysis Forecast 頁，2026-11-23 更新，還是財報前；Finabase 被網站驗證擋住讀不到），2026 會計年度 12.84，成長 <span class='num'>28.3%</span>。ADI 11/24 盤中 323.01÷16.47＝<span class='num'>19.6 倍</span>（自算；財報前 <span class='num'>21.0 倍</span>），每 <span class='num'>1%</span> 成長 <span class='num'>0.69 倍</span>（自算 19.6÷28.3）。ADI 第一季營收財測 <span class='num'>44 億</span>比共識高 <span class='num'>1%</span>～<span class='num'>2%</span>、每股財測 3.82 和共識差 <span class='num'>0%</span>～<span class='num'>-1.8%</span>，共識不太會大改；倍數變低是情緒跌、不是預估下修，估計 TI 中樞移動不到 <span class='num'>5%</span>，不用重算（分析見 討論/TXN_ADI財報影響_2026-11-25.txt）。財報後分析師共識更新後再看一次。【2026-12-08 已查】ADI 12/7 收盤 339.36 ÷ 未來十二個月調整後每股 16.75（Finabase 3.82＋4.14、BusinessQuant 4.25＋4.54）＝ <span class='num'>20.26 倍</span>，每 <span class='num'>1%</span> 成長 <span class='num'>0.7146 倍</span>（自算 16.75÷13.05－1＝<span class='num'>28.35%</span>；出處：ADI 財報新聞稿 2026-11-24 近四季 13.05）；第四階段 2026-12-08 重寫照此把中樞改成 <span class='num'>20.87 倍</span>（出處：TXN_快速看懂_第4階段_2026-12-08.txt）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23、TI 現在算不算景氣高峰：</strong>中樞改用上一輪獲利高峰年份（2021、2022 年底）的倍數，理由是未來十二個月每股盈餘已比 2022 年紀錄高 <span class='num'>19%</span>（自算；出處：Strativest 2022 年每股 9.41、Finabase／BusinessQuant 逐季共識）。這是自行判斷。要查：2027-01-26 左右財報給的 2027 第一季財測、訂單說法（第 16 題）；第一季財測中值季減 <span class='num'>5%</span> 以上就是轉彎訊號，季減 <span class='num'>1.7%</span> 以內代表上坡還在。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>24、CHIPS 法案投資抵減延長與否：</strong>參議院財政委員會 Crapo、Wyden 2026-08-05 發聲明；現行規定 2026-12-31 後開工的廠不能抵（出處：第一階段）。公司和分析師都沒算延長或不延長對 TI 現金流的影響。8/5、8/6 TI 漲跌 <span class='num'>-2.08%</span>、<span class='num'>+0.24%</span>（出處：Yahoo Finance 歷史頁），同兩天大盤與費半漲跌查了 Yahoo、StockAnalysis 沒拿到。要查：12/31 前國會有沒有延長、TI 2027 年資本支出（第 19 題）裡多少能抵。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-8">
+          <h2>【第四階段重寫（合理價，2026-12-08）新增】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>25、中樞倍數 <span class='num'>20.87 倍</span>是自行判斷：</strong>用 2021、2022 年底未來十二個月預估本益比 23.20、20.87（出處：StockAnalysis Ratios Forward PE，2026-12-07 讀取）中較低的一年，理由是 TI 不該比 ADI <span class='num'>20.26 倍</span>貴太多（自算 339.36÷16.75）；兩年平均 <span class='num'>22.035 倍</span>對應 247.67（自算 22.035×11.24）。市場現在願意付的參考倍數 25.09（MPS 每 <span class='num'>1%</span> 成長 0.5479×TI 成長 45.78；自算）到 25.97（目標價中位數 340÷一年後四季 13.09；出處：StockAnalysis Forecast 2026-12-07、BusinessQuant 2026-12-03）。要查：2027-01-26 第一季營收財測中間值（<span class='num'>57.5 億</span>以下算轉彎、<span class='num'>63.5 億</span>以上算淡季不淡；自算 ±<span class='num'>5%</span> 對第四季財測中間值 <span class='num'>60.5 億</span>，出處：TI 第三季財報新聞稿）與 ADI 2027-02-17 財報後倍數；ADI 倍數變動讓「不比 ADI 貴太多」的選擇該換年份才算要重算。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>26、未來十二個月分母的第四季共識兩家不同：</strong>GNG 2.65（28 位，頁面 2026-12-04）、Finabase 2.62（快取 2026-11-27，2026-12-08 加參數重抓 403）；用較新的 GNG，分母 11.24（自算 2.65＋2.62＋2.71＋3.26）。要查：Finabase 打得開時再對一次第四季與第一季共識；差 <span class='num'>1%</span> 以上就照新數字重算三區。【2026-12-08 ChatGPT 檢查補】TickerBase（資料到 2026-12-06）第四季 2.62、第一季 2.62、2027 全年 11.60，和 GNG 樣本不同；只把第四季換成 2.62，分母 11.21（自算 2.62＋2.62＋2.71＋3.26），中樞會變 233.95（自算 20.87×11.21，進位到分），差 <span class='num'>0.3%</span>，三區不改。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>27、UBS 2026-11-24 目標價 360 降到 310（出處：</strong>StockAnalysis Forecast TipRanks 列表）理由查不到（查了 StockAnalysis 列表、Seeking Alpha、Price Target 網站）。要查：找到報導原文才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>28、【2026-12-08 Gemini 壓測補】CHIPS 補助墊高毛利率：</strong>補助已累計沖減工廠帳面成本 <span class='num'>45.1 億</span>，其中 2025 年 <span class='num'>13.7 億</span>；2025 年因此少認折舊 <span class='num'>3.53 億</span>（2024 年 <span class='num'>1.59 億</span>、2023 年 <span class='num'>0.45 億</span>），約墊高毛利率 <span class='num'>2.0 個百分點</span>（自算 353÷17,682；出處：TI 2025 年 10-K 第 43 頁）。所以第二題拿 TI 第三季毛利率 <span class='num'>64.2%</span> 比 ADI 時，TI 這邊有一部分是補助，不全是本業；2026 年第三季 10-Q 沒寫今年少認多少。投資抵減只限 2026 年底前開工的廠，已沖減的帳面成本照樣分年少認折舊，之後才開工的新廠沒有這筆，毛利率影響是長期、慢慢出現的（自行判斷）。要查：2026 年 10-K（約 2027 年 2 月）寫今年少認多少折舊；抵減延長有沒有定案（同第 24 題）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>29、【2026-12-08 Gemini 壓測補】股數不減反增：</strong>2026 前九個月只花 <span class='num'>2.33 億</span>買回 <span class='num'>110 萬股</span>（去年同期 <span class='num'>10.7 億</span>、<span class='num'>610 萬股</span>），員工行使選擇權收進 <span class='num'>7.70 億</span>；庫藏股從 <span class='num'>8.34 億</span>股減到 <span class='num'>8.27 億</span>股，流通股淨增加約 <span class='num'>700 萬股</span>（出處：TI 2026 年第三季 10-Q 第 20 頁庫藏股變動表、第 28 頁融資現金流）。稀釋平均股數第三季 <span class='num'>9.21 億</span>、去年同期 <span class='num'>9.14 億</span>（同 10-Q 損益表）。市值已用 10-Q 封面最新股數算，不影響三區；但「TI 一直減股」的印象現在不成立。要查：第四季財報與 2026 年 10-K 的買回金額，收購 Silicon Labs 付現後買回會不會繼續停。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">開頭總評</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ TXN（德州儀器）下單前反方壓力測試（務實風控閘門）</h1>
+          <div class="source-chip">來源：TXN_反方壓力測試_2026-12-08(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（5 條）</summary>
+          <ul><li>壓測日期：2026-12-08</li><li>基準股價：274.31 美元（2026-12-07 美股收盤；與原報告同日基準，無空窗期偏離）</li><li>52 週收盤高點：332.28 美元（2026-06-22；現價已自高點回檔 17.45%）</li><li>對照原檔：TXN_快速看懂合理價_2026-12-08.txt、TXN_快速看懂_第4階段_2026-12-08.txt</li><li>原始財報：2025 年 10-K、2026 Q3 10-Q、2026 Q3 財報新聞稿（EX99.1）、2026 Q3 法說會逐字稿</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜開頭總評</div>
+              <p class='lead-para'><strong class='leadin'>原報告嚴格度評鑑：</strong>偏嚴格，中樞倍數可直接沿用，不重複打折。</p>
+<p class='lead-para'>Claude 2026-12-08 版已經很清醒，沒有被華爾街 <span class='num'>340 美元</span>目標價（約 <span class='num'>30.2 倍</span>）或五年中位數 <span class='num'>26.82 倍</span>（<span class='num'>301.46 美元</span>）帶風向，而是主動把中樞壓在 <span class='num'>20.87 倍</span>（<span class='num'>234.58 美元</span>，對標上一輪高峰與對手 ADI 的 <span class='num'>20.25 倍</span>），並誠實標記現價 <span class='num'>274.31 美元</span>落在「過熱」。這份克制值得直接背書，我們絕不為了演黑臉再把中樞亂砍一刀。</p>
+<p class='lead-para'>但翻完 10-K、10-Q 與法說會原文後，發現原報告還有三個地方講太溫柔或沒點透：</p>
+<ul class='main-list detail-block'>
+<li>第一，美國晶片法案（CHIPS Act）補貼不只灌水在自由現金流（占宣稱近四季自由現金流 <span class='num'>18.7%</span>），還透過「直接沖減晶圓廠帳面成本 <span class='num'>45.1 億美元</span>」壓低折舊，實質替帳面毛利率墊高約 <span class='num'>2 個百分點</span>，而且 <span class='num'>35%</span> 投資抵減的開工大限就在 2026-12-31。</li>
+<li>第二，為了存錢用現金 <span class='num'>75 億美元</span>買 Silicon Labs（芯科科技），TI 過去三季把招牌的庫藏股回購砍到近乎停擺，反被員工行使認股權稀釋，流通股數罕見「淨膨脹」約 <span class='num'>700 萬股</span>；且併購案還卡在中國反壟斷審查。</li>
+<li>第三，原報告的「最傷情境」只把分母打九折（11.24 降到 <span class='num'>10.12 美元</span>），對照 TI 上一輪景氣反轉每股盈餘腰斬 <span class='num'>44.7%</span> 的歷史，設得太溫柔了。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>市場定價與操作態度：</strong></p>
+<p class='lead-para'>雖然股價已從 6 月高點 <span class='num'>332.28 美元</span>回檔 <span class='num'>17.45%</span>，但現價 <span class='num'>274.31 美元</span>仍對應未來四季預估本益比 <span class='num'>24.40 倍</span>、扣掉政府補貼與股票獎勵後的真實自由現金流倍數更達 <span class='num'>38.9 倍</span>（殖利率僅 <span class='num'>2.57%</span>），市場還沒消化完景氣轉彎與政策變數。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>操作態度：</strong>【等正常回檔小試】</li>
+</ul>
+<p class='lead-para'>現價往過熱賣出區中點看約 <span class='num'>+6.6%</span>，往下回到合理中樞就要跌 <span class='num'>-14.5%</span>、碰到中度反轉跌 <span class='num'>-26.2%</span>，賠率明顯不划算。不要在 <span class='num'>274 美元</span>追高，耐心等股價回落到 215～<span class='num'>232 美元</span>（正常震盪買得到、且低於合理中樞）再用小倉位試單，嚴守先跑紅線。</p>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1. 中樞倍數校準：</strong>沿用原報告 <span class='num'>20.87 倍</span>（<span class='num'>234.58 美元</span>），不重複打折。</h3>
+<ul class='main-list detail-block'>
+<li>TI 是標準景氣循環股，谷底獲利爛所以本益比看起來很高（2024 年 <span class='num'>33.87 倍</span>），高峰獲利好所以本益比反而壓低（2021 年 <span class='num'>23.20 倍</span>、2022 年 <span class='num'>20.87 倍</span>）。</li>
+<li>現在分析師估的未來四季每股盈餘 <span class='num'>11.24 美元</span>，已經比上一輪史詩級大缺貨高峰 2022 年（<span class='num'>9.41 美元</span>）高出 <span class='num'>19.45%</span>，屬於景氣高峰水準，用 2022 年底的 <span class='num'>20.87 倍</span>（貼近毛利率更高的對手 ADI 約 <span class='num'>20.25 倍</span>）非常合理，不必再硬砍倍數。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 分母暗藏「後半場急衝」的樂觀假設：</strong></h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>未來四季每股盈餘共識 <span class='num'>11.24 美元</span>的拆解是：</strong>2026 Q4 2.65 → 2027 Q1 2.62 → 2027 Q2 2.71 → 2027 Q3 <span class='num'>3.26 美元</span>。</li>
+<li>注意最後一季（2027 Q3）單季獲利被預估要暴衝 <span class='num'>20.30%</span>（從 2.71 跳到 3.26），等於市場已經提前把「2027 年漲價成功＋工業與資料中心一路加速」寫進分母裡，完全沒留容錯空間。</li>
+<li>原報告算出的現金流折現法（DCF）隱含成長率高達未來十年每年 <span class='num'>15.01%</span>（若把 10-K 揭露的 <span class='num'>7.31 億美元</span>營業租賃負債計入企業價值，總企業價值從 <span class='num'>2,560.69 億</span>微增至 <span class='num'>2,568.00 億</span>，要求只會略高），對一家成熟類比晶片龍頭來說相當激進。</li>
+</ul>
+<h3 class='st-subhead'>3. 假設分母 <span class='num'>11.24 美元</span>都沒被砍，光是市場「不買單、純殺倍數」會跌到哪？</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>殺回上一輪高峰兩年平均（<span class='num'>22.035 倍</span>）：</strong><span class='num'>247.67 美元</span>（距現價 <span class='num'>-9.71%</span>）。</li>
+<li><strong class='leadin'>殺回校準合理中樞（<span class='num'>20.87 倍</span>）：</strong><span class='num'>234.58 美元</span>（距現價 <span class='num'>-14.48%</span>）。</li>
+<li><strong class='leadin'>殺到對標對手 ADI 現價倍數（<span class='num'>20.25 倍</span>）：</strong><span class='num'>227.61 美元</span>（距現價 <span class='num'>-17.02%</span>）。</li>
+<li><strong class='leadin'>殺回十年歷史最低倍數（<span class='num'>18.00 倍</span>）：</strong><span class='num'>202.32 美元</span>（距現價 <span class='num'>-26.24%</span>）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1. <span class='badge tone-red'>未爆新地雷</span> 美國晶片法案補貼「直接沖減晶圓廠成本 <span class='num'>45.1 億</span>」，替帳面毛利率與獲利免費墊高，且年底開工大限逼近＋藏追回條款</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>TI 帳面毛利率與每股盈餘有一塊是「美國政府幫忙付廠房折舊」送出來的，2026 年底抵稅期限若沒延長，未來毛利率與現金流順風會遞減。</div></div>
+<ul class='main-list detail-block'>
+<li>會計附註揭露，CHIPS Act 投資抵減與補助已累計沖減晶圓廠帳面成本高達 <span class='num'>45.1 億美元</span>（光 2025 年就沖減 <span class='num'>13.7 億美元</span>）。</li>
+<li><strong class='leadin'>資產成本變低，每年提列的折舊費用就變少：</strong>2025 年營業成本因此直接少認 <span class='num'>3.53 億美元</span>折舊（2024 年 <span class='num'>1.59 億</span>、2023 年 <span class='num'>0.45 億</span>）。</li>
+<li>以 2025 年營收 <span class='num'>176.82 億</span>換算，這筆免費折舊減免替毛利率墊高了整整 <span class='num'>2.00 個百分點</span>，稅後替每股盈餘多貢獻約 <span class='num'>0.34 美元</span>；2026 年新法案將抵減率從 <span class='num'>25%</span> 提高到 <span class='num'>35%</span>，墊高幅度只會更大。</li>
+<li>現行 <span class='num'>35%</span> 投資抵減只適用 2026-12-31 前開工的工程，距離期限不到三週，國會延長法案仍未通過。</li>
+<li>此外，與美國商務部簽的最高 <span class='num'>16 億美元</span>直接補助合約包含「違約與追回條款（Clawbacks）」，若未來地緣政治或對中產能護欄合規出狀況，政府有權追回款項。</li>
+</ul>
+<div class='st-source'>出處：Texas Instruments (TXN)_2026-02-06_10-K.pdf p43；Texas Instruments (TXN)_2026-10-23_10-Q.pdf p28</div>
+<h3 class='st-subhead'>2. <span class='badge tone-red'>未爆新地雷</span> <span class='num'>75 億美元</span>現金併購 Silicon Labs 讓回購急凍、流通股數罕見「淨膨脹」，且卡在中國審查面臨敗局賠錢風險</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>TI 招牌的「買回自家股票減股數」今年變成反效果，股數反而變多；若中國反壟斷卡關，還要賠錢又被迫高價贖回新債。</div></div>
+<ul class='main-list detail-block'>
+<li>過去投資人愛 TI，是相信公司會把現金拿去買回股票、讓每股分到的獲利越變越大。</li>
+<li>但 2026 年前九個月為了存錢買 Silicon Labs，TI 只花 <span class='num'>2.33 億美元</span>回購 <span class='num'>110 萬股</span>（比去年同期 <span class='num'>10.74 億</span>大砍 <span class='num'>78%</span>），第三季更只買 <span class='num'>18.39 萬股</span>（<span class='num'>4,800 萬美元</span>），幾乎停擺。</li>
+<li>同一時間股價大漲，員工大量行使認股權，前九個月反發出去 <span class='num'>800 萬股</span>新股（庫藏股從 <span class='num'>8.34 億</span>股降到 <span class='num'>8.27 億</span>股），導致流通股數淨增加約 <span class='num'>700 萬股</span>，稀釋股數年增 <span class='num'>0.77%</span>（<span class='num'>9.14 億</span>增至 <span class='num'>9.21 億</span>股）。</li>
+<li>這筆 <span class='num'>75 億美元</span>現金收購案目前只剩中國市場監管總局審查，合約首個期限是 2027-02-04，正好撞上中美貿易休兵 2027-01-10 到期的敏感期。</li>
+<li>若因審批失敗告吹，TI 要付 <span class='num'>4.99 億美元</span>分手費，11/9 剛發的 <span class='num'>20 億美元</span>高息公司債（平均利率 <span class='num'>5.40%</span>）還必須以面額 <span class='num'>101%</span> 強制買回，等於白虧數千萬溢價與利息。</li>
+<li>反之若順利交割，借款本金將從 <span class='num'>136.5 億</span>跳升至 <span class='num'>156.5 億</span>以上（還可能動用 <span class='num'>50 億</span> <span class='num'>364 天</span>過橋貸款），未來會新增大筆利息、商譽與無形資產攤銷，壓抑帳面獲利。</li>
+</ul>
+<div class='st-source'>出處：Texas Instruments (TXN)_2026-10-23_10-Q.pdf p2、p4、p5、p15、p19、p20、p28、p31</div>
+<h3 class='st-subhead'>3. <span class='badge tone-amber'>已知硬傷／已部分反映</span> 中國貢獻第三季近三成營收成長＋帳上存貨高達 <span class='num'>46.72 億美元</span>（<span class='num'>194 天</span>），反轉時殺傷力極大</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>這波復甦有很大一塊靠中國電動車與工業拉動，正好踩在關稅與反傾銷火線上，而高存貨加上自有晶圓廠高固定成本，景氣一彎就會快速吞噬毛利率。</div></div>
+<ul class='main-list detail-block'>
+<li>第三季中國總部客戶營收 <span class='num'>13.92 億美元</span>（年增 <span class='num'>36.6%</span>），占總營收 <span class='num'>23%</span>，貢獻了整季 <span class='num'>13.13 億</span>營收增量的 <span class='num'>28.4%</span>。</li>
+<li>執行長在法說會明言，中國電動車客戶是車用成長主力之一，但這塊正暴露在 2027-01-10 中美休兵到期與中國類比晶片反傾銷調查隨時重啟的風險下。</li>
+<li>帳上存貨仍高達 <span class='num'>46.72 億美元</span>（夠賣 <span class='num'>194 天</span>），其中半成品 <span class='num'>24.82 億</span>、製成品 <span class='num'>16.93 億</span>，第三季存貨金額甚至比第二季又多堆了 <span class='num'>6,700 萬美元</span>。</li>
+<li>自有晶圓廠的折舊與人事都是固定開銷，順風時能把毛利率推到 <span class='num'>64.2%</span>，一旦需求降溫、工廠降載，2023 年毛利率一年急摔 <span class='num'>5.9 個百分點</span>的劇本會立刻重演。</li>
+</ul>
+<div class='st-source'>出處：Texas Instruments (TXN)_2026-10-23_10-Q.pdf p4、p8、p28；Texas Instruments (TXN)_2026-10-21_財報新聞稿EX99.1.pdf p6；Texas Instruments (TXN) Q3 2026 Earnings Call Transcript.pdf p15</div>
+<h3 class='st-subhead'>4. <span class='badge tone-amber'>已知硬傷／已部分反映</span> 法說會對訂單、2027 漲價與資本支出三緘其口，且已出現後段封測設備交期拉長瓶頸</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>能見度變模糊、訂單措辭轉淡，加上第四季資本支出可能跳升近三倍，下一季自由現金流與能見度都有雜音。</div></div>
+<ul class='main-list detail-block'>
+<li>法說會上摩根大通（JPMorgan）追問訂單出貨比（Book-to-Bill，新接訂單除以出貨）、Truist 追問訂單餘額是否拉長、伯恩斯坦（Bernstein）追問 2027 年資本支出，管理層全都拒絕給數字。</li>
+<li>對訂單餘額的口頭說法，也從第二季的「整季持續增加」轉為第三季較保守的「和需求環境一致」。</li>
+<li>執行長坦言外部委外封測廠（OSAT）拿不到足夠產能，自家馬來西亞封測廠的後段設備交期也在拉長，短期擴產節奏受設備交貨牽制。</li>
+<li>全年資本支出指引 20～<span class='num'>30 億</span>且目標偏上緣，前九個月只花 <span class='num'>16.53 億</span>，代表第四季可能一口氣花到 <span class='num'>13.47 億</span>（是第三季 <span class='num'>4.63 億</span>的 <span class='num'>2.9 倍</span>），直接壓縮第四季自由現金流。</li>
+</ul>
+<div class='st-source'>出處：Texas Instruments (TXN) Q3 2026 Earnings Call Transcript.pdf p6、p7、p8、p10、p13、p14；Texas Instruments (TXN)_2026-10-23_10-Q.pdf p5、p28</div>
+<p class='lead-para'><strong class='leadin'>--- 反向平衡：</strong>財報裡被市場忽略的硬底氣 ---</p>
+<h3 class='st-subhead'>1. 手握逾百億流動資金＋ <span class='num'>21.36 億美元</span>已入帳待收的 CHIPS 應收款，財務緩衝極厚</h3>
+<ul class='main-list detail-block'>
+<li>截至 2026 年 9 月底，帳上現金加短期投資高達 <span class='num'>81.42 億美元</span>，加上 11/9 新發債淨收 <span class='num'>19.87 億</span>，手頭可用資金突破 <span class='num'>101 億美元</span>，幾乎不必動用高息的 <span class='num'>50 億</span>過橋貸款就能吃下 Silicon Labs。</li>
+<li>資產負債表上另躺著 <span class='num'>21.36 億美元</span>已確認的 CHIPS Act 應收款（一年內應收 <span class='num'>11.00 億</span>＋長期應收 <span class='num'>10.36 億</span>），且商務部 <span class='num'>16 億美元</span>直接補助中還有 <span class='num'>9.70 億</span>尚未撥付，未來 1～2 年仍有明確現金入帳。</li>
+</ul>
+<div class='st-source'>出處：Texas Instruments (TXN)_2026-10-23_10-Q.pdf p4、p19、p28</div>
+<h3 class='st-subhead'>2. 既存長債鎖在超低平均利率 <span class='num'>4.11%</span>，且財報採純會計準則（GAAP）毫無黑箱灌水</h3>
+<ul class='main-list detail-block'>
+<li><span class='num'>136.5 億美元</span>既存長債加權平均票面利率僅 <span class='num'>4.11%</span>，超過 <span class='num'>60 億</span>鎖到 2039～2063 年，在公債殖利率 <span class='num'>5%</span> 環境下，公允價值僅 <span class='num'>118.6 億美元</span>（比帳面低 <span class='num'>17 億</span>），代表低利鎖債反而是隱形優勢。</li>
+<li>全公司沒有可轉債稀釋、沒有不可觀測的 Level 3 黑箱資產，也不玩排除股票獎勵的「調整後獲利」把戲，財報透明度在半導體同業中屬頂尖。</li>
+</ul>
+<div class='st-source'>出處：Texas Instruments (TXN)_2026-10-23_10-Q.pdf p11、p14、p16</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'>1. 自由現金流（FCF）有 <span class='num'>18.7%</span> 靠美國政府補貼，扣完補貼與股票獎勵後真實殖利率僅 <span class='num'>2.57%</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>財報大字宣傳的 <span class='num'>84.22 億</span>自由現金流水分不小，換算成純本業真實現金流，現價其實貴達 <span class='num'>38.9 倍</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>性質判定：</strong>【結構性口徑水分】（補貼有期限，不能當永久本業現金流估值）。</li>
+<li>TI 宣稱近四季自由現金流 <span class='num'>84.22 億美元</span>，但裡面加回了 <span class='num'>11.04 億</span> CHIPS 直接撥款，且營運現金流 <span class='num'>98.96 億</span>還內含 <span class='num'>4.69 億</span> CHIPS 投資抵減省下的稅金，政府補貼合計 <span class='num'>15.73 億</span>（占宣稱值 <span class='num'>18.7%</span>）。</li>
+<li>扣掉 <span class='num'>15.73 億</span>政府補貼，純本業近四季自由現金流降至 <span class='num'>68.49 億美元</span>；再扣掉近四季發給員工的股票獎勵（SBC）<span class='num'>4.12 億美元</span>，真實自由現金流僅 <span class='num'>64.37 億美元</span>。</li>
+<li>除以現價市值 <span class='num'>2,506.56 億美元</span>，真實自由現金流殖利率只有 <span class='num'>2.57%</span>（相當於 <span class='num'>38.9 倍</span>），遠低於 <span class='num'>5%</span> 美國十年期公債殖利率。</li>
+<li>營運資金方面，前九個月應付所得稅大增 <span class='num'>4.35 億</span>（暫時未繳稅款）短暫撐高了現金流，但被應收帳款增加 <span class='num'>6.57 億</span>抵銷，整體屬景氣擴張期的正常變動。</li>
+</ul>
+<div class='st-source'>出處：Texas Instruments (TXN)_2026-10-23_10-Q.pdf p5、p29；Texas Instruments (TXN)_2026-02-06_10-K.pdf p35</div>
+<h3 class='st-subhead'>2. 新股利吃掉 <span class='num'>86.3%</span> 真實自由現金流，回購空間已被鎖死</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>TI 連續 23 年調高股利很誘人，但現在光發股利就把本業現金流吃掉快九成，已經沒有餘裕靠回購護盤。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>性質判定：</strong>【結構性現金約束】（須等資本支出續降或獲利再上台階才能緩解）。</li>
+<li>2026 年 9 月宣布季配息調升 <span class='num'>7%</span> 至每股 <span class='num'>1.52 美元</span>（年化 <span class='num'>6.08 美元</span>），以 <span class='num'>9.14 億</span>股算，一年要發出約 <span class='num'>55.56 億美元</span>現金股利。</li>
+<li>這筆股利占宣稱自由現金流 <span class='num'>66.0%</span>，但占上述「純本業扣股票獎勵真實自由現金流（<span class='num'>64.37 億</span>）」高達 <span class='num'>86.3%</span>，這正是 TI 買 Silicon Labs 時不得不發債且大砍回購的根本原因。</li>
+</ul>
+<div class='st-source'>出處：Texas Instruments (TXN)_2026-10-23_10-Q.pdf p1、p28、p29</div>
+<h3 class='st-subhead'>3. 實付現金所得稅與帳面稅率落差大，無補貼現金稅率高達 <span class='num'>15.6%</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳面有效稅率只有 <span class='num'>12.4%</span>，但拿掉美國晶片法案抵稅後，公司實際掏出去的現金稅率其實高達 <span class='num'>15.6%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>性質判定：</strong>【結構性警訊】（2026 年底若無延長抵減，未來現金稅負將明顯回升）。</li>
+<li>2025 年損益表認列所得稅 <span class='num'>7.09 億美元</span>（有效稅率 <span class='num'>12.42%</span>），主要靠美國外銷無形資產減稅（FDII，減 <span class='num'>4.0%</span>）、馬來西亞租稅優惠（減 <span class='num'>2.2%</span>）與研發抵減（減 <span class='num'>1.4%</span>）。</li>
+<li>但 10-K 新揭露的現金稅表顯示，不含 CHIPS 補助時，2025 年實際繳出去的現金稅高達 <span class='num'>8.91 億美元</span>（現金稅率 <span class='num'>15.60%</span>，比帳面高 <span class='num'>3.2 個百分點</span>）；純粹靠 CHIPS 抵稅 <span class='num'>3.35 億</span>與退稅 <span class='num'>2.60 億</span>，才把實付淨現金稅壓到 <span class='num'>2.96 億</span>（<span class='num'>5.18%</span>）。</li>
+</ul>
+<div class='st-source'>出處：Texas Instruments (TXN)_2026-02-06_10-K.pdf p49、p51</div>
+<h3 class='st-subhead'><strong class='leadin'>4. 庫藏股回購真實效率：</strong>2025 年每消滅 1 股花 <span class='num'>369 美元</span>，2026 年更逆轉為「淨稀釋」</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>買回效率大幅惡化，今年前九個月買回的股票遠不夠補員工行權發出去的新股。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>性質判定：</strong>【併購期過渡現象】（但 2027 年交割完去槓桿前難恢復大規模回購）。</li>
+<li>2025 全年花 <span class='num'>14.77 億</span>買回 <span class='num'>800 萬股</span>（均價 <span class='num'>184.62 美元</span>），同期員工行權發出 <span class='num'>400 萬股</span>，實際只淨消滅 <span class='num'>400 萬股</span>，相當於每淨消滅 1 股總花費高達 <span class='num'>369.25 美元</span>（扣掉員工繳回的 <span class='num'>4.00 億</span>行權現金，淨代價仍要 <span class='num'>269.25 美元</span>）。</li>
+<li>2026 年前九個月花 <span class='num'>2.33 億</span>買回 <span class='num'>110 萬股</span>（均價 <span class='num'>211.82 美元</span>；第三季更追高到均價 <span class='num'>269.15 美元</span>買回 <span class='num'>18.39 萬股</span>），但員工行權發出 <span class='num'>800 萬股</span>，流通股數反而淨膨脹約 <span class='num'>700 萬股</span>。</li>
+<li>此外，2025 年底仍有 <span class='num'>4.94 億美元</span>未認列股票獎勵將於未來 1.7 年陸續入帳。</li>
+</ul>
+<div class='st-source'>出處：Texas Instruments (TXN)_2026-02-06_10-K.pdf p35、p46、p48；Texas Instruments (TXN)_2026-10-23_10-Q.pdf p20、p28、p31</div>
+<h3 class='st-subhead'>5. 增量毛利率（邊際毛利率）高達 <span class='num'>90.4%</span>，屬景氣上坡紅利，不可當常態</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>第三季每多賣 1 塊錢竟然有 9 毛變成毛利，這靠的是工廠變滿攤薄固定成本，景氣一轉會反方向重擊。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>性質判定：</strong>【景氣循環過渡紅利】（非永久獲利結構）。</li>
+<li>第三季比第二季多賣 <span class='num'>5.92 億美元</span>、毛利多 <span class='num'>5.35 億</span>，季增邊際毛利率高達 <span class='num'>90.37%</span>；年增邊際毛利率也達 <span class='num'>88.65%</span>（1,164 ÷ 1,313），遠高於公司長期目標 <span class='num'>75%</span>～<span class='num'>85%</span>（不含折舊）。</li>
+<li>第三季未靠業外一次性收益撐場面（業外淨收入僅 <span class='num'>7,200 萬美元</span>），獲利確為本業賺出，但高邊際毛利本身就是雙面刃。</li>
+</ul>
+<div class='st-source'>出處：Texas Instruments (TXN)_2026-10-23_10-Q.pdf p2、p24；Texas Instruments (TXN)_2026-10-21_財報新聞稿EX99.1.pdf p3</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <p class='lead-para'><strong class='leadin'>歷史真實反轉對照：</strong></p>
+<p class='lead-para'>上一輪類比晶片景氣反轉（2022 年高峰 → 2024 年谷底），TI 營收從 <span class='num'>200.28 億</span>跌到 <span class='num'>156.41 億</span>（<span class='num'>-21.90%</span>），毛利率從 <span class='num'>68.76%</span> 掉到 <span class='num'>58.14%</span>（<span class='num'>-10.6 個百分點</span>），每股盈餘從 <span class='num'>9.41 美元</span>腰斬到 <span class='num'>5.20 美元</span>（<span class='num'>-44.74%</span>）。</p>
+<p class='lead-para'>原報告把「最傷情境」設在分母只砍 <span class='num'>10%</span>（11.24 → <span class='num'>10.12 美元</span>），顯然過於溫柔，頂多算得上「中度反轉」。考量本輪有 AI 資料中心（占 <span class='num'>13%</span>）與 300mm 晶圓成本優勢提供一定下檔緩衝，重新校準三層真實壓力情境如下（同步標示距現價 <span class='num'>274.31 美元</span>與距 52 週高點 <span class='num'>332.28 美元</span>之累計跌幅）：</p>
+<h3 class='st-subhead'>1. 中度反轉（成長放緩／小幅下修＋殺回保守折價倍數）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設：</strong>2027 年第一季財測轉弱或漲價落空，分母下修 <span class='num'>10%</span> 至 <span class='num'>10.12 美元</span>，本益比殺回 <span class='num'>20.0 倍</span>（略低於 <span class='num'>20.87 倍</span>中樞與對手 ADI）。</li>
+<li><strong class='leadin'>壓測股價：</strong><span class='num'>202.32 美元</span>（距現價 <span class='num'>-26.24%</span>｜距 52 週高點累計 <span class='num'>-39.11%</span>）。</li>
+<li><strong class='leadin'>觸發條件：</strong>第一季營收財測低於 <span class='num'>57.5 億</span>、或執行長 1 月法說會坦言 2027 年無法漲價。</li>
+</ul>
+<h3 class='st-subhead'>2. 標準循環修正（景氣轉彎＋產能降載壓縮毛利率）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設：</strong>工業與車用補庫存結束、中國反傾銷干擾，分母明顯下修 <span class='num'>22%</span> 至 <span class='num'>8.77 美元</span>（退回約 2026 全年水準附近），市場恐慌殺倍數至 <span class='num'>18.5 倍</span>。</li>
+<li><strong class='leadin'>壓測股價：</strong><span class='num'>162.19 美元</span>（距現價 <span class='num'>-40.87%</span>｜距 52 週高點累計 <span class='num'>-51.19%</span>）。</li>
+<li><strong class='leadin'>觸發條件：</strong>毛利率跌破 <span class='num'>61%</span>、存貨天數反彈回 <span class='num'>210 天</span>以上、2027 全年每股盈餘共識大砍兩成。</li>
+</ul>
+<h3 class='st-subhead'>3. 戴維斯雙殺（總經衰退＋AI 投資降溫＋中美貿易惡化，屬極端尾部風險）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設：</strong>資料中心資本支出急凍疊加中國市場受創，分母重摔 <span class='num'>35%</span> 至 <span class='num'>7.31 美元</span>（退回 2023 年水準附近），恐慌期倍數壓至十年最低 <span class='num'>18.0 倍</span>。</li>
+<li><strong class='leadin'>壓測股價：</strong><span class='num'>131.51 美元</span>（距現價 <span class='num'>-52.06%</span>｜距 52 週高點累計 <span class='num'>-60.42%</span>）。</li>
+<li><strong class='leadin'>觸發條件：</strong>美國經濟衰退、AI 伺服器需求急踩煞車、且中美關稅戰全面升級。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1. 現在買不買（賠率與倉位態度）：</strong>【等正常回檔小試】</h3>
+<ul class='main-list detail-block'>
+<li>現價 <span class='num'>274.31 美元</span>已經高過原報告過熱線（<span class='num'>269.76 美元</span>），往上到過熱分批賣出區中點（<span class='num'>292.5 美元</span>）僅剩約 <span class='num'>+6.6%</span> 空間，往下光是純殺倍數回中樞（<span class='num'>234.58 美元</span>）就要跌 <span class='num'>-14.5%</span>、中度反轉跌 <span class='num'>-26.2%</span>，賠率極差。</li>
+<li><strong class='leadin'>策略：</strong>現在空手觀望、不追高；等大盤或類股正常震盪回測至試單區再分批上車，並用早期紅線控風險，不硬等遙遠的崩盤價。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 壓測後的雙軌進場區（價位由下往上不倒掛）：</strong></h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>可觸及的試單區（正常震盪買得到）：</strong>215 ～ <span class='num'>232 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應現有分母 <span class='num'>11.24 美元</span>的 <span class='num'>19.1 倍</span>～<span class='num'>20.6 倍</span>，剛好落在校準中樞 <span class='num'>234.58 美元</span>（<span class='num'>20.87 倍</span>）與對標 ADI <span class='num'>20.25 倍</span>（<span class='num'>227.61 美元</span>）的下方，距現價回檔約 <span class='num'>15.4%</span>～<span class='num'>21.6%</span>。以 TI 近期單月波動幅度（11 月曾單日跌逾 <span class='num'>10%</span>、11/24 跌至 <span class='num'>258 美元</span>），遇到大盤修正或 1 月政策雜音時完全有機會碰到。</li>
+<li><strong class='leadin'>操作節奏：</strong>進入此區先買目標倉位的 1/4～1/3，進場後靠下方「早期先跑紅線」做風控停損。</li>
+</ul>
+<li><strong class='leadin'>極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>175 ～ <span class='num'>195 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應現有分母 <span class='num'>15.6 倍</span>～<span class='num'>17.3 倍</span>（或分母打八折後的約 <span class='num'>20 倍</span>），落在「中度反轉（<span class='num'>202 美元</span>）」與「標準循環修正（<span class='num'>162 美元</span>）」之間，已提前把獲利下修算進去，距現價 <span class='num'>-36.2%</span>～<span class='num'>-28.9%</span>。</li>
+<li><strong class='leadin'>操作節奏：</strong>這是市場恐慌錯殺時的加碼備案，不當成首次進場前提；若真的跌到此區且基本面未觸發長期破壞紅線，可把倉位補到目標的 2/3 以上。</li>
+</ul>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3. 兩種賣出時機：</strong></h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賺錢賣（過熱分批出場區）：</strong>280 ～ <span class='num'>305 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應現有分母 <span class='num'>24.9 倍</span>～<span class='num'>27.1 倍</span>，已明顯高出過熱線（<span class='num'>269.76 美元</span>）並逼近五年歷史中位數（<span class='num'>301.46 美元</span>），進入景氣高峰給出過熱倍數的風險區，持有者應分批獲利了結。</li>
+</ul>
+<li><strong class='leadin'>認錯／避險賣（早期先跑紅線，按時間順序，中紅線就先減碼或走人，不等股價跌爛）：</strong></li>
+<ul class='sub-list'>
+<li>1. 【2026-12-31 ～ 2027-01-10｜政策雙大限】美國國會未能延長 CHIPS <span class='num'>35%</span> 投資抵減開工期限，且 1/10 中美貿易休兵破裂、中國商務部正式公告重啟對美類比晶片反傾銷調查並點名衝擊 TI 產品線。</li>
+<li>2. 【約 2027-01-26｜第四季財報與法說會】2027 年第一季營收財測中間值低於 <span class='num'>57.5 億美元</span>（季減逾 <span class='num'>5%</span>），或第四季毛利率跌破 <span class='num'>63.0%</span>，或執行長坦言 2027 年價格轉跌／客戶開始砍單。</li>
+<li>3. 【2027-02-04 ～ 2 月中｜收購期限與資本管理說明】中國市場監管總局否決 Silicon Labs 收購案（觸發 <span class='num'>4.99 億</span>分手費與 <span class='num'>20 億</span>債 <span class='num'>101%</span> 強制買回），或 2 月資本管理會議宣布 2027 年資本支出大幅跳升超過 <span class='num'>35 億美元</span>卻未同步上調營收展望。</li>
+<li>4. 【2027-02 下旬｜2026 年 10-K 公布】存貨天數反彈突破 <span class='num'>210 天</span>且金額再創新高（逾 <span class='num'>49 億</span>），或未來四季每股盈餘共識跌破 <span class='num'>10.50 美元</span>，或 2026 年純本業扣補貼與股票獎勵後的真實自由現金流無法覆蓋年化 <span class='num'>55.6 億</span>股利。</li>
+</ul>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_TXN_qa_v2';
+  const TOTAL_QA = 29;
+  const TICKER = 'TXN';
+  const VAL_META = {"current": 274.31, "cheap": 202.32, "mid": 234.58, "hot": 269.76, "label": "過熱區", "note": "中樞採上輪高峰 2022 年底 20.87 倍（貼近對手 ADI 20.25 倍）；若分母打七五折至 $8.43，現價本益比將達 32.5 倍", "scenarios": [{"name": "最傷情境下緣 (18.0x)", "price": "$182.09", "diff": "-33.6%", "tone": "red"}, {"name": "最傷情境上緣 (20.25x)", "price": "$204.89", "diff": "-25.3%", "tone": "red"}, {"name": "合理中樞 (20.87x)", "price": "$234.58", "diff": "-14.5%", "tone": "blue"}, {"name": "最好情境 (23.20x)", "price": "$286.84", "diff": "+4.6%", "tone": "green"}, {"name": "華爾街目標中位 (30.2x)", "price": "$340.00", "diff": "+23.9%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 274.31, "panic_low": 175, "panic_high": 195, "entry_low": 215, "entry_high": 232, "mid": 234.58, "sell_low": 280, "sell_high": 305};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
