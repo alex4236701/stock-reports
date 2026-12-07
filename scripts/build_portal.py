@@ -1549,7 +1549,7 @@ def render_portal_index(registry: list[dict]):
                     badge_label, badge_tone = "賣出", "red"
                 else:
                     diff_pct = (sr["entry_high"] / cur_p - 1) * 100
-                    badge_label, badge_tone = f"觀望｜距試單 {diff_pct:.1f}%", "muted"
+                    badge_label, badge_tone = f"觀望｜距試單 {diff_pct:.1f}%", "blue"
                 st_mini_bar = f"""
                 <div class="mini-ruler" style="margin-top:6px">
                   <div class="mini-bar">
@@ -1701,7 +1701,7 @@ def render_portal_index(registry: list[dict]):
   .sc-price-box {{ text-align: right; }}
   .sc-cur {{ font-size: 20px; font-weight: 800; color: var(--text-bright); }}
 
-  .badge {{ display: inline-flex; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; margin-top: 3px; }}
+  .badge {{ display: inline-flex; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; margin-top: 3px; white-space: nowrap; }}
   .badge.tone-amber {{ background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }}
   .badge.tone-green {{ background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }}
   .badge.tone-red {{ background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }}
@@ -1750,7 +1750,7 @@ def render_portal_index(registry: list[dict]):
     <button class="f-btn active" onclick="setMode('ALL', this)">全部 ({total_stocks})</button>
     <button class="f-btn" onclick="setMode('STRESS', this)">🛡️ 已做反方壓測 ({total_stress})</button>
     <button class="f-btn" onclick="setMode('BUY', this)">🟢 試單 / 加碼 / 便宜</button>
-    <button class="f-btn" onclick="setMode('WAIT', this)">⚪ 觀望 / 合理</button>
+    <button class="f-btn" onclick="setMode('WAIT', this)">🔵 觀望 / 合理</button>
     <button class="f-btn" onclick="setMode('SELL', this)">🔴 賣出 / 過熱</button>
   </div>
 
@@ -1826,7 +1826,7 @@ def render_portal_index(registry: list[dict]):
           else {{
             const diffPct = ((srEh / p - 1) * 100).toFixed(1);
             label = `觀望｜距試單 ${{diffPct}}%`;
-            tone = 'muted';
+            tone = 'blue';
           }}
           card.dataset.status = label;
           if (badge) {{ badge.textContent = label; badge.className = 'badge tone-' + tone; }}
