@@ -909,7 +909,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>{html.escape(ticker)} 投研閱讀儀表板｜{html.escape(ov.get('company_name',''))}</title>
+<title>{html.escape(ticker)} 投資研究閱讀儀表板｜{html.escape(ov.get('company_name',''))}</title>
 <style>
   :root, [data-theme="dark"] {{
     --bg: #0b0f17;
@@ -1659,7 +1659,7 @@ def render_portal_index(registry: list[dict]):
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>美股快速看懂｜投研儀表板總覽大廳</title>
+<title>美股快速看懂｜投資研究儀表板總覽大廳</title>
 <style>
   :root, [data-theme="dark"] {{
     --bg: #0b0f17;
@@ -1781,8 +1781,8 @@ def render_portal_index(registry: list[dict]):
 <header class="topbar">
   <div class="topbar-inner">
     <div>
-      <div class="portal-title">📊 美股快速看懂｜投研儀表板</div>
-      <div class="portal-sub">整合第 1～4 階段、追蹤清單、待查疑問與反方壓力測試</div>
+      <div class="portal-title">📊 美股快速看懂｜投資研究儀表板</div>
+      <div class="portal-sub">整合 Claude 第 1～4 階段研究、追蹤清單、待查疑問與反方壓力測試</div>
     </div>
     <div class="controls">
       <input id="qBox" class="search-box" type="search" placeholder="搜尋股票代號或名稱…" oninput="applyFilter()" />
