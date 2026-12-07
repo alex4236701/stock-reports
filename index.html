@@ -139,7 +139,7 @@
   <div class="stats-row">
     <div class="stat-box"><div class="stat-k">已收錄個股</div><div class="stat-v mono">5 檔</div></div>
     <div class="stat-box"><div class="stat-k">已完成反方壓測</div><div class="stat-v mono">5 檔</div></div>
-    <div class="stat-box"><div class="stat-k">最後更新時間</div><div class="stat-v mono" style="font-size:18px;margin-top:6px">2026-12-08 04:31</div></div>
+    <div class="stat-box"><div class="stat-k">最後更新時間</div><div class="stat-v mono" style="font-size:18px;margin-top:6px">2026-12-08 04:41</div></div>
   </div>
 
   <div class="filter-bar">
@@ -158,7 +158,7 @@
            data-mid="226.47"
            data-hot="264.02" data-sr-low="118.80" data-sr-high="318.00" data-sr-ph="160" data-sr-eh="200" data-sr-sl="265"
            data-search="cohr coherent corp. ai 光通訊與雷射垂直整合大廠"
-           data-status="觀望｜距試單 -18.1%"
+           data-action="WAIT"
            data-stress="1">
           <div class="sc-top">
             <div class="sc-id">
@@ -218,7 +218,7 @@
            data-mid="69.4"
            data-hot="77.02" data-sr-low="21.12" data-sr-high="81.62" data-sr-ph="29.5" data-sr-eh="37.5" data-sr-sl="65.0"
            data-search="uctt ultra clean holdings, inc. 半導體設備管路模組與零組件清洗代工大廠"
-           data-status="試單"
+           data-action="BUY"
            data-stress="1">
           <div class="sc-top">
             <div class="sc-id">
@@ -278,7 +278,7 @@
            data-mid="121.44"
            data-hot="132.94" data-sr-low="75.68" data-sr-high="153.70" data-sr-ph="95" data-sr-eh="110" data-sr-sl="133"
            data-search="crus cirrus logic, inc. 蘋果 iphone 音訊與混合訊號晶片核心供應商"
-           data-status="觀望｜距試單 -7.8%"
+           data-action="WAIT"
            data-stress="1">
           <div class="sc-top">
             <div class="sc-id">
@@ -338,7 +338,7 @@
            data-mid="143.72"
            data-hot="158.09" data-sr-low="52.80" data-sr-high="167.48" data-sr-ph="72" data-sr-eh="92" data-sr-sl="140"
            data-search="crdo credo technology group ai 機房高速主動式電纜（aec）龍頭與光學連線晶片廠"
-           data-status="觀望｜距試單 -2.9%"
+           data-action="WAIT"
            data-stress="1">
           <div class="sc-top">
             <div class="sc-id">
@@ -398,7 +398,7 @@
            data-mid="79.62"
            data-hot="92.79" data-sr-low="47.52" data-sr-high="108.12" data-sr-ph="59.0" data-sr-eh="69.0" data-sr-sl="92.0"
            data-search="swks skyworks solutions, inc. 併購 qorvo 的蘋果射頻前端供應商，轉型佈局資料中心與國防晶片"
-           data-status="觀望｜距試單 -15.5%"
+           data-action="WAIT"
            data-stress="1">
           <div class="sc-top">
             <div class="sc-id">
@@ -468,11 +468,9 @@
     document.querySelectorAll('.stock-card').forEach(card => {
       const matchKw = !kw || card.dataset.search.includes(kw);
       let matchMode = true;
-      const st = card.dataset.status || '';
+      const act = card.dataset.action || 'WAIT';
       if (curMode === 'STRESS') matchMode = card.dataset.stress === '1';
-      else if (curMode === 'BUY') matchMode = st.includes('試單') || st.includes('加碼') || st.includes('便宜');
-      else if (curMode === 'WAIT') matchMode = st.includes('觀望') || st.includes('合理');
-      else if (curMode === 'SELL') matchMode = st.includes('賣出') || st.includes('過熱');
+      else if (curMode !== 'ALL') matchMode = act === curMode;
       card.style.display = (matchKw && matchMode) ? '' : 'none';
     });
   }
@@ -515,23 +513,24 @@
           const spct = Math.max(3, Math.min(97, (p - srLow) / (srHigh - srLow) * 100));
           const sdot = card.querySelector('.st-mini-dot');
           if (sdot) sdot.style.left = spct.toFixed(1) + '%';
-          let label = '', tone = 'muted';
-          if (p <= srPh) { label = '加碼'; tone = 'purple'; }
-          else if (p <= srEh) { label = '試單'; tone = 'green'; }
-          else if (p >= srSl) { label = '賣出'; tone = 'red'; }
+          let label = '', tone = 'blue', act = 'WAIT';
+          if (p <= srPh) { label = '加碼'; tone = 'purple'; act = 'BUY'; }
+          else if (p <= srEh) { label = '試單'; tone = 'green'; act = 'BUY'; }
+          else if (p >= srSl) { label = '賣出'; tone = 'red'; act = 'SELL'; }
           else {
             const diffPct = ((srEh / p - 1) * 100).toFixed(1);
             label = `觀望｜距試單 ${diffPct}%`;
             tone = 'blue';
+            act = 'WAIT';
           }
-          card.dataset.status = label;
+          card.dataset.action = act;
           if (badge) { badge.textContent = label; badge.className = 'badge tone-' + tone; }
         } else if (!isNaN(cheap) && !isNaN(mid) && !isNaN(hot)) {
-          let label = '過熱', tone = 'red';
-          if (p < cheap) { label = '便宜'; tone = 'green'; }
-          else if (p < mid) { label = '合理偏便宜'; tone = 'blue'; }
-          else if (p < hot) { label = '合理偏貴'; tone = 'amber'; }
-          card.dataset.status = label;
+          let label = '過熱', tone = 'red', act = 'SELL';
+          if (p < cheap) { label = '便宜'; tone = 'green'; act = 'BUY'; }
+          else if (p < mid) { label = '合理偏便宜'; tone = 'blue'; act = 'WAIT'; }
+          else if (p < hot) { label = '合理偏貴'; tone = 'amber'; act = 'WAIT'; }
+          card.dataset.action = act;
           if (badge) { badge.textContent = label; badge.className = 'badge tone-' + tone; }
         }
         const dEl = card.querySelector('.sc-date');
