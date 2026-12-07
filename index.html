@@ -89,6 +89,54 @@
     transition: transform 0.15s, border-color 0.15s;
   }
   .stock-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  @keyframes pulsePurple {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.45), 0 0 22px rgba(139, 92, 246, 0.28); }
+    50% { box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.85), 0 0 34px rgba(139, 92, 246, 0.50); }
+  }
+  .stock-card.alert-panic {
+    border-color: #a78bfa;
+    background: linear-gradient(180deg, rgba(139, 92, 246, 0.16), var(--card) 65%);
+    animation: pulsePurple 2.6s ease-in-out infinite;
+  }
+  .stock-card.alert-entry {
+    border-color: rgba(16, 185, 129, 0.65);
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), var(--card) 55%);
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.14);
+  }
+  .stock-card.alert-sell {
+    border-color: rgba(244, 63, 94, 0.65);
+    background: linear-gradient(180deg, rgba(244, 63, 94, 0.08), var(--card) 55%);
+    box-shadow: 0 0 18px rgba(244, 63, 94, 0.14);
+  }
+  .alert-banner {
+    display: none;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-left: 4px solid var(--green);
+    border-radius: 12px;
+    padding: 12px 18px;
+    margin-bottom: 18px;
+    font-size: 13.5px;
+    box-shadow: var(--shadow);
+  }
+  .alert-banner.has-panic { border-left-color: #a78bfa; }
+  .ab-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ab-title { font-weight: 700; color: var(--text-bright); }
+  .ab-chip {
+    text-decoration: none;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    transition: opacity 0.15s;
+  }
+  .ab-chip:hover { opacity: 0.8; }
+  .ab-chip.panic { background: rgba(167, 139, 250, 0.20); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.5); }
+  .ab-chip.entry { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.45); }
+  .ab-chip.sell { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.45); }
   .sc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
   .sc-id { display: flex; align-items: center; gap: 12px; }
   .ticker-pill { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; font-weight: 800; padding: 6px 12px; border-radius: 8px; font-size: 15px; letter-spacing: 0.8px; }
@@ -139,8 +187,10 @@
   <div class="stats-row">
     <div class="stat-box"><div class="stat-k">已收錄個股</div><div class="stat-v mono">5 檔</div></div>
     <div class="stat-box"><div class="stat-k">已完成反方壓測</div><div class="stat-v mono">5 檔</div></div>
-    <div class="stat-box"><div class="stat-k">最後更新時間</div><div class="stat-v mono" style="font-size:18px;margin-top:6px">2026-12-08 04:41</div></div>
+    <div class="stat-box"><div class="stat-k">最後更新時間</div><div class="stat-v mono" style="font-size:18px;margin-top:6px">2026-12-08 04:51</div></div>
   </div>
+
+  <div id="alertBanner" class="alert-banner"></div>
 
   <div class="filter-bar">
     <button class="f-btn active" onclick="setMode('ALL', this)">全部 (5)</button>
@@ -509,37 +559,84 @@
         const srEh = parseFloat(card.dataset.srEh);
         const srSl = parseFloat(card.dataset.srSl);
         const badge = card.querySelector('.badge');
+        card.classList.remove('alert-panic', 'alert-entry', 'alert-sell');
+        let prio = 3, dist = 999;
         if (!isNaN(srLow) && !isNaN(srHigh) && srHigh > srLow) {
           const spct = Math.max(3, Math.min(97, (p - srLow) / (srHigh - srLow) * 100));
           const sdot = card.querySelector('.st-mini-dot');
           if (sdot) sdot.style.left = spct.toFixed(1) + '%';
           let label = '', tone = 'blue', act = 'WAIT';
-          if (p <= srPh) { label = '加碼'; tone = 'purple'; act = 'BUY'; }
-          else if (p <= srEh) { label = '試單'; tone = 'green'; act = 'BUY'; }
-          else if (p >= srSl) { label = '賣出'; tone = 'red'; act = 'SELL'; }
+          if (p <= srPh) { label = '加碼'; tone = 'purple'; act = 'BUY'; prio = 0; card.classList.add('alert-panic'); }
+          else if (p <= srEh) { label = '試單'; tone = 'green'; act = 'BUY'; prio = 1; card.classList.add('alert-entry'); }
+          else if (p >= srSl) { label = '賣出'; tone = 'red'; act = 'SELL'; prio = 2; card.classList.add('alert-sell'); }
           else {
-            const diffPct = ((srEh / p - 1) * 100).toFixed(1);
-            label = `觀望｜距試單 ${diffPct}%`;
+            const diffPct = ((srEh / p - 1) * 100);
+            label = `觀望｜距試單 ${diffPct.toFixed(1)}%`;
             tone = 'blue';
             act = 'WAIT';
+            prio = 3;
+            dist = Math.abs(diffPct);
           }
           card.dataset.action = act;
           if (badge) { badge.textContent = label; badge.className = 'badge tone-' + tone; }
         } else if (!isNaN(cheap) && !isNaN(mid) && !isNaN(hot)) {
           let label = '過熱', tone = 'red', act = 'SELL';
-          if (p < cheap) { label = '便宜'; tone = 'green'; act = 'BUY'; }
-          else if (p < mid) { label = '合理偏便宜'; tone = 'blue'; act = 'WAIT'; }
-          else if (p < hot) { label = '合理偏貴'; tone = 'amber'; act = 'WAIT'; }
+          if (p < cheap) { label = '便宜'; tone = 'green'; act = 'BUY'; prio = 1; card.classList.add('alert-entry'); }
+          else if (p < mid) { label = '合理偏便宜'; tone = 'blue'; act = 'WAIT'; prio = 3; dist = Math.abs((cheap / p - 1) * 100); }
+          else if (p < hot) { label = '合理偏貴'; tone = 'amber'; act = 'WAIT'; prio = 3; dist = Math.abs((cheap / p - 1) * 100); }
+          else { prio = 2; card.classList.add('alert-sell'); }
           card.dataset.action = act;
           if (badge) { badge.textContent = label; badge.className = 'badge tone-' + tone; }
         }
+        card.dataset.prio = String(prio);
+        card.dataset.dist = dist.toFixed(2);
         const dEl = card.querySelector('.sc-date');
         if (dEl) {
           const chg = typeof info.change_pct === 'number' ? ` (${info.change_pct >= 0 ? '+' : ''}${info.change_pct.toFixed(2)}%)` : '';
           dEl.textContent = `最新收盤：${info.date}${chg}`;
         }
       });
+      sortAndRenderAlerts();
     } catch (e) {}
+  }
+
+  function sortAndRenderAlerts() {
+    const grid = document.getElementById('cardsGrid');
+    const cards = Array.from(grid.querySelectorAll('.stock-card'));
+    cards.sort((a, b) => {
+      const pa = parseInt(a.dataset.prio || '3', 10);
+      const pb = parseInt(b.dataset.prio || '3', 10);
+      if (pa !== pb) return pa - pb;
+      return parseFloat(a.dataset.dist || '999') - parseFloat(b.dataset.dist || '999');
+    });
+    cards.forEach(c => grid.appendChild(c));
+
+    const panicList = [], entryList = [], sellList = [];
+    cards.forEach(c => {
+      const tk = c.dataset.ticker;
+      const href = c.getAttribute('href');
+      if (c.classList.contains('alert-panic')) panicList.push({ tk, href });
+      else if (c.classList.contains('alert-entry')) entryList.push({ tk, href });
+      else if (c.classList.contains('alert-sell')) sellList.push({ tk, href });
+    });
+    const banner = document.getElementById('alertBanner');
+    if (!panicList.length && !entryList.length && !sellList.length) {
+      banner.style.display = 'none';
+      return;
+    }
+    let htmlParts = [];
+    if (panicList.length) {
+      htmlParts.push(`<div class="ab-group"><span class="ab-title">🟣 加碼區：</span>${panicList.map(x => `<a class="ab-chip panic mono" href="${x.href}">${x.tk}</a>`).join('')}</div>`);
+    }
+    if (entryList.length) {
+      htmlParts.push(`<div class="ab-group"><span class="ab-title">🟢 試單／便宜區：</span>${entryList.map(x => `<a class="ab-chip entry mono" href="${x.href}">${x.tk}</a>`).join('')}</div>`);
+    }
+    if (sellList.length) {
+      htmlParts.push(`<div class="ab-group"><span class="ab-title">🔴 賣出／過熱區：</span>${sellList.map(x => `<a class="ab-chip sell mono" href="${x.href}">${x.tk}</a>`).join('')}</div>`);
+    }
+    banner.innerHTML = htmlParts.join('');
+    banner.classList.toggle('has-panic', panicList.length > 0);
+    banner.style.display = 'flex';
   }
   syncPortalPrices();
 </script>
