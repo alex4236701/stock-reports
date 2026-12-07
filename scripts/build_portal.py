@@ -911,6 +911,8 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
 <title>{html.escape(ticker)} 投資研究閱讀儀表板｜{html.escape(ov.get('company_name',''))}</title>
 <style>
   :root, [data-theme="dark"] {{
@@ -1185,8 +1187,8 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   .r-fair {{ background: linear-gradient(90deg, #2563eb, #3b82f6); }}
   .r-hot {{ background: linear-gradient(90deg, #e11d48, #f43f5e); }}
   .ruler-pin {{ position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }}
-  .pin-tag {{ background: var(--text-bright); color: var(--bg); font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 6px; white-space: nowrap; }}
-  .pin-line {{ width: 2px; height: 44px; background: var(--text-bright); }}
+  .pin-tag {{ background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }}
+  .pin-line {{ width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }}
   .ruler-tick {{ position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; }}
   .mid-tick {{ color: var(--accent); font-weight: 700; }}
   .val-note {{ font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }}
@@ -1666,6 +1668,8 @@ def render_portal_index(registry: list[dict]):
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
 <title>美股快速看懂｜投資研究儀表板總覽大廳</title>
 <style>
   :root, [data-theme="dark"] {{
