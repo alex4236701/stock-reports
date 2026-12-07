@@ -1,0 +1,1627 @@
+import sys
+import re
+import html
+import json
+from pathlib import Path
+from datetime import datetime
+
+REPO_ROOT = Path(r"C:\Users\yomin\stock-reports")
+SOURCE_ROOT = Path(r"C:\Users\yomin\OneDrive\Desktop\美股個股 基本面研究PDF資料")
+OVERVIEWS_DIR = REPO_ROOT / "data" / "overviews"
+REGISTRY_PATH = REPO_ROOT / "data" / "registry.json"
+STOCKS_OUT_DIR = REPO_ROOT / "stocks"
+
+def find_latest_file(folder: Path, patterns: list[str]) -> Path | None:
+    if not folder.exists():
+        return None
+    candidates = []
+    for f in folder.glob("*.txt"):
+        name = f.name
+        for pat in patterns:
+            if re.search(pat, name):
+                m = re.search(r"(\d{4}-\d{2}-\d{2})", name)
+                date_key = m.group(1) if m else "0000-00-00"
+                candidates.append((date_key, f.stat().st_mtime, f))
+                break
+    if not candidates:
+        return None
+    candidates.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    return candidates[0][2]
+
+def read_text(p: Path) -> str:
+    return p.read_text(encoding="utf-8-sig").replace("\r\n", "\n").strip()
+
+def parse_stage(text: str):
+    lines = text.split("\n")
+    title = lines[0].strip() if lines else ""
+    meta_lines = []
+    idx = 1
+    while idx < len(lines):
+        s = lines[idx].strip()
+        if not s:
+            idx += 1
+            continue
+        if s.startswith(("（", "(", "補充：", "查詢日")):
+            meta_lines.append(s)
+            idx += 1
+        else:
+            break
+
+    sections = []
+    current = {"heading": None, "type": "normal", "lines": []}
+
+    heading_patterns = [
+        r"^重點卡$",
+        r"^寫完後的大事.*$",
+        r"^[0-9０-９]+[、\.．].+$",
+        r"^【.+】$",
+    ]
+
+    def is_heading(line_str: str, prev_blank: bool, next_blank: bool) -> bool:
+        if not line_str:
+            return False
+        for hp in heading_patterns:
+            if re.match(hp, line_str):
+                return True
+        if (
+            prev_blank
+            and next_blank
+            and len(line_str) <= 28
+            and not line_str.startswith(("・", "－", "-", "　", "（", "(", "這代表", "這一題", "這對你代表", "重點：", "結論", "小結", "補充", "以上是"))
+            and "。" not in line_str
+            and "：" not in line_str
+        ):
+            return True
+        return False
+
+    body_lines = lines[idx:]
+    for i, raw in enumerate(body_lines):
+        s = raw.strip()
+        if re.match(r"^出處(\s|（|\(|：|$)", s):
+            break
+        prev_blank = (i == 0) or (body_lines[i - 1].strip() == "")
+        next_blank = (i == len(body_lines) - 1) or (body_lines[i + 1].strip() == "")
+        if is_heading(s, prev_blank, next_blank):
+            if current["heading"] or any(l.strip() for l in current["lines"]):
+                sections.append(current)
+            sec_type = "normal"
+            if s == "重點卡":
+                sec_type = "summary"
+            elif s.startswith("寫完後的大事"):
+                sec_type = "updates"
+            elif s == "三家各像什麼":
+                sec_type = "competitors"
+            current = {"heading": s, "type": sec_type, "lines": []}
+        else:
+            current["lines"].append(raw)
+
+    if current["heading"] or any(l.strip() for l in current["lines"]):
+        sections.append(current)
+
+    return {"title": title, "meta": meta_lines, "sections": sections}
+
+def parse_tracking(text: str):
+    lines = text.split("\n")
+    title = lines[0].strip()
+    meta = []
+    items = []
+    cur = None
+    for line in lines[1:]:
+        s = line.strip()
+        if not s:
+            continue
+        m = re.match(r"^(\d+)[\.、]\s*(.+)$", s)
+        if m:
+            if cur:
+                items.append(cur)
+            cur = {"num": m.group(1), "title": m.group(2), "fields": []}
+        elif cur is not None:
+            if "：" in s:
+                k, v = s.split("：", 1)
+                cur["fields"].append((k.strip(), v.strip()))
+            else:
+                cur["fields"].append(("", s))
+        else:
+            meta.append(s)
+    if cur:
+        items.append(cur)
+    return {"title": title, "meta": meta, "items": items}
+
+def parse_questions(text: str):
+    lines = text.split("\n")
+    title = lines[0].strip()
+    meta = []
+    groups = []
+    cur_group = None
+    cur_item = None
+
+    for line in lines[1:]:
+        s = line.strip()
+        if not s:
+            continue
+        if s.startswith("【") and s.endswith("】"):
+            if cur_item and cur_group:
+                cur_group["items"].append(cur_item)
+                cur_item = None
+            if cur_group:
+                groups.append(cur_group)
+            cur_group = {"name": s.strip("【】"), "items": []}
+        elif re.match(r"^\d+[、\.]", s):
+            if cur_group is None:
+                cur_group = {"name": "待查項目", "items": []}
+            if cur_item:
+                cur_group["items"].append(cur_item)
+            cur_item = {"main": s, "notes": []}
+        elif cur_item is not None:
+            cur_item["notes"].append(s)
+        else:
+            meta.append(s)
+
+    if cur_item and cur_group:
+        cur_group["items"].append(cur_item)
+    if cur_group:
+        groups.append(cur_group)
+    return {"title": title, "meta": meta, "groups": groups}
+
+def parse_stress_test(text: str):
+    lines = text.split("\n")
+    title = lines[0].strip() if lines else "反方壓力測試"
+    meta_lines = []
+    verify_note = ""
+    idx = 1
+    while idx < len(lines):
+        s = lines[idx].strip()
+        if not s:
+            idx += 1
+            continue
+        if re.match(r"^={5,}$", s):
+            break
+        meta_lines.append(s)
+        idx += 1
+
+    sections = []
+    current = {"heading": None, "type": "normal", "lines": []}
+    i = idx
+    while i < len(lines):
+        s = lines[i].strip()
+        if s.startswith("驗算聲明："):
+            verify_note = s
+            i += 1
+            continue
+        if re.match(r"^-{5,}$", s):
+            i += 1
+            continue
+        if re.match(r"^={5,}$", s) and i + 2 < len(lines) and re.match(r"^={5,}$", lines[i + 2].strip()):
+            heading = lines[i + 1].strip()
+            if heading.startswith("附錄：給 Claude"):
+                for rem in lines[i + 3:]:
+                    if rem.strip().startswith("驗算聲明："):
+                        verify_note = rem.strip()
+                break
+            if current["heading"] or any(l.strip() for l in current["lines"]):
+                sections.append(current)
+            sec_type = "summary" if "開頭總評" in heading else "normal"
+            current = {"heading": heading, "type": sec_type, "lines": []}
+            i += 3
+            continue
+        current["lines"].append(lines[i])
+        i += 1
+
+    if current["heading"] or any(l.strip() for l in current["lines"]):
+        sections.append(current)
+
+    return {"title": title, "meta": meta_lines, "verify_note": verify_note, "sections": sections}
+
+NUM_PATTERN = re.compile(
+    r"(?<![A-Za-z0-9_])("
+    r"[+\-－]?\$\d[\d,\.]*(?:\s*[億萬])?"
+    r"|[+\-－]?\d[\d,\.]*\s*(?:億美元|億人民幣|百萬美元|萬美元|美元|元人民幣|億|%|個百分點|倍|萬股|天)"
+    r")"
+)
+
+def highlight_numbers(escaped_text: str) -> str:
+    return NUM_PATTERN.sub(r"<span class='num'>\1</span>", escaped_text)
+
+def format_rich_html(text: str) -> str:
+    esc = html.escape(text)
+    if "：" in esc:
+        left, right = esc.split("：", 1)
+        if 1 <= len(left) <= 40 and "。" not in left:
+            return f"<strong class='leadin'>{highlight_numbers(left)}：</strong>{highlight_numbers(right)}"
+    return highlight_numbers(esc)
+
+def render_lines_html(lines: list[str], mark_lead_para: bool = False) -> str:
+    out = []
+    in_ul = False
+    in_sub_ul = False
+    first_para_done = False
+
+    def close_lists():
+        nonlocal in_ul, in_sub_ul
+        if in_sub_ul:
+            out.append("</ul>")
+            in_sub_ul = False
+        if in_ul:
+            out.append("</ul>")
+            in_ul = False
+
+    for raw in lines:
+        s = raw.strip()
+        if not s:
+            continue
+        if s.startswith("・"):
+            content = s[1:].strip()
+            if content.startswith(("這代表：", "這一題的結論：", "這對你代表：", "重點：")):
+                close_lists()
+                out.append(f"<div class='takeaway'><span class='tk-icon'>◆</span><div>{format_rich_html(content)}</div></div>")
+                continue
+            if in_sub_ul:
+                out.append("</ul>")
+                in_sub_ul = False
+            if not in_ul:
+                out.append("<ul class='main-list detail-block'>")
+                in_ul = True
+            out.append(f"<li>{format_rich_html(content)}</li>")
+        elif raw.startswith(("　－", "  －", "　-", "  -", "\t-")) or s.startswith("－"):
+            content = s.lstrip("－-").strip()
+            if not in_ul:
+                out.append("<ul class='main-list detail-block'>")
+                in_ul = True
+            if not in_sub_ul:
+                out.append("<ul class='sub-list'>")
+                in_sub_ul = True
+            out.append(f"<li>{format_rich_html(content)}</li>")
+        else:
+            close_lists()
+            if s.startswith(("這一題的結論：", "這代表：", "這對你代表：", "重點：", "小結：")):
+                out.append(f"<div class='takeaway'><span class='tk-icon'>◆</span><div>{format_rich_html(s)}</div></div>")
+            elif mark_lead_para and not first_para_done and not in_ul:
+                first_para_done = True
+                out.append(f"<p class='lead-para'>{format_rich_html(s)}</p>")
+            else:
+                out.append(f"<p class='body-para'>{format_rich_html(s)}</p>")
+
+    close_lists()
+    return "\n".join(out)
+
+def render_competitors_section(lines: list[str]) -> str:
+    cards = []
+    footer = []
+    for raw in lines:
+        s = raw.strip()
+        if not s:
+            continue
+        if s.startswith("・"):
+            content = s[1:].strip()
+            head, body = content.split("：", 1) if "：" in content else (content, "")
+            cards.append(f"""
+            <div class="comp-card">
+              <div class="comp-head">{highlight_numbers(html.escape(head))}</div>
+              <div class="comp-body">{highlight_numbers(html.escape(body))}</div>
+            </div>
+            """)
+        else:
+            footer.append(f"<div class='takeaway'><span class='tk-icon'>◆</span><div>{format_rich_html(s)}</div></div>")
+    return f"<div class='comp-grid'>{''.join(cards)}</div>{''.join(footer)}"
+
+def render_stress_lines_html(lines: list[str]) -> str:
+    out = []
+    in_ul = False
+    in_sub_ul = False
+
+    def close_lists():
+        nonlocal in_ul, in_sub_ul
+        if in_sub_ul:
+            out.append("</ul>")
+            in_sub_ul = False
+        if in_ul:
+            out.append("</ul>")
+            in_ul = False
+
+    def style_tags(text: str) -> str:
+        s = format_rich_html(text)
+        s = s.replace("【未爆新地雷】", "<span class='badge tone-red'>未爆新地雷</span> ")
+        s = s.replace("【已知硬傷／已部分反映】", "<span class='badge tone-amber'>已知硬傷／已部分反映</span> ")
+        s = re.sub(r"【(反向平衡[^】]*)】", r"<span class='badge tone-green'>\1</span>", s)
+        return s
+
+    for raw in lines:
+        s = raw.strip()
+        if not s:
+            continue
+        if re.match(r"^[0-9]+[、\.].+", s) and not raw.startswith(("　", "  ")):
+            close_lists()
+            out.append(f"<h3 class='st-subhead'>{style_tags(s)}</h3>")
+        elif s.startswith("【") and s.endswith("】"):
+            close_lists()
+            out.append(f"<h3 class='st-subhead'>{style_tags(s)}</h3>")
+        elif s.startswith("白話結論：") or s.startswith("・白話結論："):
+            close_lists()
+            clean = s.lstrip("・").strip()
+            out.append(f"<div class='takeaway'><span class='tk-icon'>◆</span><div>{style_tags(clean)}</div></div>")
+        elif s.startswith("・出處：") or s.startswith("出處："):
+            close_lists()
+            clean = s.lstrip("・").strip()
+            out.append(f"<div class='st-source'>{html.escape(clean)}</div>")
+        elif s.startswith("・"):
+            content = s[1:].strip()
+            if in_sub_ul:
+                out.append("</ul>")
+                in_sub_ul = False
+            if not in_ul:
+                out.append("<ul class='main-list detail-block'>")
+                in_ul = True
+            out.append(f"<li>{style_tags(content)}</li>")
+        elif raw.startswith(("　－", "  －", "　-", "  -", "\t-", "　1.", "　2.", "　3.", "　4.", "　5.")) or s.startswith("－"):
+            content = s.lstrip("－-").strip()
+            if not in_ul:
+                out.append("<ul class='main-list detail-block'>")
+                in_ul = True
+            if not in_sub_ul:
+                out.append("<ul class='sub-list'>")
+                in_sub_ul = True
+            out.append(f"<li>{style_tags(content)}</li>")
+        else:
+            close_lists()
+            out.append(f"<p class='lead-para'>{style_tags(s)}</p>")
+
+    close_lists()
+    return "\n".join(out)
+
+def build_valuation_html(vz: dict) -> str:
+    if not vz:
+        return ""
+    low_bound = round(vz["cheap"] * 0.82, 1)
+    high_bound = round(vz["hot"] * 1.18, 1)
+    span = high_bound - low_bound if high_bound > low_bound else 1
+    def pct(val):
+        return max(2, min(98, (val - low_bound) / span * 100))
+
+    p_cheap = pct(vz["cheap"])
+    p_mid = pct(vz["mid"])
+    p_hot = pct(vz["hot"])
+    p_cur = pct(vz["current"])
+
+    scenarios_html = ""
+    if vz.get("scenarios"):
+        sc_items = []
+        for sc in vz["scenarios"]:
+            tone = sc.get("tone", "blue")
+            sc_items.append(f"""
+            <div class="sc-item tone-{tone}">
+              <div class="sc-name">{html.escape(sc['name'])}</div>
+              <div class="sc-price">{html.escape(sc['price'])}</div>
+              <div class="sc-diff">{html.escape(sc['diff'])}</div>
+            </div>
+            """)
+        scenarios_html = f"<div class='sc-grid'>{''.join(sc_items)}</div>"
+
+    note_html = f"<div class='val-note'>{html.escape(vz['note'])}</div>" if vz.get("note") else ""
+
+    return f"""
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div class="val-main-price">
+          <span class="val-cur-num">${vz['current']:.2f}</span>
+          <span class="badge tone-amber">{html.escape(vz.get('label',''))}</span>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; ${vz['cheap']:.2f}</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>${vz['mid']:.2f}</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; ${vz['hot']:.2f}</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" style="left:{p_cur:.1f}%">
+          <div class="pin-tag">現價 ${vz['current']:.2f}</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:{p_cheap:.1f}%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:{p_hot - p_cheap:.1f}%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:{100 - p_hot:.1f}%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:{p_cheap:.1f}%">${vz['cheap']:.2f}</div>
+        <div class="ruler-tick mid-tick" style="left:{p_mid:.1f}%">▲ 中樞 ${vz['mid']:.2f}</div>
+        <div class="ruler-tick" style="left:{p_hot:.1f}%">${vz['hot']:.2f}</div>
+      </div>
+      {note_html}
+      {scenarios_html}
+    </section>
+    """
+
+def build_stress_overview_card(st_ov: dict) -> str:
+    if not st_ov:
+        return ""
+    zones_html = ""
+    for z in st_ov.get("action_zones", []):
+        tone = z.get("tone", "blue")
+        zones_html += f"""
+        <div class="az-item tone-{tone}">
+          <div class="az-label">{html.escape(z['label'])}</div>
+          <div class="az-price mono">{html.escape(z['price'])}</div>
+          <div class="az-sub">{html.escape(z['sub'])}</div>
+        </div>
+        """
+    crash_html = ""
+    for c in st_ov.get("crash_layers", []):
+        crash_html += f"""
+        <div class="crash-pill">
+          <span class="crash-name">{html.escape(c['name'])}</span>
+          <strong class="mono">{html.escape(c['price'])}</strong>
+          <span class="crash-diff">{html.escape(c['diff'])}</span>
+        </div>
+        """
+    rf_li = "".join(f"<li>{highlight_numbers(html.escape(x))}</li>" for x in st_ov.get("red_flags", []))
+    return f"""
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-{st_ov.get('verdict_tone','amber')}">操作態度</span>
+            <strong class="st-verdict-text">{html.escape(st_ov.get('verdict',''))}</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">{html.escape(st_ov.get('base_price_note',''))}</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      <div class="az-grid">{zones_html}</div>
+      <div class="crash-strip">{crash_html}</div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list">{rf_li}</ul>
+      </div>
+    </section>
+    """
+
+def build_stage_tab(key: str, st: dict, filename: str) -> str:
+    meta_html = ""
+    if st["meta"]:
+        meta_items = "".join(f"<li>{html.escape(m)}</li>" for m in st["meta"])
+        meta_html = f"""
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（{len(st['meta'])} 條）</summary>
+          <ul>{meta_items}</ul>
+        </details>
+        """
+    toc_links = []
+    sec_blocks = []
+    for i, sec in enumerate(st["sections"]):
+        sec_id = f"{key}-sec-{i}"
+        heading = sec["heading"]
+        if heading:
+            short_h = heading if len(heading) <= 20 else heading[:20] + "…"
+            toc_links.append(f'<a class="toc-link" href="#{sec_id}" data-target="{sec_id}">{html.escape(short_h)}</a>')
+        if sec["type"] == "summary":
+            body = render_lines_html(sec["lines"])
+            sec_blocks.append(f"""
+            <article id="{sec_id}" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              {body}
+            </article>
+            """)
+        elif sec["type"] == "updates":
+            body = render_lines_html(sec["lines"])
+            sec_blocks.append(f"""
+            <article id="{sec_id}" class="panel-card update-panel">
+              <div class="section-label amber">LATEST UPDATES｜{html.escape(heading)}</div>
+              {body}
+            </article>
+            """)
+        elif sec["type"] == "competitors":
+            body = render_competitors_section(sec["lines"])
+            sec_blocks.append(f"""
+            <article id="{sec_id}" class="panel-card content-panel">
+              <h2>{html.escape(heading)}</h2>
+              {body}
+            </article>
+            """)
+        else:
+            body = render_lines_html(sec["lines"], mark_lead_para=True)
+            h_html = f"<h2>{html.escape(heading)}</h2>" if heading else ""
+            sec_blocks.append(f"""
+            <article id="{sec_id}" class="panel-card content-panel">
+              {h_html}
+              {body}
+            </article>
+            """)
+    return f"""
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav">{''.join(toc_links)}</nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>{html.escape(st['title'])}</h1>
+          <div class="source-chip">來源：{html.escape(filename)}（已自動濾除研究員出處附錄）</div>
+        </div>
+        {meta_html}
+        {''.join(sec_blocks)}
+      </div>
+    </div>
+    """
+
+def build_stress_tab(st: dict, filename: str) -> str:
+    meta_html = ""
+    if st["meta"]:
+        meta_items = "".join(f"<li>{html.escape(m)}</li>" for m in st["meta"])
+        meta_html = f"""
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（{len(st['meta'])} 條）</summary>
+          <ul>{meta_items}</ul>
+        </details>
+        """
+    toc_links = []
+    sec_blocks = []
+    for i, sec in enumerate(st["sections"]):
+        sec_id = f"stress-sec-{i}"
+        heading = sec["heading"] or f"段落 {i+1}"
+        short_h = heading if len(heading) <= 20 else heading[:20] + "…"
+        toc_links.append(f'<a class="toc-link" href="#{sec_id}" data-target="{sec_id}">{html.escape(short_h)}</a>')
+        body = render_stress_lines_html(sec["lines"])
+        if sec["type"] == "summary":
+            sec_blocks.append(f"""
+            <article id="{sec_id}" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜{html.escape(heading)}</div>
+              {body}
+            </article>
+            """)
+        else:
+            sec_blocks.append(f"""
+            <article id="{sec_id}" class="panel-card content-panel">
+              <h2>{html.escape(heading)}</h2>
+              {body}
+            </article>
+            """)
+    verify_chip = f"｜{html.escape(st['verify_note'])}" if st.get("verify_note") else ""
+    return f"""
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav">{''.join(toc_links)}</nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ {html.escape(st['title'])}</h1>
+          <div class="source-chip">來源：{html.escape(filename)}（已自動濾除給 Claude 的審稿回饋附錄）{verify_chip}</div>
+        </div>
+        {meta_html}
+        {''.join(sec_blocks)}
+      </div>
+    </div>
+    """
+
+def render_stock_page(ticker: str, all_tickers: list[dict]):
+    ticker = ticker.upper()
+    ticker_dir = SOURCE_ROOT / ticker
+    ov_path = OVERVIEWS_DIR / f"{ticker}.json"
+    if not ov_path.exists():
+        raise FileNotFoundError(f"Missing overview JSON: {ov_path}")
+    ov = json.loads(ov_path.read_text(encoding="utf-8"))
+
+    files = {
+        "s1": find_latest_file(ticker_dir, [r"第1階段"]),
+        "s2": find_latest_file(ticker_dir, [r"第2階段"]),
+        "s3": find_latest_file(ticker_dir, [r"第3階段"]),
+        "s4": find_latest_file(ticker_dir, [r"第4階段"]),
+        "track": find_latest_file(ticker_dir, [r"追蹤清單"]),
+        "qa": find_latest_file(ticker_dir, [r"疑問"]),
+        "stress": find_latest_file(ticker_dir, [r"壓力測試"]),
+    }
+
+    stages = {}
+    for k in ["s1", "s2", "s3", "s4"]:
+        if files[k]:
+            stages[k] = parse_stage(read_text(files[k]))
+
+    track_data = parse_tracking(read_text(files["track"])) if files["track"] else {"title": "追蹤清單", "meta": [], "items": []}
+    qa_data = parse_questions(read_text(files["qa"])) if files["qa"] else {"title": "待查疑問", "meta": [], "groups": []}
+    stress_data = parse_stress_test(read_text(files["stress"])) if files["stress"] else None
+
+    total_track = len(track_data["items"])
+    total_qa = sum(len(g["items"]) for g in qa_data["groups"])
+
+    # Stock Switcher Options
+    switcher_opts = "".join(
+        f'<option value="{t["ticker"]}.html" {"selected" if t["ticker"] == ticker else ""}>{t["ticker"]} — {html.escape(t["company_name"])}</option>'
+        for t in all_tickers
+    )
+
+    kpi_html = ""
+    for kpi in ov.get("kpis", []):
+        tone = kpi.get("tone", "blue")
+        kpi_html += f"""
+        <div class="kpi-card tone-{tone}">
+          <div class="kpi-label">{html.escape(kpi['label'])}</div>
+          <div class="kpi-val">{html.escape(kpi['value'])}</div>
+          <div class="kpi-sub">{html.escape(kpi['sub'])}</div>
+        </div>
+        """
+
+    bull_li = "".join(f"<li>{highlight_numbers(html.escape(x))}</li>" for x in ov.get("bull_points", []))
+    bear_li = "".join(f"<li>{highlight_numbers(html.escape(x))}</li>" for x in ov.get("bear_points", []))
+    tl_items = "".join(
+        f'<div class="tl-item"><div class="tl-date">{html.escape(t["date"])}</div><div class="tl-event">{html.escape(t["event"])}</div></div>'
+        for t in ov.get("timeline", [])
+    )
+
+    s4_upd = next((s for s in stages["s4"]["sections"] if s["type"] == "updates"), None) if "s4" in stages else None
+    ov_upd_html = ""
+    if s4_upd:
+        ov_upd_html = f"""
+        <section class="panel-card update-panel">
+          <div class="section-label amber">LATEST UPDATES｜{html.escape(s4_upd['heading'])}（摘自第 4 階段）</div>
+          {render_lines_html(s4_upd['lines'])}
+        </section>
+        """
+
+    st_cards = ""
+    for k, code, label in [("s1", "STAGE 01", "基本面 5 大問題"), ("s2", "STAGE 02", "對手比較"), ("s3", "STAGE 03", "最新財報與法說"), ("s4", "STAGE 04", "合理價格推算")]:
+        if k not in stages:
+            continue
+        sum_sec = next((s for s in stages[k]["sections"] if s["type"] == "summary"), None)
+        body = render_lines_html(sum_sec["lines"]) if sum_sec else ""
+        st_cards += f"""
+        <div class="stage-ov-card" onclick="switchTab('{k}')">
+          <div class="stage-ov-top">
+            <span class="stage-code">{code}</span>
+            <span class="stage-name">{label}</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body">{body}</div>
+        </div>
+        """
+
+    tl_section = f'<section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid">{tl_items}</div></section>' if tl_items else ""
+
+    overview_html = f"""
+    <div class="ov-container">
+      <div class="kpi-grid">{kpi_html}</div>
+      {build_valuation_html(ov.get('valuation'))}
+      {build_stress_overview_card(ov.get('stress_test')) if (stress_data and ov.get('stress_test')) else ''}
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list">{bull_li}</ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list">{bear_li}</ul>
+        </section>
+      </div>
+      {tl_section}
+      {ov_upd_html}
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">{st_cards}</div>
+    </div>
+    """
+
+    tags_map = ov.get("tracking_tags", {})
+    track_cards = ""
+    for it in track_data["items"]:
+        tag_info = tags_map.get(str(it["num"]), {"label": "追蹤事件", "tone": "blue"})
+        rows = ""
+        upd_badge = ""
+        for fk, fv in it["fields"]:
+            if fk == "更新":
+                upd_badge = f"<span class='upd-chip'>更新：{html.escape(fv)}</span>"
+            elif fk:
+                rows += f"<div class='tr-row'><span class='tr-key'>{html.escape(fk)}</span><div class='tr-val'>{highlight_numbers(html.escape(fv))}</div></div>"
+            else:
+                rows += f"<p>{highlight_numbers(html.escape(fv))}</p>"
+        track_cards += f"""
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-{tag_info['tone']}">{html.escape(tag_info['label'])}</span>
+              <h2>{html.escape(it['num'])}. {html.escape(it['title'])}</h2>
+            </div>
+            {upd_badge}
+          </div>
+          <div class="tr-body">{rows}</div>
+        </article>
+        """
+    track_html = f"""
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>{html.escape(track_data['title'])}（共 {total_track} 項）</h1>
+        <div class="source-chip">來源：{html.escape(files['track'].name if files['track'] else '無')}</div>
+      </div>
+      {track_cards if track_cards else '<div class="panel-card">目前尚無追蹤清單項目。</div>'}
+    </div>
+    """
+
+    qa_filter_pills = [f'<button class="filter-pill active" onclick="filterQA(\'ALL\', this)">全部 ({total_qa})</button>']
+    qa_groups_html = ""
+    q_idx = 0
+    for gi, g in enumerate(qa_data["groups"]):
+        g_id = f"qag-{gi}"
+        qa_filter_pills.append(f'<button class="filter-pill" onclick="filterQA(\'{g_id}\', this)">{html.escape(g["name"])} ({len(g["items"])})</button>')
+        items_li = ""
+        for it in g["items"]:
+            q_idx += 1
+            qid = f"q-{q_idx}"
+            notes_html = "".join(f"<div class='qa-note'>{highlight_numbers(html.escape(n))}</div>" for n in it["notes"])
+            items_li += f"""
+            <li class="qa-row" data-qid="{qid}">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="{qid}" onchange="toggleQA('{qid}', this.checked)" />
+                <span class="qa-text">{format_rich_html(it['main'])}{notes_html}</span>
+              </label>
+            </li>
+            """
+        qa_groups_html += f"""
+        <article class="panel-card qa-group" data-group="{g_id}">
+          <h2>【{html.escape(g['name'])}】 <span class="count-chip">{len(g['items'])} 題</span></h2>
+          <ul class="qa-list">{items_li}</ul>
+        </article>
+        """
+    qa_html = f"""
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>{html.escape(qa_data['title'])}（共 {total_qa} 題）</h1>
+        <div class="source-chip">來源：{html.escape(files['qa'].name if files['qa'] else '無')}｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / {total_qa} 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div class="filter-bar">{''.join(qa_filter_pills)}</div>
+      {qa_groups_html if qa_groups_html else '<div class="panel-card">目前尚無待查疑問。</div>'}
+    </div>
+    """
+
+    tab_btns = ['<button class="tab-btn active" data-tab="ov" onclick="switchTab(\'ov\')">總覽儀表板</button>']
+    tab_panels = [f'<div id="panel-ov" class="tab-panel active">{overview_html}</div>']
+    for k, label in [("s1", "第 1 階段｜基本面"), ("s2", "第 2 階段｜對手比較"), ("s3", "第 3 階段｜最新財報"), ("s4", "第 4 階段｜合理價")]:
+        if k in stages:
+            tab_btns.append(f'<button class="tab-btn" data-tab="{k}" onclick="switchTab(\'{k}\')">{label}</button>')
+            tab_panels.append(f'<div id="panel-{k}" class="tab-panel">{build_stage_tab(k, stages[k], files[k].name)}</div>')
+    tab_btns.append(f'<button class="tab-btn" data-tab="track" onclick="switchTab(\'track\')">追蹤清單 ({total_track})</button>')
+    tab_panels.append(f'<div id="panel-track" class="tab-panel">{track_html}</div>')
+    tab_btns.append(f'<button class="tab-btn" data-tab="qa" onclick="switchTab(\'qa\')">待查疑問 ({total_qa})</button>')
+    tab_panels.append(f'<div id="panel-qa" class="tab-panel">{qa_html}</div>')
+    if stress_data:
+        tab_btns.append('<button class="tab-btn" data-tab="stress" onclick="switchTab(\'stress\')">🛡️ 反方壓測</button>')
+        tab_panels.append(f'<div id="panel-stress" class="tab-panel">{build_stress_tab(stress_data, files["stress"].name)}</div>')
+
+    full_html = f"""<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{html.escape(ticker)} 投研閱讀儀表板｜{html.escape(ov.get('company_name',''))}</title>
+<style>
+  :root, [data-theme="dark"] {{
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }}
+  [data-theme="light"] {{
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }}
+
+  * {{ box-sizing: border-box; }}
+  html {{ scroll-behavior: smooth; font-size: 16px; }}
+  body {{
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }}
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {{
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }}
+  .num {{
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }}
+
+  .topbar {{
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }}
+  .topbar-inner {{
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }}
+  .header-row {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }}
+  .identity {{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }}
+  .back-btn {{
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }}
+  .back-btn:hover {{ border-color: var(--accent); color: var(--accent); }}
+  .stock-switcher {{
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }}
+  .ticker-pill {{
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }}
+  .co-name {{ font-size: 18px; font-weight: 700; color: var(--text-bright); }}
+  .co-sub {{ font-size: 13px; color: var(--text-muted); }}
+  .controls {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
+  .search-box {{
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }}
+  .search-box:focus {{ border-color: var(--accent); }}
+  .ctrl-btn {{
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }}
+  .ctrl-btn:hover {{ border-color: var(--accent); color: var(--accent); }}
+  .ctrl-btn.active-mode {{ background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }}
+
+  .tab-nav {{ display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }}
+  .tab-btn {{
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }}
+  .tab-btn:hover {{ color: var(--text-bright); }}
+  .tab-btn.active {{ color: var(--accent); border-bottom-color: var(--accent); }}
+
+  .main-wrap {{ max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }}
+  .tab-panel {{ display: none; }}
+  .tab-panel.active {{ display: block; }}
+
+  .search-banner {{
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }}
+
+  .badge {{ display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }}
+  .badge.tone-amber {{ background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }}
+  .badge.tone-green {{ background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }}
+  .badge.tone-red {{ background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }}
+  .badge.tone-blue {{ background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }}
+  .badge.tone-purple {{ background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }}
+
+  .panel-card {{
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }}
+  .section-label {{ font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }}
+  .section-label.accent {{ color: var(--accent); }}
+  .section-label.green {{ color: var(--green); }}
+  .section-label.red {{ color: var(--red); }}
+  .section-label.amber {{ color: var(--amber); }}
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }}
+  @media (max-width: 960px) {{ .kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
+  @media (max-width: 600px) {{ .kpi-grid {{ grid-template-columns: 1fr; }} }}
+
+  .kpi-card {{
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }}
+  .kpi-card.tone-green {{ border-top-color: var(--green); }}
+  .kpi-card.tone-red {{ border-top-color: var(--red); }}
+  .kpi-card.tone-amber {{ border-top-color: var(--amber); }}
+  .kpi-label {{ font-size: 13px; color: var(--text-muted); font-weight: 600; }}
+  .kpi-val {{ font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }}
+  .kpi-card.tone-red .kpi-val {{ color: var(--red); }}
+  .kpi-card.tone-green .kpi-val {{ color: var(--green); }}
+  .kpi-sub {{ font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }}
+
+  .val-top {{ display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }}
+  .val-main-price {{ display: flex; align-items: center; gap: 10px; }}
+  .val-cur-num {{ font-size: 30px; font-weight: 800; color: var(--text-bright); }}
+  .val-thresholds {{ display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }}
+  .val-thresholds strong {{ color: var(--text-bright); }}
+  .dot {{ display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }}
+  .dot.green {{ background: var(--green); }}
+  .dot.blue {{ background: #3b82f6; }}
+  .dot.red {{ background: var(--red); }}
+
+  .ruler-wrap {{ position: relative; margin: 16px 0 38px 0; }}
+  .ruler-bar {{ display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }}
+  .r-zone {{ display: flex; align-items: center; justify-content: center; }}
+  .r-cheap {{ background: linear-gradient(90deg, #059669, #10b981); }}
+  .r-fair {{ background: linear-gradient(90deg, #2563eb, #3b82f6); }}
+  .r-hot {{ background: linear-gradient(90deg, #e11d48, #f43f5e); }}
+  .ruler-pin {{ position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }}
+  .pin-tag {{ background: var(--text-bright); color: var(--bg); font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 6px; white-space: nowrap; }}
+  .pin-line {{ width: 2px; height: 44px; background: var(--text-bright); }}
+  .ruler-tick {{ position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; }}
+  .mid-tick {{ color: var(--accent); font-weight: 700; }}
+  .val-note {{ font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }}
+  .sc-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }}
+  .sc-item {{ background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }}
+  .sc-name {{ font-size: 12px; color: var(--text-muted); }}
+  .sc-price {{ font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }}
+  .sc-diff {{ font-size: 12.5px; font-weight: 700; }}
+  .sc-item.tone-red .sc-diff {{ color: var(--red); }}
+  .sc-item.tone-green .sc-diff {{ color: var(--green); }}
+  .sc-item.tone-blue .sc-diff {{ color: var(--accent); }}
+
+  .stress-ov-panel {{ border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }}
+  .stress-summary-panel {{ border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }}
+  .st-ov-top {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }}
+  .st-verdict-row {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
+  .st-verdict-text {{ font-size: 17px; color: var(--text-bright); }}
+  .az-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }}
+  .az-item {{ background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }}
+  .az-item.tone-green {{ border-top-color: var(--green); }}
+  .az-item.tone-red {{ border-top-color: var(--red); }}
+  .az-item.tone-purple {{ border-top-color: var(--purple); }}
+  .az-label {{ font-size: 12.5px; color: var(--text-muted); font-weight: 600; }}
+  .az-price {{ font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }}
+  .az-item.tone-green .az-price {{ color: var(--green); }}
+  .az-item.tone-red .az-price {{ color: var(--red); }}
+  .az-sub {{ font-size: 12px; color: var(--text-muted); line-height: 1.45; }}
+  .crash-strip {{ display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }}
+  .crash-pill {{ flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }}
+  .crash-name {{ color: var(--text); font-weight: 600; }}
+  .crash-pill strong {{ color: var(--red); font-size: 14.5px; }}
+  .crash-diff {{ font-size: 12px; color: var(--text-muted); }}
+  .st-rf-box {{ background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }}
+  .st-rf-title {{ font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }}
+  .st-subhead {{ font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }}
+  .st-source {{ font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }}
+
+  .bb-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }}
+  .bull-panel {{ border-left: 4px solid var(--green); }}
+  .bear-panel {{ border-left: 4px solid var(--red); }}
+  .bb-list {{ margin: 0; padding-left: 18px; }}
+  .bb-list li {{ margin-bottom: 10px; font-size: 15px; }}
+
+  .tl-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }}
+  .tl-item {{ background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }}
+  .tl-date {{ font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }}
+  .tl-event {{ font-size: 13.5px; color: var(--text); line-height: 1.5; }}
+
+  .section-divider {{ font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }}
+  .stage-ov-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }}
+  .stage-ov-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }}
+  .stage-ov-card:hover {{ border-color: var(--accent); transform: translateY(-2px); }}
+  .stage-ov-top {{ display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }}
+  .stage-code {{ font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }}
+  .stage-name {{ font-weight: 700; font-size: 15.5px; color: var(--text-bright); }}
+  .stage-go {{ margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }}
+  .stage-ov-body p {{ margin: 0; font-size: 14.5px; color: var(--text); }}
+
+  .stage-layout {{ display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }}
+  .toc-sidebar {{ position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }}
+  .toc-title {{ font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }}
+  .toc-nav {{ display: flex; flex-direction: column; gap: 4px; }}
+  .toc-link {{ text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }}
+  .toc-link:hover {{ color: var(--text-bright); background: var(--card-2); }}
+  .toc-link.active {{ color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }}
+
+  .stage-main {{ min-width: 0; }}
+  .stage-title-bar {{ margin-bottom: 16px; }}
+  .stage-title-bar h1 {{ margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }}
+  .source-chip {{ font-size: 12.5px; color: var(--text-muted); }}
+  .meta-drawer {{ background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }}
+  .meta-drawer summary {{ cursor: pointer; font-weight: 600; }}
+  .meta-drawer ul {{ margin: 8px 0 0 0; padding-left: 18px; }}
+
+  .summary-panel {{ background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }}
+  .update-panel {{ background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }}
+  .content-panel h2 {{ margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }}
+  .lead-para {{ font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }}
+  .body-para {{ margin: 0 0 12px 0; }}
+  .main-list {{ margin: 0; padding-left: 20px; }}
+  .main-list > li {{ margin-bottom: 12px; }}
+  .sub-list {{ margin: 8px 0 12px 0; padding-left: 20px; }}
+  .sub-list > li {{ margin-bottom: 6px; }}
+  .leadin {{ color: var(--text-bright); }}
+  .takeaway {{ display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }}
+  .tk-icon {{ color: var(--accent); font-size: 12px; margin-top: 4px; }}
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para {{ display: none; }}
+
+  .comp-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }}
+  .comp-card {{ background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }}
+  .comp-head {{ font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }}
+  .comp-body {{ font-size: 14px; color: var(--text); line-height: 1.65; }}
+
+  .single-col {{ max-width: 920px; margin: 0 auto; }}
+  .track-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }}
+  .track-title-wrap {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
+  .track-head h2 {{ margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }}
+  .upd-chip {{ font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }}
+  .tr-body {{ display: flex; flex-direction: column; gap: 10px; }}
+  .tr-row {{ display: flex; gap: 12px; align-items: baseline; }}
+  .tr-key {{ flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }}
+
+  .qa-toolbar {{ display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }}
+  .qa-progress-wrap {{ flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }}
+  .qa-progress-bar {{ flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }}
+  #qaProgressFill {{ height: 100%; background: var(--green); transition: width 0.2s; }}
+  .filter-bar {{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }}
+  .filter-pill {{ background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }}
+  .filter-pill.active, .filter-pill:hover {{ border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }}
+  .count-chip {{ font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }}
+  .qa-list {{ list-style: none; padding: 0; margin: 0; }}
+  .qa-row {{ padding: 10px 0; border-bottom: 1px dashed var(--border); }}
+  .qa-row:last-child {{ border-bottom: none; }}
+  .qa-check-wrap {{ display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }}
+  .qa-cb {{ margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }}
+  .qa-row.checked .qa-text {{ opacity: 0.48; text-decoration: line-through; }}
+  .qa-note {{ margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }}
+
+  @media (max-width: 900px) {{
+    .stage-layout {{ grid-template-columns: 1fr; }}
+    .toc-sidebar {{ position: static; max-height: none; }}
+    .stage-ov-grid, .bb-grid {{ grid-template-columns: 1fr; }}
+  }}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          {switcher_opts}
+        </select>
+        <span class="ticker-pill mono">{html.escape(ticker)}</span>
+        <span class="co-name">{html.escape(ov.get('company_name',''))}</span>
+        <span class="badge tone-{ov.get('status_tone','amber')}">{html.escape(ov.get('status_badge',''))}</span>
+        <span class="co-sub">{html.escape(ov.get('subtitle',''))}｜{html.escape(ov.get('report_date',''))}</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      {''.join(tab_btns)}
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  {''.join(tab_panels)}
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_{ticker}_qa_v2';
+  const TOTAL_QA = {total_qa};
+
+  function switchTab(id) {{
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({{ top: 0, behavior: 'smooth' }});
+  }}
+  function toggleTheme() {{
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }}
+  function toggleSpeed() {{
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }}
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {{
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }}
+  function runSearch(q) {{
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) {{ banner.style.display = 'none'; return; }}
+    const labelMap = {{ s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' }};
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {{
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {{
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      }});
+      if (count > 0) hits.push(`${{labelMap[pid]}} ${{count}} 段`);
+    }});
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${{q}}」命中：${{hits.join(' ｜ ')}}（請點上方對應分頁查看）` : `找不到包含「${{q}}」的內容`;
+  }}
+  function loadQA() {{
+    let saved = {{}};
+    try {{ saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{{}}'); }} catch(e) {{}}
+    document.querySelectorAll('.qa-cb').forEach(cb => {{
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    }});
+    updateQAProgress();
+  }}
+  function toggleQA(qid, checked) {{
+    let saved = {{}};
+    try {{ saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{{}}'); }} catch(e) {{}}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${{qid}}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }}
+  function resetQA() {{ localStorage.removeItem(STORAGE_KEY); loadQA(); }}
+  function updateQAProgress() {{
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${{done}} / ${{TOTAL_QA}} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }}
+  function filterQA(groupId, btn) {{
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {{
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    }});
+  }}
+  const observer = new IntersectionObserver(entries => {{
+    entries.forEach(entry => {{
+      if (entry.isIntersecting) {{
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${{id}}"]`);
+        if (link) {{
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }}
+      }}
+    }});
+  }}, {{ rootMargin: '-120px 0px -65% 0px' }});
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+</script>
+</body>
+</html>
+"""
+    STOCKS_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_path = STOCKS_OUT_DIR / f"{ticker}.html"
+    out_path.write_text(full_html, encoding="utf-8")
+    print(f"Rendered stock page: {out_path}")
+
+    vz = ov.get("valuation") or {}
+    st_ov = ov.get("stress_test") or {}
+    entry_zone = ""
+    if st_ov.get("action_zones"):
+        for z in st_ov["action_zones"]:
+            if "試單" in z.get("label", ""):
+                entry_zone = z.get("price", "")
+                break
+
+    return {
+        "ticker": ticker,
+        "company_name": ov.get("company_name", ticker),
+        "subtitle": ov.get("subtitle", ""),
+        "report_date": ov.get("report_date", ""),
+        "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "status_badge": ov.get("status_badge", ""),
+        "status_tone": ov.get("status_tone", "blue"),
+        "current_price": vz.get("current"),
+        "cheap": vz.get("cheap"),
+        "mid": vz.get("mid"),
+        "hot": vz.get("hot"),
+        "has_stress_test": bool(stress_data),
+        "stress_verdict": st_ov.get("verdict", "") if stress_data else "",
+        "stress_entry": entry_zone if stress_data else "",
+        "kpis_preview": ov.get("kpis", [])[:3],
+    }
+
+def render_portal_index(registry: list[dict]):
+    total_stocks = len(registry)
+    total_stress = sum(1 for r in registry if r.get("has_stress_test"))
+    last_upd = max((r.get("updated_at", "") for r in registry), default="-")
+
+    cards_html = ""
+    for r in registry:
+        vz_bar = ""
+        if r.get("current_price") and r.get("cheap") and r.get("hot"):
+            low_b = r["cheap"] * 0.82
+            high_b = r["hot"] * 1.18
+            span = high_b - low_b if high_b > low_b else 1
+            p_c = max(5, min(95, (r["cheap"] - low_b) / span * 100))
+            p_h = max(5, min(95, (r["hot"] - low_b) / span * 100))
+            p_cur = max(3, min(97, (r["current_price"] - low_b) / span * 100))
+            vz_bar = f"""
+            <div class="mini-ruler">
+              <div class="mini-bar">
+                <div class="mb-cheap" style="width:{p_c:.1f}%"></div>
+                <div class="mb-fair" style="width:{p_h - p_c:.1f}%"></div>
+                <div class="mb-hot" style="width:{100 - p_h:.1f}%"></div>
+              </div>
+              <div class="mini-dot" style="left:{p_cur:.1f}%"></div>
+            </div>
+            <div class="mini-labels mono">
+              <span>便宜 &lt;${r['cheap']:.0f}</span>
+              <span>中樞 ${r['mid']:.0f}</span>
+              <span>過熱 &ge;${r['hot']:.0f}</span>
+            </div>
+            """
+
+        stress_chip = ""
+        if r.get("has_stress_test"):
+            entry_txt = f"｜試單 {html.escape(r['stress_entry'])}" if r.get("stress_entry") else ""
+            stress_chip = f'<div class="stress-tag">🛡️ 已完成反方壓測{entry_txt}</div>'
+
+        price_str = f"${r['current_price']:.2f}" if r.get("current_price") is not None else "-"
+        cards_html += f"""
+        <a class="stock-card" href="stocks/{r['ticker']}.html"
+           data-search="{html.escape((r['ticker'] + ' ' + r['company_name'] + ' ' + r['subtitle']).lower())}"
+           data-status="{html.escape(r['status_badge'])}"
+           data-stress="{'1' if r.get('has_stress_test') else '0'}">
+          <div class="sc-top">
+            <div class="sc-id">
+              <span class="ticker-pill mono">{html.escape(r['ticker'])}</span>
+              <div>
+                <div class="sc-co">{html.escape(r['company_name'])}</div>
+                <div class="sc-sub">{html.escape(r['subtitle'])}</div>
+              </div>
+            </div>
+            <div class="sc-price-box">
+              <div class="sc-cur mono">{price_str}</div>
+              <span class="badge tone-{r.get('status_tone','blue')}">{html.escape(r.get('status_badge',''))}</span>
+            </div>
+          </div>
+          {vz_bar}
+          {stress_chip}
+          <div class="sc-foot">
+            <span>資料基準：{html.escape(r.get('report_date',''))}</span>
+            <span class="sc-open">開啟儀表板 →</span>
+          </div>
+        </a>
+        """
+
+    index_html = f"""<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>美股快速看懂｜投研儀表板總覽大廳</title>
+<style>
+  :root, [data-theme="dark"] {{
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --shadow: 0 8px 24px rgba(0,0,0,0.28);
+  }}
+  [data-theme="light"] {{
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --shadow: 0 2px 10px rgba(15,23,42,0.06);
+  }}
+  * {{ box-sizing: border-box; }}
+  body {{
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+    line-height: 1.6;
+  }}
+  .mono {{ font-family: "JetBrains Mono", "Cascadia Code", "Consolas", monospace; font-variant-numeric: tabular-nums; }}
+  .topbar {{ background: var(--bg-elev); border-bottom: 1px solid var(--border); padding: 18px 24px; }}
+  .topbar-inner {{ max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }}
+  .portal-title {{ font-size: 21px; font-weight: 800; color: var(--text-bright); display: flex; align-items: center; gap: 10px; }}
+  .portal-sub {{ font-size: 13px; color: var(--text-muted); margin-top: 2px; }}
+  .controls {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }}
+  .search-box {{ background: var(--card-2); border: 1px solid var(--border-strong); color: var(--text); padding: 8px 14px; border-radius: 9px; font-size: 14px; width: 230px; outline: none; }}
+  .search-box:focus {{ border-color: var(--accent); }}
+  .ctrl-btn {{ background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }}
+
+  .container {{ max-width: 1200px; margin: 26px auto 64px auto; padding: 0 24px; }}
+  .stats-row {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }}
+  @media (max-width: 700px) {{ .stats-row {{ grid-template-columns: 1fr; }} }}
+  .stat-box {{ background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; box-shadow: var(--shadow); }}
+  .stat-k {{ font-size: 12.5px; color: var(--text-muted); font-weight: 600; }}
+  .stat-v {{ font-size: 24px; font-weight: 800; color: var(--text-bright); margin-top: 2px; }}
+
+  .filter-bar {{ display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }}
+  .f-btn {{ background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }}
+  .f-btn.active, .f-btn:hover {{ border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }}
+
+  .cards-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 18px; }}
+  .stock-card {{
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    text-decoration: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    color: inherit;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s, border-color 0.15s;
+  }}
+  .stock-card:hover {{ transform: translateY(-3px); border-color: var(--accent); }}
+  .sc-top {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }}
+  .sc-id {{ display: flex; align-items: center; gap: 12px; }}
+  .ticker-pill {{ background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; font-weight: 800; padding: 6px 12px; border-radius: 8px; font-size: 15px; letter-spacing: 0.8px; }}
+  .sc-co {{ font-size: 16.5px; font-weight: 700; color: var(--text-bright); }}
+  .sc-sub {{ font-size: 12.5px; color: var(--text-muted); }}
+  .sc-price-box {{ text-align: right; }}
+  .sc-cur {{ font-size: 20px; font-weight: 800; color: var(--text-bright); }}
+
+  .badge {{ display: inline-flex; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; margin-top: 3px; }}
+  .badge.tone-amber {{ background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }}
+  .badge.tone-green {{ background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }}
+  .badge.tone-red {{ background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }}
+  .badge.tone-blue {{ background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }}
+
+  .mini-ruler {{ position: relative; padding: 6px 0; }}
+  .mini-bar {{ display: flex; height: 8px; border-radius: 999px; overflow: hidden; }}
+  .mb-cheap {{ background: #10b981; }}
+  .mb-fair {{ background: #3b82f6; }}
+  .mb-hot {{ background: #f43f5e; }}
+  .mini-dot {{ position: absolute; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--text-bright); border: 3px solid var(--bg); transform: translateX(-50%); }}
+  .mini-labels {{ display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-muted); margin-top: -6px; }}
+
+  .stress-tag {{ background: var(--red-bg); border: 1px solid rgba(244,63,94,0.28); color: var(--text-bright); font-size: 12.5px; font-weight: 600; padding: 6px 11px; border-radius: 8px; }}
+  .sc-foot {{ display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); padding-top: 10px; border-top: 1px solid var(--border); }}
+  .sc-open {{ color: var(--accent); font-weight: 700; }}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <div class="portal-title">📊 美股快速看懂｜投研儀表板</div>
+      <div class="portal-sub">整合第 1～4 階段、追蹤清單、待查疑問與反方壓力測試</div>
+    </div>
+    <div class="controls">
+      <input id="qBox" class="search-box" type="search" placeholder="搜尋股票代號或名稱…" oninput="applyFilter()" />
+      <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">☀️ 淺色</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-k">已收錄個股</div><div class="stat-v mono">{total_stocks} 檔</div></div>
+    <div class="stat-box"><div class="stat-k">已完成反方壓測</div><div class="stat-v mono">{total_stress} 檔</div></div>
+    <div class="stat-box"><div class="stat-k">最後更新時間</div><div class="stat-v mono" style="font-size:18px;margin-top:6px">{html.escape(last_upd)}</div></div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="f-btn active" onclick="setMode('ALL', this)">全部 ({total_stocks})</button>
+    <button class="f-btn" onclick="setMode('STRESS', this)">🛡️ 已做反方壓測 ({total_stress})</button>
+    <button class="f-btn" onclick="setMode('便宜', this)">🟢 便宜區</button>
+    <button class="f-btn" onclick="setMode('合理', this)">🔵 合理區</button>
+    <button class="f-btn" onclick="setMode('過熱', this)">🔴 過熱區</button>
+  </div>
+
+  <div class="cards-grid" id="cardsGrid">
+    {cards_html}
+  </div>
+</main>
+
+<script>
+  let curMode = 'ALL';
+  function setMode(m, btn) {{
+    curMode = m;
+    document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilter();
+  }}
+  function applyFilter() {{
+    const kw = document.getElementById('qBox').value.trim().toLowerCase();
+    document.querySelectorAll('.stock-card').forEach(card => {{
+      const matchKw = !kw || card.dataset.search.includes(kw);
+      let matchMode = true;
+      if (curMode === 'STRESS') matchMode = card.dataset.stress === '1';
+      else if (curMode !== 'ALL') matchMode = card.dataset.status.includes(curMode);
+      card.style.display = (matchKw && matchMode) ? '' : 'none';
+    }});
+  }}
+  function toggleTheme() {{
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }}
+</script>
+</body>
+</html>
+"""
+    (REPO_ROOT / "index.html").write_text(index_html, encoding="utf-8")
+    (REPO_ROOT / ".nojekyll").write_text("", encoding="utf-8")
+    print(f"Rendered portal index: {REPO_ROOT / 'index.html'}")
+
+def main():
+    target_tickers = [t.upper() for t in sys.argv[1:]] if len(sys.argv) > 1 else []
+    existing_reg = []
+    if REGISTRY_PATH.exists():
+        existing_reg = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+    reg_map = {r["ticker"]: r for r in existing_reg}
+
+    # Discover all tickers with overview JSONs so switcher is always complete
+    all_ov_tickers = sorted(p.stem.upper() for p in OVERVIEWS_DIR.glob("*.json"))
+    if not target_tickers:
+        target_tickers = all_ov_tickers
+
+    # Build lightweight list for switcher dropdown
+    switcher_list = []
+    for t in all_ov_tickers:
+        ov_data = json.loads((OVERVIEWS_DIR / f"{t}.json").read_text(encoding="utf-8"))
+        switcher_list.append({"ticker": t, "company_name": ov_data.get("company_name", t)})
+
+    # Always re-render all pages when a new ticker is added so every stock's switcher stays up-to-date
+    for t in all_ov_tickers:
+        entry = render_stock_page(t, switcher_list)
+        reg_map[t] = entry
+
+    registry = sorted(reg_map.values(), key=lambda x: x.get("updated_at", ""), reverse=True)
+    REGISTRY_PATH.parent.mkdir(parents=True, exist_ok=True)
+    REGISTRY_PATH.write_text(json.dumps(registry, ensure_ascii=False, indent=2), encoding="utf-8")
+    render_portal_index(registry)
+
+if __name__ == "__main__":
+    main()

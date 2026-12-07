@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>COHR 投研閱讀儀表板｜Coherent Corp.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: var(--text-bright); color: var(--bg); font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 6px; white-space: nowrap; }
+  .pin-line { width: 2px; height: 44px; background: var(--text-bright); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="COHR.html" selected>COHR — Coherent Corp.</option>
+        </select>
+        <span class="ticker-pill mono">COHR</span>
+        <span class="co-name">Coherent Corp.</span>
+        <span class="badge tone-amber">合理偏貴</span>
+        <span class="co-sub">AI 光通訊與雷射垂直整合大廠｜2026-12-01（動態補至 12-08）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (4)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (37)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">基準股價（11/30 收盤）</div>
+          <div class="kpi-val">$242.64</div>
+          <div class="kpi-sub">離高點 $440 差 45%｜比中樞貴 7.1%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（FY27 Q1）</div>
+          <div class="kpi-val">$23.70 億</div>
+          <div class="kpi-sub">年增約 50%｜資料中心部門 +79%（占 82.3%）</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">毛利率（帳面 / 調整後）</div>
+          <div class="kpi-val">39.1% / 40.6%</div>
+          <div class="kpi-sub">連四季上升，但仍落後兩大對手</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">單季自由現金流</div>
+          <div class="kpi-val">-$8.68 億</div>
+          <div class="kpi-sub">過去四季燒 $18.34 億｜另有 $5.28 億設備款未付</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">存貨天數</div>
+          <div class="kpi-val">211 天</div>
+          <div class="kpi-sub">存貨 $33.41 億，處於高位需盯去化</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">21.3 倍</div>
+          <div class="kpi-sub">分母 EPS $11.38（年增預估 +74%）</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div class="val-main-price">
+          <span class="val-cur-num">$242.64</span>
+          <span class="badge tone-amber">合理偏貴</span>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $192.33</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$226.47</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $264.02</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" style="left:55.2%">
+          <div class="pin-tag">現價 $242.64</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:22.5%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:46.6%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:30.9%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:22.5%">$192.33</div>
+        <div class="ruler-tick mid-tick" style="left:44.7%">▲ 中樞 $226.47</div>
+        <div class="ruler-tick" style="left:69.1%">$264.02</div>
+      </div>
+      <div class='val-note'>中樞採 Lumentum 19.9 倍（非歷史 23.2 倍）；若獲利打七五折或扣員工股票報酬，現價即落入過熱區</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">極端谷底 (12.4x)</div>
+              <div class="sc-price">$126.57</div>
+              <div class="sc-diff">-47.8%</div>
+            </div>
+            
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (16.5x)</div>
+              <div class="sc-price">$168.96</div>
+              <div class="sc-diff">-30.4%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (19.9x)</div>
+              <div class="sc-price">$226.47</div>
+              <div class="sc-diff">-6.7%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (23.2–26.5x)</div>
+              <div class="sc-price">$290–332</div>
+              <div class="sc-diff">+20%~37%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$350.00</div>
+              <div class="sc-diff">+44.2%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（不追現價；持股接近過熱線分批調節）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-04 收盤 $244.30｜已自高點 $440 回檔 44.5%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$135 – $160</div>
+          <div class="az-sub">11.9–14.1x｜大倉位撿屍備案（-35%~-45%）</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$185 – $200</div>
+          <div class="az-sub">16.3–17.6x｜投入 1/4~1/3 倉，對齊董事成本 $197.88</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$216.22</div>
+          <div class="az-sub">19.0x｜較原中樞微調 -4.5%（距現價 -11.5%）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$265 – $300</div>
+          <div class="az-sub">23.3–26.4x｜情緒發熱即分批鎖利（+8.5%~+22.8%）</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$168.96</strong>
+          <span class="crash-diff">現價 -30.8%（高點 -61.6%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$131.95</strong>
+          <span class="crash-diff">現價 -46.0%（高點 -70.0%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$91.76</strong>
+          <span class="crash-diff">現價 -62.4%（高點 -79.1%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>2029 年債務「跳躍到期條款」實質把近 <span class='num'>40 億美元</span>（幾乎全公司借款）擠在同一年。</li><li>在建工程單季暴衝 <span class='num'>62%</span> 至 <span class='num'>$12.59 億</span>，完工轉折舊將直接考驗 <span class='num'>45%</span> 毛利率目標。</li><li>帳面 GAAP EPS <span class='num'>$1.90</span> 被一次性會計退稅灌水 <span class='num'>$0.45</span>，還原正常稅率真實 GAAP 本益比高達 <span class='num'>42 倍</span>。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>AI 資料中心與通訊部門年增 <span class='num'>79%</span>（占營收 <span class='num'>82.3%</span>），跨館連線（DCI）單季破 <span class='num'>2 億美元</span>、年增約 <span class='num'>4 倍</span>。</li><li>財報超標且大幅上調財測，FY27 全年 EPS 共識從 <span class='num'>$9.39</span> 拉高一成至 <span class='num'>$10.37</span>，管理層稱 2027 年訂單已基本排滿。</li><li>非中國獨立供應商定位明確：握有 Nvidia <span class='num'>20 億美元</span>入股與採購承諾、神秘大廠 5 年 <span class='num'>200 億美元</span> PhotonLink 長約，客戶也比對手更分散。</li><li>董事 Pagliuca 11 月下旬在公開市場自掏約 <span class='num'>5,207 萬美元</span>加碼（均價 <span class='num'>$197.88</span>），公司同步核准 <span class='num'>20 億美元</span>庫藏股額度。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>營收暴衝但現金還沒回來：單季自由現金流 <span class='num'>-$8.68 億</span>、過去四季燒 <span class='num'>$18.34 億</span>，季底還有 <span class='num'>$5.28 億</span>設備款未付，下一季資本支出再增。</li><li>獲利能力與成長速度落後兩大對手：帳面毛利率 <span class='num'>39.1%</span>，明顯低於中際旭創（<span class='num'>46.6%</span>）與 Lumentum（<span class='num'>51.0%</span>），且每 <span class='num'>1%</span> 成長付出的倍數最貴。</li><li>存貨膨脹至 <span class='num'>$33.41 億</span>（<span class='num'>211 天</span>），且若美國推進中國光模組禁令，中國可能反制磷化銦原料出口。</li><li>下檔空間大於上檔：回到中樞 <span class='num'>-6.7%</span>，若 2 月財測不如預期可能回測 <span class='num'>$168.96</span>（<span class='num'>-30%</span>）；且參考尺 Lumentum 正被 Marvell 換股收購，倍數受併購折價干擾。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-21</div><div class="tl-event">Marvell 收購 Lumentum 美國反壟斷初審到期</div></div><div class="tl-item"><div class="tl-date">2027-01-03</div><div class="tl-event">美國新國會就任（觀察中國光模組禁令）</div></div><div class="tl-item"><div class="tl-date">2027-02-02</div><div class="tl-event">Lumentum 12 月季財報（估）</div></div><div class="tl-item"><div class="tl-date">2027-02-03</div><div class="tl-event">Coherent 12 月季財報（關鍵驗證點，估）</div></div><div class="tl-item"><div class="tl-date">2027-02-24</div><div class="tl-event">Nvidia 財報（估）</div></div><div class="tl-item"><div class="tl-date">2027-03 底</div><div class="tl-event">中際旭創年報（估）</div></div></div></section>
+      
+        <section class="panel-card update-panel">
+          <div class="section-label amber">LATEST UPDATES｜寫完後的大事（12-08 補）（摘自第 4 階段）</div>
+          <ul class='main-list detail-block'>
+<li><strong class='leadin'>Marvell 收購 Lumentum 提前：</strong>晶片公司 Marvell 12 月 1 日交出合併申報書，把完成目標從 2028 年上半年提前到 2027 年底。Marvell 說買 Lumentum 的目的，是把自己的電訊號晶片和 Lumentum 的光學技術放在一起，賣 AI 資料中心整套連線產品。12 月 4 日收盤，Lumentum <span class='num'>577.87 美元</span>，比換股可拿到的 4.5 股 Marvell（<span class='num'>683.60 美元</span>）低 <span class='num'>15.5%</span>。</li>
+<li><strong class='leadin'>Lumentum 倍數小降：</strong>用 12 月 4 日的股價和獲利預估算，Lumentum 約 <span class='num'>19.3 倍</span>。照它算中樞約 <span class='num'>219.50 美元</span>，比本文的 226.47 低 <span class='num'>3%</span>，現價仍在合理偏貴。</li>
+<li><strong class='leadin'>中際旭創股價大跌：</strong>12 月 4 日 A 股收 <span class='num'>440 元人民幣</span>，比 11 月 30 日跌 <span class='num'>17.3%</span>。本益比從 <span class='num'>11.0 倍</span>降到約 <span class='num'>9.1 倍</span>，共識沿用 11 月底的數字。</li>
+<li><strong class='leadin'>Coherent 兩天站上過熱線：</strong>12 月 1 日收 265.86、3 日收 <span class='num'>270.04 美元</span>，都在過熱線 264.02 以上。12 月 4 日收 <span class='num'>244.30 美元</span>，回到合理偏貴，比中樞貴 <span class='num'>7.9%</span>。</li>
+<li><strong class='leadin'>分母沒變：</strong>12 月 4 日查，未來十二個月每股預估仍是 <span class='num'>11.38 美元</span>。</li>
+</ul>
+        </section>
+        
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Coherent 是 AI 光通訊全球第二大廠，生意在暴衝，現金卻還沒回來。好的是最新一季營收年增五成，毛利率連四季往上。壞的是一季燒掉 <span class='num'>8.68 億美元</span>自由現金流，存貨夠賣 <span class='num'>211 天</span>。另一個壞的是最大客戶一家占兩成，美國擋不擋中國光模組也還沒定，擋了對它是好事，但中國可能反過來斷磷化銦原料。成長是真的，但燒錢和客戶集中還在，等第四階段算合理價時，估值倍數不該給到最樂觀那一檔。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>這次拿兩家對手比：</strong>中國光模組龍頭中際旭創（沒在美股上市，A 股 300308.SZ）跟 Coherent 搶 AI 資料中心的光模組生意，雷射晶片廠 Lumentum（LITE）跟它搶最難做的雷射晶片。比下來，Coherent 贏在客戶綁得最牢，輸在賺錢和現金。好的是它拿到客戶預付款和 <span class='num'>200 億美元</span>的五年合約，最大客戶只占兩成，比兩家對手都分散。壞的是毛利率比中際旭創低 <span class='num'>7.5 個百分點</span>，比雷射廠 Lumentum 低 <span class='num'>11.9 個百分點</span>。另一個壞的是兩家對手都長得比它快、手上都有淨現金，只有它一季的自由現金流（營業賺的現金減掉蓋廠買設備的錢）是負 <span class='num'>8.68 億美元</span>。所以第四階段算合理價時，Coherent 的本益比（股價是每股盈餘的幾倍）不該比賺得多、長得快的 Lumentum 高；要比中際旭創高，只能靠「不是中國廠」撐。不過 Lumentum 的股價現在跟著 Marvell 的換股條件走，不完全是市場替它本身定的價，拿它當尺要另找中際旭創一起對照。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這一季把第四階段算合理價用的分母（未來的每股盈餘預估）拉高了一成，但燒錢很兇。好的是下一季財測比市場預期高 <span class='num'>4%</span>，全年每股盈餘共識從 <span class='num'>9.39 美元</span>升到 <span class='num'>10.37 美元</span>。壞的是季底還有 <span class='num'>5.28 億美元</span>設備款沒付，下一季資本支出還要再增加。另一件要注意的是，調整後毛利率這季只多 <span class='num'>0.4 個百分點</span>，最大的降成本（多用自己做的雷射晶片）大部分還在後面。分母變大會把第四階段的價格推高，燒錢和毛利率的步調則讓倍數（股價是每股盈餘的幾倍）不該往上給。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Coherent 現價 <span class='num'>242.64 美元</span>，落在「合理偏貴」。三區是便宜低於 <span class='num'>192.33 美元</span>、合理 192.33 到不到 <span class='num'>264.02 美元</span>（中樞 226.47）、過熱 <span class='num'>264.02 美元</span>以上。推高價格的是未來一年獲利預估比過去一年多七成四。壓低價格的是對手比較便宜，Coherent 卻還在燒錢。三區的前提是中樞照雷射廠 Lumentum 的 <span class='num'>19.9 倍</span>給，不照自己歷年中位數 <span class='num'>23.2 倍</span>；但 Lumentum 正被 Marvell 換股收購，股價跟著 Marvell 走，這個 <span class='num'>19.9 倍</span>不全是市場單獨替它定的價。如果獲利只有預估的七成五，或把員工股票報酬當成本，現價會進過熱區。華爾街目標價中位數 <span class='num'>350 美元</span>換算是 <span class='num'>30.8 倍</span>，比中樞高五成五；如果市場的看法對，這三區偏低。這是粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">寫完後的大事（12-07 補）</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">1、怎麼賺錢的？</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">2、在產業鏈的哪個位置？</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">3、憑什麼贏對手？</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">4、財務體質好不好？</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">5、未來看點與地雷？</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">1. 華為出貨調查：美國商務部工業與安全…</a><a class="toc-link" href="#s1-sec-9" data-target="s1-sec-9">2. 雷射業務商譽：年報說雷射業務的商譽…</a><a class="toc-link" href="#s1-sec-10" data-target="s1-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>COHR 快速看懂　第1階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：COHR_快速看懂_第1階段_2026-12-01.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-01，股價用美東 2026-11-30 中午 12:36 盤中價 245.60 美元）</li><li>（2026-12-07 修正格式、補寫完後的大事；原有數字沒重查，只另查了併購怎麼付、同業員工股票費用比例和董事買股金額）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Coherent 是 AI 光通訊全球第二大廠，生意在暴衝，現金卻還沒回來。好的是最新一季營收年增五成，毛利率連四季往上。壞的是一季燒掉 <span class='num'>8.68 億美元</span>自由現金流，存貨夠賣 <span class='num'>211 天</span>。另一個壞的是最大客戶一家占兩成，美國擋不擋中國光模組也還沒定，擋了對它是好事，但中國可能反過來斷磷化銦原料。成長是真的，但燒錢和客戶集中還在，等第四階段算合理價時，估值倍數不該給到最樂觀那一檔。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card update-panel">
+              <div class="section-label amber">LATEST UPDATES｜寫完後的大事（12-07 補）</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>Marvell 收購 Lumentum 時程提前：</strong>晶片公司 Marvell 要收購光通訊對手 Lumentum，11 月 2 日宣布。收購方式是全部換股、不付現金：Lumentum 股東每 1 股換 4.5 股 Marvell 股票。12 月 4 日收盤，4.5 股 Marvell 約值 <span class='num'>683.60 美元</span>，Lumentum 股價 <span class='num'>577.87 美元</span>，低了約 <span class='num'>15%</span>。這種價差一般反映交易還沒完成的風險和要等多久。談判破局有分手費：Lumentum 反悔要付 Marvell <span class='num'>29 億美元</span>；Marvell 反悔要付 <span class='num'>58 億</span>，因監管擋下則付 <span class='num'>32 億</span>。Marvell 12 月 1 日交出合併申報書，把完成目標從 2028 年上半年提前到 2027 年底。美國反壟斷審查的第一段等待期 12 月 21 日到期（到期前主管機關沒要求補資料，就算過了第一關），股東會日期還沒定。Coherent 拿這件事主打自己是「跟客戶沒有競爭衝突的獨立光通訊供應商」。</li>
+<li><strong class='leadin'>董事加碼買股：</strong>董事 Pagliuca（私募基金 Bain Capital 出身）11 月 20 到 25 日在公開市場共買了 <span class='num'>26.3 萬股</span>，花約 <span class='num'>5,207 萬美元</span>，平均每股 <span class='num'>197.88 美元</span>。分四天買：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>11 月 20 日：</strong><span class='num'>8.2 萬股</span>，均價 <span class='num'>185.59 美元</span>（183.70 到 190.05）。</li>
+<li><strong class='leadin'>11 月 23 日：</strong><span class='num'>6.8 萬股</span>，均價 <span class='num'>216.80 美元</span>（213.55 到 221.52）。</li>
+<li><strong class='leadin'>11 月 24 日：</strong><span class='num'>10.2 萬股</span>，均價 <span class='num'>195.40 美元</span>（191.35 到 198.25）。</li>
+<li><strong class='leadin'>11 月 25 日：</strong><span class='num'>1.1 萬股</span>，均價 <span class='num'>195.67 美元</span>（191.50 到 199.41）。</li>
+</ul>
+</ul>
+<p class='body-para'>照本文用的 11 月 30 日股價 <span class='num'>245.60 美元</span>，比他的平均成本高約 <span class='num'>24%</span>。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>Coherent Corp.（代號 COHR）的前身叫 II-VI（唸作「二六」），1971 年在美國賓州一個小鎮創立。名字取自元素週期表的第二族和第六族，因為它最早賣的是這兩族元素做成的鏡片，裝在工業用二氧化碳雷射上切鋼板。1987 年上市那年，一年營收才 <span class='num'>1,000 萬美元</span>左右。</p>
+<p class='body-para'>它長大的方式是一路買下別人。2019 年 9 月買下光通訊廠 Finisar，學會做雷射晶片和光收發模組。這筆總價約 <span class='num'>29 億美元</span>，現金和股票一起付。現金靠借約 <span class='num'>19 億美元</span>的定期貸款，股票讓 Finisar 股東拿到合併後約 <span class='num'>32%</span> 的股份。</p>
+<p class='body-para'>2022 年 7 月 1 日，它從光通訊公司 Lumentum 和設備公司 MKS 手上搶下老牌雷射公司 Coherent。2021 年 1 月 Coherent 原本已和 Lumentum 簽約，三家接著輪流加價兩個多月。最後一輪兩家出價差不多，Coherent 董事會認為 II-VI 加上合併後的綜效長期價值較高，付給 Lumentum <span class='num'>2.176 億美元</span>分手費後改簽 II-VI。實付總價約 <span class='num'>71 億美元</span>，包含替 Coherent 還掉的債。其中現金約 <span class='num'>54.6 億</span>，另發了約 <span class='num'>2,259 萬股</span>新股，約占交易後流通股的 <span class='num'>16%</span>。為了付這筆錢，它借了 <span class='num'>50 億美元</span>以上，又讓私募基金 Bain Capital 買了特別股。同年 9 月，整家公司改用 Coherent 這個名字。</p>
+<p class='body-para'>最大的轉折是換執行長之後全面押注 AI。2024 年 6 月，晶片公司 Lattice 的前執行長 Jim Anderson 接任執行長，他之前也在晶片公司 AMD 待過。他陸續賣掉航太國防業務和德國慕尼黑的一條產品線，把資源集中到 AI 資料中心用的光通訊。2026 年 3 月，Nvidia 用每股 <span class='num'>256.80 美元</span>投資 <span class='num'>20 億美元</span>入股，拿到 <span class='num'>778.8 萬股</span>新股，約占流通股 <span class='num'>4%</span>，還簽了數十億美元的多年採購承諾。這些股票有六個月禁售，9 月已到期，但 Nvidia 到 9 月 30 日仍全數持有。股價在 2026 年 6 月 3 日盤中衝到 <span class='num'>440 美元</span>的歷史高點。</p>
+<p class='body-para'>之後股價跌掉一半多。6 月高點到 10 月 6 日先回落到 <span class='num'>338.36 美元</span>，我查了 StockAnalysis 股價歷史和財經新聞，沒找到單一原因。接著到 11 月 25 日只剩 <span class='num'>196.19 美元</span>，又跌了 <span class='num'>42%</span>。跌最兇的是 11 月 5 日財報隔天，收盤跌 <span class='num'>13%</span>，同一天美國期中選舉後 AI 和晶片股一起被賣。11 月 20 日科技股整體大跌，它又跌 <span class='num'>12.9%</span>。財報前後逐日怎麼走，留到第三階段看最新一季財報時再講。</p>
+<p class='body-para'>股價用美東 11 月 30 日中午 12:36 的盤中價 <span class='num'>245.60 美元</span>，比前一天收盤 <span class='num'>223.79 美元</span>漲 <span class='num'>9.75%</span>，財經媒體 Barron&#x27;s 說是 AI 股反彈、有人逢低買進。現價離歷史高點還差 <span class='num'>44%</span>，市值約 <span class='num'>484 億美元</span>。盤中價格隨時會變。</p>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>資料中心與通訊部門，占 <span class='num'>82.3%</span>，是主引擎：</strong>這家公司的會計年度從 7 月開始，所以 2026 年 7 到 9 月叫 2027 財年第一季，是最新一季。這一季這個部門營收 <span class='num'>19.52 億美元</span>，比去年同季多 <span class='num'>79%</span>，比上一季多 <span class='num'>20.8%</span>。2026 財年（2025 年 7 月到 2026 年 6 月）它占 <span class='num'>74.1%</span>，一年內從四分之三升到八成以上。Coherent 已經是一家 AI 光通訊公司，不再是雷射公司。它賣的是「把電變成光、再變回電」的零件：AI 伺服器之間傳資料，用銅線太慢又太熱，所以改用光纖。部門底下各產品的營收，公司沒拆。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>光收發模組：</strong>插在交換器和伺服器上的小盒子，負責電訊號和光訊號互換，是主力。速度正從 800G 進到 1.6T（800G 是每秒傳 800 吉位元的資料，1.6T 是它的兩倍），公司說 1.6T 正在多家客戶那邊拉高產量。</li>
+<li><strong class='leadin'>雷射晶片：</strong>模組裡最難做的零件，Coherent 自己做。EML 是一種高速雷射晶片，把電訊號打成光訊號；VCSEL 是便宜、適合短距離的雷射晶片。</li>
+<li><strong class='leadin'>資料中心之間的連線，成長最快的小口袋：</strong>AI 大廠會把好幾座資料中心連成一台大電腦，中間要用長距離光通訊。這一季這塊營收超過 <span class='num'>2 億美元</span>，比上一季多 <span class='num'>53%</span>，大約是去年同季的 <span class='num'>4 倍</span>。</li>
+<li><strong class='leadin'>PhotonLink，還在起跑的新品牌：</strong>2026 年 9 月推出的產品線，把光直接搬到晶片旁邊。其中一種做法叫 CPO（共同封裝光學，把負責光電互換的光引擎，和交換器裡分送資料的主晶片封在同一顆裡），距離縮短後更省電、傳得更快。它要用一顆很強的連續光雷射（只負責穩定發光，資料由別的零件載上去）當光源。Coherent 的這種雷射在 Nvidia 合作案裡，這一季開始有營收。它還和一家沒點名的「大型 AI 公司」簽了 5 年 <span class='num'>200 億美元</span>的供貨合約，2028 年初才開始有營收。這家客戶公司和媒體都沒點名：我查了法說會逐字稿、TIKR 等四家財報報導，也用網路搜尋過，查不到是哪家。</li>
+</ul>
+<li><strong class='leadin'>工業部門，占 <span class='num'>17.7%</span>，是縮小中的老本行：</strong>最新一季營收 <span class='num'>4.19 億</span>。它比去年同季少 <span class='num'>14.8%</span>，比上一季少 <span class='num'>2.8%</span>，是唯一在退的部門。年減主要因為賣掉航太國防和慕尼黑業務，公司說扣掉這些大約持平。營收在縮，部門利潤率反而從 2026 財年 <span class='num'>22.9%</span> 升到最新一季 <span class='num'>29.1%</span>。它賣的東西很雜，各產品營收公司沒拆：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>二氧化碳雷射：</strong>在 AI 伺服器電路板上鑽孔。</li>
+<li><strong class='leadin'>光學零件：</strong>裝在半導體設備裡。</li>
+<li><strong class='leadin'>準分子雷射：</strong>做 OLED（手機常用的自發光螢幕）面板，也用在近視雷射手術。</li>
+</ul>
+<li><strong class='leadin'>地區：</strong>北美占六成七，中國長最快：公司照客戶總部所在地拆營收。最新一季北美營收 <span class='num'>15.94 億</span>，占 <span class='num'>67.2%</span>，比上一季多 <span class='num'>14.5%</span>。中國營收 <span class='num'>3.05 億</span>，占 <span class='num'>12.9%</span>，比上一季多 <span class='num'>26.2%</span>。日本只多 <span class='num'>0.7%</span>，是落後的地區，公司沒說明原因。中國客戶長得比北美快，代表中國客戶的需求也在升溫（公司沒拆是哪些客戶），這塊也正好是美中管制最直接的曝險。</li>
+<li><strong class='leadin'>按月按年固定收的那塊：</strong>財報未單獨揭露。Coherent 賣的是一次性的零件和雷射，沒拆出維修或訂閱收入。景氣變差時，沒有一塊像收租一樣穩定的底。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>結論：</strong>八成營收綁在 AI 資料中心，股價幾乎就是跟著雲端大廠的蓋機房預算走。</p>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>最上游自己長晶圓：</strong>磷化銦（做高速雷射晶片用的半導體材料）晶圓，Coherent 自己長，已改用 6 吋晶圓，一片能切出更多晶片、成本更低。德州和瑞典的工廠已在跑，瑞士蘇黎世廠 2027 年上半年開始。公司說自製磷化銦的產出一年翻倍，比原先預想早一季。長晶圓用的磷化銦基板（當底的薄片）則向超過 5 家供應商買，公司沒點名是哪幾家。主要基板廠之一 AXT（代號 AXTI）的工廠在中國，2025 年起每批出口都要中國商務部的許可；AXT 和 Coherent 都沒說彼此有買賣。</li>
+<li><strong class='leadin'>中游自己做晶片和模組：</strong>從晶圓、雷射晶片到整顆光收發模組（光電訊號互換的小盒子）都自己做，業界叫垂直整合（從原料到成品一手包）。模組裡的晶片也會向外買，CEO 說自製和外購的比例過去一年沒什麼變，之後會慢慢往自製移，成本會跟著降。</li>
+<li><strong class='leadin'>下游是雲端大廠和 AI 晶片廠：</strong>2026 財年北美客戶占營收 <span class='num'>65.1%</span>。單一最大客戶占 <span class='num'>20%</span>，第二大占 <span class='num'>12%</span>，公司都沒點名。Nvidia 是股東也是合作夥伴，公司沒說它是不是這兩家之一。</li>
+<li><strong class='leadin'>人力大多在工廠：</strong>員工 51,478 人，<span class='num'>89%</span> 在製造部門。這是一家重工廠、重人力的公司，不是輕資產的設計公司。</li>
+<li><strong class='leadin'>工廠在哪：</strong>最貴的晶片廠在美國，人力和廠房面積最大的在中國。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>廠房和設備的帳面價值（2026 年 6 月底）：</strong>美國 <span class='num'>13.95 億美元</span>最多，中國 <span class='num'>9.69 億</span>第二，馬來西亞 <span class='num'>4.74 億</span>第三。中國一年前只有 <span class='num'>4.03 億</span>，一年多了 <span class='num'>140%</span>，是長最快的。</li>
+<li><strong class='leadin'>廠房面積：</strong>中國約 585 萬平方英尺，比美國列出的主要廠合計約 167 萬平方英尺大得多；馬來西亞、越南各約 115 萬。</li>
+<li><strong class='leadin'>員工：</strong>亞太約 4.46 萬人，美洲約 3,719 人，歐洲約 3,177 人；年報沒單獨拆中國。</li>
+<li>各廠做什麼、各占多少產量，年報沒拆。美中管制對它是兩面的：美國擋中國模組對它有利，但它自己也有一大塊產能在中國。</li>
+</ul>
+<li><strong class='leadin'>比喻：</strong>Coherent 像一家從種麥、磨麵粉到烤麵包都自己來的麵包廠，客人主要是幾家連鎖餐廳。好處是麵粉缺貨時不受制於人，成本也壓得比較低。壞處是磨坊和烤爐都要自己出錢蓋，連鎖餐廳一少訂，整條線都要停。這也是它資本支出這麼重的原因。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？</h2>
+              <p class='lead-para'><strong class='leadin'>主要對手三家（同戰場的新易盛只列名字），營收、利潤和擴產細節留到第二階段：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>中際旭創在資料中心光收發模組正面對打：</strong>這是 Coherent 最大的戰場，深圳上市的中際旭創是全球第一，不是夥伴。同一個戰場還有中國的新易盛。</li>
+<li><strong class='leadin'>光通訊公司 Lumentum 在雷射晶片和資料中心之間連線對打：</strong>不是夥伴。它在 2026 年 11 月 2 日宣布被晶片公司 Marvell 用全股票收購，還在等股東和監管審批，Marvell 12 月 1 日說完成目標提前到 2027 年底。</li>
+<li><strong class='leadin'>雷射公司 IPG Photonics 在工業雷射對打：</strong>不是夥伴，也在 Coherent 年報自己挑的同業比較名單裡。</li>
+</ul>
+<p class='body-para'>護城河分兩種看。</p>
+<p class='body-para'><strong class='leadin'>有數字證據的：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>市占全球第二：</strong>研究機構 Counterpoint 估計，2025 年資料中心光收發模組營收，中際旭創約占 <span class='num'>27%</span>，Coherent 約 <span class='num'>17%</span>。中國廠合計約占六成。Coherent 是非中國廠裡最大的一家，美國想擋中國貨時這點特別值錢。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>美國模組廠 AAOI（Applied Optoelectronics）小很多：</strong>2026 年 7 到 9 月資料中心營收 <span class='num'>1.56 億美元</span>，約是 Coherent 資料中心與通訊部門 <span class='num'>19.52 億</span>的八分之一，但長得快，下一季預估全公司 <span class='num'>3.85 億</span>到 <span class='num'>4.20 億</span>。</li>
+<li>Fabrinet（代號 FN）同季資料中心營收 <span class='num'>7.77 億</span>，但它是代工廠，替客戶組裝模組，品牌和設計是客戶的，不和 Coherent 同一種比法。</li>
+</ul>
+<li><strong class='leadin'>帳面毛利率連四季往上：</strong>毛利率是營收扣掉直接生產成本後剩下的比例，帳面是照美國會計準則算的數字。2025 年 10 到 12 月是 <span class='num'>36.9%</span>，2026 年 1 到 3 月 <span class='num'>37.7%</span>。接著 4 到 6 月 <span class='num'>38.5%</span>，最新一季 <span class='num'>39.1%</span>。公司說原因是定價調整、原料成本下降、良率提高和 6 吋晶圓。</li>
+<li><strong class='leadin'>客戶先付錢搶產能：</strong>合約負債（客戶已先付、貨還沒出的錢）從 2026 年 6 月底 <span class='num'>0.63 億美元</span>，跳到 9 月底 <span class='num'>3.33 億</span>。公司說這類長期合約會附某種預付款或開發費，它拿這筆錢幫忙蓋產能。CEO 說 2027 年的產能「基本上已經被訂滿」，客戶已經在下 2028 年的單。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>公司自己說的：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>自己做磷化銦晶片，成本比較低：</strong>這句只有公司說法。成本財報驗不到，只能看旁證：Nvidia 拿 <span class='num'>20 億美元</span>入股，另一家大型 AI 公司簽下 <span class='num'>200 億美元</span>的五年合約，大客戶願意先綁住它的產能，代表它的供應穩定被看重，但這不證明成本比較低。成本是不是真的比對手低，第二階段比毛利率時再驗。</li>
+<li><strong class='leadin'>能漲價：</strong>公司把毛利率上升的一部分歸功於定價調整，但財報沒揭露平均單價，沒辦法用單價對一次。年報另外寫，大客戶過去一直要求降價，公司預期之後也會繼續。所以「能漲價」目前只有毛利率撐著，大客戶的議價力也很強。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>結論：</strong>Coherent 的優勢是「規模第二、自己做晶片、又不是中國廠」，但它不是獨占，最大的對手比它大，大客戶也會壓價。</p>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>4、財務體質好不好？</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>營收從谷底爬回來：</strong>2024 財年營收 <span class='num'>47.08 億美元</span>，比前一年少 <span class='num'>8.8%</span>，那是上一輪谷底。2025 財年回到 <span class='num'>58.10 億</span>，2026 財年 <span class='num'>71.18 億</span>，兩年都成長兩成多。最新一季 <span class='num'>23.70 億</span>，年增 <span class='num'>49.9%</span>；扣掉賣掉的業務，公司說同口徑年增 <span class='num'>56%</span>。</li>
+<li><strong class='leadin'>帳面毛利率一年比一年高：</strong>2024 財年 <span class='num'>30.9%</span>，2025 財年 <span class='num'>35.2%</span>。2026 財年 <span class='num'>37.5%</span>，最新一季 <span class='num'>39.1%</span>。</li>
+<li><strong class='leadin'>帳面營業利益率終於像樣：</strong>營業利益率是營收再扣掉研發、管銷等費用後剩下的比例。2024 財年只有 <span class='num'>2.0%</span>，2025 財年 <span class='num'>5.0%</span>，當年還被重組和減損費用壓低。2026 財年 <span class='num'>12.6%</span>，但裡面有賣業務的利益 <span class='num'>1.24 億</span>，扣掉約 <span class='num'>10.9%</span>。</li>
+<li><strong class='leadin'>本業利益率一年多了約七個百分點：</strong>最新一季帳面營業利益率 <span class='num'>15.9%</span>。去年同季看起來是 <span class='num'>16.4%</span>，但裡面有賣航太國防的利益 <span class='num'>1.15 億</span>，扣掉只剩 <span class='num'>9.1%</span>。</li>
+<li><strong class='leadin'>兩個部門的利潤率都在升：</strong>部門利潤是公司自己算的，不含股票報酬（發給員工的股票，算成費用）和併購攤銷。資料中心與通訊部門 2026 財年 <span class='num'>25.2%</span>，最新一季 <span class='num'>26.1%</span>。工業部門 2026 財年 <span class='num'>22.9%</span>，最新一季 <span class='num'>29.1%</span>，賣掉低利潤業務後反而更賺。</li>
+<li><strong class='leadin'>自由現金流由正轉成大負：</strong>自由現金流是營業賺到的現金減掉蓋廠、買設備的錢，這裡不含買專利等無形資產（2026 財年那筆只有 <span class='num'>0.07 億</span>）。2024、2025 財年各約 <span class='num'>2 億美元</span>，2026 財年變成負 <span class='num'>10.23 億</span>。最新一季單季又是負 <span class='num'>8.68 億</span>。</li>
+<li><strong class='leadin'>燒錢的原因是蓋廠加囤貨：</strong>資本支出從 2025 財年 <span class='num'>4.41 億</span>暴增到 2026 財年 <span class='num'>11.03 億</span>。最新一季單季 <span class='num'>7.76 億</span>，占營收 <span class='num'>32.7%</span>，下一季還會再高。營業現金流本身也轉負，季報說主要因為存貨增加。</li>
+<li><strong class='leadin'>存貨夠賣 <span class='num'>211 天</span>：</strong>存貨從 2025 年 6 月底 <span class='num'>14.38 億</span>，一年後變 <span class='num'>25.81 億</span>。9 月底再到 <span class='num'>33.41 億</span>，用最新一季的銷貨成本換算夠賣約 <span class='num'>211 天</span>。季報說囤貨是為了撐住營收成長；<span class='num'>33.41 億</span>裡六成是做到一半的半成品（<span class='num'>20.11 億</span>），原料 <span class='num'>8.71 億</span>，成品只有 <span class='num'>4.59 億</span>，不是賣不掉的成品堆著。年報自己提醒，需求估太高時要認列過剩或過時存貨的損失。</li>
+<li><strong class='leadin'>應收帳款長得比營收稍快，下一季要再看：</strong>應收帳款是貨已出、客戶還沒付的錢。從 2026 年 6 月底 <span class='num'>13.43 億</span>到 9 月底 <span class='num'>16.04 億</span>，三個月多了 <span class='num'>19.4%</span>。同期營收季增 <span class='num'>15.9%</span>，差距不大，下一季要再看一次是不是愈拉愈開。</li>
+<li><strong class='leadin'>現金與借款：</strong>現金加短期投資 <span class='num'>17.53 億美元</span>，這不算只准碳化矽子公司（做電動車功率晶片材料的子公司）用的 <span class='num'>5.81 億</span>受限現金。公司自己說的 <span class='num'>23.4 億</span>有把受限現金算進去。借款 <span class='num'>40.01 億</span>，扣掉現金後淨借款約 <span class='num'>22.48 億</span>，光最新一季就新借了 <span class='num'>7.73 億</span>。</li>
+<li><strong class='leadin'>股利與買回都是零：</strong>2026 財年和今年到目前都沒發普通股股利，也沒買回自家股票，只付了 <span class='num'>0.11 億</span>特別股股利。自由現金流是負的，股利加買回占它幾成算不出來。11 月 18 日董事會核准最多 <span class='num'>20 億美元</span>的買回額度，沒有到期日，但現在每季都在燒錢。流通股不減反增，主因是特別股轉成普通股。</li>
+<li><strong class='leadin'>上一輪谷底：</strong>2024 財年營收年減 <span class='num'>8.8%</span>，帳面毛利率從 2023 財年的 <span class='num'>34.6%</span> 掉到 <span class='num'>30.9%</span>。股價從 2021 年 2 月的 <span class='num'>99.58 美元</span>高點，跌到 2023 年 5 月的 <span class='num'>26.29 美元</span>，跌掉 <span class='num'>73.6%</span>，比營收還早見底。營收後來只掉不到一成，股價卻先掉七成多，壞情況時要有這個心理準備。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>結論：</strong>損益表愈來愈好看，現金流量表卻愈來愈難看。這是典型的「先蓋廠、先囤貨，賭需求會來」，賭對了毛利和現金一起回來，賭錯了存貨和承諾一起反咬。</p>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？</h2>
+              <p class='lead-para'><strong class='leadin'>三個動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>1.6T 模組和資料中心之間連線一起長：</strong>公司預估下一季營收 <span class='num'>25.5 億</span>到 <span class='num'>27.5 億美元</span>。2027 財年結束前要出現第一個單季 <span class='num'>30 億</span>，2028 財年要出現單季 <span class='num'>40 億</span>。</li>
+<li><strong class='leadin'>PhotonLink（Coherent 把光搬到晶片旁的新產品線）打開第二條路：</strong>公司預估 2027 年 1 到 3 月那季營收超過 <span class='num'>1 億</span>，2027 年底前每季超過 <span class='num'>2.5 億</span>。<span class='num'>200 億</span>的五年合約 2028 年起貢獻。</li>
+<li><strong class='leadin'>毛利率往 <span class='num'>45%</span> 走：</strong>自製磷化銦產能要在 2027 年底前再翻倍以上，公司目標 2028 年底前調整後毛利率（排除股票報酬等項目後的毛利率，最新一季 <span class='num'>40.6%</span>）超過 <span class='num'>45%</span>。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>三個風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>燒錢和庫存反咬：</strong>一季燒 <span class='num'>8.68 億</span>，存貨 <span class='num'>33.41 億</span>，還有 <span class='num'>118 億</span>的採購承諾。AI 蓋機房的速度一放慢，這三樣會一起變成壓力。</li>
+<li><strong class='leadin'>一家客戶占兩成：</strong>最大客戶只要延後下單，營收就會明顯缺一塊。這家客戶公司沒點名，我查了年報、季報、法說會和網路報導，查不到是哪家。</li>
+<li><strong class='leadin'>中國對手和政策兩面刃：</strong>中國廠占全球約六成營收，是殺價壓力的來源。美國擋中國貨對 Coherent 是好事，但產業媒體 Fierce 報導，雲端公司 CoreWeave 警告中國可能反過來禁止磷化銦出口。分析師在法說會上也問過 2028 年磷化銦會不會過剩。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷五項：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（部分有問題）：</strong>股數一年多了四分之一，股票報酬比例也在升，老股東每股分到的獲利會被攤薄。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>基本股數（已在外流通的股數）多了 <span class='num'>25.7%</span>，主因是私募基金 Bain 的特別股轉成 <span class='num'>3,010 萬股</span>普通股，加上 Nvidia 入股的約 <span class='num'>779 萬股</span>。特別股 2025 年 10 到 12 月已全部轉完，不會再多出新股；Bain 轉完後分批賣，2026 年 2 月 9 日以每股 <span class='num'>235.58 美元</span>賣掉最後 <span class='num'>943.7 萬股</span>，已全數出場。特別股本來就算在稀釋加權股數（把可能轉成股票的特別股、員工股票都算進去的股數）裡，所以它只多了 <span class='num'>5.9%</span>。沒有可轉債。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>股票報酬費用 2026 財年占營收 <span class='num'>2.6%</span>，最新一季升到 <span class='num'>3.1%</span>。同業 Lumentum 2026 財年是 <span class='num'>5.6%</span>，Coherent 還不算高，但方向在升。<span class='num'>20 億美元</span>買回額度要等有現金才買得了，才能抵銷多出來的股數。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月 3 日下一季財報，看股票報酬占營收和稀釋股數。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>控制權與關係人交易（查過的沒問題，部分未查）：</strong>股權結構查過沒問題，質押和關係人交易沒查。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>查過的：</strong>只有一種普通股，特別股已全部轉成普通股，沒有特別投票權。Nvidia 持有約 <span class='num'>4%</span> 的股份，同時是合作夥伴。好消息是內部人在買：董事 Pagliuca（私募基金 Bain Capital 出身）11 月 20 到 25 日透過子女信託持有的公司買了約 <span class='num'>5,207 萬美元</span>，平均每股 <span class='num'>197.88 美元</span>。CEO 11 月 9 日也用 <span class='num'>199.48 美元</span>買了 5,000 股。過去一年內部人另外賣了約 <span class='num'>1,960 萬美元</span>，多半在股價高的 4 到 9 月。</p>
+<p class='body-para'><strong class='leadin'>沒查的：</strong>內部人質押和關係人交易，年報和季報沒寫，要看委託書（股東會開會資料）；依你的設定，委託書不讀。</p>
+<p class='body-para'><strong class='leadin'>怎麼補查：</strong>你說要讀，我就讀最新委託書的關係人交易那一節。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>客戶集中（有問題）：</strong>最大客戶 2026 財年占營收 <span class='num'>20%</span>，前兩年都是 <span class='num'>10%</span>；第二大客戶占 <span class='num'>12%</span>。年報說大客戶常幾乎不先通知，就延後、減少或取消訂單。原因是買家少、單又大：前兩大客戶就占 <span class='num'>32%</span>，客戶多半一張張下採購單，買得多就能談到價格、保固、賠償都對自己有利的條件。最近公司用長約和預付款拿回一點主導權，客戶先付、貨還沒出的錢三個月從 <span class='num'>0.63 億</span>跳到 <span class='num'>3.33 億</span>。<span class='num'>200 億</span>長約的取消條件和預付款金額，公司沒揭露。</li>
+<li><strong class='leadin'>借款與資金（有問題）：</strong>借款 <span class='num'>40.01 億</span>，約 <span class='num'>29 億</span>在 2029 年到期。公司說負債槓桿比率是 <span class='num'>1.1 倍</span>（公司沒說怎麼算），借錢本身不算重。重的是表外承諾（不在資產負債表上、但已答應要付的錢）：2026 年 6 月底的採購承諾 <span class='num'>118 億</span>，等於 2026 財年營收的 <span class='num'>1.66 倍</span>，其中 2027 財年要付 <span class='num'>34 億</span>。年報也提醒，Nvidia 合作案未來可能要花大筆現金。照最新一季燒錢速度，手上 <span class='num'>17.53 億</span>現金約撐兩季，還得靠繼續借錢或客戶預付。</li>
+<li><strong class='leadin'>重大事件（最近一年，加上還沒結束的舊事）（部分有問題）：</strong>美國出口管制單位在查過去賣給華為的貨，罰不罰、罰多少還沒結論，股東可能吃到一筆估不出的損失。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>官司方面，年報說只有日常訴訟；我查了 Justia 的聯邦法院案件，只有合約糾紛之類的小案。我也在網路上用公司新舊兩個名字加「337」搜尋美國國際貿易委員會（處理進口產品專利侵權的單位）的 337 調查，沒找到對手告 Coherent 的案子。2025 年 8 月 14 日股價大跌後，有律師事務所在招攬股東「調查」，準備打集體訴訟，頁面到 11 月 13 日仍在，但它們的網頁和 Justia 都沒看到正式提告。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>1. 華為出貨調查：美國商務部工業與安全局（管出口管制的單位）2025 年 1 月來函，問 Coherent 過去賣給華為的貨。公司已停止出貨給華為，到 11 月的季報仍沒結論，損失估不出來。快兩年沒結果，季報說主管機關要求補過資料、還沒做任何判定。公司沒說過去賣給華為多少，罰款大小算不出來。參考：德國汽車零件公司 Bosch 2026 年 6 月因未經許可出貨華為和解，出貨 7,240 萬美元、罰約 3,618 萬，約出貨額一半，因主動申報、配合調查沒被起訴。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-9" class="panel-card content-panel">
+              <h2>2. 雷射業務商譽：年報說雷射業務的商譽（買公司時多付的溢價）公允價值（估算現在值多少錢）只比帳面高 8%，年報自己說對假設變動很敏感。真要提減損不花現金，但帳面獲利會一次大跌。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月 3 日下一季財報和季報，看華為調查有沒有進展、雷射業務有沒有提減損。</p>
+<p class='body-para'><strong class='leadin'>政府決定（不算進地雷標籤）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>美國擬禁止中國新型號光模組進口：</strong>還在研擬，沒有正式規則。路透社 8 月 4 日首先報導，11 月 17 日又報導白宮和聯邦通訊委員會（管通訊設備上市許可的單位）會不顧大型雲端業者反對繼續推進，那天 Coherent 收盤漲 <span class='num'>3.65%</span>。下一個決定日和對 Coherent 的影響金額，我查了路透報導、Fierce、法說會和季報都沒有，查不到。美國光模組廠 AOI（Applied Optoelectronics）的執行長說，美國業者到明年底能滿足的需求不到八成。</li>
+<li><strong class='leadin'>兩黨法案：</strong>2026 年 9 月 25 日兩黨議員提案，禁止聯邦敏感系統用中國製的資料中心傳輸零件，剛提案。影響金額我查了路透報導和季報都沒有，查不到。</li>
+<li><strong class='leadin'>國會換黨：</strong>11 月 3 日期中選舉，民主黨拿下參眾兩院，2027 年 1 月 3 日就任。新多數黨對光模組禁令的公開立場，我在路透社和選後報導只找到上面那個兩黨提案，其他查不到。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>經營團隊：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>執行長上任兩年半，接班安排查不到：</strong>執行長 Jim Anderson（前晶片公司 Lattice 執行長）53 歲，2024 年 6 月上任，2025 年 7 月起兼任半導體設備公司應用材料的董事。財務長 Sherri Luther 61 歲，2024 年 9 月從 Lattice 過來。技術長 Julie Sheridan Eng 59 歲，來自 Finisar（2019 年併進來的光通訊廠）。創辦人早已不在經營團隊。年報只說有一套培養內部接班人選的流程，沒寫具體人選；我查了年報和最新季報，接班安排查不到，過去一年也沒看到財務長等高管換人。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到：</strong>CEO 說 2027 年產能已被訂滿、客戶開始下 2028 年的單，毛利率連四季往上，PhotonLink（把光搬到晶片旁的新產品線）和 <span class='num'>200 億</span>長約打開第二條成長線。美國若真的擋下中國光模組，Coherent 是非中國廠裡最大的一家。光通訊同業 Lumentum 要被晶片公司 Marvell 併走，CEO 說這讓 Coherent 成為跟客戶沒有競爭衝突的「獨立光通訊供應商」。董事和執行長也在 <span class='num'>200 美元</span>附近自己掏錢買股。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到：</strong>一季燒掉 <span class='num'>8.68 億</span>現金，存貨夠賣 <span class='num'>211 天</span>，還有 <span class='num'>118 億</span>採購承諾。一家客戶占兩成，中國對手占六成市場。上一輪景氣反轉時，股價先掉了七成多，營收後來只掉不到一成。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點只有一個：</strong>這一大波蓋廠和囤貨，能不能在 2027 到 2028 年變回正的自由現金流。需求撐得到那天，現在的燒錢就是投資；撐不到，它就是下一輪谷底的起點。</p>
+<p class='body-para'>下一步打「對手比較」，我會把 Coherent 和中際旭創、Lumentum、IPG Photonics 並排比營收、毛利率和擴產速度；不比對手就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">寫完後的大事（12-07 補）</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">三家各像什麼</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">0、挑哪兩家、在哪裡打？</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">1、產品與技術</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">3、成長</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">4、賺錢能力</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">5、財務體質與研發花多少</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">6、經營團隊與賺的錢怎麼用</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-11" data-target="s2-sec-11">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>COHR 快速看懂　第2階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：COHR_快速看懂_第2階段_2026-12-01.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-01，Coherent 股價用美東 2026-11-30 中午 12:36 盤中價 245.60 美元；中際旭創用 11/30 A 股收盤）</li><li>（2026-12-07 照新規則修正格式、補寫完後的大事；原有數字沒重查，只另查了三家 9 月底後有沒有發債增資、兩家買回、Coherent 有沒有賣幫浦雷射和光路交換器、客戶為什麼分單給新易盛，並改正一個算錯的季增）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>這次拿兩家對手比：</strong>中國光模組龍頭中際旭創（沒在美股上市，A 股 300308.SZ）跟 Coherent 搶 AI 資料中心的光模組生意，雷射晶片廠 Lumentum（LITE）跟它搶最難做的雷射晶片。比下來，Coherent 贏在客戶綁得最牢，輸在賺錢和現金。好的是它拿到客戶預付款和 <span class='num'>200 億美元</span>的五年合約，最大客戶只占兩成，比兩家對手都分散。壞的是毛利率比中際旭創低 <span class='num'>7.5 個百分點</span>，比雷射廠 Lumentum 低 <span class='num'>11.9 個百分點</span>。另一個壞的是兩家對手都長得比它快、手上都有淨現金，只有它一季的自由現金流（營業賺的現金減掉蓋廠買設備的錢）是負 <span class='num'>8.68 億美元</span>。所以第四階段算合理價時，Coherent 的本益比（股價是每股盈餘的幾倍）不該比賺得多、長得快的 Lumentum 高；要比中際旭創高，只能靠「不是中國廠」撐。不過 Lumentum 的股價現在跟著 Marvell 的換股條件走，不完全是市場替它本身定的價，拿它當尺要另找中際旭創一起對照。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card update-panel">
+              <div class="section-label amber">LATEST UPDATES｜寫完後的大事（12-07 補）</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>Marvell 收購 Lumentum 提前：</strong>晶片公司 Marvell 12 月 1 日交出合併申報書，把完成目標從 2028 年上半年提前到 2027 年底。Marvell 說買 Lumentum 的目的，是把自己的電訊號晶片和 Lumentum 的光學技術放在一起，賣 AI 資料中心整套連線產品。12 月 4 日收盤，Lumentum 股價 <span class='num'>577.87 美元</span>，比換股可拿到的 4.5 股 Marvell（約 <span class='num'>683.60 美元</span>）低約 <span class='num'>15%</span>，代表市場還在打折算交易的風險。</li>
+<li><strong class='leadin'>三家都在買回自家股票：</strong>Coherent 11 月 18 日董事會通過最多 <span class='num'>20 億美元</span>的買回額度，沒有期限，還沒公布買了多少。中際旭創 11 月 23 日通過第二次買回，<span class='num'>20 億</span>到 <span class='num'>40 億人民幣</span>、3 個月內買完，11 月 30 日已開始買；9 月買回的 <span class='num'>565.3 萬股</span>也決定註銷。Lumentum 沒有買回。</li>
+<li><strong class='leadin'>沒有新借錢或發新股：</strong>9 月底到今天，三家都沒有發債或增資新股。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">Coherent（COHR）像自己煉材料、自己做零件、再自己組成品的一條龍工廠</div>
+              <div class="comp-body">從磷化銦晶圓、雷射晶片一路做到整顆光模組，什麼都自己來，客戶也最分散。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">中際旭創（沒在美股上市，A 股 300308.SZ、港股 3308.HK）像全世界最大的組裝工廠</div>
+              <div class="comp-body">最難的高速雷射晶片還要向外買，但組裝得最多、最快，全球光模組市占第一，賺得也最多。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">雷射廠 Lumentum（LITE）像專做頂級燈泡的老字號</div>
+              <div class="comp-body">主力是雷射晶片，模組做得少，但最難做的超高功率雷射是它先供貨，現在正被晶片公司 Marvell 買下。</div>
+            </div>
+            </div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，Coherent 贏在客戶綁得牢、又是獨立的非中國廠；輸在毛利率、成長和現金都是三家最差。</div></div>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>0、挑哪兩家、在哪裡打？</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>先找戰場：</strong>Coherent 最新一季（2026 年 7 到 9 月）資料中心與通訊部門占營收 <span class='num'>82.3%</span>，工業部門只占 <span class='num'>17.7%</span>、還在縮。所以這次只比資料中心這一個戰場。</li>
+<li><strong class='leadin'>中際旭創是同戰場最大、比你大的對手：</strong>它 2025 年營收 <span class='num'>97.95%</span> 來自光收發模組（插在伺服器和交換器上，把電訊號和光訊號互換的小盒子），九成營收來自海外。2025 年的排名，兩家研究機構算的範圍不同。Counterpoint 只算資料中心用的模組營收：它約占 <span class='num'>27%</span> 第一，Coherent 約 <span class='num'>17%</span> 第二，Lumentum 約 <span class='num'>6%</span>。LightCounting 連電信等其他模組一起算：它 <span class='num'>53 億美元</span>第一，新易盛 <span class='num'>35 億美元</span>第二，Coherent 第三；它也說明，Coherent 和 Lumentum 很多營收來自晶片和零件，不算在這張榜裡，所以排名偏低。它代表「規模比 Coherent 大、出貨比它快」的威脅。它也是 Coherent 的客戶：Counterpoint 說中國模組廠的雷射晶片靠雷射廠 Lumentum、Coherent 和三菱電機供應。</li>
+<li><strong class='leadin'>Lumentum 是技術路線最像的對手：</strong>最新一季營收 <span class='num'>59.7%</span> 來自零件（主要是雷射晶片），<span class='num'>40.3%</span> 來自系統（模組和光路交換器），資料中心模組市占約 <span class='num'>6%</span>（Counterpoint 估），幾乎全部和 Coherent 的資料中心部門重疊。它代表「最難的雷射晶片比 Coherent 早做出來」的威脅。Coherent 執行長 2026 年 3 月說過，Lumentum 同時是 Coherent 的客戶和供應商。</li>
+<li><strong class='leadin'>這次沒比的兩家：</strong>新易盛和中際旭創是同一種威脅（中國模組大廠），規模比中際旭創小，但研究機構 LightCounting 只算光模組營收的排名裡，它 2025 年已超過 Coherent。雷射公司 IPG Photonics 只在工業雷射和 Coherent 打，那塊不到兩成、還在縮。</li>
+<li><strong class='leadin'>三家比同一季：</strong>三家都比 2026 年 7 到 9 月，Lumentum 的季度只早結束幾天，用美國會計準則。中際旭創用中國企業會計準則，人民幣照中國人民銀行 7 到 9 月月平均匯率 6.7823 換美元。中國三季報只給前三季累計的完整損益表，有幾個數字只能拿前三季比。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>一家比 Coherent 大，一家在最難的晶片上比它早，兩家分別在模組和雷射晶片兩頭跟它搶。</div></div>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>1、產品與技術</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>Coherent 從晶圓做到模組：</strong>第一階段講過，它自己長磷化銦（做高速雷射晶片用的半導體材料）晶圓，已經改用 6 吋，一片能切更多晶片。它自己做 EML（把電訊號打成光訊號的高速雷射晶片），也做連續光雷射（只負責穩定發光的雷射，當共同封裝光學（把光引擎和交換晶片封在同一顆裡）的光源），一路做到整顆模組。</li>
+<li><strong class='leadin'>中際旭創模組做最多，最難的晶片要買：</strong>它 2025 年年報自己寫，每條光通道 200G（指每條通道的傳輸速度）以上的 EML 中國還要進口。它的 1.6T 模組（每秒傳 1.6 兆位元的新一代模組）同時有 EML 和矽光子（用矽晶片做光路、成本較低的做法）兩套設計。研究機構 LightCounting 說，它是所有大型雲端公司的頭號模組供應商。</li>
+<li><strong class='leadin'>雷射廠 Lumentum 在最難的雷射先上車：</strong>CPO（共同封裝光學，把光引擎和交換晶片封在同一顆裡）需要一顆超高功率的連續光雷射當外接光源。產業網站 supercomputing.news 9 月的報導說，這種雷射 Lumentum 是原本的供應商，Coherent 是第二家。Lumentum 的晶圓還在從 3 吋換 4 吋，美國北卡羅來納新廠的 6 吋線要到 2028 年中才開始量產。</li>
+<li><strong class='leadin'>專利數 Coherent 最多：</strong>已獲准專利 Coherent 約 3,160 件，Lumentum 約 1,900 件，中際旭創 411 件。</li>
+<li><strong class='leadin'>專利官司告人和被告兩邊都查過，三家之間沒有在打的：</strong>我查了三家的年報和最新季報，也查了法院案件資料庫 Justia、專利訴訟資料庫 CasLoc 和 USITC（美國國際貿易委員會，處理進口品專利侵權）的相關報導，都沒有三家互告的案子。唯一的舊案是 2014 年：Finisar（2019 年併進 Coherent 的光通訊廠）告了中際旭創旗下的旭創，同年 5 月和解並簽專利授權。</li>
+<li><strong class='leadin'>判決：</strong>對中際旭創平手，Coherent 贏在自己做最難的雷射晶片，中際旭創贏在模組市占和出貨速度。對 Lumentum 平手，Coherent 贏在 6 吋晶圓和模組規模，Lumentum 贏在最難的超高功率雷射比它早供貨。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>Coherent 是三家裡唯一從晶圓做到模組的，但每一段都有人比它強，它強在「整合」，不是「單項第一」。</div></div>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>Coherent 用預付款綁客戶：</strong>第一階段講過，合約負債（客戶先付錢、貨還沒出的部分）一季從 <span class='num'>0.63 億美元</span>跳到 <span class='num'>3.33 億</span>。一家沒點名的大型 AI 公司簽了 5 年 <span class='num'>200 億美元</span>的合約，公司也說 2027 年產能已訂滿。最大客戶占 <span class='num'>20%</span>、第二大占 <span class='num'>12%</span>（2026 財年，2025 年 7 月到 2026 年 6 月）。</li>
+<li><strong class='leadin'>中際旭創訂單長，但客戶沒先付錢：</strong>管理層說，主要客戶的確定訂單已涵蓋 2027 全年，部分客戶給了 2028 年的需求預估，目前沒有客戶砍單。但它 9 月底的合約負債（客戶先付的錢）只有 <span class='num'>0.11 億人民幣</span>，反而是它先付錢給供應商搶料。客戶比 Coherent 集中：2025 年有四家客戶各占一成以上，最大一家 <span class='num'>24.06%</span>，前五大合計 <span class='num'>75.98%</span>。</li>
+<li><strong class='leadin'>雷射廠 Lumentum 綁得更久，但更集中：</strong>彭博 10 月報導，它的 AI 伺服器零件訂單已排到 2029 年。9 月它和一家客戶簽產能預留合約，第一期 <span class='num'>1 億美元</span>。它還拿下第二個共同封裝光學（光引擎和晶片封一起）的大案，客戶的採購承諾超過 <span class='num'>50 億美元</span>。但最新一季最大客戶占 <span class='num'>37%</span>、第二大 <span class='num'>11%</span>，一年前最大客戶才占 <span class='num'>22%</span>。</li>
+<li><strong class='leadin'>兩家都有 Nvidia 撐腰：</strong>2026 年 3 月 2 日，Nvidia 同一天各拿 <span class='num'>20 億美元</span>投資 Coherent 和 Lumentum。</li>
+<li><strong class='leadin'>丟單搶單沒有具名的：</strong>我查了研究機構 LightCounting、Counterpoint 的報告和三家財報，沒找到哪家大客戶在哪一代產品明確換掉誰。最接近的是新易盛 2025 年營收超過 Coherent，代表模組這層客戶會把單分給中國廠。為什麼分給它，客戶沒公開說；研究機構 LightCounting 的看法是，新易盛和中際旭創把生意集中在服務美國最大幾家雲端公司，新易盛是 Amazon 400G、800G 模組的主要供應商，也通過了 Nvidia 的認證，而 Coherent 是什麼都做的綜合廠，模組不是唯一重心。這是業界評論，不是客戶說法。</li>
+<li><strong class='leadin'>判決：</strong>對中際旭創贏，Coherent 拿到客戶預付款，合約金額大，客戶也比較分散。對 Lumentum 平手，Lumentum 贏在訂單排到 2029 年、綁得更久；Coherent 贏在一家客戶只占兩成，而且有公布 <span class='num'>3.33 億美元</span>的預付款，Lumentum 沒公布預付款金額。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>三家都被客戶搶著要，但 Coherent 是唯一公布大筆預付款的、客戶也最分散，這是它這次比較最大的優勢。</div></div>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>Coherent 長得最慢：</strong>資料中心與通訊部門最新一季年增 <span class='num'>79%</span>、季增 <span class='num'>20.8%</span>。其中資料中心本身年增 <span class='num'>85%</span>，被長得較慢的通訊產品拉低。公司預估下一季全公司營收 <span class='num'>25.5 億</span>到 <span class='num'>27.5 億美元</span>，中間值比這季多 <span class='num'>11.8%</span>。</li>
+<li><strong class='leadin'>中際旭創單季已是 Coherent 部門的兩倍：</strong>第三季營收 <span class='num'>277.69 億人民幣</span>，約 <span class='num'>40.94 億美元</span>，是 Coherent 資料中心部門的 <span class='num'>2.1 倍</span>。它年增 <span class='num'>171.83%</span>、季增 <span class='num'>24.6%</span>。媒體說主要靠 800G 和 1.6T 模組（新一代高速模組）出貨增加。它不給下一季預估，下一個檢查點是 2027 年 3 月底前後的 2026 年報。</li>
+<li><strong class='leadin'>雷射廠 Lumentum 預估下一季再跳一大步：</strong>最新一季營收 <span class='num'>12.63 億美元</span>，年增 <span class='num'>136.5%</span>、季增 <span class='num'>25.5%</span>，公司說幫浦雷射（給長途和海底光纜放大訊號用的雷射）和光路交換器（用光直接切換資料路線的交換機）長最多。這兩樣 Coherent 也有賣：它年報把兩樣都列在資料中心與通訊部門的產品裡，法說會說光路交換器正在兩個廠同時擴產，估 2030 年市場至少 <span class='num'>40 億美元</span>；但兩樣各賣多少，公司沒公布。它預估下一季營收 <span class='num'>15.75 億</span>到 <span class='num'>16.25 億</span>，中間值再季增 <span class='num'>26.7%</span>。</li>
+<li><strong class='leadin'>判決：</strong>對兩家都輸，輸在同一個戰場，兩家的年增都是 Coherent 部門的一倍半以上，Lumentum 下一季預估的季增也是 Coherent 的兩倍多。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>AI 光通訊整個在暴衝，Coherent 有跟上，但沒有長得比對手快。</div></div>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率三家最低：</strong>毛利率是營收扣掉直接生產成本後剩下的比例。帳面上 Coherent 最新一季 <span class='num'>39.1%</span>，雷射廠 Lumentum <span class='num'>51.0%</span>，中際旭創第三季 <span class='num'>46.6%</span>（管理層說的單季數字；用三季報算前三季累計是 <span class='num'>46.4%</span>）。Coherent 比中際旭創低 <span class='num'>7.5 個百分點</span>，比 Lumentum 低 <span class='num'>11.9 個百分點</span>。</li>
+<li><strong class='leadin'>目標 <span class='num'>45%</span> 也追不上：</strong>調整後毛利率（排除股票獎勵等項目）Coherent 最新一季 <span class='num'>40.6%</span>，目標 2028 年底前超過 <span class='num'>45%</span>。Lumentum 的調整後毛利率已經 <span class='num'>53.2%</span>。Coherent 財務長說，要靠新產品、6 吋產能用滿、調價和降成本才做得到。</li>
+<li><strong class='leadin'>營業利益率差得更多：</strong>營業利益率是營收再扣掉研發、管銷等費用後剩下的比例。帳面上 Coherent <span class='num'>15.9%</span>，Lumentum <span class='num'>28.5%</span>。Lumentum 這季有一筆高管退休、改股票獎勵條件的一次性費用 <span class='num'>0.894 億美元</span>，占營收 <span class='num'>7.1 個百分點</span>，扣掉後約 <span class='num'>35.6%</span>。中際旭創前三季帳面營業利潤率 <span class='num'>40.0%</span>，中國會計的營業利潤還含匯兌損失這類非本業項目，和另兩家不是同一把尺。</li>
+<li><strong class='leadin'>本業用接近的算法比，差距還在：</strong>Coherent 資料中心部門利潤率 <span class='num'>26.1%</span>，不含股票獎勵和併購攤銷（買公司時多付的錢分年攤成費用）。Lumentum 只有一個部門，最接近的是調整後營業利益率 <span class='num'>42.3%</span>，也排除這兩項，但它是全公司數字、還扣了總部費用。算法接近、不完全一樣，差約 <span class='num'>16 個百分點</span>，大到算法差異蓋不掉。中際旭創帳面的 <span class='num'>40.0%</span> 也已經比 Coherent 部門利潤率高。</li>
+<li><strong class='leadin'>判決：</strong>對兩家都輸，輸在同樣賣光通訊，每 100 元營收 Coherent 留下的毛利，比中際旭創少約 7.5 元、比 Lumentum 少約 12 元。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>第一階段那句「自己做晶片、成本比較低」是公司說法，比完對手撐不住；至少到現在，從晶圓做到模組還沒換成比較高的利潤。</div></div>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>中際旭創現金最多，Coherent 唯一淨借款：</strong>Coherent 現金加短期投資 <span class='num'>17.53 億美元</span>、借款 <span class='num'>40.01 億</span>，淨借款 <span class='num'>22.48 億</span>（第一階段）。雷射廠 Lumentum 現金加短期投資 <span class='num'>19.80 億</span>，借款 <span class='num'>14.00 億</span>，幾乎都是可轉債（可以換成股票的公司債），扣掉後淨現金約 <span class='num'>5.80 億</span>。中際旭創現金加交易性金融資產 <span class='num'>558.12 億人民幣</span>，約 <span class='num'>82.9 億美元</span>（9 月底匯率 6.7351）。它的借款只有約 <span class='num'>2.51 億美元</span>，7 月又在香港上市募了約 <span class='num'>609 億</span>港元。</li>
+<li><strong class='leadin'>只有 Coherent 大燒現金：</strong>自由現金流是營業賺到的現金，減掉蓋廠、買設備的錢。Coherent 這季負 <span class='num'>8.68 億</span>，等於營收的負 <span class='num'>36.6%</span>。Lumentum 正 <span class='num'>0.38 億</span>，占營收 <span class='num'>3.0%</span>。中際旭創前三季負 <span class='num'>11.53 億人民幣</span>，只占營收負 <span class='num'>1.7%</span>。</li>
+<li><strong class='leadin'>三家都在擴產，Coherent 最重：</strong>資本支出占營收，Coherent 這季 <span class='num'>32.7%</span>，Lumentum <span class='num'>18.2%</span>，中際旭創前三季 <span class='num'>13.2%</span>。</li>
+<li><strong class='leadin'>研發比例 Lumentum 最高，金額 Coherent 最多：</strong>Coherent 這季研發 <span class='num'>2.37 億</span>，占營收 <span class='num'>10.0%</span>。Lumentum <span class='num'>1.92 億</span>，占 <span class='num'>15.2%</span>。中際旭創前三季 <span class='num'>18.63 億人民幣</span>、占 <span class='num'>2.68%</span>，平均每季約 <span class='num'>0.91 億美元</span>。Coherent 一季的研發金額是中際旭創的 <span class='num'>2.6 倍</span>，是 Lumentum 的 <span class='num'>1.23 倍</span>。</li>
+<li><strong class='leadin'>Coherent 股票獎勵和稀釋最輕：</strong>股票獎勵（用自家股票發給員工的薪水）占營收，Coherent <span class='num'>3.1%</span>，Lumentum <span class='num'>10.5%</span>，中際旭創前三季約 <span class='num'>0.58%</span>。稀釋股數（算每股盈餘時，把可能變成股票的都算進去的股數）一年變化，Coherent 多 <span class='num'>5.9%</span>，Lumentum 多 <span class='num'>29.9%</span>，它的稀釋股數把可轉債和 Nvidia 投資時拿的特別股都照換成普通股算進去。中際旭創總股數比 2025 年底多 <span class='num'>6.0%</span>，這是 9 個月的變化，包含香港新發的股票。</li>
+<li><strong class='leadin'>季底後沒有新借錢或發新股：</strong>10 月 1 日到 12 月 7 日，Coherent 和 Lumentum 在美國證管會沒有發債、增資的申報，中際旭創也沒有新發股票，反而在註銷 9 月買回的股票。</li>
+<li><strong class='leadin'>判決：</strong>對中際旭創輸，對方淨現金約 <span class='num'>80 億美元</span>、自由現金流只小負，Coherent 卻是淨借款加大燒錢。對 Lumentum 平手，Lumentum 贏在有淨現金、自由現金流是正的；Coherent 贏在股票獎勵和稀釋輕得多，研發金額也比較多。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>三家都在拚命蓋產能，但只有 Coherent 是一邊淨借款、一邊每季燒掉三成多營收在蓋，景氣一轉它最先痛。</div></div>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>Coherent 換執行長後全面押 AI：</strong>第一階段講過，執行長 Jim Anderson 2024 年 6 月上任約兩年半，創辦人早已不在，接班人選沒公開。錢幾乎都拿去擴產，沒發股利。11 月 18 日董事會通過最多 <span class='num'>20 億美元</span>的買回額度，還沒公布買了多少。董事和執行長 11 月在 <span class='num'>200 美元</span>附近自己掏錢買股。</li>
+<li><strong class='leadin'>中際旭創是創辦人坐鎮：</strong>董事長兼總裁劉聖 2008 年創立蘇州旭創，2017 年起當上市公司總裁，2023 年 8 月起兼董事長。它發現金股利，2025 年度每 10 股發 10 元。9 月它花 <span class='num'>49.97 億人民幣</span>買回自家股票，均價約 884 元；11 月 30 日 A 股收在 532.19 元，比買回價低約 <span class='num'>40%</span>。但控股股東第三季賣了約 <span class='num'>31.6 億人民幣</span>的股票。11 月 23 日它又通過第二次買回，<span class='num'>20 億</span>到 <span class='num'>40 億人民幣</span>，11 月 30 日開始買。</li>
+<li><strong class='leadin'>雷射廠 Lumentum 的管理層決定把公司賣掉：</strong>執行長 Michael Hurlston 2025 年 2 月上任，不到兩年。11 月 2 日 Lumentum 宣布賣給晶片公司 Marvell，每股換 4.5 股 Marvell 股票。Marvell 說目的是把自己的電訊號晶片和 Lumentum 的光學技術放在一起，賣 AI 資料中心整套連線產品。Marvell 原本預計 2028 年上半年完成，12 月 1 日交出合併申報書時提前到 2027 年底，還要等股東投票和各國審查；證券公司 Rosenblatt 估審查可能要 12 到 18 個月，中國也會嚴格審查。合併後 Lumentum 會變成 Marvell 的一部分；研究機構 Counterpoint 說，Marvell 本來就賣光模組裡的訊號處理晶片給模組廠。Lumentum 的錢花在擴產和可轉債持有人提前換股時用現金付回的本金部分，沒發股利、沒買回。</li>
+<li><strong class='leadin'>判決：</strong>對中際旭創平手，中際旭創贏在創辦人坐鎮、錢多到能同時擴產、發股利和買回；Coherent 贏在董事和執行長自己在買，中際旭創的控股股東卻在賣。對 Lumentum 贏，Lumentum 接下來約一年要等審查，之後會變成一家晶片公司的一部分；Coherent 執行長正拿「沒有競爭衝突的獨立供應商」當賣點。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>三家裡只有 Coherent 是「獨立、非中國、不在被收購」，這是管理層手上最好打的一張牌。</div></div>
+<p class='lead-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏在客戶綁得牢：</strong>預付款、<span class='num'>200 億美元</span>長約、最大客戶只占兩成，是三家最分散的。</li>
+<li><strong class='leadin'>贏在獨立又不是中國廠：</strong>雷射廠 Lumentum 要被晶片公司 Marvell 併走，中際旭創要面對美國可能禁止中國新型號光模組進口（白宮和聯邦通訊委員會在推，還沒有正式規則和日期），這兩個問題 Coherent 都沒有。</li>
+<li><strong class='leadin'>輸在賺錢能力：</strong>毛利率和營業利益率都是三家最低（第 4 題）。</li>
+<li><strong class='leadin'>輸在成長和現金：</strong>兩家對手都長得比它快，只有它淨借款、大燒現金（第 3、5 題）。</li>
+<li><strong class='leadin'>總分：</strong>對中際旭創 1 勝 2 平 3 輸，對 Lumentum 1 勝 3 平 2 輸。總評一句：Coherent 是位置最好、成績最差的那一家，客戶和政策都站在它這邊，但同樣的生意，兩家對手賺得比它多、長得比它快。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong>賣零件和模組的生意不太靠這個。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Coherent、中際旭創、Lumentum：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Coherent 中（三家裡證據最多，但還不到強）：</strong>客戶先付預付款、簽 5 年 <span class='num'>200 億美元</span>合約、2027 年產能訂滿；但新易盛 2025 年營收超過它，代表模組這層客戶會分單給別家。</li>
+<li><strong class='leadin'>中際旭創 中：</strong>主要客戶確定訂單涵蓋 2027 全年，但客戶沒先付錢。</li>
+<li><strong class='leadin'>Lumentum 中：</strong>AI 伺服器零件訂單已排到 2029 年，還有產能預留合約；但最大客戶一家占 <span class='num'>37%</span>，客戶一走影響大。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>中際旭創 強：</strong>模組市占約 <span class='num'>27%</span>，單季營收是 Coherent 資料中心部門的 <span class='num'>2.1 倍</span>。</li>
+<li><strong class='leadin'>Coherent 中：</strong>模組市占約 <span class='num'>17%</span>，晶圓已改 6 吋，但毛利率仍是三家最低，量還沒換成成本優勢。</li>
+<li><strong class='leadin'>Lumentum 弱：</strong>模組市占約 <span class='num'>6%</span>，晶圓還在從 3 吋換 4 吋；Marvell 交易完成前借不到母公司的規模。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Coherent 中：</strong>專利約 3,160 件三家最多，旗下光通訊廠 Finisar 曾和中際旭創簽專利授權。</li>
+<li><strong class='leadin'>Lumentum 中：</strong>專利約 1,900 件，是超高功率雷射原本的供應商。</li>
+<li><strong class='leadin'>中際旭創 弱：</strong>專利 411 件最少，200G 以上的高階雷射晶片還要進口。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>倍數不該比雷射廠 Lumentum 高：</strong>Lumentum 賺錢、成長和現金都比 Coherent 好。它的股價現在跟著晶片公司 Marvell 的換股條件走，本益比裡含併購溢價（買方願意多付的那段價錢），第四階段拿它對照要寫明。</li>
+<li><strong class='leadin'>對中際旭創的溢價只能來自「不是中國廠」：</strong>中際旭創賺得多、長得快、現金多，市值約 <span class='num'>6,266 億人民幣</span>，照 11 月 30 日匯率 6.7080 約 <span class='num'>934 億美元</span>，是 Coherent 的 <span class='num'>1.9 倍</span>。Coherent 如果本益比比它高，理由只能是美國可能擋中國貨、客戶比較分散，不能是賺錢能力。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>一是毛利差距，第一階段把毛利率連四季往上當優點，比完才知道它是三家最低。二是模組這層被中國廠分單，新易盛 2025 年營收已超過 Coherent。三是中際旭創手上約 <span class='num'>80 億美元</span>淨現金，有本錢降價搶單。</li>
+<li><strong class='leadin'>地雷標籤（第一階段替每個風險打的評等）不用改：</strong>客戶集中維持「有問題」，一家兩成雖然比兩家對手分散，還是大。最近一年重大事件維持「部分有問題」，告人和被告兩邊都查過，沒有和兩家對手的新官司。</li>
+<li><strong class='leadin'>追蹤清單加三件：</strong>Marvell 收購 Lumentum 的審查進度；美國對中國光模組進口禁令的定案；Coherent 和 Lumentum 搶共同封裝光學（光引擎和晶片封一起）雷射的供貨。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-11" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到：</strong>雷射廠 Lumentum 要被晶片公司 Marvell 併走，中際旭創可能被美國擋，客戶要找一家獨立、非中國的大廠，最自然就是 Coherent。它是唯一公布大筆預付款的、客戶最分散，毛利率還在往上走。只要 6 吋產能用滿、自製晶片比例拉高，和對手的毛利差距會縮小。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到：</strong>比完對手才看清，Coherent 的毛利率三家最低、成長最慢，又是唯一大燒錢的一家。中際旭創手上約 <span class='num'>80 億美元</span>淨現金，有本錢降價。最難的超高功率雷射，Lumentum 比它早供貨。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>Coherent 的毛利差距是暫時的，還是結構性的。暫時的說法是 6 吋產能和自製比例還沒發揮；結構性的說法是什麼都自己做太重，模組又被中國廠壓價。下一個答案在 2027 年 2 月 2 日 Lumentum、2 月 3 日 Coherent 的財報，看兩家毛利率的差距有沒有縮小。</p>
+<p class='body-para'>下一步打「繼續看最新一季財報」，我會拆 Coherent 11 月 4 日那份財報，和財報後股價怎麼走。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">寫完後的大事（12-08 補）</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">1、財測超出預期，市場的全年獲利預估跟著…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">2、帳面燒掉 8.68 億，還有多少錢藏…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">3、毛利率目標拉到 45%，這季為什麼只…</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">4、接下來的數字：下一季和全年，公司預告…</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">其他查過的</a><a class="toc-link" href="#s3-sec-8" data-target="s3-sec-8">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-9" data-target="s3-sec-9">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>COHR 快速看懂　第3階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：COHR_快速看懂_第3階段_2026-12-01.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（4 條）</summary>
+          <ul><li>（查詢日 2026-12-01，股價用美東 2026-11-30 下午 2:04 盤中價 244.40 美元）</li><li>補充：2026-12-01 依 ChatGPT 檢查改：調整後口徑與一次性項目、帳面稅、下一季利潤率、預付款比例、可用資金、毛利率速度、與 Lumentum 差距、股價逐日說法、券商目標價、最新股數與買回、結尾成長率，另修出處頁碼與精度；已過 ChatGPT 檢查，不確定 3 條：開頭盤中價的分鐘快照、本季營收超出共識 2.5% 的未四捨五入共識、Counterpoint 原文。</li><li>（2026-12-08 問答開工照新規則修正：補寫完後的大事、內部人平均價與漏掉的 11 月 25 日那筆、只用美國境內現金撐幾季、第 4 題標題與「重點：」；另照外行讀者補了 20 處白話解釋；原有數字沒重查）</li><li>補充：2026-12-08 依 ChatGPT 檢查改：調整後口徑、毛利率每季增幅與一年平均、自製晶片用途、績效獎酬口徑、燒錢說法、應付帳款與合約負債說法、海外現金口徑（只用美國境內撐幾季改為算不出）、存貨天數說法、共識與下限、目標價家數，補光智科技供貨意向書與 TIME 榜；已過 ChatGPT 檢查（第二次），不確定 3 條：盤中價的分鐘快照、財報前共識原值與來源差異、Counterpoint 原文。</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這一季把第四階段算合理價用的分母（未來的每股盈餘預估）拉高了一成，但燒錢很兇。好的是下一季財測比市場預期高 <span class='num'>4%</span>，全年每股盈餘共識從 <span class='num'>9.39 美元</span>升到 <span class='num'>10.37 美元</span>。壞的是季底還有 <span class='num'>5.28 億美元</span>設備款沒付，下一季資本支出還要再增加。另一件要注意的是，調整後毛利率這季只多 <span class='num'>0.4 個百分點</span>，最大的降成本（多用自己做的雷射晶片）大部分還在後面。分母變大會把第四階段的價格推高，燒錢和毛利率的步調則讓倍數（股價是每股盈餘的幾倍）不該往上給。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card update-panel">
+              <div class="section-label amber">LATEST UPDATES｜寫完後的大事（12-08 補）</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>Marvell 收購 Lumentum 提前：</strong>晶片公司 Marvell 11 月 2 日宣布用換股收購光通訊對手 Lumentum，12 月 1 日交出合併申報書，把完成目標從 2028 年上半年提前到 2027 年底。Marvell 說買它的目的，是把自己的電訊號晶片和 Lumentum 的光學技術放在一起，賣 AI 資料中心整套連線產品。第 3 題拿 Lumentum 比的是它自己公布的毛利率，不是股價或倍數，所以不受收購影響。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>財報超標又上調財測，隔天股價卻跌 <span class='num'>13%</span>；一個月後反而比財報前高兩成五，市場到底在怕什麼、又在買什麼？直接回答：隔天那一跌是整個晶片類股一起崩，看不出財報本身拖累多少；這季真正改變的是獲利預估變大，燒錢也跟著變大。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>財報當天跟著類股跌：</strong>Coherent（AI 光通訊零件大廠）在 2026 年 11 月 4 日美股收盤後，公布 2027 財年第一季（2026 年 7 到 9 月）財報。盤後一度漲約 <span class='num'>5%</span>，11 月 5 日收盤卻跌 <span class='num'>12.98%</span>。同一天費城半導體指數（美國主要晶片股的綜合指數）跌 <span class='num'>12.25%</span>，標普 500 指數跌 <span class='num'>4.36%</span>。媒體說是 AI 和晶片股一起被賣。</li>
+<li><strong class='leadin'>之後天天坐雲霄飛車：</strong>11 月 6 日到 30 日的 16 個交易日裡，有 <span class='num'>10 天</span>單日漲跌超過 <span class='num'>5%</span>，這 <span class='num'>10 天</span>的方向都和費城半導體指數相同，只是幅度更大。我查了這段期間公司向 SEC（美國證券交易委員會）的申報和新聞，公司自己的消息只有 11 月 12 日入選 Forbes 美國最佳公司榜、11 月 18 日入選 TIME 美國頂尖製造商榜第 33 名，和 11 月 18 日核准 <span class='num'>20 億美元</span>買回（第一階段寫過）。</li>
+<li><strong class='leadin'>總帳跑贏大盤：</strong>從財報前最後一個收盤 <span class='num'>195.09 美元</span>，到 11 月 30 日美東下午 2:04 的盤中價 <span class='num'>244.40 美元</span>，漲了 <span class='num'>25.3%</span>。同期標普 500 跌 <span class='num'>4.4%</span>，費城半導體指數跌 <span class='num'>7.5%</span>。跑贏的原因，我查了新聞和申報，找不到單一一件；時間點對得上的有財報本身、11 月 17 日路透報導美國繼續推進禁止中國新型號光模組（把電訊號轉成光訊號的零件，Coherent 的主力產品）進口，和董事 Pagliuca 11 月 20 到 25 日買進約 <span class='num'>5,200 萬美元</span>。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這代表：</strong>股價短期跟著晶片類股放大波動，第四階段算出的便宜到過熱價位，常會被類股一天就拉出這個範圍。</div></div>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>1、財測超出預期，市場的全年獲利預估跟著拉高一成了嗎？</h2>
+              <p class='lead-para'>跟上了，而且全年營收共識大約落在公司給的下限附近；分母變大是真的，但下半年每季營收要做到 <span class='num'>31 億美元</span>左右。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>這季考得比預期好一點：</strong>營收 <span class='num'>23.70 億美元</span>，比財報前共識（分析師平均預估）<span class='num'>23.1 億</span>高約 <span class='num'>2.5%</span>。調整後每股盈餘（排除發給員工的股票報酬、併購攤銷、重整與整合費用、匯兌損益等項目後的每股獲利）<span class='num'>2.09 美元</span>，比共識 <span class='num'>1.97 美元</span>高 <span class='num'>6%</span>，也超過公司三個月前財測的上緣 2.05。</li>
+<li><strong class='leadin'>真正的驚喜在下一季：</strong>財測（公司自己給的預測）把 2026 年 10 到 12 月營收中間值定在 <span class='num'>26.5 億</span>，比財報前共識 <span class='num'>25.4 億</span>高 <span class='num'>4.3%</span>。每股盈餘中間值 <span class='num'>2.38 美元</span>，比財報前共識 2.20 高 <span class='num'>8.2%</span>。</li>
+<li><strong class='leadin'>分母跟著變大：</strong>財報前一個月，2027 財年（2026 年 7 月到 2027 年 6 月）調整後每股盈餘的共識是 <span class='num'>9.39 美元</span>，現在 <span class='num'>10.37 美元</span>，多 <span class='num'>10.4%</span>。2028 財年從 13.92 升到 <span class='num'>15.75 美元</span>，多 <span class='num'>13.1%</span>。</li>
+<li><strong class='leadin'>「超過六成」換成金額，共識大約在下限：</strong>公司第一次給全年成長數字，說 2027 財年扣掉賣掉業務後的營收成長超過六成。2026 財年帳面全年營收 <span class='num'>71.18 億</span>，執行長在 8 月法說會說，扣掉賣掉的業務後（同口徑，也就是前後兩年可比的範圍）約 <span class='num'>70 億</span>，乘 1.6 是門檻大約 <span class='num'>112 億</span>。現在全年營收共識 <span class='num'>112.1 億</span>，就在下限附近；但 <span class='num'>70 億</span>是執行長口頭的約數，只能說大約在下限，不能說剛好。</li>
+<li><strong class='leadin'>下半年要做到多少：</strong>用 <span class='num'>112 億</span>和下一季財測中間值倒算，2027 年 1 到 6 月平均每季要 <span class='num'>30.9 億</span>，是下一季財測中間值的 <span class='num'>1.17 倍</span>。公司說 2027 財年結束前會出現第一個 <span class='num'>30 億美元</span>的季度，兩個說法對得上。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這代表：</strong>第四階段可以直接用財報後的共識當分母，不用再打折；但共識已經大約等於公司下限，要再往上，得看下半年每季營收能不能比下一季多 <span class='num'>4 億</span>以上。</div></div>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>2、帳面燒掉 8.68 億，還有多少錢藏在沒付的帳單裡？</h2>
+              <p class='lead-para'>帳面燒掉 <span class='num'>8.68 億美元</span>之外，還有 <span class='num'>5.28 億</span>設備款沒付，下一季資本支出還會再增加；這季是靠新借錢和收回短期投資撐住的。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>沒付的設備款 <span class='num'>5.28 億</span>：</strong>自由現金流（營業賺到的現金減掉蓋廠買設備的錢）這季負 <span class='num'>8.68 億</span>，第一階段寫過，再扣股票報酬是負 <span class='num'>9.41 億</span>。10-Q（美國公司向 SEC 交的季報）另外寫，9 月底已經買進、還沒付錢的設備有 <span class='num'>5.28 億</span>，6 月底 <span class='num'>3.72 億</span>，一年前只有 <span class='num'>0.72 億</span>。把這季多出來的 <span class='num'>1.56 億</span>加回去，推估這季新增的設備約 <span class='num'>9.3 億</span>，比這季實際付出去的 <span class='num'>7.76 億</span>多兩成，這筆錢之後要付現，哪幾季付文件沒寫。</li>
+<li><strong class='leadin'>錢燒在哪：</strong>存貨（買進還沒賣出的原料、半成品、成品）吃掉 <span class='num'>7.37 億</span>現金，主要是半成品從 <span class='num'>15.57 億</span>增加到 <span class='num'>20.11 億</span>。應收帳款（貨出了、客戶還沒付的錢）又吃掉 <span class='num'>2.55 億</span>。補回來的是應付帳款增加帶來的 <span class='num'>4.30 億</span>（季報沒說是不是延後付款），和合約負債增加帶來的 <span class='num'>2.69 億</span>。</li>
+<li><strong class='leadin'>客戶先付錢只補了兩成四：</strong>法說會問答確認，幾乎每份長約（和客戶簽的多年供貨合約）都附預付款或開發費，公司拿來蓋產能。這季合約負債（客戶先付、貨還沒出的錢）增加帶來 <span class='num'>2.69 億</span>現金，季報沒公布新收的預付款總共多少。少了這筆，自由現金流會是負 <span class='num'>11.37 億</span>，它補了其中兩成四左右。</li>
+<li><strong class='leadin'>錢從哪來：</strong>這季新借 <span class='num'>7.85 億</span>，大多是海外子公司向當地銀行借的；短期投資（一年內到期的定存）收回 <span class='num'>6.25 億</span>。季底現金加短期投資 <span class='num'>17.53 億</span>，加上母公司循環額度（銀行給的、隨借隨還的信用額度）還能借的 <span class='num'>6.69 億</span>，合計約 <span class='num'>24.2 億</span>。照最近四季平均每季燒 <span class='num'>4.58 億</span>，撐約 5.3 季；照這一季的燒法，只撐約 2.8 季。海外有約 <span class='num'>9.44 億</span>現金，含受限現金，季報沒拆。它占全部現金、約當現金和受限現金 <span class='num'>21.36 億</span>的四成四。美國境內能動用多少、短期定存放在哪，季報都沒寫，所以只用美國的錢能撐幾季算不出來；10-Q 說海外的錢一般可以匯回美國。海外子公司另有 <span class='num'>6.22 億</span>額度，母公司不擔保，能不能挪給全公司用文件沒寫。</li>
+<li><strong class='leadin'>該問卻沒人問：</strong>財務長說下一季資本支出還會再增加，但沒給全年金額，也沒說自由現金流什麼時候轉正，整場問答沒有分析師追問。10-Q 也提醒，和 Nvidia 的多年產能協議（Nvidia 今年 3 月入股時一起簽的採購與產能合作）可能要花大筆現金，金額沒揭露。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這代表：</strong>第四階段不能拿自由現金流當分母，看現金時要記得還有 <span class='num'>5.28 億</span>設備款要付；燒錢加速是合理價中樞（三個價位中間那個）往便宜調的理由。</div></div>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>3、毛利率目標拉到 45%，這季為什麼只多 0.4 個百分點？</h2>
+              <p class='lead-para'>照這一年的平均速度走到期限，只到約 <span class='num'>44.7%</span>，差一點才到 <span class='num'>45%</span>，只照這季的速度更到不了；最大的降成本，也就是多用自己做的雷射晶片，好處大部分還在後面。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>調整後毛利率這季升得慢：</strong>毛利率是營收扣掉直接生產成本後剩下的比例，調整後版本排除股票報酬、併購攤銷和少量整合費用。一年前那季是 <span class='num'>38.7%</span>，之後四次季增是 0.25、0.57、0.66、<span class='num'>0.37 個百分點</span>，到這季 <span class='num'>40.6%</span>。最近一次放慢，但不是一路放慢。下一季財測中間值 <span class='num'>41.0%</span>，又只多 0.4。</li>
+<li><strong class='leadin'><span class='num'>45%</span> 要靠這一年的平均速度：</strong>從 <span class='num'>40.6%</span> 到 <span class='num'>45%</span> 要多 <span class='num'>4.4 個百分點</span>，離期限的 2028 年 10 到 12 月那季還有 9 季，平均每季要多 <span class='num'>0.49 個百分點</span>。這一年平均每季多 0.46，照這個速度走九季約到 <span class='num'>44.7%</span>，差一點；只照這季的 0.37 走九季，只到 <span class='num'>43.9%</span>。</li>
+<li><strong class='leadin'>自己做晶片的好處還沒出現：</strong>財務長排的順序是新產品、六吋磷化銦（做高速雷射晶片的材料）產能用滿、定價，最後才是一般降成本。執行長在問答承認，自己做和外買雷射晶片的比例一年來變化不大，因為自製晶片主要用在資料中心光模組，而光模組生意和自製產能長得一樣快（產能翻倍），換比例的好處大部分還在後面。分析師追問比例，公司不給數字。</li>
+<li><strong class='leadin'>定價調整是主力，又碰上缺貨：</strong>財務長說毛利率上升主要靠定價調整（沒說哪些產品、調多少）、原料變便宜和良率。10-Q 另外寫整個產業都缺貨，但公司沒說定價能調是因為缺貨；年報也寫大客戶一直要求降價。分析師問 2028 年會不會產能過剩，執行長說不擔心，但沒給數字。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這代表：</strong>毛利率真的在升，獲利成長不是靠一次性；但這季升得慢，到 <span class='num'>45%</span> 還差一點，又靠定價調整，Lumentum（光通訊對手）的調整後毛利率比它高，差距還從上一季的 <span class='num'>10.2 個百分點</span>拉大到 12.6（Lumentum 這季 <span class='num'>53.2%</span>），第四階段不該因為 <span class='num'>45%</span> 的目標給更高的倍數。</div></div>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>4、接下來的數字：下一季和全年，公司預告多少，市場跟上了沒？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>下一季營收財測中間值 <span class='num'>26.5 億美元</span>，比財報前共識高 <span class='num'>4.3%</span>，財報後共識已跟上、差 <span class='num'>1%</span> 內。用中間值算，調整後營業利益率比這季高 <span class='num'>1.2 個百分點</span>。每股盈餘中間值 <span class='num'>2.38 美元</span>，比財報前共識高 <span class='num'>8.2%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>下一季財測（2027 財年第二季，2026 年 10 到 12 月）：</strong>營收 25.5 到 <span class='num'>27.5 億美元</span>。調整後毛利率 <span class='num'>40%</span> 到 <span class='num'>42%</span>，調整後營業費用 4.3 到 <span class='num'>4.5 億</span>，調整後稅率 <span class='num'>18%</span> 到 <span class='num'>20%</span>。調整後每股盈餘 2.28 到 <span class='num'>2.48 美元</span>。</li>
+<li><strong class='leadin'>和財報後共識比：</strong>財報後下一季共識每股 <span class='num'>2.40 美元</span>、營收 <span class='num'>26.4 億</span>（GNG，分析師預估彙整網站，11 月 30 日），都和財測中間值差 <span class='num'>1%</span> 內。</li>
+<li><strong class='leadin'>下一季利潤率可能升：</strong>用中間值算，調整後營業利益率約 <span class='num'>24.4%</span>，比這季高 <span class='num'>1.2 個百分點</span>；但財測區間算出來是 <span class='num'>22.4%</span> 到 <span class='num'>26.4%</span>，也包含這季的 <span class='num'>23.2%</span>。這季調整後營業利益已排除重整 <span class='num'>0.09 億</span>和整合 <span class='num'>0.21 億</span>；匯兌利益 <span class='num'>0.14 億</span>在營業利益以下，只在算調整後每股盈餘時扣掉，每股盈餘也照調整後稅率重算。沒有其他要另外拿掉的一次性項目；部門利潤率公司沒給財測。</li>
+<li><strong class='leadin'>全年（2027 財年）：</strong>營收同口徑成長超過六成，是第一次給全年成長數字，8 月只說會「明顯加速」。第一個 <span class='num'>30 億</span>季度是重申，第一個 <span class='num'>40 億</span>季度在 2028 財年是新給的。毛利率目標從「超過 <span class='num'>42%</span>」上調到 2028 年底前「超過 <span class='num'>45%</span>」。</li>
+<li><strong class='leadin'>倒算對一次：</strong>分析見第 1 題，下半年平均每季要 <span class='num'>30.9 億</span>；下一季只做到財測下限時要 <span class='num'>31.4 億</span>，做到上限時要 <span class='num'>30.4 億</span>。全年沒給每股盈餘財測，只能對營收：這季實際 <span class='num'>23.70 億</span>加後三季共識是 <span class='num'>112.4 億</span>，和全年共識 <span class='num'>112.1 億</span>差約 <span class='num'>0.3 億</span>，對得上。</li>
+<li><strong class='leadin'>財報後的共識：</strong>2027 財年每股盈餘從 9.39 升到 <span class='num'>10.37 美元</span>，2028 財年從 13.92 升到 15.75。全年營收共識財報前的數字，我查了 GNG、Finabase 和網頁存檔都查不到。</li>
+<li><strong class='leadin'>券商調目標價：</strong>財報後上調的有花旗（420 到 <span class='num'>440 美元</span>）和 Stifel（美國中型券商，420 到 450）。下調的有美銀 400 到 240、Craig-Hallum（美國中型券商）480 到 310 等四家，摩根大通、摩根士丹利等三家維持；道明考文從 395 降到 275 是財報前就降的。列出的九家是四家下調、兩家上調、三家維持，有調整的六家裡四家往下。獲利預估往上、目標價卻多往下，可能是券商給的倍數在降，但我沒逐家對到各自的獲利預估，不確定。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>其他查過的</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>其餘沒有會改結論的事；營收增加全靠資料中心與通訊部門，內部人是淨買進。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收靠誰長：</strong>營收年增 <span class='num'>7.89 億美元</span>，資料中心與通訊部門多 <span class='num'>8.62 億</span>，比全部增加還多；工業部門少 <span class='num'>0.73 億</span>，主要是賣掉業務。</li>
+<li><strong class='leadin'>帳面每股盈餘有稅的紅利：</strong>帳面認列了 <span class='num'>0.23 億</span>的所得稅利益（會計上的，這季實際還付了 <span class='num'>0.65 億</span>現金稅）；照公司調整後用的 <span class='num'>19%</span> 稅率算，帳面每股 <span class='num'>1.90 美元</span>裡約 <span class='num'>0.45 美元</span>是稅的紅利。第四階段用調整後數字，不受影響。</li>
+<li><strong class='leadin'>股票報酬跳一大步：</strong>股票報酬 <span class='num'>0.73 億</span>，年增 <span class='num'>64%</span>，占營收 <span class='num'>3.1%</span>，主因績效獎酬（達到業績目標才發的股票，和用現金結算的績效單位，季報合在一起列）費用翻倍多。公司另外花 <span class='num'>1.29 億</span>現金替員工繳股票入帳的稅，法說會沒人問。</li>
+<li><strong class='leadin'>領先指標：</strong>訂單餘額和剩餘履約義務（已簽約還沒認列的營收）金額，我查了新聞稿、簡報、10-Q 和逐字稿都沒揭露，財務長只說「創紀錄」。執行長說 2027 年的訂單基本已經排滿，客戶已在下 2028 年的單。合約負債（客戶已先付、貨還沒出的錢）從 <span class='num'>0.63 億</span>跳到 <span class='num'>3.33 億</span>。</li>
+<li><strong class='leadin'>時程沒延後：</strong><span class='num'>30 億</span>季度、瑞士蘇黎世六吋廠、Nvidia 合作的 400 毫瓦雷射預計 2026 年 10 到 12 月這季開始有營收，都照原計畫。</li>
+<li><strong class='leadin'>問答閃避和確認：</strong>公司財報時宣布一份 <span class='num'>200 億美元</span>的五年供貨長約，客戶是誰，執行長只說是「你一定認得的 AI 資料中心客戶」；預付款是另一題講一般長約時提到的，這份合約預付多少沒講。他確認自製的磷化銦雷射全部用在自家產品、沒外賣，和第二階段引用的研究機構說法對不上，記進疑問檔之後再查。</li>
+<li><strong class='leadin'>沒人問的：</strong>美國擋中國光模組對訂單的影響、存貨照這季的出貨成本速度約 <span class='num'>211 天</span>才消化得完，問答都沒人問。</li>
+<li><strong class='leadin'>沒數字的長期題材：</strong>光路交換器（用光直接切換路由的設備）、晶片散熱材料、量子和核融合用雷射、晶片間光連接，都沒給營收數字，不算進價格，放進追蹤清單。</li>
+<li><strong class='leadin'>供應商端消息：</strong>大陸上市公司光智科技 11 月 6 日公告，子公司廣東先銳和 Coherent 簽了供貨意向書，2027 到 2029 年供應瑞士和瑞典工廠六吋磷化銦基板（做雷射晶片的晶圓底材），金額至少 <span class='num'>6.01 億美元</span>。正式合約還沒簽，供貨要先拿到中國的出口許可，Coherent 沒公告。</li>
+<li><strong class='leadin'>工業部門：</strong>營收 <span class='num'>4.19 億</span>，扣掉賣掉的業務大約持平，半導體設備客戶下單明顯增加。</li>
+<li><strong class='leadin'>內部人近六個月（2026 年 6 到 11 月）：</strong>市場買進 <span class='num'>26.92 萬股</span>、約 <span class='num'>5,329 萬美元</span>，平均每股約 <span class='num'>198 美元</span>，幾乎都是董事 Pagliuca（私募基金 Bain Capital 出身）11 月 20 到 25 日買的，他的平均價 <span class='num'>197.88 美元</span>。扣股抵稅（公司扣股票替員工繳稅，不是到市場賣）<span class='num'>8.36 萬股</span>、約 <span class='num'>2,828 萬美元</span>；預設計畫（事先登記、到時自動執行的賣股計畫）賣出 <span class='num'>2.16 萬股</span>、約 <span class='num'>612 萬美元</span>。其他賣出 8,015 股、約 <span class='num'>237 萬美元</span>，都在 9 月，訊號是買進。</li>
+<li><strong class='leadin'>財報後新消息：</strong>向 SEC（證券交易委員會）的申報查到 11 月 25 日，只有 <span class='num'>20 億</span>買回、股東會例行投票和一份只投資、不參與經營的大股東更新持股的申報，沒有發債、增資或改財測。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-8" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母：</strong>2027 財年調整後每股盈餘共識 <span class='num'>10.37 美元</span>（GNG，11 月 30 日），財報前 9.39；2028 財年 15.75，財報前 13.92。下一季財測中間值 2.38，和財報後共識差 <span class='num'>1%</span> 內；全年營收共識大約等於公司下限（第 1、4 題）。</li>
+<li><strong class='leadin'>中樞往便宜調的候選理由：</strong>燒錢加速、還有 <span class='num'>5.28 億</span>設備款沒付（第 2 題）；毛利率這季升得慢、照一年平均速度到 <span class='num'>45%</span> 還差一點、靠定價調整（第 3 題）。往貴調的候選理由：共識只算到公司下限（第 1 題）。</li>
+<li><strong class='leadin'>風險：</strong>股價跟著晶片類股放大波動，財報後 16 個交易日有 <span class='num'>10 天</span>漲跌超過 <span class='num'>5%</span>（開頭段）。</li>
+<li><strong class='leadin'>現金、借款和股數：</strong>季底現金加短期投資 <span class='num'>17.53 億</span>，這季新借 <span class='num'>7.85 億</span>，母公司額度還能借 <span class='num'>6.69 億</span>、海外子公司額度另有 <span class='num'>6.22 億</span>；這季算每股盈餘用的平均稀釋股數 <span class='num'>2.02 億</span>股，11 月 2 日實際流通 <span class='num'>1.97 億</span>股；<span class='num'>20 億</span>買回 11 月 18 日才核准，買了多少要等下一份季報（第 2 題、其他查過的）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-9" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>隔天那 <span class='num'>13%</span> 是跟著晶片股一起跌，看不出是財報出事；這季真正改變的，是獲利預估變大一成，燒錢也跟著變大。看多的人會說：下一季財測比預期高 <span class='num'>4%</span>，全年共識只算到公司下限，2027 年訂單基本排滿。看空的人會說：帳上燒掉 <span class='num'>8.68 億</span>，還有 <span class='num'>5.28 億</span>設備款沒付，毛利率這季卻升得慢。真正的分歧在於：你相信的是 2027 財年每股盈餘比上一年 <span class='num'>5.61 美元</span>多八成多的預估，還是現金要到哪一年才回來。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">寫完後的大事（12-08 補）</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">現在股價在哪</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">1、這家公司該用哪把尺量？</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">2、三把尺交叉比對：現在到底貴不貴？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">3、推算便宜、合理、過熱三個具體股價</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">4、刺破估值泡泡：現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-7" data-target="s4-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>COHR 快速看懂　第4階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：COHR_快速看懂_第4階段_2026-12-01.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（4 條）</summary>
+          <ul><li>（查詢日 2026-12-01，股價用美東 2026-11-30 收盤 242.64 美元）</li><li>補充：2026-12-01 依 ChatGPT 檢查改：收盤價改用正式收盤 242.64（原 242.61）、中際旭創市值分 A、H 股計價（11.1 倍改 11.0 倍）、調整後口徑與四季期間的說法、合理區與財報對照的邊界、情境倍數與極端跌幅、企業價值與頁碼、2022 年借款金額、董事買股持有人、Nvidia 與法案日期、訂單說法、自由現金流與市值的白話說明；三區邊界照規則進位到分：便宜線 192.32 改 192.33、中樞 226.46 改 226.47，過熱線 264.02 不變。</li><li>補充：2026-12-08 第四階段問答前照新規則小修：補寫完後的大事；用 Lumentum 倍數的句子同句寫明它的股價跟著 Marvell 換股條件走；第 2 題倍數變化拆成股價和分母兩段；董事買股更新到 11 月 25 日。數字和三個價位沒重算。</li><li>補充：2026-12-08 依 ChatGPT 檢查改：目標價倍數改用未來十二個月那個和中樞比、重點卡補市場看法；11 月 27 日的原因拿掉當時還沒公開的 25 日買股；「現在 20.7 倍」寫明是 11 月 27 日的；Nvidia 改成股東和採購承諾；燒錢不寫成拿不出現金；調整後口徑說明、匯兌、情境倍數原值、企業價值精度。三個價位不變。</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Coherent 現價 <span class='num'>242.64 美元</span>，落在「合理偏貴」。三區是便宜低於 <span class='num'>192.33 美元</span>、合理 192.33 到不到 <span class='num'>264.02 美元</span>（中樞 226.47）、過熱 <span class='num'>264.02 美元</span>以上。推高價格的是未來一年獲利預估比過去一年多七成四。壓低價格的是對手比較便宜，Coherent 卻還在燒錢。三區的前提是中樞照雷射廠 Lumentum 的 <span class='num'>19.9 倍</span>給，不照自己歷年中位數 <span class='num'>23.2 倍</span>；但 Lumentum 正被 Marvell 換股收購，股價跟著 Marvell 走，這個 <span class='num'>19.9 倍</span>不全是市場單獨替它定的價。如果獲利只有預估的七成五，或把員工股票報酬當成本，現價會進過熱區。華爾街目標價中位數 <span class='num'>350 美元</span>換算是 <span class='num'>30.8 倍</span>，比中樞高五成五；如果市場的看法對，這三區偏低。這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card update-panel">
+              <div class="section-label amber">LATEST UPDATES｜寫完後的大事（12-08 補）</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>Marvell 收購 Lumentum 提前：</strong>晶片公司 Marvell 12 月 1 日交出合併申報書，把完成目標從 2028 年上半年提前到 2027 年底。Marvell 說買 Lumentum 的目的，是把自己的電訊號晶片和 Lumentum 的光學技術放在一起，賣 AI 資料中心整套連線產品。12 月 4 日收盤，Lumentum <span class='num'>577.87 美元</span>，比換股可拿到的 4.5 股 Marvell（<span class='num'>683.60 美元</span>）低 <span class='num'>15.5%</span>。</li>
+<li><strong class='leadin'>Lumentum 倍數小降：</strong>用 12 月 4 日的股價和獲利預估算，Lumentum 約 <span class='num'>19.3 倍</span>。照它算中樞約 <span class='num'>219.50 美元</span>，比本文的 226.47 低 <span class='num'>3%</span>，現價仍在合理偏貴。</li>
+<li><strong class='leadin'>中際旭創股價大跌：</strong>12 月 4 日 A 股收 <span class='num'>440 元人民幣</span>，比 11 月 30 日跌 <span class='num'>17.3%</span>。本益比從 <span class='num'>11.0 倍</span>降到約 <span class='num'>9.1 倍</span>，共識沿用 11 月底的數字。</li>
+<li><strong class='leadin'>Coherent 兩天站上過熱線：</strong>12 月 1 日收 265.86、3 日收 <span class='num'>270.04 美元</span>，都在過熱線 264.02 以上。12 月 4 日收 <span class='num'>244.30 美元</span>，回到合理偏貴，比中樞貴 <span class='num'>7.9%</span>。</li>
+<li><strong class='leadin'>分母沒變：</strong>12 月 4 日查，未來十二個月每股預估仍是 <span class='num'>11.38 美元</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>財報後獲利預估拉高一成，股價一個月卻漲了兩成四，現在的 <span class='num'>242 美元</span>是追過頭，還是還便宜？先講答案：不算便宜，落在合理區的偏貴那一半；漲上來的主要是股價，不是獲利預估。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最新股價：</strong>美東 11 月 30 日收盤 <span class='num'>242.64 美元</span>，單日漲 <span class='num'>8.42%</span>。市值（股價乘以流通股數，是市場給全部股票的總價；真要買下整家公司，付多少還要看成交條件和要接手的借款）約 <span class='num'>478 億美元</span>，用 11 月 2 日的 <span class='num'>1.97 億</span>股算。離 6 月 3 日的歷史高點 <span class='num'>440 美元</span>還差 <span class='num'>45%</span>。</li>
+<li><strong class='leadin'>兩週來天天大起大落：</strong>11 月 13 日收 <span class='num'>218.15 美元</span>，到 30 日多 <span class='num'>11%</span>，中間有六天漲跌超過 <span class='num'>5%</span>。11 月 16 日跌 <span class='num'>6.75%</span>，前一天《華爾街日報》報導 Nvidia（輝達，全球最大 AI 晶片公司，今年 3 月投資 Coherent <span class='num'>20 億美元</span>、承諾採購數十億美元產品）的代理執行長可能縮減對外投資。11 月 20 日科技股大跌，它跌 <span class='num'>12.90%</span>。11 月 23 日 Nvidia 宣布董事會（22 日決議）請回原執行長黃仁勳，它漲 <span class='num'>15.27%</span>，隔天又跌 <span class='num'>9.07%</span>。</li>
+<li><strong class='leadin'>11 月 27 日漲 <span class='num'>14.07%</span>，比類股多漲很多：</strong>那天費城半導體指數（美國主要晶片股的綜合指數）只漲 <span class='num'>4.69%</span>。媒體說是光通訊股一起反彈，再加上 Coherent 董事 Stephen Pagliuca（私募基金 Bain Capital 出身）申報 11 月 20 到 24 日透過他關係企業持有的帳戶買進約 <span class='num'>4,990 萬美元</span>股票（他 25 日又買約 220 萬，但 11 月 30 日才申報，和 27 日的漲無關）。公司那天沒有新消息。11 月 30 日又漲 <span class='num'>8.42%</span>，媒體說是 AI 股繼續反彈。</li>
+<li><strong class='leadin'>現價落在合理偏貴：</strong>合理中樞 <span class='num'>226.47 美元</span>，現價比它貴 <span class='num'>7.1%</span>；離過熱線 264.02 還有 <span class='num'>8.1%</span>。但如果未來一年獲利只有共識的七成五，或把員工股票報酬當成本扣掉，現價會換到過熱區（第 3 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>1、這家公司該用哪把尺量？</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>用未來十二個月預估本益比：</strong>本益比是「股價除以每股一年賺多少」，代表用今天的價格買，要幾年獲利才回本。Coherent 已經穩定賺錢，所以用它。「未來十二個月」是從目前這一季（2026 年 10 到 12 月，已過兩個月）起算四季，到 2027 年 9 月，不用快過一半的會計年度。每股獲利用分析師預估的平均，叫「共識」；分析師預估的是公司自己定義的「調整後」獲利（員工股票報酬、併購攤提等不用付現金或一次性的費用不算成本，從帳面獲利加回來）。</li>
+<li><strong class='leadin'>分母是 <span class='num'>11.38 美元</span>：</strong>四季分別是 2.40、2.76、2.95、<span class='num'>3.27 美元</span>。下面說的「分母」就是這個 11.38。現價 242.64 除以 11.38，等於 <span class='num'>21.3 倍</span>。另一個網站 GNG 估 2027 年 6 月那季是 3.19（23 位分析師），比這裡用的 2.95 高 <span class='num'>8%</span>；照它算分母是 11.62、現價 <span class='num'>20.9 倍</span>，三個價位各高約 <span class='num'>2%</span>，現價仍在合理偏貴。</li>
+<li><strong class='leadin'>分母驗過一次：</strong>公司給的下一季每股 2.28 到 <span class='num'>2.48 美元</span>，中間值 2.38，和共識 2.40 只差 <span class='num'>1%</span>。第三階段也算過，全年營收共識大約就是公司給的下限，所以這個分母不算樂觀。</li>
+<li><strong class='leadin'>輔助尺是自由現金流收益率，負 <span class='num'>3.8%</span>：</strong>自由現金流是做生意收進的現金減掉蓋廠買設備的錢。過去四季它燒掉 <span class='num'>18.34 億美元</span>，等於市值的 <span class='num'>3.8%</span>。這把尺現在只能說一件事：做生意收進的現金，還不夠付蓋廠買設備的錢，買的是「以後會賺」。</li>
+<li><strong class='leadin'>反推隱含成長不適用：</strong>這個方法是倒推「市場要它未來十年每年長幾 %」，起點要用過去一年的自由現金流。過去四季是負 <span class='num'>18.34 億</span>，起點是負的，這種從過去現金流起算的算法就算不出來；要另外估現金流哪一年轉正，才能倒推。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這對你代表：</strong>分母這把尺很漂亮，但現金這把尺是負的，倍數不能給太高。</div></div>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>2、三把尺交叉比對：現在到底貴不貴？</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>跟自己比，歷年在 12 到 <span class='num'>53 倍</span>之間：</strong>下面是每年 6 月底（Coherent 的會計年度結算日）市場給的預估本益比，同一個網站、同一種算法。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>2022 年 <span class='num'>12.4 倍</span>：</strong>五年最低。那年營收只長 <span class='num'>6.8%</span>，公司正要借約 <span class='num'>46 億美元</span>（兩筆定期貸款加公司債）買下老牌雷射公司 Coherent（7 月 1 日完成）。</p>
+<p class='body-para'><strong class='leadin'>2023 年 <span class='num'>25.1 倍</span>：</strong>併購後第一年，營收長 <span class='num'>55.6%</span>，主要是把買來的 Coherent 營收併進來，不是自己長的。</p>
+<p class='body-para'><strong class='leadin'>2024 年 <span class='num'>26.5 倍</span>：</strong>營收掉 <span class='num'>8.8%</span>，是景氣谷底。倍數反而偏高，因為谷底的獲利小，同樣的股價除以小的獲利，倍數就大。</p>
+<p class='body-para'><strong class='leadin'>2025 年 <span class='num'>21.3 倍</span>：</strong>營收長 <span class='num'>23.4%</span>，獲利回升，倍數往下回到正常。</p>
+<p class='body-para'><strong class='leadin'>2026 年 <span class='num'>53.0 倍</span>：</strong>營收長 <span class='num'>22.5%</span>，Nvidia 3 月投資 <span class='num'>20 億美元</span>，股價一年漲到四倍多，這是熱潮年。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>中位數 <span class='num'>25.1 倍</span>，拿掉熱潮年是 <span class='num'>23.2 倍</span>：</strong>同一個網站用 11 月 27 日收盤算 Coherent 是 <span class='num'>20.7 倍</span>，落在歷年的中段偏低。另外，投資網站 TIKR 寫它過去五年平均約 <span class='num'>24 倍</span>，和這裡對得上。</li>
+<li><strong class='leadin'>跟對手比，Coherent 比兩家都貴：</strong>同樣算未來十二個月本益比，雷射廠 Lumentum（最像的美國對手，主力是雷射晶片）<span class='num'>19.9 倍</span>，但它正被 Marvell 換股收購，股價跟著 Marvell 走；光模組全球第一的中際旭創 <span class='num'>11.0 倍</span>，Coherent <span class='num'>21.3 倍</span>。三家同樣在資料中心光通訊這個成長最快的戰場搶生意，所以這兩家也是「成長最快業務的對手」。</li>
+<li><strong class='leadin'>每 <span class='num'>1%</span> 成長付的價錢，Coherent 最貴：</strong>未來一年獲利成長，Coherent <span class='num'>74%</span>、Lumentum <span class='num'>134%</span>、中際旭創 <span class='num'>118%</span>。換成每 <span class='num'>1%</span> 成長付幾倍，Coherent <span class='num'>0.29 倍</span>，Lumentum <span class='num'>0.15 倍</span>（股價跟著 Marvell 換股條件走），中際旭創 <span class='num'>0.09 倍</span>。白話講：同樣一份成長，買 Coherent 要多付一倍。第二階段的結論是這份溢價只能來自「不是中國廠、客戶比較分散」，賺錢能力撐不起它。</li>
+<li><strong class='leadin'>兩家對手的倍數都要打折看：</strong>Lumentum 正被晶片公司 Marvell 用每股換 4.5 股收購。照 11 月 30 日 Marvell 收盤算，換股價值約 <span class='num'>652 美元</span>，Lumentum 收 <span class='num'>550.74 美元</span>，低了一成六，看起來市場在扣交易過不了關的風險（交易還要等包括中國在內的各國審查）；它的倍數一部分跟著 Marvell 的股價走。中際旭創的獲利是帳面數字，員工股票報酬算在成本裡，口徑比 Coherent 嚴；就算把 Coherent 的股票報酬也扣掉，它仍要 <span class='num'>23.8 倍</span>，兩倍多。</li>
+<li><strong class='leadin'>跟華爾街比，目標價隱含的倍數比中樞高：</strong>27 位分析師，18 位強力買進、4 位買進、5 位中立，沒有賣出；目標價從 228 到 <span class='num'>524.96 美元</span>，中位數 <span class='num'>350 美元</span>。350 除以未來十二個月分母 11.38，是 <span class='num'>30.8 倍</span>，比合理中樞的 <span class='num'>19.9 倍</span>高 <span class='num'>55%</span>。目標價是一年後的價格，另除以一年後那個會計年度（2027 年 7 月到 2028 年 6 月）的共識 15.75，是 <span class='num'>22.2 倍</span>；這個用的是更後面的獲利，期間和中樞不同，只當參考。財報後的調高調低第三階段列過，之後只有 Bernstein（美國大型券商）11 月 30 日維持 350。</li>
+<li><strong class='leadin'>便宜或貴，主要是股價造成的：</strong>2027 會計年度（2026 年 7 月到 2027 年 6 月）的共識每股，財報前是 <span class='num'>9.39 美元</span>。財報前最後一個收盤是 11 月 4 日的 <span class='num'>195.09 美元</span>，等於 <span class='num'>20.8 倍</span>。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>先只看股價：</strong>共識固定在 9.39，現價 242.64 等於 <span class='num'>25.8 倍</span>，升了 <span class='num'>5.1 倍</span>。</p>
+<p class='body-para'><strong class='leadin'>再換成現在的共識 <span class='num'>10.37 美元</span>：</strong>倍數回到 <span class='num'>23.4 倍</span>，降了 <span class='num'>2.4 倍</span>。</p>
+<p class='body-para'>股價多了兩成四、共識多了一成，兩個都動，但推高倍數的主要是股價。</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這對你代表：</strong>跟自己的歷史比不貴，跟兩家對手比貴，華爾街比較樂觀。</div></div>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>3、推算便宜、合理、過熱三個具體股價</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>照歷史中位數算是 <span class='num'>264.02 美元</span>：</strong>拿掉 2026 年熱潮年的歷年中位數 <span class='num'>23.2 倍</span>，乘以分母 11.38（未來十二個月每股獲利的分析師預估）。</li>
+<li><strong class='leadin'>合理中樞往下調到 <span class='num'>19.9 倍</span>、<span class='num'>226.47 美元</span>：</strong>讓數字動的理由只有一個，直接對手明顯比較便宜。第二階段的結論是 Coherent 的倍數不該比雷射廠 Lumentum（最像的美國對手）高，因為 Lumentum 賺得多、長得快、手上有淨現金；所以中樞用 Lumentum 同口徑的 <span class='num'>19.9 倍</span>；但 Lumentum 正被 Marvell 換股收購，這個倍數跟著 Marvell 股價走，不全是市場單獨替它定的價。燒錢（上一季自由現金流負 <span class='num'>8.68 億</span>）和毛利率（營收扣掉直接成本後剩幾成）三家最低，都是支持這個選擇的理由，不再各扣一次。光通訊是景氣循環股（訂單跟著雲端業者蓋機房的節奏，忽大忽小），規則也要中樞不高於自己的中位數。用 Lumentum 的倍數而不是更低的中際旭創，是因為中國廠可能被美國擋，客戶不會把單全部給它。這一步是我的判斷。</li>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>192.33 美元</span>（不到 <span class='num'>16.9 倍</span>）。算式：16.9 × 11.38。<span class='num'>16.9 倍</span>是中樞倍數 <span class='num'>19.9 倍</span>打八五折，比 Lumentum 低一成五；11 月 20 日恐慌那天跌到 <span class='num'>187.22 美元</span>，約 <span class='num'>16.5 倍</span>，就在這條線下面。到這裡，等於市場把 Coherent 當成成長會明顯放慢的公司。</li>
+<li><strong class='leadin'>合理：</strong>192.33 到不到 <span class='num'>264.02 美元</span>（<span class='num'>16.9 倍</span>到不到 <span class='num'>23.2 倍</span>）。192.33 到不到 226.47 是合理偏便宜，226.47 到不到 264.02 是合理偏貴。</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>264.02 美元</span>以上（<span class='num'>23.2 倍</span>以上）。算式：23.2 × 11.38。付到比自己正常年份的中位數還貴，就是在賭需求一路不放慢、燒錢很快停。</li>
+<li><strong class='leadin'>現價在哪：</strong><span class='num'>242.64 美元</span>在合理偏貴，比中樞貴 <span class='num'>7.1%</span>，離過熱線低 <span class='num'>8.1%</span>，離便宜線高 <span class='num'>26.2%</span>。</li>
+<li><strong class='leadin'>如果未來一年獲利只有共識的七成五：</strong>Coherent 每股獲利一年要長七成四，又是景氣循環股，所以打七五折再算一次。分母變 8.54，三區變成便宜低於 144.33、中樞 169.95、過熱 198.13 以上，現價會落在過熱區，等於 <span class='num'>28.4 倍</span>。</li>
+<li><strong class='leadin'>如果把員工股票報酬當成本：</strong>股票報酬是公司用自家股票付給員工的薪水，不花現金，但會稀釋股東。上一季 <span class='num'>0.73 億美元</span>，占營收 <span class='num'>3.1%</span>。自由現金流是負的，做生意的現金還不夠付設備錢，股票稀釋就更要算，所以扣掉再算一次：用上一季乘以 4、扣 <span class='num'>19%</span> 的稅，每股約 <span class='num'>1.17 美元</span>，分母變 10.21，現價等於 <span class='num'>23.8 倍</span>。這樣算，三區變成便宜低於 172.55、中樞 203.18、過熱 236.88 以上，現價會落在過熱區。</li>
+</ul>
+<p class='lead-para'>以上是粗估，不是買點。</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這對你代表：</strong>照共識算，現價在合理區、還沒到過熱；但只要獲利打點折，或把股票報酬當真成本，現價就偏貴了。</div></div>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>4、刺破估值泡泡：現在買進是在賭什麼？</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推現價要成立：</strong>照中樞的 <span class='num'>19.9 倍</span>，現價要求未來十二個月每股賺 <span class='num'>12.19 美元</span>，比共識的 11.38 多 <span class='num'>7%</span>。換個看法，一年後的會計年度共識 <span class='num'>15.75 美元</span>如果實現，一年後只要有 <span class='num'>15.4 倍</span>，就撐得住現價。反推隱含成長算不出來（自由現金流是負的），所以只能用倍數倒推。</li>
+<li><strong class='leadin'>收購案也要盯：</strong>雷射廠 Lumentum 正被晶片公司 Marvell 收購，完成目標已提前到 2027 年底。Lumentum 的倍數是中樞的依據，它的股價跟著 Marvell 走。12 月 4 日它比換股價值（4.5 股 Marvell 的價錢）低 <span class='num'>15.5%</span>；差距縮到 <span class='num'>5%</span> 以內，中樞就等於全看 Marvell 的股價，那時建議重算合理價。</li>
+<li>最傷的情境，是 2027 年 1 到 3 月那季的營收預測（公司自己給的下一季數字）不如預期：現在市場估那季 <span class='num'>29.3 億美元</span>。如果公司 2 月 3 日只給到和 12 月季差不多的水準，毛利率（營收扣掉直接成本後剩幾成）也卡在 <span class='num'>40%</span> 到 <span class='num'>42%</span>，會同時打兩下。第一下打分母：那季少了約一成，後面幾季跟著往下修，分母往 10.24 掉。第二下打倍數：市場會想起燒錢和囤貨，倍數往 11 月 20 日恐慌那天收盤的 <span class='num'>16.5 倍</span>靠；再壞就是 2022 年谷底的 <span class='num'>12.4 倍</span>。10.24 乘 16.5，股價約 <span class='num'>168.96 美元</span>，比現在低 <span class='num'>30.4%</span>；乘 <span class='num'>12.36 倍</span>（約 <span class='num'>12.4 倍</span>）是 <span class='num'>126.57 美元</span>，比現在低 <span class='num'>47.8%</span>。分母變了，三區也要重算：便宜線降到 173.06、中樞 203.78、過熱 237.57，168.96 落在新的便宜區。</li>
+<li><strong class='leadin'>最好的情境，是同一季的預測給到 <span class='num'>31 億</span>以上、毛利率預測 <span class='num'>43%</span> 以上：</strong>分母往上調一成到 12.52。倍數回到自己正常年份的中位數 <span class='num'>23.2 倍</span>，最高到非熱潮年最高的 2024 年 <span class='num'>26.53 倍</span>（約 <span class='num'>26.5 倍</span>）。股價約 290.47 到 <span class='num'>332.16 美元</span>，漲 <span class='num'>19.7%</span> 到 <span class='num'>36.9%</span>。用新分母重算，三區是便宜低於 211.59、中樞 249.15、過熱 290.47 以上，這個價格剛好踩在新的過熱線上。</li>
+<li><strong class='leadin'>三個幅度比一比：</strong>回到中樞是負 <span class='num'>6.7%</span>，最好情境漲兩成到三成七，最傷情境跌三成，極端時跌四成八。下跌的空間比上漲大一些，所以現在不是撿便宜的位置。</li>
+<li><strong class='leadin'>景氣位置：</strong>光通訊現在在上坡最陡的時候，執行長在 11 月 4 日法說會說，2027 年的在手訂單「基本上已經排滿」。分母是上坡時估的，比較接近高峰，不是谷底。上一次 2024 會計年度營收掉 <span class='num'>8.8%</span>，股價曾比高點跌七成多（第一階段）。</li>
+<li><strong class='leadin'>美國擬禁止中國光模組，股價反應只能當參考：</strong>第一階段列的四個日子（8 月 4 日路透首次報導、9 月 25 日兩黨提案消息公開（參議院 9 月 24 日正式提出）、11 月 3 日期中選舉、11 月 17 日路透再報導），Coherent 當天都漲得比標普 500（美國大盤指數）多 1 到 <span class='num'>11 個百分點</span>，但 8 月 4 日美國光模組同業 AAOI（Applied Optoelectronics）漲 <span class='num'>19%</span>、Lumentum 漲 <span class='num'>9%</span>，看起來是整個光通訊類股一起反應。政府和公司都沒算過影響金額，所以算不出「政策成真價」；三區也沒有替還沒定案的禁令加分。</li>
+<li><strong class='leadin'>接下來的時間表：</strong>12 月 21 日美國反壟斷初步等待期到期（Marvell 收購 Lumentum）；2027 年 1 月 3 日美國新國會就任；2 月 2 日左右 Lumentum、2 月 3 日左右 Coherent 公布 12 月季財報（兩家都還沒公告，是估計）；2 月 24 日左右 Nvidia 財報；3 月底左右中際旭創年報。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這對你代表：</strong>現在買，賭的是 2 月 3 日的下一季預測繼續往上、毛利率照公司目標往 <span class='num'>45%</span> 走。第三階段算過，照過去一年每季平均多 <span class='num'>0.46 個百分點</span>的速度，到公司期限 2028 年 10 到 12 月那季只到約 <span class='num'>44.7%</span>，差一點。</div></div>
+            </article>
+            
+            <article id="s4-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>股價漲兩成四、獲利預估只多一成，是不是追過頭？還沒有到過熱，但已經過了合理中樞，在合理區偏貴的那一半。</p>
+<p class='body-para'><strong class='leadin'>看多的人說：</strong>未來一年每股獲利預估長七成四，一年後的獲利預估只要 <span class='num'>15.4 倍</span>就撐得住現價；目標價中位數 <span class='num'>350 美元</span>，董事透過關係企業帳戶買進約 <span class='num'>5,200 萬美元</span>股票。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>同樣一份成長（每 <span class='num'>1%</span> 成長付的倍數），雷射廠 Lumentum 只要一半的價錢（它的股價跟著收購條件走）、中際旭創不到三分之一；過去四季燒掉 <span class='num'>18.34 億</span>現金，把股票報酬扣掉後現價就進過熱區。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>這波擴產能不能在需求轉弱之前，把毛利率和現金流變好。2027 年 2 月 3 日左右的財報會給第一個答案，看 1 到 3 月那季的營收預測有沒有超過 <span class='num'>29.3 億</span>、毛利率有沒有往 <span class='num'>43%</span> 走。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>COHR 快速看懂：追蹤清單（共 4 項）</h1>
+        <div class="source-chip">來源：COHR_快速看懂追蹤清單_2026-12-01.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">併購動態</span>
+              <h2>1. Marvell 收購 Lumentum</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-12-01 Marvell 交出合併申報書（S-4），把完成目標提前到 2027 年底（原 2028 上半年）；美國反壟斷初步等待期 12-21 到期，股東會日期未定；12-04 收盤 Lumentum 比 4.5 股 Marvell 低約 <span class='num'>15%</span></div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>最像的對手被晶片公司併走，Coherent 主打「沒有競爭衝突的獨立供應商」</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；競爭與產品，對應完整研究第二動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">監管／原料風險</span>
+              <h2>2. 美國擬禁止中國新型號光模組進口</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段問答 2026-12-08</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>路透 2026-08-04、11-17 報導白宮與聯邦通訊委員會仍在推進，還沒有正式規則和日期；另 2026-11-06 光智科技公告子公司廣東先銳和 Coherent 簽供貨意向書，2027–2029 年供瑞士、瑞典工廠六吋磷化銦基板至少 <span class='num'>6.01 億美元</span>，要先拿到中國出口許可</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>最大對手中際旭創（九成營收在海外）與 Coherent 的模組訂單；中國可能反制磷化銦出口</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；監管，對應完整研究第四動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">產品競爭</span>
+              <h2>3. 共同封裝光學（CPO）超高功率雷射供貨之爭</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-01</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>產業網站說 Lumentum 是原本的供應商、Coherent 是第二家；Lumentum 第二個大案採購承諾超過 <span class='num'>50 億美元</span>，Coherent 的 400 毫瓦雷射已在 Nvidia 合作案開始出貨</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Coherent 的 PhotonLink 產品線（2027 年 1–3 月那季目標營收超過 <span class='num'>1 億美元</span>）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；競爭與產品，對應完整研究第二動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">長期題材</span>
+              <h2>4. 沒數字的長期題材</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-01</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-11-04 法說會提到光路交換器（用光直接切換路由的設備）、Thermadite 晶片散熱材料、量子與核融合用雷射、2027 年底的機櫃內共同封裝光學（CPO/NPO）、2029–30 年的晶片間光連接，都沒給營收數字</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Coherent 的新產品線；第三階段沒把它們算進價格</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（只在公司給營收數字後才算）；競爭與產品，對應完整研究第二動</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>COHR 快速看懂：待查疑問清單（共 37 題）</h1>
+        <div class="source-chip">來源：COHR_快速看懂疑問_2026-12-01.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 37 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (37)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">業務與客戶 (5)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">現金、存貨與承諾 (5)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">借款 (2)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">稀釋與股東權益 (3)</button><button class="filter-pill" onclick="filterQA('qag-4', this)">監管與官司 (3)</button><button class="filter-pill" onclick="filterQA('qag-5', this)">競爭 (2)</button><button class="filter-pill" onclick="filterQA('qag-6', this)">第二階段（對手比較）留下的疑問 (6)</button><button class="filter-pill" onclick="filterQA('qag-7', this)">第三階段（最新一季財報與法說會）留下的疑問 (6)</button><button class="filter-pill" onclick="filterQA('qag-8', this)">第四階段（合理價）留下的疑問 (4)</button><button class="filter-pill" onclick="filterQA('qag-9', this)">2026-12-08 Gemini 壓測回饋補的 (1)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【業務與客戶】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>1、最大客戶是誰、合約能不能提前解約：</strong>最大客戶 2026 財年占營收 <span class='num'>20%</span>（2025、2024 財年都是 <span class='num'>10%</span>），第二大 <span class='num'>12%</span>，公司沒點名（出處：COHR_2026-08-14_10-K.pdf p132）。查到客戶名稱（公司或可靠媒體）和合約取消條件才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>2、<span class='num'>200 億美元</span>五年長約（PhotonLink，「大型 AI 公司」）的條件：</strong>2028 年初開始有營收（出處：COHR_2026-11-04_2027Q1法說會逐字稿.pdf p1、p5）。查到客戶身分、每年最低採購量、預付款金額、取消條件才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3、平均單價走勢：</strong>公司說毛利率上升部分來自定價調整（出處：COHR_2026-08-14_10-K.pdf p67），但沒揭露單價；年報又說大客戶持續要求降價（出處：同上 p26）。查到 800G、1.6T 模組或 EML 的單價年變化（第三方研究機構）才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>4、自製和外購磷化銦晶片的比例：</strong>CEO 說過去一年沒什麼變（出處：COHR_2026-11-04_2027Q1法說會逐字稿.pdf p3、p18），沒給數字。查到比例或公司量化的成本差才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5、中國營收季增 <span class='num'>26.2%</span> 的原因：</strong>最新一季中國營收 <span class='num'>305.1 百萬美元</span>，上一季 241.7（自算：2026 財年 813.4－前三季 571.7；出處：10-Q 2026-11-04 p34、10-K p132、10-Q 2026-05-06 p33）。查到是哪類客戶、會不會受美中管制影響才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【現金、存貨與承諾】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>6、採購承諾 <span class='num'>118 億美元</span>有多少可以取消：</strong>2026-06-30 承諾 <span class='num'>118 億</span>，2027 財年 <span class='num'>34 億</span>、之後 <span class='num'>84 億</span>，部分合約有提前終止違約金（出處：COHR_2026-08-14_10-K.pdf p115、p76）。查到可取消部分與違約金上限才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7、存貨 <span class='num'>33.41 億</span>夠賣約 <span class='num'>211 天</span>（自算：</strong>3,341.4÷(2,370.3－927.8)×91.25；出處：10-Q 2026-11-04 p5、Q1 新聞稿 p10）。查到原料、在製品、成品的拆分和跌價準備變化才算解決（10-Q 存貨附註）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8、營業現金流何時轉正：</strong>最新一季營業現金流 －92.7 百萬、資本支出 775.5 百萬、自由現金流 －868.2 百萬（出處：10-Q 2026-11-04 p9）；公司說下一季資本支出再增加（出處：Q1 法說 p8）。查到公司給的全年資本支出或現金流轉正時點才算解決。（2026-12-08 依 Gemini 壓測回饋補：這季「其他營運淨資產」吃掉 <span class='num'>2.27 億</span>現金，2026 財年全年吃掉 <span class='num'>4.08 億</span>；同期預付及其他流動資產從 <span class='num'>9.00 億</span>升到 <span class='num'>11.29 億</span>，金額對得上，但 10-Q 沒說是不是同一筆。另融資現金流替員工扣股繳稅付了 <span class='num'>1.29 億</span>，庫藏股多 434,737 股、均價約 <span class='num'>295.89 美元</span>。出處：10-Q 現金流量表、資產負債表；10-K 現金流量表。自算 (574,117－445,483)÷434,737＝295.89。要看：預付的是什麼、下一季會不會收回。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>9、應收帳款三個月多 <span class='num'>19.4%</span>、營收季增 <span class='num'>15.9%</span>（自算：</strong>1,604.2÷1,343.3－1、2,370.3÷2,045.5－1；出處：10-Q 2026-11-04 p5）。下一季看應收天數有沒有繼續拉長。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>10、合約負債從 <span class='num'>0.63 億</span>跳到 <span class='num'>3.33 億</span>（出處：</strong>10-Q 2026-11-04 p13）：查到哪些客戶預付、預計何時轉成營收才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【借款】 <span class="count-chip">2 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11、2029 年到期約 <span class='num'>28.73 億</span>（自算：</strong>B 期 1,080＋公司債 990＋海外額度 598＋2026 信用額度 205；出處：10-Q 2026-11-04 p19、p20、p22）。查到再融資計畫或公司說法才算解決。（2026-12-08 依 Gemini 壓測回饋補：Term A <span class='num'>11.41 億</span>和循環額度（<span class='num'>7 億</span>，季底可用 <span class='num'>6.69 億</span>）原定 2030-09-26 到期，但有「提前到期條款」：Term B（2029-07-01）或公司債到期前 <span class='num'>91 天</span>還沒還、而且流動性低於 <span class='num'>2.5 億</span>加那筆借款本金時，就提前到期。條件成立時，Term A 也擠進 2029 年，加起來約 <span class='num'>40 億</span>。這是有條件的；9 月底現金加循環可用額度遠高於 <span class='num'>2.5 億</span>＋<span class='num'>10.8 億</span>，目前不會觸發。出處：10-Q 債務附註。要看：2029 年 4 月前有沒有再融資。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12、Nvidia 合作案未來可能需要大筆現金（出處：</strong>10-K p76）：查到具體是什麼（產能投資、預付、保證）和金額才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【稀釋與股東權益】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text">13、股票報酬費用占營收從 <span class='num'>2.6%</span>（2026 財年）升到 <span class='num'>3.1%</span>（最新一季）（自算：186.5÷7,118.2、73.2÷2,370.3；出處：10-K p90、Q1 新聞稿 p10）。查到公司對股票報酬的展望才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>14、<span class='num'>20 億美元</span>買回（2026-11-18 核准，出處：</strong>sec.gov 8-K d867801d8k.htm）實際動用時點和金額。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15、內部人質押與關係人交易：</strong>10-K、10-Q 沒寫，委託書沒讀（10-K p138 第 13 項參照委託書）。讀委託書才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-4">
+          <h2>【監管與官司】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16、BIS 華為調查結果：</strong>2025 年 1 月來函，到 2026-11-04 季報仍無結論、損失無法估計（出處：10-Q 2026-11-04 p25）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17、美國禁止中國新型號光模組進口：</strong>路透 2026-08-04、2026-11-17 報導仍在研擬，沒有正式規則和日期；公司與分析師都沒量化影響。查到正式規則、門檻與生效日，或公司量化影響才算解決。中國報復禁止磷化銦出口的可能性（出處：Fierce 報導 CoreWeave 警告）一併追。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18、雷射報告單位商譽：</strong>公允價值只高於帳面約 <span class='num'>8%</span>（出處：10-K p64）。下一次年度減損測試（4 月 1 日基準）結果。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-5">
+          <h2>【競爭】 <span class="count-chip">2 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text">19、Lumentum 被 Marvell 收購（2026-11-02 宣布，全股票）：審批進度與 Lumentum 客戶會不會轉單給 Coherent（CEO 說 Coherent 成為沒有競爭衝突的獨立供應商，出處：Q1 法說 p2、p11）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20、2028 年磷化銦產能過剩風險：</strong>分析師在法說會提問（出處：Q1 法說 p17–18）。查到各家擴產數字才算解決。<div class='qa-note'>（第二階段補一句：第 19 題審批進度到 2026-12-01 為 Marvell 預計 2028 年上半年完成、證券公司 Rosenblatt 估審查 12 到 18 個月含中國嚴格審查（出處：紐約時報 2026-11-02 https://www.nytimes.com/2026/11/02/technology/marvell-lumentum-115-billion-merger-ai.html）；換股比例每股換 4.500 股 Marvell（出處：LITE_2026-11-03_10-Q.pdf p56）。客戶轉單仍查不到。）</div></span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-6">
+          <h2>【第二階段（對手比較）留下的疑問】 <span class="count-chip">6 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21、毛利差距是暫時還是結構性：</strong>Coherent 帳面毛利率 <span class='num'>39.1%</span>（2026 年 7–9 月），中際旭創第三季 <span class='num'>46.6%</span>、Lumentum <span class='num'>51.0%</span>；調整後 Coherent <span class='num'>40.6%</span>、Lumentum <span class='num'>53.2%</span>（出處：COHR_2026-11-04_2027Q1財報新聞稿.pdf p2、p10；LITE_2026-11-02_財報新聞稿.pdf p2；同花順 2026-11-04 https://m.10jqka.com.cn/20261104/c681430777.shtml）。查到 Coherent 模組、雷射晶片各自的毛利率，或公司說明差距原因（自製比例、6 吋產能利用率）才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22、本業利潤率同口徑：</strong>Coherent 資料中心與通訊部門利潤率 <span class='num'>26.1%</span>（自算 508.7÷1,951.7，出處：COHR_2026-11-04_10-Q.pdf p32）對 Lumentum 調整後營業利益率 <span class='num'>42.3%</span>（出處：LITE_2026-11-02_財報新聞稿.pdf p2），口徑不完全一樣（Lumentum 是全公司、扣總部費用）。查到 Coherent 資料中心部門扣總部費用後的數字或兩家同口徑拆分才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23、超高功率連續光雷射（CPO 光源）的供貨份額：</strong>產業網站說 Lumentum 是原本的供應商、Coherent 是第二家（出處：supercomputing.news 2026-09-24 https://www.supercomputing.news/emerging/co-packaged-optics-light-source-two-suppliers-open-scale-up-spec）；Lumentum 第二個 NPO/CPO 大案採購承諾超過 <span class='num'>50 億美元</span>（出處：LITE_2026-11-02_財報新聞稿.pdf p1）。查到兩家在 Nvidia 等 CPO 交換器的出貨占比才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>24、模組市占被中國廠追過：</strong>新易盛 2025 年營收 <span class='num'>35 億美元</span>、排第二超過 Coherent（出處：LightCounting 2026 年 5 月 https://www.lightcounting.com/newsletter/en/may-2026-optical-vendor-landscape-376）；Counterpoint 估 2025 年中際旭創約 <span class='num'>27%</span>、Coherent 約 <span class='num'>17%</span>（出處：https://counterpointresearch.com/en/insights/fcc-china-ban-ai-component ）。查到 2026 年排名（LightCounting 2027 年上半年報告）才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>25、Coherent 和中際旭創的買賣關係：</strong>Counterpoint 說中國模組廠的雷射晶片靠 Lumentum、Coherent、三菱電機（出處同上）；Lumentum 同時是 Coherent 的客戶與供應商（出處：Chipstrat 2026-04-01 https://www.chipstrat.com/p/coherents-vertical-integration-strategy）。查到 Coherent 賣給中國模組廠的雷射晶片金額，或美國禁令對這塊的影響才算解決。<div class='qa-note'>（第三階段補一句：執行長在 2026-11-04 法說會說自製磷化銦雷射全部用在自家產品、沒有外賣（出處：COHR_2026-11-04_2027Q1法說會逐字稿.pdf p18），和 Counterpoint 說中國模組廠的雷射晶片靠 Coherent 對不上；可能是外賣的是外購或舊廠產品，或研究機構說法過時。查到 Coherent 對外賣雷射晶片的金額或客戶才算解決。）</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text">26、2014 年 Finisar 與 InnoLight 專利授權（協議日 2014-05-24，出處：https://www.sec.gov/Archives/edgar/data/1450040/000119312515226606/d876175dex1011.htm）現在還有沒有效、Coherent 有沒有收權利金：10-K 沒提。查到授權期限或 Coherent 權利金收入才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-7">
+          <h2>【第三階段（最新一季財報與法說會）留下的疑問】 <span class="count-chip">6 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>27、全年資本支出多少：</strong>季底還有 <span class='num'>5.28 億美元</span>設備款記在應付帳款沒付，三個月前是 <span class='num'>3.72 億</span>（出處：COHR_2026-11-04_10-Q.pdf p11、COHR_2026-08-14_10-K.pdf p92）；這季帳上資本支出 <span class='num'>7.76 億</span>，加上新增未付推估約 <span class='num'>9.3 億</span>（自算 775.547＋527.734－371.779＝931.5）。財務長只說下一季再增加，沒給全年金額（出處：COHR_2026-11-04_2027Q1法說會逐字稿.pdf p8）。查到公司給的全年資本支出或自由現金流轉正時點才算解決（和第 8 題一起看）。（2026-12-08 依 Gemini 壓測回饋補：在建工程從 <span class='num'>7.77 億</span>升到 <span class='num'>12.59 億</span>，一季多 <span class='num'>62%</span>，占廠房設備原值 <span class='num'>22%</span>（自算 1,259.1÷776.5－1＝<span class='num'>62.2%</span>；1,259.1÷5,732.3＝<span class='num'>22.0%</span>；出處：10-Q 廠房設備附註）。完工後開始提折舊，可能拖慢毛利率往 <span class='num'>45%</span> 走；公司沒給折舊預估。要看：下一季折舊費用和毛利率。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>28、財報前的全年營收共識：</strong>GNG 只有每股盈餘的歷史欄、Finabase 擋連線、網頁存檔查不到 2026-11-03 前後的頁面，所以只知道財報後是 <span class='num'>112.1 億</span>（GNG，2026-11-30）。查到財報前數字才能算這次全年營收共識上修幾%。（2026-12-01 依 ChatGPT 檢查補：另一家資料商 Zacks 2026-10-07 寫 <span class='num'>106.8 億</span>，出處 https://www.zacks.com/stock/news/3002126/coherent-stock-rises-8-in-a-month-is-the-buying-opportunity-intact ；資料商不同，不直接和 GNG 相減，仍要同一家財報前後的數字。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>29、自製和外買雷射晶片的比例：</strong>執行長說一年來比例沒變、分析師追問也不給數字（出處：COHR_2026-11-04_2027Q1法說會逐字稿.pdf p14）。查到比例或六吋磷化銦產能用滿的時點才算解決，這是 <span class='num'>45%</span> 毛利率目標能不能做到的關鍵。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>30、<span class='num'>200 億美元</span>長約的客戶和預付款：</strong>執行長只說是「你一定認得的 AI 資料中心客戶」，預付多少沒說（出處：COHR_2026-11-04_2027Q1法說會逐字稿.pdf p12、p16）；這季客戶預付款只增加 <span class='num'>2.69 億</span>，補了原本現金缺口的兩成四左右（自算 269.3÷(868.2＋269.3)，出處：COHR_2026-11-04_10-Q.pdf p9）。執行長講預付款是在另一題談一般長約時，這份 <span class='num'>200 億</span>合約有沒有預付沒講。查到預付總額和入帳時程才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-31">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-31" onchange="toggleQA('q-31', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>31、績效股票費用翻倍多：</strong>這季 <span class='num'>0.43 億</span>，去年同季 <span class='num'>0.17 億</span>（出處：COHR_2026-11-04_10-Q.pdf p29）；另花 <span class='num'>1.29 億</span>現金替員工繳股票入帳的稅（出處：同檔 p9）。查到績效條件是什麼、會不會繼續上升才算解決（和第 13 題一起看）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-32">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-32" onchange="toggleQA('q-32', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>32、訂單餘額沒公布：</strong>法說會說「創紀錄的訂單」、2027 年基本排滿（出處：COHR_2026-11-04_2027Q1法說會逐字稿.pdf p8、p11），但新聞稿、簡報、10-Q p13 收入附註都沒有訂單餘額或剩餘履約義務的數字。查到金額才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-8">
+          <h2>【第四階段（合理價）留下的疑問】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-33">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-33" onchange="toggleQA('q-33', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>33、歷年預估本益比只有五年、定義和本文分母不完全相同：</strong>StockAnalysis 免費頁只列 2022–2026 年 6 月底的 Forward PE（12.36、25.14、26.53、21.26、53.01），現在 20.67 對應 2026-11-27 收盤 223.79，隱含預估每股約 10.83（自算 223.79÷20.67），介於 2027 財年共識 10.37 和本文未來四季分母 11.38 之間（出處：https://stockanalysis.com/stocks/cohr/financials/ratios/ ，讀取 2026-12-01；GNG https://gngresearch.com/stock/COHR/forecast/ 2026-11-30）。查到 S&amp;P Forward PE 的分母定義，或十年以上同口徑歷史（例如付費版 StockAnalysis、公司年報附的估值資料）才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-34">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-34" onchange="toggleQA('q-34', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>34、Lumentum 的倍數有多少是 Marvell 換股撐的：</strong>Lumentum 2026-11-30 收 550.74，換股價值 4.5 × Marvell 收盤 144.93＝652.19，低 <span class='num'>15.6%</span>（自算；出處：Yahoo Finance 歷史價格 2026-11-30；換股比例 LITE_2026-11-03_10-Q.pdf p56）。Lumentum 未來四季每股 27.70、本益比 <span class='num'>19.9 倍</span>（自算，Finabase https://finabase.io/symbol/lite/analysts 本季 5.98、下季 6.82、2027 財年 24.94、2028 財年 40.00；BusinessQuant 已公布第一季 4.57）。合理中樞用了這個倍數；交易完成或破局、Lumentum 不再跟著 Marvell 走時，要重查它自己的倍數才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-35">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-35" onchange="toggleQA('q-35', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>35、中際旭創和 Coherent 的倍數口徑不同：</strong>中際旭創未來四季本益比約 <span class='num'>11.1 倍</span>是帳面淨利（含股份支付費用，第三季 <span class='num'>4.05 億人民幣</span>，出處：開源證券 2026-11-01 報告摘要 https://reportify.cn/reports/1314268920030564352 ），Coherent <span class='num'>21.3 倍</span>是調整後（扣股票報酬、攤提）。共識出處：東方財富 近六月平均 2026 年 <span class='num'>338.18 億</span>、2027 年 <span class='num'>682.13 億</span>（https://emweb.securities.eastmoney.com/PC_HSF10/ProfitForecast/Index?code=SZ300308 ，讀取 2026-12-01）。查到中際旭創扣股份支付後的共識，或兩家同口徑的倍數才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-36">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-36" onchange="toggleQA('q-36', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>36、Coherent 未來四季後兩季的共識兩家差 <span class='num'>8%</span>：</strong>2027 年 6 月季 BusinessQuant 2.95、GNG 3.19（出處：https://businessquant.com/stocks/cohr/estimates 、https://gngresearch.com/stock/COHR/forecast/ ，都是 2026-11-30）。照固定來源規則用 BusinessQuant，分母 11.38；若用 GNG 約多 0.24。2027-02-03 左右財報後兩家應會一起更新，屆時重驗才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-9">
+          <h2>【2026-12-08 Gemini 壓測回饋補的】 <span class="count-chip">1 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-37">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-37" onchange="toggleQA('q-37', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>37、稅：</strong>2026 財年帳面稅率只有約 <span class='num'>7%</span>，10-K 說主要靠不確定稅務部位迴轉、股票報酬超額稅益、德國稅法變動（一次性為主）；同年實付現金稅 <span class='num'>2.08 億</span>，是稅前 <span class='num'>8.48 億</span>的 <span class='num'>24.6%</span>（自算 208.1÷847.7＝<span class='num'>24.55%</span>），其中中國 <span class='num'>0.66 億</span>。另有未匯回海外盈餘的遞延稅 <span class='num'>0.37 億</span>。出處：10-K 所得稅附註、現金流量補充資料。要看：之後帳面稅率回到多少，調整後獲利用的 <span class='num'>19%</span> 正常化稅率和實付稅差多遠。<div class='qa-note'>・已查（2026-12-08）：Nvidia <span class='num'>20 億</span>入股的六個月價格保護條款 2026 年 9 月到期、沒觸發，沒有補股或補現金。出處：10-Q 股東權益附註（Nvidia 段）。</div></span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">開頭總評</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ COHR（Coherent Corp.）下單前反方壓力測試（Gemini 務實風控版）</h1>
+          <div class="source-chip">來源：COHR_反方壓力測試_2026-12-08(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）｜驗算聲明：已用程式重算，共 18 條，修正 0 處。</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（4 條）</summary>
+          <ul><li>執行日期：2026-12-08（台北）</li><li>對照原報告：COHR_快速看懂合理價_2026-12-01.txt（含 2026-12-08 修訂）</li><li>股價對照：原報告基準 242.64 美元（2026-11-30 收盤）｜最新正式收盤 244.30 美元（2026-12-04 收盤，偏離 +0.68%，未達 10% 空窗異動門檻；12 月 7 日美股盤中約在 236 至 238 美元震盪）</li><li>歷史高點：440.00 美元（2026-06-03），最新收盤已自高點回檔 44.5%</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜開頭總評</div>
+              <p class='lead-para'><strong class='leadin'>原報告的嚴格度客觀評估：</strong>已經偏嚴格、方向理性，不需無條件再砍一刀。</p>
+<ul class='main-list detail-block'>
+<li>Claude 沒有照 Coherent 自己不含熱潮年的歷史中位數 <span class='num'>23.2 倍</span>（<span class='num'>264.02 美元</span>）當合理中樞，而是主動對齊直接對手雷射廠 Lumentum 的 <span class='num'>19.9 倍</span>（<span class='num'>226.47 美元</span>），算式乾淨且已考慮燒錢與毛利落後。</li>
+<li>股價從 6 月高點 <span class='num'>440 美元</span>跌到 <span class='num'>244.30 美元</span>（回檔 <span class='num'>44.5%</span>），市場其實已經提前消化了一大部分「高估泡沫」與「大燒現金」的舊利空。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>真正漏看或講得太客氣的三處風險：</strong></p>
+<ul class='main-list detail-block'>
+<li>2029 年不是只到期 <span class='num'>28.7 億</span>，原始季報附註藏著「跳躍到期條款」，實質把近 <span class='num'>40 億美元</span>（幾乎全公司借款）全部擠在 2029 年。</li>
+<li>在建工程單季暴衝 <span class='num'>62%</span> 到 <span class='num'>12.59 億美元</span>，加上 <span class='num'>11.29 億美元</span>預付及其他流動資產，未來完工轉折舊會直接考驗 <span class='num'>45%</span> 毛利率目標。</li>
+<li>帳面 GAAP 每股 <span class='num'>1.90 美元</span>被一次性會計退稅利益灌水了 <span class='num'>0.45 美元</span>，實際付了 <span class='num'>6,518 萬美元</span>現金稅；還原正常稅率後，真實 GAAP 本益比高達 <span class='num'>42 倍</span>。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>賠率與操作態度：</strong>等正常回檔小試（不追現價，若已持股則接近過熱線分批調節）。</p>
+<ul class='main-list detail-block'>
+<li>以最新收盤 <span class='num'>244.30 美元</span>算，漲到過熱賣出區下緣 <span class='num'>265 美元</span>只剩 <span class='num'>+8.5%</span>（漲到 <span class='num'>300 美元</span>約 <span class='num'>+22.8%</span>），但中度反轉要跌 <span class='num'>30.8%</span>（<span class='num'>168.96 美元</span>）、標準循環修正要跌 <span class='num'>46.0%</span>（<span class='num'>131.95 美元</span>）。</li>
+<li>這檔是高波動股（財報後 <span class='num'>16 天</span>有 <span class='num'>10 天</span>單日震幅破 <span class='num'>5%</span>），等大盤或晶片股拉回 185 至 <span class='num'>200 美元</span>（剛好對齊內部人 <span class='num'>5,200 萬美元</span>買進成本與 11 月 20 日恐慌低點）再小倉位分批試單，賠率才划算。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <h3 class='st-subhead'>1、檢查原報告分母與倍數有沒有暗藏水分</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>分母 <span class='num'>11.38 美元</span>（未來十二個月調整後每股盈餘）可沿用：</strong>已用下一季財測中值 <span class='num'>2.38 美元</span>驗算過，全年營收共識 <span class='num'>112.1 億</span>也落於公司同口徑成長超過六成的下限（約 <span class='num'>112 億</span>）附近，不算過度畫大餅。</li>
+<li><strong class='leadin'>但分母確實有「後半場加速」前提：</strong>2027 年 1 至 6 月平均每季營收要做到 <span class='num'>30.9 億美元</span>，比 12 月季財測中值 <span class='num'>26.5 億</span>再跳高 <span class='num'>17%</span>，且 2027 年 9 月季 EPS 共識已給到 <span class='num'>3.27 美元</span>，容錯空間很小。</li>
+<li><strong class='leadin'>中樞倍數須微調：</strong>原報告用 11 月 30 日 Lumentum 的 <span class='num'>19.9 倍</span>（<span class='num'>226.47 美元</span>），但 12 月 4 日 Lumentum 已小降至 <span class='num'>19.3 倍</span>（中樞約 <span class='num'>219.5 美元</span>），中際旭創更一週大跌 <span class='num'>17.3%</span> 至 <span class='num'>9.1 倍</span>。</li>
+<li>考量對手倍數略降、未扣員工股票報酬（扣完現價達 <span class='num'>23.9 倍</span>）、以及下文挖出的折舊與 2029 年跳躍到期壓力，將壓測校準中樞小幅下修至 <span class='num'>19.0 倍</span>（<span class='num'>216.22 美元</span>，較原中樞微調 <span class='num'>-4.5%</span>，不重複打折）。</li>
+</ul>
+<h3 class='st-subhead'>2、如果分母還沒被砍、光是市場不買單殺倍數（以最新收盤 <span class='num'>244.30 美元</span>起算）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>殺回原報告中樞 <span class='num'>19.9 倍</span>：</strong><span class='num'>226.46 美元</span>（<span class='num'>－7.3%</span>）</li>
+<li><strong class='leadin'>殺回 12 月 4 日 Lumentum 最新倍數 <span class='num'>19.3 倍</span>：</strong><span class='num'>219.63 美元</span>（<span class='num'>－10.1%</span>）</li>
+<li><strong class='leadin'>殺回壓測校準中樞 <span class='num'>19.0 倍</span>：</strong><span class='num'>216.22 美元</span>（<span class='num'>－11.5%</span>）</li>
+<li><strong class='leadin'>殺回 11 月 20 日恐慌倍數 <span class='num'>16.5 倍</span>：</strong><span class='num'>187.77 美元</span>（<span class='num'>－23.1%</span>）</li>
+<li><strong class='leadin'>殺回保守景氣折價 <span class='num'>15.0 倍</span>：</strong><span class='num'>170.70 美元</span>（<span class='num'>－30.1%</span>）</li>
+<li><strong class='leadin'>殺回 2022 年歷史谷底 <span class='num'>12.4 倍</span>：</strong><span class='num'>141.11 美元</span>（<span class='num'>－42.2%</span>）</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1、<span class='badge tone-red'>未爆新地雷</span> 債務「跳躍到期條款」把近 <span class='num'>40 億美元</span>借款全擠在 2029 年</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>原報告以為 2029 年只到期 <span class='num'>28.7 億</span>，其實只要流動性不夠，另外 <span class='num'>11.4 億</span>貸款和 <span class='num'>7 億</span>信用額度會提早一年半一起催債，全公司近 <span class='num'>100%</span> 借款會撞在 2029 年。</div></div>
+<ul class='main-list detail-block'>
+<li>名義上 2030 年 9 月才到期的 Term A 定期貸款（<span class='num'>11.41 億美元</span>）與 <span class='num'>7 億美元</span>循環信用額度，合約裡藏了一條「跳躍到期條款」（Springing Maturity Date）。</li>
+<li>只要在 Term B 貸款（<span class='num'>10.80 億美元</span>，2029 年 7 月 1 日到期）或公司債（<span class='num'>9.90 億美元</span>，2029 年 12 月到期）到期前 <span class='num'>91 天</span>還沒清償，且公司流動性低於「<span class='num'>2.5 億</span>加上未還本金」，Term A 與循環額度就會在 2029 年 4 月 1 日提前到期。</li>
+<li>加上剛向海外銀行借的兩筆額度（合計 <span class='num'>8.03 億美元</span>）也都在 2029 年到期，屆時全公司幾乎 <span class='num'>40 億美元</span>借款會擠在同一年再融資；一旦 2028 年 AI 投資放緩，借新還舊的壓力會瞬間放大。</li>
+</ul>
+<div class='st-source'>出處：COHR_2026-11-04_10-Q.pdf p19、p20、p22</div>
+<h3 class='st-subhead'>2、<span class='badge tone-red'>未爆新地雷</span> <span class='num'>12.59 億美元</span>「在建工程」即將轉折舊＋<span class='num'>11.29 億美元</span>預付資產黑洞</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>現在毛利率爬得已經夠慢了，等這批還在蓋的廠房設備明年完工開始提折舊，成本會突然多出一大塊；而且除了存貨，還有 <span class='num'>11.29 億</span>預付與其他流動資產悄悄吃掉現金。</div></div>
+<ul class='main-list detail-block'>
+<li>資產負債表上的「在建工程」（還沒蓋完、暫時不用提折舊的廠房與機器）單季從 <span class='num'>7.77 億</span>暴衝到 <span class='num'>12.59 億美元</span>，一口氣多出 <span class='num'>62.2%</span>，已占全部固定資產原值 <span class='num'>57.32 億</span>的兩成二。</li>
+<li>最新一季帳上折舊只有 <span class='num'>7,767 萬美元</span>（年化約 <span class='num'>3.11 億</span>），等這 <span class='num'>12.59 億</span>在建工程與後續資本支出在 2027 年陸續完工投產，折舊費用將明顯跳升，直接拉高單位成本、考驗 <span class='num'>45%</span> 毛利率目標。</li>
+<li>同時，除了存貨吃掉 <span class='num'>7.37 億</span>現金外，資產負債表上的「預付及其他流動資產」也從 <span class='num'>9.00 億</span>跳到 <span class='num'>11.29 億美元</span>，導致現金流量表的「其他營運淨資產」本季又吃掉 <span class='num'>2.27 億</span>現金（2026 財年全年更吃掉 <span class='num'>4.08 億</span>），季報卻完全沒拆明細。</li>
+</ul>
+<div class='st-source'>出處：COHR_2026-11-04_10-Q.pdf p5、p9、p15；COHR_2026-08-14_10-K.pdf p90</div>
+<h3 class='st-subhead'>3、<span class='badge tone-red'>未爆新地雷</span> 無限期暫停外匯避險＋海外子公司無擔保大舉借債 <span class='num'>8.03 億</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司超過四成現金與大量工廠在海外，卻把資產負債表外匯避險整個關掉了，等於把匯率風險裸露在外；同時靠海外子公司舉債救急，資金調度其實很吃緊。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>季報市場風險段明確寫著：</strong>公司自 2024 年 9 月底起「無限期暫停資產負債表外匯避險計畫」，截至 2026 年 9 月底手上零遠期外匯合約。</li>
+<li>公司對人民幣、歐元、瑞郎、日圓曝險龐大（中國廠房設備帳面高達 <span class='num'>9.69 億美元</span>），這季運氣好賺了 1,390 萬匯兌利益，但只要匯率反轉，損益表會直接吃下大幅匯損。</li>
+<li>本季新借的 <span class='num'>7.73 億美元</span>幾乎全由海外子公司向當地銀行無擔保借入（母公司不當保證人，截至 9 月底餘額已達 <span class='num'>8.03 億</span>），而海外現金要匯回美國，年報估計還得付約 <span class='num'>3,700 萬美元</span>扣繳稅。</li>
+</ul>
+<div class='st-source'>出處：COHR_2026-11-04_10-Q.pdf p22、p48、p49；COHR_2026-08-14_10-K.pdf p126</div>
+<h3 class='st-subhead'>4、<span class='badge tone-amber'>已知硬傷／已部分反映</span> 雷射部門 <span class='num'>31 億</span>商譽只剩 <span class='num'>8%</span> 緩衝，且碳化矽子公司持續虧損、<span class='num'>5.81 億</span>現金看得到吃不到</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>財務長口中「<span class='num'>23.4 億</span>健康現金」裡，有 <span class='num'>5.81 億</span>被鎖死在持續虧錢的碳化矽合資公司，母公司一毛都不能動；而老本行工業雷射連續減損，商譽隨時可能炸出帳面大虧。</div></div>
+<ul class='main-list detail-block'>
+<li>雷射報告單位帳上掛著 <span class='num'>31 億美元</span>商譽（占全公司 <span class='num'>44.48 億</span>商譽的七成），年報承認 2026 年 4 月測試時公允價值只比帳面高 <span class='num'>8%</span>，對假設變動極度敏感；過去一年工業部門已因出售與待售資產陸續認列 <span class='num'>1.69 億美元</span>減損。</li>
+<li>Denso（日本電裝）與三菱電機 2023 年底合資 <span class='num'>10 億美元</span>拿 <span class='num'>25%</span> 股權的碳化矽子公司（Silicon Carbide LLC），至今持續虧損：2025 財年虧約 7,720 萬、2026 財年虧約 7,250 萬，本季單季再虧約 1,229 萬（以非控制權益分攤 <span class='num'>25%</span> 虧損 307 萬回推）。</li>
+<li>這家子公司帳上那 <span class='num'>5.81 億美元</span>受限現金只能自己用，母公司光通訊燒錢再兇也動不了，但管理層在法說會開場卻把它包進 <span class='num'>23.4 億</span>總現金裡報喜。</li>
+</ul>
+<div class='st-source'>出處：COHR_2026-08-14_10-K.pdf p64、p116；COHR_2026-11-04_10-Q.pdf p17、p28、p35；COHR_2026-11-04_2027Q1法說會逐字稿.pdf p8</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣</span></h3>
+<h3 class='st-subhead'>1、Nvidia 價格保護條款已無痛到期＋Bain Capital 特別股清倉，大額股權賣壓已解除</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>市場最怕的「大股東低價補發股」與「特別股轉股砸盤」兩顆炸彈都已經拆掉了。</div></div>
+<ul class='main-list detail-block'>
+<li>Nvidia 今年 3 月以 <span class='num'>256.80 美元</span>入股 <span class='num'>20 億美元</span>時附帶 6 個月價格保護條款，季報證實已在 2026 年 9 月順利到期且未觸發，免除補股或賠現風險；私募基金 Bain Capital 的 <span class='num'>21.5 億</span>特別股也已全數轉換並清倉，每年 <span class='num'>1.24 億美元</span>的特別股股利正式歸零。</li>
+</ul>
+<div class='st-source'>出處：COHR_2026-11-04_10-Q.pdf p25、p27</div>
+<h3 class='st-subhead'>2、新增營收的「邊際毛利率」高達 <span class='num'>44.2%</span>，證實 AI 新業務獲利結構確實在往上走</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>很多人懷疑它毛利率只升 <span class='num'>0.4 個百分點</span>是不是新業務不好賺，但算完增量毛利發現，新增營收本身已經接近 <span class='num'>45%</span> 水準。</div></div>
+<ul class='main-list detail-block'>
+<li>本季營收比去年同期多出 <span class='num'>7.89 億美元</span>，帳面 GAAP 毛利多出 <span class='num'>3.49 億美元</span>，換算新增營收的邊際 GAAP 毛利率高達 <span class='num'>44.2%</span>（調整後邊際毛利率為 <span class='num'>44.3%</span>；季對季邊際 GAAP 毛利率亦有 <span class='num'>43.3%</span>），且本季真實收到客戶預付款使合約負債淨增 <span class='num'>2.69 億美元</span>，代表 AI 新訂單的獲利體質是紮實的。</li>
+</ul>
+<div class='st-source'>出處：COHR_2026-11-04_2027Q1財報新聞稿.pdf p6、p10；COHR_2026-11-04_10-Q.pdf p9、p13</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'>1、自由現金流與「實質現金流出」（屬於高成長拐點期的過渡投入，但容錯空間極小）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳面說燒掉 <span class='num'>8.68 億</span>，但把替員工股票代扣繳的現金稅加上去，單季真實現金流出高達 <span class='num'>9.97 億美元</span>，幾乎燒掉 <span class='num'>10 億</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>帳面自由現金流：</strong>營業現金流 －9,268 萬減資本支出 <span class='num'>7.755 億</span>＝<span class='num'>－8.682 億美元</span>（近四季累計 <span class='num'>－18.34 億美元</span>）。</li>
+<li>加上融資現金流裡的「替員工繳納股票入帳最低稅負」付現 <span class='num'>1.286 億美元</span>（這筆錢是真金白銀流出公司口袋，用來抵銷員工領股的稅），單季實質現金流出達 <span class='num'>9.969 億美元</span>；此外季底還有 <span class='num'>5.28 億</span>未付設備款掛在應付帳款（比上一季多 <span class='num'>1.56 億</span>），等於本季實際下訂的設備高達 <span class='num'>9.32 億美元</span>。</li>
+<li><strong class='leadin'>口徑保護定性：</strong>存貨 <span class='num'>33.41 億</span>裡六成是半成品（<span class='num'>20.11 億</span>）、在建工程 <span class='num'>12.59 億</span>且客戶預付了 <span class='num'>2.69 億</span>，屬於「需求爆發前的先期擴產投入」，並非結構性流血；但它讓公司對景氣反轉零容錯，只要訂單慢一季，現金流立刻拉警報。</li>
+</ul>
+<div class='st-source'>出處：COHR_2026-11-04_10-Q.pdf p9、p11、p15</div>
+<h3 class='st-subhead'>2、Non-GAAP 加回占營業利益 <span class='num'>45.6%</span>，真實 GAAP 本益比高達 <span class='num'>42 倍</span>（屬結構性口徑落差）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>市場都在看 <span class='num'>21 倍</span>的調整後本益比，但把股票報酬、年年都有的重整費與攤銷算回來，再拿掉一次性退稅紅利，真實帳面本益比其實超過 <span class='num'>42 倍</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>本季 Non-GAAP 營業利益 <span class='num'>5.503 億</span>比 GAAP 營業利益 <span class='num'>3.779 億</span>多加回 <span class='num'>1.724 億美元</span>（占 GAAP 營業利益 <span class='num'>45.6%</span>），包含股票報酬 7,320 萬、無形資產攤銷 6,950 萬、重整與整合關廠費 2,980 萬。</li>
+<li>其中重整與整合費從 2025 財年到現在季季都有（2026 財年認列 6,250 萬，本季再認 2,980 萬），幾乎是常態成本；帳上未認列的員工股票報酬餘額高達 <span class='num'>2.67 億美元</span>（將在未來 1.3 至 2 年持續進損益表）。</li>
+<li>本季 GAAP 每股 <span class='num'>1.90 美元</span>裡有 <span class='num'>0.45 美元</span>是會計退稅紅利，還原正常 <span class='num'>19%</span> 稅率後，單季真實 GAAP 每股僅 <span class='num'>1.45 美元</span>（年化 <span class='num'>5.81 美元</span>），對應最新收盤 <span class='num'>244.30 美元</span>為 <span class='num'>42.0 倍</span>；就算只扣掉年化稅後股票報酬每股 <span class='num'>1.17 美元</span>（分母降為 <span class='num'>10.21 美元</span>），現價調整後本益比也達 <span class='num'>23.9 倍</span>。</li>
+</ul>
+<div class='st-source'>出處：COHR_2026-11-04_2027Q1財報新聞稿.pdf p6、p10、p11；COHR_2026-08-14_10-K.pdf p113、p121</div>
+<h3 class='st-subhead'>3、帳面稅率與實付現金稅的巨大落差（屬一次性會計紅利，不可外推）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>損益表看起來不用繳稅還退稅，其實公司每季都在掏真金白銀繳重稅，尤其是中國稅局。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 財年帳面有效稅率只有 <span class='num'>7.2%</span>（靠 6,280 萬未確認稅務利益迴轉與 4,745 萬德國稅法變動拉低），但全年實付現金所得稅高達 <span class='num'>2.081 億美元</span>（實付現金稅率 <span class='num'>24.6%</span>，其中中國就繳了 <span class='num'>6,611 萬美元</span>）。</li>
+<li>本季帳面甚至認列 <span class='num'>2,285 萬美元</span>「所得稅利益」（稅率 <span class='num'>－6%</span>），但實際掏出現金繳稅 <span class='num'>6,518 萬美元</span>（實付現金稅率 <span class='num'>18.2%</span>），與公司調整後用的 <span class='num'>19%</span> 正常化稅率吻合，證明帳面低稅率只是會計數字魔術。</li>
+</ul>
+<div class='st-source'>出處：COHR_2026-08-14_10-K.pdf p92、p125、p126；COHR_2026-11-04_10-Q.pdf p6、p11、p29</div>
+<h3 class='st-subhead'>4、庫藏股回購宣示大於實質，替員工扣股繳稅均價高達 <span class='num'>295.89 美元</span>（屬資本配置警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>過去一年一毛錢公開市場回購都沒做，雖然 11 月宣布 <span class='num'>20 億美元</span>回購額度，但在每季燒近 <span class='num'>10 億</span>現金的情況下，短期很難真的大買。</div></div>
+<ul class='main-list detail-block'>
+<li>過去一年公開市場回購為 <span class='num'>0 美元</span>；11 月 18 日核准的 <span class='num'>20 億美元</span>回購沒有到期日，在淨負債 <span class='num'>22.48 億</span>、大擴產期間屬於「穩定軍心大於實質進場」。</li>
+<li>本季資產負債表上庫藏股增加 <span class='num'>43.47 萬股</span>、成本增加 <span class='num'>1.286 億美元</span>，全是員工股票歸屬時公司「扣股抵稅」掏錢買回，換算平均每股代價高達 <span class='num'>295.89 美元</span>，且同期公司總流通股仍淨增約 <span class='num'>118 萬股</span>（不減反增）。</li>
+</ul>
+<div class='st-source'>出處：COHR_2026-11-04_10-Q.pdf p5、p9</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <p class='lead-para'><strong class='leadin'>原報告最傷情境檢驗：</strong>略嫌溫柔，低估了景氣循環股「獲利下修超過一成」的威力。</p>
+<ul class='main-list detail-block'>
+<li>原報告最傷情境只假設分母下修 <span class='num'>10%</span>（11.38 變 <span class='num'>10.24 美元</span>），配 <span class='num'>16.5 倍</span>得 <span class='num'>168.96 美元</span>（<span class='num'>－30.4%</span>），極端配 <span class='num'>12.4 倍</span>得 <span class='num'>126.57 美元</span>（<span class='num'>－47.8%</span>）。</li>
+<li><strong class='leadin'>回顧歷史真相：</strong>上一輪 2024 財年 Coherent 營收才掉 <span class='num'>8.8%</span>，調整後 EPS 就從 <span class='num'>3.00 美元</span>腰斬 <span class='num'>44%</span> 到 <span class='num'>1.67 美元</span>，股價更從 2021 年高點 <span class='num'>99.58 美元</span>摔到 <span class='num'>26.29 美元</span>（累計重挫 <span class='num'>73.6%</span>）。</li>
+<li>這家公司是重資本、重固定折舊的製造廠，一旦需求放緩加上 <span class='num'>12.59 億</span>在建工程轉折舊，EPS 下修絕不會只停在 <span class='num'>10%</span>。</li>
+</ul>
+<p class='lead-para'>三層壓力情境重算（以最新收盤 <span class='num'>244.30 美元</span>為基準，並同步標示自 <span class='num'>440.00 美元</span>高點累計跌幅）：</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第一層：</strong>中度反轉 → <span class='num'>168.96 美元</span>（現價起算 <span class='num'>－30.8%</span>，自高點累計 <span class='num'>－61.6%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>算式與觸發：</strong>分母下修 <span class='num'>10%</span> 至 <span class='num'>10.24 美元</span> × <span class='num'>16.5 倍</span>（11 月 20 日恐慌倍數）。</li>
+<li><strong class='leadin'>情境：</strong>2027 年 2 月初財報給出的 3 月季營收預測低於共識 <span class='num'>29.3 億</span>、毛利率卡在 <span class='num'>40%</span> 至 <span class='num'>42%</span>，市場開始質疑 <span class='num'>45%</span> 目標與燒錢速度。</li>
+</ul>
+<li><strong class='leadin'>第二層：</strong>標準循環修正 → <span class='num'>131.95 美元</span>（現價起算 <span class='num'>－46.0%</span>，自高點累計 <span class='num'>－70.0%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>算式與觸發：</strong>分母下修 <span class='num'>20%</span> 至 <span class='num'>9.10 美元</span> × <span class='num'>14.5 倍</span>（景氣轉折折價倍數）。</li>
+<li><strong class='leadin'>情境：</strong>雲端大廠放緩 2027 下半年資本支出，或中國光模組價格戰加劇＋新廠折舊跳升，導致獲利與倍數同步下修。</li>
+</ul>
+<li><strong class='leadin'>第三層：</strong>戴維斯雙殺（極端尾部風險）→ <span class='num'>91.76 美元</span>（現價起算 <span class='num'>－62.4%</span>，自高點累計 <span class='num'>－79.1%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>算式與觸發：</strong>分母下修 <span class='num'>35%</span> 至 <span class='num'>7.40 美元</span> × <span class='num'>12.4 倍</span>（2022 年歷史谷底倍數）。</li>
+<li><strong class='leadin'>情境：</strong>AI 算力建設進入庫存去化、2028 年磷化銦產能過剩成真，<span class='num'>33.4 億</span>存貨與 <span class='num'>118 億</span>採購承諾反咬，加上 2029 年近 <span class='num'>40 億</span>債務再融資恐慌（累計跌幅貼近上一輪歷史慘劇 <span class='num'>－73.6%</span>）。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <h3 class='st-subhead'>1、現在買不買（賠率與倉位態度）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>操作態度：</strong>等正常回檔小試（最新收盤 <span class='num'>244.30 美元</span>不追高；若你手上已有持股，<span class='num'>265 美元</span>以上反而是分批減碼鎖利區，切勿在現價加碼）。</li>
+<li><strong class='leadin'>賠率對比：</strong>現價 <span class='num'>244.30 美元</span>往上到過熱賣出區 265 至 <span class='num'>300 美元</span>，上漲空間只有 <span class='num'>+8.5%</span> 至 <span class='num'>+22.8%</span>；往下到中度反轉 <span class='num'>169 美元</span>是 <span class='num'>－30.8%</span>，標準循環修正 <span class='num'>132 美元</span>是 <span class='num'>－46.0%</span>，現在掏錢下單賠率不划算。</li>
+</ul>
+<h3 class='st-subhead'>2、壓測後的雙軌進場區（已驗算歷史可達性）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>壓測校準中樞：</strong><span class='num'>216.22 美元</span>（<span class='num'>19.0 倍</span> × <span class='num'>11.38 美元</span>，距現價 <span class='num'>－11.5%</span>）。</li>
+<li><strong class='leadin'>可觸及的試單區（正常震盪買得到）：</strong>185 至 <span class='num'>200 美元</span>（對應 16.3 至 <span class='num'>17.6 倍</span>，距最新收盤回檔 <span class='num'>18.1%</span> 至 <span class='num'>24.3%</span>）。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導與可達性：</strong>這檔財報後 <span class='num'>16 天</span>有 <span class='num'>10 天</span>單日震幅破 <span class='num'>5%</span>，11 月 20 日才跌過 <span class='num'>187.22 美元</span>、11 月 24 至 25 日在 <span class='num'>196 美元</span>整理；且董事 Pagliuca 買進 <span class='num'>5,207 萬美元</span>的均價是 <span class='num'>197.88 美元</span>、執行長自掏腰包價是 <span class='num'>199.48 美元</span>，原報告便宜線也在 <span class='num'>192.33 美元</span>。185 至 <span class='num'>200 美元</span>是市場正常回檔摸得到、又有內部人真金白銀墊背的位置。</li>
+<li><strong class='leadin'>建議倉位與控險：</strong>碰到此區僅投入目標倉位的 1/4 至 1/3，靠下方早期紅線硬控風險，不一次壓滿。</li>
+</ul>
+<li><strong class='leadin'>極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>135 至 <span class='num'>160 美元</span>（對應 11.9 至 <span class='num'>14.1 倍</span>預期分母，距現價 <span class='num'>－34.5%</span> 至 <span class='num'>－44.7%</span>，自 440 高點累計 <span class='num'>－64%</span> 至 <span class='num'>－69%</span>）。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>落在「中度反轉 <span class='num'>169 美元</span>」與「標準循環修正 <span class='num'>132 美元</span>」之間，代表市場已提前把景氣降溫算進去，才適合動用大倉位加碼（但不當成首次進場的前提）。</li>
+</ul>
+</ul>
+<h3 class='st-subhead'>3、兩種賣出時機</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賺錢賣（過熱分批出場區）：</strong>265 至 <span class='num'>300 美元</span>（對應 23.3 至 <span class='num'>26.4 倍</span>，對齊原過熱線 264.02 至最好情境下緣 <span class='num'>290.47 美元</span>；12 月 1 日與 3 日剛站上 265.86 與 <span class='num'>270.04 美元</span>，市場情緒一熱就摸得到，碰到即分批減碼）。</li>
+<li><strong class='leadin'>認錯／避險賣（早期先跑紅線，中紅線就先減碼或走人，不等股價跌爛）：</strong></li>
+<ul class='sub-list'>
+<li>1. 2026-12-21 後（Marvell 併購 Lumentum 美國反壟斷初審到期）：若審查順利無補件、Lumentum 折價縮至 <span class='num'>5%</span> 以內，或美方對中國光模組禁令傳出擱置／中國反制限制磷化銦基板出口（影響光智科技 <span class='num'>6.01 億</span>意向書），須立刻重估估值溢價。</li>
+<li><strong class='leadin'>2. 2027-02-03 左右（FY27 Q2 財報與 3 月季財測）：</strong>12 月季營收低於 <span class='num'>25.5 億</span>、或調整後毛利率低於 <span class='num'>40%</span>、或 3 月季營收財測中值低於 <span class='num'>29.3 億</span>且毛利率財測低於 <span class='num'>41%</span>（代表 <span class='num'>45%</span> 路線卡關），立刻減碼。</li>
+<li><strong class='leadin'>3. 2027-02 月上旬（FY27 Q2 10-Q 季報）：</strong>自由現金流比 <span class='num'>－8.68 億</span>更差（或含員工代扣稅實質流出破 <span class='num'>10 億</span>）、未付設備款高於 <span class='num'>5.28 億</span>、或存貨天數超過 <span class='num'>220 天</span>且應收帳款續快於營收，代表燒錢失控，立刻避險。</li>
+<li><strong class='leadin'>4. 隨時／2027 年 4 月商譽測試：</strong>美國商務部（BIS）華為出貨調查開出實質重罰或出口限制，或雷射部門 <span class='num'>31 億</span>商譽因僅剩 <span class='num'>8%</span> 緩衝而爆發大額減損，或財報後未來 12 個月 EPS 共識跌破 <span class='num'>10.46 美元</span>，無條件執行風控撤退。</li>
+</ul>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_COHR_qa_v2';
+  const TOTAL_QA = 37;
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+</script>
+</body>
+</html>
