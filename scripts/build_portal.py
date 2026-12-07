@@ -402,9 +402,13 @@ def build_valuation_html(vz: dict) -> str:
     <section class="panel-card val-panel">
       <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
       <div class="val-top">
-        <div class="val-main-price">
-          <span class="val-cur-num">${vz['current']:.2f}</span>
-          <span class="badge tone-amber">{html.escape(vz.get('label',''))}</span>
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">${vz['current']:.2f}</span>
+            <span class="badge tone-amber" id="valZoneBadge">{html.escape(vz.get('label',''))}</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 ${vz['current']:.2f}</div>
         </div>
         <div class="val-thresholds">
           <div><span class="dot green"></span>便宜線 <strong>&lt; ${vz['cheap']:.2f}</strong></div>
@@ -413,8 +417,8 @@ def build_valuation_html(vz: dict) -> str:
         </div>
       </div>
       <div class="ruler-wrap">
-        <div class="ruler-pin cur-pin" style="left:{p_cur:.1f}%">
-          <div class="pin-tag">現價 ${vz['current']:.2f}</div>
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:{p_cur:.1f}%">
+          <div class="pin-tag" id="valCurPinTag">現價 ${vz['current']:.2f}</div>
           <div class="pin-line"></div>
         </div>
         <div class="ruler-bar">
@@ -467,8 +471,8 @@ def build_stress_ruler_html(rl: dict) -> str:
         <div><span class="dot red"></span>過熱賣出 <strong>${rl['sell_low']:g}–${rl['sell_high']:g}+</strong></div>
       </div>
       <div class="ruler-wrap st-ruler-wrap">
-        <div class="ruler-pin cur-pin" style="left:{p_cur:.1f}%">
-          <div class="pin-tag">基準 ${rl['current']:.2f}</div>
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:{p_cur:.1f}%">
+          <div class="pin-tag" id="stCurPinTag">現價 ${rl['current']:.2f}</div>
           <div class="pin-line"></div>
         </div>
         <div class="ruler-bar">
@@ -1114,6 +1118,9 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   .purple-tick {{ color: var(--purple); font-weight: 700; }}
   .green-tick {{ color: var(--green); font-weight: 700; }}
   .red-tick {{ color: var(--red); font-weight: 700; }}
+  .live-chg {{ font-size: 13px; font-weight: 700; margin-left: 4px; }}
+  .live-chg.up {{ color: var(--green); }}
+  .live-chg.down {{ color: var(--red); }}
 
   .ruler-wrap {{ position: relative; margin: 16px 0 38px 0; }}
   .ruler-bar {{ display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }}
@@ -1260,7 +1267,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
         </select>
         <span class="ticker-pill mono">{html.escape(ticker)}</span>
         <span class="co-name">{html.escape(ov.get('company_name',''))}</span>
-        <span class="badge tone-{ov.get('status_tone','amber')}">{html.escape(ov.get('status_badge',''))}</span>
+        <span class="badge tone-{ov.get('status_tone','amber')}" id="hdrZoneBadge">{html.escape(ov.get('status_badge',''))}</span>
         <span class="co-sub">{html.escape(ov.get('subtitle',''))}｜{html.escape(ov.get('report_date',''))}</span>
       </div>
       <div class="controls">
@@ -1284,6 +1291,67 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
 <script>
   const STORAGE_KEY = 'stock_reader_{ticker}_qa_v2';
   const TOTAL_QA = {total_qa};
+  const TICKER = '{ticker}';
+  const VAL_META = {json.dumps(ov.get('valuation'), ensure_ascii=False)};
+  const STRESS_RULER = {json.dumps((ov.get('stress_test') or {}).get('ruler'), ensure_ascii=False)};
+
+  function classifyZone(price, cheap, mid, hot) {{
+    if (price < cheap) return {{ label: '便宜區', tone: 'green' }};
+    if (price < mid) return {{ label: '合理偏便宜', tone: 'blue' }};
+    if (price < hot) return {{ label: '合理偏貴', tone: 'amber' }};
+    return {{ label: '過熱區', tone: 'red' }};
+  }}
+
+  async function syncLivePrice() {{
+    try {{
+      const res = await fetch('../data/prices.json?t=' + Date.now(), {{ cache: 'no-store' }});
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {{
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${{info.date}}｜報告基準 $${{VAL_META.current.toFixed(2)}}`;
+        if (chgEl && chg !== null) {{
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }}
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {{
+          const el = document.getElementById(id);
+          if (el) {{
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }}
+        }});
+      }}
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {{
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }}
+    }} catch (e) {{}}
+  }}
 
   function switchTab(id) {{
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
@@ -1379,6 +1447,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   }}, {{ rootMargin: '-120px 0px -65% 0px' }});
   document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
   loadQA();
+  syncLivePrice();
 </script>
 </body>
 </html>
@@ -1454,6 +1523,10 @@ def render_portal_index(registry: list[dict]):
         price_str = f"${r['current_price']:.2f}" if r.get("current_price") is not None else "-"
         cards_html += f"""
         <a class="stock-card" href="stocks/{r['ticker']}.html"
+           data-ticker="{html.escape(r['ticker'])}"
+           data-cheap="{r.get('cheap') or ''}"
+           data-mid="{r.get('mid') or ''}"
+           data-hot="{r.get('hot') or ''}"
            data-search="{html.escape((r['ticker'] + ' ' + r['company_name'] + ' ' + r['subtitle']).lower())}"
            data-status="{html.escape(r['status_badge'])}"
            data-stress="{'1' if r.get('has_stress_test') else '0'}">
@@ -1473,7 +1546,7 @@ def render_portal_index(registry: list[dict]):
           {vz_bar}
           {stress_chip}
           <div class="sc-foot">
-            <span>資料基準：{html.escape(r.get('report_date',''))}</span>
+            <span class="sc-date">資料基準：{html.escape(r.get('report_date',''))}</span>
             <span class="sc-open">開啟儀表板 →</span>
           </div>
         </a>
@@ -1655,6 +1728,45 @@ def render_portal_index(registry: list[dict]):
     document.documentElement.setAttribute('data-theme', next);
     document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
   }}
+
+  async function syncPortalPrices() {{
+    try {{
+      const res = await fetch('data/prices.json?t=' + Date.now(), {{ cache: 'no-store' }});
+      if (!res.ok) return;
+      const data = await res.json();
+      const prices = data.prices || {{}};
+      document.querySelectorAll('.stock-card').forEach(card => {{
+        const tk = card.dataset.ticker;
+        const info = prices[tk];
+        if (!info || typeof info.price !== 'number') return;
+        const p = info.price;
+        const cheap = parseFloat(card.dataset.cheap);
+        const mid = parseFloat(card.dataset.mid);
+        const hot = parseFloat(card.dataset.hot);
+        const curEl = card.querySelector('.sc-cur');
+        if (curEl) curEl.textContent = '$' + p.toFixed(2);
+        if (!isNaN(cheap) && !isNaN(mid) && !isNaN(hot)) {{
+          let label = '過熱區', tone = 'red';
+          if (p < cheap) {{ label = '便宜區'; tone = 'green'; }}
+          else if (p < mid) {{ label = '合理偏便宜'; tone = 'blue'; }}
+          else if (p < hot) {{ label = '合理偏貴'; tone = 'amber'; }}
+          card.dataset.status = label;
+          const badge = card.querySelector('.badge');
+          if (badge) {{ badge.textContent = label; badge.className = 'badge tone-' + tone; }}
+          const lowB = cheap * 0.82, highB = hot * 1.18;
+          const pct = Math.max(3, Math.min(97, (p - lowB) / (highB - lowB) * 100));
+          const dot = card.querySelector('.mini-dot');
+          if (dot) dot.style.left = pct.toFixed(1) + '%';
+        }}
+        const dEl = card.querySelector('.sc-date');
+        if (dEl) {{
+          const chg = typeof info.change_pct === 'number' ? ` (${{info.change_pct >= 0 ? '+' : ''}}${{info.change_pct.toFixed(2)}}%)` : '';
+          dEl.textContent = `最新收盤：${{info.date}}${{chg}}`;
+        }}
+      }});
+    }} catch (e) {{}}
+  }}
+  syncPortalPrices();
 </script>
 </body>
 </html>

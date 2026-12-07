@@ -264,6 +264,9 @@
   .purple-tick { color: var(--purple); font-weight: 700; }
   .green-tick { color: var(--green); font-weight: 700; }
   .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
 
   .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
   .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
@@ -410,7 +413,7 @@
         </select>
         <span class="ticker-pill mono">COHR</span>
         <span class="co-name">Coherent Corp.</span>
-        <span class="badge tone-amber">合理偏貴</span>
+        <span class="badge tone-amber" id="hdrZoneBadge">合理偏貴</span>
         <span class="co-sub">AI 光通訊與雷射垂直整合大廠｜2026-12-01（動態補至 12-08）</span>
       </div>
       <div class="controls">
@@ -471,9 +474,13 @@
     <section class="panel-card val-panel">
       <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
       <div class="val-top">
-        <div class="val-main-price">
-          <span class="val-cur-num">$242.64</span>
-          <span class="badge tone-amber">合理偏貴</span>
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$242.64</span>
+            <span class="badge tone-amber" id="valZoneBadge">合理偏貴</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $242.64</div>
         </div>
         <div class="val-thresholds">
           <div><span class="dot green"></span>便宜線 <strong>&lt; $192.33</strong></div>
@@ -482,8 +489,8 @@
         </div>
       </div>
       <div class="ruler-wrap">
-        <div class="ruler-pin cur-pin" style="left:55.2%">
-          <div class="pin-tag">現價 $242.64</div>
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:55.2%">
+          <div class="pin-tag" id="valCurPinTag">現價 $242.64</div>
           <div class="pin-line"></div>
         </div>
         <div class="ruler-bar">
@@ -550,8 +557,8 @@
         <div><span class="dot red"></span>過熱賣出 <strong>$265–$300+</strong></div>
       </div>
       <div class="ruler-wrap st-ruler-wrap">
-        <div class="ruler-pin cur-pin" style="left:63.0%">
-          <div class="pin-tag">基準 $244.30</div>
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:63.0%">
+          <div class="pin-tag" id="stCurPinTag">現價 $244.30</div>
           <div class="pin-line"></div>
         </div>
         <div class="ruler-bar">
@@ -1916,6 +1923,67 @@
 <script>
   const STORAGE_KEY = 'stock_reader_COHR_qa_v2';
   const TOTAL_QA = 37;
+  const TICKER = 'COHR';
+  const VAL_META = {"current": 242.64, "cheap": 192.33, "mid": 226.47, "hot": 264.02, "label": "合理偏貴", "note": "中樞採 Lumentum 19.9 倍（非歷史 23.2 倍）；若獲利打七五折或扣員工股票報酬，現價即落入過熱區", "scenarios": [{"name": "極端谷底 (12.4x)", "price": "$126.57", "diff": "-47.8%", "tone": "red"}, {"name": "最傷情境 (16.5x)", "price": "$168.96", "diff": "-30.4%", "tone": "red"}, {"name": "合理中樞 (19.9x)", "price": "$226.47", "diff": "-6.7%", "tone": "blue"}, {"name": "最好情境 (23.2–26.5x)", "price": "$290–332", "diff": "+20%~37%", "tone": "green"}, {"name": "華爾街目標中位", "price": "$350.00", "diff": "+44.2%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 244.3, "panic_low": 135, "panic_high": 160, "entry_low": 185, "entry_high": 200, "mid": 216.22, "sell_low": 265, "sell_high": 300};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
 
   function switchTab(id) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
@@ -2011,6 +2079,7 @@
   }, { rootMargin: '-120px 0px -65% 0px' });
   document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
   loadQA();
+  syncLivePrice();
 </script>
 </body>
 </html>

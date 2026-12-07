@@ -134,7 +134,7 @@
   <div class="stats-row">
     <div class="stat-box"><div class="stat-k">已收錄個股</div><div class="stat-v mono">1 檔</div></div>
     <div class="stat-box"><div class="stat-k">已完成反方壓測</div><div class="stat-v mono">1 檔</div></div>
-    <div class="stat-box"><div class="stat-k">最後更新時間</div><div class="stat-v mono" style="font-size:18px;margin-top:6px">2026-12-08 03:42</div></div>
+    <div class="stat-box"><div class="stat-k">最後更新時間</div><div class="stat-v mono" style="font-size:18px;margin-top:6px">2026-12-08 03:49</div></div>
   </div>
 
   <div class="filter-bar">
@@ -148,6 +148,10 @@
   <div class="cards-grid" id="cardsGrid">
     
         <a class="stock-card" href="stocks/COHR.html"
+           data-ticker="COHR"
+           data-cheap="192.33"
+           data-mid="226.47"
+           data-hot="264.02"
            data-search="cohr coherent corp. ai 光通訊與雷射垂直整合大廠"
            data-status="合理偏貴"
            data-stress="1">
@@ -181,7 +185,7 @@
             
           <div class="stress-tag">🛡️ 已完成反方壓測｜試單 $185 – $200</div>
           <div class="sc-foot">
-            <span>資料基準：2026-12-01（動態補至 12-08）</span>
+            <span class="sc-date">資料基準：2026-12-01（動態補至 12-08）</span>
             <span class="sc-open">開啟儀表板 →</span>
           </div>
         </a>
@@ -213,6 +217,45 @@
     document.documentElement.setAttribute('data-theme', next);
     document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
   }
+
+  async function syncPortalPrices() {
+    try {
+      const res = await fetch('data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const prices = data.prices || {};
+      document.querySelectorAll('.stock-card').forEach(card => {
+        const tk = card.dataset.ticker;
+        const info = prices[tk];
+        if (!info || typeof info.price !== 'number') return;
+        const p = info.price;
+        const cheap = parseFloat(card.dataset.cheap);
+        const mid = parseFloat(card.dataset.mid);
+        const hot = parseFloat(card.dataset.hot);
+        const curEl = card.querySelector('.sc-cur');
+        if (curEl) curEl.textContent = '$' + p.toFixed(2);
+        if (!isNaN(cheap) && !isNaN(mid) && !isNaN(hot)) {
+          let label = '過熱區', tone = 'red';
+          if (p < cheap) { label = '便宜區'; tone = 'green'; }
+          else if (p < mid) { label = '合理偏便宜'; tone = 'blue'; }
+          else if (p < hot) { label = '合理偏貴'; tone = 'amber'; }
+          card.dataset.status = label;
+          const badge = card.querySelector('.badge');
+          if (badge) { badge.textContent = label; badge.className = 'badge tone-' + tone; }
+          const lowB = cheap * 0.82, highB = hot * 1.18;
+          const pct = Math.max(3, Math.min(97, (p - lowB) / (highB - lowB) * 100));
+          const dot = card.querySelector('.mini-dot');
+          if (dot) dot.style.left = pct.toFixed(1) + '%';
+        }
+        const dEl = card.querySelector('.sc-date');
+        if (dEl) {
+          const chg = typeof info.change_pct === 'number' ? ` (${info.change_pct >= 0 ? '+' : ''}${info.change_pct.toFixed(2)}%)` : '';
+          dEl.textContent = `最新收盤：${info.date}${chg}`;
+        }
+      });
+    } catch (e) {}
+  }
+  syncPortalPrices();
 </script>
 </body>
 </html>
