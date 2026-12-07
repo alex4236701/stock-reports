@@ -106,10 +106,30 @@ def parse_tracking(text: str):
     meta = []
     items = []
     cur = None
+    headers = None
     for line in lines[1:]:
         s = line.strip()
         if not s:
             continue
+        if "｜" in s:
+            cols = [c.strip() for c in s.split("｜")]
+            if cols and cols[0] == "編號":
+                headers = cols
+                continue
+            if cols and re.match(r"^\d+$", cols[0]):
+                if cur:
+                    items.append(cur)
+                    cur = None
+                item_fields = []
+                for idx_c in range(2, len(cols)):
+                    label = headers[idx_c] if headers and idx_c < len(headers) else ""
+                    item_fields.append((label, cols[idx_c]))
+                items.append({
+                    "num": cols[0],
+                    "title": cols[1] if len(cols) > 1 else "",
+                    "fields": item_fields,
+                })
+                continue
         m = re.match(r"^(\d+)[\.、]\s*(.+)$", s)
         if m:
             if cur:
@@ -165,16 +185,23 @@ def parse_questions(text: str):
 
 def parse_stress_test(text: str):
     lines = text.split("\n")
-    title = lines[0].strip() if lines else "反方壓力測試"
+    idx = 0
+    # 支援開頭以 === 包覆標題的格式（例如 UCTT）或首行即標題（例如 COHR）
+    if len(lines) >= 3 and re.match(r"^={5,}$", lines[0].strip()) and re.match(r"^={5,}$", lines[2].strip()):
+        title = lines[1].strip()
+        idx = 3
+    else:
+        title = lines[0].strip() if lines else "反方壓力測試"
+        idx = 1
+
     meta_lines = []
     verify_note = ""
-    idx = 1
     while idx < len(lines):
         s = lines[idx].strip()
         if not s:
             idx += 1
             continue
-        if re.match(r"^={5,}$", s):
+        if re.match(r"^[=\-]{5,}$", s):
             break
         meta_lines.append(s)
         idx += 1
@@ -188,22 +215,47 @@ def parse_stress_test(text: str):
             verify_note = s
             i += 1
             continue
-        if re.match(r"^-{5,}$", s):
+        if re.match(r"^[=\-]{5,}$", s):
+            # 檢查是否為 === 標題 === 或 --- 標題 --- 區段標題
+            if i + 2 < len(lines) and re.match(r"^[=\-]{5,}$", lines[i + 2].strip()) and lines[i + 1].strip():
+                heading = lines[i + 1].strip()
+                clean_heading = heading.strip("【】")
+                if clean_heading.startswith("附錄：給 Claude") or "附錄：給 Claude" in clean_heading:
+                    for rem in lines[i + 3:]:
+                        if rem.strip().startswith("驗算聲明："):
+                            verify_note = rem.strip()
+                    break
+                if clean_heading == "驗算聲明":
+                    i += 3
+                    while i < len(lines) and not lines[i].strip():
+                        i += 1
+                    if i < len(lines) and not re.match(r"^[=\-]{5,}$", lines[i].strip()):
+                        verify_note = "驗算聲明：" + lines[i].strip()
+                        i += 1
+                    continue
+                if current["heading"] or any(l.strip() for l in current["lines"]):
+                    sections.append(current)
+                sec_type = "summary" if "開頭總評" in heading else "normal"
+                current = {"heading": heading, "type": sec_type, "lines": []}
+                i += 3
+                continue
+            # 檢查是否為 --- 後緊接 【附錄：給 Claude...】 或 【驗算聲明】（無下底線）
+            if i + 1 < len(lines):
+                nxt = lines[i + 1].strip()
+                if "附錄：給 Claude" in nxt:
+                    break
+                if nxt == "【驗算聲明】":
+                    i += 2
+                    while i < len(lines) and not lines[i].strip():
+                        i += 1
+                    if i < len(lines) and not re.match(r"^[=\-]{5,}$", lines[i].strip()):
+                        verify_note = "驗算聲明：" + lines[i].strip()
+                        i += 1
+                    continue
             i += 1
             continue
-        if re.match(r"^={5,}$", s) and i + 2 < len(lines) and re.match(r"^={5,}$", lines[i + 2].strip()):
-            heading = lines[i + 1].strip()
-            if heading.startswith("附錄：給 Claude"):
-                for rem in lines[i + 3:]:
-                    if rem.strip().startswith("驗算聲明："):
-                        verify_note = rem.strip()
-                break
-            if current["heading"] or any(l.strip() for l in current["lines"]):
-                sections.append(current)
-            sec_type = "summary" if "開頭總評" in heading else "normal"
-            current = {"heading": heading, "type": sec_type, "lines": []}
-            i += 3
-            continue
+        if "附錄：給 Claude" in s:
+            break
         current["lines"].append(lines[i])
         i += 1
 
@@ -664,10 +716,10 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     ov = json.loads(ov_path.read_text(encoding="utf-8"))
 
     files = {
-        "s1": find_latest_file(ticker_dir, [r"第1階段"]),
-        "s2": find_latest_file(ticker_dir, [r"第2階段"]),
-        "s3": find_latest_file(ticker_dir, [r"第3階段"]),
-        "s4": find_latest_file(ticker_dir, [r"第4階段"]),
+        "s1": find_latest_file(ticker_dir, [r"第[1一]階段"]),
+        "s2": find_latest_file(ticker_dir, [r"第[2二]階段"]),
+        "s3": find_latest_file(ticker_dir, [r"第[3三]階段"]),
+        "s4": find_latest_file(ticker_dir, [r"第[4四]階段"]),
         "track": find_latest_file(ticker_dir, [r"追蹤清單"]),
         "qa": find_latest_file(ticker_dir, [r"疑問"]),
         "stress": find_latest_file(ticker_dir, [r"壓力測試"]),
