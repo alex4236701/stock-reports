@@ -1481,6 +1481,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
         "has_stress_test": bool(stress_data),
         "stress_verdict": st_ov.get("verdict", "") if stress_data else "",
         "stress_entry": entry_zone if stress_data else "",
+        "stress_ruler": st_ov.get("ruler") if stress_data else None,
         "kpis_preview": ov.get("kpis", [])[:3],
     }
 
@@ -1516,9 +1517,40 @@ def render_portal_index(registry: list[dict]):
             """
 
         stress_chip = ""
+        sr = r.get("stress_ruler")
+        sr_attrs = ""
         if r.get("has_stress_test"):
             entry_txt = f"｜試單 {html.escape(r['stress_entry'])}" if r.get("stress_entry") else ""
-            stress_chip = f'<div class="stress-tag">🛡️ 已完成反方壓測{entry_txt}</div>'
+            st_mini_bar = ""
+            if sr and all(k in sr for k in ("current", "panic_low", "panic_high", "entry_low", "entry_high", "mid", "sell_low", "sell_high")):
+                s_low = min(sr["panic_low"] * 0.88, sr["current"] * 0.90)
+                s_high = max(sr["sell_high"] * 1.06, sr["current"] * 1.08)
+                s_span = s_high - s_low if s_high > s_low else 1
+                def spct(v): return max(0.0, min(100.0, (v - s_low) / s_span * 100.0))
+                p_pl, p_ph = spct(sr["panic_low"]), spct(sr["panic_high"])
+                p_el, p_eh = spct(sr["entry_low"]), spct(sr["entry_high"])
+                p_sl = spct(sr["sell_low"])
+                p_sc = max(3.0, min(97.0, spct(sr["current"])))
+                sr_attrs = f' data-sr-low="{s_low:.2f}" data-sr-high="{s_high:.2f}"'
+                st_mini_bar = f"""
+                <div class="mini-ruler" style="margin-top:6px">
+                  <div class="mini-bar">
+                    <div class="mb-tail" style="width:{p_pl:.1f}%"></div>
+                    <div class="mb-panic" style="width:{max(0,p_ph-p_pl):.1f}%"></div>
+                    <div class="mb-gap" style="width:{max(0,p_el-p_ph):.1f}%"></div>
+                    <div class="mb-cheap" style="width:{max(0,p_eh-p_el):.1f}%"></div>
+                    <div class="mb-fair" style="width:{max(0,p_sl-p_eh):.1f}%"></div>
+                    <div class="mb-hot" style="width:{max(0,100-p_sl):.1f}%"></div>
+                  </div>
+                  <div class="mini-dot st-mini-dot" style="left:{p_sc:.1f}%"></div>
+                </div>
+                <div class="mini-labels mono" style="margin-top:0">
+                  <span style="color:#a78bfa">加碼 ${sr['panic_low']:g}–{sr['panic_high']:g}</span>
+                  <span style="color:#10b981">試單 ${sr['entry_low']:g}–{sr['entry_high']:g}</span>
+                  <span style="color:#f43f5e">賣出 ${sr['sell_low']:g}+</span>
+                </div>
+                """
+            stress_chip = f'<div class="stress-tag"><div>🛡️ 反方壓測行動區間{entry_txt}</div>{st_mini_bar}</div>'
 
         price_str = f"${r['current_price']:.2f}" if r.get("current_price") is not None else "-"
         cards_html += f"""
@@ -1526,7 +1558,7 @@ def render_portal_index(registry: list[dict]):
            data-ticker="{html.escape(r['ticker'])}"
            data-cheap="{r.get('cheap') or ''}"
            data-mid="{r.get('mid') or ''}"
-           data-hot="{r.get('hot') or ''}"
+           data-hot="{r.get('hot') or ''}"{sr_attrs}
            data-search="{html.escape((r['ticker'] + ' ' + r['company_name'] + ' ' + r['subtitle']).lower())}"
            data-status="{html.escape(r['status_badge'])}"
            data-stress="{'1' if r.get('has_stress_test') else '0'}">
@@ -1662,6 +1694,9 @@ def render_portal_index(registry: list[dict]):
   .mb-cheap {{ background: #10b981; }}
   .mb-fair {{ background: #3b82f6; }}
   .mb-hot {{ background: #f43f5e; }}
+  .mb-tail {{ background: rgba(124, 58, 237, 0.28); }}
+  .mb-panic {{ background: #8b5cf6; }}
+  .mb-gap {{ background: rgba(148, 163, 184, 0.22); }}
   .mini-dot {{ position: absolute; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--text-bright); border: 3px solid var(--bg); transform: translateX(-50%); }}
   .mini-labels {{ display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-muted); margin-top: -6px; }}
 
@@ -1755,8 +1790,15 @@ def render_portal_index(registry: list[dict]):
           if (badge) {{ badge.textContent = label; badge.className = 'badge tone-' + tone; }}
           const lowB = cheap * 0.82, highB = hot * 1.18;
           const pct = Math.max(3, Math.min(97, (p - lowB) / (highB - lowB) * 100));
-          const dot = card.querySelector('.mini-dot');
+          const dot = card.querySelector('.mini-dot:not(.st-mini-dot)');
           if (dot) dot.style.left = pct.toFixed(1) + '%';
+        }}
+        const srLow = parseFloat(card.dataset.srLow);
+        const srHigh = parseFloat(card.dataset.srHigh);
+        if (!isNaN(srLow) && !isNaN(srHigh) && srHigh > srLow) {{
+          const spct = Math.max(3, Math.min(97, (p - srLow) / (srHigh - srLow) * 100));
+          const sdot = card.querySelector('.st-mini-dot');
+          if (sdot) sdot.style.left = spct.toFixed(1) + '%';
         }}
         const dEl = card.querySelector('.sc-date');
         if (dEl) {{
