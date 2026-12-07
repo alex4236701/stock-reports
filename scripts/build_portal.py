@@ -431,9 +431,65 @@ def build_valuation_html(vz: dict) -> str:
     </section>
     """
 
+def build_stress_ruler_html(rl: dict) -> str:
+    if not rl or not all(k in rl for k in ("current", "panic_low", "panic_high", "entry_low", "entry_high", "mid", "sell_low", "sell_high")):
+        return ""
+    low_b = min(rl["panic_low"] * 0.88, rl["current"] * 0.90)
+    high_b = max(rl["sell_high"] * 1.06, rl["current"] * 1.08)
+    span = high_b - low_b if high_b > low_b else 1
+
+    def pct(val):
+        return max(0.0, min(100.0, (val - low_b) / span * 100.0))
+
+    p_pl = pct(rl["panic_low"])
+    p_ph = pct(rl["panic_high"])
+    p_el = pct(rl["entry_low"])
+    p_eh = pct(rl["entry_high"])
+    p_mid = pct(rl["mid"])
+    p_sl = pct(rl["sell_low"])
+    p_cur = pct(rl["current"])
+
+    w_tail = p_pl
+    w_panic = max(0, p_ph - p_pl)
+    w_gap = max(0, p_el - p_ph)
+    w_entry = max(0, p_eh - p_el)
+    w_wait = max(0, p_sl - p_eh)
+    w_sell = max(0, 100.0 - p_sl)
+
+    c_panic = p_pl + w_panic / 2
+    c_entry = p_el + w_entry / 2
+
+    return f"""
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>${rl['panic_low']:g}–${rl['panic_high']:g}</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>${rl['entry_low']:g}–${rl['entry_high']:g}</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>${rl['mid']:.2f}</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>${rl['sell_low']:g}–${rl['sell_high']:g}+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap">
+        <div class="ruler-pin cur-pin" style="left:{p_cur:.1f}%">
+          <div class="pin-tag">基準 ${rl['current']:.2f}</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:{w_tail:.1f}%"></div>
+          <div class="r-zone r-panic" style="width:{w_panic:.1f}%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:{w_gap:.1f}%"></div>
+          <div class="r-zone r-cheap" style="width:{w_entry:.1f}%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:{w_wait:.1f}%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:{w_sell:.1f}%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:{c_panic:.1f}%">${rl['panic_low']:g}–{rl['panic_high']:g}</div>
+        <div class="ruler-tick green-tick" style="left:{c_entry:.1f}%">${rl['entry_low']:g}–{rl['entry_high']:g}</div>
+        <div class="ruler-tick mid-tick" style="left:{p_mid:.1f}%">▲ ${rl['mid']:.2f}</div>
+        <div class="ruler-tick red-tick" style="left:{p_sl:.1f}%">${rl['sell_low']:g}+</div>
+      </div>
+    """
+
 def build_stress_overview_card(st_ov: dict) -> str:
     if not st_ov:
         return ""
+    ruler_html = build_stress_ruler_html(st_ov.get("ruler"))
     zones_html = ""
     for z in st_ov.get("action_zones", []):
         tone = z.get("tone", "blue")
@@ -467,6 +523,7 @@ def build_stress_overview_card(st_ov: dict) -> str:
         </div>
         <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
       </div>
+      {ruler_html}
       <div class="az-grid">{zones_html}</div>
       <div class="crash-strip">{crash_html}</div>
       <div class="st-rf-box">
@@ -1046,6 +1103,17 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   .dot.green {{ background: var(--green); }}
   .dot.blue {{ background: #3b82f6; }}
   .dot.red {{ background: var(--red); }}
+  .dot.purple {{ background: var(--purple); }}
+
+  .st-ruler-legend {{ display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }}
+  .st-ruler-legend strong {{ color: var(--text-bright); }}
+  .st-ruler-wrap {{ margin: 12px 0 40px 0; }}
+  .r-tail {{ background: rgba(124, 58, 237, 0.28); }}
+  .r-panic {{ background: linear-gradient(90deg, #7c3aed, #8b5cf6); }}
+  .r-gap {{ background: rgba(148, 163, 184, 0.22); }}
+  .purple-tick {{ color: var(--purple); font-weight: 700; }}
+  .green-tick {{ color: var(--green); font-weight: 700; }}
+  .red-tick {{ color: var(--red); font-weight: 700; }}
 
   .ruler-wrap {{ position: relative; margin: 16px 0 38px 0; }}
   .ruler-bar {{ display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }}
