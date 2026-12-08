@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>ALAB 投資研究閱讀儀表板｜Astera Labs, Inc.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="ALAB.html" selected>ALAB — Astera Labs, Inc.</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">ALAB</span>
+        <span class="co-name">Astera Labs, Inc.</span>
+        <span class="badge tone-red" id="hdrZoneBadge">過熱區</span>
+        <span class="co-sub">AI 伺服器高速互連與 PCIe 交換晶片領導廠｜2026-12-09（含反方壓測）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (6)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (30)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">基準股價（12/08 盤中）</div>
+          <div class="kpi-val">$184.47</div>
+          <div class="kpi-sub">距高點 $499.48 跌 63.1%｜高於過熱線 4.3%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">$5.85 億</div>
+          <div class="kpi-sub">年增 153.7%｜超財測 +4.4%｜Q4 財測 $7.40 億</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">毛利率（帳面 / 調整後）</div>
+          <div class="kpi-val">72.28% / 72.43%</div>
+          <div class="kpi-sub">連三季下滑｜Q4 財測約 72%、長期往 70%</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">客戶集中度（客戶 A）</div>
+          <div class="kpi-val">53%</div>
+          <div class="kpi-sub">直接客戶 A 單季占 53%｜前六大終端占 85%~90%</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">現金與定存 / 借款</div>
+          <div class="kpi-val">$13.78 億 / 零借款</div>
+          <div class="kpi-sub">Q3 FCF $1.34 億（調整後淨利 55%）｜SBC 占營收 14.1%</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">未來四季預估本益比</div>
+          <div class="kpi-val">28.57 倍</div>
+          <div class="kpi-sub">分母 EPS $6.46｜扣 SBC 後實質逾 40 倍</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$184.47</span>
+            <span class="badge tone-amber" id="valZoneBadge">過熱區</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $184.47</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $116.21</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$147.39</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $176.86</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:78.6%">
+          <div class="pin-tag" id="valCurPinTag">現價 $184.47</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:18.4%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:53.5%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:28.1%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:18.4%">$116.21</div>
+        <div class="ruler-tick mid-tick" style="left:45.9%">▲ 中樞 $147.39</div>
+        <div class="ruler-tick" style="left:71.9%">$176.86</div>
+      </div>
+      <div class='val-note'>中樞採 Broadcom 每 1% 成長價（0.24x）套用 Astera 成長 95.1% 得 22.82 倍；現價較中樞貴 25.2%</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (Q1低於$7.3億 18.0x)</div>
+              <div class="sc-price">$105.64</div>
+              <div class="sc-diff">-42.7%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">便宜線 (18.00x)</div>
+              <div class="sc-price">$116.21</div>
+              <div class="sc-diff">-37.0%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (22.82x)</div>
+              <div class="sc-price">$147.39</div>
+              <div class="sc-diff">-20.1%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (Q1達$8.76億+ 28.57x)</div>
+              <div class="sc-price">$218.02</div>
+              <div class="sc-diff">+18.2%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$325.00</div>
+              <div class="sc-diff">+76.2%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（暫不於現價 $184.47 追進）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-08 盤中 $184.47｜已自 6 月高點 $499.48 回檔 63.1%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$100–$116</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$130–$147</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$147.39</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$185–$215+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:69.0%">
+          <div class="pin-tag" id="stCurPinTag">現價 $184.47</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:8.6%"></div>
+          <div class="r-zone r-panic" style="width:11.4%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:10.0%"></div>
+          <div class="r-zone r-cheap" style="width:12.2%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:27.2%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:30.7%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:14.3%">$100–116</div>
+        <div class="ruler-tick green-tick" style="left:36.1%">$130–147</div>
+        <div class="ruler-tick red-tick" style="left:69.3%">$185+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:42.5%">▲ 中樞 $147.39</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$100 – $116</div>
+          <div class="az-sub">15.5–18.0x｜涵蓋便宜線 $116.21 與標準修正 $105.7，限未轉單時撿屍</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">可觸及試單區</div>
+          <div class="az-price mono">$130 – $147</div>
+          <div class="az-sub">20.1–22.82x｜對齊壓測中樞以下，觸及先打 1/4~1/3 倉位</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$147.39</div>
+          <div class="az-sub">沿用原報告 22.82x（$6.46 分母）｜若明年 2 月穩住 Q1 財測將上移至 $165</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$185 – $215</div>
+          <div class="az-sub">28.6–33.3x｜對齊過熱區上緣至最好情境 $218，彈回分批了結</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$118.80</strong>
+          <span class="crash-diff">現價 -35.6%（高點 -76.2%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$105.70</strong>
+          <span class="crash-diff">現價 -42.7%（高點 -78.8%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$72.70</strong>
+          <span class="crash-diff">現價 -60.6%（高點 -85.5%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>2026 前九個月高檔發放均價 <span class='num'>$219.28</span> 的 RSU（<span class='num'>305.5 萬股</span>），將推升明年年化 SBC 至近 <span class='num'>$4 億</span>並引發「稅務短缺」反轉，Q4 帳面稅率已跳升至 <span class='num'>20%</span>。</li><li>Amazon 2026 年新認股權證總公允價值達 <span class='num'>$2.80 億</span>（每賣 <span class='num'>$100</span> 直接扣 <span class='num'>$4.31</span> 營收），且調整後財報不加回，結構性壓低毛利率。</li><li>近一年砸逾 <span class='num'>$1 億</span>做三筆小併購（含 <span class='num'>$7,400 萬</span>匿名買非專屬授權與團隊，<span class='num'>92.4%</span> 記商譽），但 Q3 法說會對 aiXscale 一級客戶案等進度隻字未提。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>2026 Q3 營收 <span class='num'>$5.85 億</span>年增 <span class='num'>153.7%</span>，Q4 財測中間值 <span class='num'>$7.40 億</span>高出共識 <span class='num'>12.8%</span>，2027 EPS 共識財報後上修 <span class='num'>13.3%</span> 至 <span class='num'>$7.24</span>。</li><li>Scorpio 交換晶片年化營收破 <span class='num'>$10 億</span>成最大產品線，X 系列年底預計擴至 4~5 家客戶，Orion 整櫃 2027 Q1 出貨，每顆 AI 晶片內容逾 <span class='num'>$1,000</span>。</li><li>帳上現金與短期投資達 <span class='num'>$13.78 億</span>且零借款；Q3 帳面營業利益率升至 <span class='num'>30.61%</span>（調整後 <span class='num'>44.7%</span>），展現核心晶片規模經濟。</li><li>存貨雖季增至 <span class='num'>$2.01 億</span>，但 <span class='num'>80%</span>（<span class='num'>$1.61 億</span>）為在製品、成品僅 <span class='num'>$4,009 萬</span>（不到 Q4 <span class='num'>5 天</span>出貨量），屬交付實單備貨而非滯銷。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>直接客戶 A 單季占營收 <span class='num'>53%</span>、前六大終端客戶占 <span class='num'>85%</span>~<span class='num'>90%</span> 且無長約，AWS 最早一批 Scorpio X 初期部署已大致完成，明年上半年接力存在空窗風險。</li><li>帳面毛利率連季滑落至 <span class='num'>72.28%</span>、邊際毛利率已跌破 <span class='num'>70%</span>；Amazon 2026 年新認股權證總公允價值達 <span class='num'>$2.80 億</span>（每賣 <span class='num'>$100</span> 扣 <span class='num'>$4.31</span>）且調整後不加回。</li><li>Broadcom 與 Marvell 皆力推乙太網路縱向擴充，Marvell 公開唱衰專用 UALink 交換晶片，Astera 亦收回 2027 年 UALink 明確交貨年份。</li><li>Q3 股票報酬（SBC）達 <span class='num'>$8,259 萬</span>（占營收 <span class='num'>14.1%</span>），今年高檔發放均價 <span class='num'>$219.28</span> 的 RSU 將推升明年 SBC 至近 <span class='num'>$4 億</span>並引發稅務短缺反轉（Q4 帳面稅率跳至 <span class='num'>20%</span>）。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-09</div><div class="tl-event">Broadcom（AVGO）財報（盤後），檢驗同業估值錨與乙太網路搶單動態</div></div><div class="tl-item"><div class="tl-date">2026-12-21</div><div class="tl-event">Marvell 併購 Lumentum 美國反壟斷等待期到期（觀察光學綁售進度）</div></div><div class="tl-item"><div class="tl-date">2027-02-04</div><div class="tl-event">Amazon（AMZN）財報（估），確認 AWS 資本支出與 Trainium 4 路線</div></div><div class="tl-item"><div class="tl-date">2027-02-09</div><div class="tl-event">Astera Labs 2026 Q4 財報與 2027 Q1 財測（估，最關鍵 $7.30 億/$7.76 億門檻驗證）</div></div><div class="tl-item"><div class="tl-date">2027-03-04</div><div class="tl-event">Marvell（MRVL）財報（估），檢驗交換晶片與 UALink 最新說法</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Astera Labs 賣 AI 伺服器裡讓晶片互傳資料的晶片，生意爆發，但押在單一客戶。好：2026 年第三季營收 <span class='num'>5.849 億美元</span>，年增 <span class='num'>153.7%</span>。壞：最大直接客戶占 <span class='num'>53%</span>，帳面毛利率連兩季從 <span class='num'>76.26%</span> 降到 <span class='num'>72.28%</span>。也壞：股票報酬費用占營收 <span class='num'>14.1%</span>，內部人一年賣了約 <span class='num'>7.867 億美元</span>。客戶集中加毛利率下滑，第四階段算合理價時該給低一點的倍數，價格偏低。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這次比 Broadcom（AVGO）和 Marvell（MRVL），三家搶交換晶片（讓 AI 晶片互相傳資料的路口晶片）。對 Broadcom 0 勝 2 平 4 輸，對 Marvell 4 勝 2 平。好：Astera 營收年增 <span class='num'>153.7%</span>，Marvell <span class='num'>52%</span>。壞：Astera 一個客戶占 <span class='num'>53%</span> 又沒長約；Marvell 說 Astera 下一代要賣的 UALink 交換晶片沒市場。第四階段算合理價時，倍數可比 Marvell 高，但不該往上加。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>第三季考得很好，但「押在一個客戶」被公司自己證實了。好：營收比財報前分析師共識（分析師預估的平均）高 <span class='num'>6.2%</span>，第四季財測也高 <span class='num'>12.8%</span>。壞：調整後毛利率三季從 <span class='num'>76.42%</span> 降到 <span class='num'>72.43%</span>，自由現金流只有調整後淨利的 <span class='num'>55%</span>。公司點名 AWS（Amazon 的雲端事業）帶頭，卻不講 2027 年怎麼接。第四階段（算合理價）的本益比不宜給高。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>現價 <span class='num'>184.47 美元</span>落在過熱區，是從更高處跌下來的，只比過熱線高 <span class='num'>4.3%</span>、比合理中樞貴 <span class='num'>25.2%</span>。便宜低於 <span class='num'>116.21 美元</span>，中樞 <span class='num'>147.39 美元</span>，過熱 <span class='num'>176.86 美元</span>以上。中樞的前提：市場對 Astera 每 <span class='num'>1%</span> 獲利成長付的本益比，和 Broadcom（博通，交換晶片龍頭）一樣。分析師目標價中位數 <span class='num'>325 美元</span>，除以未來四季獲利是 <span class='num'>50.33 倍</span>，是中樞倍數兩倍多；如果分析師對，這三個價位算得太保守。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">1、股票報酬費用占營收太高：第三季 8,…</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">2、Amazon 認股權證：三批共 55…</a><a class="toc-link" href="#s1-sec-9" data-target="s1-sec-9">另外查的兩件</a><a class="toc-link" href="#s1-sec-10" data-target="s1-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>ALAB 快速看懂　第1階段：快速摸底基本面</h1>
+          <div class="source-chip">來源：ALAB_快速看懂_第1階段_2026-12-08.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-08，股價用 StockAnalysis 2026-12-08 美東上午 10:49 盤中價 182.87 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Astera Labs 賣 AI 伺服器裡讓晶片互傳資料的晶片，生意爆發，但押在單一客戶。好：2026 年第三季營收 <span class='num'>5.849 億美元</span>，年增 <span class='num'>153.7%</span>。壞：最大直接客戶占 <span class='num'>53%</span>，帳面毛利率連兩季從 <span class='num'>76.26%</span> 降到 <span class='num'>72.28%</span>。也壞：股票報酬費用占營收 <span class='num'>14.1%</span>，內部人一年賣了約 <span class='num'>7.867 億美元</span>。客戶集中加毛利率下滑，第四階段算合理價時該給低一點的倍數，價格偏低。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>三個德州儀器工程師的創業：</strong>Astera Labs（代號 ALAB）2017 年 10 月在加州聖荷西成立，創辦人 Jitendra Mohan（現任執行長）、Sanjay Gajendra（現任總裁）和 Casey Morrison（產品長）都出身德州儀器（TI，美國老牌類比晶片公司）。起家產品是 2020 年開賣的 Aries（訊號重整晶片，英文 retimer）。資料在電路板上跑遠了會變弱、變形，它在半路把訊號整理乾淨再送出去。它用在 PCIe（伺服器裡 CPU、GPU、網卡之間傳資料的標準規格）線路上，所以早期市場把它當成「PCIe 訊號重整晶片的專門小廠」。</li>
+<li><strong class='leadin'>上市第一天漲 <span class='num'>72%</span>：</strong>2024 年 3 月上市，承銷價 <span class='num'>36 美元</span>，第一天收 <span class='num'>62.03 美元</span>。營收從 2023 年 <span class='num'>1.158 億美元</span>，長到 2025 年 <span class='num'>8.525 億美元</span>。</li>
+<li><strong class='leadin'>2026 年變成 AI 晶片交換機公司：</strong>Scorpio（交換晶片，像路口的交通指揮，把資料從一顆晶片導到另一顆）在 2026 年大量出貨。到第三季，Scorpio 已是最大產品線，公司說它的年化營收（把最近的營收換算成一整年）超過 <span class='num'>10 億美元</span>。</li>
+<li><strong class='leadin'>股價像坐雲霄飛車：</strong>2026 年 2 月 11 日，2025 年第四季財報公布後一天跌 <span class='num'>21.4%</span>，因為公司給 Amazon 認股權證（讓 Amazon 之後能用固定價格買 Astera 新股的權利）換訂單會壓毛利，財務長也要換人。3 月 30 日收在最低 <span class='num'>100.27 美元</span>，6 月 30 日漲到收盤最高 <span class='num'>483.02 美元</span>，中間 6 月 22 日納入 Nasdaq-100（那斯達克市值前 100 大的非金融股）指數。之後一路掉：11 月 5 日單日跌 <span class='num'>19.6%</span>，那天民主黨在期中選舉贏了，市場擔心民主黨推動暫停興建資料中心，券商 TD Cowen 也把目標價降到 <span class='num'>225 美元</span>。12 月 2 日又跌 <span class='num'>8.3%</span>，因為對手公司 Marvell 的執行長說「專用的 UALink（讓不同廠牌 AI 晶片互連的開放規格）交換晶片已經沒有市場」。12 月 7 日收 <span class='num'>186.61 美元</span>，比 6 月高點跌了 <span class='num'>61.4%</span>。</li>
+<li><strong class='leadin'>現在的價格：</strong>2026-12-08 美東上午 10:49 盤中 <span class='num'>182.87 美元</span>，當天跌 <span class='num'>2.00%</span>。用 10 月 31 日流通股 <span class='num'>1.7478 億</span>股算，市值約 <span class='num'>319.6 億美元</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>錢全部來自賣晶片和硬體模組給 AI 伺服器，公司不公布各產品賣多少；最大的是 Scorpio（交換晶片），而且第三季一半以上營收來自同一個直接客戶，這是最大的好處，也是最大的風險。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>產品照公司的四個品牌分（各產品營收財報未單獨揭露）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Scorpio（交換晶片）：</strong>P 系列用在 PCIe（晶片間傳資料的規格）6 主機板上，把 CPU（中央處理器）接到 GPU（AI 運算晶片）和網卡，已在兩家美國大型雲端公司使用。X 系列讓幾十顆 AI 晶片直接連成一台大電腦，第三季營收已超過 P 系列，出貨給兩家客戶。</li>
+<li><strong class='leadin'>Aries（訊號重整晶片）：</strong>起家的老本行。</li>
+<li><strong class='leadin'>Taurus（線材模組）：</strong>裝在主動式電纜（AEC，線頭裡裝晶片、能跑得比一般銅線遠）裡，連伺服器和網路交換器。</li>
+<li><strong class='leadin'>Leo（記憶體控制晶片）：</strong>讓 CPU 多掛記憶體。Leo 2 正在試產出貨，公司說 2027 年年中產量拉高。</li>
+</ul>
+<li><strong class='leadin'>新一代規格的產品已過半：</strong>2026 年第二季，所有支援 PCIe 6 的產品（含 Scorpio P 系列和 Aries）合計占全公司營收超過一半，第一季才約三分之一。</li>
+<li><strong class='leadin'>Scorpio 大約占四成以上：</strong>公司只說 Scorpio 年化營收超過 <span class='num'>10 億美元</span>，沒說用哪段期間換算。照一季乘四的常見算法，一季超過 <span class='num'>2.5 億美元</span>，除以第三季營收 <span class='num'>5.849 億美元</span>，等於超過 <span class='num'>42.7%</span>。</li>
+<li><strong class='leadin'>沒有固定收的那塊：</strong>全部是一次賣斷的晶片和模組，客戶照訂單買、沒有長期承諾。景氣一轉差，沒有訂閱或維修費保底。</li>
+<li><strong class='leadin'>晶片和硬體模組是兩層生意：</strong>整塊硬體模組賣得貴，但毛利率比單顆晶片低。10-Q 說第三季平均單價上升，主要是硬體模組和 Scorpio 占比變高。模組的金額和毛利率都沒揭露，10-Q、10-K、第三季法說會都查過。</li>
+<li><strong class='leadin'>地區照帳單地址算，不是最後用的人：</strong>第三季新加坡 <span class='num'>3.102 億美元</span>，占營收 <span class='num'>53.0%</span>，季增 <span class='num'>172.8%</span>。中國 <span class='num'>1.467 億美元</span>，占 <span class='num'>25.1%</span>，季減 <span class='num'>3.9%</span>。台灣 <span class='num'>0.870 億美元</span>，占 <span class='num'>14.9%</span>，季減 <span class='num'>17.8%</span>。帳單地址是伺服器組裝廠的所在地，所以新加坡暴增、中國和台灣下滑，比較像大客戶改在新加坡的組裝廠下單，不代表中國需求變差。</li>
+<li><strong class='leadin'>最大客戶 A 一季占 <span class='num'>53%</span>：</strong>直接客戶多半是幫雲端公司組裝伺服器的代工廠。客戶 A 第二季占 <span class='num'>29%</span>，第三季跳到 <span class='num'>53%</span>，金額約 <span class='num'>3.10 億美元</span>，和新加坡的金額幾乎一樣。2025 全年，一家最終客戶就占營收超過 <span class='num'>70%</span>。</li>
+<li><strong class='leadin'>Amazon 是不是最大客戶：</strong>是（第三階段更正）。公司 2026 年 11 月 12 日和 12 月 8 日兩場投資人會議點名「帶頭客戶 AWS」（Amazon 的雲端事業），說 AWS 比所有人都早大量用 Scorpio X，也大量用 P 系列。券商和研究機構之前就把 Scorpio X 的成長連到 Trainium 3（Amazon 自己設計的 AI 晶片）。Amazon 在 2026 年 2 月拿到一份認股權證，Amazon 買越多產品，能用固定價格買的 Astera 股票就越多（細節見第 5 題）。X 系列第三季開始出貨給第二家客戶。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>它是 AI 伺服器裡的「連線零件商」，上游全靠台積電，下游賣給雲端大廠的組裝廠；AI 晶片越多、越要連在一起，它能賣的東西就越多。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游只有台積電：</strong>Astera 只設計、不蓋工廠，晶片全部給台積電做，封裝測試交給日月光和 Amkor（美國封測廠）。10-K 寫明台積電是唯一晶圓代工，還沒找第二家。</li>
+<li><strong class='leadin'>下游是大型雲端公司：</strong>最後用的是 Amazon、Google、Microsoft 這類自己蓋資料中心的雲端公司。實際下單的是幫它們組裝伺服器的代工廠和經銷商。</li>
+<li><strong class='leadin'>它像辦公大樓的走廊和電梯：</strong>AI 資料中心像一棟大樓，GPU（AI 運算晶片）是辦公室裡的員工，Astera 賣的是讓員工快速互相傳話的走廊和電梯。員工越多，走廊和電梯要越多、越快。公司說每搭配一顆 AI 晶片，Astera 能賣出超過 <span class='num'>1,000 美元</span>的晶片，目標是每換一代翻倍。</li>
+<li><strong class='leadin'>往整個機櫃賣：</strong>2026 年 11 月公司公布 Orion（機櫃參考設計，教伺服器廠把 8 到 160 顆 AI 晶片連成一櫃的現成藍圖）。公司說一個 80 顆 AI 晶片的機櫃，Astera 能賣超過 <span class='num'>10 萬美元</span>，2027 年第一季起出貨。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>先發優勢和大雲端公司的採用紀錄有數字撐，但「業界第一」只對一半，大對手都已有同級產品；毛利率連兩季下滑，漲價能力還沒被證明。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>主要對手三家（10-K 列為競爭者；營收和市占細節留第二階段）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Broadcom（博通）：</strong>PCIe 交換晶片和訊號重整晶片的老牌大廠，和 Scorpio（交換晶片）P 系列、Aries（訊號重整晶片）正面打。</li>
+<li><strong class='leadin'>Marvell（邁威爾）：</strong>2026 年 1 月買下 XConn（做 PCIe 交換晶片的新創），又推出自己的 PCIe 6 交換晶片，在交換晶片和記憶體控制晶片都打。</li>
+<li><strong class='leadin'>Credo（主動式電纜龍頭）：</strong>和 Taurus（線材模組）打，也做 PCIe 訊號重整晶片。</li>
+</ul>
+<li><strong class='leadin'>Astera 有數字撐的優勢：</strong>摩根大通（J.P. Morgan）分析師 Harlan Sur 2026 年 2 月 11 日估計，Astera 在 PCIe 訊號重整晶片的市占超過 <span class='num'>80%</span>，沒列第二、三名。這是分析師估的，公司沒公布市占。研究機構 Dataintelo 另把 Broadcom 排第一、Intel 第二、Astera 第三（<span class='num'>12.4%</span>），但它算的整個市場只有 <span class='num'>2.72 億美元</span>，比 Astera 自己 2025 年營收還小，算法明顯不同，不採用。</li>
+<li><strong class='leadin'>Astera 的「業界第一」只對一半：</strong>公司說 Aries 7 是「業界第一個 PCIe 7 訊號重整產品組合」，2026 年第四季送樣。但 Credo 早在 2024 年 10 月 14 日就宣布了 PCIe 7 訊號重整晶片 Magpie（Credo 的產品名）。所以只有「同時有銅線和光纖版本」這點算第一。</li>
+<li><strong class='leadin'>Astera 的單價說法對得上一半：</strong>公司說每次傳輸速度翻倍，Aries 平均售價漲 <span class='num'>20%</span> 到 <span class='num'>30%</span>。10-Q 說第三季整體單價上升，主要靠產品組合，「某些其他產品線」單價反而在降。單一產品單價沒揭露。</li>
+<li><strong class='leadin'>漲價能力沒在毛利率看到：</strong>帳面毛利率（營收扣掉生產成本後剩下的比例），最近四季是：</li>
+<ul class='sub-list'>
+<li>2025 年第四季 <span class='num'>75.57%</span></li>
+<li>2026 年第一季 <span class='num'>76.26%</span></li>
+<li>2026 年第二季 <span class='num'>73.28%</span></li>
+<li>2026 年第三季 <span class='num'>72.28%</span></li>
+</ul>
+</ul>
+<p class='lead-para'>連兩季下滑。10-Q 給的原因是存貨相關費用、製造費用增加，和 Amazon 認股權證（會計上當成給客戶的折扣，從營收直接扣掉，第三季扣 <span class='num'>1,808 萬美元</span>）。扣掉權證，第三季毛利率約 <span class='num'>73.11%</span>，還是比第一季低。公司預測第四季約 <span class='num'>72%</span>。</p>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>2025 年起轉成真正賺錢，手上約 <span class='num'>13.78 億美元</span>現金和短期投資、沒有借款；要扣分的是股票報酬費用重，還有應收帳款和存貨長得比營收快。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收和年增，一年一行：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2023 年：</strong><span class='num'>1.158 億美元</span></li>
+<li><strong class='leadin'>2024 年：</strong><span class='num'>3.963 億美元</span>，年增 <span class='num'>242.2%</span></li>
+<li><strong class='leadin'>2025 年：</strong><span class='num'>8.525 億美元</span>，年增 <span class='num'>115.1%</span></li>
+<li><strong class='leadin'>2026 年第三季（只有一季）：</strong><span class='num'>5.849 億美元</span>，年增 <span class='num'>153.7%</span></li>
+</ul>
+<li><strong class='leadin'>帳面毛利率和營業利益率（營收扣掉成本和營業費用後剩下的比例）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2023 年：</strong>毛利率 <span class='num'>68.94%</span>，營業利益率負 <span class='num'>25.47%</span></li>
+<li><strong class='leadin'>2024 年：</strong>毛利率 <span class='num'>76.38%</span>，營業利益率負 <span class='num'>29.29%</span></li>
+<li><strong class='leadin'>2025 年：</strong>毛利率 <span class='num'>75.69%</span>，營業利益率 <span class='num'>20.34%</span></li>
+<li><strong class='leadin'>2026 年第三季（只有一季）：</strong>毛利率 <span class='num'>72.28%</span>，營業利益率 <span class='num'>30.61%</span></li>
+</ul>
+</ul>
+<p class='lead-para'>2024 年虧最多，因為上市那年一次認列股票報酬費用（發股票給員工當薪水，會稀釋股東）<span class='num'>2.346 億美元</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>帳面和調整後差很大：</strong>第三季公司公布的調整後營業利益率是 <span class='num'>44.7%</span>，比帳面 <span class='num'>30.61%</span> 高約 <span class='num'>14 個百分點</span>。調整後是公司扣掉股票報酬等項目自己算的數字，差額主要就是股票報酬費用 <span class='num'>8,259 萬美元</span>。</li>
+<li><strong class='leadin'>自由現金流（營業現金流減買設備的錢）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2023 年：</strong>負 <span class='num'>0.155 億美元</span></li>
+<li><strong class='leadin'>2024 年：</strong><span class='num'>1.024 億美元</span></li>
+<li><strong class='leadin'>2025 年：</strong><span class='num'>2.818 億美元</span></li>
+<li><strong class='leadin'>2026 年第三季（只有一季）：</strong><span class='num'>1.339 億美元</span></li>
+</ul>
+<li><strong class='leadin'>現金多、沒借款：</strong>2026 年 9 月底現金 <span class='num'>2.094 億美元</span>，加短期投資 <span class='num'>11.688 億美元</span>，共 <span class='num'>13.782 億美元</span>，沒有任何借款。</li>
+<li><strong class='leadin'>應收帳款長太快（地雷候選）：</strong>應收帳款（已出貨、還沒收到的錢）從 2025 年底 <span class='num'>0.832 億美元</span>長到 <span class='num'>2.843 億美元</span>，增加 <span class='num'>241.6%</span>。同期單季營收只增加 <span class='num'>116.2%</span>。收款天數從約 <span class='num'>28.3 天</span>拉長到約 <span class='num'>44.7 天</span>，客戶 A 一家占應收帳款 <span class='num'>58%</span>。</li>
+<li><strong class='leadin'>存貨也翻三倍：</strong>存貨從 2025 年底 <span class='num'>0.590 億美元</span>長到 <span class='num'>2.009 億美元</span>，增加 <span class='num'>240.6%</span>。這是替第四季成長備貨；需求一放慢，這批貨就有打折或認列跌價損失的風險。</li>
+<li><strong class='leadin'>股利與買回：</strong>沒有發股利，也沒有買回股票。流通股從 2024 年底到 2025 年底多了 <span class='num'>5.0%</span>。</li>
+<li><strong class='leadin'>壞情況參考看股價：</strong>公司太年輕，營收從沒年減過，沒有完整的景氣谷底可參考。股價就很會跌：2025 年 1 月最高 <span class='num'>147.39 美元</span>，4 月盤中跌到 <span class='num'>47.13 美元</span>，跌掉 <span class='num'>68.0%</span>，那時碰上關稅和 DeepSeek（中國推出的便宜 AI 模型，讓市場懷疑 AI 晶片需求）。2026 年 6 月高點到 12 月 7 日又跌 <span class='num'>61.4%</span>。壞情況時，股價腰斬是常態。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？</h2>
+              <p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>動能是 Scorpio X（交換晶片）擴到更多客戶和「每顆 AI 晶片能賣的錢」翻倍，風險是太依賴一家客戶、交換晶片的規格之爭，和毛利率繼續被壓。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>動能一，X 系列找到更多客戶：</strong>第三季出貨給兩家客戶，公司說第四季還有其他客戶開始試產出貨。公司預測第四季營收 7.3 到 <span class='num'>7.5 億美元</span>，中間值比第三季多約 <span class='num'>27%</span>。</li>
+<li><strong class='leadin'>動能二，每顆 AI 晶片能賣更多：</strong>現在超過 <span class='num'>1,000 美元</span>，公司目標每代翻倍；Orion（機櫃參考設計）2027 年第一季起出貨。</li>
+<li><strong class='leadin'>動能三，光學和客製化是新戰場：</strong>公司 2025 年 11 月花 <span class='num'>3,110 萬美元</span>全現金買下德國 aiXscale Photonics（做光纖和晶片對接的小公司），不發新股。它要做近封裝光學（NPO，把光纖收發元件放到 AI 晶片旁邊）的晶片，公司說 2027 年下半年開始有營收。另有超過 10 個客製化晶片案，2027 年底出貨，2028 年產量拉高。</li>
+<li><strong class='leadin'>風險一，最大客戶的第一波已經裝完：</strong>財務長在第三季法說會說，最早那批 Scorpio X 平台已大致裝完，之後會穩定、大量出貨。白話說，那批平台最快的爬升期已過，下一段成長要靠新平台和新客戶接上。</li>
+<li><strong class='leadin'>風險二，交換晶片的規格之爭：</strong>Marvell（對手）執行長 2026 年 12 月 2 日說，專用的 UALink（AI 晶片互連的開放規格）交換晶片已沒有市場；Broadcom（對手）則推用乙太網路連 AI 晶片。如果大客戶改走別的連法，X 系列的需求會受影響。</li>
+<li><strong class='leadin'>風險三，毛利率還在往下：</strong>10-Q 說的存貨費用、製造費用和 Amazon 權證都在壓毛利，公司預測第四季約 <span class='num'>72%</span>，比 2026 年第一季的 <span class='num'>76.26%</span> 低 <span class='num'>4 個百分點</span>以上。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>客戶集中有問題；稀釋、借款與資金部分有問題；控制權和重大事件沒問題。最該盯的是客戶 A 占比和毛利率。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（部分有問題，股東每年被股票報酬吃掉一部分）：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>沒有可轉債（可以換成股票的公司債），也沒有市價增發（公司在市場上隨時賣新股籌錢）。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>1、股票報酬費用占營收太高：第三季 8,259 萬美元除以營收 5.849 億美元，等於 14.1%。同類晶片公司 Broadcom 是 11.8%，Marvell 是 7.2%，Astera 偏高。流通股一年多 5.0%。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>2、Amazon 認股權證：三批共 557.8 萬股。2026 年 2 月那批 326.2 萬股，行使價 142.82 美元，Amazon 買到 65 億美元產品才全部給完。權證可以不付現金、只拿「現價減行使價」的價差換股票，所以用現價算，三批全部行使實際約多 277 萬股，約占流通股 1.6%。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月第四季財報的股數和股票報酬費用。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>控制權與關係人交易（沒問題）：</strong>只有一種股票、一股一票，沒有特別股；公司禁止內部人質押和避險；2025 年度起沒有關係人交易。Amazon 拿的是權證，到 2026 年 9 月底已可行使 <span class='num'>186.7 萬股</span>，還沒行使。</li>
+<li><strong class='leadin'>客戶集中（有問題，客戶一轉單，營收會大掉）：</strong>第三季客戶 A 占 <span class='num'>53%</span>、B 占 <span class='num'>14%</span>、C 占 <span class='num'>10%</span>。2025 全年一家最終客戶占超過 <span class='num'>70%</span>，前三家約 <span class='num'>86%</span>。客戶照訂單買，沒有長期承諾。</li>
+<li><strong class='leadin'>借款與資金（部分有問題，錢很夠，但貨和承諾變多）：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>沒有借款，現金加短期投資 <span class='num'>13.782 億美元</span>。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>存貨 <span class='num'>2.009 億美元</span>。另有不能取消的採購承諾 <span class='num'>1.636 億美元</span>，大多是軟體授權和雲端服務，2027 年要付 <span class='num'>0.655 億美元</span>。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月的 10-K 存貨跌價金額。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>重大事件（沒問題）：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>併購：</strong>除了 aiXscale，2026 年 2 月 9 日花 <span class='num'>7,400 萬美元</span>買下一家私人公司的資料中心加速技術和團隊，沒買整家公司，會計上仍算併購。付現金 <span class='num'>6,500 萬美元</span>，其餘是保留款（先扣著、日後沒出問題才付的錢）和股票。帳上記了商譽（買價超過買到東西帳面價值的部分）<span class='num'>6,840 萬美元</span>。兩筆都沒減損。買 aiXscale 的理由（光學）在第三季法說會仍是重點；2 月那筆，第三季法說會沒單獨提到。</p>
+<p class='body-para'><strong class='leadin'>官司：</strong>10-Q 寫目前沒有重大官司。USITC（美國國際貿易委員會，可以下令禁止侵權產品進口）唯一相關的案子，是 Credo（對手）告 Amphenol、Molex、TE（三家線材廠），Astera 不是被告，2026 年 4 月 29 日已和解結案。證券集體訴訟：律師事務所（Levi &amp; Korsinsky）的追蹤頁到 2026 年 12 月 4 日寫沒有案子，10-Q 也沒列。</p>
+            </article>
+            
+            <article id="s1-sec-9" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>政府決定（影響小，沒細查）：</strong>收入不是政府付的，財報和法說會也沒量化任何政策的影響。背景是 2025 年帳單地址在中國的營收占 <span class='num'>30.1%</span>，10-K 把關稅和出口管制列為風險。</li>
+<li><strong class='leadin'>經營團隊（創辦人還在，財務長剛換）：</strong>Mohan 從 2017 年 11 月起當執行長，已 9 年；Gajendra 2023 年 11 月起當總裁。接班計畫：查了公司官網和新聞都沒有；委託書只讀了投票權和關係人交易兩段，接班那段沒讀。2026 年 3 月 2 日財務長 Michael Tate 退休，由 Desmond Lynch（之前是記憶體介面晶片公司 Rambus 的財務長）接手。</li>
+<li><strong class='leadin'>內部人只賣不買：</strong>2025 年 11 月 17 日到 2026 年 11 月 5 日，內部人賣了約 <span class='num'>7.867 億美元</span>，其中 <span class='num'>6.222 億美元</span>照預先排好的自動賣股計畫賣，沒人買。最近一筆是董事長 Manuel Alba 2026 年 12 月 1 日用 <span class='num'>226.54 美元</span>賣 <span class='num'>18.3 萬股</span>，約 <span class='num'>4,146 萬美元</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>看多的理由：</strong>營收從 2023 年 <span class='num'>1.158 億美元</span>，兩年長到 2025 年 <span class='num'>8.525 億美元</span>，2026 年第三季又年增 <span class='num'>153.7%</span>；手上 <span class='num'>13.782 億美元</span>、零借款；每顆 AI 晶片能賣的錢還在變多，光學和客製化是下一段。</li>
+<li><strong class='leadin'>看空的理由：</strong>第三季 <span class='num'>53%</span> 營收來自一個直接客戶，最早那批平台的初期部署已大致完成；帳面毛利率從 <span class='num'>76.26%</span> 降到 <span class='num'>72.28%</span>；股票報酬占營收 <span class='num'>14.1%</span>，內部人只賣不買；Broadcom（博通）、Marvell（邁威爾）都有同級產品，AI 晶片怎麼連還在變。</li>
+<li><strong class='leadin'>真正的分歧：</strong>Scorpio X（交換晶片）在 2027 年能不能從一家大客戶擴到好幾家。擴得到，現在股價是被錯殺；擴不到，2026 年 6 月就是高點。下一步建議打「對手比較」，看 Broadcom 和 Marvell 怎麼搶這塊；不比對手就打「繼續看最新一季財報」。</li>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、先找戰場：這次挑誰比</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術：誰的交換晶片站得住</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單：誰把客戶綁得牢</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長：誰長得快、誰看得遠</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力：誰的利潤率高</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與研發花多少</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營團隊與賺的錢怎麼用</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">結算</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">1、比 Marvell 長得快：營收年增…</a><a class="toc-link" href="#s2-sec-11" data-target="s2-sec-11">2、比 Marvell 賺又零借款：毛利…</a><a class="toc-link" href="#s2-sec-12" data-target="s2-sec-12">1、客戶綁不牢：一個客戶占 53%、沒長…</a><a class="toc-link" href="#s2-sec-13" data-target="s2-sec-13">2、路線之爭：PCIe 交換晶片 Bro…</a><a class="toc-link" href="#s2-sec-14" data-target="s2-sec-14">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-15" data-target="s2-sec-15">1、Broadcom 第四季財報（美東 …</a><a class="toc-link" href="#s2-sec-16" data-target="s2-sec-16">2、Marvell 買 Lumentum…</a><a class="toc-link" href="#s2-sec-17" data-target="s2-sec-17">3、Astera 第四季財報（估計 20…</a><a class="toc-link" href="#s2-sec-18" data-target="s2-sec-18">4、Marvell 第四季財報（估計 2…</a><a class="toc-link" href="#s2-sec-19" data-target="s2-sec-19">5、Amazon 下一代 Trainiu…</a><a class="toc-link" href="#s2-sec-20" data-target="s2-sec-20">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>ALAB 快速看懂　第2階段：對手比較</h1>
+          <div class="source-chip">來源：ALAB_快速看懂_第2階段_2026-12-09.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（3 條）</summary>
+          <ul><li>（查詢日 2026-12-09 台北，股價用 StockAnalysis 2026-12-08 美東上午 11:16 盤中價 180.74 美元）</li><li>財年對照：Broadcom 財年從 11 月初到隔年 10 月底，這次用的最新一季是 2026 年 5 月到 7 月（到 8 月 2 日），比 Astera 的 7 到 9 月早約 2 個月。</li><li>財年對照：Marvell 財年從 2 月初到隔年 1 月底，這次用的最新一季是 2026 年 8 月到 10 月（到 10 月 31 日），比 Astera 晚約 1 個月。</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這次比 Broadcom（AVGO）和 Marvell（MRVL），三家搶交換晶片（讓 AI 晶片互相傳資料的路口晶片）。對 Broadcom 0 勝 2 平 4 輸，對 Marvell 4 勝 2 平。好：Astera 營收年增 <span class='num'>153.7%</span>，Marvell <span class='num'>52%</span>。壞：Astera 一個客戶占 <span class='num'>53%</span> 又沒長約；Marvell 說 Astera 下一代要賣的 UALink 交換晶片沒市場。第四階段算合理價時，倍數可比 Marvell 高，但不該往上加。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">Astera</div>
+              <div class="comp-body">只做「走廊和電梯」的專門包商，不做 AI 運算晶片，只賣讓晶片互相傳資料的連線晶片，2026 年靠大客戶的 AI 機櫃營收大爆發。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">Broadcom</div>
+              <div class="comp-body">什麼都包的大建商，幫 Google、Meta 設計 AI 運算晶片，也賣網路晶片和企業軟體；交換晶片只是一小塊，但這塊它是老大。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">Marvell</div>
+              <div class="comp-body">正把電線和光纖一起包下來的工程行，最大生意是光通訊晶片，2026 年買了兩家公司、又宣布要買第三家，想把交換晶片、光學元件和雷射都收進來。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">比下來</div>
+              <div class="comp-body">Astera 長得比 Marvell 快、也比它賺；輸在客戶太集中，而且兩家大對手都在推另一種連法。</div>
+            </div>
+            </div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、先找戰場：這次挑誰比</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>最大戰場是交換晶片，Broadcom 和 Marvell 都在這裡正面打，所以比這兩家。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最大戰場：</strong>Scorpio（Astera 的交換晶片，像路口的交通指揮，把資料從一顆晶片導到另一顆）是公司說的最大產品線。公司說它的營收速度一年超過 <span class='num'>10 億美元</span>，換成一季至少 <span class='num'>2.5 億美元</span>，約占第三季營收 <span class='num'>42.7%</span> 以上。其他產品各占多少沒公布。</li>
+<li><strong class='leadin'>比的期間：</strong>Astera 的第三季是 2026 年 7 到 9 月；Broadcom 最新一季是 5 到 7 月，早約 2 個月；Marvell 是 8 到 10 月，晚約 1 個月。下面寫「第三季」都指各家最新一季。</li>
+<li><strong class='leadin'>Broadcom（博通，做網路晶片和客製化 AI 晶片的大廠）：</strong>賣 PCIe 交換晶片（PCIe 是伺服器裡晶片之間傳資料的標準規格），也賣乙太網路交換晶片。交換晶片占營收多少沒公布；第三季 AI 營收裡約 <span class='num'>27%</span> 是網路晶片，約 <span class='num'>45 億美元</span>，占全公司約 <span class='num'>15%</span>。威脅是「比你大、口袋深」。</li>
+<li><strong class='leadin'>Marvell（邁威爾，做資料中心通訊晶片的公司）：</strong>2026 年 2 月買下 XConn（做 PCIe 交換晶片的新創）。公司說交換晶片 2028 財年（2027 年 2 月到 2028 年 1 月）營收明顯超過 <span class='num'>10 億美元</span>，約占它全年目標的 <span class='num'>5%</span>。威脅是「技術路線不同」：它押乙太網路加光通訊。</li>
+<li><strong class='leadin'>沒比的：</strong>Credo（做高速線材的公司）打的是 Astera 的訊號重整晶片（把傳遠變弱的訊號整理乾淨再送出的晶片）和線材模組，不是交換晶片，第一階段寫過。Microchip（老牌微控制器公司）也做 PCIe 交換晶片，但市占只有 <span class='num'>3%</span> 到 <span class='num'>7%</span>；年報名單上其他三家小廠不在交換晶片戰場。</li>
+<li><strong class='leadin'>要盯：</strong>Marvell 2026 年 11 月宣布買下 Lumentum（做雷射和光模組的大廠），還沒完成，見第 6 題。</li>
+<li><strong class='leadin'>是不是夥伴：</strong>三家年報、季報和新聞都查過，沒看到 Astera 和這兩家合作或一起投標；Marvell 年報把 Astera 列為直接競爭者。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術：誰的交換晶片站得住</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現在賣的 PCIe 交換晶片，Astera 還是挑戰者；更大的風險是下一代連法還沒定，兩家大對手都押乙太網路。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>三條路：</strong>一櫃裡的 AI 晶片要串成一台大電腦，業界叫「縱向擴充」。PCIe 是 Astera 現在賣的；UALink（AMD 等公司推的開放規格，專為串 AI 晶片設計）是 Astera 下一代要走的；乙太網路（網路最普遍的連線規格）是兩家對手押的。</li>
+<li><strong class='leadin'>Astera：</strong>訊號重整晶片摩根大通估市占超過 <span class='num'>80%</span>（第一階段寫過）；Scorpio 已在大客戶機櫃量產，但交換晶片市占還小。研究機構 BIS Research 估 2025 年 PCIe 交換晶片市占，Broadcom <span class='num'>70%</span> 到 <span class='num'>75%</span>，Astera 只有 <span class='num'>7%</span> 到 <span class='num'>10%</span>。Astera 執行長 2026 年 1 月也承認上一代是 Broadcom 主導。Astera 說它的 UALink 交換晶片瞄準 Amazon 下一代 Trainium 4 和 AMD 下一代 AI 晶片 MI500（AMD 的 AI 運算晶片）的機櫃，兩者都在 2027 年推出。</li>
+<li><strong class='leadin'>Broadcom 兩條路都有貨：</strong>它說每一代 PCIe 交換晶片都領先；乙太網路交換晶片 Tomahawk Ultra（Broadcom 專為串 AI 晶片設計的乙太網路交換晶片）在 2026 年 5 到 7 月那季開始有客戶部署。2026 年 12 月 3 日它說，乙太網路縱向擴充已在 5 家以上大型雲端公司量產（公司說法）。判決：Astera 輸。輸在最大戰場市占差 <span class='num'>7 倍</span>以上，而且客戶不論選 PCIe 還是乙太網路，Broadcom 都有產品可賣。</li>
+<li><strong class='leadin'>Marvell 放棄 UALink：</strong>Marvell 執行長 2026 年 12 月 1 日說，主要客戶已改用乙太網路，「專用 UALink 交換晶片已經沒有市場」，隔天 Astera 股價跌 <span class='num'>8.3%</span>。Astera 執行長 11 月 3 日的說法相反：客戶的 UALink 計畫沒什麼變。兩邊都在講自己賣的東西，Marvell 也沒點名客戶。判決：平手。Astera 贏在 PCIe 交換晶片已量產；Marvell 贏在乙太網路和光通訊都有貨；Astera 的光通訊產品（把電訊號轉成光、用光纖傳的晶片）2027 年下半年才有營收。</li>
+<li><strong class='leadin'>官司：</strong>三家年報、季報和美國國際貿易委員會（可以禁止侵權產品進口）的案件都查過，沒有互告。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>現在的產品賣得好，但市占還小；更大的問題在下一代。Astera 目前沒有乙太網路縱向擴充用的交換晶片，執行長說客戶有興趣才會做；大客戶若改走乙太網路，它要從零追。</div></div>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單：誰把客戶綁得牢</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Astera 搶到 Amazon 這一代機櫃，但綁客戶的方式三家最弱。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Astera：</strong>第一階段寫過，最大直接客戶占第三季營收 <span class='num'>53%</span>，照訂單買、沒有長約；公司 11 月 12 日、12 月 8 日的投資人會議點名帶頭客戶是 AWS（Amazon 的雲端事業）（第三階段更正，原寫公司沒點名）。唯一的綁法是 Amazon 的認股權證：Amazon 買越多產品，能用固定價格買的 Astera 股票越多。</li>
+<li><strong class='leadin'>Broadcom 有長約：</strong>它的未履約合約（已簽約、還沒出貨的金額）約 <span class='num'>1,792 億美元</span>，約 <span class='num'>25%</span> 一年內變營收。它也集中：一家經銷商占營收 <span class='num'>50%</span>。2026 年 10 月還替一個客戶租的 AI 機櫃做擔保：保證這批機櫃租約到期時還值一定的錢，客戶因此比較容易租到、多用 Broadcom 的晶片，最多可能要賠約 <span class='num'>430 億美元</span>（公司說發生機率低）。判決：Astera 輸。兩家都集中，但 Broadcom 的客戶簽了長約，Astera 的客戶隨時可以少買。</li>
+<li><strong class='leadin'>Marvell 丟過 Amazon 一代：</strong>研究機構 SemiAnalysis 2025 年 12 月說，Marvell 做完 Amazon 的 Trainium 2（Amazon 自己的 AI 晶片），下一代 Trainium 3 輸給台灣的世芯，因為開發太慢；Marvell 沒證實。它現在的綁法：和 Amazon 有 5 年協議（摩根大通轉述）；2026 年 7 月和 Google 簽客製化晶片合約，配一張到 2033 財年的認股權證（讓 Google 之後能用固定價格買 Marvell 股票），Google 買到 <span class='num'>1,200 億美元</span>晶片，權證才全部給完；另對晶圓廠下了約 <span class='num'>121 億美元</span>不能取消的訂單搶產能。Marvell 自己的最大直接客戶占 <span class='num'>22%</span>。判決：平手。Astera 贏在 Amazon 這一代交換晶片在它手上；Marvell 贏在客戶較分散、Google 綁到 2033 財年。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>Astera 幾乎全看 Amazon 下一代還用不用它；兩家對手都有長約或擔保，Astera 只有一張認股權證。</div></div>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長：誰長得快、誰看得遠</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Astera 長得最快，但只有它沒給明年目標。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Astera：</strong>第三季營收年增 <span class='num'>153.7%</span>；第四季預測 <span class='num'>7.3 億</span>到 <span class='num'>7.5 億美元</span>，中間值比第三季多約 <span class='num'>27%</span>。2027 年目標沒給。</li>
+<li><strong class='leadin'>Broadcom：</strong>半導體部門年增 <span class='num'>127%</span>，AI 網路晶片年增 <span class='num'>150%</span> 以上，和 Astera 差不多。它預測 2027 財年（2026 年 11 月到 2027 年 10 月）AI 營收約 <span class='num'>1,150 億美元</span>，說供貨已備好。判決：平手。Astera 長得較快；Broadcom 贏在已給 2027 財年目標。</li>
+<li><strong class='leadin'>Marvell：</strong>第三季營收年增 <span class='num'>52%</span>，預測 2028 財年營收年增約 <span class='num'>80%</span>。判決：Astera 贏，現在的成長快一倍以上。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>比速度 Astera 不輸誰，缺的是「明年還能長多少」，要等 2027 年 2 月的第四季財報。</div></div>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力：誰的利潤率高</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Astera 比 Marvell 賺很多，但輸 Broadcom 的晶片部門；下一季 Marvell 毛利率往上，Astera 持平。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率（營收扣掉生產成本剩下的比例）：</strong>Astera <span class='num'>72.28%</span>、Broadcom <span class='num'>69.13%</span>、Marvell <span class='num'>52.84%</span>。</li>
+<li><strong class='leadin'>營業利益率（再扣掉研發、管銷剩下的比例）：</strong>Astera <span class='num'>30.61%</span>、Broadcom <span class='num'>53.92%</span>（含軟體）、Marvell <span class='num'>20.41%</span>。</li>
+<li><strong class='leadin'>調整後是什麼：</strong>公司自己扣掉股票報酬（發股票當薪水）和併購攤銷（買公司多付的錢分年認列的費用）後算的數字，通常比帳面高。</li>
+<li><strong class='leadin'>Broadcom 晶片部門更賺：</strong>部門利潤率 <span class='num'>61.28%</span>，不含股票報酬和併購攤銷，算法接近 Astera 的調整後營業利益率 <span class='num'>44.7%</span>（帳面是 <span class='num'>30.61%</span>），Broadcom 高約 <span class='num'>16.6 個百分點</span>。它預測下一季調整後毛利率從 <span class='num'>75%</span> 降到約 <span class='num'>73%</span>，公司說是記憶體很貴的客製化晶片賣得多。判決：Astera 輸，同口徑每 100 元營收少賺約 17 元。</li>
+<li><strong class='leadin'>Marvell：</strong>調整後毛利率 <span class='num'>58.4%</span>，比 Astera 的調整後 <span class='num'>72.4%</span> 低 <span class='num'>14 個百分點</span>；它預測下一季升到 <span class='num'>59%</span> 到 <span class='num'>60%</span>，說是營收變大、產品組合變好。判決：Astera 贏。</li>
+<li><strong class='leadin'>Astera 下一季：</strong>預測毛利率約 <span class='num'>72%</span>，持平；原因第一階段寫過，包括 Amazon 認股權證的費用。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>Astera 很賺，但不是三家最賺；Marvell 下一季在往上，Astera 持平，差距會縮小一點。</div></div>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Astera 是唯一零借款的，但研發金額只有 Broadcom 的約 <span class='num'>6%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現金和借款：</strong>Astera 現金加短期投資 <span class='num'>13.782 億美元</span>，沒有借款。Broadcom 現金 <span class='num'>239.75 億</span>、借款 <span class='num'>594.19 億美元</span>。Marvell 現金 <span class='num'>39.22 億</span>、借款 <span class='num'>49.647 億美元</span>。</li>
+<li><strong class='leadin'>自由現金流（營業賺進的現金減掉買設備的錢）占營收：</strong>Astera <span class='num'>22.89%</span>、Broadcom <span class='num'>46.18%</span>、Marvell <span class='num'>18.83%</span>。</li>
+<li><strong class='leadin'>一季研發：</strong>Astera <span class='num'>1.710 億美元</span>；Broadcom <span class='num'>28.95 億美元</span>，是 Astera 的 <span class='num'>16.9 倍</span>；Marvell <span class='num'>7.779 億美元</span>，是 <span class='num'>4.55 倍</span>。</li>
+<li><strong class='leadin'>股票報酬（發股票給員工當薪水，會稀釋股東）占營收：</strong>Astera <span class='num'>14.12%</span>、Broadcom <span class='num'>6.82%</span>、Marvell <span class='num'>9.49%</span>。</li>
+<li><strong class='leadin'>稀釋後股數一年增加：</strong>Astera <span class='num'>1.91%</span>、Broadcom <span class='num'>0.56%</span>、Marvell <span class='num'>6.78%</span>。Marvell 多，是因為發股併購，又賣 <span class='num'>20 億美元</span>特別股給 Nvidia。</li>
+<li><strong class='leadin'>季底後：</strong>Astera 沒發債增資；Broadcom 只有舊債換新債；Marvell 送出買 Lumentum 的發股文件。</li>
+<li><strong class='leadin'>判決對 Broadcom：</strong>Astera 輸。Astera 只贏零借款；Broadcom 現金流占比高一倍、股票報酬占比只有一半、股數幾乎沒增加，研發金額 <span class='num'>16.9 倍</span>。</li>
+<li><strong class='leadin'>判決對 Marvell：</strong>Astera 贏。贏在零借款、現金流較高、股數增加少。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>Astera 不缺錢，但研發只有大對手的零頭，要同時打 PCIe、UALink、光通訊三條路，資源最緊。</div></div>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Astera 創辦人還在、只做小併購；Broadcom 大方還錢給股東但執行長 74 歲；Marvell 押上將近一半股本做大併購。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Astera：</strong>創辦人 Mohan 2017 年 11 月起當執行長；沒股利、沒買回、只做小併購，一股一票（第一階段寫過）。</li>
+<li><strong class='leadin'>Broadcom：</strong>執行長 Hock Tan（陳福陽，帶 Broadcom 靠併購變大的人）2006 年 3 月起掌舵、已 74 歲；董事會用績效股票綁他到 2030 財年，說有做接班規劃但沒公布人選。2026 財年前三季發股利加買回，用掉同期自由現金流的 <span class='num'>55.5%</span>。判決：平手。Astera 贏在創辦人還在、接班不急；Broadcom 贏在把錢還給股東，但接班人沒公布。</li>
+<li><strong class='leadin'>Marvell：</strong>執行長 Murphy（2016 年起帶 Marvell 轉型做資料中心）兼董事長。2026 年完成兩筆併購：Celestial AI（用光纖串 AI 晶片的新創）約 <span class='num'>35 億美元</span>、XConn 約 <span class='num'>4.69 億美元</span>。2026 年 11 月再宣布用換股買 Lumentum，12 月 1 日的文件說付出股票約值 <span class='num'>520 億美元</span>，要發約 <span class='num'>4.08 億</span>股新股，是現有股數的 <span class='num'>46.5%</span>。完成時間原說 2028 年上半年，12 月 1 日改說 2027 年底前。判決：Astera 贏，只用小錢補技術；Marvell 成敗要看整合。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>Astera 不靠稀釋股東做大併購，但也沒把錢還給股東。</div></div>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>結算</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>贏在哪兩點：</strong></li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>1、比 Marvell 長得快：營收年增 153.7% 對 52%；和 Broadcom 的 AI 網路晶片差不多。</h2>
+              
+            </article>
+            
+            <article id="s2-sec-11" class="panel-card content-panel">
+              <h2>2、比 Marvell 賺又零借款：毛利率 72.28% 對 52.84%，沒有借款。</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>輸在哪兩點：</strong></li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-12" class="panel-card content-panel">
+              <h2>1、客戶綁不牢：一個客戶占 53%、沒長約；Broadcom 有 1,792 億美元已簽合約。</h2>
+              
+            </article>
+            
+            <article id="s2-sec-13" class="panel-card content-panel">
+              <h2>2、路線之爭：PCIe 交換晶片 Broadcom 市占 70% 到 75%，Astera 只有 7% 到 10%。下一代兩家對手都押乙太網路。</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>總分：</strong>對 Broadcom 0 勝 2 平 4 輸，對 Marvell 4 勝 2 平。總評：比 Marvell 更賺、長更快的專門店，但和 Broadcom 比，客戶和技術路線都還沒站穩。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='lead-para'><strong class='leadin'>網路效應（用的人越多越離不開，像 LINE）：</strong>晶片業較少見。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Broadcom 中：</strong>說乙太網路縱向擴充已有 5 家以上雲端公司量產、10 家以上夥伴（公司說法）。</li>
+<li><strong class='leadin'>Astera 弱：</strong>前面六題沒有這類證據。</li>
+<li><strong class='leadin'>Marvell 弱：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Broadcom 強：</strong><span class='num'>1,792 億美元</span>已簽合約，客戶短期換不掉。</li>
+<li><strong class='leadin'>Astera 中：</strong>訊號重整晶片市占超過 <span class='num'>80%</span>（摩根大通估，第 1 題），但客戶照訂單買，下一代可以換。</li>
+<li><strong class='leadin'>Marvell 中：</strong>Google 綁到 2033 財年；但丟過 Trainium 3，證明客戶換得動。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Broadcom 強：</strong>一季研發是 Astera 的 <span class='num'>16.9 倍</span>。</li>
+<li><strong class='leadin'>Marvell 中：</strong>研發是 Astera 的 <span class='num'>4.55 倍</span>，還先下單搶產能。</li>
+<li><strong class='leadin'>Astera 弱：</strong>研發最少，晶片全靠台積電一家。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Broadcom 強：</strong>PCIe 交換晶片市占 <span class='num'>70%</span> 到 <span class='num'>75%</span>（研究機構估）。</li>
+<li><strong class='leadin'>Astera 中：</strong>訊號重整晶片領先，交換晶片市占還小。</li>
+<li><strong class='leadin'>Marvell 中：</strong>買到光纖串晶片的技術，還沒變成營收。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-14" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住比 Marvell 高的倍數（倍數是股價為獲利或營收的幾倍）：</strong>成長、利潤率、零借款都贏它（第 3、4、5 題）。</li>
+<li><strong class='leadin'>該打折：</strong>客戶綁不牢、下一代連法未定都輸 Broadcom（第 1、2 題），護城河沒有一類強，所以合理價不該比照 Broadcom 這種龍頭的倍數再往上加。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>Marvell 買下 Lumentum 後，光學元件、雷射和交換晶片可以一起賣；Astera 2027 年下半年才出場的光通訊產品，一開始就要面對它。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-15" class="panel-card content-panel">
+              <h2>1、Broadcom 第四季財報（美東 2026 年 12 月 9 日盤後）：看 AI 網路晶片營收、Tomahawk Ultra 幾家客戶用在縱向擴充。</h2>
+              
+            </article>
+            
+            <article id="s2-sec-16" class="panel-card content-panel">
+              <h2>2、Marvell 買 Lumentum 的美國反壟斷等待期（2026 年 12 月 21 日到期）：看主管機關有沒有要求補件。</h2>
+              
+            </article>
+            
+            <article id="s2-sec-17" class="panel-card content-panel">
+              <h2>3、Astera 第四季財報（估計 2027 年 2 月 9 日前後，公司還沒公告）：看它怎麼回應 UALink 之爭、客戶 A 占比。</h2>
+              
+            </article>
+            
+            <article id="s2-sec-18" class="panel-card content-panel">
+              <h2>4、Marvell 第四季財報（估計 2027 年 3 月 4 日，公司還沒公告）：看縱向擴充交換晶片和光學營收。</h2>
+              
+            </article>
+            
+            <article id="s2-sec-19" class="panel-card content-panel">
+              <h2>5、Amazon 下一代 Trainium 4 用哪種連法（2027 年下半年量產）：SemiAnalysis 2026 年 12 月 4 日說主要走 PCIe 7（PCIe 第 7 代，比 Astera 現在賣的第 6 代新一代）。</h2>
+              
+            </article>
+            
+            <article id="s2-sec-20" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>看多：</strong>營收年增 <span class='num'>153.7%</span> 三家最快，毛利率比 Marvell 高 <span class='num'>19 個百分點</span>以上、零借款；SemiAnalysis 說 Trainium 4 主要走 PCIe 7；Astera 現在在大客戶機櫃賣的就是 PCIe 交換晶片，路線不換對它最有利。</li>
+<li><strong class='leadin'>看空：</strong>PCIe 交換晶片 Broadcom 市占 <span class='num'>70%</span> 到 <span class='num'>75%</span>、手上 <span class='num'>1,792 億美元</span>合約；兩家對手都押乙太網路；Astera 一個客戶占 <span class='num'>53%</span>、研發只有 Broadcom 的約 <span class='num'>6%</span>。</li>
+<li><strong class='leadin'>真正的分歧：</strong>Amazon、AMD 下一代機櫃用 PCIe、UALink 還是乙太網路。前兩種 Astera 已有產品或在開發，還有機會；改用乙太網路，最大產品線會被兩家對手分走。第一個答案看 2027 年 2 月的財報，定案要等 Trainium 4 量產。</li>
+<li><strong class='leadin'>下一步：</strong>打「繼續看最新一季財報」，看 Astera 第三季財報和法說會細節。</li>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、第四季財測再高一成三，為什麼市場還擔…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、營業利益率創新高，毛利率卻連三季往下…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、帶頭客戶被點名是 AWS，它換路線的…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>ALAB 快速看懂　第3階段：最新一季財報與法說會</h1>
+          <div class="source-chip">來源：ALAB_快速看懂_第3階段_2026-12-09.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-09 台北，股價用 StockAnalysis 2026-12-08 美東上午 11:46 盤中價 181.89 美元；和大盤比的總帳用 Yahoo 同一刻 11:48 的 ALAB、S&amp;P 500、費城半導體指數報價）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>第三季考得很好，但「押在一個客戶」被公司自己證實了。好：營收比財報前分析師共識（分析師預估的平均）高 <span class='num'>6.2%</span>，第四季財測也高 <span class='num'>12.8%</span>。壞：調整後毛利率三季從 <span class='num'>76.42%</span> 降到 <span class='num'>72.43%</span>，自由現金流只有調整後淨利的 <span class='num'>55%</span>。公司點名 AWS（Amazon 的雲端事業）帶頭，卻不講 2027 年怎麼接。第四階段（算合理價）的本益比不宜給高。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <ul class='main-list detail-block'>
+<li>營收超標 <span class='num'>6%</span>、財測高出共識 <span class='num'>13%</span>，股價卻一個月跌了兩成多，市場在怕什麼？答案是怕明年：公司說最早那批 Scorpio X 平台已完成大部分初期部署，卻不講 2027 年怎麼接，毛利率又一路往下。</li>
+<li><strong class='leadin'>財報當天：</strong>Astera（股票代號 ALAB）在 2026 年 11 月 3 日美股收盤後公布第三季（7 到 9 月），隔天收 <span class='num'>223.27 美元</span>，跌 <span class='num'>4.43%</span>。</li>
+<li><strong class='leadin'>同一天的大盤：</strong>S&amp;P 500（美國五百家大公司組成的指數）漲 <span class='num'>1.58%</span>，費城半導體指數（美國主要晶片股組成的指數）跌 <span class='num'>3.13%</span>；Astera 比晶片股多跌約 <span class='num'>1.3 個百分點</span>。</li>
+<li><strong class='leadin'>媒體怎麼解釋：</strong>媒體說當天民主黨期中選舉大勝，市場擔心 AI 資料中心的擴張被踩煞車，相關股票被賣；也有媒體點出，財務長在法說會拒答最大客戶拉貨的問題。公司沒解釋股價。</li>
+<li><strong class='leadin'>到今天的總帳：</strong>12 月 8 日美東上午 11:48，股價 <span class='num'>181.37 美元</span>（和指數同一刻的報價），比財報前收盤跌 <span class='num'>22.4%</span>。同期晶片股指數跌 <span class='num'>16.1%</span>，Astera 多跌約 <span class='num'>6.2 個百分點</span>。</li>
+<li>期間沒有發債、增資或改財測。兩次大跌：11 月 5 日跌 <span class='num'>19.6%</span>，媒體說是民主黨勝選後 AI 股大跌；12 月 2 日跌 <span class='num'>8.3%</span>，前一天對手 Marvell 說專用 UALink 交換晶片沒市場（見第 3 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、第四季財測再高一成三，為什麼市場還擔心 2027 年接不上？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>這季和下一季都沒問題，問題在之後；公司說第一波 Scorpio X 平台已大致裝完，分析師只給 2027 年第一季比第四季多 <span class='num'>4.8%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>這季：</strong>營收 <span class='num'>5.849 億美元</span>，比財報前共識高 <span class='num'>6.2%</span>。調整後每股盈餘（公司扣掉股票報酬等項目後算的每股獲利）<span class='num'>1.32 美元</span>，共識 <span class='num'>1.19 美元</span>。</li>
+<li><strong class='leadin'>下一季：</strong>第四季營收財測 7.3 到 <span class='num'>7.5 億美元</span>，中間值比共識高 <span class='num'>12.8%</span>。調整後每股盈餘財測 1.62 到 <span class='num'>1.66 美元</span>，共識 <span class='num'>1.42 美元</span>。</li>
+<li><strong class='leadin'>但在放慢：</strong>營收季增從第三季的 <span class='num'>49%</span>，降到第四季財測的 <span class='num'>27%</span>。分析師給 2027 年第一季營收 <span class='num'>7.757 億美元</span>，只比第四季財測中間值多 <span class='num'>4.8%</span>。</li>
+<li><strong class='leadin'>公司怎麼說：</strong>Scorpio X（Astera 讓 AI 晶片彼此直接相連的交換晶片）是這兩季的主力。財務長說，最早採用 Scorpio X 的那批客戶伺服器，大部分已經裝好，之後要靠 2027 年陸續加入的新平台和新客戶。</li>
+<li><strong class='leadin'>被閃掉的：</strong>有分析師問，最大客戶這一代 AI 伺服器的進貨量，是不是 2027 年第一季就到頂，財務長說不評論客戶的量。</li>
+<li><strong class='leadin'>問答才確認的：</strong>第三季開始出貨給第二家大型雲端公司，還是試產的量。第四季另有幾家新客戶下單，2027 年上半年開發和驗證，下半年才有營收。公司 11 月說，2026 年底 Scorpio X 約有 4 到 5 家客戶。</li>
+<li><strong class='leadin'>外面怎麼看：</strong>財報後，分析師把 2027 年每股盈餘共識從 <span class='num'>6.39 美元</span>上修到 <span class='num'>7.24 美元</span>，多 <span class='num'>13.3%</span>；訂單本身公司不公布。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、營業利益率創新高，毛利率卻連三季往下，錢到底有沒有變多？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>賺的金額變多，但每一塊錢營收留下的毛利變少；自由現金流只有調整後淨利的 <span class='num'>55%</span>，同一季應收和存貨又多押了不少錢。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>調整後毛利率（營收扣掉生產成本後剩下的比例）：</strong>2026 年第一季 <span class='num'>76.42%</span>，第二季 <span class='num'>73.72%</span>，第三季 <span class='num'>72.43%</span>。第四季財測約 <span class='num'>72%</span>，財務長說長期往 <span class='num'>70%</span> 走。</li>
+<li><strong class='leadin'>為什麼往下：</strong>10-Q（每季交給美國證管會的季報）說，是存貨相關費用、製造費用增加，加上 Amazon 認股權證。</li>
+<li><strong class='leadin'>權證扣營收越扣越多：</strong>Amazon 認股權證（Amazon 照採購量，換到用固定價格買 Astera 新股的權利），會計上當成折扣，從營收扣掉。第一季扣 <span class='num'>210 萬美元</span>，第二季 1,022 萬，第三季 1,808 萬。法說會沒人問。</li>
+<li><strong class='leadin'>費用長得比營收慢：</strong>調整後營業費用占營收，從去年同季 <span class='num'>34.7%</span> 降到 <span class='num'>27.7%</span>，所以調整後營業利益率從 <span class='num'>41.7%</span> 升到 <span class='num'>44.7%</span>。</li>
+<li><strong class='leadin'>現金被卡住：</strong>第三季自由現金流（營業現金流減買設備的錢）<span class='num'>1.339 億美元</span>，只有調整後淨利的 <span class='num'>55%</span>。同一季現金流量表上，應收帳款（出了貨還沒收的錢）和存貨合計多押 <span class='num'>1.848 億</span>；帳上存貨一季多 <span class='num'>0.871 億</span>。</li>
+<li><strong class='leadin'>扣掉股票報酬：</strong>股票報酬（發股票給員工當薪水）<span class='num'>0.826 億美元</span>。它不花現金，但會稀釋股東持股，所以自由現金流再扣它，看真正留給股東的錢，只剩 <span class='num'>0.513 億</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、帶頭客戶被點名是 AWS，它換路線的風險有多大？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>公司在投資人會議上點名 AWS（Amazon 雲端）帶頭，前六大終端客戶占營收八成五到九成；集中已是公司自己說的，下一代連法卻還沒定。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>公司怎麼點名：</strong>11 月 12 日一場券商辦的投資人會議，公司主管說「帶頭客戶 AWS」大量用 Scorpio P 系列（Astera 另一條交換晶片，把 CPU、GPU、網卡接在一起；X 系列專門接 AI 晶片），裝在 AWS 客製的 NVIDIA（輝達，AI 晶片龍頭）伺服器機櫃。12 月 8 日另一場會議，又說 AWS 比所有人都早大量用 Scorpio X（Astera 的 AI 晶片交換晶片）。</li>
+<li><strong class='leadin'>更正第一、二階段：</strong>前兩階段寫「公司沒點名最大客戶是 Amazon」，不對。</li>
+<li><strong class='leadin'>直接客戶和終端客戶：</strong>10-Q（季報）只寫占營收 <span class='num'>53%</span> 的「客戶 A」，沒寫名字，但說明這些直接客戶是代工廠（幫雲端公司組裝伺服器的工廠）。Astera 把晶片賣給代工廠，裝好的伺服器再交給 AWS 這類終端客戶。</li>
+<li><strong class='leadin'>前六大：</strong>公司 12 月 8 日說，AWS、Google、Meta、Microsoft、AMD、NVIDIA 約占營收 <span class='num'>85%</span> 到 <span class='num'>90%</span>；集中會慢慢降，但不會大降。</li>
+<li><strong class='leadin'>AWS 用的連法：</strong>公司說 AWS 把 PCIe（伺服器裡晶片之間傳資料的標準規格）改成自己的版本。Scorpio X 能不能續用，看 AWS 下一代 Trainium（Amazon 自己設計的 AI 晶片）怎麼選。</li>
+<li><strong class='leadin'>這對 Astera 是好是壞：</strong>Scorpio X 走 PCIe 這條路。如果客戶真的改走乙太網路，Astera 這條路會變小；Astera 說客戶沒改。</li>
+<li><strong class='leadin'>對手怎麼說：</strong>第二階段寫過，Marvell（對手晶片公司）執行長 12 月 1 日說，主要客戶改用乙太網路（資料中心最常見的網路規格），專用 UALink（讓 AI 晶片互連的開放規格）交換晶片沒市場。</li>
+<li><strong class='leadin'>Astera 的回應：</strong>公司說客戶路線「沒有變化」，評估 PCIe 縱向擴充（把多顆 AI 晶片連成一台大電腦）的客戶超過 10 家；公司說 2027 年下半年客戶會轉到第七代 PCIe 和 UALink 的配置，但全面改用 UALink 也許要等 PCIe 再換一兩代之後。</li>
+<li><strong class='leadin'>說法從具體變模糊：</strong>8 月法說會說，支援 UALink 的 Scorpio X「2027 年交貨」。11 月法說會改說配合客戶的 UALink 晶片推出，沒給年份；12 月只說客戶 2027 年下半年轉到新配置，產品交貨日沒講。公司沒說延後。</li>
+<li><strong class='leadin'>該問卻沒人問：</strong>沒有分析師問直接客戶 A 占 <span class='num'>53%</span>，也沒人問存貨和應收帳款一季各多約 <span class='num'>0.9 億美元</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母：</strong>第四季財測中間值，營收 <span class='num'>7.4 億美元</span>、調整後每股盈餘 <span class='num'>1.64 美元</span>。財報後 2027 年每股盈餘共識 <span class='num'>7.24 美元</span>，上修 <span class='num'>13.3%</span>（第 1 題）。</li>
+<li><strong class='leadin'>往便宜調的理由：</strong>公司不講 2027 年節奏；毛利率往 <span class='num'>70%</span> 走；自由現金流只有調整後淨利的 <span class='num'>55%</span>（第 1、2 題）。</li>
+<li><strong class='leadin'>往貴調的理由：</strong>營收連 8 季超出公司財測中間值，平均超 <span class='num'>8.4%</span>；費用率一直在降（第 2 題與附錄）。</li>
+<li><strong class='leadin'>風險變大：</strong>前六大終端客戶占營收 <span class='num'>85%</span> 到 <span class='num'>90%</span>，AWS 帶頭；支援 UALink 的產品交貨日沒再講（第 3 題）。</li>
+<li><strong class='leadin'>現金和股數：</strong>9 月底現金加短期投資 <span class='num'>13.782 億美元</span>，沒有借款；第四季稀釋股數（把員工股票、權證都算進去的股數）財測約 <span class='num'>1.87 億</span>股（附錄）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <p class='lead-para'><strong class='leadin'>第四季財報約在 2027 年 2 月 9 日前後（公司還沒公告）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收：</strong>照財測下限算，低於 <span class='num'>7.3 億美元</span>就是沒達標；照過去 8 季平均超標 <span class='num'>8.4%</span> 算，約 <span class='num'>8.0 億美元</span>。</li>
+<li><strong class='leadin'>2027 年第一季財測：</strong>照分析師共識算，中間值低於 <span class='num'>7.757 億美元</span>就是低於預期；低於第四季實際營收，就是公司預告季減。</li>
+<li><strong class='leadin'>調整後毛利率：</strong>財測是「約 <span class='num'>72%</span>」，照我自訂上下 <span class='num'>0.5 個百分點</span>算，低於 <span class='num'>71.5%</span> 才算明顯比財測差；照財務長說的長期目標 <span class='num'>70%</span> 算，跌破就比公司自己說的還差。</li>
+<li><strong class='leadin'>權證扣營收：</strong>照 10-Q 說「照相關產品銷售扣」算，第四季超過第三季的 <span class='num'>1,808 萬美元</span>，通常代表相關產品賣得更多；但扣多少也看權證條件，不能倒推 Amazon 買了幾顆。</li>
+<li><strong class='leadin'>Scorpio X 客戶：</strong>照公司說 2026 年底約 4 到 5 家算，第四季法說會要看到第三家以上開始出貨。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>回到開頭的問題：</strong>營收超標、財測大超，股價一個月卻跌 <span class='num'>22.4%</span>。市場怕的是 2027 年：最早那批 Scorpio X 平台已大致部署完，公司不講接下來的節奏。</li>
+<li><strong class='leadin'>看多的人會說：</strong>第四季財測高出共識 <span class='num'>12.8%</span>，2027 年每股盈餘共識上修 <span class='num'>13.3%</span>；Scorpio X 客戶從 1 家變 2 家，年底目標 4 到 5 家。</li>
+<li><strong class='leadin'>看空的人會說：</strong>毛利率連三季往下，權證扣得越來越多；AWS 帶頭、前六大占八成五以上，下一代連法未定。</li>
+<li><strong class='leadin'>真正的分歧：</strong>2027 年上半年，新客戶和新平台能不能接上第一批平台部署完之後的成長。第一個答案在 2027 年 2 月的第一季財測。</li>
+<li><strong class='leadin'>下一步：</strong>要繼續的話，打「幫我算合理價」。</li>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、Astera 每 1% 成長，值得比…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>ALAB 快速看懂　第4階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：ALAB_快速看懂_第4階段_2026-12-09.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（3 條）</summary>
+          <ul><li>（查詢日 2026-12-09 台北，股價用 StockAnalysis 2026-12-08 美東中午 12:38 盤中價 184.47 美元；Broadcom、Marvell 用同站 12:40 盤中價，收盤前可能還會變）</li><li>財年對照：Broadcom 財年從 11 月初到隔年 10 月底，這次用的最新一季是 2026 年 5 月到 7 月（到 8 月 2 日），比 Astera 的 7 到 9 月早約 2 個月。</li><li>財年對照：Marvell 財年從 2 月初到隔年 1 月底，這次用的最新一季是 2026 年 8 月到 10 月（到 10 月 31 日），比 Astera 晚約 1 個月。</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>現價 <span class='num'>184.47 美元</span>落在過熱區，是從更高處跌下來的，只比過熱線高 <span class='num'>4.3%</span>、比合理中樞貴 <span class='num'>25.2%</span>。便宜低於 <span class='num'>116.21 美元</span>，中樞 <span class='num'>147.39 美元</span>，過熱 <span class='num'>176.86 美元</span>以上。中樞的前提：市場對 Astera 每 <span class='num'>1%</span> 獲利成長付的本益比，和 Broadcom（博通，交換晶片龍頭）一樣。分析師目標價中位數 <span class='num'>325 美元</span>，除以未來四季獲利是 <span class='num'>50.33 倍</span>，是中樞倍數兩倍多；如果分析師對，這三個價位算得太保守。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>先問一句：</strong>股價從高點跌掉六成多，未來一年獲利又預估接近翻倍，現在便宜了沒有？</li>
+<li><strong class='leadin'>現價：</strong>2026 年 12 月 8 日美東中午 12:38，Astera（股票代號 ALAB）盤中 <span class='num'>184.47 美元</span>。兩週前是 <span class='num'>222.12 美元</span>，跌了 <span class='num'>17.0%</span>；離 6 月 30 日的一年內最高價 <span class='num'>499.48 美元</span>，跌了 <span class='num'>63.1%</span>。</li>
+<li>兩週內有 <span class='num'>6 天</span>單日漲跌超過 <span class='num'>5%</span>，媒體多半說是晶片股、AI 股一起動。這段時間 Astera 自己只宣布過一件事：12 月 7 日在台北說，2027 年底前要在新竹設點、台灣工程團隊從 3 組增到 5 組，對股價的影響不確定。</li>
+<li><strong class='leadin'>和它產品有關的一次：</strong>12 月 2 日跌 <span class='num'>8.3%</span>，前一天 Marvell（邁威爾，交換晶片對手）說專用 UALink（讓不同廠牌 AI 晶片互連的開放規格）交換晶片沒市場。Astera 8 月說 2027 年要交 UALink 版交換晶片，11 月沒再講年份。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>184.47 美元</span>在過熱區，只比過熱線高 <span class='num'>4.3%</span>，一天的波動就會進出。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>116.21 美元</span>（不到 <span class='num'>18.00 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong><span class='num'>116.21 美元</span>到不到 <span class='num'>147.39 美元</span></li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>147.39 美元</span>（<span class='num'>22.82 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong><span class='num'>147.39 美元</span>到不到 <span class='num'>176.86 美元</span></li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>176.86 美元</span>以上（<span class='num'>27.39 倍</span>以上）</li>
+<li><strong class='leadin'>用本益比量：</strong>本益比是股價除以每股一年賺多少。Astera 2025 年起照會計規定算的帳面也穩定賺錢，所以能用它。</li>
+<li><strong class='leadin'>分母：</strong>照市場習慣用調整後每股盈餘（公司把發給員工的股票等費用加回去、不當成本算的每股獲利），取未來四季（2026 年 10 月到 2027 年 9 月）的分析師平均預估，<span class='num'>6.46 美元</span>。現價是 <span class='num'>28.57 倍</span>。</li>
+<li><strong class='leadin'>沒有自己的歷史可比：</strong>2024 年 3 月才上市，只有一個帳面賺錢的年底。所以中樞改放在兩個倍數之間：下限 <span class='num'>22.82 倍</span>；上限 <span class='num'>40.45 倍</span>，是分析師目標價除以一年後的獲利預估。</li>
+<li><strong class='leadin'>中樞 <span class='num'>22.82 倍</span>怎麼來：</strong>Broadcom（博通，Astera 最大產品線 PCIe 交換晶片的龍頭對手；PCIe 是伺服器裡晶片互傳資料的標準規格）未來四季獲利預估多 <span class='num'>75.0%</span>，本益比 <span class='num'>18.00 倍</span>，等於每 <span class='num'>1%</span> 成長付 <span class='num'>0.24 倍</span>。Astera 未來四季獲利預估多 <span class='num'>95.1%</span>，照同一個價錢就是 <span class='num'>22.82 倍</span>。</li>
+<li><strong class='leadin'>放在下限、不多給的理由：</strong>最大直接客戶（直接向 Astera 下單的一家，公司沒說名字）占第三季營收 <span class='num'>53%</span>；2028 年獲利成長預估只剩 <span class='num'>26%</span>；股票報酬（發股票給員工當薪水，會稀釋股東）占營收 <span class='num'>14%</span>。這三項讓我不願意比 Broadcom 多給。中樞取多少是我的判斷。</li>
+<li><strong class='leadin'>參考底線：</strong>用 Marvell（邁威爾，交換晶片對手）的價錢換算是 <span class='num'>20.91 倍</span>，比中樞低。但 Marvell 正在發股票買光通訊公司 Lumentum，股價也反映這筆交易，所以只當參考。</li>
+<li>便宜線 <span class='num'>18.00 倍</span>就是 Broadcom 自己的本益比，等於 Astera 比 Broadcom 多出來的 <span class='num'>20 個百分點</span>成長不算錢。過熱線是中樞加兩成。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、Astera 每 1% 成長，值得比 Broadcom 付更多嗎？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>過熱的結論，來自「不給 Astera 比龍頭更高的成長價錢」這個判斷。市場現在每 <span class='num'>1%</span> 成長付 Astera <span class='num'>0.30 倍</span>，比 Broadcom（博通，交換晶片龍頭）多 <span class='num'>25.2%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>每 <span class='num'>1%</span> 成長付多少（本益比除以未來四季獲利成長）：</strong>Astera <span class='num'>0.30 倍</span>、Broadcom <span class='num'>0.24 倍</span>、Marvell（邁威爾，交換晶片對手）<span class='num'>0.22 倍</span>。</li>
+<li><strong class='leadin'>成長能撐多久，Astera 看起來最短：</strong>分析師估它 2028 年每股盈餘只比 2027 年多 <span class='num'>26%</span>。</li>
+<li><strong class='leadin'>對手同一段時間還預估多很多：</strong>Marvell 到 2029 年 1 月的財年多 <span class='num'>64%</span>；Broadcom 到 2028 年 10 月的財年多 <span class='num'>58%</span>。</li>
+<li><strong class='leadin'>最能改變區位的事：</strong>2027 年 2 月財報後，分母換成 2027 全年預估 <span class='num'>7.24 美元</span>，三個價位跟著往上移，中樞變 <span class='num'>165.25 美元</span>、過熱線 <span class='num'>198.30 美元</span>。預估不改的話，現價是 <span class='num'>25.48 倍</span>，落在合理偏貴。</li>
+<li>所以要盯 2027 年預估有沒有被砍，第一個答案在 2 月公司給的第一季財測（公司自己給的下一季預測）。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價已先付了未來一年的成長。回到中樞要跌 <span class='num'>20.1%</span>，最傷情境跌 <span class='num'>42.7%</span>，最好情境只漲 <span class='num'>18.2%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>一年後股價要不跌，有一種組合是：屆時的未來四季（2027 年 10 月到 2028 年 9 月）每股盈餘做到分析師估的 <span class='num'>8.03 美元</span>，市場還給 <span class='num'>22.96 倍</span>，差不多就是中樞。獲利更高、倍數更低也可以，這只是其中一組。</li>
+<li>分析師目標價中位數 <span class='num'>325 美元</span>，除以這個一年後的預估是 <span class='num'>40.45 倍</span>，是 Broadcom（博通，交換晶片龍頭）現在倍數的兩倍多。</li>
+<li><strong class='leadin'>最傷情境：</strong>第四季公司自己預估營收 7.3 到 <span class='num'>7.5 億美元</span>。2 月給的第一季營收財測中間值若低於這個下限 <span class='num'>7.30 億美元</span>，而第四季實際又有做到財測，就等於預告營收比上一季少。</li>
+<li>這時若 2027 年預估降到最低的 <span class='num'>6.35 美元</span>，未來四季分母跟著降到 <span class='num'>5.87 美元</span>；倍數再掉到 Broadcom 的 <span class='num'>18.00 倍</span>，股價約 <span class='num'>106 美元</span>，就在新算的便宜線上。</li>
+<li><strong class='leadin'>最好情境：</strong>第一季營收財測中間值 <span class='num'>8.76 億美元</span>以上，比分析師預估的 <span class='num'>7.76 億美元</span>高 <span class='num'>12.8%</span>。</li>
+<li>這時若 2027 年預估升到最高的 <span class='num'>9.02 美元</span>，分母升到 <span class='num'>7.63 美元</span>；倍數維持 <span class='num'>28.57 倍</span>，股價約 <span class='num'>218 美元</span>，照新分母重算的三個價位仍在過熱區。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2026 年 12 月 9 日（美東盤後）：</strong>Broadcom（博通，交換晶片龍頭）財報。它的本益比是便宜線和中樞的依據，會跟著變。</li>
+<li><strong class='leadin'>2027 年 2 月 4 日前後（估計）：</strong>Amazon 財報，看 AWS（Amazon 的雲端事業，公司在投資人會議點名的帶頭客戶）的資本支出說法。</li>
+<li><strong class='leadin'>2027 年 2 月 9 日前後（估計，公司還沒公告）：</strong>Astera 第四季財報和第一季財測，對照最傷、最好兩個門檻。</li>
+<li><strong class='leadin'>2027 年 3 月 4 日前後（估計）：</strong>Marvell（邁威爾，交換晶片對手）財報，看交換晶片和 UALink（AI 晶片互連規格）說法。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>回到開頭：</strong>跌了六成多，便宜了沒有？用 Broadcom（博通，交換晶片龍頭）的成長價量，還沒有；用分析師目標價的眼光，便宜很多。</li>
+<li><strong class='leadin'>看多的人說：</strong>未來四季獲利預估多 <span class='num'>95.1%</span>，現價只要 <span class='num'>28.57 倍</span>；換到 2027 全年是 <span class='num'>25.48 倍</span>。</li>
+<li><strong class='leadin'>看空的人說：</strong>每 <span class='num'>1%</span> 成長已比 Broadcom 多付 <span class='num'>25.2%</span>；股票報酬當成本扣掉後是 <span class='num'>37.31 倍</span>；一個直接客戶占 <span class='num'>53%</span>。</li>
+<li><strong class='leadin'>真正的分歧有兩層：</strong>2027 年的預估會不會被砍，2028 年的成長能不能比現在估的 <span class='num'>26%</span> 好。2 月的第一季財測先回答第一層。</li>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>ALAB 快速看懂：追蹤清單（共 6 項）</h1>
+        <div class="source-chip">來源：ALAB_快速看懂追蹤清單_2026-12-09.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">技術路線</span>
+              <h2>1. 縱向擴充連法之爭（UALink 對乙太網路）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Marvell 2026-12-01 說主要客戶改用乙太網路、專用 UALink 交換晶片沒市場；Astera 2026-11-03 說客戶計畫沒變；下一次 Astera 回應估 2027-02-09 第四季財報（公司未公告）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Scorpio 交換晶片下一代（UALink）產品線、Amazon Trainium 4 與 AMD MI500 機櫃</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div><div class='tr-row'><span class='tr-key'>補</span><div class='tr-val'>Astera 2026-12-08 Raymond James 會議說客戶路線「沒有變化」、超過 10 家評估 PCIe 縱向擴充，2027 年下半年客戶轉到第七代 PCIe 和 UALink 配置、全面改用 UALink 也許要等第七或第八代之後；8 月說 UALink 版 Scorpio X 2027 年交貨，11 月沒給年份</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">同業併購</span>
+              <h2>2. Marvell 買 Lumentum</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第二階段 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-11-02 宣布換股 4.5 比 1，2026-12-01 送 S-4；美國反壟斷等待期 2026-12-21 到期，目標 2027 年底前完成</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Astera 光通訊產品（2027 年下半年開始有營收）將面對光學加交換晶片綁售的對手</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">對手動態</span>
+              <h2>3. Broadcom 乙太網路縱向擴充推進</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第二階段 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Broadcom 2026-12-03 說已在 5 家以上大型雲端公司量產（公司說法）；2026-12-09 盤後公布 2026 財年第四季財報</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Scorpio 交換晶片的市占與大客戶下一代機櫃</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">大客戶路線</span>
+              <h2>4. Amazon Trainium 4 用哪種連法</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>SemiAnalysis 2026-12-04 說主要走 PCIe 7、另有 NVLink Fusion 選項；Amazon 未正式公布；預計 2027 年下半年量產。Astera 2026-11-12、12-08 兩場投資人會議點名 AWS 是帶頭客戶、最早大量用 Scorpio X，AWS 用以 PCIe 改版的 Neuron fabric</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Astera 最大直接客戶占第三季營收 <span class='num'>53%</span>（代工廠），前六大終端客戶占營收 <span class='num'>85%</span> 到 <span class='num'>90%</span>；下一代機櫃是否續用 Scorpio</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">新產品時程</span>
+              <h2>5. 新產品時程（客製化晶片、近封裝光學 NPO、Leo 記憶體晶片、Orion 整櫃）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-11-03 法說會說客製化晶片 2027 年底首批、2028 量產；NPO 2027 年下半年開始有營收；Leo 2027 年年中；Orion 營收規模 2027 年第一季法說給；aiXscale 一級客戶案 11 月沒提。都還沒有營收數字，不算進合理價</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>2027 年下半年起接替 Scorpio X 第一波的新營收來源</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">新客戶放量</span>
+              <h2>6. Scorpio X 新客戶出貨</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>第三季開始出貨給第二家大型雲端公司（試產量）；公司 2026-11-12 說 2026 年底約 4 到 5 家客戶、十幾家在評估；新客戶要驗證約半年，2027 年下半年才有營收。下一個檢查點：2027-02 第四季法說會（公司未公告日期）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>最大客戶第一波裝完後的接力、客戶集中能不能降</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>ALAB 快速看懂：待查疑問清單（共 30 題）</h1>
+        <div class="source-chip">來源：ALAB_快速看懂疑問_2026-12-08.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 30 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (30)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">會影響結論的 (4)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">稀釋與股東權益 (3)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">業務與客戶 (5)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">第二階段對手比較新增（2026-12-09） (6)</button><button class="filter-pill" onclick="filterQA('qag-4', this)">第三階段最新一季新增（2026-12-09） (4)</button><button class="filter-pill" onclick="filterQA('qag-5', this)">第四階段合理價新增（2026-12-09） (8)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【會影響結論的】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>1、客戶 A 是誰、會不會掉單：</strong>第三季直接客戶 A 占營收 <span class='num'>53%</span>（第二季 <span class='num'>29%</span>），金額約 <span class='num'>3.10 億美元</span>，和新加坡帳單營收 <span class='num'>3.102 億</span>幾乎一樣。出處：ALAB_2026-11-04_10-Q.pdf p20；自算：0.53×584.899＝310.0 百萬。媒體推論最終客戶是 Amazon Trainium 3，公司沒證實。查到什麼算解決：公司或可靠媒體點名，或下一季占比變化與原因。<div class='qa-note'>第三階段（2026-12-09）部分已查：公司 2026-11-12 BMO 會議稱「Our lead customer, AWS」，2026-12-08 Raymond James 會議說 AWS 比所有人都早大量用 Scorpio X，前六大終端客戶 AWS、Google、Meta、Microsoft、AMD、NVIDIA 約占營收 <span class='num'>85%</span> 到 <span class='num'>90%</span>（StockAnalysis 逐字稿 799063、799361）。10-Q 直接客戶 A 是代工廠，仍沒點名。仍待：2026 年年報客戶 A 全年占比。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>2、Scorpio X 第一波之後的接力：</strong>財務長說最早那批 Scorpio X 平台已完成大部分初期部署（ALAB_2026-11-03_2026Q3法說會逐字稿.pdf p9）。要查：2027 年第一季指引是否季增、新客戶（第四季開始試產的客戶）何時量產。<div class='qa-note'>第三階段（2026-12-09）補：Barclays 問最大客戶 2027 年第一季拉貨見頂，財務長拒答（Q3 法說會）；Finabase 2026-12-07 共識 2027 年第一季營收 <span class='num'>7.7573 億</span>，只比第四季財測中間值多 <span class='num'>4.8%</span>；公司 11-12 說 2026 年底 X 系列約 4 到 5 家客戶（BMO 逐字稿）。仍待 2027-02 第一季財測。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text">3、Marvell 執行長 2026-12-02 說專用 UALink 交換晶片沒有市場（Barron&#x27;s、Investing.com 報導）。要查：Astera X 系列用的是哪種協定、主要客戶有沒有改走乙太網路，公司在下次法說會的回應。<div class='qa-note'>第二階段（2026-12-09）部分已查：Scorpio X 現在走 PCIe 和平台專用協定，Astera 執行長 2026-11-03 說客戶的 UALink 計畫沒什麼變、乙太網路縱向擴充要等客戶有興趣才做（ALAB_2026-11-03_2026Q3法說會逐字稿.pdf 問答段）；Marvell 改賣跑在乙太網路上的 UALink（Marvell 2026-12-01 法說會，SEC 425 文件）。仍待 2027 年 2 月 Astera 第四季法說會回應。</div><div class='qa-note'>第三階段（2026-12-09）補：Astera 2026-12-08 說客戶路線「沒有變化」、超過 10 家評估 PCIe 縱向擴充，轉 UALink「maybe after Gen 7 or Gen 8」（Raymond James 逐字稿 799361）；8 月法說說 UALink 版 Scorpio X「2027 年交貨」，11 月法說沒給年份。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>4、毛利率還會不會再降：</strong>帳面毛利率四季 <span class='num'>75.57%</span>、<span class='num'>76.26%</span>、<span class='num'>73.28%</span>、<span class='num'>72.28%</span>（自算：〔10-K〕p100、各季 10-Q 損益表），公司預測 2026 年第四季約 <span class='num'>72%</span>（ALAB_2026-11-03_2026Q3財報新聞稿.pdf p1）。要查：2026 年第四季實際值、權證扣營收金額、硬體模組占比。<div class='qa-note'>第三階段（2026-12-09）補：調整後毛利率四季 <span class='num'>75.73%</span>、<span class='num'>76.42%</span>、<span class='num'>73.72%</span>、<span class='num'>72.43%</span>；10-Q 說原因是存貨相關費用、製造費用增加和權證；權證扣營收第一到三季 210 萬、1,022 萬、<span class='num'>1,808 萬美元</span>（自算：10-Q 現金流量表與股東權益表）。</div></span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【稀釋與股東權益】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5、股票報酬費用占營收第三季 <span class='num'>14.1%</span>（自算：</strong>82.590÷584.899；ALAB_2026-11-04_10-Q.pdf p32），同類 Broadcom 2025 財年 <span class='num'>11.8%</span>、Marvell 2026 財年 <span class='num'>7.2%</span>（MLQ.ai，讀取日 2026-12-08）。要查：2027 年有沒有降、流通股一年變化。<div class='qa-note'>第二階段（2026-12-09）補同一季比：Broadcom 2026 年 5 到 7 月那季 <span class='num'>6.82%</span>（自算：2,019÷29,591；對手/AVGO_2026-09-02_財報新聞稿.pdf p6），Marvell 2026 年 8 到 10 月那季 <span class='num'>9.49%</span>（自算：299.4÷3,155.2；對手/MRVL_2026-12-01_財報新聞稿.pdf p9）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text">6、Amazon 權證三批共 <span class='num'>557.8 萬股</span>，無現金行使淨增約 <span class='num'>277 萬股</span>（自算：3.262299×（1－142.82÷182.87）＋2.316175×（1－20.34÷182.87）；ALAB_2026-02-20_10-K.pdf p130、ALAB_2026-11-04_10-Q.pdf p31）。要查：已可行使股數變化、有沒有行使。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text">7、內部人一年賣 <span class='num'>7.867 億美元</span>、<span class='num'>6.222 億</span>照 10b5-1，沒人買（sec-api，2025-11-17 到 2026-11-05）。要查：之後有沒有內部人買進或賣股加速。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【業務與客戶】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text">8、應收帳款 <span class='num'>0.832 億</span> → <span class='num'>2.843 億</span>（<span class='num'>+241.6%</span>），收款天數約 <span class='num'>28.3 天</span> → <span class='num'>44.7 天</span>（ALAB_2026-11-04_10-Q.pdf p8；自算：284.253÷584.899×92）。要查：2026 年底是否回落。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text">9、存貨 <span class='num'>0.590 億</span> → <span class='num'>2.009 億</span>（<span class='num'>+240.6%</span>）（ALAB_2026-11-04_10-Q.pdf p8）。要查：10-K 存貨跌價金額、存貨天數。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text">10、各產品線營收沒揭露；Scorpio 年化營收超過 <span class='num'>10 億美元</span>（法說會 p1、p4），照一季乘四估約占第三季營收 <span class='num'>42.7%</span> 以上（自算：250÷584.899）。要查：公司或分析師有沒有更細的拆分。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11、PCIe 訊號重整晶片市占：</strong>只有 J.P. Morgan Harlan Sur 估超過 <span class='num'>80%</span>（2026-02-11），Dataintelo 說 <span class='num'>12.4%</span>、算法不同。要查：第二家可靠機構的數字。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12、接班計畫：</strong>公司官網和新聞查不到；委託書接班段沒讀。要查：委託書（使用者同意讀時）或下一份委託書。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【第二階段對手比較新增（2026-12-09）】 <span class="count-chip">6 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>13、縱向擴充用哪種連法：</strong>Marvell 執行長 2026-12-01 說主要客戶已改用乙太網路、專用 UALink 交換晶片沒市場（Marvell 2026-12-01 法說會，SEC 425 文件）；Broadcom 2026-12-03 說乙太網路縱向擴充已在 5 家以上大型雲端公司量產（Broadcom 官網文章，公司說法）。要查：Amazon Trainium 4、AMD MI500 實際用哪種交換晶片、Astera 是否拿到。查到什麼算解決：公司或客戶公告，或 Astera 第四季法說會點名。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>14、Trainium 4 的連法：</strong>SemiAnalysis 2025-12-04 說分 UALink 和 NVLink 兩條線，2026-12-04 改說主要走 PCIe 7、另有 NVLink Fusion 選項（SemiAnalysis 兩篇文章）。要查：Amazon 正式公布、Astera 交換晶片是否在裡面、2027 年下半年量產時程。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15、PCIe 交換晶片市占：</strong>BIS Research 估 2025 年 Broadcom <span class='num'>70%</span> 到 <span class='num'>75%</span>、Astera <span class='num'>7%</span> 到 <span class='num'>10%</span>、Microchip <span class='num'>3%</span> 到 <span class='num'>7%</span>（BIS Research 報告頁，頁面日期 2026-12-02；沒寫是營收還是顆數）。要查：第二家機構的數字、PCIe 6 這一代 Astera 有沒有追上。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16、Marvell 買 Lumentum：</strong>換股 4.5 比 1，S-4 用 2026-11-20 股價算對價 <span class='num'>520.055 億美元</span>、新股 408,180,653 股（Marvell S-4 2026-12-01）；美國反壟斷等待期 2026-12-21 到期；目標 2027 年底前完成、最後期限 2027-11-01。要查：監管是否要求補件、完成後光學加交換晶片綁售對 Astera 光通訊產品（2027 年下半年開始有營收）的影響。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17、Broadcom 綁客戶的工具：</strong>未履約合約約 <span class='num'>1,792 億美元</span>、約 <span class='num'>25%</span> 一年內認列（對手/AVGO_2026-09-10_10-Q.pdf p12）；替一客戶 AI 機櫃租約做剩餘價值擔保最多約 <span class='num'>430 億美元</span>（對手/AVGO_2026-10-27_8-K剩餘價值擔保.pdf p2）。要查：Broadcom 2026-12-09 財報後的新數字、擔保有沒有變動。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18、Astera 與 Broadcom 同口徑利潤率差：</strong>Broadcom 半導體部門利潤率 <span class='num'>61.28%</span>（自算：12,770÷20,839；對手/AVGO_2026-09-10_10-Q.pdf p31）對 Astera 調整後營業利益率 <span class='num'>44.7%</span>（ALAB_2026-11-03_2026Q3財報新聞稿.pdf p1）。要查：差距有沒有縮小。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-4">
+          <h2>【第三階段最新一季新增（2026-12-09）】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19、權證扣營收越扣越多：</strong>第三季 <span class='num'>1,808 萬美元</span>、占營收 <span class='num'>3.1%</span>，照相關產品銷售比例扣到最晚 2033-01-02（ALAB_2026-11-04_10-Q.pdf 權證附註；自算：30.397－12.313）。要查：第四季金額、已可行使股數（第三季 1,866,936 股）有沒有行使。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20、自由現金流只有調整後淨利 <span class='num'>55%</span>：</strong>第三季 <span class='num'>1.339 億</span>對 <span class='num'>2.434 億</span>，應收一季多 <span class='num'>0.918 億</span>、存貨（現金流量表）多 <span class='num'>0.930 億</span>、帳上存貨多 <span class='num'>0.871 億</span>，在製品 <span class='num'>1.607 億</span>（年底 <span class='num'>0.358 億</span>）（自算：Q3 新聞稿與 Q2 10-Q 現金流量表相減；10-Q 存貨附註）。要查：第四季應收和存貨是否回落、存貨跌價。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21、新產品時程說法變化（8 月對 11 月法說）：</strong>客製化晶片 2027 → 2027 年底首批、2028 量產；NPO 2027 量產 → 2027 下半年營收；Leo 2027 → 2027 年中；aiXscale 一級客戶案 2027 量產 → 11 月沒提（兩季法說逐字稿開場段）。要查：2027-02 法說會有沒有再延或給營收數字；Orion 營收規模公司說 2027 年第一季法說給。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text">22、第四季帳面稅率財測跳到約 <span class='num'>20%</span>（第三季 <span class='num'>4.7%</span>），10-Q 說若持續獲利可能放掉美國遞延稅資產備抵（ALAB_2026-11-03_2026Q3財報新聞稿.pdf、10-Q 所得稅附註）。要查：第四季實際稅率、有沒有一次性稅務利益。 補（Gemini 壓測 2026-12-09，已核原文）：2026 前九個月新發限制股 3,055 千股、授予均價 <span class='num'>219.28 美元</span>，2025 年底未歸屬的均價 <span class='num'>51.39 美元</span>（ALAB_2026-11-04_10-Q.pdf p32）；2025 年員工股票超額稅務利益 <span class='num'>171.198 百萬美元</span>（ALAB_2026-02-20_10-K.pdf 稅率調節表）；2026 前九個月帳面所得稅是利益 48.076 百萬（10-Q 損益表）。現價 184.47 低於今年授予均價，之後歸屬時超額稅務利益可能變成短缺，可能是第四季帳面稅率跳到約 <span class='num'>20%</span> 的原因之一（公司沒這樣說；美國還有遞延稅資產備抵，實際影響要看第四季稅率附註）。要查：第四季稅率調節表的股票報酬稅務項目是正是負。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-5">
+          <h2>【第四階段合理價新增（2026-12-09）】 <span class="count-chip">8 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23、Finabase 直接連線被安全驗證擋下：</strong>分母用的是 Finabase 2026-12-07 版本和 GNG 2026-12-08（GNG 2026 年第四季 1.68、Finabase 1.65），BusinessQuant Estimates 頁 404，2027 年第二、三季改用年度共識 7.24 照 2026 年比重拆（自算：(7.24－1.67)×2.12÷(2.12＋1.68)＝3.107474）。要查：Finabase 或 BusinessQuant 恢復後的逐季共識，差 <span class='num'>5%</span> 以上要重算分母。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>24、Marvell 共識只用 Zacks：</strong>Finabase 2026-12-06 版本和 GNG 都還是 2026-12-01 財報前的數字（GNG 2027 財年 4.22 低於前三季 2.86 加財測中間值 1.47），改用 Zacks 2026-12-05（2027 財年第四季 1.47、2028 財年第一季 1.66、2028 財年 8.45）。要查：第二來源更新後同口徑重算 Marvell 每 <span class='num'>1%</span> 成長倍數（目前 0.220343，自算）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text">25、Broadcom 2028 財年預估只有 Kaplio 2026-10-06 的舊資料（2027 財年 19.30、2028 財年 30.50）。要查：2026-12-09 財報後的新預估，成長能撐多久的比較會變。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text">26、2028 年 Astera 每股盈餘預估 8.94（Kaplio 2026-12-07）、8.93（Investing.com 搜尋摘要），只比 2027 年多 <span class='num'>26.27%</span>（自算：8.94÷7.08－1）。要查：有幾家分析師給 2028 年、分布多寬。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text">27、還沒認列的股票報酬 <span class='num'>833.9 百萬美元</span>，比 2025 年底 375.4 百萬多 <span class='num'>122.14%</span>（ALAB_2026-11-04_10-Q.pdf p32–p33、10-K p133、p135；自算），約 2.1 年攤完、每年約 397.10 百萬，比第四季財測股票報酬 79 百萬 ×4＝316 百萬多。要查：2027 年股票報酬費用會不會比 2026 年再跳一階。 補（Gemini 壓測 2026-12-09）：今年新發的限制股授予均價 <span class='num'>219.28 美元</span>（10-Q p32），未認列餘額多半是高價授予的部分。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>28、Broadcom 2026-12-09 盤後財報：</strong>便宜線和中樞都用 Broadcom 未來四季本益比 <span class='num'>17.994153 倍</span>與成長 <span class='num'>74.9503%</span>（自算），財報後共識與股價會變。要查：財報後重算 Broadcom 每 <span class='num'>1%</span> 成長倍數。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>29、已買未付設備款：</strong>10-Q 補充現金流資訊「應付與應計裡的設備採購」2026 前九個月 <span class='num'>38.427 百萬美元</span>，10-K 同欄 2025 年 15.516 百萬（ALAB_2026-11-04_10-Q.pdf p27、ALAB_2026-02-20_10-K.pdf 補充現金流資訊；Gemini 壓測 2026-12-09 指出）；自算：38.427－15.516＝22.911。之後付現會變成資本支出流出。第四階段反推起點沒扣；扣掉 22.911 後起點 676.912 百萬、隱含成長 <span class='num'>17.82%</span>→約 <span class='num'>18.27%</span>（自算），「市場要求偏保守」的判斷不變。要查：第四季資本支出現金與這欄有沒有回落。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>30、2026-02-09 併購：</strong>總對價 <span class='num'>74.0 百萬美元</span>（現金 65.0、保留款 5.0、股票 4.0），初步分到商譽 68.4 百萬（自算：68.4÷74.0＝<span class='num'>92.43%</span>），商譽不能抵美國聯邦稅（ALAB_2026-11-04_10-Q.pdf p28）；10-K 期後事項當時寫約 70 百萬、買的是實驗室設備加非專屬 IP 授權，被併方員工入職後另發限制股（ALAB_2026-02-20_10-K.pdf 附註 14）。要查：最終價格分攤、這批員工限制股的金額。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">開頭總評</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ ALAB（Astera Labs）反方壓力測試報告（務實風控閘門）</h1>
+          <div class="source-chip">來源：ALAB_反方壓力測試_2026-12-09(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（3 條）</summary>
+          <ul><li>測試日期：2026-12-09（台北）</li><li>現價基準：184.47 美元（2026-12-08 美東 12:38 盤中；原報告與壓測為同一交易日，無空窗期偏離）</li><li>52 週區間：97.89 ～ 499.48 美元（現價距 6 月底高點 499.48 美元已回檔 63.1%）</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜開頭總評</div>
+              <p class='lead-para'><strong class='leadin'>一、原報告嚴格度評估：</strong>已經夠嚴格，中樞直接沿用、不重複打折</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告（Claude 2026-12-09 版）的估值框架非常克制：</strong>完全剔除了上市頭兩年 <span class='num'>76 倍</span>～<span class='num'>121 倍</span>的泡沫本益比，也沒被華爾街 <span class='num'>325 美元</span>（<span class='num'>50.3 倍</span>）的目標價帶偏，直接把合理中樞壓在範圍下限 <span class='num'>22.82 倍</span>（<span class='num'>147.39 美元</span>），便宜線壓在 <span class='num'>18.00 倍</span>（<span class='num'>116.21 美元</span>）。</li>
+<li>壓測反查同業錨點後發現，原報告拿來當尺的 Broadcom（博通，AI 網路與交換晶片龍頭）近期剛從 <span class='num'>500 美元</span>以上急殺到 <span class='num'>307 美元</span>，未來四季本益比被壓到僅 <span class='num'>18.0 倍</span>（甚至低於標普 500 大盤的約 <span class='num'>18.7 倍</span>），本身就處在市場擔憂 AI 支出續航力的悲觀折價期。因此原報告的 <span class='num'>22.82 倍</span>中樞已經夠硬，本次壓測直接沿用 <span class='num'>22.82 倍</span>（取整 <span class='num'>147 美元</span>），不為了演黑臉再無條件砍一刀。</li>
+<li><strong class='leadin'>市場已經先消化了什麼：</strong>股價從 6 月底 <span class='num'>499.48 美元</span>腰斬再砍到 <span class='num'>184.47 美元</span>（累計跌 <span class='num'>63.1%</span>），已經把高估值泡沫、民主黨期中選勝擔憂、Marvell 唱衰 UALink 以及部分 2027 年降速預期先殺出一大截。</li>
+<li><strong class='leadin'>原報告漏挖的新暗坑：</strong>直翻原始 10-Q 與 10-K 附註後，抓出兩顆市場與原報告還沒算透的「未爆新地雷」——① 今年在股價高檔狂發均價 <span class='num'>219.28 美元</span>的員工限制股（RSU），不只會讓 2027 年股票報酬費用跳升到近 <span class='num'>4 億美元</span>，現價跌破授予價更會讓過去兩年靠員工行權撐出來的「超額稅務利益」瞬間反轉成「稅務短缺」；② Amazon 2026 年新簽的認股權證總公允價值高達 <span class='num'>2.80 億美元</span>，換算每賣 <span class='num'>100 美元</span>給 Amazon 就有 <span class='num'>4.31 美元</span>被永久性扣除，且 Non-GAAP 並未加回，毛利率下滑是結構性的。</li>
+</ul>
+<p class='lead-para'>二、賠率與四級操作態度</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>操作態度：</strong>等正常回檔小試（暫不於現價 <span class='num'>184.47 美元</span>追進）。</li>
+<li><strong class='leadin'>賠率對照：</strong>現價 <span class='num'>184.47 美元</span>仍高出壓測中樞（<span class='num'>147 美元</span>）<span class='num'>25.2%</span>。往上看，連原報告「最好情境」（下季財測大超標＋2027 共識上修到最高估 <span class='num'>9.02 美元</span>）也只漲 <span class='num'>18.2%</span>（<span class='num'>218 美元</span>）；往下看，光是分母不變殺回中樞就要跌 <span class='num'>20.1%</span>（<span class='num'>147 美元</span>），中度反轉跌 <span class='num'>35.6%</span>（<span class='num'>119 美元</span>），標準循環修正跌 <span class='num'>42.7%</span>（<span class='num'>106 美元</span>）。</li>
+<li><strong class='leadin'>結論：</strong>Astera Labs 是零負債、年增 <span class='num'>154%</span>、真正切入 AWS 機櫃的真成長股，不該直接略過；但現價賠率明顯倒掛，加上未來兩個月內連續迎來 Broadcom 財報（12/9 盤後）與 Astera 首次揭曉 2027 年第一季財測（估 2 月初）兩大硬關卡，完全值得耐心等回檔到 130 ～ <span class='num'>147 美元</span>再小額試單。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>中樞倍數判定：</strong>沿用原報告 <span class='num'>22.82 倍</span>（對應未來四季調整後每股盈餘 <span class='num'>6.46 美元</span> ＝ <span class='num'>147.39 美元</span>，壓測取整 <span class='num'>147 美元</span>）。</li>
+<li><strong class='leadin'>為什麼不往下砍、也不往上調：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>不往下砍（反過度悲觀）：</strong>原報告用 Broadcom <span class='num'>18.00 倍</span>（每 <span class='num'>1%</span> 成長付 <span class='num'>0.24 倍</span>）換算 Astera <span class='num'>22.82 倍</span>，而 Broadcom 目前正處於財報前夕與 AI 支出疑慮的折價低谷（低於大盤本益比），若再對 Astera 額外打折，等於把「板塊恐慌」與「個股風險」重複扣兩次分。另一對手 Marvell 換算為 <span class='num'>20.91 倍</span>，但因正以換股方式（新發 <span class='num'>46.5%</span> 股本）併購光通訊大廠 Lumentum，股價受併購套利雜音扭曲，不宜拿來當硬錨。</li>
+<li><strong class='leadin'>不往上調（守住安全邊際）：</strong>雖然 Astera 未來四季獲利預估成長 <span class='num'>95.1%</span>，但單一直接客戶占營收 <span class='num'>53%</span>（終端前六大占 <span class='num'>85%</span>～<span class='num'>90%</span>）、沒有長期保底合約，且 2028 年分析師預估成長驟降到 <span class='num'>26.3%</span>（遠低於 Broadcom 的 <span class='num'>57.7%</span> 與 Marvell 的 <span class='num'>63.8%</span>），再加上實質股票報酬負擔極重，絕對不值得享有比龍頭更高的每 <span class='num'>1%</span> 成長定價。</li>
+</ul>
+<li><strong class='leadin'>分母暗藏的風險：</strong>目前分母 <span class='num'>6.46 美元</span>（2026Q4～2027Q3）假設 2027 全年做到 <span class='num'>7.24 美元</span>、比 2026 年大增 <span class='num'>65.2%</span>。但公司從不給全年財測，且 2026Q4 營收季增已從 Q3 的 <span class='num'>49%</span> 放緩到 <span class='num'>27%</span>，市場給 2027Q1 的季增只剩 <span class='num'>4.8%</span>（<span class='num'>7.76 億美元</span>），代表 2027 年下半年必須靠「新客戶量產」順利接棒，容錯率偏低。</li>
+<li><strong class='leadin'>假設分母（<span class='num'>6.46 美元</span>）完全沒被砍，光是市場不買單殺倍數的對應價位：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>殺到 <span class='num'>25.0 倍</span>：</strong><span class='num'>161.44 美元</span>（距現價 <span class='num'>-12.5%</span>，距高點 <span class='num'>-67.7%</span>）</li>
+<li><strong class='leadin'>殺回壓測中樞 <span class='num'>22.82 倍</span>：</strong><span class='num'>147.38 美元</span>（距現價 <span class='num'>-20.1%</span>，距高點 <span class='num'>-70.5%</span>）</li>
+<li><strong class='leadin'>殺到折價區 <span class='num'>20.0 倍</span>：</strong><span class='num'>129.15 美元</span>（距現價 <span class='num'>-30.0%</span>，距高點 <span class='num'>-74.1%</span>）</li>
+<li><strong class='leadin'>殺到 Broadcom 現價 <span class='num'>18.0 倍</span>：</strong><span class='num'>116.23 美元</span>（距現價 <span class='num'>-37.0%</span>，距高點 <span class='num'>-76.7%</span>）</li>
+<li><strong class='leadin'>殺到半導體修正谷底 <span class='num'>15.0 倍</span>：</strong><span class='num'>96.86 美元</span>（距現價 <span class='num'>-47.5%</span>，距高點 <span class='num'>-80.6%</span>）</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1、<span class='badge tone-red'>未爆新地雷</span> 高檔狂發均價 <span class='num'>219 美元</span>的員工限制股，引爆 2027 年「股票報酬跳升＋所得稅反轉」雙重夾擊</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司在股價高點大舉發股票招人，現在股價跌破發放價，不只明年帳上薪水費用會暴增，連過去兩年爽領的退稅紅利也會反轉成補稅壓力。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年前九個月共發放 <span class='num'>305.5 萬股</span>限制股（RSU），加權平均授予價高達 <span class='num'>219.28 美元</span>，是 2025 年底在外未歸屬均價（<span class='num'>51.39 美元</span>）的 <span class='num'>4.3 倍</span>。</li>
+<li>未認列股票報酬餘額從 2025 年底的 <span class='num'>3.754 億美元</span>暴衝 <span class='num'>122.1%</span> 到 <span class='num'>8.339 億美元</span>，未來 2.1 年平均每年要攤提 <span class='num'>3.971 億美元</span>（還未計入 Q4 與明年新招人員），比 Q4 財測年化 <span class='num'>3.16 億美元</span>再高出逾 <span class='num'>8,100 萬美元</span>。</li>
+<li>公司研發人數年增 <span class='num'>105%</span>、銷管人數年增 <span class='num'>63%</span>～<span class='num'>84%</span>，年底員工人數將較去年底 756 人整整翻倍至近 1,500 人；一旦明年營收降速，高檔鎖死的固定薪資與會計費用完全降不下來。</li>
+<li><strong class='leadin'>更隱蔽的是稅務反轉：</strong>過去兩年公司靠員工行權時股價大漲產生的「超額稅務利益」（2025 年高達 <span class='num'>1.712 億美元</span>、2026 前九個月讓帳面反倒認列 <span class='num'>4,808 萬美元</span>所得稅利益），把實質稅率壓到趨近於零。如今現價 <span class='num'>184.47 美元</span>已跌破今年新發 RSU 的 <span class='num'>219.28 美元</span>，未來歸屬時非但沒退稅，反而會產生「稅務短缺」推高帳面稅率——這正是 Q4 帳面稅率財測突然從 <span class='num'>4.7%</span> 暴跳到 <span class='num'>20%</span> 的深層警訊。</li>
+</ul>
+<div class='st-source'>出處：ALAB_2026-11-04_10-Q.pdf p32、p33、p35、p40、p41；ALAB_2026-02-20_10-K.pdf p140、p142；ALAB_2026-11-03_2026Q3財報新聞稿.pdf p3</div>
+<h3 class='st-subhead'>2、<span class='badge tone-red'>未爆新地雷</span> Amazon 2026 年認股權證是 <span class='num'>2.80 億美元</span>的「永久性隱形降價」，且調整後財報完全沒加回</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>為了綁住 Amazon 訂單而發的新權證，等於未來每賣 <span class='num'>100 美元</span>給它都要直接倒貼 <span class='num'>4.31 美元</span>折扣，而且會實打實吃掉市場最看重的調整後毛利率與每股盈餘。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年 2 月簽給 Amazon 的 <span class='num'>326.2 萬股</span>新權證（行使價 <span class='num'>142.82 美元</span>，綁定 <span class='num'>65 億美元</span>採購額），單股授予日公允價值高達 <span class='num'>85.83 美元</span>，最大總成本達 <span class='num'>2.80 億美元</span>（遠大於 2022、2023 年兩批合計僅 <span class='num'>1,550 萬美元</span>）。</li>
+<li>換算每賣 <span class='num'>100 美元</span>產品給 Amazon，帳上就得直接從營收扣除約 <span class='num'>4.31 美元</span>；而且公司公布的調整後（Non-GAAP）營收、毛利率與每股盈餘「都沒有」加回這筆權證扣項。</li>
+<li>單季權證扣營收已從 Q1 的 <span class='num'>210 萬美元</span>、Q2 的 <span class='num'>1,022 萬美元</span>，暴增到 Q3 的 <span class='num'>1,808 萬美元</span>（占 Q3 營收 <span class='num'>3.09%</span>），且這批 2026 年大權證大部分才剛開始歸屬，隨著 Scorpio X 放量，毛利率從 <span class='num'>76%</span> 滑向 <span class='num'>70%</span> 是結構性的，不是一次性波動。</li>
+</ul>
+<div class='st-source'>出處：ALAB_2026-11-04_10-Q.pdf p31、p40、p43；ALAB_2026-02-20_10-K.pdf p130、p144</div>
+<h3 class='st-subhead'>3、<span class='badge tone-amber'>已知硬傷／已部分反映</span> 兩筆匿名「高商譽買人頭」併購＋aiXscale 一級客戶案在法說會悄然消音</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司近一年砸了超過 <span class='num'>1 億美元</span>做三筆小併購，幾乎全記成無法抵稅的商譽，但最新法說會對前期承諾的量產進度與收購產出全數避而不談。</div></div>
+<ul class='main-list detail-block'>
+<li>2025 年 11 月花 <span class='num'>3,110 萬美元</span>買下德國光學廠 aiXscale，帳上掛了 <span class='num'>1,450 萬美元</span>「未完成研發（IPR&amp;D）」無形資產（專案完工前不攤銷，若失敗就得整筆認列減損）與 1,690 萬商譽。2026 年 8 月 Q2 法說會還大談 aiXscale 搶下一級客戶案、2027 年量產，但 11 月 Q3 法說會卻對該案隻字未提。</li>
+<li>2026 年 2 月花 <span class='num'>7,400 萬美元</span>向不具名私人公司買下實驗室設備與「非專屬」專利授權並接收員工，其中 <span class='num'>6,840 萬美元</span>（<span class='num'>92.4%</span>）全數記為無法抵稅的商譽；5 月底又悄悄買了另一家不具名私人公司資產，同樣幾乎全記商譽。帳上商譽一年內暴增 <span class='num'>4.8 倍</span>至 <span class='num'>9,156 萬美元</span>，但 Q3 法說會完全沒有交代這兩筆收購的商業化進度。</li>
+</ul>
+<div class='st-source'>出處：ALAB_2026-11-04_10-Q.pdf p8、p28；ALAB_2026-02-20_10-K.pdf p125、p144；ALAB_2026-08-04_2026Q2法說會逐字稿.pdf p7、p12；ALAB_2026-11-03_2026Q3法說會逐字稿.pdf 全文</div>
+<h3 class='st-subhead'>4、<span class='badge tone-amber'>已知硬傷／已部分反映</span> Scorpio X 第一波裝機已近尾聲，財務長拒答明年 Q1 是否見頂，UALink 交貨年份也轉模糊</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>拉動今年業績暴衝的單一主力平台已過最陡爬升期，管理層卻不願保證明年第一季不會出現銜接空窗，連下一代 UALink 交貨年份都收了回去。</div></div>
+<ul class='main-list detail-block'>
+<li>財務長在 Q3 法說會親口承認，最早那批 Scorpio X 平台「已完成大部分初期部署」；當巴克萊分析師直接追問最大客戶拉貨是否於 2027Q1 見頂、下一代要等到 2028 年才接上時，財務長直接拒答。</li>
+<li>關於下一代連法 UALink，公司 8 月法說會曾明確承諾「2027 年交付支援 UALink 的 Scorpio X 交換晶片」，但 11 月法說會卻拿掉年份，改口「配合客戶的 UALink 晶片推出」。雖然這部分已反映在過去一個月股價從 <span class='num'>233 美元</span>跌到 <span class='num'>184 美元</span>的走勢中，但若 2 月財報真的開出季減財測，仍會引發二次殺盤。</li>
+</ul>
+<div class='st-source'>出處：ALAB_2026-11-03_2026Q3法說會逐字稿.pdf p9、p12、p14；ALAB_2026-08-04_2026Q2法說會逐字稿.pdf p7、p10</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣</span></h3>
+<h3 class='st-subhead'>1、存貨暴增 <span class='num'>241%</span> 裡有 <span class='num'>80%</span> 是「在製品」，屬高成長趕工備貨而非賣不掉的滯銷貨</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳上存貨衝破 <span class='num'>2 億美元</span>看起來嚇人，但拆開明細發現八成都在台積電與封測廠排隊加工，成品庫存連一週出貨量都不到。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年 9 月底總存貨 <span class='num'>2.009 億美元</span>中，高達 <span class='num'>1.607 億美元</span>（<span class='num'>80.0%</span>）是「在製品（Work-in-progress）」，「成品（Finished goods）」僅 <span class='num'>4,009 萬美元</span>；對照 Q4 財測 <span class='num'>7.4 億美元</span>營收，成品庫存不到 <span class='num'>5 天</span>出貨量，證實這波備貨是為交付 Q4 季增 <span class='num'>27%</span> 的實單，不是庫存積壓。</li>
+</ul>
+<div class='st-source'>出處：ALAB_2026-11-04_10-Q.pdf p25</div>
+<h3 class='st-subhead'>2、零負債＋<span class='num'>13.78 億</span>現金＋研發人數翻倍下帳面營業利益率仍大跳升</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>這不是靠燒錢換營收的故事股，核心晶片生意的規模經濟已經真實跑出來。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年 9 月底帳上現金與短期投資達 <span class='num'>13.782 億美元</span>、零銀行借款與零公司債。</li>
+<li>即便研發人數一年翻倍、股票報酬暴增，2026Q3 帳面（GAAP）營業利益率仍從去年同期的 <span class='num'>24.0%</span> 跳升至 <span class='num'>30.6%</span>（調整後從 <span class='num'>41.7%</span> 升至 <span class='num'>44.7%</span>），顯示本業獲利體質極強。</li>
+</ul>
+<div class='st-source'>出處：ALAB_2026-11-04_10-Q.pdf p8、p10、p45</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'>1、新增營收的「邊際毛利率」已跌破 <span class='num'>70%</span>，證實新主力產品獲利結構確實變薄【結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>營收大爆發靠的是 Scorpio 交換晶片與硬體模組，但每多做 100 元新生意只賺到不到 70 元毛利，正把公司過去 <span class='num'>76%</span> 的高毛利往下拉。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>以帳面毛利變動除以營收變動計算邊際毛利率：</strong>2026Q2 季增邊際毛利率僅 <span class='num'>62.38%</span>，Q3 季增為 <span class='num'>70.23%</span>，Q3 年增為 <span class='num'>69.69%</span>，Q4 財測中間值換算季增為 <span class='num'>70.95%</span>，全部低於過去 <span class='num'>75%</span>～<span class='num'>76%</span> 的水準。</li>
+<li>就算加回 Q3 權證扣營收 <span class='num'>1,808 萬美元</span>，Q3 毛利率仍只有 <span class='num'>73.11%</span>，明顯低於 Q1 的 <span class='num'>76.26%</span>，反映硬體模組占比上升、存貨與製造費用墊高以及部分舊產品降價。</li>
+</ul>
+<div class='st-source'>出處：ALAB_2026-11-04_10-Q.pdf p38、p40；ALAB_2026-08-04_2026Q2財報新聞稿.pdf p10；ALAB_2026-11-03_2026Q3財報新聞稿.pdf p3、p11</div>
+<h3 class='st-subhead'><strong class='leadin'>2、自由現金流水分與真實去向：</strong>成長期營運資金墊高＋未付設備款，扣掉股票報酬後殖利率只剩 <span class='num'>0.33%</span>【部分屬成長期過渡，SBC 屬結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>近四季自由現金流 <span class='num'>3.45 億美元</span>看起來偏低，主因是高成長前先墊了應收與存貨（屬正常過渡）；但扣掉發給員工的股票報酬後，真正留給外部股東的現金流少得可憐。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 前九個月營業現金流 <span class='num'>3.415 億</span>、資本支出 7,336 萬，自由現金流 <span class='num'>2.681 億美元</span>；同期應收帳款（<span class='num'>-2.012 億</span>）、存貨（<span class='num'>-1.462 億</span>）與預付／應收所得稅（-5,177 萬）合計吃掉 <span class='num'>3.992 億</span>現金，部分靠應付與應計負債（+8,186 萬）抵銷，營運資金淨流出 <span class='num'>3.173 億美元</span>。這波應收（<span class='num'>44.7 天</span>）與在製品存貨暴增，屬 Scorpio X 爆發期的正常先期投入，但只要客戶拉貨一慢，現金回收與跌價風險會立刻浮現。</li>
+<li>另有 <span class='num'>3,843 萬美元</span>已買未付的設備款掛在應付與應計負債裡（比去年底 1,552 萬多出 2,291 萬），這筆錢還沒從現金流量表扣掉，會在未來幾季流出；且不可取消採購承諾（主要為軟體授權與雲端服務）從去年底 7,491 萬翻倍至 <span class='num'>1.636 億美元</span>（2027 年須付 6,549 萬）。</li>
+<li>扣掉股票報酬（近四季 <span class='num'>2.369 億</span>）後，近四季真實自由現金流僅 <span class='num'>1.078 億美元</span>，對照基本市值 <span class='num'>322.4 億美元</span>，真實現金殖利率只有 <span class='num'>0.33%</span>（未扣前也僅 <span class='num'>1.07%</span>）。</li>
+</ul>
+<div class='st-source'>出處：ALAB_2026-11-04_10-Q.pdf p15、p26、p27、p29；ALAB_2026-02-20_10-K.pdf p103、p128</div>
+<h3 class='st-subhead'><strong class='leadin'>3、Non-GAAP 與真實 GAAP 本益比落差驚人：</strong>現價實際超過 <span class='num'>40 倍</span>【結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>市場看 <span class='num'>28.6 倍</span>覺得不算太貴，但那是假裝發給員工的股票不用錢；把股票報酬當真成本算進去，現價其實高達 <span class='num'>40 倍</span>以上。</div></div>
+<ul class='main-list detail-block'>
+<li>依 Q4 財測中間值，帳面（GAAP）每股盈餘 <span class='num'>1.15 美元</span>，僅為調整後（Non-GAAP）<span class='num'>1.64 美元</span>的 <span class='num'>70.1%</span>；以此比例換算未來四季 GAAP 每股盈餘約 <span class='num'>4.53 美元</span>，現價 <span class='num'>184.47 美元</span>對應 GAAP 本益比高達 <span class='num'>40.7 倍</span>。</li>
+<li>若改用未認列股票報酬年化攤提 <span class='num'>3.971 億美元</span>（每股稅後約 <span class='num'>1.87 美元</span>，以 Q4 財測 <span class='num'>1.87 億</span>稀釋股與 <span class='num'>12%</span> 稅率算）從未來四季分母 <span class='num'>6.46 美元</span>扣除，真實獲利只剩 <span class='num'>4.59 美元</span>，對應本益比同樣高達 <span class='num'>40.2 倍</span>。</li>
+<li>此外，公司上市以來從未執行庫藏股回購（回購效率為零），稀釋股數預計從 Q3 的 <span class='num'>1.841 億</span>股再增至 Q4 財測的 <span class='num'>1.870 億</span>股，股東權益持續被稀釋。</li>
+</ul>
+<div class='st-source'>出處：ALAB_2026-11-04_10-Q.pdf p32、p33、p45；ALAB_2026-11-03_2026Q3財報新聞稿.pdf p3、p4、p15</div>
+<h3 class='st-subhead'><strong class='leadin'>4、所得稅口徑與實付現金稅落差：</strong>2025 年現金稅率僅 <span class='num'>0.75%</span>，未來紅利恐消退【結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>過去兩年幾乎沒繳現金稅，但隨著高價股權激勵反轉與美國遞延稅資產備抵變動，未來正常化稅負勢必墊高。</div></div>
+<ul class='main-list detail-block'>
+<li>2025 全年稅前淨利 <span class='num'>2.182 億美元</span>，但扣除退稅後實付現金所得稅僅 <span class='num'>163.9 萬美元</span>（實質現金稅率 <span class='num'>0.75%</span>）；2026 前九個月帳上更出現 <span class='num'>5,167 萬美元</span>「應收所得稅（退稅）」。</li>
+<li>公司 10-Q 提醒若持續獲利可能一次釋放高達 <span class='num'>2.703 億美元</span>的美國遞延稅資產備抵（Valuation Allowance），釋放當季會製造一筆巨大的一次性帳面獲利假象（不帶進任何現金），但之後帳面稅率就會回歸正常高檔（Q4 財測已跳升至 <span class='num'>20%</span>）。</li>
+</ul>
+<div class='st-source'>出處：ALAB_2026-11-04_10-Q.pdf p26、p35；ALAB_2026-02-20_10-K.pdf p140、p141、p142</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史真實回檔對照：</strong>Astera 2024 年 3 月才上市，營收尚未經歷過景氣衰退，但股價本身波動極度劇烈——2025 年 1 月至 4 月曾因關稅與 DeepSeek 衝擊，短短三個月從 <span class='num'>147.39 美元</span>暴跌至 <span class='num'>47.13 美元</span>（跌幅 <span class='num'>68.0%</span>）；2026 年 6 月底至 12 月初又從 <span class='num'>499.48 美元</span>跌至 <span class='num'>184.47 美元</span>（累計跌幅 <span class='num'>63.1%</span>）。</li>
+<li><strong class='leadin'>檢驗原報告最傷情境：</strong>原報告設在 <span class='num'>105.64 美元</span>（距現價 <span class='num'>-42.7%</span>，2027 年 EPS 降到最低估 6.35、倍數 <span class='num'>18.0 倍</span>），對應的是「標準循環修正」，對一般投資人已具警示力；但若真的碰上單一大客戶（AWS）下一代轉單或 AI 資本支出急煞的極端尾部風險，<span class='num'>106 美元</span>還不是地板。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>三層真實壓力情境（以現價 <span class='num'>184.47 美元</span>與高點 <span class='num'>499.48 美元</span>雙重對照）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第一層：</strong>中度反轉 → <span class='num'>118.8 美元</span>（距現價 <span class='num'>-35.6%</span>，距高點累計 <span class='num'>-76.2%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>假設條件：</strong>2027Q1 財測平淡（7.3～<span class='num'>7.7 億</span>）、毛利率逼近 <span class='num'>70%</span>、分析師將未來四季分母溫和小修 <span class='num'>8%</span> 至 <span class='num'>5.94 美元</span>，市場倍數殺回折價區 <span class='num'>20.0 倍</span>。</li>
+<li><strong class='leadin'>觸發機率：</strong>中高。只要新客戶接力慢一兩季、或是 Broadcom 財報強勢壓過 PCIe 敘事，就很容易觸發。</li>
+</ul>
+<li><strong class='leadin'>第二層：</strong>標準循環修正 → <span class='num'>105.7 美元</span>（距現價 <span class='num'>-42.7%</span>，距高點累計 <span class='num'>-78.8%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>假設條件：</strong>2027Q1 營收財測低於 <span class='num'>7.30 億美元</span>（實質預告季減），2027 全年共識砍至目前分析師最低估 <span class='num'>6.35 美元</span>（未來四季分母降至 <span class='num'>5.87 美元</span>），倍數殺回 Broadcom 現價 <span class='num'>18.0 倍</span>（與原報告最傷情境一致，亦貼近 52 週低點 <span class='num'>97.89 美元</span>）。</li>
+<li><strong class='leadin'>觸發機率：</strong>中。一旦 AWS 第一波裝機結束後出現一到兩季的營收空窗期，市場就會用這個價位定價。</li>
+</ul>
+<li><strong class='leadin'>第三層：</strong>戴維斯雙殺（極端尾部風險）→ <span class='num'>72.7 美元</span>（距現價 <span class='num'>-60.6%</span>，距高點累計 <span class='num'>-85.5%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>假設條件：</strong>AWS Trainium 4 或 AMD MI500 確認全面改走乙太網路交換晶片、或雲端巨頭集體大砍 AI 資本支出，未來四季獲利腰斬式下修 <span class='num'>25%</span> 至 <span class='num'>4.84 美元</span>，市場殺回一般半導體低谷 <span class='num'>15.0 倍</span>。</li>
+<li><strong class='leadin'>觸發機率：</strong>低，但因為單一直接客戶占 <span class='num'>53%</span> 且無長約，此風險絕不能當作不存在。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <p class='lead-para'>一、現在買不買（賠率與倉位態度）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>操作態度：</strong>等正常回檔小試。</li>
+<li>現價 <span class='num'>184.47 美元</span>仍在過熱區，往上看僅 <span class='num'>+18%</span> 空間、往下看光是回中樞就要跌 <span class='num'>-20%</span>，且兩個月內有 Broadcom 財報與 Astera 2027Q1 財測兩顆大雷要拆。現在完全不必急著出手，先把鬧鐘設在合理中樞以下。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>二、壓測後的雙軌進場區（嚴守：</strong>恐慌加碼 ＜ 壓測試單 ≦ 壓測中樞 ＜ 過熱賣）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>可觸及的試單區（正常震盪買得到）：</strong>130 ～ <span class='num'>147 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>推導依據：</strong>上緣 <span class='num'>147 美元</span>即壓測沿用的合理中樞（<span class='num'>22.82 倍</span> × <span class='num'>6.46 美元</span>），下緣 <span class='num'>130 美元</span>對應約 <span class='num'>20.1 倍</span>折價區（若明年 2 月換季成 2027 全年 <span class='num'>7.24 美元</span>，此區間即為 18.0 ～ <span class='num'>20.3 倍</span>）。</li>
+<li><strong class='leadin'>歷史可達性與倉位節奏：</strong>此區間距現價低 <span class='num'>20.3%</span> ～ <span class='num'>29.5%</span>。考量 ALAB 近兩週就有 <span class='num'>6 天</span>單日漲跌逾 <span class='num'>5%</span>、動輒回檔三成以上的高波動特性，只要大盤震盪或 Broadcom 財報引發板塊波動，完全有機會碰到。觸及後建議僅先打目標倉位的 1/4 ～ 1/3，靠下方早期紅線嚴守風控。</li>
+<li><strong class='leadin'>遠距試單防踏空條件（因試單上緣低於現價 <span class='num'>20.3%</span>）：</strong>落差主因是現價本身仍比合理中樞貴 <span class='num'>25.2%</span>。若股價一路不回頭，不要盲目追高，等到 2027 年 2 月初第四季財報公布時，分母會自然切換成 2027 全年（目前共識 <span class='num'>7.24 美元</span>）；只要同時滿足「2027Q1 營收財測中間值 ≧ <span class='num'>7.76 億美元</span>」＋「毛利率 ≧ <span class='num'>71.5%</span>」＋「Scorpio X 出貨客戶 ≧ 3 家」，代表 2027 年分母穩住沒被砍，合理中樞將自然上移至 <span class='num'>165 美元</span>（22.82 × 7.24），屆時即可把試單區順勢上調至 150 ～ <span class='num'>165 美元</span>，不會無限乾等踏空。</li>
+</ul>
+<li><strong class='leadin'>極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>100 ～ <span class='num'>116 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>推導依據：</strong>對應未來四季 15.5 ～ <span class='num'>18.0 倍</span>，涵蓋原報告便宜線（<span class='num'>116.21 美元</span>）、標準循環修正價位（<span class='num'>105.7 美元</span>）與 52 週低點（<span class='num'>97.89 美元</span>），已把「2027 年獲利下修＋殺回龍頭折價倍數」提前算進去。</li>
+<li><strong class='leadin'>備註：</strong>這是崩盤或財測踩雷時的加碼撿屍區，不當作首次進場前提；且唯有確認「單一客戶只是拉貨遞延、而非永久轉單給 Broadcom 乙太網路」時才敢加碼。</li>
+</ul>
+</ul>
+<p class='lead-para'>三、兩種賣出時機</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賺錢賣（過熱分批出場區）：</strong>185 ～ <span class='num'>215 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>推導依據：</strong>對應目前未來四季 28.6 ～ <span class='num'>33.3 倍</span>（或換季成 2027 全年共識後 25.6 ～ <span class='num'>29.7 倍</span>），正好落在原報告過熱區上緣至最好情境（<span class='num'>218 美元</span>）之間。若後續在試單區撿到籌碼，彈回此區間應分批獲利了結，不貪戀華爾街 <span class='num'>325 美元</span>的紙上目標價。</li>
+</ul>
+<li><strong class='leadin'>認錯／避險賣（早期先跑紅線，按時間順序，中一條就先減碼或走人）：</strong></li>
+</ul>
+<p class='lead-para'>1、2026 年 12 月 9 日盤後（Broadcom 財報）與 12 月 21 日後（Marvell 併 Lumentum 反壟斷初審）：若 Broadcom 公布乙太網路縱向擴充交換晶片（Tomahawk Ultra）明確搶下 AWS 或 AMD 下一代機櫃訂單，直接動搖 Scorpio X 護城河，不接飛刀。</p>
+<p class='lead-para'><strong class='leadin'>2、2027 年 2 月初（Astera 2026Q4 財報與法說會）：</strong>2027Q1 營收財測中間值低於 <span class='num'>7.30 億美元</span>（預告季減），或調整後毛利率跌破 <span class='num'>71.5%</span>，或 Scorpio X 出貨客戶不到 3 家（中任何一項即代表接力斷層，立刻減碼或離場）。</p>
+<p class='lead-para'><strong class='leadin'>3、2027 年 2 月中旬（2026 年度 10-K 申報）：</strong>帳上存貨天數惡化並出現大額存貨跌價損失（Write-down），或單季權證扣營收暴衝破 <span class='num'>2,500 萬美元</span>且未認列股票報酬再突破 <span class='num'>9.5 億美元</span>，或 2027 年每股盈餘共識跌破 <span class='num'>6.80 美元</span>。</p>
+<p class='lead-para'><strong class='leadin'>4、2027 年 3 月初（Marvell 財報）及隨時：</strong>Amazon Trainium 4 或 AMD MI500 正式確認放棄 PCIe／UALink 改採純乙太網路，或內部人於股價破底期間仍出現非 10b5-1 計畫的大額異常拋售。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_ALAB_qa_v2';
+  const TOTAL_QA = 30;
+  const TICKER = 'ALAB';
+  const VAL_META = {"current": 184.47, "cheap": 116.21, "mid": 147.39, "hot": 176.86, "label": "過熱區", "note": "中樞採 Broadcom 每 1% 成長價（0.24x）套用 Astera 成長 95.1% 得 22.82 倍；現價較中樞貴 25.2%", "scenarios": [{"name": "最傷情境 (Q1低於$7.3億 18.0x)", "price": "$105.64", "diff": "-42.7%", "tone": "red"}, {"name": "便宜線 (18.00x)", "price": "$116.21", "diff": "-37.0%", "tone": "blue"}, {"name": "合理中樞 (22.82x)", "price": "$147.39", "diff": "-20.1%", "tone": "blue"}, {"name": "最好情境 (Q1達$8.76億+ 28.57x)", "price": "$218.02", "diff": "+18.2%", "tone": "green"}, {"name": "華爾街目標中位", "price": "$325.00", "diff": "+76.2%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 184.47, "panic_low": 100, "panic_high": 116, "entry_low": 130, "entry_high": 147, "mid": 147.39, "sell_low": 185, "sell_high": 215};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
