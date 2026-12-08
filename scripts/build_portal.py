@@ -41,7 +41,7 @@ def parse_stage(text: str):
         if not s:
             idx += 1
             continue
-        if s.startswith(("（", "(", "補充：", "查詢日")):
+        if s.startswith(("（", "(", "補充：", "查詢日", "財年對照：")):
             meta_lines.append(s)
             idx += 1
         else:
@@ -77,7 +77,7 @@ def parse_stage(text: str):
     body_lines = lines[idx:]
     for i, raw in enumerate(body_lines):
         s = raw.strip()
-        if re.match(r"^出處(\s|（|\(|：|$)", s):
+        if re.match(r"^(出處|附錄|檔案紀錄)(\s|（|\(|：|:|$)", s):
             break
         prev_blank = (i == 0) or (body_lines[i - 1].strip() == "")
         next_blank = (i == len(body_lines) - 1) or (body_lines[i + 1].strip() == "")
