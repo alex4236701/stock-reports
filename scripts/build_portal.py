@@ -420,6 +420,47 @@ def render_stress_lines_html(lines: list[str]) -> str:
     close_lists()
     return "\n".join(out)
 
+def render_staggered_ticks(ticks: list, min_gap: float = 13.5):
+    """Arrange ruler ticks into up to 3 vertical rows so nearby labels never collide.
+    Each tick: {'pos': float, 'cls': str, 'text': str, 'prefer_low': bool}
+    Returns (ticks_html, max_row_index) where max_row_index is 0, 1, or 2.
+    """
+    ordered = sorted(ticks, key=lambda t: (t["pos"], 1 if t.get("prefer_low") else 0))
+    rows = [[], [], []]
+
+    def can_fit(row_idx, pos):
+        return all(abs(pos - placed["pos"]) >= min_gap for placed in rows[row_idx])
+
+    for t in ordered:
+        placed = False
+        if not can_fit(0, t["pos"]) and not t.get("prefer_low"):
+            colliding = [p for p in rows[0] if abs(t["pos"] - p["pos"]) < min_gap]
+            if len(colliding) == 1 and colliding[0].get("prefer_low") and can_fit(1, colliding[0]["pos"]):
+                moved = colliding[0]
+                rows[0].remove(moved)
+                rows[1].append(moved)
+                rows[0].append(t)
+                placed = True
+        if not placed:
+            for r_idx in range(3):
+                if can_fit(r_idx, t["pos"]):
+                    rows[r_idx].append(t)
+                    placed = True
+                    break
+        if not placed:
+            rows[2].append(t)
+
+    max_row = 2 if rows[2] else (1 if rows[1] else 0)
+    parts = []
+    for r_idx, row_ticks in enumerate(rows):
+        row_cls = "" if r_idx == 0 else f" tick-row{r_idx + 1}"
+        for t in row_ticks:
+            pos = max(3.5, min(96.5, t["pos"]))
+            cls = f"ruler-tick {t['cls']}{row_cls}".strip()
+            parts.append(f'<div class="{cls}" style="left:{pos:.1f}%">{t["text"]}</div>')
+    return "\n        ".join(parts), max_row
+
+
 def build_valuation_html(vz: dict) -> str:
     if not vz:
         return ""
@@ -450,6 +491,13 @@ def build_valuation_html(vz: dict) -> str:
 
     note_html = f"<div class='val-note'>{html.escape(vz['note'])}</div>" if vz.get("note") else ""
 
+    val_ticks_html, val_max_row = render_staggered_ticks([
+        {"pos": p_cheap, "cls": "", "text": f"${vz['cheap']:.2f}", "prefer_low": False},
+        {"pos": p_mid,   "cls": "mid-tick", "text": f"▲ 中樞 ${vz['mid']:.2f}", "prefer_low": True},
+        {"pos": p_hot,   "cls": "", "text": f"${vz['hot']:.2f}", "prefer_low": False},
+    ])
+    val_wrap_cls = "ruler-wrap" + (f" has-row{val_max_row + 1}" if val_max_row > 0 else "")
+
     return f"""
     <section class="panel-card val-panel">
       <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
@@ -468,7 +516,7 @@ def build_valuation_html(vz: dict) -> str:
           <div><span class="dot red"></span>過熱線 <strong>&ge; ${vz['hot']:.2f}</strong></div>
         </div>
       </div>
-      <div class="ruler-wrap">
+      <div class="{val_wrap_cls}">
         <div class="ruler-pin cur-pin" id="valCurPin" style="left:{p_cur:.1f}%">
           <div class="pin-tag" id="valCurPinTag">現價 ${vz['current']:.2f}</div>
           <div class="pin-line"></div>
@@ -478,9 +526,7 @@ def build_valuation_html(vz: dict) -> str:
           <div class="r-zone r-fair" style="width:{p_hot - p_cheap:.1f}%"><span>合理區</span></div>
           <div class="r-zone r-hot" style="width:{100 - p_hot:.1f}%"><span>過熱區</span></div>
         </div>
-        <div class="ruler-tick" style="left:{p_cheap:.1f}%">${vz['cheap']:.2f}</div>
-        <div class="ruler-tick mid-tick" style="left:{p_mid:.1f}%">▲ 中樞 ${vz['mid']:.2f}</div>
-        <div class="ruler-tick" style="left:{p_hot:.1f}%">${vz['hot']:.2f}</div>
+        {val_ticks_html}
       </div>
       {note_html}
       {scenarios_html}
@@ -515,6 +561,14 @@ def build_stress_ruler_html(rl: dict) -> str:
     c_panic = p_pl + w_panic / 2
     c_entry = p_el + w_entry / 2
 
+    st_ticks_html, st_max_row = render_staggered_ticks([
+        {"pos": c_panic, "cls": "purple-tick", "text": f"${rl['panic_low']:g}–{rl['panic_high']:g}", "prefer_low": False},
+        {"pos": c_entry, "cls": "green-tick",  "text": f"${rl['entry_low']:g}–{rl['entry_high']:g}", "prefer_low": False},
+        {"pos": p_mid,   "cls": "mid-tick",    "text": f"▲ 中樞 ${rl['mid']:.2f}", "prefer_low": True},
+        {"pos": p_sl,    "cls": "red-tick",    "text": f"${rl['sell_low']:g}+", "prefer_low": False},
+    ])
+    st_wrap_cls = "ruler-wrap st-ruler-wrap" + (f" has-row{st_max_row + 1}" if st_max_row > 0 else "")
+
     return f"""
       <div class="st-ruler-legend">
         <div><span class="dot purple"></span>極端加碼 <strong>${rl['panic_low']:g}–${rl['panic_high']:g}</strong></div>
@@ -522,7 +576,7 @@ def build_stress_ruler_html(rl: dict) -> str:
         <div><span class="dot blue"></span>校準中樞 <strong>${rl['mid']:.2f}</strong></div>
         <div><span class="dot red"></span>過熱賣出 <strong>${rl['sell_low']:g}–${rl['sell_high']:g}+</strong></div>
       </div>
-      <div class="ruler-wrap st-ruler-wrap">
+      <div class="{st_wrap_cls}">
         <div class="ruler-pin cur-pin" id="stCurPin" style="left:{p_cur:.1f}%">
           <div class="pin-tag" id="stCurPinTag">現價 ${rl['current']:.2f}</div>
           <div class="pin-line"></div>
@@ -535,10 +589,7 @@ def build_stress_ruler_html(rl: dict) -> str:
           <div class="r-zone r-fair" style="width:{w_wait:.1f}%"><span>觀望區</span></div>
           <div class="r-zone r-hot" style="width:{w_sell:.1f}%"><span>過熱賣出區</span></div>
         </div>
-        <div class="ruler-tick purple-tick" style="left:{c_panic:.1f}%">${rl['panic_low']:g}–{rl['panic_high']:g}</div>
-        <div class="ruler-tick green-tick" style="left:{c_entry:.1f}%">${rl['entry_low']:g}–{rl['entry_high']:g}</div>
-        <div class="ruler-tick mid-tick" style="left:{p_mid:.1f}%">▲ ${rl['mid']:.2f}</div>
-        <div class="ruler-tick red-tick" style="left:{p_sl:.1f}%">${rl['sell_low']:g}+</div>
+        {st_ticks_html}
       </div>
     """
 
@@ -1181,6 +1232,8 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   .live-chg.down {{ color: var(--red); }}
 
   .ruler-wrap {{ position: relative; margin: 16px 0 38px 0; }}
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 {{ margin-bottom: 62px; }}
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 {{ margin-bottom: 84px; }}
   .ruler-bar {{ display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }}
   .r-zone {{ display: flex; align-items: center; justify-content: center; }}
   .r-cheap {{ background: linear-gradient(90deg, #059669, #10b981); }}
@@ -1189,7 +1242,11 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   .ruler-pin {{ position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }}
   .pin-tag {{ background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }}
   .pin-line {{ width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }}
-  .ruler-tick {{ position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; }}
+  .ruler-tick {{ position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }}
+  .ruler-tick.tick-row2 {{ bottom: -46px; }}
+  .ruler-tick.tick-row2::before {{ content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }}
+  .ruler-tick.tick-row3 {{ bottom: -68px; }}
+  .ruler-tick.tick-row3::before {{ content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }}
   .mid-tick {{ color: var(--accent); font-weight: 700; }}
   .val-note {{ font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }}
   .sc-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }}
