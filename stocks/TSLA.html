@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>TSLA 投資研究閱讀儀表板｜Tesla, Inc.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" selected>TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">TSLA</span>
+        <span class="co-name">Tesla, Inc.</span>
+        <span class="badge tone-red" id="hdrZoneBadge">過熱區</span>
+        <span class="co-sub">電動車暨儲能大廠，押注自駕計程車與人形機器人｜2026-12-09</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (10)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (35)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">基準股價（12/08 盤中）</div>
+          <div class="kpi-val">$357.93</div>
+          <div class="kpi-sub">離高點 $489.88 差 26.9%｜比中樞貴 78.6%</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">$280.46 億</div>
+          <div class="kpi-sub">年減 0.17%｜服務 +32.5%、儲能 -15.6%</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">毛利率 / 營業利益率</div>
+          <div class="kpi-val">19.59% / 2.56%</div>
+          <div class="kpi-sub">本業利潤只有一年前 44%，營業費用年增 39%</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">單季自由現金流</div>
+          <div class="kpi-val">$15.31 億</div>
+          <div class="kpi-sub">靠應付款與預收款撐起｜扣 SBC 僅 $3.66 億</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">FSD 付費用戶</div>
+          <div class="kpi-val">174 萬</div>
+          <div class="kpi-sub">年增 67.3%｜年化訂閱收入近 $10 億</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">178.0 倍</div>
+          <div class="kpi-sub">分母 EPS $2.01（年增預估 +16.9%）</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$357.93</span>
+            <span class="badge tone-amber" id="valZoneBadge">過熱區</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $357.93</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $160.29</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$200.37</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $240.44</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:98.0%">
+          <div class="pin-tag" id="valCurPinTag">現價 $357.93</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:19.0%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:52.6%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:28.4%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:19.0%">$160.29</div>
+        <div class="ruler-tick mid-tick" style="left:45.3%">▲ 中樞 $200.37</div>
+        <div class="ruler-tick" style="left:71.6%">$240.44</div>
+      </div>
+      <div class='val-note'>中樞採 2022–2025 年底預估本益比中位數 99.65 倍（已剔除 2021 熱潮）；若再拿掉 2025 年底 222.60 倍，中樞降至 $140.43</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (69.8x)</div>
+              <div class="sc-price">$110.35</div>
+              <div class="sc-diff">-69.2%</div>
+            </div>
+            
+            <div class="sc-item tone-red">
+              <div class="sc-name">剔除2025中樞 (69.8x)</div>
+              <div class="sc-price">$140.43</div>
+              <div class="sc-diff">-60.8%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (99.65x)</div>
+              <div class="sc-price">$200.37</div>
+              <div class="sc-diff">-44.0%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$440.00</div>
+              <div class="sc-diff">+22.9%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (222.6x)</div>
+              <div class="sc-price">$509.76</div>
+              <div class="sc-diff">+42.4%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-red">操作態度</span>
+            <strong class="st-verdict-text">直接略過（現價高出校準中樞 111.5%，賠率嚴重不對稱）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-08 盤中 $361.47｜已自高點 $489.88 回檔 26.2%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$125–$145</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$295–$315</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$170.91</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$380–$440+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:70.6%">
+          <div class="pin-tag" id="stCurPinTag">現價 $361.47</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:4.2%"></div>
+          <div class="r-zone r-panic" style="width:5.6%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:42.1%"></div>
+          <div class="r-zone r-cheap" style="width:5.6%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:18.2%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:24.2%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:7.0%">$125–145</div>
+        <div class="ruler-tick green-tick" style="left:54.7%">$295–315</div>
+        <div class="ruler-tick red-tick" style="left:75.8%">$380+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:17.1%">▲ 中樞 $170.91</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$125 – $145</div>
+          <div class="az-sub">65–72x｜對應標準循環修正 $136 附近的崩盤撿屍備案</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$170.91</div>
+          <div class="az-sub">85.0x｜剔除 2021 與 2025 狂潮年，較原中樞下修 14.7%</div>
+        </div>
+        
+        <div class="az-item tone-amber">
+          <div class="az-label">題材波段極小倉帶</div>
+          <div class="az-price mono">$295 – $315</div>
+          <div class="az-sub">52 週低點支撐｜非基本面便宜價，限 1/5 倉、破 $290 硬停損</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批出場區</div>
+          <div class="az-price mono">$380 – $440</div>
+          <div class="az-sub">券商下修後目標至中位數｜持股反彈至此區分批減碼鎖利</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$212.75</strong>
+          <span class="crash-diff">現價 -41.1%（高點 -56.6%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$136.00</strong>
+          <span class="crash-diff">現價 -62.4%（高點 -72.2%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$84.50</strong>
+          <span class="crash-diff">現價 -76.6%（高點 -82.8%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>既有保固負債估計單季暴增 <span class='num'>12.20 億美元</span>（去年同季 <span class='num'>4.07 倍</span>），汽車殘值保證曝險 9 個月膨脹 <span class='num'>28%</span> 至 <span class='num'>44.2 億美元</span>。</li><li>扣掉股票酬勞後近四季自由現金流已轉負 <span class='num'>-$9.97 億</span>，Q3 轉正靠應付款與預收款灌水 <span class='num'>$25.90 億</span>，另有 <span class='num'>$36.67 億</span>未付設備款。</li><li>封面股數 <span class='num'>39.53 億</span>與 EPS 稀釋股數 <span class='num'>35.41 億</span>存在 <span class='num'>4.12 億</span>股口徑斷層，且 CEO 新酬勞千億未認列費用不能抵稅。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>FSD 自駕軟體付費用戶達 174 萬（年增 <span class='num'>67.3%</span>），北美新車交車付費訂閱率破 <span class='num'>75%</span>，年化訂閱收入逼近 <span class='num'>10 億美元</span>。</li><li>儲能長約能見度高：剩餘履約義務 <span class='num'>107.3 億美元</span>、預收款季增 <span class='num'>42.9%</span> 至 <span class='num'>33.0 億美元</span>，2027 年 Megapack 產能幾乎賣完。</li><li>服務與其他部門營收年增 <span class='num'>32.5%</span> 至 <span class='num'>46.05 億美元</span>，部門毛利率衝上歷史新高 <span class='num'>15.94%</span>，存量車隊變現進入收割期。</li><li>帳上現金與短期投資達 <span class='num'>454.47 億美元</span>（另有 <span class='num'>300 億美元</span>未動用信貸），母公司幾乎無負債，最撐得住價格戰與重資本投資。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>本業獲利大幅縮水：Q3 營業利益率僅剩 <span class='num'>2.56%</span>（年減 <span class='num'>55.8%</span>），營業費用年增 <span class='num'>39%</span> 至 <span class='num'>47.76 億美元</span>且仍將續漲至新產品商業化。</li><li>電動車本業被比亞迪拉開差距：Q3 全球純電市占 <span class='num'>11%</span> 落後比亞迪 <span class='num'>17%</span>，歐洲 1–10 月被多賣 <span class='num'>18.3%</span>，美中兩大市場營收同步衰退。</li><li>現價 <span class='num'>178 倍</span>遠期本益比九成以上都在買自駕與機器人選擇權；若只用比亞迪 <span class='num'>12.87 倍</span>車廠估值換算，每股僅約 <span class='num'>$25.87</span>。</li><li>12/07 與 SpaceX 合併破局，千億美元級 Terafab 晶片廠分攤未定；2026 年資本支出約 <span class='num'>200 億美元</span>，近四季扣股票酬勞自由現金流已轉負。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-15</div><div class="tl-event">歐盟 TCMV 會議：可能表決全歐盟放行 FSD（否決則已放行國半年後撤銷）</div></div><div class="tl-item"><div class="tl-date">2027-01-03</div><div class="tl-event">美國新國會就任（民主黨掌控參眾兩院，觀察對馬斯克企業監管與合約調查）</div></div><div class="tl-item"><div class="tl-date">2027-01-18</div><div class="tl-event">法國 Choose France 峰會（預計公布比亞迪收購 Hambach 廠細節）</div></div><div class="tl-item"><div class="tl-date">2027-01-27</div><div class="tl-event">Tesla 2026 Q4 財報（估：緊盯營業利益是否轉虧、Q4 資本支出與 2027 指引）</div></div><div class="tl-item"><div class="tl-date">2027-03 底</div><div class="tl-event">比亞迪與陽光電源 2026 年報（估：驗證汽車與儲能毛利率擠壓）</div></div><div class="tl-item"><div class="tl-date">2027 Q2</div><div class="tl-event">馬斯克預告自駕計程車營收開始明顯顯現（關鍵驗證點）</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>特斯拉是「賣車賺現金、拿去押自駕和機器人」的公司，股價幾乎全押在還沒賺錢的未來。好事：自駕軟體付費用戶 174 萬、儲能訂單排到 2027 年。壞事：最近一季營業利益率只剩 <span class='num'>2.56%</span>，營業費用一年多 <span class='num'>39%</span>；12 月 7 日和 SpaceX 合併破局，股價單日跌 <span class='num'>10.36%</span>。第四階段算合理價時，今天的獲利只撐得起低倍數，其餘要靠自駕成真。</div></div></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>特斯拉賣車跟比亞迪（港股 1211）搶，儲能跟陽光電源（深圳 300274）搶；對比亞迪 1 勝 1 平 4 輸，對陽光電源 2 勝 2 平 2 輸。好事：特斯拉錢最多，輔助駕駛測試贏比亞迪。壞事：2026 年 1 到 10 月比亞迪在歐洲多賣 <span class='num'>18.32%</span>；儲能前三季出貨陽光電源 41 GWh，多過特斯拉的 36.0 GWh。第四階段賣車這塊不該給比其他車廠高的倍數。</div></div></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>特斯拉 2026 年第三季表面打敗預期，本業賺錢的能力其實沒變好。壞事：本業賺的錢 <span class='num'>7.18 億美元</span>，和分析師預期幾乎一樣，只有一年前的 <span class='num'>44%</span>；現金流轉正，主要靠資本支出少花，和應付帳款、預收款增加。好事：自駕軟體付費用戶一季多 <span class='num'>17.57%</span>，儲能已簽約、還沒交貨的合約 <span class='num'>107.3 億美元</span>。下一步算合理價（第四階段）時，不該把這季的現金流當常態，估價用的倍數（股價是每股盈餘的幾倍）不宜給高。</div></div></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>特斯拉現價 <span class='num'>357.93 美元</span>在過熱區。三區：便宜低於 <span class='num'>160.29 美元</span>，合理到不到 <span class='num'>240.44 美元</span>（中樞 <span class='num'>200.37 美元</span>），過熱 <span class='num'>240.44 美元</span>以上。前提是特斯拉 2022 到 2025 年底的預估本益比（股價是未來一年每股盈餘的幾倍）中位數 <span class='num'>99.65 倍</span>。壓低價格的是本業利潤第三季只有一年前同季的 <span class='num'>44%</span>；撐住現價的是市場相信自駕計程車和機器人會賺大錢：分析師目標價中位數 <span class='num'>440 美元</span>，用共識拆出的一年後每股盈餘換算是 <span class='num'>166.94 倍</span>。如果自駕計程車真的照時程賺到錢，這三區就算低了。</div></div></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">1. 馬斯克持股 19.8%（9 月底；…</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">2. 和 SpaceX 的交易：特斯拉 …</a><a class="toc-link" href="#s1-sec-9" data-target="s1-sec-9">1. 2026 年第二季買一家沒具名的 …</a><a class="toc-link" href="#s1-sec-10" data-target="s1-sec-10">2. 加州車輛管理局（DMV）認定「Au…</a><a class="toc-link" href="#s1-sec-11" data-target="s1-sec-11">3. 美國國際貿易委員會（USITC，負…</a><a class="toc-link" href="#s1-sec-12" data-target="s1-sec-12">1. 加州民權局告特斯拉種族歧視：法官 …</a><a class="toc-link" href="#s1-sec-13" data-target="s1-sec-13">2. 佛州 Benavides（死者家屬…</a><a class="toc-link" href="#s1-sec-14" data-target="s1-sec-14">3. 證券集體訴訟（德州西區聯邦法院，2…</a><a class="toc-link" href="#s1-sec-15" data-target="s1-sec-15">4. NHTSA 對 Cybercab …</a><a class="toc-link" href="#s1-sec-16" data-target="s1-sec-16">另外查的兩件</a><a class="toc-link" href="#s1-sec-17" data-target="s1-sec-17">1. 碳權：2025 年 7 月《大而美…</a><a class="toc-link" href="#s1-sec-18" data-target="s1-sec-18">2. 電動車抵稅：2025 年 9 月 …</a><a class="toc-link" href="#s1-sec-19" data-target="s1-sec-19">3. 關稅：最高法院判 IEEPA 關稅…</a><a class="toc-link" href="#s1-sec-20" data-target="s1-sec-20">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>TSLA 快速看懂　第1階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：TSLA_快速看懂_第1階段_2026-12-09.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-09，股價用 2026-12-08 美東 11:40 盤中 355.80 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>特斯拉是「賣車賺現金、拿去押自駕和機器人」的公司，股價幾乎全押在還沒賺錢的未來。好事：自駕軟體付費用戶 174 萬、儲能訂單排到 2027 年。壞事：最近一季營業利益率只剩 <span class='num'>2.56%</span>，營業費用一年多 <span class='num'>39%</span>；12 月 7 日和 SpaceX 合併破局，股價單日跌 <span class='num'>10.36%</span>。第四階段算合理價時，今天的獲利只撐得起低倍數，其餘要靠自駕成真。</div></div>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>特斯拉（Tesla，代號 TSLA）2003 年 7 月成立，2010 年 6 月上市。馬斯克（Elon Musk）從 2008 年 10 月起當執行長。它以純電動車起家，現在靠較平價的 Model 3、Model Y（特斯拉賣最多的兩款車）撐起銷量，第三季交車裡這兩款占 <span class='num'>98.30%</span>。</p>
+<p class='body-para'><strong class='leadin'>現在它的生意很簡單：</strong>約九成營收（<span class='num'>89.73%</span>）還是汽車相關，包括賣新車、二手車、維修和充電，但公司把未來押在自駕計程車、人形機器人和自己做晶片。最大的轉折有兩個：</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>本業停滯：</strong>全年營收從 2024 年的 <span class='num'>976.90 億美元</span>掉到 2025 年的 <span class='num'>948.27 億美元</span>，是上市後第一次年度衰退；2025 年全球純電車銷量也被中國比亞迪（BYD，中國最大電動車廠）超過。</li>
+<li><strong class='leadin'>押注未來，費用暴衝：</strong>2026 年第三季研發費 <span class='num'>27.61 億美元</span>，比一年前多 <span class='num'>69%</span>，公司把錢砸在自駕、機器人和自己做晶片。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>最近一件大事是 2026 年 12 月 7 日：</strong>特斯拉公告和 SpaceX（馬斯克的火箭與衛星公司，已上市）的合併談判破局，兩邊談不攏價錢。股價當天從 <span class='num'>410.65 美元</span>跌到 <span class='num'>368.12 美元</span>（−<span class='num'>10.36%</span>），把 11 月底傳出合併消息後的漲幅吐回去。</p>
+<p class='body-para'><strong class='leadin'>股價時點：</strong>2026 年 12 月 8 日美東 11:40 盤中 <span class='num'>355.80 美元</span>，比前一天收盤再跌 <span class='num'>3.35%</span>；市值約 1.41 兆美元，比一年來最高收盤 <span class='num'>489.88 美元</span>（2025 年 12 月 16 日）低 <span class='num'>27.37%</span>。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>光賣新車就占七成以上的營收，而且沒在長；真正在長的是「服務與其他」，儲能這一季被一次性退款拖累。對股價來說，本業撐不起現在的市值，要看自駕軟體能不能變成新的固定收入。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最大的老本行是賣車：</strong>2026 年第三季汽車銷售 <span class='num'>200.94 億美元</span>，占全公司營收 <span class='num'>280.46 億美元</span>的 <span class='num'>71.65%</span>。季增 <span class='num'>0.44%</span>、年增 −<span class='num'>1.3%</span>；2025 全年占 <span class='num'>69.41%</span>。交車 486,532 輛，幾乎全是 Model 3 和 Model Y（兩款主力車）。高價的 Model S、Model X 在 2026 年年中停產；媒體報導 Cybertruck（電動皮卡）也會在 2027 年年中停產，讓產線給 Cybercab（沒有方向盤和踏板的自駕計程車）。</li>
+<li><strong class='leadin'>長最快的是服務與其他：</strong><span class='num'>46.05 億美元</span>，占 <span class='num'>16.42%</span>。年增 <span class='num'>32.52%</span>，季增卻只有 <span class='num'>0.52%</span>。裡面是二手車、保養維修、超級充電站（特斯拉自己的快充網）收費、保險，還有剛起步的自駕計程車。10-Q（每季交給證管會的財報）說年增主要來自二手車、保養和充電。</li>
+<li><strong class='leadin'>儲能這季倒退：</strong>儲能 <span class='num'>28.81 億美元</span>，占 <span class='num'>10.27%</span>。季增 −<span class='num'>8.22%</span>、年增 −<span class='num'>15.64%</span>。產品是 Megapack（賣給電力公司和資料中心的大型電池櫃）和 Powerwall（家用電池）。年減的 <span class='num'>5.34 億美元</span>裡，六成是一次性的：美國最高法院 2026 年 2 月判川普政府依《國際緊急經濟權力法》（IEEPA，總統拿來課關稅的法律）收的關稅不合法，特斯拉拿回關稅，但依合約要退 <span class='num'>3.39 億美元</span>給儲能客戶，直接從營收扣掉。扣掉這筆，儲能營收仍年減 <span class='num'>5.71%</span>，因為每台 Megapack 平均賣價下降、Powerwall 裝得少。</li>
+<li><strong class='leadin'>快消失的碳權收入：</strong>法規碳權（賣給沒達到環保標準的車廠，讓它們免罰）只剩 <span class='num'>1.13 億美元</span>，年增 −<span class='num'>72.9%</span>。這季原本認列約 <span class='num'>5.88 億美元</span>，但有 <span class='num'>4.75 億美元</span>已交貨的碳權被買方依合約退回，扣掉後只剩 <span class='num'>1.13 億</span>（原因見第 5 題政府決定）。</li>
+<li><strong class='leadin'>各地區：</strong>美國 <span class='num'>124.95 億美元</span>，占 <span class='num'>44.55%</span>，年增 −<span class='num'>14.41%</span>；中國 <span class='num'>52.09 億美元</span>，年增 −<span class='num'>7.85%</span>；其他地區 <span class='num'>103.42 億美元</span>，年增 <span class='num'>31.85%</span>。美國掉最多，Counterpoint（研究機構）說特斯拉北美需求變弱，和 2025 年 9 月 30 日起聯邦電動車抵稅取消有關；長的是歐洲、亞太等其他市場。</li>
+<li><strong class='leadin'>還沒有營收的人形機器人：</strong>Optimus（特斯拉自己做的人形機器人）已在加州弗里蒙特工廠開始早期生產。馬斯克說大約一年後才能到每週 2 萬台，2027 年底前後才開始賣給外部公司。</li>
+<li><strong class='leadin'>FSD 訂閱這種固定收入，財報未單獨揭露：</strong>自駕軟體 FSD（Full Self-Driving，特斯拉要車主隨時監督的輔助駕駛軟體）有買斷也有每月訂閱，美國訂閱月費 <span class='num'>99 美元</span>。有效 FSD 用戶（買斷或訂閱付費的，不含免費試用）174 萬，比一年前的 104 萬多了七成；公司說付費用戶一半是訂閱。但訂閱營收混在汽車銷售裡，沒拆開。景氣變差時車賣得少，新加入的訂閱也會跟著變少。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>特斯拉從電池、晶片、車子做到充電和賣車，幾乎整條鏈自己來，好處是成本和軟體自己掌握，壞處是每一段都要自己砸錢。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游：</strong>電池芯主要買 Panasonic（日本松下）和寧德時代（CATL，全球最大電池廠），自己也在德州做電池，產能超過 40 GWh（十億瓦時，電池容量單位）。AI 晶片找三星（Samsung）合作。</li>
+<li><strong class='leadin'>下游：</strong>車子不經經銷商，直接賣給一般消費者；Megapack 賣給電力公司和資料中心，2026 年前三季馬斯克的 SpaceX 就買了 <span class='num'>6.26 億美元</span>。</li>
+<li><strong class='leadin'>比喻：</strong>像一家「自己種菜、自己開餐廳、還自己外送」的餐飲集團。成本自己掌握，但一個環節跟不上，整家店就卡住：公司第三季財報新聞稿說，電池供應就是限制車子產量的關卡。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>特斯拉真正有數字撐的優勢是「規模、充電網和自駕資料」，但電動車已經不是第一名，儲能是不是第一要看哪家機構怎麼算；毛利率也沒有往上走的趨勢，定價權偏弱。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>主要對手：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>比亞迪：</strong>在電動車和儲能兩個戰場都正面打，也是特斯拉儲能電池芯的供應商之一，算對手也是夥伴。</li>
+<li><strong class='leadin'>吉利（Geely，中國車廠集團）：</strong>電動車戰場，全球純電車第三名。</li>
+<li><strong class='leadin'>陽光電源（Sungrow，中國儲能和逆變器大廠）：</strong>儲能戰場。</li>
+<li>Waymo（Google 母公司 Alphabet 旗下的自駕計程車公司，沒有單獨上市）：自駕計程車戰場。</li>
+</ul>
+<li><strong class='leadin'>有數字的護城河是規模和網路：</strong>累計交車 1,020 萬輛，Model Y（主力休旅車）是 2026 年第三季全球賣最多的電動車（Counterpoint）；超級充電站 84,465 個充電頭；自駕軟體用戶 174 萬。</li>
+<li><strong class='leadin'>電動車已經不是第一：</strong>Counterpoint 算全球乘用純電車市占（只算純電，不算插電混合），2026 年第三季比亞迪 <span class='num'>17%</span>、特斯拉 <span class='num'>11%</span>、吉利 <span class='num'>10%</span>。2025 全年比亞迪純電車賣 2,256,714 輛，特斯拉 1,636,129 輛，比亞迪是特斯拉的 <span class='num'>1.38 倍</span>。Counterpoint 說比亞迪贏在價格便宜、車款多和海外擴張。</li>
+<li><strong class='leadin'>儲能排名兩家機構說法不同：</strong>Benchmark（電池研究機構）用 2025 年出貨量算，比亞迪 <span class='num'>13%</span>、特斯拉 <span class='num'>10%</span>、陽光電源 <span class='num'>9%</span>；Wood Mackenzie（能源顧問公司）的 2025 年排名，特斯拉第一、陽光電源第二、比亞迪第三。兩家第一名不同，是因為 Benchmark 算 2025 年出了多少貨；Wood Mackenzie 算 2025 年已經認列成營收的出貨，貨出了、但還沒算進營收的不算。特斯拉在北美最強，Wood Mackenzie 算 2024 年北美市占 <span class='num'>39%</span>。</li>
+<li><strong class='leadin'>公司自己說的護城河：</strong>馬斯克在 2026 年 10 月法說會說，沒有公司的自駕規模比得上特斯拉。對一下事實只對一半：Waymo（Google 旗下自駕計程車）在 15 個都會區營運，車隊 4,000 輛以上，每週超過 50 萬趟付費行程；特斯拉在 8 個都會區，社群追蹤的無人車約 670 輛，公司沒公布車隊數。特斯拉贏在路上車多、資料多，輸在真正無人載客的規模。</li>
+<li><strong class='leadin'>漲價能力看最近四季帳面毛利率（毛利除以營收）：</strong></li>
+<ul class='sub-list'>
+<li>2025 年第四季 <span class='num'>20.12%</span></li>
+<li>2026 年第一季 <span class='num'>21.08%</span></li>
+<li>2026 年第二季 <span class='num'>16.83%</span></li>
+<li>2026 年第三季 <span class='num'>19.59%</span></li>
+</ul>
+</ul>
+<p class='lead-para'>第二季下滑，公司列的原因（和去年同季比）是車子平均售價降低、碳權變少、儲能電池芯有瑕疵要多提保固。第三季回升，一次性項目幾乎互相抵掉：關稅淨好處 <span class='num'>4.47 億美元</span>，但碳權被買方依合約退回、從營收扣掉 <span class='num'>4.75 億美元</span>，合計約 −<span class='num'>0.28 億美元</span>。所以回升主要來自本業：財務長說不含碳權的汽車毛利率從 <span class='num'>16.3%</span> 升到 <span class='num'>18.1%</span>，因為毛利較高的亞太交車比重變大。另外供應商同意賠電池芯保固費用，金額沒揭露。</p>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>錢很多、借款很少，倒不了；但賺錢能力一路往下，2026 年的大投資把自由現金流壓到很薄。這家公司的風險不在倒閉，在「花大錢買的未來來得太慢」。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收停在原地：</strong></li>
+<ul class='sub-list'>
+<li>2023 年 <span class='num'>967.73 億美元</span>，年增 <span class='num'>18.8%</span></li>
+<li>2024 年 <span class='num'>976.90 億美元</span>，年增 <span class='num'>0.95%</span></li>
+<li>2025 年 <span class='num'>948.27 億美元</span>，年增 −<span class='num'>2.93%</span></li>
+<li>2026 年前三季 <span class='num'>786.69 億美元</span>，年增 <span class='num'>12.5%</span>，但這是因為 2025 年第一季各工廠同時停工換新款 Model Y，比較基期低</li>
+<li>2026 年第三季 <span class='num'>280.46 億美元</span>，年增 −<span class='num'>0.17%</span></li>
+</ul>
+<li><strong class='leadin'>毛利率持平，營業利益率腰斬再腰斬：</strong>帳面毛利率 2023 年 <span class='num'>18.25%</span>、2025 年 <span class='num'>18.03%</span>，第三季 <span class='num'>19.59%</span>。營業利益率（本業賺的錢除以營收）卻一路掉：</li>
+<ul class='sub-list'>
+<li>2023 年 <span class='num'>9.19%</span></li>
+<li>2024 年 <span class='num'>7.24%</span></li>
+<li>2025 年 <span class='num'>4.59%</span></li>
+<li>2026 年第三季 <span class='num'>2.56%</span></li>
+</ul>
+</ul>
+<p class='lead-para'><strong class='leadin'>問題不在賣東西的利潤，而在營業費用：</strong>第三季 <span class='num'>47.76 億美元</span>，比一年前多 <span class='num'>39%</span>。拆部門看，汽車與服務部門毛利率反而從 <span class='num'>16.1%</span> 升到 <span class='num'>18.0%</span>，所以不是賣車那塊的毛利在拖累，是研發、管理費和股票酬勞變大。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>自由現金流（營業現金流減資本支出，不含買專利等無形資產）：</strong></li>
+<ul class='sub-list'>
+<li>2023 年 <span class='num'>43.57 億美元</span></li>
+<li>2024 年 <span class='num'>35.81 億美元</span></li>
+<li>2025 年 <span class='num'>62.20 億美元</span></li>
+<li>最近四季合計 <span class='num'>33.03 億美元</span>，第二季一度是 −<span class='num'>10.92 億</span></li>
+</ul>
+</ul>
+<p class='body-para'>公司說 2026 年資本支出約 <span class='num'>200 億美元</span>，比 2025 年的 <span class='num'>85.27 億</span>多一倍以上，錢花在算力、晶片和新工廠。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現金很多、借款很少：</strong>2026 年 9 月底現金加債券型短期投資 <span class='num'>454.47 億美元</span>；借款本金 <span class='num'>92.8 億美元</span>，幾乎全是只能拿車貸、租賃資產或中國子公司資產追償的「無追索」借款，母公司要背的只有 <span class='num'>200 萬美元</span>。另外持有 SpaceX 股票，9 月底市值 <span class='num'>28.65 億美元</span>，上市後的禁售 2026 年 12 月到期；比特幣 11,509 顆，市值 <span class='num'>9.62 億美元</span>，這兩樣不算進現金。</li>
+<li><strong class='leadin'>應收帳款總額沒問題：</strong>從 2025 年底到 2026 年 9 月底只多 <span class='num'>1.3%</span>（<span class='num'>46.36 億美元</span>），比前三季營收年增 <span class='num'>12.5%</span> 慢；集中在誰身上另見第 5 題客戶集中。</li>
+<li><strong class='leadin'>股利與買回：</strong>沒有發股利，也沒買回庫藏股（10-K 寫沒發過股利；買回查 10-K、10-Q 都沒有），所以流通股不會因此減少。</li>
+<li><strong class='leadin'>上一輪谷底：</strong>2021 年 11 月 4 日收盤高點 <span class='num'>409.97 美元</span>，到 2023 年 1 月 3 日 <span class='num'>108.10 美元</span>，跌掉 <span class='num'>73.63%</span>。那一輪營收沒掉（2023 年還年增 <span class='num'>18.8%</span>），掉的是毛利率：特斯拉大降價，帳面毛利率從 2022 年的 <span class='num'>25.6%</span> 掉到 2023 年的 <span class='num'>18.25%</span>。之後 2024 年 12 月到 2025 年 4 月又跌 <span class='num'>53.77%</span>。壞情況的參考：市場不信未來故事時，股價可以砍掉一半以上。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三個動能都還在「快要成真」階段，三個風險裡最大的是費用暴增和自駕監管。地雷五項裡，控制權和重大事件要盯。</div></div>
+<p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>動能一 FSD（要人監督的自駕軟體）打開歐洲和中國：</strong>歐盟車輛技術委員會（TCMV，歐盟各國代表投票決定車輛法規的會議）12 月 15 日開會，議程寫「可能表決」全歐盟核准；目前 12 國已放行，法國表態會投贊成。中國 12 月 4 日起對部分車款更新這套軟體，特斯拉說拿到「部分核准」，但哪部分沒說；一次買斷 64,000 人民幣。公司說 FSD 是車子賣得動的最大原因，第三季北美新車超過 <span class='num'>75%</span> 加購訂閱。</li>
+<li><strong class='leadin'>動能二自駕計程車放大：</strong>已在 8 個都會區營運，Cybercab（無方向盤的自駕計程車）已在德州載客。公司目標 2026 年底前開始把 Cybercab 賣給個人車主；另外 2027 年第二季前後，讓一般車主自己的特斯拉也加入載客車隊。</li>
+<li><strong class='leadin'>動能三儲能：</strong>法說會說 2027 年的 Megapack 幾乎賣完，德州新工廠年產能 50 GWh（十億瓦時）已開工，資料中心是大買家。</li>
+<li><strong class='leadin'>風險一費用暴增：</strong>營業費用一年多 <span class='num'>39%</span>，2026 年資本支出約 <span class='num'>200 億美元</span>，晶片廠 Terafab（特斯拉和 SpaceX 合建的晶片工廠）馬斯克說總投資不會少於數百億美元，兩家各出多少還沒定；財務長說營業費用會繼續逐季增加。</li>
+<li><strong class='leadin'>風險二本業被中國對手追上：</strong>純電車市占已被比亞迪（中國電動車龍頭）拉開，美國抵稅取消後美國營收一年少 <span class='num'>14.41%</span>。</li>
+<li><strong class='leadin'>風險三自駕監管和官司：</strong>美國國家公路交通安全管理局（NHTSA）正在查核特斯拉自己證明 Cybercab 合乎安全標準的過程（查核期間 Cybercab 照常載客）、自駕計程車在學校區超速，以及低能見度時的 FSD；歐盟表決若被否決，已放行的國家半年後也要撤銷。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>稀釋和借款沒大問題；控制權（馬斯克和自己公司的交易、質押）和重大事件（加州種族歧視案、自駕監管）要盯，最該盯的是加州歧視案什麼時候定案。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（查過的沒問題，部分未查）：</strong>已發的股票九個月多 <span class='num'>5.4%</span>；新酬勞方案未查出最後會給多少，要看達標，之後每季看 10-Q 認列多少費用。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>查過的一半：</strong>2026 年 9 月底流通股 <span class='num'>39.53 億</span>股，比 2025 年底 <span class='num'>37.51 億</span>股多 <span class='num'>5.4%</span>。主因是馬斯克 2018 年的股票選擇權（約定價格買股票的權利）在 2026 年第二季行使，新增約 <span class='num'>2.86 億</span>股；同時 2025 年 8 月給的 <span class='num'>9,600 萬股</span>臨時獎勵作廢。股票報酬費用最近四季 <span class='num'>43.0 億美元</span>，占營收 <span class='num'>4.15%</span>；通用汽車（GM）2025 年只占 <span class='num'>0.2%</span>，福特約 <span class='num'>0.27%</span>，特斯拉高出一大截。</p>
+<p class='body-para'><strong class='leadin'>還算不出的一半：</strong>2025 年給馬斯克的新酬勞方案有 <span class='num'>4.237 億</span>股限制股（占流通股 <span class='num'>10.72%</span>），要市值和營運目標達成才拿到。會計上這些股票的價值要分年記成費用（叫攤提），壓低帳面獲利但不花現金。公司判斷會達標的部分還有 <span class='num'>97.4 億美元</span>沒記；判斷不會達標的部分若達標，要再記 <span class='num'>1,058 億</span>到 <span class='num'>1,204 億美元</span>，現在算不出。另外買一家 AI 硬體公司有 <span class='num'>17.3 億美元</span>股票要達到里程碑才給（細節見下面重大事件）。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>控制權與關係人交易（部分有問題）：</strong>馬斯克同時是 SpaceX 的執行長和大股東，特斯拉和他的公司交易越來越多，價格公不公平要靠董事會把關。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>只有一種普通股，沒有超級投票權。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>1. 馬斯克持股 19.8%（9 月底；公司算比例時，分母不含新酬勞方案還沒給他的股票），其中 2.075 億股質押借錢，占他持股約三成。公司規定執行長質押借款不得超過 35 億美元，也不得超過質押股票市值的 25%。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>2. 和 SpaceX 的交易：特斯拉 2026 年 3 月 12 日花約 20 億美元買 SpaceX 股票；SpaceX 前三季買 6.26 億美元 Megapack，9 月底還欠特斯拉 7.29 億美元。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 1 月 27 日（第三方預估）第四季財報看關係人交易和 SpaceX 持股處理。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>客戶集中（部分有問題）：</strong>營收沒有大客戶，但應收帳款有一成多集中在 SpaceX，萬一馬斯克的公司之間關係生變，特斯拉收錢會受影響。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>賣給一般消費者為主，10-K 沒有揭露任何占營收一成以上的客戶，2025 年底也沒有單一對象占應收帳款一成以上。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>2026 年 9 月底 SpaceX 欠特斯拉 <span class='num'>7.29 億美元</span>，占應收帳款 <span class='num'>46.36 億美元</span>的 <span class='num'>15.72%</span>。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>第四季 10-K 的應收帳款和關係人附註。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>借款與資金（沒問題）：</strong>借款本金 <span class='num'>92.8 億美元</span>幾乎全是無追索。2026 年 9 月新簽 <span class='num'>300 億美元</span>信貸額度還沒動用，公司說 2026 年不打算動用。表外承諾（沒列在借款裡、但將來可能要付的錢）：特斯拉對部分車子保證日後的轉售價，最多可能要補 <span class='num'>44.2 億美元</span>，租約未來要付 <span class='num'>77.14 億美元</span>（2025 年底），對 <span class='num'>454.47 億美元</span>現金來說都撐得住。另有 <span class='num'>59.7 億美元</span>現金放在海外子公司。</li>
+<li><strong class='leadin'>重大事件（部分有問題）：</strong>併購金額不大，官司多但大多沒判定賠多少，加州歧視案可能變成沒有上限的賠償。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong></p>
+            </article>
+            
+            <article id="s1-sec-9" class="panel-card content-panel">
+              <h2>1. 2026 年第二季買一家沒具名的 AI 硬體公司，只買資產（主要是專利），付特斯拉股票和獎勵 19.5 億美元，不付現金。其中 17.3 億美元要技術成功部署才給，公司判斷機率低、還沒認費用；2.22 億美元列為專利。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-10" class="panel-card content-panel">
+              <h2>2. 加州車輛管理局（DMV）認定「Autopilot」（特斯拉以前的基本輔助駕駛）名稱誤導，特斯拉停用後 2026 年 2 月 17 日免於停業；特斯拉反告 DMV，12 月 18 日開庭。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-11" class="panel-card content-panel">
+              <h2>3. 美國國際貿易委員會（USITC，負責擋侵權進口品的機構）有一件太陽能電池專利案，特斯拉 2026 年 5 月自己申請加入成為被告，理由公告沒寫；原告美國太陽能板廠 First Solar 已撤告，委員會 11 月 20 日決定重新審查「撤告結案」的裁定，結果還沒出來。法院方面，查 10-Q 法律段和專利訴訟追蹤網站 IP Feed，沒看到同業對手告特斯拉，只有幾家專利授權公司提告的小案。</h2>
+              <p class='lead-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-12" class="panel-card content-panel">
+              <h2>1. 加州民權局告特斯拉種族歧視：法官 2026 年 11 月 18 日口頭初步認定特斯拉敗訴，案子已換法官；若定案，會進入沒有上限的賠償審理。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-13" class="panel-card content-panel">
+              <h2>2. 佛州 Benavides（死者家屬姓氏）自動輔助駕駛致死案：陪審團判特斯拉付約 2.43 億美元，特斯拉上訴到第十一巡迴上訴法院，還沒判。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-14" class="panel-card content-panel">
+              <h2>3. 證券集體訴訟（德州西區聯邦法院，2025 年 8 月提告）：特斯拉請法院駁回此案，雙方書狀已交齊、等法官裁定；10-Q 之後查新聞和案件整理網站，沒看到裁定。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-15" class="panel-card content-panel">
+              <h2>4. NHTSA 對 Cybercab 認證的查核 2026 年 9 月 3 日開始，已三個月。找同類案的罰款對照：查自駕計程車追蹤網站列的 Waymo、Zoox（Amazon 旗下自駕計程車公司）近期 NHTSA 案子，都是召回（例如 Waymo 2026 年 6 月召回 3,871 輛），沒看到罰款金額。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>12 月 11 日加州歧視案另有一場聽證、12 月 15 日歐盟表決。</p>
+            </article>
+            
+            <article id="s1-sec-16" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>政府決定：</strong></li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-17" class="panel-card content-panel">
+              <h2>1. 碳權：2025 年 7 月《大而美法案》（OBBBA，川普的減稅預算法）把油耗不達標的罰款降到 0，環保署 2026 年 2 月 12 日廢除車輛溫室氣體標準。已定案。影響：碳權收入前三季 6.39 億美元，年減 56%，2025 全年 19.93 億美元相當於毛利的 11.66%，這塊會繼續萎縮。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-18" class="panel-card content-panel">
+              <h2>2. 電動車抵稅：2025 年 9 月 30 日取消，已定案，公司沒量化影響。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-19" class="panel-card content-panel">
+              <h2>3. 關稅：最高法院判 IEEPA 關稅違法，已定案，第三季帶來 4.47 億美元淨好處（成本少 7.86 億減退客戶 3.39 億）。</h2>
+              <p class='lead-para'><strong class='leadin'>國會換黨：</strong>2026 年 11 月期中選舉民主黨拿下參眾兩院，2027 年 1 月 3 日就任。查到的公開立場是要調查馬斯克公司拿的聯邦合約；要不要恢復碳權罰款和電動車抵稅，查 NPR、The Hill（兩家美國新聞媒體）和彭博的報導，沒看到正式提案，而且總統仍有否決權。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>經營團隊：</strong>馬斯克 2008 年 10 月起當執行長，已 18 年；財務長 Vaibhav Taneja 2023 年 8 月上任。委託書說董事會定期檢討接班、優先內部人選，但沒公布具體接班人，查不到接班安排（查了 2026 年委託書和新聞）。最近一年高管異動：能源與充電副總裁 Mike Snyder 2026 年 10 月離職，電池生產負責人 Bonne Eggleston 約 11 月離開（彭博 12 月 7 日報導）。2018 年那批股票要馬斯克一直擔任執行長或主管產品、營運到 2028 年 1 月 19 日才會解禁，等於用股票留他到那時候。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-20" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>看多的理由：</strong>174 萬付費自駕用戶、8 個都會區的自駕計程車、2027 年幾乎賣完的 Megapack，加上 <span class='num'>454.47 億美元</span>現金和幾乎沒有母公司借款，特斯拉有錢、有車隊資料，能撐到自駕和機器人成真。</li>
+<li><strong class='leadin'>看空的理由：</strong>2023 到 2025 年營收停在 <span class='num'>950 億美元</span>上下（2025 年 <span class='num'>948.27 億美元</span>），營業利益率從 2023 年的 <span class='num'>9.19%</span> 掉到最近一季 <span class='num'>2.56%</span>；碳權快消失、比亞迪拉開差距，而 2026 年資本支出約 <span class='num'>200 億美元</span>。現在 1.41 兆美元的市值，幾乎都在買還沒賺錢的未來。</li>
+<li><strong class='leadin'>真正的分歧：</strong>自駕計程車和機器人什麼時候能貢獻利潤、監管會不會放行。看多的人相信 2027 年就看得到，看空的人看到的是 Waymo（Google 旗下自駕計程車）規模還大很多、美國交通安全局還在查、歐盟還沒表決。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>下一步：</strong>打「對手比較」，我會拿比亞迪和另一家對手逐項比；不比對手就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、在哪個戰場打、為什麼挑這兩家</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與研發花多少</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營團隊與賺的錢怎麼用</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">1. 比亞迪買 Hambach（法國東部…</a><a class="toc-link" href="#s2-sec-11" data-target="s2-sec-11">2. 歐盟混合車配額第一期：191,78…</a><a class="toc-link" href="#s2-sec-12" data-target="s2-sec-12">3. 特斯拉第四季財報：第三方預估 20…</a><a class="toc-link" href="#s2-sec-13" data-target="s2-sec-13">4. 比亞迪 2026 年年報：上一份是…</a><a class="toc-link" href="#s2-sec-14" data-target="s2-sec-14">5. 陽光電源 2026 年年報：上一份…</a><a class="toc-link" href="#s2-sec-15" data-target="s2-sec-15">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>TSLA 快速看懂　第2階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：TSLA_快速看懂_第2階段_2026-12-09.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-09；這一階段不比股價和倍數，第一階段用的股價是 2026-12-08 美東 11:40 盤中 355.80 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>特斯拉賣車跟比亞迪（港股 1211）搶，儲能跟陽光電源（深圳 300274）搶；對比亞迪 1 勝 1 平 4 輸，對陽光電源 2 勝 2 平 2 輸。好事：特斯拉錢最多，輔助駕駛測試贏比亞迪。壞事：2026 年 1 到 10 月比亞迪在歐洲多賣 <span class='num'>18.32%</span>；儲能前三季出貨陽光電源 41 GWh，多過特斯拉的 36.0 GWh。第四階段賣車這塊不該給比其他車廠高的倍數。</div></div>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">特斯拉（TSLA）像「自己寫軟體的車廠，順便賣大電池」</div>
+              <div class="comp-body">2026 年第三季汽車部門（賣車、服務，加上賣給其他車廠讓它們免罰的碳權）占營收 <span class='num'>89.73%</span>，儲能占 <span class='num'>10.27%</span>。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">比亞迪（BYD，港股 1211、深圳 A 股 002594，沒在美國上市）像「什麼價位都有的電池廠兼車廠」</div>
+              <div class="comp-body">電池自己做，純電車和插電混合車（有油箱、也能插電充電的車）都賣，2026 年 1 到 11 月賣出 4,121,914 輛。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">陽光電源（Sungrow，深圳 300274，沒在美國上市）像「做電力轉換起家的儲能專家」</div>
+              <div class="comp-body">老本行是逆變器（把太陽能板的直流電轉成電網用的交流電的機器），現在儲能占它 2026 年上半年營收的 <span class='num'>50.00%</span>。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">比下來</div>
+              <div class="comp-body">特斯拉贏在現金多、輔助駕駛強；輸在賣車成長比比亞迪慢、毛利率比比亞迪低，儲能出貨也被陽光電源超過。</div>
+            </div>
+            </div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、在哪個戰場打、為什麼挑這兩家</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>特斯拉最大的戰場是車子，第二個是公司列為三大動能之一的儲能，兩個戰場各挑一家，代表兩種威脅。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>車子戰場挑比亞迪：</strong>特斯拉汽車部門第三季營收 <span class='num'>251.65 億美元</span>，占全公司 <span class='num'>280.46 億美元</span>的 <span class='num'>89.73%</span>。比亞迪汽車業務 2026 年上半年營收 <span class='num'>2,753.41 億人民幣</span>，占它營收的 <span class='num'>79.85%</span>。它是「比你大、比你便宜」的威脅：前三季營收換成美元約 <span class='num'>830.25 億</span>，比特斯拉的 <span class='num'>786.69 億</span>多。</li>
+<li><strong class='leadin'>儲能戰場挑陽光電源：</strong>特斯拉儲能第三季 <span class='num'>28.81 億美元</span>，占 <span class='num'>10.27%</span>。陽光電源儲能 2026 年上半年營收 <span class='num'>154.56 億人民幣</span>，占 <span class='num'>50.00%</span>，是它最大的業務。它是「專做這一行、出貨長得比你快」的威脅。</li>
+<li><strong class='leadin'>比亞迪同時是夥伴：</strong>媒體報導它供應 Megapack（特斯拉賣給電力公司和資料中心的大型電池櫃）的電芯（電池裡最小的儲電單元），特斯拉年報（10-K）只點名 Panasonic（日本松下）和寧德時代。美國國際貿易委員會（USITC，擋侵權進口品的機構）一件太陽能電池專利案，特斯拉和比亞迪的美國子公司都是被告，站同一邊。陽光電源查了雙方財報和新聞，沒看到合作。</li>
+<li><strong class='leadin'>這次沒比的兩家：</strong>吉利（Geely，中國車廠集團）和比亞迪是同一種威脅，但比較小，Counterpoint（研究機構）算 2026 年第三季全球純電車市占吉利 <span class='num'>10%</span>、比亞迪 <span class='num'>17%</span>。Waymo（Google 旗下的自駕計程車公司）的母公司沒單獨公布它的營收和利潤，比不了；規模第一階段第 3 題已比過。</li>
+<li><strong class='leadin'>兩件大動作要盯：</strong>比亞迪 2026 年 11 月 24 日宣布獨家談判買 Hambach（法國東部小鎮）的車廠，價格沒公布；陽光電源 2026 年 4 月更新香港上市申請，到 11 月初媒體說沒實質進展。</li>
+<li><strong class='leadin'>怎麼比：</strong>第 1 題比產品技術和第三方排名，第 2 題比搶到哪些買家。兩家用中國企業會計準則（不是美國會計規則），第三季都到 9 月 30 日，和特斯拉同一季、差 0 個月；各業務數字只有半年報有，部門比較用 2026 年 1 到 6 月。公司沒揭露平均匯率，換美元用美國聯準會資料庫：營收和費用用 1 到 9 月平均 <span class='num'>1 美元</span>兌 6.8209 人民幣、上半年 6.8624。9 月底現金用當天的 6.7045。計算範圍不同的數字只當對照。另外，陽光電源在法說會給了第三季的儲能數字，第 3、4 題會用到，標明是公司說法。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>特斯拉的輔助駕駛有第三方測試撐腰，比亞迪贏在電池和充電，打平；儲能和陽光電源各有強項，也打平。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>特斯拉的軟體贏比亞迪：</strong>輔助駕駛是車子幫忙控制方向和煞車、但駕駛要盯著的功能。2025 年 7 月中國汽車網站懂車帝和央視封閉高速公路測 36 款車，特斯拉 Model 3 和 Model X（兩款特斯拉車）各過 6 關中的 5 關，並列第一；比亞迪的騰勢 Z9GT（它的高價品牌車款）過 3 關。平價車海鷗只測了 4 關（有些車沒測完全部關卡），過 1 關。查到 2026 年 12 月，沒看到新一輪同類測試。</li>
+<li><strong class='leadin'>比亞迪的電池和充電贏特斯拉：</strong>比亞迪電池自己做，2026 年 3 月推出第二代刀片電池（自家的長條形電池）和「閃充」，公司說 5 分鐘充好、9 分鐘充飽（沒說「充好」是幾成），到 6 月底建好 7,018 座閃充站。特斯拉電芯主要向 Panasonic（日本松下）和寧德時代買。比亞迪的輔助駕駛「天神之眼」，公司說 6 月底已裝在 333 萬輛車上。</li>
+<li><strong class='leadin'>判決對比亞迪平手：</strong>特斯拉贏在軟體，比亞迪贏在電池和充電。市場的反應比亞迪領先：Counterpoint（研究機構）算 2026 年第三季全球純電乘用車市占，比亞迪 <span class='num'>17%</span>、特斯拉 <span class='num'>11%</span>、吉利 <span class='num'>10%</span>。</li>
+<li><strong class='leadin'>儲能排名看哪家機構：</strong>InfoLink（太陽能和儲能研究機構）算 2026 年前三季全球儲能系統出貨量，前三名是陽光電源、比亞迪、華為，特斯拉第四、逼近華為，各家數字沒公布；InfoLink 說大型儲能這塊陽光電源也第一。Wood Mackenzie（能源顧問公司）算 2025 年已認列成營收的出貨，特斯拉第一、陽光電源第二、比亞迪第三。</li>
+<li><strong class='leadin'>特斯拉的電芯開始在美國自己做：</strong>2026 年第三季，第一批用內華達工廠自製磷酸鋰鐵電芯（便宜、耐用的電池材料）的 Megapack（特斯拉的大型電池櫃）出貨，休士頓新工廠也在第三季開工生產。</li>
+<li><strong class='leadin'>陽光電源強在逆變器：</strong>它說報價比同業高、還保得住，新一代大型儲能櫃 PowerTitan 3.0（它的大型電池櫃）主要在 2027 年交貨。</li>
+<li><strong class='leadin'>判決對陽光電源平手：</strong>陽光電源贏在 2026 年出貨排名，特斯拉贏在電芯美國自製、2025 年入帳排名第一。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>特斯拉的技術沒被兩家甩開，有第三方撐的領先是輔助駕駛和 2025 年儲能入帳排名，2026 年的儲能出貨排名已經掉到第四。</div></div>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>歐洲買車的人正流向比亞迪，判輸；儲能在美國特斯拉幾乎沒有中國對手，在美國以外陽光電源搶得兇，判平手。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>比亞迪在歐洲搶到更多買家：</strong>歐洲汽車工業協會（ACEA）統計歐盟、歐洲自由貿易區和英國的新車登記，2026 年 1 到 10 月比亞迪 322,818 輛，年增 <span class='num'>132.7%</span>；特斯拉 272,846 輛，年增 <span class='num'>51.1%</span>。比亞迪多 <span class='num'>18.32%</span>。</li>
+<li><strong class='leadin'>10 月單月差更多：</strong>比亞迪 38,755 輛，是特斯拉 12,116 輛的 <span class='num'>3.20 倍</span>。Counterpoint（研究機構）說比亞迪贏在便宜、車款多；彭博報導比亞迪 2026 年 11 月在德國促銷，部分車款在政府補貼前打了將近六折。</li>
+<li><strong class='leadin'>比亞迪領先有一部分靠插電混合車：</strong>歐盟 2026 年 12 月 1 日起限制混合動力車進口，一般混合車和插電混合車都算，中國製的到 2027 年 6 月 18 日最多 191,780 輛，各品牌合計，分三期發配額，超過就不准進口。純電車不受配額限制。德國市場特斯拉 2026 年 3、6、9 月（每季最後一個月，特斯拉習慣季底集中交車）仍賣贏比亞迪（CarNewsChina）。</li>
+<li><strong class='leadin'>比亞迪正把工廠搬進歐洲：</strong>匈牙利工廠預計 2027 年初量產；路透引述消息人士說，法國廠最快 2027 年 1 月成交、2027 年底前開工。在歐洲造的車不算中國進口。</li>
+<li><strong class='leadin'>客戶集中：</strong>特斯拉沒有占營收一成以上的客戶。比亞迪 2025 年最大客戶占營收 <span class='num'>12.53%</span>、前五大合計 <span class='num'>18.12%</span>，年報沒寫是誰。</li>
+<li><strong class='leadin'>判決對比亞迪輸：</strong>輸在歐洲的新買家被比亞迪搶得比較多。</li>
+<li><strong class='leadin'>儲能的訂單：</strong>特斯拉說 2027 年的 Megapack（大型電池櫃）幾乎賣完，但沒公布訂單金額。陽光電源 9 月底先收客戶的錢（合約負債，貨還沒交、錢先收）<span class='num'>146.66 億人民幣</span>，比 2026 年初多 <span class='num'>37.64%</span>。它 2025 年最大客戶是沙烏地的 Algihaz（當地工程承包公司），占營收 <span class='num'>4.50%</span>。</li>
+<li><strong class='leadin'>陽光電源在美國縮手：</strong>美國聯邦通訊委員會限制外國新款逆變器，陽光電源 2026 年 8 月說美國業務會逐步萎縮、轉向其他地區。Wood Mackenzie（能源顧問公司）算特斯拉 2024 年北美市占 <span class='num'>39%</span>，這是查到最新的北美數字。</li>
+<li><strong class='leadin'>判決對陽光電源平手：</strong>特斯拉贏在美國；陽光電源在美國縮手的情況下，2026 年前三季全球出貨仍排第一，贏在美國以外。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>買車的人不用簽約，換品牌很容易，比亞迪在歐洲正在證明這點；特斯拉儲能的保護是美國政策，不是長約。</div></div>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>比最近的速度，兩家都長得比特斯拉快；特斯拉前三季汽車營收年增 <span class='num'>15.16%</span> 本身不差，但那是基期低，判兩個輸。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>特斯拉汽車部門：</strong>2026 年前三季營收 <span class='num'>702.41 億美元</span>，年增 <span class='num'>15.16%</span>，但 2025 年第一季工廠換新款 Model Y（特斯拉主力休旅車）停工，比較基期低。第三季只年增 <span class='num'>1.97%</span>，交車 486,532 輛，年減 <span class='num'>2%</span>。</li>
+<li><strong class='leadin'>比亞迪汽車業務：</strong>2026 年上半年營收年減 <span class='num'>8.98%</span>，因為中國國內營收年減 <span class='num'>30.68%</span>。海外營收年增 <span class='num'>33.92%</span>，已占營收 <span class='num'>52.57%</span>。</li>
+<li><strong class='leadin'>比亞迪最近轉強：</strong>第三季整家公司營收年增 <span class='num'>13.59%</span>。2026 年 11 月賣 500,170 輛，年增 <span class='num'>4.16%</span>；其中純電乘用車 322,520 輛，年增 <span class='num'>35.78%</span>。</li>
+<li><strong class='leadin'>比亞迪的全年目標達不到：</strong>摩根大通轉述管理層 2026 年 5 月說全年 500 萬到 550 萬輛。1 到 11 月只賣約 412 萬輛，年減 <span class='num'>1.44%</span>。2027 年只有券商轉述海外要賣超過 250 萬輛。</li>
+<li><strong class='leadin'>判決對比亞迪輸：</strong>比亞迪上半年汽車營收還在退，但第三季整家公司營收年增 <span class='num'>13.59%</span>，特斯拉汽車部門第三季只有 <span class='num'>1.97%</span>（範圍不同，比亞迪第三季沒拆業務）；11 月比亞迪純電車年增 <span class='num'>35.78%</span>，特斯拉最近一季交車年減 <span class='num'>2%</span>。</li>
+<li><strong class='leadin'>儲能出貨：</strong>特斯拉第三季部署（裝好或交貨給客戶，跟出貨接近）13.7 GWh（十億瓦時，電池容量單位），年增 <span class='num'>9.60%</span>；前三季 36.0 GWh，年增 <span class='num'>10.77%</span>。前三季儲能營收 <span class='num'>84.28 億美元</span>，年減 <span class='num'>5.66%</span>，主要是合約規定把拿回的關稅退給客戶，從營收扣掉。</li>
+<li><strong class='leadin'>陽光電源出貨長得快：</strong>前三季出貨 41 GWh，比 2025 年同期 29 GWh 多 <span class='num'>43%</span>。儲能營收 <span class='num'>232 億人民幣</span>卻年減，因為 2025 年同期中東大案子交貨、基期高；它說海外從出貨到入帳通常要半年。</li>
+<li><strong class='leadin'>下一年的目標：</strong>陽光電源說 2026 年儲能出貨超過 60 GWh，2027 年可能接近翻倍。特斯拉只說 2027 年 Megapack（大型電池櫃）幾乎賣完，沒給 GWh 目標；下一個檢查點是第四季財報，第三方預估 2027 年 1 月 27 日。</li>
+<li><strong class='leadin'>判決對陽光電源輸：</strong>同樣比前三季，陽光電源出貨年增 <span class='num'>43%</span>，特斯拉只有 <span class='num'>10.77%</span>。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>特斯拉在兩個戰場都不是長最快的那家，第四階段不能用「比同業長得快」當高倍數的理由。</div></div>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>賣車的毛利率比亞迪比較高，判輸；儲能扣掉一次性項目後，特斯拉最近一季略高於陽光電源，判贏。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率（賣東西賺的錢除以營收）整家比差不多：</strong>2026 年前三季特斯拉 <span class='num'>19.02%</span>，比亞迪 <span class='num'>18.52%</span>。</li>
+<li><strong class='leadin'>只看賣車那塊，比亞迪高：</strong>2026 年上半年特斯拉汽車部門毛利 <span class='num'>78.79 億美元</span>，除以營收 <span class='num'>450.76 億美元</span>，是 <span class='num'>17.48%</span>；比亞迪汽車業務 <span class='num'>22.33%</span>，比一年前多 <span class='num'>1.98 個百分點</span>。比亞迪這塊含賣給外面的電池，特斯拉這塊含碳權和服務，計算範圍接近但不一樣。</li>
+<li><strong class='leadin'>營業利益率（本業賺的錢除以營收）不好硬比：</strong>特斯拉前三季 <span class='num'>2.61%</span>；比亞迪中國準則的「營業利潤」<span class='num'>4.77%</span> 算進了政府補助等 <span class='num'>109.13 億人民幣</span>，只當對照。</li>
+<li><strong class='leadin'>判決對比亞迪輸：</strong>同樣賣車，比亞迪毛利率高 <span class='num'>4.85 個百分點</span>。</li>
+<li><strong class='leadin'>特斯拉儲能扣掉一次性約 <span class='num'>23.82%</span>：</strong>第三季帳面毛利率 <span class='num'>33.11%</span>，含一次性的關稅退款。政府退給特斯拉的關稅讓成本少了 <span class='num'>5.26 億美元</span>，特斯拉再退給客戶 <span class='num'>3.39 億美元</span>、營收少了這麼多。兩筆都還原後約 <span class='num'>23.82%</span>。這數字還含電芯供應商同意分攤的保固費用，金額沒揭露。</li>
+<li><strong class='leadin'>陽光電源儲能毛利率一路往下：</strong>2025 全年 <span class='num'>36.49%</span>、2026 年上半年 <span class='num'>32.43%</span>、第三季約 <span class='num'>21%</span>。它說是電芯跟著碳酸鋰（做電池的原料）漲價，加上中國 2026 年 4 月起把出口退稅從 <span class='num'>9%</span> 降到 <span class='num'>6%</span>。</li>
+<li><strong class='leadin'>判決對陽光電源贏，但只是小贏：</strong>最近一季特斯拉約 <span class='num'>23.82%</span>、陽光電源約 <span class='num'>21%</span>，出口退稅這類中國政策成本還會延續。上半年則是陽光電源 <span class='num'>32.43%</span> 高於特斯拉的 <span class='num'>28.70%</span>，所以這個贏要看下一季能不能守住。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>特斯拉賣車賺得比比亞迪薄，儲能才是它利潤率勉強贏對手的地方。</div></div>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>特斯拉現金最多、研發金額最大、自由現金流是正的，兩邊都判贏；缺點是股票獎勵多、股數在增加。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現金與借款：</strong>特斯拉 9 月底現金加短期投資 <span class='num'>454.47 億美元</span>，借款 <span class='num'>92.8 億美元</span>幾乎都是只拿車貸、租賃資產擔保的借款，還不出來時債主不能找母公司要。比亞迪現金加短期投資 <span class='num'>717.23 億人民幣</span>，約 <span class='num'>106.98 億美元</span>；借款加債券 <span class='num'>931.45 億人民幣</span>，比現金多。</li>
+<li><strong class='leadin'>比亞迪靠延後付款撐資金：</strong>9 月底應付票據（開給供應商、到期才付現的票據）<span class='num'>788.63 億人民幣</span>，是 2025 年底 <span class='num'>224.64 億</span>的 <span class='num'>3.51 倍</span>；存貨比年初多 <span class='num'>60.08%</span>。</li>
+<li><strong class='leadin'>自由現金流（營業現金流減資本支出）：</strong>特斯拉前三季 <span class='num'>18.83 億美元</span>，占營收 <span class='num'>2.39%</span>。比亞迪 −<span class='num'>329.09 億人民幣</span>，占營收 −<span class='num'>5.81%</span>，蓋廠的錢比本業賺的多。</li>
+<li><strong class='leadin'>研發：</strong>特斯拉前三季 <span class='num'>70.78 億美元</span>，占營收 <span class='num'>9.00%</span>。比亞迪 <span class='num'>362.77 億人民幣</span>，約 <span class='num'>53.19 億美元</span>，占 <span class='num'>6.41%</span>。比亞迪研發比一年前少 <span class='num'>17.08%</span>；特斯拉的研發金額是它的 <span class='num'>1.33 倍</span>，大多花在自駕和 AI。</li>
+<li><strong class='leadin'>股票獎勵與股數：</strong>特斯拉股票獎勵占營收 <span class='num'>4.15%</span>，流通股九個月多 <span class='num'>5.4%</span>。比亞迪上半年只占 <span class='num'>0.18%</span>，11 月底股數沒變。季底到 12 月初三家都沒查到新增資或新發債。</li>
+<li><strong class='leadin'>判決對比亞迪贏：</strong>特斯拉不靠借錢和延後付款就撐得住投資，只輸在股票獎勵稀釋。</li>
+<li><strong class='leadin'>陽光電源也很健康：</strong>現金加短期投資 <span class='num'>318.66 億人民幣</span>，約 <span class='num'>47.53 億美元</span>；借款加一年內到期的長期負債 <span class='num'>74.81 億人民幣</span>，現金比借款多。前三季自由現金流 <span class='num'>16.10 億人民幣</span>，占營收 <span class='num'>3.30%</span>，比例比特斯拉高。</li>
+<li><strong class='leadin'>陽光電源研發小得多：</strong><span class='num'>32.66 億人民幣</span>，約 <span class='num'>4.79 億美元</span>，占營收 <span class='num'>6.68%</span>。特斯拉的研發金額是它的 <span class='num'>14.78 倍</span>。</li>
+<li><strong class='leadin'>判決對陽光電源贏：</strong>兩家都不缺錢，特斯拉贏在現金和研發的規模；陽光電源贏在自由現金流比例略高。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>財務是特斯拉對兩家都領先的地方，對比亞迪差很多，對陽光電源主要贏在規模；價格戰拖得再久，它最撐得住。</div></div>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三家老闆都在位十幾年以上，但兩家對手的老闆是創辦人、只管一家公司，還發股利；特斯拉兩邊都判輸。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>特斯拉：</strong>馬斯克 2008 年 10 月起當執行長，沒公布接班人；他同時管 SpaceX（他的火箭公司），兩家公司交易越來越多。不發股利、不買回，2026 年資本支出約 <span class='num'>200 億美元</span>押在晶片、算力和新工廠。只有一種普通股。</li>
+<li><strong class='leadin'>比亞迪：</strong>王傳福 1995 年 2 月和表兄呂向陽創辦，兼董事長和總裁，持股 <span class='num'>16.90%</span>、沒質押。2025 年度發股利 <span class='num'>32.64 億人民幣</span>，2026 年上半年不發。前三季資本支出 <span class='num'>873.79 億人民幣</span>，主要蓋廠。A、H 股一股一票。</li>
+<li><strong class='leadin'>陽光電源：</strong>曹仁賢 1997 年創辦，2007 年 8 月起當董事長兼總裁，持股 <span class='num'>30.46%</span>，質押 <span class='num'>2,199 萬股</span>，只占他持股的 <span class='num'>3.48%</span>。最近一年發了兩次股利，合計 <span class='num'>27.33 億人民幣</span>；買回股票到 11 月底花了 <span class='num'>5.30 億人民幣</span>，留給員工持股計畫。沒有特別投票權股。</li>
+<li><strong class='leadin'>判決對比亞迪輸、對陽光電源輸：</strong>兩家都把錢分一部分回給股東，老闆也只顧一家公司；特斯拉的錢大多押在還沒賺錢的新業務，執行長還要顧另一家公司。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>特斯拉股東拿不到現金回饋，只能等新業務成真。</div></div>
+<p class='lead-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>特斯拉贏在錢多：</strong>現金 <span class='num'>454.47 億美元</span>、前三季自由現金流 <span class='num'>18.83 億美元</span>；比亞迪自由現金流是 −<span class='num'>329.09 億人民幣</span>。</li>
+<li><strong class='leadin'>特斯拉贏在輔助駕駛軟體：</strong>第 1 題對比亞迪雖判平手，這是特斯拉贏的那一半。2025 年 7 月中國第三方測試 6 關過 5 關，比亞迪最好的車款過 3 關。</li>
+<li><strong class='leadin'>特斯拉輸在賣車：</strong>歐洲 2026 年 1 到 10 月比亞迪多賣 <span class='num'>18.32%</span>；上半年賣車毛利率比亞迪 <span class='num'>22.33%</span>、特斯拉 <span class='num'>17.48%</span>。</li>
+<li><strong class='leadin'>特斯拉輸在儲能出貨成長：</strong>前三季陽光電源出貨年增 <span class='num'>43%</span>，特斯拉年增 <span class='num'>10.77%</span>。</li>
+<li><strong class='leadin'>總分：</strong>對比亞迪 1 勝 1 平 4 輸，對陽光電源 2 勝 2 平 2 輸。總評：特斯拉是三家裡最有錢的，但本業的車子在跟比亞迪的比賽中落後，錢多只是讓它輸得起。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong>車和儲能不太靠這個，比較像的是充電網和車隊資料。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>特斯拉 中：</strong>超級充電站有 84,465 個充電頭；174 萬人付費使用 FSD（特斯拉要人盯著的輔助駕駛軟體），這些車在路上蒐集資料。</li>
+<li><strong class='leadin'>比亞迪 中：</strong>7,018 座閃充站，天神之眼裝在 333 萬輛車上，都是公司說法，最多判中。</li>
+<li><strong class='leadin'>陽光電源 弱：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>特斯拉 弱：</strong>買車不用簽約，歐洲買家正轉向比亞迪。</li>
+<li><strong class='leadin'>比亞迪 弱：</strong>中國國內上半年營收年減 <span class='num'>30.68%</span>，買家一樣說換就換。</li>
+<li><strong class='leadin'>陽光電源 弱：</strong>InfoLink（儲能研究機構）說大型儲能多是每個案子各自招標，客戶不太會固定找同一家。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>特斯拉 中：</strong>前三季營收 <span class='num'>786.69 億美元</span>，但車子賣的量比比亞迪少。</li>
+<li><strong class='leadin'>比亞迪 強：</strong>前三季營收約 <span class='num'>830.25 億美元</span>，1 到 11 月賣約 412 萬輛，電池自己做。</li>
+<li><strong class='leadin'>陽光電源 中：</strong>儲能出貨前三季全球第一，但儲能營收約 <span class='num'>34.01 億美元</span>，只有特斯拉儲能 <span class='num'>84.28 億</span>的四成。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>特斯拉 中：</strong>2025 年 7 月中國那次第三方測試並列第一；第一階段查到歐洲已有 12 國放行 FSD。只有一次測試，最多判中。</li>
+<li><strong class='leadin'>比亞迪 中：</strong>刀片電池和閃充是公司說法，沒有第三方數字。</li>
+<li><strong class='leadin'>陽光電源 中：</strong>逆變器是老本行，報價比同業高是公司說法。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>不該給高倍數的部分：</strong>賣車這塊成長和毛利率都輸比亞迪，轉換成本又弱，倍數不該比其他車廠高。第四階段替合理價選的中間倍數如果比車廠高很多，多出來的部分要寫明是在買自駕計程車和人形機器人（第一階段第 5 題的動能）。</li>
+<li><strong class='leadin'>撐得住的部分：</strong>財務體質對兩家都贏，不必因為財務風險打折。儲能在美國有政策保護、扣掉一次性後毛利率略贏陽光電源，倍數可以參考儲能同業的水準，但成長輸陽光電源，不該給得比同業高。</li>
+<li><strong class='leadin'>第一階段沒算進去的一件事：</strong>歐盟混合車配額壓住比亞迪的中國製插電混合車，對特斯拉是好事；但比亞迪匈牙利廠 2027 年初量產、法國廠最快 2027 年底開工，在歐洲造的車不受配額限制，這個好處會跟著變小。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>1. 比亞迪買 Hambach（法國東部小鎮）車廠：法國總統說 2027 年 1 月 18 日「選擇法國」投資峰會公布細節。</h2>
+              
+            </article>
+            
+            <article id="s2-sec-11" class="panel-card content-panel">
+              <h2>2. 歐盟混合車配額第一期：191,780 輛分三期發，第一期 2026 年 12 月到 2027 年 2 月有 86,301 輛；看 ACEA（歐洲汽車工業協會）每月新車登記，比亞迪還能不能多賣過特斯拉，12 月數字約 2027 年 1 月下旬公布。</h2>
+              
+            </article>
+            
+            <article id="s2-sec-12" class="panel-card content-panel">
+              <h2>3. 特斯拉第四季財報：第三方預估 2027 年 1 月 27 日，看儲能不含一次性的毛利率和部署量。</h2>
+              
+            </article>
+            
+            <article id="s2-sec-13" class="panel-card content-panel">
+              <h2>4. 比亞迪 2026 年年報：上一份是 2026 年 3 月 27 日公布，看汽車業務毛利率和海外占比。</h2>
+              
+            </article>
+            
+            <article id="s2-sec-14" class="panel-card content-panel">
+              <h2>5. 陽光電源 2026 年年報：上一份是 2026 年 4 月 1 日公布，看全年儲能出貨有沒有超過 60 GWh、毛利率有沒有止跌。</h2>
+              
+            </article>
+            
+            <article id="s2-sec-15" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>看多的理由：</strong>特斯拉現金 <span class='num'>454.47 億美元</span>、自由現金流是正的，最撐得住價格戰；輔助駕駛有第三方測試證明領先；美國儲能市場的中國對手正被政策擋在外面。</li>
+<li><strong class='leadin'>看空的理由：</strong>賣車這塊比亞迪更便宜、賺得更多，毛利率 <span class='num'>22.33%</span> 對 <span class='num'>17.48%</span>，歐洲 1 到 10 月多賣 <span class='num'>18.32%</span>；儲能出貨陽光電源前三季年增 <span class='num'>43%</span>。特斯拉第一階段算出 1.41 兆美元的市值，大多靠還沒賺錢的自駕計程車和人形機器人。</li>
+<li><strong class='leadin'>真正的分歧：</strong>特斯拉的軟體領先，能不能在比亞迪歐洲工廠開工前，變成賣車和 FSD（輔助駕駛軟體）月費的收入。第一個答案是 2027 年 1 月 27 日（第三方預估）的第四季財報。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>下一步：</strong>打「繼續看最新一季財報」，我會拆特斯拉 2026 年第三季財報和法說會。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、每股盈餘打敗預期，本業賺錢的能力有變…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、現金流意外轉正，是生意變好，還是錢晚…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、看得到的未來收入有沒有在長？</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>TSLA 快速看懂　第3階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：TSLA_快速看懂_第3階段_2026-12-09.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-09，股價用 2026-12-08 美東 12:42 盤中 357.08 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>特斯拉 2026 年第三季表面打敗預期，本業賺錢的能力其實沒變好。壞事：本業賺的錢 <span class='num'>7.18 億美元</span>，和分析師預期幾乎一樣，只有一年前的 <span class='num'>44%</span>；現金流轉正，主要靠資本支出少花，和應付帳款、預收款增加。好事：自駕軟體付費用戶一季多 <span class='num'>17.57%</span>，儲能已簽約、還沒交貨的合約 <span class='num'>107.3 億美元</span>。下一步算合理價（第四階段）時，不該把這季的現金流當常態，估價用的倍數（股價是每股盈餘的幾倍）不宜給高。</div></div>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>每股盈餘打敗預期、現金流還意外轉正，為什麼股價隔天跌 <span class='num'>3%</span>，到今天還輸大盤？答案是：好看的地方大多不是本業變強；財報後最大的事件是和 SpaceX 的合併談判，破局那天跌最多。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>財報隔天輸大盤：</strong>特斯拉 10 月 21 日美股收盤後公布第三季（7 到 9 月）財報。隔天股價從 <span class='num'>386.47 美元</span>跌到 <span class='num'>374.58 美元</span>，跌 <span class='num'>3.08%</span>；同一天標普 500 指數（美國 500 家大公司的股價指數）只跌 <span class='num'>1.21%</span>。</li>
+<li><strong class='leadin'>到今天的總帳：</strong>12 月 8 日美東 12:42，股價 <span class='num'>357.08 美元</span>，比財報前低 <span class='num'>7.60%</span>，標普 500 同期跌 <span class='num'>6.70%</span>。電動車與自駕類股基金 DRIV（買進一籃子電動車和自駕相關公司的基金）同期跌 <span class='num'>15.37%</span>，特斯拉比大盤差一點、比同類股好很多。</li>
+<li><strong class='leadin'>最大的消息是和 SpaceX 合併：</strong>SpaceX 是馬斯克當執行長、今年已上市的火箭公司。財報前一天，馬斯克說兩家合併是好主意，兩邊董事會都成立了特別委員會（由沒有利益衝突的董事組成、專門談條件的小組）。</li>
+<li><strong class='leadin'>合併期待把股價推高又拉下來：</strong>12 月 3 日收 <span class='num'>424.76 美元</span>，比財報前高 <span class='num'>9.91%</span>。12 月 7 日特斯拉公告談判破局，說談不攏條件，包括估值；股價當天跌 <span class='num'>10.36%</span>，跌到比財報前還低。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、每股盈餘打敗預期，本業賺錢的能力有變好嗎？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>沒有。本業賺的錢和預期幾乎一樣；調整後每股盈餘會贏，是因為調整時加回的股票酬勞比預期多，照正式會計算的帳面每股盈餘其實小輸。營業費用還在一路漲，公司說要漲到新產品開始賣錢為止。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>本業剛好打平預期：</strong>營業利益（營收扣掉成本和營業費用後，本業賺的錢）<span class='num'>7.18 億美元</span>，公司 10 月 19 日彙整的 23 位分析師平均預期 <span class='num'>7.21 億</span>。比一年前的 <span class='num'>16.24 億</span>少 <span class='num'>55.79%</span>。營收 <span class='num'>280.46 億美元</span>，比預期少 <span class='num'>1.04%</span>，主要輸在儲能。</li>
+<li><strong class='leadin'>帳面小輸：</strong>帳面每股盈餘 <span class='num'>0.22 美元</span>，預期 0.23。稅率只有 <span class='num'>15.90%</span>，比分析師假設的約 <span class='num'>25.61%</span> 低，帳上的所得稅費用少約 <span class='num'>0.93 億美元</span>（這是費用差，不是實際少付的現金），還是沒救回來。10-Q（每季交給證管會的財報）說稅率低是各國獲利比重改變。</li>
+<li><strong class='leadin'>調整後小贏：</strong>調整後每股盈餘（公司扣掉股票酬勞、比特幣和 SpaceX 持股市價變動、特定稅務項目後算的每股獲利）<span class='num'>0.48 美元</span>，預期 0.45。從帳面算到調整後，公司加回 <span class='num'>9.10 億美元</span>；用分析師平均數字推算，預期約加回 <span class='num'>8 億</span>，多出約 <span class='num'>1.1 億</span>，但預期每股盈餘只寫到小數兩位，這個推算有約正負 <span class='num'>0.18 億</span>的誤差。能直接對到預期的是股票酬勞（用股票發給員工和馬斯克的薪酬，帳上算費用但不花現金）：稅後 <span class='num'>9.82 億</span>，比預期多 <span class='num'>0.92 億</span>。</li>
+<li><strong class='leadin'>毛利率回升，汽車本業只撐一小段：</strong>毛利率（毛利除以營收）<span class='num'>19.59%</span>，預期約 <span class='num'>17.9%</span>，第二季是 <span class='num'>16.83%</span>。兩筆一次性大致互相抵掉：關稅退款淨好處 <span class='num'>4.47 億美元</span>；碳權（賣給其他車廠、讓它們免罰的排放額度）有一筆依合約退回，之前已算進營收的 <span class='num'>4.75 億</span>這季沖掉。財務長說，不含碳權的汽車毛利率從第二季 <span class='num'>16.3%</span> 升到 <span class='num'>18.1%</span>，因為毛利較高的亞太地區交車比重變大；但這個數字含汽車關稅退款 <span class='num'>2.60 億</span>，扣掉後約 <span class='num'>16.79%</span>，只比第二季多約 <span class='num'>0.5 個百分點</span>。</li>
+<li><strong class='leadin'>營業費用沒有停的跡象：</strong>營業費用 <span class='num'>47.76 億美元</span>，比預期多 <span class='num'>4.36 億</span>，剛好吃掉毛利比預期多的 <span class='num'>4.33 億</span>。扣掉股票酬勞和一年前的重組費用，仍比一年前多 <span class='num'>40.72%</span>。財務長說研發、算力折舊（買來訓練自駕和機器人的電腦設備，分年攤成費用）、Optimus（人形機器人）試產等費用，會一直增加到新產品商業化為止；沒有分析師追問何時到頂。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、現金流意外轉正，是生意變好，還是錢晚一點花？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>大半不是生意變好，是資本支出少花，加上應付帳款和預收款增加。自由現金流比預期多約 <span class='num'>60 億美元</span>，一半是資本支出少花，另一半是營業現金流比預期多；這季營業現金流裡，帶進最多錢的是應付帳款和預收款增加。全年資本支出也從「超過 <span class='num'>250 億美元</span>」降到「約 <span class='num'>200 億美元</span>」，公司沒說哪些專案慢下來。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>差在哪：</strong>自由現金流（營業現金流減資本支出；資本支出是買廠房、設備、算力的錢）<span class='num'>15.31 億美元</span>，分析師預期 −<span class='num'>45.06 億</span>。資本支出 <span class='num'>47.32 億</span>，比預期少花 <span class='num'>30.39 億</span>；營業現金流 <span class='num'>62.63 億</span>，比預期多 <span class='num'>29.96 億</span>。</li>
+<li><strong class='leadin'>營業現金流多在哪：</strong>應付帳款和應計費用（該付還沒付的錢）一季增加 <span class='num'>39.91 億美元</span>；預收款（客戶先付、還沒交貨的錢）增加 <span class='num'>12.55 億</span>，其中儲能客戶預付款從 <span class='num'>23.1 億</span>增加到 <span class='num'>33.0 億</span>。扣掉應收、存貨、預付吃掉的約 <span class='num'>26.56 億</span>，日常週轉這季淨帶進約 <span class='num'>25.90 億</span>，之後要付出去，或用交貨抵掉。</li>
+<li><strong class='leadin'>設備款有一部分記在負債：</strong>10-Q 補充揭露「記在負債、還沒付現的設備購置」，上半年是 <span class='num'>26.33 億美元</span>，前三季是 <span class='num'>36.67 億</span>，多 <span class='num'>10.34 億</span>。報表沒寫這是期末餘額還是累計數，所以不能確定有多少只是延後付款。</li>
+<li><strong class='leadin'>資本支出指引縮小：</strong>7 月第二季法說會，財務長說全年超過 <span class='num'>250 億美元</span>、下半年更高；10 月改說約 <span class='num'>200 億</span>，隔天交給證管會的 10-Q 寫「超過 <span class='num'>200 億</span>」。財務長說這是資本配置有效率。馬斯克在回答晶片廠問題時說，資本支出比原本預期低一點，晶片廠的支出明年會變多，2028 年到數百億美元。照約 <span class='num'>200 億</span>算，第四季要花約 <span class='num'>69.86 億</span>，比任何一季都多。</li>
+<li><strong class='leadin'>扣掉股票酬勞就很薄：</strong>股票酬勞不花現金，但發新股會讓每股分到的變少，所以要扣掉看。這季自由現金流減稅前股票酬勞 <span class='num'>11.65 億</span>，只剩 <span class='num'>3.66 億美元</span>；前三季自由現金流 <span class='num'>18.83 億</span>，比去年同期少六成，扣掉股票酬勞是 −<span class='num'>14.63 億</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、看得到的未來收入有沒有在長？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>有，這是這季最好的部分；但跟 1.41 兆美元的市值比，規模還很小，自駕計程車也還沒有營收數字。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>自駕軟體付費用戶：</strong>FSD（要車主隨時監督的輔助駕駛軟體，可買斷或按月訂閱）付費用戶 174 萬，一季多 <span class='num'>17.57%</span>、一年多 <span class='num'>67.31%</span>。北美新車交車時就付費訂閱的比例超過 <span class='num'>75%</span>（每台新車本來送一個月免費，這個比例不算只用免費的人），比第二季高約 <span class='num'>20 個百分點</span>。</li>
+<li><strong class='leadin'>訂閱一年約 <span class='num'>10 億美元</span>：</strong>分析師在問答估，照目前訂閱速度換算一年，FSD 訂閱收入快到 <span class='num'>10 億美元</span>，財務長說數字對。這是換算值，不是已入帳的全年收入，約是第三季營收乘四的 <span class='num'>0.89%</span>。被問續訂率時沒給，只說之後會揭露。</li>
+<li><strong class='leadin'>儲能合約在長：</strong>剩餘履約義務（已簽約、還沒交貨認列的營收；只算原本合約期超過一年的合約）儲能部門 <span class='num'>107.3 億美元</span>，一季多 <span class='num'>6.77%</span>，<span class='num'>48.0 億</span>預計一年內認列。公司說儲能訂單率（新接訂單的速度）創新高，馬斯克說 2027 年的 Megapack（賣給電力公司和資料中心的大型電池櫃）幾乎賣完。</li>
+<li><strong class='leadin'>自駕計程車還在講時程：</strong>馬斯克說營收 2027 年第二季開始看得到，下半年變成大事；每英里成本還沒到 <span class='num'>0.30 美元</span>的目標，沒給現在多少。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母（估價時拿來乘倍數的每股盈餘預估，先確認有沒有被下修）：</strong>公司不給財測。2027 年調整後每股盈餘共識 <span class='num'>2.16 美元</span>（12 月 4 日），財報前約 2.27，少 <span class='num'>4.85%</span>。2027 年營收共識 <span class='num'>1,223.1 億美元</span>（12 月 8 日）；財報前的版本查了兩家共識網站和網頁存檔，都沒有（附錄第 4 題）。</li>
+<li><strong class='leadin'>合理價中樞（第四階段算出的中間價位）往便宜調的候選理由：</strong>本業利潤只和預期打平，營業費用還會漲，股票酬勞一季 <span class='num'>11.65 億</span>（第 1、2 題）。</li>
+<li><strong class='leadin'>中樞往貴調的候選理由：</strong>FSD（輔助駕駛軟體）付費用戶和儲能合約都在長，能見度（未來幾季營收看得多清楚）比上一季好（第 3 題）。</li>
+<li><strong class='leadin'>現金、借款和股數：</strong>9 月底現金和短期投資 <span class='num'>454.47 億美元</span>，借款本金 <span class='num'>92.8 億</span>，銀行承諾的 <span class='num'>300 億美元</span>備用借款額度沒動用。流通股 3,952,757,946 股（10 月 15 日，10-Q 封面）。這季自由現金流不能當全年常態（第 2 題）。</li>
+<li><strong class='leadin'>目標價要打折看：</strong>分析師平均目標價 <span class='num'>411.44 美元</span>（12 月 8 日）。幾家原本假設合併時，SpaceX 會用高於市價的價格換到特斯拉的股票，把這塊合併溢價算進目標價；破局後已有人調降（附錄第 4 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>獲利：</strong>第四季（10 到 12 月，第三方預估 2027 年 1 月底公布）調整後每股盈餘低於共識約 <span class='num'>0.505 美元</span>，就是沒達預期；今年前三季分別是 0.41、0.33、<span class='num'>0.48 美元</span>。</li>
+<li><strong class='leadin'>本業會不會轉虧：</strong>第四季營業費用如果超過當季毛利，本業就虧。第三季毛利 <span class='num'>54.94 億美元</span>、營業費用 <span class='num'>47.76 億</span>，差距只剩 <span class='num'>7.18 億</span>。</li>
+<li><strong class='leadin'>資本支出：</strong>照全年約 <span class='num'>200 億</span>算，第四季要花約 <span class='num'>69.86 億</span>；明顯少於這個數，要看公司說是哪些專案延後。同時看公司給的 2027 年資本支出。</li>
+<li><strong class='leadin'>儲能交貨：</strong>部署是交到客戶手上、裝好的電池容量。財報前分析師預期全年 52.4 GWh（十億瓦時，電池容量單位），前三季已部署 36.0，第四季要 16.4 以上。</li>
+<li><strong class='leadin'>儲能毛利率：</strong>第三季扣掉關稅退款後約 <span class='num'>23.82%</span>，但還含金額沒揭露的供應商保固補償；第四季低於這個，先看是不是少了一次性好處，才算變差。</li>
+<li><strong class='leadin'>FSD：</strong>付費用戶要高於 174 萬，並看公司有沒有揭露訂閱營收和續訂率。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>財報表面打敗預期，本業利潤卻只是打平預期，財報後最大的事件是合併談判，破局當天跌 <span class='num'>10.36%</span>，股價跌到財報前以下。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>看多的理由：</strong>FSD（輔助駕駛軟體）付費用戶一季多 <span class='num'>17.57%</span>；儲能已簽約的合約 <span class='num'>107.3 億美元</span>，2027 年的 Megapack（大型電池櫃）幾乎賣完；現金和短期投資 <span class='num'>454.47 億美元</span>，加上 <span class='num'>300 億美元</span>備用借款額度，投資自駕和機器人的錢目前不缺。</li>
+<li><strong class='leadin'>看空的理由：</strong>本業賺的錢 <span class='num'>7.18 億美元</span>只有一年前的 <span class='num'>44%</span>，營業費用還會漲；現金流好看主要靠資本支出少花和應付款增加；FSD 訂閱一年約 <span class='num'>10 億美元</span>，對 1.41 兆美元的市值還是小數字。</li>
+<li><strong class='leadin'>真正的分歧：</strong>營業費用漲到頂之前，FSD 和自駕計程車的收入能不能先長出來。第四季財報會先看到資本支出和營業費用的方向。</li>
+</ul>
+<p class='body-para'>要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、獲利是不是剛好在谷底，換成正常年份還…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>TSLA 快速看懂　第4階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：TSLA_快速看懂_第4階段_2026-12-09.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-09，股價用 2026-12-08 美東 13:28 盤中 357.93 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>特斯拉現價 <span class='num'>357.93 美元</span>在過熱區。三區：便宜低於 <span class='num'>160.29 美元</span>，合理到不到 <span class='num'>240.44 美元</span>（中樞 <span class='num'>200.37 美元</span>），過熱 <span class='num'>240.44 美元</span>以上。前提是特斯拉 2022 到 2025 年底的預估本益比（股價是未來一年每股盈餘的幾倍）中位數 <span class='num'>99.65 倍</span>。壓低價格的是本業利潤第三季只有一年前同季的 <span class='num'>44%</span>；撐住現價的是市場相信自駕計程車和機器人會賺大錢：分析師目標價中位數 <span class='num'>440 美元</span>，用共識拆出的一年後每股盈餘換算是 <span class='num'>166.94 倍</span>。如果自駕計程車真的照時程賺到錢，這三區就算低了。</div></div>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>特斯拉和 SpaceX（馬斯克當執行長、今年已上市的火箭公司）談合併，12 月 7 日特斯拉公告談不攏、破局。股價從 12 月 4 日收盤 <span class='num'>410.65 美元</span>跌到今天，跌了 <span class='num'>12.84%</span>，算便宜了嗎？答案是：照特斯拉自己的歷史倍數，還沒有，現價仍在過熱區。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現價：</strong>2026 年 12 月 8 日美東 13:28 盤中 <span class='num'>357.93 美元</span>，市值約 1.41 兆美元。</li>
+<li><strong class='leadin'>離高點：</strong>比一年來最高收盤 <span class='num'>489.88 美元</span>（2025 年 12 月 16 日）低 <span class='num'>26.94%</span>。</li>
+<li><strong class='leadin'>最近兩週：</strong>11 月 24 日收 <span class='num'>384.68 美元</span>，在合併傳聞期間漲到 12 月 4 日的 <span class='num'>410.65 美元</span>，破局後跌下來，兩週合計跌 <span class='num'>6.95%</span>。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>11 月 27 日漲 <span class='num'>5.22%</span>：</strong>特斯拉要買德國工具機廠 EMAG 的資產（做工廠用的精密加工機），加上合併傳聞；同一天標普 500 指數（美國 500 家大公司的股價指數）只漲 <span class='num'>1.60%</span>。</li>
+<li><strong class='leadin'>12 月 7 日跌 <span class='num'>10.36%</span>：</strong>合併破局當天，特斯拉說談不攏的條件包括估值。</li>
+</ul>
+<li><strong class='leadin'>落在哪一區：</strong>過熱區，細節見第 1 題。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>357.93 美元</span>在過熱區，比過熱線高 <span class='num'>48.86%</span>。它也比合理中樞高 <span class='num'>78.63%</span>，比便宜線高 <span class='num'>123.30%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>160.29 美元</span>（不到 <span class='num'>79.72 倍</span>）</li>
+<li><strong class='leadin'>合理：</strong>160.29 到不到 <span class='num'>240.44 美元</span>（79.72 到不到 <span class='num'>119.58 倍</span>），中樞 <span class='num'>200.37 美元</span>（<span class='num'>99.65 倍</span>）</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>240.44 美元</span>以上（<span class='num'>119.58 倍</span>以上）</li>
+<li><strong class='leadin'>用哪把尺：</strong>未來十二個月預估本益比（股價除以每股一年賺多少，代表要幾年的獲利才回本），因為特斯拉每季都有賺錢。分母（拿來乘倍數的每股盈餘）用分析師平均預估（叫共識），2026 年 10 月到 2027 年 9 月四季合計 <span class='num'>2.01 美元</span>；其中後兩季沒有逐季預估，是我用 2027 全年預估拆的。這是調整後每股盈餘：公司把股票酬勞等不花現金的費用加回去，也拿掉持股市價變動等一次性項目，所以比正式會計數字高。現價等於 <span class='num'>178.01 倍</span>。</li>
+<li><strong class='leadin'>跟歷史比：</strong>特斯拉 2021 到 2025 年底的中位數是 <span class='num'>125.57 倍</span>，照它算約 <span class='num'>252 美元</span>，比過熱線還高，因為含 2021 年熱潮。現價倍數只比 2025 年底的 <span class='num'>222.60 倍</span>低。</li>
+<li><strong class='leadin'>中樞為什麼拿掉 2021 年：</strong>隔年每股盈餘多了 <span class='num'>81%</span>，股價卻跌了 <span class='num'>65%</span>，證明當時付太多。2025 年底的 <span class='num'>222.60 倍</span>也很高，但隔年還沒出現這種「獲利大增、股價腰斬」，所以留著；如果也拿掉，中樞會降到約 <span class='num'>140 美元</span>。取 2022 到 2025 年中位數，是我的判斷。</li>
+<li><strong class='leadin'>不往上調：</strong>最近一季本業利潤率只有 <span class='num'>2.56%</span>，沒比過去好。</li>
+<li><strong class='leadin'>便宜線和過熱線：</strong>取中樞上下兩成，因為特斯拉年底倍數最低 <span class='num'>23.74 倍</span>、最高 <span class='num'>222.60 倍</span>，一成太窄。過熱線 <span class='num'>119.58 倍</span>接近 2024 年底川普當選後、股價創新高時的 <span class='num'>129.45 倍</span>；付到這裡，等於相信自駕計程車和機器人會照馬斯克說的時間賺到錢。</li>
+<li><strong class='leadin'>跟比亞迪比：</strong>比亞迪（中國最大電動車廠）只有 <span class='num'>12.87 倍</span>，全公司的獲利成長預估和前三季利潤率都比特斯拉高。中樞比它多出來的，是在買自駕計程車和人形機器人。</li>
+<li><strong class='leadin'>看盤網站寫的本益比約 <span class='num'>393 倍</span>：</strong>用正式會計的每股盈餘 <span class='num'>0.91 美元</span>算，含特斯拉持有的 SpaceX（馬斯克的火箭公司）股份帳面漲跌和一筆稅務利益；扣掉後約 <span class='num'>550.66 倍</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、獲利是不是剛好在谷底，換成正常年份還貴嗎？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>分母確實像在谷底，但換成正常年份的分母，現價仍在過熱區，只是比過熱線高 <span class='num'>30.71%</span>，不是 <span class='num'>48.86%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>像谷底：</strong>未來十二個月每股 <span class='num'>2.01 美元</span>，比特斯拉 2021 到 2025 年實際調整後每股盈餘的中位數 <span class='num'>2.29 美元</span>低 <span class='num'>12.20%</span>。</li>
+<li><strong class='leadin'>會回升：</strong>分析師估 2027 全年每股 <span class='num'>2.16 美元</span>，比未來十二個月多；再往後一年（2027 年第四季到 2028 年第三季，大多落在 2028 年），用全年預估拆算約 <span class='num'>2.64 美元</span>。</li>
+<li><strong class='leadin'>換分母：</strong>倍數不變、分母改用 <span class='num'>2.29 美元</span>，三區變成：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>182.56 美元</span></li>
+<li><strong class='leadin'>合理：</strong>182.56 到不到 <span class='num'>273.83 美元</span>，中樞 <span class='num'>228.20 美元</span></li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>273.83 美元</span>以上</li>
+</ul>
+<li><strong class='leadin'>現價落點：</strong><span class='num'>357.93 美元</span>仍在過熱區。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>賭的是自駕計程車和機器人讓獲利在一兩年內大幅加速；只靠賣車、儲能和 FSD（輔助駕駛軟體），現價撐不住。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>如果一年後市場只給中樞 <span class='num'>99.65 倍</span>，現價要撐住，那時往後四季的每股盈餘要 <span class='num'>3.59 美元</span>，比分析師現在估的 <span class='num'>2.64 美元</span>多約 <span class='num'>36%</span>；不然一年後市場還得給約 <span class='num'>136 倍</span>，比過熱線還高。</li>
+<li><strong class='leadin'>分析師的目標價：</strong>中位數 <span class='num'>440 美元</span>是一年後的價格，除以拆算的一年後四季 <span class='num'>2.64 美元</span>是 <span class='num'>166.94 倍</span>，遠高於過熱線。分析師沒公布各自用的獲利和倍數，這是我換算的。</li>
+<li><strong class='leadin'>最傷情境：</strong>第四季調整後每股盈餘，分析師平均估 <span class='num'>0.50 美元</span>、最低 0.36。如果實際低於 0.36，分析師可能拿掉未來一年的成長，分母掉到新的近四季實際，最多約 <span class='num'>1.58 美元</span>；倍數掉回 2023 年底 <span class='num'>69.84 倍</span>，那是上次降價搶量、利潤率被壓的時候。股價約 <span class='num'>110 美元</span>或更低，跌 <span class='num'>69%</span> 以上，落在新分母下的便宜區。</li>
+<li><strong class='leadin'>最好情境：</strong>第四季 <span class='num'>0.89 美元</span>以上，比最樂觀的分析師還高。假設分析師因此把未來一年調高到過去五年的正常水準 <span class='num'>2.29 美元</span>，倍數回到 2025 年底 <span class='num'>222.60 倍</span>，那是德州奧斯汀自駕計程車上路後的倍數。股價約 <span class='num'>510 美元</span>，漲 <span class='num'>42%</span>，仍在新分母下的過熱區。</li>
+<li><strong class='leadin'>三個幅度：</strong>現價到中樞 −<span class='num'>44.02%</span>，最好情境 <span class='num'>+42.42%</span>，最傷情境 −<span class='num'>69.17%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2026 年 12 月 15 日：</strong>歐盟各國代表開會，議程寫「可能表決」全歐盟放行 FSD（要車主隨時監督的輔助駕駛軟體，不是無人駕駛）。通過的話 FSD 能在歐洲賣，但還沒有能換算成每股獲利的數字，三區先不動。</li>
+<li><strong class='leadin'>2027 年 1 月 3 日：</strong>新國會就任，民主黨拿下參眾兩院。要看會不會加強監督馬斯克的公司：11 月選舉開票後兩天特斯拉跌 <span class='num'>13.75%</span>，同期標普指數跌 <span class='num'>2.84%</span>；路透說的原因包括擔心監督變嚴，也提到資料中心擴建可能變慢、合併更難。</li>
+<li><strong class='leadin'>2027 年 1 月 27 日（第三方預估）：</strong>特斯拉第四季財報。調整後每股盈餘低於 <span class='num'>0.36 美元</span>是最傷情境，<span class='num'>0.89 美元</span>以上是最好情境；本業利潤掉到零以下（打平或虧損），也是警訊。</li>
+<li><strong class='leadin'>2027 年 3 月底、4 月初：</strong>比亞迪和陽光電源（中國儲能大廠，特斯拉儲能的對手）的 2026 年報，看對手賣車和儲能的利潤率有沒有再擠壓特斯拉。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>合併破局後跌了 <span class='num'>12.84%</span>，算便宜了嗎？照特斯拉自己的歷史倍數，還沒有，現價比過熱線高 <span class='num'>48.86%</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>看多的理由：</strong>分析師目標價中位數 <span class='num'>440 美元</span>，比現價高 <span class='num'>22.93%</span>；FSD（輔助駕駛軟體）付費用戶一年多 <span class='num'>67.31%</span>，儲能長約還沒認列的營收 <span class='num'>107.3 億美元</span>（公司估一年內認列 <span class='num'>48 億</span>）；現金和短期投資 <span class='num'>454.47 億美元</span>，撐得住自駕和機器人的投資。分析師估 2028 年每股 <span class='num'>2.81 美元</span>，比 2026 年預估的 <span class='num'>1.73 美元</span>多約六成。</li>
+<li><strong class='leadin'>看空的理由：</strong>如果市場只把特斯拉當一般車廠，用比亞迪的倍數算，每股只值約 <span class='num'>26 美元</span>，現價九成多是在買還沒賺錢的未來；本業利潤只剩一年前的 <span class='num'>44%</span>，營業費用還在漲。</li>
+<li><strong class='leadin'>真正的分歧：</strong>自駕計程車和 FSD 能不能在 2027 年帶進夠多獲利，讓本業利潤回升，而不是被營業費用吃掉。1 月 27 日（第三方預估）的第四季財報先看本業利潤有沒有回升；第二個檢查點是馬斯克在第三季法說會說的，自駕計程車營收可能在 2027 年第二季開始變明顯。</li>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>TSLA 快速看懂：追蹤清單（共 10 項）</h1>
+        <div class="source-chip">來源：TSLA_快速看懂追蹤清單_2026-12-09.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">歐洲設廠</span>
+              <h2>1. 比亞迪收購法國 Hambach 車廠</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-11-24 宣布獨家談判，價格沒公布，細節預計 2027-01-18 Choose France 峰會公布</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>歐洲汽車市場、比亞迪在歐洲設廠躲關稅與配額</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">歐盟配額</span>
+              <h2>2. 歐盟中國混合車進口配額</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-12-01 起實施，中國到 2027-06-18 最多 191,780 輛，第一期到 2027-02-28 為 86,301 輛</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>比亞迪插電混合車在歐洲的銷量，特斯拉歐洲市占</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">儲能毛利</span>
+              <h2>3. 特斯拉儲能不含一次性的毛利率</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 年第三季帳面 <span class='num'>33.11%</span>，扣掉關稅退款約 <span class='num'>23.82%</span>，略高於陽光電源約 <span class='num'>21%</span></div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>儲能業務（Megapack），第四季財報第三方預估 2027-01-27</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">儲能競爭</span>
+              <h2>4. 陽光電源儲能出貨與毛利率</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 年前三季出貨 41 GWh、年增 <span class='num'>43%</span>，公司說全年超過 60 GWh；第三季儲能毛利率掉到約 <span class='num'>21%</span></div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>儲能戰場競爭，陽光電源 2026 年報（上一份 2026-04-01 公布）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">歐洲產能</span>
+              <h2>5. 比亞迪匈牙利工廠量產</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>媒體報導預計 2027 年初量產，量產後在歐洲造的車不受中國進口配額與關稅限制</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>歐洲汽車市場</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">資本/晶片廠</span>
+              <h2>6. 資本支出與 Terafab 晶片廠出資</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 年資本支出指引從超過 <span class='num'>250 億美元</span>降到約 <span class='num'>200 億</span>，第四季要花約 <span class='num'>70 億</span>；Terafab 到 2028 年初至少數百億美元設備，特斯拉和 SpaceX 怎麼分攤還沒定，合併談判 12-07 破局</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>現金流、晶片自製、和 SpaceX 的關係人交易，第四季財報第三方預估 2027-01 下旬</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">自駕變現</span>
+              <h2>7. FSD 訂閱收入與自駕計程車營收時程</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>FSD 付費用戶 174 萬，一年訂閱約 <span class='num'>10 億美元</span>（財務長認同分析師估算），續訂率說之後揭露；馬斯克說自駕計程車營收 2027 年第二季開始看得到</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>軟體與自駕業務，第四季法說會是否揭露訂閱營收</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">產線併購</span>
+              <h2>8. 特斯拉收購德國 EMAG 資產</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-11-27 德國反壟斷機關公開登記資產收購，價格沒公布，特斯拉沒交 8-K</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>工廠精密加工設備、自製產線能力</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">監管政治</span>
+              <h2>9. 新國會對馬斯克公司的監督</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>期中選舉民主黨拿下參眾兩院，新國會 2027-01-03 就任；開票後兩天特斯拉跌 <span class='num'>13.75%</span>，路透說是擔心監督變嚴</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>馬斯克旗下公司的聽證、調查與政府合約，自駕法規</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">歐盟FSD</span>
+              <h2>10. 歐盟全區放行 FSD 表決</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>歐盟各國代表 2026-12-15 開會，議程寫可能表決；被否決的話已放行的國家半年後也要撤銷</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>FSD 歐洲銷售、輔助駕駛軟體收入</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>TSLA 快速看懂：待查疑問清單（共 35 題）</h1>
+        <div class="source-chip">來源：TSLA_快速看懂疑問_2026-12-09.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 35 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (35)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">會影響結論的 (7)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">稀釋與股東權益 (3)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">關係人與 SpaceX (3)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">業務與客戶 (4)</button><button class="filter-pill" onclick="filterQA('qag-4', this)">第二階段對手比較加的（2026-12-09） (6)</button><button class="filter-pill" onclick="filterQA('qag-5', this)">第三階段最新一季財報加的（2026-12-09） (6)</button><button class="filter-pill" onclick="filterQA('qag-6', this)">第四階段合理價加的（2026-12-09） (6)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【會影響結論的】 <span class="count-chip">7 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text">1. 歐盟 TCMV 12 月 15 日有沒有表決、結果如何。目前 12 國放行（出處：heise 2026-11-26），法國表態投贊成（出處：Reuters 2026-12-04）。查到表決結果與生效日才算解決；若否決，荷蘭核准半年後撤銷（出處：ETSC 2026-12-01）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text">2. 中國「部分核准」到底核准了哪些車款與功能，何時全面核准。2026-12-04 起對 AI4 車款推送，一次買斷 64,000 人民幣（出處：Electrek 2026-12-04）。查到工信部或特斯拉正式說明才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3. 加州民權局種族歧視案：</strong>2026-11-18 法官口頭初步認定特斯拉敗訴，案件已換法官（出處：Bloomberg Law 2026-12-02）；12 月 11 日另有聽證（出處：Reuters 2026-12-03）。查到最終判決與賠償審理日程、求償金額才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text">4. Benavides 案上訴（第十一巡迴 No. 26-10858），陪審團判約 <span class='num'>2.43 億美元</span>（出處：lawfold 2026-12-04；自算 129 × <span class='num'>33%</span> + 200 = <span class='num'>242.57 百萬美元</span>）。查到上訴判決或和解才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5. 證券集體訴訟（德州西區）駁回聲請的裁定結果（出處：</strong>10-Q 2026-10-22 第 31 頁 fully briefed）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text">6. NHTSA AQ26002（Cybercab 自我認證查核，2026-09-03 開始）、DP26010（學校區超速，2026-10-09）、低能見度 FSD 工程分析的結果（出處：NHTSA 網站讀取 2026-12-09；ETSC 2026-12-01）。查到結案、召回或罰款才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7. 營業費用何時停止逐季增加：</strong>第三季 <span class='num'>4,776 百萬美元</span>，年增 <span class='num'>39.24%</span>（出處：Q3 新聞稿第 4 頁；自算 4,776 ÷ 3,430 − 1）。2027 年資本支出指引（2026 年約 <span class='num'>200 億美元</span>，出處：Q3 法說第 1 頁）。第四季法說會（第三方預估 2027-01-27，出處：Unusual Whales 讀取 2026-12-09）看公司說法。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【稀釋與股東權益】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text">8. 2025 年 CEO 酬勞方案 <span class='num'>4.237 億</span>股（占流通股 <span class='num'>10.72%</span>，自算 423.7 ÷ 3,952.757946）；判斷會達標的未攤費用 <span class='num'>97.4 億美元</span>，不會達標的 <span class='num'>1,058 億</span>到 <span class='num'>1,204 億美元</span>（出處：10-Q 2026-10-22 第 25、28 頁）。每季查哪些里程碑改判為會達標、認列多少費用。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text">9. 股票報酬費用最近四季 <span class='num'>4,300 百萬美元</span>、占營收 <span class='num'>4.15%</span>（自算 954 + 1,030 + 1,151 + 1,165；÷ 103,570；出處：Q2、Q3 新聞稿）。查第四季是否繼續上升。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text">10. Q2 2026 用股票買的 AI 硬體公司（<span class='num'>19.5 億美元</span>，<span class='num'>17.3 億</span>要達里程碑，出處：10-Q 第 20 頁 Note 3）是哪家、里程碑是什麼。媒體猜測未證實。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【關係人與 SpaceX】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text">11. SpaceX 持股 9 月底 <span class='num'>2,865 百萬美元</span>，上市禁售 2026 年 12 月到期（出處：10-Q 第 19 頁）。查特斯拉會不會賣、第四季公允價值多少。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text">12. SpaceX 欠特斯拉 <span class='num'>729 百萬美元</span>，占應收帳款 <span class='num'>15.72%</span>（自算 729 ÷ 4,636；出處：10-Q 第 6、47 頁）。查第四季是否收回、Megapack 對 SpaceX 銷售是否持續。（第三階段補：729 裡 588 是還沒交貨的 Megapack 先開的帳單，另有對應預收款 648，扣掉後約 141（試算）；出處：10-Q 2026-10-22 第 34 頁。帳單收到錢前收款風險仍在。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text">13. Terafab 晶片廠特斯拉與 SpaceX 怎麼分攤（「不少於數百億美元」，出處：Q3 法說第 13 頁）。合併破局後（出處：8-K 2026-12-07）合作條件有沒有改。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【業務與客戶】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text">14. 第四季交車與儲能部署（第三季交車 486,532、儲能 13.7 GWh，出處：Q3 新聞稿第 5 頁）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15. 碳權收入還剩多少：</strong>前三季 <span class='num'>639 百萬美元</span>、年減 <span class='num'>55.96%</span>（出處：10-Q 第 40 頁；自算 639 ÷ 1,451 − 1），第三季被退回 <span class='num'>475 百萬美元</span>（10-Q 第 14 頁）。查第四季有沒有再退回。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text">16. FSD 訂閱收入公司沒單獨揭露；有效 FSD 用戶 1.74 百萬（Q3 新聞稿第 5 頁）。查有沒有新揭露訂閱營收或遞延營收（汽車遞延營收 4.08 billion，10-Q 第 10 頁）。（第三階段補：分析師在 Q3 法說估 FSD 一年訂閱收入約 <span class='num'>10 億美元</span>，財務長說數字對，續訂率說之後揭露；出處：Q3 法說第 15 頁。正式數字仍沒揭露。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text">17. 自駕計程車車隊數與每週付費行程數，公司沒公布；社群追蹤約 670 輛（出處：RoboTaxi Report 2026-11-30）。查公司正式數字。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-4">
+          <h2>【第二階段對手比較加的（2026-12-09）】 <span class="count-chip">6 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text">18. 比亞迪買法國 Hambach 車廠的價格、成交日、生產車款（2026-11-24 宣布獨家談判，出處：比亞迪歐洲官網 2026-11-24；細節 2027-01-18 Choose France 峰會公布，出處：CnEVPost 2026-11-25）。查到成交公告、價格與投產時間才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text">19. 歐盟混合車配額（中國 191,780 輛到 2027-06-18，第一期 86,301 輛到 2027-02-28；出處：歐盟執委會 2026-11-24、electrive 2026-11-24）實施後，比亞迪歐洲登記能不能維持多於特斯拉（2026 年 1 到 10 月 322,818 對 272,846，自算多 <span class='num'>18.32%</span>；出處：ACEA 2026-11-24 第 6 頁）。查 2026 年 12 月到 2027 年 2 月 ACEA 數字。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20. 特斯拉儲能不含一次性的毛利率能否維持在陽光電源之上：</strong>第三季自算約 <span class='num'>23.82%</span>（(2,881 + 339) − (1,927 + 526) = 767，÷ 3,220；出處：10-Q 2026-10-22 第 30、34、41 頁），還含金額沒揭露的電芯保固賠償（Q3 法說第 6 頁）；陽光電源儲能第三季約 <span class='num'>21%</span>（出處：陽光電源投資者關係活動記錄表 2026-10-30 第 4 頁）。查第四季兩家數字。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text">21. 陽光電源 2026 年儲能出貨是否超過 60 GWh、2027 年是否接近翻倍（出處：同上第 8 頁）；特斯拉 2027 年部署目標公司沒給。查陽光電源 2026 年報（上一份 2026-04-01 公布）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text">22. 比亞迪應付票據 9 月底 <span class='num'>788.63 億人民幣</span>，是 2025 年底 <span class='num'>224.64 億</span>的 <span class='num'>3.51 倍</span>（出處：比亞迪 2026 年第三季報告第 12 頁；自算 788.63 ÷ 224.64），自由現金流前三季 −<span class='num'>329.09 億人民幣</span>（自算 544.70 − 873.79）。查年報是否繼續靠延後付款撐資金，這會影響它的價格戰能撐多久。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23. 比亞迪 2025 年最大客戶占營收 <span class='num'>12.53%</span>（出處：</strong>比亞迪 2025 年報第 125 頁），年報沒寫是誰。查是否為關聯方或經銷體系。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-5">
+          <h2>【第三階段最新一季財報加的（2026-12-09）】 <span class="count-chip">6 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text">24. 保固準備一季從 8,963 增加到 <span class='num'>10,138 百萬美元</span>（<span class='num'>+13.11%</span>），其中「既有保固估計變動」+1,220（去年同季 +300）（出處：10-Q 2026-10-22 第 17 頁；自算 10,138 ÷ 8,963 − 1）。10-Q 沒拆原因；財務長說儲能電芯保固部分由供應商負擔（Q3 法說第 6 頁），金額沒揭露。查第四季 10-K 有沒有拆原因、供應商補償多少，和 +1,220 是不是同一件。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>25. 資本支出：</strong>2026 年指引從「超過 <span class='num'>250 億美元</span>」（Q2 10-Q 2026-07-23 第 37 頁）降到約 <span class='num'>200 億</span>（Q3 法說第 6 頁）／超過 <span class='num'>200 億</span>（10-Q 第 39、44 頁）；前三季 13,014（10-Q 第 12 頁），第四季要約 6,986（自算 20,000 − 13,014）；「記在負債的設備購置」上半年 2,633、前三季 3,667（Q2 10-Q 第 12 頁、10-Q 第 12 頁），報表沒寫是期末餘額還是累計數（2026-12-09 ChatGPT 檢查提出，不確定）。查 10-K 同一行和應付設備款附註，確認口徑；再查第四季實際資本支出、2027 年指引。第四季明顯少於 6,986 代表計畫延後。（已查（設備負債口徑）：照美股慣例是資產負債表日還沒付現的期末餘額，不是累計數；10-K 2026-01-29 第 87 頁 2023、2024、2025 年底 2,272、1,410、1,913，Q2 10-Q 第 12 頁 6 月底 2,633、10-Q 第 12 頁 9 月底 3,667，自算 3,667 − 2,633 = 1,034，第三季多出約 <span class='num'>10.34 億</span>已入帳未付現的設備款；公司沒逐字寫「期末餘額」，出處：Gemini 壓測回饋 2026-12-09 與原文核對。第四季資本支出、2027 指引仍待查。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>26. 稅率第三季 <span class='num'>15.90%</span>（自算 152 ÷ 956；出處：</strong>Q3 新聞稿第 27 頁），去年同季 <span class='num'>29%</span>，10-Q 說是各國獲利比重改變（第 43 頁）；分析師原假設 <span class='num'>25.61%</span>（自算 285 ÷ 1,113；出處：特斯拉 IR 共識 2026-10-19）。查第四季稅率是否回到 <span class='num'>20%</span> 以上，會影響帳面與調整後每股盈餘。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>27. 應付帳款和應計費用第三季增加 3,991、預收款增加 1,255（出處：</strong>Q3 新聞稿第 29 頁），日常週轉淨帶進約 2,590（自算 3,991 + 1,255 − 565 − 313 − 1,818 + 40）。查第四季會不會反轉（付出去），反轉時自由現金流會被拖低。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text">28. 儲能剩餘履約義務 10.73 billion（一年內 4.80 billion）、儲能預收款 3.30 billion（出處：10-Q 2026-10-22 第 15 頁），6 月底 10.05、4.56、2.31 billion（Q2 10-Q 第 16 頁）。查第四季是否繼續增加；公司沒給 2027 年部署目標。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text">29. 營業費用扣股票酬勞與重組後年增 <span class='num'>40.72%</span>（自算 (4,776 − 513 − 413) ÷ (3,430 − 335 − 121 − 238) − 1；出處：Q3 新聞稿第 27 頁、10-Q 第 29 頁），財務長說會增加到新產品商業化（Q3 法說第 6 頁）。補充第 7 題：查第四季法說會有沒有給營業費用到頂時間或 2027 年金額。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-6">
+          <h2>【第四階段合理價加的（2026-12-09）】 <span class="count-chip">6 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>30. 分母後兩季是推的：</strong>2027 年第二、三季共識沒找到固定來源（BusinessQuant 估計頁 2026-12-09 回 404），用 Finabase 2027 全年 2.16 減第一季 0.45643，照 2026 年第二、三、四季比重拆成 0.42760、0.62196（自算；出處：Finabase 2026-12-09、Q3 新聞稿第 4 頁）。查到逐季共識後重算分母 2.010723，差一成以上要重算三區。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-31">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-31" onchange="toggleQA('q-31', this.checked)" />
+                <span class="qa-text">31. 一年後四季預估 2.6356 用 Kaplio 2028 年 2.81（21 家，資料日 2026-12-07）照 2026 年前三季比重拆（自算 2.81 × 1.22 ÷ 1.73 = 1.98162，加 2027Q4 0.65401）。2028 年預估各家差很大（WallStreetZen 2.80），只有少數分析師給。查 2028 年逐季共識，或第四季後的 2028 全年共識變化。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-32">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-32" onchange="toggleQA('q-32', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>32. EMAG 資產收購價格與用途：</strong>德國聯邦卡特爾局案號 B5-132/26，2026-11-27 公開，沒寫價格；特斯拉沒交 8-K（出處：Wall Street Observer 2026-11-27）。查 10-K 併購附註或公司說法，看買來做什麼（自製設備、Optimus 或 Cybercab 產線）、金額多少。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-33">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-33" onchange="toggleQA('q-33', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>33. 比亞迪員工持股計畫庫存股 <span class='num'>39.88 億人民幣</span>（出處：</strong>比亞迪 A 股半年報 2026-08-28 第 147 頁），沒公布股數，市值沒扣（自算約占市值 <span class='num'>0.70%</span>）。查年報股數，扣掉後重算比亞迪倍數 12.87。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-34">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-34" onchange="toggleQA('q-34', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>34. 2025 年底 Forward PE <span class='num'>222.60 倍</span>是否也算熱潮：</strong>目前留在中樞計算裡，理由是 2026 年每股盈餘共識 1.73 只比 2025 年 1.66 多 <span class='num'>4.22%</span>，股價跌 <span class='num'>20.41%</span>，還沒出現「獲利大增、股價腰斬」（自算；出處：StockAnalysis Ratios 2026-12-09、Q4-25 簡報第 5 頁）。若也拿掉，中樞 <span class='num'>140.43 美元</span>（自算 69.841 × 2.010723）。2026 年底 Forward PE 公布後重看。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-35">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-35" onchange="toggleQA('q-35', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>35. 股票酬勞相對本業利潤很大：</strong>近四季股票酬勞 <span class='num'>4,300 百萬美元</span>是近四季營業利益 3,466 百萬的 <span class='num'>124%</span>、帳面淨利 3,218 百萬的 <span class='num'>134%</span>；第三季單季 1,165 是營業利益 718 的 <span class='num'>162%</span>（自算 4,300 ÷ 3,466、4,300 ÷ 3,218、1,165 ÷ 718；出處：Q3 新聞稿第 4、30、31 頁）。占營收 <span class='num'>4.15%</span> 沒到 <span class='num'>5%</span> 門檻，第四階段沒做扣股票酬勞的敏感度（Gemini 壓測回饋 2026-12-09 提出）。查第四季占比，重算合理價時考慮另寫扣掉後的倍數。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">段落 1</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ ====================================================================</h1>
+          <div class="source-chip">來源：TSLA_反方壓力測試_2026-12-09(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（4 條）</summary>
+          <ul><li>TSLA（特斯拉）下單前反方壓力測試報告（務實風控閘門）</li><li>測試日期：2026-12-09（台北）</li><li>最新股價：361.47 美元（2026-12-08 盤中／Yahoo Finance；較 Claude 基準價 357.93 美元變動 +0.99%）</li><li>參考原報告：TSLA_快速看懂合理價_2026-12-09.txt、TSLA_快速看懂_第1～4階段_2026-12-09.txt</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card content-panel">
+              <h2>段落 1</h2>
+              <h3 class='st-subhead'>【開頭總評】</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告嚴格度評價：</strong>偏嚴格但中樞仍留有一絲狂潮水分。Claude 原報告已經比華爾街清醒得多（華爾街目標價中位數 <span class='num'>440 美元</span>，Claude 壓出 <span class='num'>200.37 美元</span>中樞並明確判現價過熱），且已把營業費用暴增、本業利潤腰斬與現金流灌水點出來，這部分值得肯定。但原報告在算中樞倍數（<span class='num'>99.65 倍</span>）時，拿掉了 2021 年狂潮，卻保留了 2025 年底高達 <span class='num'>222.60 倍</span>的題材極端年；此外，原報告也沒拆穿「封面股數 <span class='num'>39.53 億</span>股與 EPS 稀釋股數 <span class='num'>35.41 億</span>股之間高達 <span class='num'>4.12 億</span>股的口徑斷層」、以及「單季既有保固估計一口氣暴增 <span class='num'>12.20 億美元</span>」與「汽車殘值保證曝險膨脹到 <span class='num'>44.2 億美元</span>」等附註暗坑。</li>
+<li><strong class='leadin'>現價已消化了什麼：</strong>股價從近一年收盤高點 <span class='num'>489.88 美元</span>（2025-12-16）已回檔 <span class='num'>26.21%</span>，最近也剛反映 11 月民主黨拿下國會兩院（兩天跌 <span class='num'>13.75%</span>）與 12 月 7 日 SpaceX 合併破局（當天跌 <span class='num'>10.36%</span>）。但即便跌到 <span class='num'>361.47 美元</span>，未來 12 個月預估本益比仍高達 <span class='num'>179.8 倍</span>、正式會計（GAAP）本益比更接近 <span class='num'>397 倍</span>（扣一次性後 <span class='num'>556 倍</span>），市場仍把遠期自駕計程車與人形機器人的美夢打得極滿。</li>
+<li><strong class='leadin'>賠率與操作態度：</strong>【直接略過】。以現價 <span class='num'>361.47 美元</span>計，往上走到華爾街目標價中位數 <span class='num'>440 美元</span>僅 <span class='num'>+21.7%</span>、走到極端最好情境 <span class='num'>510 美元</span>約 <span class='num'>+41.0%</span>；但往下只要市場把倍數小幅修回正常過熱線下緣（中度反轉 <span class='num'>213 美元</span>）就要虧 −<span class='num'>41.1%</span>，標準循環修正更看 <span class='num'>136 美元</span>（−<span class='num'>62.4%</span>）。這是一筆「上漲有限、下跌極深、且本業獲利還在年減 <span class='num'>55.8%</span>」的極差賠率交易，現階段不設追價或半山腰試單區，耐心等股價落回基本面合理區，或等 2027 年自駕計程車真拿出財報獲利再重新評估。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1、中樞倍數檢驗：</strong>拿掉 2025 年極端值後，校準中樞下修至 <span class='num'>85 倍</span>（約 <span class='num'>171 美元</span>）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>原報告 <span class='num'>99.65 倍</span>中樞混入了 2025 年底 <span class='num'>222.60 倍</span>的泡沫值，壓測校準到 <span class='num'>85 倍</span>（<span class='num'>170.91 美元</span>，約 <span class='num'>171 美元</span>），現價仍高出校準中樞 <span class='num'>111.50%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>原報告計算 2022～2025 年底預估本益比（23.74、69.84、129.45、<span class='num'>222.60 倍</span>），取中位數 <span class='num'>99.65 倍</span>。</li>
+<li>2025 年全年營收年減 <span class='num'>2.93%</span>、營業利益率腰斬到 <span class='num'>4.6%</span>，股價卻因 1 兆美元薪酬案與無安全員測試題材衝到 <span class='num'>222.60 倍</span>，2026 年隨即回檔逾兩成，本質上與 2021 年熱潮無異。</li>
+<li>若同時剔除 2021 與 2025 兩個極端狂潮年，2022～2024 年中位數降至 <span class='num'>69.84 倍</span>（對應 <span class='num'>140.43 美元</span>）。</li>
+<li>為避免過度悲觀（考量北美新車 FSD 付費率破 <span class='num'>75%</span>、儲能長約創高），壓測不直接殺回 <span class='num'>69.84 倍</span>，折衷校準中樞至 <span class='num'>85 倍</span>。</li>
+<li>乘以未來 12 個月調整後每股盈餘 <span class='num'>2.0107 美元</span>，壓測校準中樞為 <span class='num'>170.91 美元</span>（若改用 2027 全年共識 <span class='num'>2.16 美元</span>則為 <span class='num'>183.60 美元</span>）。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2、同業定錨反查：</strong>比亞迪 <span class='num'>12.87 倍</span>沒有失真，反而襯托特斯拉本業溢價極端</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>比亞迪目前 <span class='num'>12.87 倍</span>並非因短暫踩雷扭曲，而是中國車市內捲下的常態車廠估值；特斯拉多出來的 <span class='num'>167 倍</span>本益比，九成以上全在押注自駕與機器人。</div></div>
+<ul class='main-list detail-block'>
+<li>比亞迪（1211.HK／002594.SZ）2026 年前三季全公司營業利益率 <span class='num'>4.77%</span>，高於特斯拉的 <span class='num'>2.61%</span>，且未來 12 個月獲利共識成長 <span class='num'>39.74%</span> 也遠快於特斯拉的 <span class='num'>16.90%</span>。</li>
+<li>若比亞迪沒有因一次性事故失真，代表單靠「造車＋儲能」硬體生意，市場最多只願給 15～<span class='num'>25 倍</span>；特斯拉現價 <span class='num'>179.8 倍</span>完全是「AI 選擇權」定價，容錯率極低。</li>
+</ul>
+<h3 class='st-subhead'>3、光殺倍數不砍獲利（假設未來 12 個月 EPS 維持 <span class='num'>2.0107 美元</span>不動）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倍數殺回 <span class='num'>130 倍</span>（接近 2024 年底川普當選高峰）：</strong><span class='num'>261.39 美元</span>（比現價 <span class='num'>361.47 美元</span>跌 <span class='num'>27.69%</span>）。</li>
+<li><strong class='leadin'>倍數殺回 <span class='num'>115 倍</span>（接近原報告過熱線）：</strong><span class='num'>231.23 美元</span>（跌 <span class='num'>36.03%</span>）。</li>
+<li><strong class='leadin'>倍數殺回 <span class='num'>100 倍</span>（原報告中樞）：</strong><span class='num'>201.07 美元</span>（跌 <span class='num'>44.37%</span>）。</li>
+<li><strong class='leadin'>倍數殺回 <span class='num'>85 倍</span>（壓測校準中樞）：</strong><span class='num'>170.91 美元</span>（跌 <span class='num'>52.72%</span>）。</li>
+<li><strong class='leadin'>倍數殺回 <span class='num'>70 倍</span>（2023 年底降價潮水準）：</strong><span class='num'>140.75 美元</span>（跌 <span class='num'>61.06%</span>）。</li>
+<li><strong class='leadin'>倍數殺回 <span class='num'>50 倍</span>（自駕夢境破滅、僅留高成長科技車廠溢價）：</strong><span class='num'>100.54 美元</span>（跌 <span class='num'>72.19%</span>）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1、<span class='badge tone-red'>未爆新地雷</span> 既有保固估計單季暴增 <span class='num'>12.20 億美元</span>＋汽車殘值保證曝險膨脹至 <span class='num'>44.2 億美元</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>過去賣出去的產品維修帳單可能遠比當初算的貴，且替銀行擔保的租賃車二手殘值敞口 9 個月暴增 <span class='num'>28%</span>，這兩顆表外／負債雷法說會完全沒被追問。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年第三季「既有保固負債估計變動（含到期與匯率）」單季暴增 <span class='num'>12.20 億美元</span>，是去年同季 <span class='num'>3.00 億美元</span>的 <span class='num'>4.07 倍</span>。</li>
+<li>這導致帳上總保固準備金一季膨脹 <span class='num'>13.11%</span>，衝破 <span class='num'>101.38 億美元</span>大關（短期 <span class='num'>27.24 億</span>＋長期 <span class='num'>74.14 億</span>）。</li>
+<li>雖然財務長在法說會輕描淡寫提到儲能毛利受惠「與供應商達成電芯保固分攤」，但財報政策寫明供應商賠償會先記成資產而非沖銷負債，且保固負債大頭在汽車部門，單季淨增 <span class='num'>12.20 億</span>的真實主因公司隻字未提。</li>
+<li>同一份季報附註揭露，特斯拉提供給商業銀行租賃夥伴的「汽車殘值保證（賣給銀行承作租賃、若到期二手車賣不到約定價要由特斯拉補差額）」，最大曝險金額從 2025 年底 <span class='num'>34.5 億美元</span>暴增 <span class='num'>28.12%</span> 到 <span class='num'>44.2 億美元</span>，但帳上提列的保證負債卻寫「微不足道（immaterial）」。</li>
+<li>一旦新舊自駕硬體（AI4 換 AI5）交替或再次降價衝擊二手車價，這 <span class='num'>44.2 億美元</span>曝險會直接轉成毛利失血。</li>
+</ul>
+<div class='st-source'>出處：TSLA_2026-10-22_10-Q.pdf p.14、p.17、p.21-22；TSLA_2026-01-29_10-K.pdf p.104；TSLA_2026-10-21_2026Q3法說會逐字稿.pdf p.6</div>
+<h3 class='st-subhead'>2、<span class='badge tone-red'>未爆新地雷</span> <span class='num'>300 億美元</span>信貸與 Terafab 千億無底洞——SpaceX 合併破局後恐吞噬利息護城河</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳上明明有 <span class='num'>454 億</span>現金卻緊急簽 <span class='num'>300 億</span>信貸，加上合併破局後若得獨自扛起數百億至千億美元的晶片廠，特斯拉現在占稅前獲利近半的利息收入盾牌，未來兩年恐反手變成沉重利息支出。</div></div>
+<ul class='main-list detail-block'>
+<li>特斯拉 2026 年 9 月底簽下 <span class='num'>300 億美元</span>無擔保銀行信貸，其中 <span class='num'>200 億</span>是 3 年期延遲提款定期貸款（DDTL），18 個月內不借就會自動縮減到期，光擺著每年就要付 <span class='num'>0.10%</span> 承諾費（約 <span class='num'>3,000 萬美元</span>），且合約綁定必須隨時維持至少 <span class='num'>50 億美元</span>合併流動性。</li>
+<li>馬斯克在法說會親口承認，奧斯汀 Terafab 晶片廠「到 2028 年初至少要花數百億美元設備費，長期超過 <span class='num'>1,000 億美元</span>」，原本計畫與 SpaceX 分攤出資。</li>
+<li>結果 12 月 7 日 8-K 公告合併談判因估值談不攏正式破局、特別委員會解散；在雙方分攤未定下，2026 第四季單季資本支出就要跳升到近 <span class='num'>70 億美元</span>、2027 年還要繼續擴大。</li>
+<li>目前特斯拉靠帳上現金每季爽賺 <span class='num'>4.45 億美元</span>利息收入（淨利息收入 <span class='num'>3.55 億</span>，占第三季稅前利益 <span class='num'>9.56 億</span>的 <span class='num'>37.1%</span>、總利息收入更占 <span class='num'>46.5%</span>）；一旦為了蓋晶片廠與算力中心把現金燒乾並動用浮動利率信貸，這層獲利護墊會瞬間反轉為財務黑洞。</li>
+</ul>
+<div class='st-source'>出處：TSLA_2026-09-29_8-K三項信貸額度300億.pdf p.3-5；TSLA_2026-12-07_8-K終止SpaceX合併談判.pdf p.3；TSLA_2026-10-22_10-Q.pdf p.7、p.23-24；TSLA_2026-10-21_2026Q3法說會逐字稿.pdf p.13、p.16</div>
+<h3 class='st-subhead'>3、<span class='badge tone-red'>未爆新地雷</span> 2026 Q2 神秘 <span class='num'>19.5 億美元</span> AI 硬體併購＋CEO 千億未認列酬勞「不能抵稅」</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>花 <span class='num'>19.5 億</span>股票買一家連名字都不揭露的 AI 硬體公司且里程碑目前判定不太可能達成；同時馬斯克新酬勞方案暗藏上千億美元「不能抵稅」的未來費用地雷。</div></div>
+<ul class='main-list detail-block'>
+<li>跨年度併購紀律查核發現，2026 年第二季特斯拉用股票砸 <span class='num'>19.5 億美元</span>收購一家「超智慧（SI）硬體公司」資產，但 10-Q 連標的名稱與產品都沒寫。</li>
+<li>其中僅 <span class='num'>2.22 億美元</span>認列為專利與已開發技術無形資產，其餘 <span class='num'>17.3 億美元</span>全綁在技術部署里程碑上，且截至 9 月底公司判定「不太可能達成（improbable）」，因此一毛費用都還沒進損益表；未來若突然達標會瞬間引爆 <span class='num'>17.3 億</span>費用與稀釋，若失敗則等於白花 <span class='num'>2.22 億</span>買專利。</li>
+<li><strong class='leadin'>更大顆的定時炸彈是 2025 年 CEO 績效方案（<span class='num'>4.237 億</span>股）：</strong>目前公司僅認定「累計交車 2,000 萬輛」會達標（剩 <span class='num'>97.4 億</span>未攤、每季認 <span class='num'>2.75 億</span>），其餘 11 個里程碑還躺著 <span class='num'>1,058 億</span>至 <span class='num'>1,204 億美元</span>未認列費用。</li>
+<li>且 10-Q 所得稅附註明確揭露，2025 CEO 方案的股票酬勞「不能用來抵扣所得稅」，一旦未來任一新里程碑改判可能達標，不只砸穿 GAAP 營業利益，還會同步推高實質有效稅率。</li>
+</ul>
+<div class='st-source'>出處：TSLA_2026-10-22_10-Q.pdf p.20（Note 3）、p.28（Note 9）、p.29（Note 10）</div>
+<h3 class='st-subhead'>4、<span class='badge tone-amber'>已知硬傷／已部分反映</span> 中國與美國本業雙雙失速、加上馬斯克質押 <span class='num'>2.07 億</span>股與新國會監管壓力</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>美中兩大主力車市營收同步年減，靠其他海外市場與高費用苦撐；外部還有 1 月新國會監管與大股東巨額質押風險，會持續壓抑估值倍數。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年第三季美國營收 <span class='num'>124.95 億美元</span>（年減 <span class='num'>14.4%</span>）、中國營收 <span class='num'>52.09 億美元</span>（年減 <span class='num'>7.9%</span>），全靠「其他海外地區」年增 <span class='num'>31.8%</span> 才讓總營收勉強打平。</li>
+<li>根據委託書（DEF14A），馬斯克個人已質押高達 <span class='num'>2.075 億</span>股特斯拉股票作為個人債務擔保（占其信託與實質持股約三成，雖公司規定借款上限不超過 <span class='num'>35 億美元</span>或質押市值 <span class='num'>25%</span>，且去年底實際借款低於質押值 <span class='num'>1%</span>），但 2025 年酬勞協議允許他額外質押新方案股票來籌措繳稅與抵減款，在股價大跌時仍易引發市場籌碼疑慮。</li>
+<li>加上 2027 年 1 月 3 日民主黨掌控的參眾兩院上任，以及 NHTSA 對 Cybercab 自我認證與學校區超速查核、加州種族歧視案與 Benavides <span class='num'>2.43 億美元</span>上訴案，皆屬持續壓抑倍數的已知硬傷。</li>
+</ul>
+<div class='st-source'>出處：TSLA_2026-10-22_10-Q.pdf p.30-32、p.34；TSLA_2026-10-19_DEF14A.pdf p.84、p.91</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣</span></h3>
+<h3 class='st-subhead'>1、服務與其他部門毛利率創歷史新高 <span class='num'>15.94%</span>，存量車隊變現進入收割期</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>超過 1,020 萬輛累計交車正在把超級充電、維修與保險變成穩定高毛利現金流。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年第三季「服務與其他」營收 <span class='num'>46.05 億美元</span>（年增 <span class='num'>32.5%</span>），毛利 <span class='num'>7.34 億美元</span>（年增 <span class='num'>100.5%</span>），新增 <span class='num'>11.30 億</span>營收的邊際毛利率高達 <span class='num'>32.57%</span>，把部門毛利率推上歷史新高 <span class='num'>15.94%</span>（去年同季僅 <span class='num'>10.53%</span>）。</li>
+</ul>
+<div class='st-source'>出處：TSLA_2026-10-22_10-Q.pdf p.7；TSLA_2026-10-21_2026Q3財報新聞稿.pdf p.5、p.27</div>
+<h3 class='st-subhead'>2、儲能長約「先收現金」暴增 <span class='num'>42.9%</span>，訂單能見度真金白銀入帳</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>儲能不是只靠口頭喊賣完，客戶已把 <span class='num'>33 億美元</span>不可退還預付款直接匯進特斯拉帳上。</div></div>
+<ul class='main-list detail-block'>
+<li>儲能客戶不可退還預收款從 2025 年底 <span class='num'>20.4 億美元</span>、今年 6 月底 <span class='num'>23.1 億美元</span>，一季大增至 9 月底的 <span class='num'>33.0 億美元</span>（季增 <span class='num'>42.9%</span>）。</li>
+<li>合約期超過一年的儲能剩餘履約義務（RPO）達 <span class='num'>107.3 億美元</span>，其中 <span class='num'>48.0 億美元</span>預計未來 12 個月內認列。</li>
+</ul>
+<div class='st-source'>出處：TSLA_2026-10-22_10-Q.pdf p.15；TSLA_2026-07-23_10-Q.pdf p.16</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'>1、自由現金流扣掉股票酬勞後「近四季已轉負 −<span class='num'>9.97 億美元</span>」，且靠應付款暴增灌水</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳面宣稱第三季自由現金流轉正 <span class='num'>15.31 億</span>，但拆掉應付款與預收款灌水、再扣掉發股票付薪水的真實代價，公司目前其實處於實質燒錢狀態。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營運資金灌水：</strong>第三季應付帳款與應計費用暴增 <span class='num'>+39.91 億美元</span>、預收款 <span class='num'>+12.55 億美元</span>，日常週轉單季淨帶進 <span class='num'>+25.90 億美元</span>；前三季應付及應計更累計暴增 <span class='num'>+73.32 億美元</span>（去年同期僅 <span class='num'>+29.79 億</span>）。</li>
+<li><strong class='leadin'>未付設備款延後出帳：</strong>季報補充揭露「記在負債裡、還沒付現的設備採購」達 <span class='num'>36.67 億美元</span>（2025 年底僅 <span class='num'>19.13 億</span>、今年 6 月底 <span class='num'>26.33 億</span>），等第四季或明年初結清貨款時將直接壓縮自由現金流。</li>
+<li><strong class='leadin'>扣股票酬勞（SBC）真實 FCF：</strong>第三季 <span class='num'>15.31 億</span>減 SBC <span class='num'>11.65 億</span>只剩 <span class='num'>+3.66 億</span>（若再剔除單季營運資金淨灌水 <span class='num'>25.90 億</span>，為 −<span class='num'>22.24 億</span>）；2026 前三季為 <span class='num'>18.83 億</span>減 <span class='num'>33.46 億</span> = −<span class='num'>14.63 億</span>；近四季（TTM）為 <span class='num'>33.03 億</span>減 <span class='num'>43.00 億</span> = −<span class='num'>9.97 億美元</span>。</li>
+<li><strong class='leadin'>定性判斷：</strong>屬於「AI 算力與新產線重資產擴張的成長期過渡（AI 基礎設施帳面今年前 9 個月暴增 <span class='num'>60.7%</span> 至 <span class='num'>109.56 億</span>）與短期應付款延後支付」的混合狀態；雖非傳統衰退流血，但絕不能把第三季 <span class='num'>15.31 億</span>當作常態現金流來估值。</li>
+</ul>
+<div class='st-source'>出處：TSLA_2026-10-22_10-Q.pdf p.12、p.21；TSLA_2026-10-21_2026Q3財報新聞稿.pdf p.29、p.31</div>
+<h3 class='st-subhead'><strong class='leadin'>2、Non-GAAP 與 GAAP 鴻溝巨大：</strong>股票酬勞比全公司本業賺的錢還多 <span class='num'>62%</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>原報告因股票酬勞占營收 <span class='num'>4.15%</span>（低於 <span class='num'>5%</span>）而未做扣減調整，但對營業利益率只剩 <span class='num'>2.56%</span> 的公司而言，股票酬勞已是本業獲利的 <span class='num'>1.62 倍</span>，無視它會嚴重高估獲利品質。</div></div>
+<ul class='main-list detail-block'>
+<li>第三季股票酬勞 <span class='num'>11.65 億美元</span>，是當季營業利益 <span class='num'>7.18 億美元</span>的 <span class='num'>162.3%</span>（前三季 <span class='num'>33.46 億</span>對 <span class='num'>20.57 億</span>，亦為 <span class='num'>162.7%</span>）。</li>
+<li>近四季（TTM）股票酬勞 <span class='num'>43.00 億美元</span>，更是同期 GAAP 淨利 <span class='num'>32.18 億美元</span>的 <span class='num'>133.6%</span>。</li>
+<li><strong class='leadin'>換算本益比：</strong>以現價 <span class='num'>361.47 美元</span>計，近四季 Non-GAAP 本益比為 <span class='num'>210.2 倍</span>，但正式會計（GAAP）本益比高達 <span class='num'>397.2 倍</span>（若再扣掉第二季 SpaceX 帳面利益與加州一次性稅項，真實 GAAP 本益比高達 <span class='num'>556.1 倍</span>）。</li>
+</ul>
+<div class='st-source'>出處：TSLA_2026-10-22_10-Q.pdf p.7、p.29；TSLA_2026-10-21_2026Q3財報新聞稿.pdf p.4、p.30-31</div>
+<h3 class='st-subhead'><strong class='leadin'>3、封面股數 <span class='num'>39.53 億</span>股 vs 算 EPS 的 <span class='num'>35.41 億</span>股：</strong><span class='num'>4.12 億</span>股口徑斷層（附正向抵銷）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>財報封面的流通股比算 EPS 的稀釋股多出 <span class='num'>4.12 億</span>股（<span class='num'>+11.63%</span>），主因是馬斯克 2025 年新酬勞方案的 <span class='num'>4.237 億</span>股已先發行掛在帳上，但還沒算進 EPS 分母。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>兩邊口徑差：</strong>原報告用封面 <span class='num'>39.53 億</span>股算出市值 1.43 兆美元（以現價 361.47 計），但分母卻用 <span class='num'>35.41 億</span>股算出的 EPS；若以實際稀釋股數 <span class='num'>35.41 億</span>股算，經濟市值實為 1.28 兆美元（低約 <span class='num'>11.6%</span>）。</li>
+<li><strong class='leadin'>正向抵銷保護：</strong>這 <span class='num'>4.237 億</span>股並非白送，必須同時達成 2 兆～8.5 兆美元市值與 12 項營運門檻，且歸屬時每股要扣掉 <span class='num'>334.09 美元</span>的「抵減價（offset amount）」。以現價 <span class='num'>361.47 美元</span>算，就算全達標也只淨稀釋 <span class='num'>0.91%</span>；股價漲至 <span class='num'>500 美元</span>時淨稀釋 <span class='num'>3.97%</span>、<span class='num'>1,000 美元</span>時淨稀釋 <span class='num'>7.97%</span>。</li>
+<li><strong class='leadin'>庫藏股回購：</strong>特斯拉近四年零回購，完全沒有用現金買回股票來抵銷員工與高層發股稀釋。</li>
+</ul>
+<div class='st-source'>出處：TSLA_2026-10-22_10-Q.pdf p.1、p.7、p.16、p.25-28；TSLA_2026-10-19_DEF14A.pdf p.91</div>
+<h3 class='st-subhead'><strong class='leadin'>4、所得稅率驟降與業外利息依賴：</strong>第三季靠低稅率與利息收入撐出大半獲利</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>第三季有效稅率從去年 <span class='num'>29%</span> 驟降至 <span class='num'>15.90%</span>（比市場預期 <span class='num'>25.61%</span> 低近 <span class='num'>10 個百分點</span>），加上利息收入占稅前獲利 <span class='num'>46.5%</span>，獲利含金量偏薄。</div></div>
+<ul class='main-list detail-block'>
+<li>2025 全年帳面有效稅率 <span class='num'>26.96%</span>（<span class='num'>14.23 億</span> ÷ <span class='num'>52.78 億</span>），實付現金稅 <span class='num'>12.32 億美元</span>（現金稅率 <span class='num'>23.34%</span>，其中中國繳了 <span class='num'>7.51 億</span>占 <span class='num'>61%</span>、美國聯邦僅繳 2,800 萬），顯示長期正常稅負應在 <span class='num'>22%</span>～<span class='num'>27%</span>。</li>
+<li>2026 年第二季受惠加州遞延稅資產迴轉拿到 <span class='num'>2.74 億美元</span>一次性稅務利益；第三季有效稅率再掉到 <span class='num'>15.90%</span>，單季多擠出約 <span class='num'>0.93 億美元</span>淨利（每股約 <span class='num'>0.026 美元</span>）。若第四季稅率回升至 <span class='num'>22%</span> 以上，加上 CEO 酬勞不能抵稅，將直接壓縮 EPS。</li>
+<li><strong class='leadin'>新增營收邊際毛利率檢驗：</strong>2026 前三季總營收增加 <span class='num'>87.43 億美元</span>、毛利增加 <span class='num'>28.80 億美元</span>，整體邊際毛利率 <span class='num'>32.94%</span>，表現不差，但其中包含第三季關稅退款淨益 <span class='num'>4.47 億美元</span>的一次性助攻（與碳權退回 −<span class='num'>4.75 億</span>大致互抵）；真正穩健的結構改善來自服務與其他部門（第三季邊際毛利率 <span class='num'>32.57%</span>）。</li>
+</ul>
+<div class='st-source'>出處：TSLA_2026-01-29_10-K.pdf p.82、p.135；TSLA_2026-10-22_10-Q.pdf p.7、p.29-30、p.43</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史真實跌幅對照：</strong>特斯拉不是溫和的大型權值股。上一輪景氣與估值反轉（2021 年 11 月高點約 <span class='num'>414 美元</span> → 2023 年 1 月低點約 <span class='num'>101.8 美元</span>）累計暴跌 <span class='num'>75.4%</span>；2024 年 12 月高點 <span class='num'>488.5 美元</span> → 2025 年 4 月低點約 <span class='num'>214 美元</span>也跌了 <span class='num'>56.2%</span>。目前現價 <span class='num'>361.47 美元</span>雖已自近一年收盤高點 <span class='num'>489.88 美元</span>回檔 <span class='num'>26.21%</span>，但距離歷史修正深度仍有很大空間。</li>
+<li><strong class='leadin'>原報告最傷情境檢驗：</strong>原報告設在 <span class='num'>110.35 美元</span>（−<span class='num'>69.17%</span>），假設第四季 EPS 低於 <span class='num'>0.36 美元</span>、倍數殺回 <span class='num'>69.84 倍</span>，其實已經相當痛；但壓測進一步拆出「中度／標準／雙殺」三層情境，讓風險輪廓更貼近實際交易：</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>1、中度反轉：</strong><span class='num'>212.75 美元</span>（約 <span class='num'>213 美元</span>｜較現價 −<span class='num'>41.1%</span>｜較高點累計 −<span class='num'>56.6%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>推導：</strong>未來 12 個月 EPS 共識小幅下修 <span class='num'>8%</span> 至 <span class='num'>1.85 美元</span> × 倍數殺回 <span class='num'>115 倍</span>（接近原報告過熱線與 2024 年大選前高檔）。</li>
+<li><strong class='leadin'>觸發條件：</strong>2026 第四季 EPS 小幅低於預期（落在 0.40～<span class='num'>0.48 美元</span>）、營業費用續漲但未虧損，市場僅把「SpaceX 合併＋自駕過熱溢價」吐回一部分。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2、標準循環修正：</strong><span class='num'>136.00 美元</span>（約 <span class='num'>136 美元</span>｜較現價 −<span class='num'>62.4%</span>｜較高點累計 −<span class='num'>72.2%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>推導：</strong>未來 12 個月 EPS 下修 <span class='num'>20%</span> 至 <span class='num'>1.60 美元</span> × 倍數殺回壓測校準中樞 <span class='num'>85 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>2027 年自駕計程車商業化與歐盟 FSD 放行進度雙雙遞延，同時稅率回歸正常 <span class='num'>22%</span> 以上、保固準備金繼續吞噬毛利，2027 全年共識從 <span class='num'>2.16 美元</span>被砍回 <span class='num'>1.60 美元</span>附近。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3、戴維斯雙殺（極端尾部風險）：</strong><span class='num'>84.50 美元</span>（約 <span class='num'>85 美元</span>｜較現價 −<span class='num'>76.6%</span>｜較高點累計 −<span class='num'>82.8%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>推導：</strong>未來 12 個月 EPS 遭腰斬至 <span class='num'>1.30 美元</span> × 倍數殺回 <span class='num'>65 倍</span>（略低於 2023 年底降價潮 <span class='num'>69.84 倍</span>）。</li>
+<li><strong class='leadin'>觸發條件：</strong>本業營業利益單季轉虧、Terafab 與算力投資迫使公司大舉動用 <span class='num'>300 億</span>信貸導致自由現金流大幅轉負、加上新國會祭出嚴厲自駕監管調查，市場重演 2022 年估值崩盤。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1、現在買不買（賠率與倉位態度）：</strong>【直接略過】</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賠率嚴重不對稱：</strong>以現價 <span class='num'>361.47 美元</span>算，往上看華爾街中位數目標價 <span class='num'>440 美元</span>僅 <span class='num'>+21.7%</span>（極端最好 <span class='num'>510 美元</span>為 <span class='num'>+41.0%</span>），但往下光是中度反轉（<span class='num'>213 美元</span>）就要虧 −<span class='num'>41.1%</span>，標準循環修正（<span class='num'>136 美元</span>）更是 −<span class='num'>62.4%</span>。</li>
+<li>本業營業利益剛年減 <span class='num'>55.8%</span>、近四季扣股票酬勞自由現金流已轉負 −<span class='num'>9.97 億美元</span>、2027 共識剛下修 <span class='num'>4.85%</span>，且 SpaceX 合併剛破局，屬於「本業惡化＋純靠遠期題材支撐高估值」，不符合高估題材股回測追價例外條件。</li>
+<li><strong class='leadin'>建議倉位節奏：</strong>空手者現階段維持 <span class='num'>0%</span> 部位，絕不在 300～<span class='num'>360 美元</span>半山腰硬接；已持股者建議趁反彈至過熱賣出區分批降倉，把單股曝險壓回可控水位。</li>
+</ul>
+<h3 class='st-subhead'>2、壓測後的雙軌進場區（含題材趨勢備案與防踏空條件）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>基本面試單態度：</strong>【基本面略過（現價高出壓測中樞 <span class='num'>171 美元</span>達 <span class='num'>111.5%</span>）】</li>
+<ul class='sub-list'>
+<li>若只看基本面與賠率，不建議在 <span class='num'>171 美元</span>中樞之上建立長期倉位。</li>
+</ul>
+<li><strong class='leadin'>題材趨勢極小倉觀察帶（應使用者交易風格補設）：</strong>295～<span class='num'>315 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>定位說明：</strong>此區間對應近一年 52 週低點 <span class='num'>297.38 美元</span>支撐帶（距高點回檔約 <span class='num'>38%</span>～<span class='num'>40%</span>），僅供想參與 12/15 歐盟 FSD 表決或 2027 自駕題材波段時使用，明確不是基本面買便宜。</li>
+<li><strong class='leadin'>嚴格紀律：</strong>倉位上限壓在目標倉位的 1/5 以內，跌破 <span class='num'>290 美元</span>或觸發下列任一條財報紅線即果斷硬停損，絕不套牢後改當長抱股。</li>
+</ul>
+<li><strong class='leadin'>防踏空條件（何時重新打開基本面常規倉位大門）：</strong>若股價不回頭，必須同時看到以下兩個硬數據落地，才把分母與中樞上修重評：① 2026 第四季或 2027 第一季本業營業利益率止跌回升至 <span class='num'>6%</span> 以上（且營業費用季增放緩）；② 2027 年第二季起自駕計程車或 FSD 訂閱正式揭露獨立營收且帶動 2027 全年 EPS 共識上修至 <span class='num'>2.80 美元</span>以上（屆時 <span class='num'>85 倍</span>中樞將自然抬升至 <span class='num'>238 美元</span>、合理上緣接近 <span class='num'>285 美元</span>）。</li>
+<li><strong class='leadin'>極端恐慌／敢加碼區（撿屍備案）：</strong>125～<span class='num'>145 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應標準循環修正價位（<span class='num'>136 美元</span>）上下，約當 2022～2024 剔除極端狂潮後的 65～<span class='num'>72 倍</span>保守倍數（<span class='num'>140 美元</span>附近），已提前把本業獲利再打八折算進去。</li>
+<li><strong class='leadin'>歷史可達性：</strong>特斯拉 2022 年底曾跌到 <span class='num'>101.8 美元</span>、2024 年 4 月曾跌到 <span class='num'>138.8 美元</span>，並非天方夜譚，但需大盤修正或自駕敘事遇挫才看得到，當成崩盤撿屍備案，不強求近期買到。</li>
+</ul>
+</ul>
+<h3 class='st-subhead'>3、兩種賣出時機</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賺錢賣（過熱分批出場區，供已持股者參考）：</strong>380～<span class='num'>440 美元</span></li>
+<ul class='sub-list'>
+<li><span class='num'>380 美元</span>對應 SpaceX 合併破局後摩根大通（<span class='num'>380 美元</span>）與 Baird（<span class='num'>375 美元</span>）等大型券商下修後的新目標價區間；<span class='num'>440 美元</span>對應華爾街目標價中位數（相當於一年後拆算獲利的 <span class='num'>167 倍</span>）。手中若有持股，反彈至此區間應優先分批減碼鎖利。</li>
+</ul>
+<li><strong class='leadin'>認錯／避險賣（早期先跑紅線，按時間順序排列，中一條就先減碼或走人）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 2026 年 12 月 15 日（歐盟 TCMV 表決）：</strong>歐盟否決全區放行 FSD（將連帶導致荷蘭等已放行國半年後撤銷核准），歐洲軟體變現路線受阻，來源：歐盟會議議程與路透報導。</li>
+<li><strong class='leadin'>2. 2027 年 1 月 27 日前後（2026 Q4 財報）：</strong>單季營業利益跌破 0（本業轉虧），或調整後 EPS 低於 <span class='num'>0.36 美元</span>（跌破華爾街最悲觀預估），或儲能部署低於 16.4 GWh，來源：Q4 財報新聞稿。</li>
+<li><strong class='leadin'>3. 2027 年 1 月底～2 月初（2026 全年 10-K 附註）：</strong>帳上保固準備金再次單季異常暴增逾 <span class='num'>10 億美元</span>且未獲合理交代、或 2027 年資本支出指引衝破 <span class='num'>250 億美元</span>並預告動用 <span class='num'>300 億</span>信貸，來源：2026 10-K。</li>
+<li><strong class='leadin'>4. 2027 年第二季法說會（馬斯克親口承諾的時間點）：</strong>自駕計程車仍拿不出明確營收與每英里營運成本數據，或再度宣稱「延後到年底／明年」，代表撐住 <span class='num'>180 倍</span>本益比的核心敘事破功，來源：Q2 2027 法說會。</li>
+</ul>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_TSLA_qa_v2';
+  const TOTAL_QA = 35;
+  const TICKER = 'TSLA';
+  const VAL_META = {"current": 357.93, "cheap": 160.29, "mid": 200.37, "hot": 240.44, "label": "過熱區", "note": "中樞採 2022–2025 年底預估本益比中位數 99.65 倍（已剔除 2021 熱潮）；若再拿掉 2025 年底 222.60 倍，中樞降至 $140.43", "scenarios": [{"name": "最傷情境 (69.8x)", "price": "$110.35", "diff": "-69.2%", "tone": "red"}, {"name": "剔除2025中樞 (69.8x)", "price": "$140.43", "diff": "-60.8%", "tone": "red"}, {"name": "合理中樞 (99.65x)", "price": "$200.37", "diff": "-44.0%", "tone": "blue"}, {"name": "華爾街目標中位", "price": "$440.00", "diff": "+22.9%", "tone": "green"}, {"name": "最好情境 (222.6x)", "price": "$509.76", "diff": "+42.4%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 361.47, "panic_low": 125, "panic_high": 145, "entry_low": 295, "entry_high": 315, "mid": 170.91, "sell_low": 380, "sell_high": 440};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
