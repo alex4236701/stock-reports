@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>PLTR 投資研究閱讀儀表板｜Palantir Technologies Inc.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="PLTR.html" selected>PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">PLTR</span>
+        <span class="co-name">Palantir Technologies Inc.</span>
+        <span class="badge tone-amber" id="hdrZoneBadge">合理偏貴</span>
+        <span class="co-sub">政府與企業 AI 決策作業系統龍頭｜2026-12-10（整合第 1～4 階段與壓測）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (7)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (27)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">基準股價（12/09 盤中）</div>
+          <div class="kpi-val">$187.63</div>
+          <div class="kpi-sub">12/09 收盤 $188.41｜比中樞貴 17.5%、離過熱僅 2.1%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">$23.13 億</div>
+          <div class="kpi-sub">年增 96%｜美國企業首超美國政府（占 42.5%）</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">帳面毛利率 / 營業利益率</div>
+          <div class="kpi-val">83.4% / 46.9%</div>
+          <div class="kpi-sub">毛利率連兩季下滑｜新增營收邊際毛利降至 77.1%</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">新簽合約 TCV（2026 Q3）</div>
+          <div class="kpi-val">$29.18 億</div>
+          <div class="kpi-sub">僅年增 6%（Q2 為 +49%）｜RPO 季增 0%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">現金與美債 / 總借款</div>
+          <div class="kpi-val">$105.62 億 / $0</div>
+          <div class="kpi-sub">近四季 FCF $40.54 億｜應收天數拉長至 75 天</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">81.1 倍</div>
+          <div class="kpi-sub">分母 NTM EPS $2.31（扣發股成本實為 98.6 倍）</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$187.63</span>
+            <span class="badge tone-amber" id="valZoneBadge">合理偏貴</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $187.63</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $127.78</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$159.73</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $191.67</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:68.2%">
+          <div class="pin-tag" id="valCurPinTag">現價 $187.63</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:18.9%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:52.6%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:28.4%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:18.9%">$127.78</div>
+        <div class="ruler-tick mid-tick" style="left:45.2%">▲ 中樞 $159.73</div>
+        <div class="ruler-tick" style="left:71.6%">$191.67</div>
+      </div>
+      <div class='val-note'>中樞採分析師目標價 $235 換算一年後四季之 69.07 倍；若扣員工股票報酬或獲利打七五折，現價已落入過熱區</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷極端 (43.5x)</div>
+              <div class="sc-price">$91.73</div>
+              <div class="sc-diff">-51.1%</div>
+            </div>
+            
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷保守 (58.8x)</div>
+              <div class="sc-price">$124.07</div>
+              <div class="sc-diff">-33.9%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (69.1x)</div>
+              <div class="sc-price">$159.73</div>
+              <div class="sc-diff">-14.9%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (69.1–81.1x)</div>
+              <div class="sc-price">$219.63–258.01</div>
+              <div class="sc-diff">+17.1%~37.5%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$235.00</div>
+              <div class="sc-diff">+25.2%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（現價 $188.41 絕不追高；回測 $136–$150 建 1/4–1/3 倉）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-09 收盤 $188.41｜僅自高點 $209.05 回檔 9.9%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$95–$115</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$136–$150</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$159.73</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$192–$220+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:70.1%">
+          <div class="pin-tag" id="stCurPinTag">現價 $188.41</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:7.6%"></div>
+          <div class="r-zone r-panic" style="width:13.4%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:14.0%"></div>
+          <div class="r-zone r-cheap" style="width:9.4%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:28.1%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:27.5%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:14.3%">$95–115</div>
+        <div class="ruler-tick green-tick" style="left:39.7%">$136–150</div>
+        <div class="ruler-tick red-tick" style="left:72.5%">$192+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:50.9%">▲ 中樞 $159.73</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$95 – $115</div>
+          <div class="az-sub">41.1–49.7x｜中度反轉或大盤殺盤撿屍備案（-39%~-50%）</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$136 – $150</div>
+          <div class="az-sub">58.8–64.9x｜投入 1/4~1/3 倉，對齊 2023 年正常倍數與 11 月低點</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$159.73</div>
+          <div class="az-sub">69.1x｜沿用原報告中樞，不重複打折（距現價 -15.2%）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$192 – $220</div>
+          <div class="az-sub">83.0–95.1x｜站上過熱線即分批鎖利（+1.9%~+16.8%）</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$115.00</strong>
+          <span class="crash-diff">現價 -39.0%（高點 -45.0%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$88.80</strong>
+          <span class="crash-diff">現價 -52.9%（高點 -57.5%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$64.75</strong>
+          <span class="crash-diff">現價 -65.6%（高點 -69.0%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>單一神祕客戶（Customer I）占全公司 <span class='num'>27%</span> 應收帳款（約 <span class='num'>$5.09 億</span>），卻不在 <span class='num'>10%</span> 營收大客戶名單上，存在高度收款集中風險。</li><li>Q3 新增營收邊際毛利率急降至 <span class='num'>77.14%</span>，加上 10 年雲端保底承諾暴增近三倍至 <span class='num'>$56 億</span>，成長一放緩即反咬毛利。</li><li>帳面 <span class='num'>1.36%</span> 超低稅率加上 <span class='num'>$34.52 億</span>遞延所得稅備抵隨時可能一次轉回製造假暴衝；若扣掉發股成本，現價真實本益比高達 <span class='num'>99 倍</span>。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>美國雙引擎同時加速：Q3 營收年增 <span class='num'>96%</span> 至 <span class='num'>$23.13 億</span>，美國企業年增 <span class='num'>148%</span>（首超政府）且淨留存率達 <span class='num'>165%</span>，美軍亦將 Maven 列為全軍核心系統。</li><li>營運槓桿極強與零負債護墊：即使扣除員工股票報酬，Q3 帳面營業利益率仍高達 <span class='num'>46.9%</span>，帳上坐擁 <span class='num'>$105.62 億</span>現金與美債、零借款。</li><li>全年財測一年內三度上調至 <span class='num'>$85.30</span>–<span class='num'>85.34 億</span>（年增約 <span class='num'>91%</span>），2027 年獲利共識近三個月上修約一成至 <span class='num'>$2.54</span>–2.57。</li><li>相較同業 Snowflake 每 <span class='num'>1%</span> 成長付 <span class='num'>2.03 倍</span>本益比，Palantir 僅 <span class='num'>1.31 倍</span>（便宜 <span class='num'>35%</span>），且獲利能力與自由現金流率遠勝對手。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>未來訂單動能急煞：Q3 新簽合約總金額（TCV）年增從 <span class='num'>49%</span> 驟降至 <span class='num'>6%</span>，RPO 季增停滯在 <span class='num'>0%</span>，且管理層停發年化成長指標並坦言人力頻寬不足。</li><li>毛利受雲端保底壓縮：帳面毛利率連兩季下滑至 <span class='num'>83.4%</span>（單季新增營收邊際毛利率僅 <span class='num'>77.1%</span>），且十年雲端保底承諾暴增近三倍至 <span class='num'>$56 億</span>。</li><li>應收集中與發股稀釋：單一神祕客戶（Customer I）占全公司 <span class='num'>27%</span> 應收帳款（約 <span class='num'>$5.09 億</span>）；SBC 單季暴增 <span class='num'>85%</span> 卻終止庫藏股，扣掉發股現價本益比近 <span class='num'>99 倍</span>。</li><li>估值偏貴與政策變數：現價離過熱線僅差 <span class='num'>2.1%</span>，下檔風險大於上檔；美國政府占營收 <span class='num'>41.2%</span>，12/11 暫時撥款到期且 2027 年國會兩院將改由民主黨多數。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-11</div><div class="tl-event">美國國會國防暫時撥款到期（觀察是否延長或停擺）</div></div><div class="tl-item"><div class="tl-date">2027-01-03</div><div class="tl-event">美國新國會開議（兩院改民主黨多數，觀察國防與移民預算監督）</div></div><div class="tl-item"><div class="tl-date">2027-01-22</div><div class="tl-event">Booz Allen 財報（估，驗證國防採購是否從人力轉向軟體）</div></div><div class="tl-item"><div class="tl-date">2027-02-01</div><div class="tl-event">Palantir Q4 財報暨首份 2027 全年財測（估，最關鍵驗證點）</div></div><div class="tl-item"><div class="tl-date">2027-02-24</div><div class="tl-event">Snowflake 與 C3.ai 財報（估，觀察企業 AI 代理搶單與預算）</div></div><div class="tl-item"><div class="tl-date">2027-07-30</div><div class="tl-event">英國 NHS 資料平台市場徵詢截止（下半年正式招標）</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Palantir 正從國防情報軟體商，變成幫大企業把 AI 接進日常營運的軟體商，生意強到少見，但股價已先把很多好事算進去。好消息是第三季營收 <span class='num'>23.13 億美元</span>，年增 <span class='num'>96%</span>，美國企業營收第一次超過美國政府。要小心的是毛利率連兩季下滑到 <span class='num'>83.4%</span>，新簽合約總金額只年增 <span class='num'>6%</span>，新約期間也變短。政策上，國防預算還靠暫時撥款，明年國會兩院換民主黨；英國國民保健署 2026 年 12 月 1 日已開始為 2029 年 3 月後的新合約徵詢廠商。最後算合理價時，給的本益比要偏保守。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>和兩家對手比，Palantir 成長和賺錢都大贏，輸在不回饋股東和公司治理。好消息是它營收年增 <span class='num'>96%</span>，Snowflake 只有 <span class='num'>43%</span>，Booz Allen 還在衰退。壞消息是 Snowflake 正往 Palantir 的 AI 地盤長，12 月 2 日新財報的產品營收成長已連四季加速，不過它也說 AI 生意毛利較低，調低了產品毛利率預估。另一點是 Palantir 幾乎不買回、不配息，投票權在創辦人手上。第四階段倍數可以比對手高，但股東每年仍被稀釋約 <span class='num'>1%</span>，不該給滿。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這季生意本身沒變差，變差的是看得到的未來。第三季營收 <span class='num'>23.13 億美元</span>，比去年同季多 <span class='num'>96%</span>，全年財測一年內第三次上調。但這季新簽合約總金額只比去年同季多 <span class='num'>6%</span>；帳面稅率只有 <span class='num'>1.2%</span>，換成 <span class='num'>23%</span> 的正常稅率試算，每股盈餘會少約兩成；應收帳款一季多近 <span class='num'>4 億美元</span>，現金沒跟著營收長。市場預期 2027 年營收要比 2026 年再多五成，這三件事讓它更難驗證。下一步算合理價時，倍數要往保守給，算出來的價位偏低不偏高。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Palantir 現在 <span class='num'>187.63 美元</span>（12 月 9 日盤中），落在「合理偏貴」，離過熱線只差 <span class='num'>2.1%</span>。低於 <span class='num'>127.78 美元</span>便宜，127.78 到不到 <span class='num'>191.67 美元</span>合理（中心 159.73），<span class='num'>191.67 美元</span>以上過熱。中心比 12 月 2 日那版的 212.26 低很多，因為這次改拿分析師對一年後那四季的獲利預估去換算目標價代表的倍數，只剩 <span class='num'>69 倍</span>。撐住價格的是分析師三個月內把 2027 年獲利預估調高約一成；中心不往上拉，是因為新簽合約總金額只年增 <span class='num'>6%</span>、發股票給員工會稀釋股東。三區的前提是照分析師預想的一年後倍數；如果市場現在就願意給目標價配今天獲利的 <span class='num'>102 倍</span>，三個價位都定得太低。這是粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">1. 三位創辦人 Cohen、Karp、…</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">2. 內部人質押要看委託書（公司開股東會…</a><a class="toc-link" href="#s1-sec-9" data-target="s1-sec-9">1. 英國國民保健署資料平台：英國衛生部…</a><a class="toc-link" href="#s1-sec-10" data-target="s1-sec-10">2. 美國聯邦航空總署航管標案輸給新創（…</a><a class="toc-link" href="#s1-sec-11" data-target="s1-sec-11">另外查的兩件</a><a class="toc-link" href="#s1-sec-12" data-target="s1-sec-12">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>PLTR 快速看懂　第1階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：PLTR_快速看懂_第1階段_2026-12-01.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-01，股價用 2026-11-30 收盤 168.39 美元；12/1 盤前 6:46 AM ET 171.44）</li><li>（2026-12-09 問答串修正：照 12-01 後的新規則補每題「重點：」、第 5 題分三個小標、地雷分行；整合寫完後的三件事：英國國民保健署 12-01 登出重新招標前的徵詢公告、Thiel 11-20 依計畫買股、Sankar 12-01 依計畫賣股。股價和財報數字沒重查）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Palantir 正從國防情報軟體商，變成幫大企業把 AI 接進日常營運的軟體商，生意強到少見，但股價已先把很多好事算進去。好消息是第三季營收 <span class='num'>23.13 億美元</span>，年增 <span class='num'>96%</span>，美國企業營收第一次超過美國政府。要小心的是毛利率連兩季下滑到 <span class='num'>83.4%</span>，新簽合約總金額只年增 <span class='num'>6%</span>，新約期間也變短。政策上，國防預算還靠暫時撥款，明年國會兩院換民主黨；英國國民保健署 2026 年 12 月 1 日已開始為 2029 年 3 月後的新合約徵詢廠商。最後算合理價時，給的本益比要偏保守。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>Palantir Technologies（代號 PLTR）2003 年成立，早期創辦團隊有創投家 Peter Thiel（PayPal 共同創辦人）、現任執行長 Alex Karp、現任總裁 Stephen Cohen 等人，一開始替美國情報單位寫反恐調查用的軟體，後來才賣給企業。它長年虧錢，到 2025 年底帳上的累積虧損還有 <span class='num'>35.62 億美元</span>。2020 年它直接在紐約證交所掛牌，2024 年轉到那斯達克（Nasdaq），2026 年 2 月把總部從丹佛搬到邁阿密。</p>
+<p class='body-para'><strong class='leadin'>它做的事，用一個比喻講：</strong>大機構的資料散在幾十套系統裡，像一間公司有幾十本互相對不上的帳。Palantir 把這些帳接進來，整理成一張即時的「營運地圖」，再讓 AI 和員工在同一張地圖上做決定、直接下指令。</p>
+<p class='body-para'>最大的轉折是 2023 年推出 AIP（人工智慧平台）。AIP 是把大型語言模型接進企業資料和工作流程的軟體，讓 Palantir 從國防股變成 AI 股。今年它再往前一步，主打「主權 AI」：客戶用自己的資料，把開源模型調成自己專用的版本，模型和資料都留在自己手上。第三季美國企業營收 <span class='num'>9.84 億美元</span>，第一次超過美國政府的 <span class='num'>9.53 億</span>。執行長 Karp 在法說會說，三年前還被當成「有也不錯」的企業生意，現在變成主力。</p>
+<p class='body-para'>股價這一年像雲霄飛車。2025 年 12 月 24 日收 <span class='num'>194.17 美元</span>，到 2026 年 6 月 25 日跌到 <span class='num'>107.27 美元</span>，跌了 <span class='num'>44.8%</span>，媒體報導那段時間的背景是伊朗戰事、AI 股修正和利率上升。8 月 4 日第二季財報後一天大漲 <span class='num'>29.45%</span>，10 月 9 日漲到 <span class='num'>209.05 美元</span>的收盤高點。第三季財報後又一路往下，細節留到第三階段。11 月 20 日，前一天 AI 模型公司 Anthropic 剛上市，AI 股賣壓加重，它跌 <span class='num'>6.63%</span> 到 <span class='num'>143.49 美元</span>。11 月 23 日輝達董事會讓黃仁勳回任執行長，AI 股全面反彈，它大漲 <span class='num'>11.06%</span>。11 月 27 日波蘭國防部簽約，全軍都要用它的軟體，媒體報導金額是五年約 <span class='num'>3 億美元</span>，它又漲 <span class='num'>5.24%</span>。</p>
+<p class='body-para'>查詢日 2026 年 12 月 1 日（台北），股價用 11 月 30 日收盤 <span class='num'>168.39 美元</span>，市值約 <span class='num'>4,057 億美元</span>。12 月 1 日美東清晨 6:46 的盤前價是 <span class='num'>171.44 美元</span>，正式開盤後還會變動。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>美國企業已經取代美國政府成為最大的錢包，成長幾乎全靠美國；國際企業停在原地，而且能保證收到的合約只夠撐三成營收，成長要靠客戶一直加買。</div></div>
+<p class='lead-para'><strong class='leadin'>Palantir 只有兩個部門：</strong>政府和企業。它另外把美國和國際拆開公布，所以可以看成四個口袋。賣的東西都是軟體使用權加上維運服務，大多按合約期間平均認列營收。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>美國企業是新的火車頭：</strong>第三季 <span class='num'>9.84 億美元</span>，占全公司 <span class='num'>42.5%</span>，年增 <span class='num'>148%</span>，比上一季多 <span class='num'>29%</span>。去年同一季，這塊才 <span class='num'>3.97 億</span>。公司法說會舉的例子：一家全球家電公司第二季先花 <span class='num'>100 萬美元</span>試用，同一季簽成一年 300 萬，第三季又擴大到一年 1,500 萬。</li>
+<li><strong class='leadin'>美國政府是老本行，還在加速：</strong><span class='num'>9.53 億美元</span>，占 <span class='num'>41.2%</span>，年增 <span class='num'>96%</span>，比上一季多 <span class='num'>18%</span>。最有名的產品是 Maven。Maven 是國防部用的戰場 AI 系統，把衛星、無人機等資料整合成同一張戰場圖，使用者已超過 10 萬人。陸軍第三季也把 8 套 TITAN（陸軍的行動式情報與瞄準地面站）交給 Palantir 當主承包商。</li>
+<li><strong class='leadin'>國際政府是穩穩長的那塊：</strong><span class='num'>1.92 億美元</span>，占 <span class='num'>8.3%</span>，年增 <span class='num'>31%</span>，比上一季多 <span class='num'>6%</span>。</li>
+<li><strong class='leadin'>國際企業是唯一掉隊的口袋：</strong><span class='num'>1.84 億美元</span>，占 <span class='num'>8.0%</span>，年增 <span class='num'>21%</span>，但比上一季只多 <span class='num'>1%</span>。美國企業一季多 <span class='num'>29%</span>，國際企業幾乎原地踏步。執行長 Karp 在法說會說主權 AI 這場變革「當然是在美國發生」，提到歐洲只說現在最好別多談，沒有給數字。</li>
+<li><strong class='leadin'>上一個完整年度（2025 年）：</strong>政府 <span class='num'>24.02 億美元</span>占 <span class='num'>53.7%</span>，企業 <span class='num'>20.73 億</span>占 <span class='num'>46.3%</span>。依客戶所在地，美國占 <span class='num'>74%</span>，英國占 <span class='num'>10%</span>，其他國家占 <span class='num'>16%</span>。不到一年，企業就從少數變成多數。</li>
+<li><strong class='leadin'>每年持續收的錢是主力，但很多能解約：</strong>年報說營收主要來自訂閱，合約通常一到五年，按期間平均認列；公司沒拆「賣一次」和「每年持續收」各多少，所以「主力」是照年報的說法，沒有精確比例。要注意的是，很多合約客戶可以提前解約。真正「不能取消、還沒認列」的合約叫剩餘履約義務，這是客戶已經簽死、之後一定要付的錢。其中未來 12 個月會變成營收的有 <span class='num'>21.4 億美元</span>，只有最近 12 個月營收 <span class='num'>72.88 億</span>的三成左右。景氣變差時，鎖死的底不算厚，成長要看客戶會不會一直加買。</li>
+<li><strong class='leadin'>軟體和人力服務沒拆開：</strong>營收包含雲端訂閱、裝在客戶機房的軟體和專業服務三種，10-Q 沒揭露各自金額，看不出高毛利的軟體和低毛利的服務哪層長得快。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Palantir 站在「AI 模型」和「客戶的實際營運」中間，它的價值不靠自己做最強的模型，而是靠客戶離不開那套接好的流程；代價是上游要長期付一大筆雲端費。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游是雲端和模型：</strong>它的營收成本裡，大頭是租第三方雲端主機。AIP（人工智慧平台）也串接別家的語言模型，例如 Nemotron（輝達推出的開源語言模型）。2026 年 3 月，它和一家雲端業者改約，承諾十年至少花 <span class='num'>56 億美元</span>，公司沒點名是哪家。</li>
+<li><strong class='leadin'>下游是大政府和大企業：</strong>國防部、陸軍、美國聯邦航空總署這類機關，還有保險集團 AIG、化工公司 Hexion、國防電子公司 L3Harris 這種大企業。一般人不會直接用到它的軟體，但聯邦航空總署用它整合飛安資料，AIG 的複雜商業保險核保流程也跑在它上面。</li>
+<li><strong class='leadin'>比喻：</strong>Palantir 像一棟大樓的中央控制室兼配線工程。模型公司賣的是「很聰明的大腦」，可是大腦要接上電梯、空調、門禁才有用；Palantir 賺的是把大腦接進每一條管線、再讓它管整棟樓的錢。技術長 Sankar 在法說會說，企業的基本單位不是個別員工，而是「工作流程」，Palantir 是讓 AI 真正落地的那一層。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Palantir 的強項是「客戶越用越多」，不是「每單位能賣更貴」；已經深度導入的客戶很難換，新標案照樣會輸，雲端成本吃掉的毛利，最後算合理價時要盯。</div></div>
+<p class='lead-para'><strong class='leadin'>年報說它最根本的對手其實是客戶自己：</strong>很多機構先試著自己蓋資料平台，失敗了才來買。上市公司裡，主要在三個戰場碰頭：</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>C3.ai（代號 AI）：</strong>在企業 AI 和國防 AI 應用兩邊都和 Palantir 搶客戶，是最直接的同類。媒體報導它的營收這兩年在衰退，之後拿它的本益比只當對照，不拿來推 Palantir 的價格。我用網路搜尋查兩家的新聞稿和媒體報導，沒看到兩家有合作關係。</li>
+<li><strong class='leadin'>Snowflake（代號 SNOW）：</strong>在企業資料平台搶同一批資訊長的預算，但 2025 年 10 月兩家宣布策略合作，資料可以互相直接讀寫，兩家既競爭也合作。</li>
+<li><strong class='leadin'>Booz Allen Hamilton（代號 BAH）：</strong>在國防資料與 AI 服務搶同一批軍方預算，2024 年 12 月也和 Palantir 簽了國防合作，同樣是對手兼夥伴。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>有數字證據的護城河：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>老客戶越買越多：</strong>淨留存率是同一批客戶今年付的錢除以去年付的錢，Palantir 是 <span class='num'>165%</span>，意思是去年付 100 元的客戶，今年付 165 元。前 20 大客戶平均一年貢獻 <span class='num'>1.46 億美元</span>，比一年前多 <span class='num'>76%</span>。</li>
+<li><strong class='leadin'>政府換不掉：</strong>陸軍 2025 年 7 月把原本 75 份零散合約併成一份最長十年、上限 <span class='num'>100 億美元</span>的企業協議；路透報導，國防部 2026 年 3 月下令把 Maven（國防部戰場 AI 系統）列為全軍核心系統。上限不是保證會花的錢，但軍方把系統標準化在它身上，要換的成本很高。</li>
+<li><strong class='leadin'>第三方排名：</strong>研究機構 IDC 統計 2023 年 AI 平台軟體營收，新聞稿寫第一是微軟，接著列 Palantir、ChatGPT 的開發商 OpenAI、Google、亞馬遜，沒寫市占百分比。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>公司自己說的護城河：</strong>執行長 Karp 說「一旦用了 Palantir 就回不去」。拿事實對一次，這句話在公開標案上不成立：2026 年 6 月 22 日，美國聯邦航空總署把 12 年、<span class='num'>8.75 億美元</span>的航管 AI 合約給了航空 AI 新創公司 Air Space Intelligence，Palantir 是三家決選廠商之一；英國衛生部 2026 年 11 月 16 日宣布把國民保健署資料平台合約延到 2029 年 3 月，同時重新招標，12 月 1 日正式登出徵詢廠商的公告，Palantir 可以再投標（細節見第 5 題地雷）；波蘭簽約的同時也在發展自己的軟體。比較準確的說法是：已經深度導入的客戶很難換，新標案照樣會輸。</p>
+<p class='body-para'>漲價能力要打折扣。帳面毛利率是營收扣掉直接成本後剩幾成，最近四季是 <span class='num'>84.6%</span>、<span class='num'>86.8%</span>、<span class='num'>84.7%</span>、<span class='num'>83.4%</span>，已經連兩季下滑。公司沒解釋季對季為什麼掉，只在季報說第三季營收成本比去年同季多 <span class='num'>1.76 億美元</span>，主要是第三方雲端主機費多了 <span class='num'>1.35 億</span>。公司沒揭露單價，所以 <span class='num'>165%</span> 的淨留存率看得出客戶加買，看不出有沒有漲價。財務長也說，第三季幾張八位數的新約「期間比平常短」；新簽合約總金額（這一季簽下的合約，整個期間加起來值多少）只年增 <span class='num'>6%</span>。</p>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>它賺錢和現金都一流，零借款、現金一百多億，但現金幾乎不回饋股東，股東賺的只能是股價；應收帳款長得比營收快，下一季要看收不收得回來。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收一年比一年衝得快：</strong>2023 年 <span class='num'>22.25 億美元</span>，年增 <span class='num'>16.7%</span>；2024 年 <span class='num'>28.66 億</span>，年增 <span class='num'>28.8%</span>；2025 年 <span class='num'>44.75 億</span>，年增 <span class='num'>56.2%</span>。</li>
+<li><strong class='leadin'>今年更快：</strong>第三季單季 <span class='num'>23.13 億</span>，年增 <span class='num'>96%</span>。公司預估 2026 全年 <span class='num'>85.30 億</span>到 <span class='num'>85.34 億</span>，年增約 <span class='num'>91%</span>。</li>
+<li><strong class='leadin'>毛利率穩在八成以上：</strong>三年分別是 <span class='num'>80.6%</span>、<span class='num'>80.2%</span>、<span class='num'>82.4%</span>，第三季 <span class='num'>83.4%</span>。軟體公司本來就高，問題在上一題講的連兩季下滑。</li>
+<li><strong class='leadin'>帳面營業利益率大爆發：</strong>營業利益率是營收扣掉所有營業費用後剩幾成，這裡含股票報酬費用。三年分別是 <span class='num'>5.4%</span>、<span class='num'>10.8%</span>、<span class='num'>31.6%</span>，第三季到 <span class='num'>46.9%</span>。</li>
+<li><strong class='leadin'>兩個部門都在變好：</strong>部門貢獻利潤率是部門營收扣掉直接成本和業務費用，不含研發與股票報酬。第三季政府 <span class='num'>70%</span>、企業 <span class='num'>77%</span>，去年同季都是 <span class='num'>66%</span>，沒有哪塊在拖後腿。</li>
+<li><strong class='leadin'>自由現金流是營業現金流減買設備的錢：</strong>2023 年 <span class='num'>6.97 億美元</span>、2024 年 <span class='num'>11.41 億</span>、2025 年 <span class='num'>21.01 億</span>，今年前三季已有 <span class='num'>32.90 億</span>。現金流量表沒有買專利等無形資產這一項，所以不用另外扣。這是財報上的原始數字；公司另外公布的「調整後」自由現金流，會加回員工股票發放時代繳的薪資稅，數字比較大，兩種不能混著比。</li>
+<li><strong class='leadin'>現金很多、零借款：</strong>9 月底現金 <span class='num'>36.19 億</span>加美國公債 <span class='num'>67.57 億</span>，合計 <span class='num'>103.76 億美元</span>。沒有任何借款，<span class='num'>5 億美元</span>的循環信用額度也沒動用，額度 2027 年 3 月 31 日到期。另有上市公司股票 <span class='num'>1.85 億</span>、未上市股權 <span class='num'>2.17 億</span>，財報沒點名是哪幾家，只說上市股票大多有短期出售限制。</li>
+<li><strong class='leadin'>應收帳款長得比營收快，是地雷候選：</strong>從 2025 年底的 <span class='num'>10.42 億美元</span>漲到 9 月底的 <span class='num'>18.83 億</span>，多了 <span class='num'>80.7%</span>；同期單季營收從 <span class='num'>14.07 億</span>漲到 <span class='num'>23.13 億</span>，多 <span class='num'>64.4%</span>。換算收款天數從大約 <span class='num'>68 天</span>拉長到 <span class='num'>75 天</span>。公司說前三季營業現金流的成長，有一部分被「向客戶開帳和收款的時間」抵銷。目前看起來像時間差，下一季要看收不收得回來。</li>
+<li><strong class='leadin'>股利與買回幾乎沒有：</strong>從沒發過股利。2025 年買回 <span class='num'>7,499 萬美元</span>，只占當年自由現金流 <span class='num'>3.6%</span>；今年前三季只買 150 萬，占 <span class='num'>0.05%</span>，買回計畫在 2026 年 1 月終止。流通股一年還是多了 <span class='num'>1.1%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>生意的動能很強，真正的風險是新簽的合約變短、變少；地雷沒有一顆會馬上爆，但員工股票開銷、美國政府預算和十年雲端承諾三件要一直盯。</div></div>
+<p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<p class='body-para'><strong class='leadin'>3 大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>試用轉大單越來越快：</strong>一家工業材料公司第二季試用將近 <span class='num'>300 萬美元</span>，第三季簽成一年 2,900 萬。美國企業客戶數一年多 <span class='num'>29%</span>。</li>
+<li><strong class='leadin'>美軍把系統標準化在它身上：</strong>陸軍企業協議加上 Maven（國防部戰場 AI 系統）列為正式計畫，政府這塊的底愈來愈穩。</li>
+<li><strong class='leadin'>獲利放大：</strong>第三季帳面營業利益率 <span class='num'>46.9%</span>，公司預估全年「調整後」自由現金流 <span class='num'>48 億</span>到 <span class='num'>50 億美元</span>（口徑比第 4 題的財報原始數字寬，不能直接拿前三季的 <span class='num'>32.90 億</span>去減），錢多到可以一直投資研發。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>3 大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>新單變短：</strong>營收年增 <span class='num'>96%</span>，新簽合約總金額卻只年增 <span class='num'>6%</span>。美國企業的剩餘合約價值（所有現行合約還沒做完的總金額，含可以解約的部分）只比上季多 <span class='num'>4%</span>。如果是客戶先簽短約試水溫，之後會擴大；如果是熱潮退燒，明年成長會快速掉下來。</li>
+<li><strong class='leadin'>毛利被雲端成本吃掉：</strong>毛利率連兩季下滑，又有 <span class='num'>56 億美元</span>的十年雲端承諾，成長一慢，這些固定成本就壓在毛利上。</li>
+<li><strong class='leadin'>價格已經先跑：</strong>市值 <span class='num'>4,057 億美元</span>，是今年公司預估營收中間值的 <span class='num'>47.5 倍</span>。10 月 9 日到 11 月 20 日，股價就跌了 <span class='num'>31.4%</span>，任何一季沒超預期，很容易再跌一段。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>5 項都是「部分有問題」，沒有一項會馬上爆；最該盯的是美國政府預算（12 月 11 日暫時撥款到期）和員工股票開銷。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（部分有問題）：</strong>員工股票開銷大，買回又停了，新發的股票會慢慢稀釋一般股東。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>流通股一年從 <span class='num'>23.83 億</span>股增加到 <span class='num'>24.09 億</span>股，只多 <span class='num'>1.1%</span>；沒有可轉債。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>股票報酬費用是用股票或選擇權發給員工的薪酬，占第三季營收 <span class='num'>13.8%</span>，金額比去年同季多 <span class='num'>85%</span>。流通在外的選擇權和限制股合計約 <span class='num'>1.82 億</span>股，等於流通股的 <span class='num'>7.6%</span>；算每股盈餘用的稀釋股數比基本股數多 <span class='num'>7.0%</span>。買回已經停了，之後沒有東西抵銷新發的股票。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月第四季財報與年報的流通股數和股票報酬費用。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>控制權與關係人交易（部分有問題）：</strong>三位創辦人握住近一半投票權，一般股東幾乎改變不了董事會。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>關係人交易只看到執行長 Karp 自有私人飛機的公務使用費，今年前三季 <span class='num'>1,100 萬美元</span>，不到營收 <span class='num'>0.2%</span>。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>1. 三位創辦人 Cohen、Karp、Thiel 透過 F 類股（只給創辦人、專門用來掌握投票權的股票，一般人買不到）的投票信託，最多可控制 49.999999% 的投票權，條件是他們合計持有至少 1 億股；B 類股（上市前發給創辦人和早期員工的股票）一股 10 票，一般人在市場買的 A 類股一股 1 票。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>2. 內部人質押要看委託書（公司開股東會前寫給股東的說明書），你交代不讀委託書，所以沒讀，未查；10-Q（季報）也沒寫。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>2027 年春天的委託書（你說要讀才讀），看創辦人持股有沒有跌近 <span class='num'>1 億</span>股的門檻、有沒有質押。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>客戶集中（部分有問題）：</strong>單一客戶不集中，但美國政府各機關加起來占四成多，預算一卡就直接影響。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>沒有任何一個客戶超過營收一成，前 20 大客戶合計約占最近 12 個月營收四成。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>美國政府各機關加起來占第三季營收 <span class='num'>41.2%</span>，政府合約通常可以「為了方便」提前解約。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>12 月 11 日暫時撥款到期，國會是再延長還是通過全年預算（見下面政府決定）。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>零借款，但十年雲端承諾是固定支出，成長急煞時會壓毛利。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>沒借款、現金 <span class='num'>103.76 億美元</span>，賺錢的公司不用算能撐多久。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>2026 年 3 月改約後，對一家雲端業者承諾十年至少付 <span class='num'>56 億美元</span>，每年最低 <span class='num'>2.68 億</span>到 <span class='num'>9.79 億</span>，最高那年等於今年公司預估營收的 <span class='num'>11.5%</span>。另有辦公室租約未折現 <span class='num'>2.93 億</span>。營收維持高成長時，這筆負擔不重；萬一成長急煞，這筆固定支出會直接壓毛利。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月的年報，看雲端承諾有沒有再加大、毛利率有沒有止跌。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>重大事件（最近一年，加上還沒結束的舊事）（部分有問題）：</strong>沒有大官司，但公開標案接連受挫，英國國民保健署大合約 2029 年後要重新比稿。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>近三年沒有任何併購，年報和季報的現金流量表都沒有收購公司這一項。2022 年的證券集體訴訟（Cupat 案）地方法院已駁回、不得再告，原告上訴，第十巡迴上訴法院 2026 年 3 月 16 日開過庭。我用網路搜尋查法律新聞網站 Law360、Bloomberg Law，只看到開庭的報導，沒看到判決。專利方面，我用網路搜尋查美國國際貿易委員會的案件和新聞，沒找到 Palantir 被告的專利案。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-9" class="panel-card content-panel">
+              <h2>1. 英國國民保健署資料平台：英國衛生部 2026 年 11 月 16 日宣布合約只延到 2029 年 3 月、之後重新招標；12 月 1 日在政府採購網登出「只是市場徵詢、不是招標」的公告，徵詢到 2027 年 7 月 30 日，正式招標 2027 年下半年開始、約 18 個月，Palantir 可以再投標。這份合約上限 3.3 億英鎊，是它國際政府業務的代表作。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-10" class="panel-card content-panel">
+              <h2>2. 美國聯邦航空總署航管標案輸給新創（見第 3 題），倫敦警方合約也被市長辦公室擋下，10 月和解。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>國民保健署 2027 年 1 月的說明會和 2027 年初的技術問卷，看新平台是不是沿用現有系統。</p>
+            </article>
+            
+            <article id="s1-sec-11" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <p class='lead-para'><strong class='leadin'>政府決定（美國政府占營收四成多，要看）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>2027 年度國防預算還在提案：</strong>政府目前靠暫時撥款撐到 12 月 11 日。暫時撥款是國會還沒通過正式預算，先照去年水準撥錢，國防部原則上不能開新計畫。白宮要的 1.5 兆美元裡，有 <span class='num'>3,500 億</span>要靠另一套預算調和法案（只要簡單多數就能過的特別預算程序），裡面放了金穹飛彈防禦（川普政府主推的本土飛彈防護網）大部分的錢、無人作戰單位和一筆主權 AI 武器庫的錢。期中選舉後，國防媒體普遍認為這套法案過不了。下一個決定日是 12 月 11 日。對 Palantir 營收影響多少，我查了 10-Q 和法說會，公司都沒量化，查不到。</li>
+<li><strong class='leadin'>Maven 列為正式長期計畫已定案：</strong>路透報導，國防部副部長 2026 年 3 月的備忘錄下令把 Maven（國防部戰場 AI 系統）列為全軍核心系統，經費會變成年年編列，但要等 2027 年度預算通過才知道金額。公司沒量化，媒體報的五年金額我沒能用預算文件證實，不寫。</li>
+<li><strong class='leadin'>移民執法合約被盯，目前只是政見：</strong>期中選舉民主黨拿下兩院，眾議院 259 比 173、參議院 56 比 44，明年 1 月 3 日新國會開議。民主黨議員 2026 年 4 月就寫信，要國土安全部交代移民及海關執法局怎麼用 Palantir 的工具；預計出任眾議院監督委員會主席的議員也說要查國土安全部。參議院的國土安全撥款草案比 2026 年少 <span class='num'>326 億美元</span>。公司沒揭露移民相關營收，影響查不到。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>經營團隊：</strong>Karp 2005 年起當執行長，2003 年起就是董事，掌舵 21 年；Cohen 任總裁，Thiel 任董事長。技術長 Sankar 2006 年加入，財務長 Glazer 2013 年加入，營收長 Ryan Taylor 同時兼法務長。這一年公司的 8-K 只有財報和股東會投票結果，沒有高管異動的申報。接班計畫：我查了年報、公司官網高管頁和網路新聞，都查不到公開的接班計畫。另外，Karp 8 月設了最多賣 <span class='num'>708 萬股</span>的預定賣股計畫（10b5-1，事先設好條件自動執行，避免內線疑慮），Thiel 的關聯公司則設了最多買 <span class='num'>400 萬股</span>的預定買股計畫。Thiel 11 月 20 日已照這個計畫買進 <span class='num'>85.01 萬股</span>，平均約 <span class='num'>143.8 美元</span>，合計約 <span class='num'>1.22 億美元</span>，買在當天跌到 <span class='num'>143.49 美元</span>的低點附近。技術長 Sankar 12 月 1 日照他 8 月 10 日設的預定計畫賣出 <span class='num'>11.53 萬股</span>，均價 <span class='num'>175.02 美元</span>，約 <span class='num'>2,018 萬美元</span>，賣完仍直接持有約 <span class='num'>362 萬股</span>（A、B 類合計）。兩筆都是事先設好的計畫，訊號比臨時決定的買賣弱。</p>
+            </article>
+            
+            <article id="s1-sec-12" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>營收翻倍、利潤率接近五成、現金一百多億、零借款，美國企業和美軍兩個大引擎同時加速，這種組合很少見，貴有道理。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>市值是今年營收的 <span class='num'>47.5 倍</span>，已經假設高成長會持續很多年；但新簽合約總金額只長 <span class='num'>6%</span>、合約變短、毛利率連兩季下滑、國際企業比上一季只多 <span class='num'>1%</span>，明年國防預算和國會監督又多了變數。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>第三季這批期間變短的新約，是客戶「先小試、之後大買」，還是「熱潮下的一次性嘗鮮」。前者成立，現在的價格有機會被業績追上；後者成立，股價還有很大的下跌空間。下一季要看美國企業新簽合約總金額有沒有回到雙位數成長、毛利率能不能止跌。</p>
+<p class='body-para'>想看它和 C3.ai、Snowflake、Booz Allen 這些對手的實際數字比起來誰強，打「對手比較」；不比對手，就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、為什麼挑這兩家</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與投入</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營與錢花在哪</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>PLTR 快速看懂　第2階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：PLTR_快速看懂_第2階段_2026-12-01.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（4 條）</summary>
+          <ul><li>（查詢日 2026-12-01；2026-12-08 補進之後的大事；三家都用最新一季財報，這一階段不用股價）</li><li>財年對照：Palantir 財年就是日曆年，這次用 2026 年 7 到 9 月那季。</li><li>財年對照：Snowflake 財年從 2 月到隔年 1 月，這次用 2027 財年第三季（2026 年 8 到 10 月），比 Palantir 晚一個月。</li><li>財年對照：Booz Allen 財年從 4 月到隔年 3 月，這次用 2027 財年第二季（2026 年 7 到 9 月），和 Palantir 同一季。</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>和兩家對手比，Palantir 成長和賺錢都大贏，輸在不回饋股東和公司治理。好消息是它營收年增 <span class='num'>96%</span>，Snowflake 只有 <span class='num'>43%</span>，Booz Allen 還在衰退。壞消息是 Snowflake 正往 Palantir 的 AI 地盤長，12 月 2 日新財報的產品營收成長已連四季加速，不過它也說 AI 生意毛利較低，調低了產品毛利率預估。另一點是 Palantir 幾乎不買回、不配息，投票權在創辦人手上。第四階段倍數可以比對手高，但股東每年仍被稀釋約 <span class='num'>1%</span>，不該給滿。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'></div><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>Palantir（PLTR）像一間「中央控制室」：</strong>把客戶散在各處的資料接起來，讓 AI 和人在同一張營運地圖上下決定。Snowflake（SNOW）像「資料大倉庫」：企業把資料存進來，用多少付多少，現在想讓 AI 直接在倉庫裡做事。Booz Allen（BAH）像「政府的外包工程隊」：三萬多名員工，大多持有安全許可（政府核發、可以接觸機密的資格），替國防部、情報單位和各部會蓋系統，按人力收費。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，Palantir 贏在長得快又賺得多，客戶一用就越買越多；輸在股票報酬（用股票發給員工的薪酬）發得多、錢不回饋股東，投票權也鎖在創辦人手上。</div></div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、為什麼挑這兩家</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>企業戰場挑 Snowflake、政府戰場挑 Booz Allen，兩家都是對手兼夥伴。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先找戰場：</strong>第一階段算過，Palantir 第三季美國企業營收占 <span class='num'>42.5%</span>，美國政府占 <span class='num'>41.2%</span>，兩塊都超過兩成。照部門分，企業部門 <span class='num'>11.68 億美元</span>，比政府部門的 <span class='num'>11.46 億</span>稍大，所以兩個戰場各挑一家，最大的企業戰場一定要有。年報說，它最根本的對手是客戶自己找顧問和外包公司拼湊系統。</li>
+<li><strong class='leadin'>Snowflake（代號 SNOW）是企業戰場的資料平台對手：</strong>資料雲就是它的主業，產品營收占它營收 <span class='num'>97%</span>，搶的是同一批資訊長的資料和 AI 預算。它代表「從底下往上爬」的威脅：先占住資料，再推 AI 代理（會自己查資料、跑流程的 AI 程式）。2025 年 10 月兩家宣布合作，資料可以直接互讀，所以它是對手兼夥伴。</li>
+<li><strong class='leadin'>Booz Allen Hamilton（代號 BAH）是政府戰場的國防外包商：</strong>它這一季 <span class='num'>75%</span> 營收來自國防與情報客戶，正是 Palantir 年報說的「外部顧問和 IT 服務公司」。它代表「花錢請人」的老路線：政府可以找它派人蓋系統，不一定買 Palantir 的產品。2024 年 12 月兩家也簽了國防合作，同樣是對手兼夥伴。</li>
+<li><strong class='leadin'>這次沒比的：</strong>C3.ai（代號 AI）產品最像 Palantir，但近 12 個月營收只有 <span class='num'>2.10 億美元</span>、年減 <span class='num'>40.4%</span>，威脅比較小。2026 年 12 月 2 日它還撤回全年財測，改成只賣 C3 Code（用白話描述就能做出企業 AI 應用的工具，每月 <span class='num'>1,000 美元</span>起），隔天股價跌 <span class='num'>34.5%</span>，要盯它轉型後客戶有沒有變多。Databricks（另一家資料平台公司）也和 Palantir 搶資料工程預算，但沒上市、不用向美國證管會申報，拿不到財報。微軟、亞馬遜也在搶，但拆不出 AI 平台的部門數字，不硬比。</li>
+<li><strong class='leadin'>期間對齊：</strong>三家都用美國會計準則、美元。Palantir 和 Booz Allen 都用 2026 年 7 到 9 月那一季。Snowflake 用 8 到 10 月那一季（12 月 2 日美股收盤後公布），晚一個月。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Palantir 在決策層最強，但 Snowflake 正從資料層往上爬，兩家的地盤邊界會越來越模糊。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Palantir 賣「決策層」：</strong>Foundry（資料整合平台）和 AIP（人工智慧平台）把資料變成「訂單、飛機、病人」這類業務物件，再讓 AI 直接改排程、下指令。研究機構 Forrester 2026 年 8 月的 AI 平台評比，把它列為五家領導者之一，稱讚它資料整合出色，也提到有客戶嫌它的實施支援收費較高。年報寫它拿到國防部最高到 IL6（國防部雲端安全等級裡，可以處理機密資料的那一級）的雲端授權。</li>
+<li><strong class='leadin'>Snowflake 賣「資料層」，正往上爬：</strong>它的強項是存資料、算資料。Forrester 2026 年第三季的資料湖倉評比（評整合存放與分析資料的平台）把它列為領導者。它的 AI 助手 CoCo（幫工程師寫程式）到 10 月底已有 <span class='num'>32%</span> 的 Snowflake 使用者在用；AI 代理 CoWork（給業務、財務等非工程人員用）有 8,500 多個帳戶，這些都是公司自己的統計。但 Forrester 那份 AI 平台評比的 15 家裡沒有它。</li>
+<li><strong class='leadin'>Booz Allen 想從賣人力轉成賣產品：</strong>它主要靠工程師和分析師駐點，替政府寫系統、做資安和 AI 分析。2026 年 8 月它花約 <span class='num'>7.29 億美元</span>買下 Ultra Mission Solutions（做加密和戰場運算設備的國防軟硬體公司），開始有自己的產品。</li>
+<li><strong class='leadin'>專利糾紛查不到：</strong>我查了美國證管會全文搜尋、美國國際貿易委員會（審專利侵權進口案的機關）的案件和新聞，三家之間沒有專利或技術授權官司。</li>
+<li><strong class='leadin'>對 Snowflake 判平手：</strong>兩家各是自己那一層的領導者，沒有第三方評比把兩家放在一起比。Palantir 贏在把資料變成行動，Snowflake 贏在資料本來就存在它那裡。</li>
+<li><strong class='leadin'>對 Booz Allen 判 Palantir 贏：</strong>政府買 Palantir 是買一套現成軟體，買 Booz Allen 主要是買人。陸軍 2025 年把 75 份合約整併成 Palantir 一份企業協議，理由之一就是省掉轉手的中間費用。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Palantir 的客戶黏性最好，但合約鎖得沒有兩家對手多，成長要靠客戶一直加買。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>查不到正面對決：</strong>我查了三家的財報、美國證管會全文搜尋和新聞，沒找到 Palantir 和這兩家在同一個標案上對決、或互搶大客戶的公開案例。Palantir 這一年輸掉的航管 AI 標案，是輸給一家新創公司。</li>
+<li><strong class='leadin'>Palantir 靠老客戶加買：</strong>淨留存率（同一批老客戶今年付的錢除以去年）<span class='num'>165%</span>，等於去年付 100 元的客戶今年付 165 元。剩餘履約義務（客戶已簽死、還沒認列的營收）<span class='num'>48.8 億美元</span>，一年多了 <span class='num'>87.7%</span>。</li>
+<li><strong class='leadin'>Snowflake 靠長約鎖住：</strong>淨留存率 <span class='num'>129%</span>，剩餘履約義務 <span class='num'>95.7 億美元</span>，一年多 <span class='num'>21%</span>（上一季是 <span class='num'>30%</span>）。一年付超過 <span class='num'>100 萬美元</span>的客戶有 906 家。</li>
+<li><strong class='leadin'>Booz Allen 訂單多但要等撥款：</strong>訂單餘額（已簽約、還沒做完的合約總值）<span class='num'>409.3 億美元</span>，是上個財年營收的 <span class='num'>3.6 倍</span>。但政府已撥款的只有 <span class='num'>57.1 億</span>，其他是還沒撥款的合約，和政府還沒決定要不要續的選擇權年度。</li>
+<li><strong class='leadin'>客戶集中度：</strong>Palantir 和 Snowflake 都沒有任何一家客戶超過營收一成，但 Palantir 的美國政府各機關合計占 <span class='num'>41.2%</span>。Booz Allen 上個財年有 <span class='num'>98%</span> 營收來自美國政府，光退伍軍人事務部就占 <span class='num'>10%</span>。</li>
+<li><strong class='leadin'>對 Snowflake 判平手：</strong>Palantir 贏在老客戶加買得快，Snowflake 贏在合約鎖得多、客戶更分散。</li>
+<li><strong class='leadin'>對 Booz Allen 判 Palantir 贏：</strong>Booz Allen 幾乎全押在美國政府，政府採購一放慢，它的民間部會和企業營收這一季就少了 <span class='num'>15.1%</span>。Palantir 則拿到陸軍十年企業協議，Maven（國防部戰場 AI 系統）又被列為全軍核心系統，是「被標準化」的那一方。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>問題不是 Palantir 長得夠不夠快，而是 <span class='num'>96%</span> 這種速度能維持多久。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Palantir 是火箭：</strong>第三季營收年增 <span class='num'>96%</span>，美國企業年增 <span class='num'>148%</span>，美國政府年增 <span class='num'>96%</span>。公司預估 2026 全年營收年增約 <span class='num'>91%</span>，2027 年的預估要等 2027 年 2 月初的財報。</li>
+<li><strong class='leadin'>Snowflake 穩定加速：</strong>8 到 10 月那季營收 <span class='num'>17.35 億美元</span>，年增 <span class='num'>43.1%</span>；產品營收年增 <span class='num'>45%</span>，已經連四季加速。公司把今年度（到 2027 年 1 月）的產品營收成長預估調高到 <span class='num'>39%</span>。</li>
+<li><strong class='leadin'>Booz Allen 在縮水：</strong>7 到 9 月那季營收 <span class='num'>27.78 億美元</span>，年減 <span class='num'>3.9%</span>。國防與情報營收只多 <span class='num'>0.6%</span>，民間部會和企業少了 <span class='num'>15.1%</span>，公司說是去年政府採購放慢、今年新案開工晚。它預估這個財年（到 2027 年 3 月）營收只成長 <span class='num'>1%</span> 到 <span class='num'>3%</span>，而且這一季已經包含 8 月併入的 Ultra（剛買下的國防產品公司）。</li>
+<li><strong class='leadin'>兩家都判 Palantir 贏：</strong>成長率是 Snowflake 的 <span class='num'>2.2 倍</span>，Booz Allen 則在衰退。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>同樣要付雲端錢，Palantir 毛利率還比 Snowflake 高 <span class='num'>17.5 個百分點</span>，代表它賣的是軟體加決策，不是運算量。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率（營收扣掉直接成本剩幾成）：</strong>Palantir <span class='num'>83.4%</span>，Snowflake <span class='num'>65.9%</span>（季度晚一個月）。兩家都要租雲端主機：Palantir 承諾十年至少付 <span class='num'>56 億美元</span>，Snowflake 承諾五年 <span class='num'>60 億美元</span>，2026 年 11 月又提前續約另一家雲端，承諾 2026-12 到 2032-02 至少再付 <span class='num'>30 億美元</span>。Snowflake 賣的就是運算量，多賣一份就多付一份雲端費，所以毛利率低。Booz Allen 是人力生意，營收扣掉人力成本和轉包、差旅費，只剩約兩成二。</li>
+<li><strong class='leadin'>Snowflake 自己也說 AI 生意比較不賺：</strong>2026 年 12 月 2 日它把今年度（到 2027 年 1 月）調整後產品毛利率預估定在 <span class='num'>73.5%</span>，比 9 月給的 <span class='num'>74.0%</span> 低，新財務長說原因是成長多半來自毛利較低的 AI 工作量。不過它放慢招人，調整後營業利益率預估從 <span class='num'>14.5%</span> 調高到 <span class='num'>15%</span>。</li>
+<li><strong class='leadin'>帳面營業利益率（營收扣掉所有營業費用剩幾成，含股票報酬）：</strong>Palantir <span class='num'>46.9%</span>，Snowflake −<span class='num'>12.9%</span>，Booz Allen <span class='num'>8.8%</span>。</li>
+<li><strong class='leadin'>調整後營業利益率（不含股票報酬等）：</strong>Palantir <span class='num'>62%</span>，Snowflake <span class='num'>16.6%</span>，算法接近。Booz Allen 只公布調整後稅息折舊攤銷前利益率（連折舊攤銷都加回去的獲利率）<span class='num'>11.3%</span>，算法不同，只當參考。</li>
+<li><strong class='leadin'>兩家都判 Palantir 贏：</strong>不管帳面還是調整後，Palantir 都是三家裡最賺的。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與投入</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Palantir 的財務是三家最強，但它發給員工的股票比 Booz Allen 重很多，股東每年要被稀釋一點。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現金與借款：</strong>Palantir 現金加美國公債 <span class='num'>103.76 億美元</span>、零借款。Snowflake 10 月底現金加投資 <span class='num'>75.61 億美元</span>，可轉債（符合條件時可換成股票的債）<span class='num'>62.71 億美元</span>，含 10 月新發的 <span class='num'>43 億美元</span>。Booz Allen 現金 <span class='num'>3.34 億美元</span>，借款 <span class='num'>44.10 億美元</span>，淨借款（借款扣掉現金）是近一年調整後稅息折舊攤銷前利益的 <span class='num'>3.3 倍</span>。</li>
+<li><strong class='leadin'>自由現金流占營收（營業現金流扣掉買設備的錢）：</strong>Palantir 今年前三季 <span class='num'>55.9%</span>，Snowflake 前三季 <span class='num'>10.3%</span>，Booz Allen 上半年 <span class='num'>9.4%</span>。</li>
+<li><strong class='leadin'>研發：</strong>Palantir 第三季研發 <span class='num'>2.20 億美元</span>，占營收 <span class='num'>9.5%</span>。Snowflake 8 到 10 月那季 <span class='num'>5.99 億美元</span>，占 <span class='num'>34.5%</span>，金額是 Palantir 的 <span class='num'>2.7 倍</span>。Booz Allen 沒有單列研發費用。</li>
+<li><strong class='leadin'>股票報酬占營收（今年以來）：</strong>Palantir <span class='num'>13.4%</span>，Snowflake <span class='num'>27.1%</span>，Booz Allen <span class='num'>0.8%</span>。</li>
+<li><strong class='leadin'>股數一年變化：</strong>Palantir 多 <span class='num'>1.1%</span>，Snowflake 多 <span class='num'>4.0%</span>，Booz Allen 因為買回少了 <span class='num'>2.4%</span>。</li>
+<li><strong class='leadin'>對 Snowflake 判 Palantir 贏：</strong>現金更多、沒有可轉債、稀釋更少；Snowflake 贏在研發砸得多。</li>
+<li><strong class='leadin'>對 Booz Allen 判 Palantir 贏：</strong>現金流和資產負債表差一大截；Booz Allen 贏在幾乎不發股票給員工，股數還在變少。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營與錢花在哪</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>買 Palantir 等於把方向盤交給 Karp，股東能分到的只有股價漲幅。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Palantir 創辦人當家：</strong>執行長 Alex Karp 掌舵 21 年，三位創辦人靠 F 類股（創辦人專屬、不公開交易的特別股）最多可控制近五成投票權。今年前三季只買回 <span class='num'>150 萬美元</span>，沒配息。我查了年報、公司官網高管頁和新聞，都沒有公開的接班計畫。</li>
+<li><strong class='leadin'>Snowflake 換了專業經理人：</strong>執行長 Sridhar Ramaswamy 2024 年 2 月接替前執行長 Frank Slootman，Slootman 改任董事長，共同創辦人 Benoit Dageville 還在董事會。2025 年 7 月起一股一票。今年前三季買回 <span class='num'>3.00 億美元</span>（都在上半年），另花 <span class='num'>2.54 億美元</span>買了兩家 AI 軟體公司。2026 年 12 月 1 日財務長 Robins 因家庭因素卸任、轉任顧問，他 2025 年 9 月才上任；接任的 Floering（新任財務長）在公司財務部門做了近十年，是內部升任。</li>
+<li><strong class='leadin'>Booz Allen 老將掌舵：</strong>執行長 Rozanski 1992 年加入，2015 年當執行長，已經 11 年。2026 年 5 月營運長兼任總裁，同時換了新財務長，公司沒說這是接班安排。上半年買回 <span class='num'>1.70 億美元</span>、配息 <span class='num'>1.45 億美元</span>，又發新債花 <span class='num'>9.34 億美元</span>併購。股票只有一種，一股一票。</li>
+<li><strong class='leadin'>特別股投票權：</strong>只有 Palantir 有。委託書照你的規定沒讀，只用年報和季報。</li>
+<li><strong class='leadin'>兩家都判 Palantir 輸：</strong>兩家對手都在用錢回饋股東，而且一股一票；Palantir 的錢留在帳上，投票權也不在一般股東手上。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏的兩點：</strong>成長和賺錢能力。營收年增 <span class='num'>96%</span>，對手是 <span class='num'>43.1%</span> 和 −<span class='num'>3.9%</span>；營業利益率 <span class='num'>46.9%</span>，對手是 −<span class='num'>12.9%</span> 和 <span class='num'>8.8%</span>。</li>
+<li><strong class='leadin'>輸的兩點：</strong>股東回饋和治理。兩家對手都在買回，兩家都一股一票；Palantir 前三季只買回 <span class='num'>150 萬美元</span>、不配息，投票權在創辦人手上。</li>
+<li><strong class='leadin'>總分：</strong>對 Snowflake 3 勝 2 平 1 輸，對 Booz Allen 5 勝 0 平 1 輸。總評：生意本身三家最強，弱點都在股東分得到什麼。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong>企業軟體和政府外包都不太靠這個。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Snowflake 中：</strong>公司說客戶之間可以直接共享資料，這是它自己的說法。</li>
+<li><strong class='leadin'>Palantir、Booz Allen：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（客戶換掉它有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Palantir 強：</strong>淨留存率 <span class='num'>165%</span>（老客戶加買比例），還有陸軍十年協議。</li>
+<li><strong class='leadin'>Snowflake 中：</strong>用多少付多少，客戶可以少用。</li>
+<li><strong class='leadin'>Booz Allen 中：</strong>大合約到期常要重新競標。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Palantir 強：</strong>營收放大後營業利益率衝到 <span class='num'>46.9%</span>。</li>
+<li><strong class='leadin'>Snowflake 中：</strong>上個年度營收 <span class='num'>46.8 億美元</span>，和 Palantir 2025 年的 <span class='num'>44.8 億</span>差不多，卻還在虧。</li>
+<li><strong class='leadin'>Booz Allen 中：</strong>人多訂單大，營業利益率卻只有 <span class='num'>8.8%</span>。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、授權、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Palantir 強：</strong>有 IL6（可處理機密資料的等級）雲端授權和第三方領導者評價。</li>
+<li><strong class='leadin'>Booz Allen 強：</strong><span class='num'>77%</span> 員工有安全許可。</li>
+<li><strong class='leadin'>Snowflake 中：</strong>領導者評價在資料層，不在 AI 決策層。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住比對手高倍數的：</strong>成長、賺錢能力、轉換成本和規模優勢，Palantir 都明顯贏，它的倍數本來就不該拿 Booz Allen 這種人力公司比。</li>
+<li><strong class='leadin'>該打折的：</strong>股票報酬（發給員工的股票）占營收 <span class='num'>13.4%</span>、不買回不配息，股東每年被稀釋，倍數不能給得像會配息的公司那麼滿。美國政府占 <span class='num'>41.2%</span>，也比 Snowflake 集中。</li>
+<li><strong class='leadin'>對手倍數能不能用：</strong>Booz Allen 上個財年營收年減 <span class='num'>6.4%</span>、這季又年減，營收衰退的公司倍數本來就偏低，拿來比會把 Palantir 壓得太便宜，只當對照；C3.ai 營收也在衰退，同樣只當對照。Snowflake 營收在長，可以拿它的倍數當比較基準，但它帳面還在虧，只能用營收倍數或調整後獲利倍數。第四階段在 12 月 2 日算完時，用的是 Snowflake 財報前的預估；12 月 5 日每週巡查（定期檢查新消息）判斷先不重算，等財報後的分析師預估更新再看。不管哪種，主要的比較基準還是 Palantir 自己的成長和利潤率。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>Snowflake 正往 AI 代理（會自己跑流程的 AI 程式）擴張，它給非工程人員用的 AI 代理 CoWork，8 到 10 月一季多了 2,700 多個帳戶，只靠 CoWork 進來的使用者占這季新增使用者的 <span class='num'>21%</span>（上一季 <span class='num'>5%</span>）。Palantir 這邊，第三季美國企業新簽合約金額只年增 <span class='num'>11%</span>，財務長說是幾張上千萬美元的新約期間比平常短。企業 AI 這一層正是兩家重疊最直接的地方，Palantir 新約長不起來時，Snowflake 的 AI 代理就更有機會搶到預算。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong>一是 Snowflake 搶企業 AI 代理預算，看 2027 年 2 月 24 日前後（估計）的財報；二是國防從「買人力」轉「買產品」，看 Booz Allen 下一份財報（估計 2027 年 1 月下旬）國防營收有沒有轉強；三是 C3.ai 改賣 C3 Code 後客戶有沒有變多，它說 2027 年 1 月底那季的財報（估計 2027 年 2 月 24 日前後）會重新給全年財測。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>三家一比，Palantir 是唯一同時做到高成長和高利潤的。Snowflake 還在虧，Booz Allen 在衰退，政府和企業都把錢從「請人」和「存資料」移到「能直接下決策的軟體」，Palantir 正好站在那一層。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>Palantir 的倍數已經假設它能一直甩開對手，但 Snowflake 已簽合約更多，研發金額是它的 <span class='num'>2.7 倍</span>，正一步步往 AI 代理（會自己跑流程的 AI 程式）爬。Palantir 的股東又拿不到買回和配息，只能靠股價。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧是：</strong>資料平台長出 AI 代理之後，企業還需不需要另外買 Palantir。12 月 2 日 Snowflake 的財報先給了一半答案：它的 AI 代理 CoWork 帳戶一季多 2,700 多個，比前一季快；法說會說客戶拿原本買報表工具的錢來付，已有客戶用它換掉一整套業務軟體。但它沒提 Palantir，也沒舉搶單的例子。Palantir 自己的答案要等 2027 年 2 月初的第四季財報，看美國企業新簽合約金額的成長（第三季只年增 <span class='num'>11%</span>）有沒有加快。</p>
+<p class='body-para'>想看 Palantir 第三季財報和法說會的細節，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、營收在衝，為什麼看未來的新簽合約一起…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、每股賺 0.44 美元，有多少是稅墊…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、營收比上一季多了 3.78 億，現金…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>PLTR 快速看懂　第3階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：PLTR_快速看懂_第3階段_2026-12-01.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-09，股價用 2026-12-08 收盤 184.42 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這季生意本身沒變差，變差的是看得到的未來。第三季營收 <span class='num'>23.13 億美元</span>，比去年同季多 <span class='num'>96%</span>，全年財測一年內第三次上調。但這季新簽合約總金額只比去年同季多 <span class='num'>6%</span>；帳面稅率只有 <span class='num'>1.2%</span>，換成 <span class='num'>23%</span> 的正常稅率試算，每股盈餘會少約兩成；應收帳款一季多近 <span class='num'>4 億美元</span>，現金沒跟著營收長。市場預期 2027 年營收要比 2026 年再多五成，這三件事讓它更難驗證。下一步算合理價時，倍數要往保守給，算出來的價位偏低不偏高。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>營收衝 <span class='num'>96%</span>、全年財測第三次上調，股價卻在財報後三週最多跌掉近兩成，市場在怕什麼？市場怕的是看未來的新簽合約長得比營收慢；那段時間媒體也說，和 AI 投資有關的股票一起被賣。財報本身是好的，只是沒好到讓人放心 2027 年。</p>
+<p class='body-para'>Palantir（美國的資料分析軟體公司，營收一半左右來自政府）在 2026 年 11 月 2 日美股收盤後，公布第三季（7 到 9 月）財報。隔天 11 月 3 日收 <span class='num'>175.40 美元</span>，跌 <span class='num'>1.65%</span>；同日標普 500 指數漲 <span class='num'>0.36%</span>，Palantir 跑輸約 <span class='num'>2 個百分點</span>。媒體說，分析師在意的是新簽合約總金額只長 <span class='num'>6%</span>。</p>
+<p class='body-para'>之後股價大起大落，公司自己沒有會改財測的消息。最深是 11 月 20 日收 <span class='num'>143.49 美元</span>，比財報前跌了 <span class='num'>19.54%</span>。到 12 月 8 日收 <span class='num'>184.42 美元</span>，比財報前 11 月 2 日的 <span class='num'>178.34 美元</span>漲 <span class='num'>3.41%</span>。同一段期間，標普 500 跌 <span class='num'>3.77%</span>，Palantir 跑贏約 <span class='num'>7 個百分點</span>；軟體類股基金 IGV 漲 <span class='num'>0.74%</span>。</p>
+<p class='body-para'><strong class='leadin'>這段期間公司沒有會改財測的消息，公告多是合作和合約：</strong>11 月 5 日和 AmeriLife（美國賣保險和退休理財商品的通路商）合作，11 月 27 日拿到波蘭國防合約，12 月 1 日和義大利製藥原料廠 F.I.S 簽多年合作，AmeriLife 和 F.I.S 都沒給金額。12 月 1 日股價漲 <span class='num'>7.22%</span>，同日標普只漲 <span class='num'>0.81%</span>，媒體說是 F.I.S 合作加上兩家券商給了看好的評等。</p>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、營收在衝，為什麼看未來的新簽合約一起變慢？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>這季營收長得比前幾季都快，但三個看未來的數字同時放慢，公司還少給了一項，2027 年的營收有多少已經簽下來，變得更難看清。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>新簽合約只長 <span class='num'>6%</span>：</strong>新簽合約總金額（TCV，這一季簽下的合約整個期間加起來值多少，含客戶還沒行使的續約、加購選項）全公司第三季 <span class='num'>29.18 億美元</span>，比去年同季多 <span class='num'>6%</span>。第二季是 <span class='num'>33.73 億</span>，比去年同季多 <span class='num'>49%</span>。美國企業這塊新簽 <span class='num'>14.63 億</span>，年增 <span class='num'>11%</span>，第二季年增 <span class='num'>153%</span>。</li>
+<li><strong class='leadin'>還沒認列的合約放慢很多：</strong>剩餘合約價值（RDV，已簽約、還沒認列成營收的合約總額，同樣算進客戶還沒行使的選項）全公司 9 月底 <span class='num'>134 億</span>，比 6 月底只多 <span class='num'>2%</span>；第二季那時比上一季多 <span class='num'>11%</span>。美國企業這塊 <span class='num'>65.17 億</span>，比 6 月底多 <span class='num'>4%</span>，第二季那時季增 <span class='num'>27%</span>。公司自己說，多數合約客戶可以提前終止。全公司的剩餘履約義務（RPO，合約裡不能隨便取消、還沒認列的營收，不含一年以內的合約）<span class='num'>48.8 億</span>，比 6 月底少 <span class='num'>0.4%</span>。</li>
+<li><strong class='leadin'>少給一項：</strong>第二季法說會給了「把合約金額換成每年金額」後的新簽合約年增率，全公司是 <span class='num'>129%</span>。第三季沒再給，問答也沒人問。</li>
+<li><strong class='leadin'>公司說是先小後大：</strong>財務長 Glazer 說，這季幾張八位數（<span class='num'>1,000 萬美元</span>以上）的新約，期間比平常短，他預期之後期間和金額都會變大。法說會舉了一家家電公司：2026 年第二季把 <span class='num'>100 萬美元</span>的試用轉成每年 300 萬的合約，第三季再擴大到每年 1,500 萬。分析師 Ives 問，來參加 Palantir 辦的 AI 訓練營（讓企業來試用平台的工作坊）的人，怎麼變成客戶；執行長 Karp 說，現在客戶一開始簽的就是「<span class='num'>2,500 萬美元</span>，以前是 25 萬」等級，還說公司「連人手都不夠」。這些是個案和口頭形容，公司沒給轉換率或筆數。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、每股賺 0.44 美元，有多少是稅墊出來的？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>本業的利潤率守住了，調整後營業利益率 <span class='num'>61.7%</span>、和第二季持平；但帳面稅率極低，換成 <span class='num'>23%</span> 稅率試算，帳面每股盈餘會少約兩成，毛利率也連兩季小幅往下。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稅率只有 <span class='num'>1.2%</span>：</strong>第三季稅前獲利 <span class='num'>11.48 億美元</span>，所得稅只有 1,356 萬。季報列的原因之一，是美國和英國的遞延所得稅資產全額提了備抵。遞延所得稅資產是以前虧損留下、以後可以拿來抵稅的額度；備抵就是會計上先不認這些未來抵稅額的好處。季報另列海外稅率不同、不能扣抵的股票報酬（用股票發給員工的薪酬），沒拆出各項讓這季的稅少了多少。</li>
+<li><strong class='leadin'>照正常稅率少兩成：</strong>照公司算調整後獲利時用的 <span class='num'>23%</span> 稅率算，要多認 <span class='num'>2.50 億</span>稅，帳面每股 <span class='num'>0.44 美元</span>會變成約 0.34。這是假設稅率的試算，差約 <span class='num'>22%</span>，不代表備抵轉回後稅率就會是 <span class='num'>23%</span>。公司公布的調整後每股盈餘也剛好是 0.44：它先加回股票報酬和相關薪資稅讓獲利變高，再扣掉改用 <span class='num'>23%</span> 稅率的所得稅影響 <span class='num'>3.28 億</span>讓獲利變低，兩邊差不多抵掉。</li>
+<li><strong class='leadin'>之後可能有一筆一次性收益：</strong>季報說，照最近和預期的獲利，「有合理可能」未來把這筆備抵全部或部分轉回，沒說哪一季。轉回那一季，帳面會多一筆一次性大收益；之後帳面稅率回到正常，帳面每股盈餘反而變低。調整後每股盈餘本來就用 <span class='num'>23%</span>，不受影響。</li>
+<li><strong class='leadin'>毛利率連兩季往下：</strong>調整後毛利率（營收扣掉直接成本後剩幾成，加回股票報酬）2026 年第一到第三季是 <span class='num'>87.9%</span>、<span class='num'>86.3%</span>、<span class='num'>85.1%</span>。營收成本比去年同季多 <span class='num'>1.76 億</span>，其中租用別家的雲端主機多 <span class='num'>1.35 億</span>。第二季財務長說，原因是改由 Palantir 替一個政府客戶租雲端主機；第三季季報只寫雲端主機成本增加，沒說是不是同一個客戶，分析師也沒問。</li>
+<li><strong class='leadin'>帳面和調整後的營業利益差 <span class='num'>3.42 億</span>：</strong>差的是股票報酬 <span class='num'>3.19 億</span>，和相關薪資稅 <span class='num'>0.23 億</span>。股票報酬占營收 <span class='num'>13.8%</span>，第一階段寫過。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、營收比上一季多了 3.78 億，現金為什麼沒跟著多？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>開給客戶的帳單長得很快，但季底應收帳款長得比營收快，一季多近 <span class='num'>4 億美元</span>，現金流停在第二季的水準。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現金流原地踏步：</strong>調整後自由現金流（營業賺進的現金減買設備，再加回實際付掉的員工股票相關薪資稅）第三季 <span class='num'>12.16 億美元</span>，第二季 <span class='num'>12.20 億</span>。單季營收比第二季多了 <span class='num'>3.78 億</span>，現金反而少一點。</li>
+<li><strong class='leadin'>錢卡在應收帳款：</strong>應收帳款（已開發票、客戶還沒付的錢）9 月底 <span class='num'>18.83 億</span>，比 6 月底多 <span class='num'>26.8%</span>；同期單季營收只多 <span class='num'>19.5%</span>。用季底應收除以單季營收估，收款天數從約 <span class='num'>70 天</span>拉長到約 <span class='num'>75 天</span>。這是季底數字估的，看不到每筆付款日期。季報只說，前三季營業現金流的增加有一部分「被開帳單和客戶付款的時點抵銷」，沒說是哪些客戶。</li>
+<li><strong class='leadin'>帳單本身很強：</strong>第三季帳單（公司用營收加合約負債變動算的；合約負債是已先開帳單、還沒認列成營收的部分，不一定已收到錢）<span class='num'>24.54 億</span>，比去年同季多 <span class='num'>100%</span>，比營收年增 <span class='num'>96%</span> 還快。生意沒有變少，收款天數卻變長；但看不出是開帳單時點的關係，還是客戶真的晚付。</li>
+<li><strong class='leadin'>有客戶用股票付帳：</strong>區域航空公司 Surf Air Mobility 的季報說，2026 年前九個月用自家股票付了 <span class='num'>1,180 萬美元</span>的 Palantir 帳款，Palantir 因此持有它 <span class='num'>8.5%</span> 的股份。金額和應收多出的近 <span class='num'>4 億</span>比很小。</li>
+<li><strong class='leadin'>扣掉股票報酬再看一次：</strong>營業現金流減買設備，第三季是 <span class='num'>11.97 億</span>；公司再加回實際付掉的薪資稅約 <span class='num'>0.20 億</span>，才是 <span class='num'>12.16 億</span>。把股票報酬 <span class='num'>3.19 億</span>當成本扣掉，剩 <span class='num'>8.78 億</span>，占營收 <span class='num'>37.9%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <p class='lead-para'>第四階段是算合理價那一步，12 月 2 日已先做過；下面是這季財報要帶過去的事。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母（分母是算本益比用的每股盈餘預估）：</strong>第四季（10 到 12 月）財測營收 <span class='num'>26.49 億</span>到 <span class='num'>26.53 億</span>、調整後營業利益 <span class='num'>16.40 億</span>到 <span class='num'>16.44 億</span>。2027 年共識營收 <span class='num'>131.4 億</span>、每股盈餘 <span class='num'>2.54 美元</span>（12 月 8 日），和第四階段用的一樣。<span class='num'>131.4 億</span>是第四季財測中間值乘 4（換成一年）的 <span class='num'>1.24 倍</span>（附錄第 4 題）。</li>
+<li><strong class='leadin'>分母用哪一種：</strong>用調整後每股盈餘；帳面被 <span class='num'>1.2%</span> 稅率墊高，季報也說之後有機會轉回備抵、多一筆一次性稅務收益（第 2 題）。</li>
+<li><strong class='leadin'>合理價中間值往便宜調的理由：</strong>看未來的新簽合約一起變慢、少給一項（第 1 題）；季底應收長得比營收快（第 3 題）。</li>
+<li><strong class='leadin'>風險：</strong>調整後毛利率連兩季往下（第 2 題）。英國國家醫療體系 NHS 的資料平台合約 2029 年 3 月結束，英國政府 11 月 16 日說要重新招標，12 月 1 日刊出市場徵詢公告，Palantir 能投標、結果還沒定（附錄其他查過的）。</li>
+<li><strong class='leadin'>現金和股數：</strong>9 月底現金和美國公債 <span class='num'>104 億</span>，沒有借款，第三季沒有買回；財報後到 12 月 8 日沒有發債、增資或新買回計畫的申報；流通股 10 月 26 日 <span class='num'>24.09 億</span>股，一季多 <span class='num'>0.27%</span>（附錄其他查過的）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>營收：</strong>第四季低於 <span class='num'>26.49 億美元</span>，就是沒達財測下限。照 12 月 8 日共識 <span class='num'>27.1 億</span>算，要比第三季多 <span class='num'>17.1%</span>。</li>
+<li><strong class='leadin'>新簽合約總金額：</strong>去年第四季是 <span class='num'>42.62 億美元</span>。照年增一成算，第四季要 <span class='num'>46.88 億</span>以上，才算回到兩位數成長，「先小後大」才有數字撐。</li>
+<li><strong class='leadin'>美國企業營收：</strong>公司給的是全年「超過 <span class='num'>35.59 億</span>」，沒給第四季下限。照全年減前三季 <span class='num'>23.43 億</span>倒算，第四季約要 <span class='num'>12.16 億</span>，比第三季的 <span class='num'>9.84 億</span>多約 <span class='num'>23.6%</span>；明顯低於這個數，全年就到不了公司說的數字。</li>
+<li><strong class='leadin'>現金流：</strong>照全年調整後自由現金流財測 <span class='num'>48 億</span>到 <span class='num'>50 億</span>，減前三季 <span class='num'>33.61 億</span>算，第四季要 <span class='num'>14.389 億</span>到 <span class='num'>16.389 億</span>。</li>
+<ul class='sub-list'>
+<li>這等於比第三季多 <span class='num'>2.23 億</span>到 <span class='num'>4.23 億</span>，應收帳款收回來是其中一條路。</li>
+</ul>
+<li><strong class='leadin'>應收帳款：</strong>季底應收的季增幅如果又超過單季營收的季增幅，收款天數就繼續拉長，第 3 題的疑慮還沒解。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>財報本身是好的，第一天只小輸大盤 <span class='num'>2 個百分點</span>；之後三週最多跌近兩成，公司沒有會改財測的消息，到 12 月 8 日又回到財報前之上，還跑贏標普 500 約 <span class='num'>7 個百分點</span>。看多的人會說：營收財測一年調了三次，一季賺進 <span class='num'>12 億</span>現金，家電客戶兩季內就從 <span class='num'>100 萬美元</span>的試用擴大到每年 1,500 萬。看空的人會說：新簽合約總金額只長 <span class='num'>6%</span>，還不再公布換成每年金額的成長，帳面獲利靠極低稅率，季底應收又一季多近 <span class='num'>4 億</span>。真正的分歧在於：短約是「先小後大」，還是熱潮下的一次嘗鮮；第四季新簽合約總金額能不能比去年同季多一成以上，是第一個能驗證的數字。第四階段 12 月 2 日已經算過合理價，要用新數字再算，打「PLTR 重算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、三區靠的是哪一個判斷？</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>PLTR 快速看懂　第4階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：PLTR_快速看懂_第4階段_2026-12-10.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-10 台北，股價用 2026-12-09 美東上午 11:05 盤中 187.63 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Palantir 現在 <span class='num'>187.63 美元</span>（12 月 9 日盤中），落在「合理偏貴」，離過熱線只差 <span class='num'>2.1%</span>。低於 <span class='num'>127.78 美元</span>便宜，127.78 到不到 <span class='num'>191.67 美元</span>合理（中心 159.73），<span class='num'>191.67 美元</span>以上過熱。中心比 12 月 2 日那版的 212.26 低很多，因為這次改拿分析師對一年後那四季的獲利預估去換算目標價代表的倍數，只剩 <span class='num'>69 倍</span>。撐住價格的是分析師三個月內把 2027 年獲利預估調高約一成；中心不往上拉，是因為新簽合約總金額只年增 <span class='num'>6%</span>、發股票給員工會稀釋股東。三區的前提是照分析師預想的一年後倍數；如果市場現在就願意給目標價配今天獲利的 <span class='num'>102 倍</span>，三個價位都定得太低。這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>分析師的目標價中位數還是 <span class='num'>235 美元</span>，比現價高兩成五，Palantir（做資料分析和 AI 決策軟體的美國公司）為什麼反而算出來「合理偏貴」？答案藏在目標價本身：把目標價除以分析師對一年後那四季的獲利預估，只等於約 <span class='num'>69 倍</span>本益比，比現在的 <span class='num'>81 倍</span>低。如果今天就照這個 <span class='num'>69 倍</span>算，現價已經比合理價貴。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>12 月 9 日盤中 <span class='num'>187.63 美元</span>：</strong>這是美東上午 11 點 05 分的盤中價，前一天收盤 <span class='num'>184.42 美元</span>。現價離過熱線只差約 <span class='num'>4 美元</span>，盤中一漲就可能跨過去。</li>
+<li><strong class='leadin'>市值約 <span class='num'>4,521 億美元</span>：</strong>市值是全部股數乘股價。季報（10-Q，公司每季交給美國證管會的報告）封面寫 10 月 26 日共 <span class='num'>24.09 億</span>股，第三季公司沒有買回股票。</li>
+<li><strong class='leadin'>兩週漲一成五，離高點還差一成：</strong>從 11 月 25 日收盤 <span class='num'>163.59 美元</span>到現在漲 <span class='num'>14.7%</span>。11 月 27 日漲 <span class='num'>5.24%</span>，那天波蘭國防部簽下 5 年約 <span class='num'>3 億美元</span>的軍用 AI 軟體合約。12 月 1 日漲 <span class='num'>7.22%</span>，同日標普 500 指數（美國五百家大公司的股價指數）只漲 <span class='num'>0.81%</span>；原因是研究機構 Bernstein 和券商 Stifel 開始追蹤並給「買進」，同天 Palantir 也宣布和義大利藥廠 FIS 簽多年合作。現價比 10 月 9 日的收盤高點 <span class='num'>209.05 美元</span>還低 <span class='num'>10.2%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>187.63 美元</span>在「合理偏貴」，比便宜線高 <span class='num'>46.8%</span>，比中心高 <span class='num'>17.5%</span>，離過熱線只剩 <span class='num'>2.1%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>127.78 美元</span>（不到 <span class='num'>55.25 倍</span>）</li>
+<li><strong class='leadin'>合理：</strong>127.78 到不到 <span class='num'>191.67 美元</span>（55.25 到不到 <span class='num'>82.88 倍</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>合理偏便宜：</strong>127.78 到不到 <span class='num'>159.73 美元</span></li>
+<li><strong class='leadin'>合理偏貴：</strong>159.73 到不到 <span class='num'>191.67 美元</span></li>
+</ul>
+<li><strong class='leadin'>過熱：</strong><span class='num'>191.67 美元</span>以上（<span class='num'>82.88 倍</span>以上）</li>
+<li><strong class='leadin'>合理價的中心（中樞）：</strong><span class='num'>159.73 美元</span>（<span class='num'>69.07 倍</span>）</li>
+<li><strong class='leadin'>用預估本益比量：</strong>本益比是股價除以每股一年賺多少，代表照這個獲利要賺幾年才回本。Palantir 2023 年起帳面（照會計準則算的獲利）年年賺錢，所以用它。每股獲利用公司的「調整後每股盈餘」，是公司自己的算法：照 <span class='num'>23%</span> 長期稅率扣稅，但發給員工的股票不當成費用扣。</li>
+<li><strong class='leadin'>現在 <span class='num'>81.13 倍</span>：</strong>分母是未來十二個月（2026 年第四季到 2027 年第三季）的每股盈餘預估，<span class='num'>2.31 美元</span>：前兩季是分析師的逐季預估平均，後兩季是我把分析師的 2027 全年預估照今年各季比重拆算的。</li>
+<li><strong class='leadin'>歷史中位數 <span class='num'>97.64 倍</span>不能直接用：</strong>2021 到 2025 年五個年底的中位數是 <span class='num'>97.64 倍</span>，約 <span class='num'>226 美元</span>；但 2021、2022 年帳面還在虧，2024、2025 年是 AI 熱潮，正常的只有 2023 年的 <span class='num'>58.80 倍</span>，所以改用兩個倍數夾出範圍。</li>
+<li><strong class='leadin'>範圍是 <span class='num'>69.07 倍</span>到 <span class='num'>125.24 倍</span>：</strong>下端是分析師的眼光，目標價 <span class='num'>235 美元</span>配一年後那四季（2027 年第四季到 2028 年第三季）每股 <span class='num'>3.40 美元</span>的預估（也是全年預估拆算的），換算是 <span class='num'>69.07 倍</span>。分析師各自用哪段獲利、幾倍算目標價，彙整網站沒寫。上端是對手的眼光：Snowflake（資料平台公司，也搶企業 AI 生意）每 <span class='num'>1%</span> 獲利成長付 <span class='num'>2.03 倍</span>本益比；Palantir 未來十二個月每股獲利預估比過去四季多 <span class='num'>61.7%</span>，照 Snowflake 的付法是 <span class='num'>125.24 倍</span>。</li>
+<li><strong class='leadin'>中心放在範圍最下面：</strong>讓數字動的只有一個理由，就是照分析師自己預想的一年後倍數，這是我的判斷。另外兩點只是說明為什麼不往上端靠，沒有再另外壓低價格。第一，Snowflake 的倍數本身就寬鬆：它發給員工的股票占營收 <span class='num'>25.3%</span>，比 Palantir 的 <span class='num'>13.8%</span> 多，調整後獲利不扣這筆，市場還給它 <span class='num'>104 倍</span>，照搬偏樂觀。第二，Palantir 第三季新簽合約總金額（新簽約的全部潛在金額，假設客戶用完所有續約選項、沒有提前解約）只年增 <span class='num'>6%</span>。不再壓到 2023 年的 <span class='num'>58.80 倍</span>，是因為分析師估 2027 年營收要長 <span class='num'>54.5%</span>，2023 年只長 <span class='num'>16.7%</span>。</li>
+<li><strong class='leadin'>便宜和過熱線是中心上下兩成：</strong>到便宜線時，Palantir 每 <span class='num'>1%</span> 成長只付 <span class='num'>0.90 倍</span>，比 Snowflake 便宜五成多（照現價是便宜三成五）。過熱線比分析師預想的一年後倍數高兩成，要撐住這種倍數，獲利成長幾乎不能放慢，這是我的判斷。</li>
+<li><strong class='leadin'>把發給員工的股票當成本，現價在過熱區：</strong>股票報酬（發給員工的股票）占營收 <span class='num'>13.8%</span>，扣掉後分母剩 <span class='num'>1.90 美元</span>，現價等於 <span class='num'>98.58 倍</span>，過熱線降到 <span class='num'>157.76 美元</span>。</li>
+<li><strong class='leadin'>看盤網站的本益比被低稅率壓低：</strong>網站寫的 <span class='num'>132 倍</span>是用過去四季帳面獲利算的，和上面用未來獲利算的 <span class='num'>81 倍</span>不同種。近四季帳面稅率只有 <span class='num'>1.4%</span>，換成 <span class='num'>23%</span> 稅率、扣掉子公司少數股東的份、用稀釋後股數試算約 <span class='num'>169 倍</span>；這只是提醒網站數字偏低，不影響三區。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、三區靠的是哪一個判斷？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三區全靠「一年後市場只給 <span class='num'>69 倍</span>」這個假設；換回上一版的算法，現價就從合理偏貴回到合理偏便宜。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>和 12 月 2 日差在哪：</strong>上一版把目標價除以 2027 全年的獲利預估，得到 <span class='num'>92.52 倍</span>、中心 <span class='num'>212.26 美元</span>。我這套研究流程的規則 12 月 5 日起改成除以「一年後那四季」，因為目標價是一年後的價格，配一年後的獲利期間才對得上。分母從 2027 全年的 <span class='num'>2.57 美元</span>往後推三季變成 <span class='num'>3.40 美元</span>，倍數就從 <span class='num'>91.44 倍</span>（舊做法配這次的數字）掉到 <span class='num'>69.07 倍</span>。舊做法的中心約 <span class='num'>211 美元</span>，現價在合理偏便宜。</li>
+<li><strong class='leadin'>這個假設的弱點：</strong>照目標價換算，倍數會從 <span class='num'>81 倍</span>降到 <span class='num'>69 倍</span>，上漲全靠獲利成長。2024、2025 年底市場都給 Palantir <span class='num'>160 倍</span>以上，今年 6 月底最低也還有 <span class='num'>74 倍</span>；只要一年後市場還願意給接近現在的 <span class='num'>81 倍</span>，這套三個價位就定得太低。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價已經先算進一年的獲利成長；最傷和最好情境比，跌的那邊比漲的大。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>照中心的 <span class='num'>69.07 倍</span>，未來十二個月每股盈餘要到 <span class='num'>2.72 美元</span>現價才不算貴，比現在的預估高 <span class='num'>17.5%</span>。換成等一年看，一年後那四季如期賺到 <span class='num'>3.40 美元</span>，而且市場到時還給 <span class='num'>55.15 倍</span>以上，股價才不跌；這只是持平，不是賺錢。</li>
+<li><strong class='leadin'>目標價換算的倍數：</strong><span class='num'>235 美元</span>配未來十二個月的獲利是 <span class='num'>101.62 倍</span>，等於假設市場現在就給 <span class='num'>100 倍</span>以上；配一年後那四季是 <span class='num'>69.07 倍</span>，就是我的中心。</li>
+<li><strong class='leadin'>最傷情境：</strong>2027 年營收財測（公司自己給的預測）中間值低於 <span class='num'>120.0 億美元</span>，成長不到 <span class='num'>40.4%</span>，低於我用的彙整網站統計到的分析師最低值。2027 年每股獲利預估會往最低的 <span class='num'>2.11 美元</span>靠，比現在的 <span class='num'>2.57 美元</span>少 <span class='num'>17.9%</span>。倍數退到 2023 年的 <span class='num'>58.80 倍</span>，股價約 <span class='num'>124 美元</span>，跌 <span class='num'>33.9%</span>；退到 2022 年底的 <span class='num'>43.47 倍</span>，約 <span class='num'>92 美元</span>，跌 <span class='num'>51.1%</span>。</li>
+<li><strong class='leadin'>最好情境：</strong>營收財測中間值到 <span class='num'>146.7 億美元</span>以上，成長 <span class='num'>71.6%</span> 以上。每股獲利預估往最高的 <span class='num'>3.18 美元</span>靠，多 <span class='num'>23.7%</span>。倍數照中心 <span class='num'>69 倍</span>，約 <span class='num'>220 美元</span>，漲 <span class='num'>17.1%</span>；市場維持現在的 <span class='num'>81.13 倍</span>，約 <span class='num'>258 美元</span>，漲 <span class='num'>37.5%</span>。</li>
+<li><strong class='leadin'>三個幅度：</strong>回到中心是 −<span class='num'>14.9%</span>，最好情境 <span class='num'>+17.1%</span> 到 <span class='num'>+37.5%</span>，最傷情境 −<span class='num'>33.9%</span> 到 −<span class='num'>51.1%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>12 月 11 日：</strong>國防預算的暫時撥款（國會還沒通過正式預算，先照前一年水準撥錢）到期。Palantir 第三季營收四成一來自美國政府，暫時撥款期間機關多半不能開新計畫，新合約會延後。眾議院 12 月 8 日提出延到 2027 年 3 月 19 日的版本，參議院有自己的方案，還沒談攏。</li>
+<li><strong class='leadin'>2027 年 1 月 22 日前後：</strong>Booz Allen（國防顧問公司）財報（估計日期），看國防客戶是不是從買人力轉向買軟體。</li>
+<li><strong class='leadin'>2027 年 2 月 1 日美東盤後（估計，公司還沒公告）：</strong>Palantir 公布第四季和第一份 2027 年財測。營收財測中間值低於 <span class='num'>120.0 億美元</span>是最傷情境，<span class='num'>146.7 億美元</span>以上是最好情境。</li>
+<li><strong class='leadin'>2027 年 2 月 24 日前後：</strong>Snowflake（資料平台公司）和 C3.ai（企業 AI 軟體）財報（估計日期），看企業 AI 預算有沒有放慢。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>目標價還有兩成五的空間，為什麼現價算出來偏貴？看多的人說：分析師的目標價只靠獲利成長、不靠倍數往上，2027 年獲利預估三個月調高約一成；和 Snowflake（資料平台公司）比，Palantir 每 <span class='num'>1%</span> 成長付的本益比便宜三成五。看空的人說：目標價換算只給一年後 <span class='num'>69 倍</span>，現價 <span class='num'>81 倍</span>已經先跑；發給員工的股票當成本算，現價已在過熱區；新簽合約總金額只長 <span class='num'>6%</span>，最傷情境會跌三成以上。真正的分歧只有一個：Palantir 的高成長能不能撐到一年後市場還肯給接近現在的倍數。照目標價換算會降到 <span class='num'>69 倍</span>；如果一年後市場還給 <span class='num'>80 倍</span>以上，現價就不貴。預計 2 月 1 日 Palantir 的第一份 2027 年財測會給第一個答案。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>PLTR 快速看懂：追蹤清單（共 7 項）</h1>
+        <div class="source-chip">來源：PLTR_快速看懂追蹤清單_2026-12-01.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">產品競爭</span>
+              <h2>1. Snowflake 搶企業 AI 代理預算</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-01；快速看懂巡查 2026-12-05；第二階段問答 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Snowflake 2026-12-02 公布新一季、成長連四季加速；12-04 交的季報另寫 11 月提前續約一家雲端、2032-02 前至少再付 <span class='num'>30 億美元</span>，季報沒提 Palantir；財報後的分析師預估下週巡查再查；同一份財報把全年調整後產品毛利率預估從 <span class='num'>74.0%</span> 調低到 <span class='num'>73.5%</span>（AI 工作量毛利較低），財務長 12-01 換人</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Palantir 美國企業業務（第三季占營收 <span class='num'>42.5%</span>）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第二動（競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">國防採購</span>
+              <h2>2. 國防從「買人力」轉「買產品」</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-01</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Booz Allen 營收年減 <span class='num'>3.9%</span>、國防與情報只長 <span class='num'>0.6%</span>，花約 <span class='num'>7.29 億美元</span>買國防產品公司 Ultra；下一份財報估計 2027-01 下旬</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Palantir 美國政府業務（第三季占營收 <span class='num'>41.2%</span>）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第二動（競爭與產品）、第一動（大合約）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">標案續約</span>
+              <h2>3. 英國 NHS 資料平台合約重新招標</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-01；ChatGPT 檢查後 2026-12-02；快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>現有合約延到 2029-03；NHS England 2026-12-01 在政府採購網登出「只是市場意見徵詢」的公告，徵詢到 2027-07-30，正式招標 2027 下半年、約 18 個月，Palantir 可以投標，結果還沒定</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Palantir 國際政府業務（英國 NHS 是代表性大合約）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第一動（大合約、客戶得失）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">訂單動能</span>
+              <h2>4. 主權 AI 短約能不能變大約</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-01</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>第三季新簽合約總金額只年增 <span class='num'>6%</span>，多張八位數新約期間較短，財務長預期之後期間和金額變大；第二季給的「換成每年金額」成長第三季沒再給</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Palantir 美國企業業務、2027 年營收能見度</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第一動（營收、大合約）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">會計稅率</span>
+              <h2>5. 遞延所得稅備抵可能轉回</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-01</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>第三季稅率 <span class='num'>1.2%</span>，美國和英國遞延所得稅資產全額提備抵，季報說未來「有合理可能」全部或部分轉回，轉回那季帳面會多一筆一次性收益</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>帳面每股盈餘、稅率</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">政策預算</span>
+              <h2>6. 國防預算暫時撥款到期與全年撥款</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-02；快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>暫時撥款 2026-12-11 到期，到 12-04 十二個全年撥款案一個都沒過、續命案文字還沒出；參議院多數黨領袖 12-03 已啟動表決程序，兩黨在談「延長撥款＋國防加錢＋限制伊朗戰費」，預測網站估 12-12 停擺機率約四分之一；新國會 2027-01-03 開議、兩院改民主黨多數；公司和分析師都沒量化對 Palantir 營收的影響</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Palantir 美國政府業務（第三季占營收 <span class='num'>41.2%</span>）、Maven 等國防專案</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第一動（營收、大合約）、第四動（監管與政策）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">同業動態</span>
+              <h2>7. C3.ai 改賣 C3 Code 後客戶有沒有變多</h2>
+            </div>
+            <span class='upd-chip'>更新：第二階段問答 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>C3.ai 2026-12-02 撤回全年財測，改成只賣 C3 Code（每月 <span class='num'>1,000 美元</span>起），12-03 股價跌 <span class='num'>34.5%</span>；公司說 2027 年 1 月底那季財報（估計 2027-02-24 前後）重新給全年財測</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Palantir 美國企業業務（產品最像 Palantir 的小對手，只當對照）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（只當對照，不推價）</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>PLTR 快速看懂：待查疑問清單（共 27 題）</h1>
+        <div class="source-chip">來源：PLTR_快速看懂疑問_2026-12-01.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 27 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (27)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">第一階段 2026-12-01 (13)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">第二階段 2026-12-01 (4)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">第三階段 2026-12-01 (5)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">第四階段 2026-12-02 (5)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【第一階段 2026-12-01】 <span class="count-chip">13 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text">1、毛利率連兩季下滑，是雲端主機成本結構性上升，還是一次性？逐季帳面毛利率 2025Q4 <span class='num'>84.6%</span>、2026Q1 <span class='num'>86.8%</span>、2026Q2 <span class='num'>84.7%</span>、2026Q3 <span class='num'>83.4%</span>（自算：2025Q4 毛利 3,686,269 − 2,495,433 = 1,190,836 ÷ 營收 1,406,802；Q1 毛利 3,055,379 − 1,638,594 = 1,416,785 ÷ 營收 3,568,047 − 1,935,464 = 1,632,583；Q2 1,638,594 ÷ 1,935,464；Q3 1,930,125 ÷ 2,313,411；出處：10-K 2026-02-17、10-Q 2026-08-04、10-Q 2026-11-03）。第三季營收成本比去年同季多 175,979 千美元，其中第三方雲端主機多 <span class='num'>135.0 百萬美元</span>（出處：10-Q 2026-11-03 MD&amp;A Cost of Revenue）。查到下一季毛利率止跌或公司說明原因才算解決。補充 2026-12-10（Gemini 壓測回饋，自己對過）：第三季多出來的營收邊際毛利率只有 <span class='num'>77.14%</span>（自算：(1,930,125 − 1,638,594) ÷ (2,313,411 − 1,935,464)），比帳面 <span class='num'>83.4%</span> 低，可能是雲端主機成本先吃掉新增營收；第四季再算一次，連兩季低於 <span class='num'>80%</span> 才比較像結構性。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>2、新簽合約總金額（TCV）只年增 <span class='num'>6%</span>（2.918B，出處：</strong>Q3 法說會 Glazer，2026-11-02），且多張八位數新約「期間比平常短」（同出處）。美國企業剩餘合約價值年增 <span class='num'>79%</span>、季增 <span class='num'>4%</span>（同出處）。要查：第四季 TCV、美國企業 TCV 是否回到雙位數成長；短約到期後續約金額。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text">3、應收帳款 1,883,498 千美元（2026-09-30）比 1,042,065（2025-12-31）多 <span class='num'>80.7%</span>，單季營收同期多 <span class='num'>64.4%</span>（出處：10-Q 2026-11-03 資產負債表；自算：1,883,498 ÷ 1,042,065 − 1；2,313,411 ÷ 1,406,802 − 1）。收款天數約 68.1 → <span class='num'>74.9 天</span>（自算：應收 ÷ 單季營收 × 92）。查第四季是否回落、有無特定大客戶延遲付款。補充 2026-12-10（Gemini 壓測回饋，自己對過）：單一客戶 Customer I 占應收 <span class='num'>27%</span>（約 <span class='num'>5.09 億美元</span>，自算 1,883,498 × <span class='num'>27%</span>），2025 年底是 <span class='num'>25%</span>；沒有客戶占營收超過 <span class='num'>10%</span>（出處：10-Q 2026-11-03 第 10 頁）。欠款集中在一家、占比一年內小升，還不能結案；第四季看 Customer I 占比和收款天數有沒有回落。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>4、2027 年度國防預算：</strong>暫時撥款到 2026-12-11（出處：CRS R49353）；<span class='num'>3,500 億美元</span>預算調和法案（含金穹、無人作戰、主權 AI）期中選舉後被認為過不了（出處：Breaking Defense 2026-11-16、War on the Rocks 2026-11-16）。公司沒量化對 Palantir 營收的影響（10-Q、法說會）。查最終撥款結果與 Maven 列為正式計畫後的編列金額。<div class='qa-note'>二、稀釋與股東權益</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text">5、股票報酬第三季 318,889 千美元，年增 <span class='num'>85%</span>，占營收 <span class='num'>13.8%</span>（出處：10-Q 2026-11-03；自算：318,889 ÷ 172,318 − 1；318,889 ÷ 2,313,411）。選擇權 146,841、限制股 35,503 千股，合計占流通股 <span class='num'>7.6%</span>（同出處；自算：182,344 ÷ 2,409,153）。買回計畫 2026 年 1 月終止，前三季只買 1,500 千美元（同出處）。查有沒有新買回計畫、股票報酬占營收比例趨勢。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>6、內部人質押：</strong>委託書依專案指示沒讀，10-Q 沒寫。完整研究時（使用者同意讀委託書）再查。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7、預定賣股計畫：</strong>Karp 2026-08-27 設立最多賣 7,080,177 股；Sankar 2026-08-10 最多賣 1,450,000 股；PLTR Holdings II（Thiel 關聯）2026-08-19 設立最多買 4,000,000 股（出處：10-Q 2026-11-03 Part II Item 5）。媒體提到 Thiel 揭露約 <span class='num'>1.22 億美元</span>買進（MarketBeat 2026-11-27），沒用 Form 4 核對。查實際執行量。<div class='qa-note'>三、業務與客戶</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8、國際企業營收 <span class='num'>184 百萬美元</span>，年增 <span class='num'>21%</span>、季增 <span class='num'>1%</span>（出處：</strong>Q3 法說會 Glazer）。Karp 對歐洲避談。查第四季國際企業是否轉為負成長、歐洲主權雲規則（路透 2026-06-01 報導 EU 雲端規則）有沒有影響。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>9、雲端承諾：</strong>2026 年 3 月改約，十年至少 <span class='num'>56 億美元</span>，每年最低 268 百萬～<span class='num'>979 百萬美元</span>（出處：10-Q 2026-11-03 Commitments）。公司沒點名業者。查是哪家、年度分布。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>10、移民執法相關營收：</strong>10-K、10-Q 沒揭露金額。新國會 2027-01-03 開議，民主黨兩院多數（出處：Ballotpedia）；參議院國土安全撥款草案比 2026 年少 <span class='num'>326 億美元</span>（出處：GovWin 2026-11-20）。查國土安全部合約金額（USAspending）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11、標案輸贏：</strong>聯邦航空總署 12 年 <span class='num'>8.75 億美元</span>航管 AI 合約 2026-06-22 給 Air Space Intelligence（出處：PLTR_新聞核對.txt 第 9 項）；英國國民保健署延約同時規劃替代（出處：新聞清單 2026-11-05）；波蘭五年約 <span class='num'>3 億美元</span>為媒體報導、國防部公告沒寫金額（出處：Motley Fool 2026-11-28）。查政府標案勝率與續約情況。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12、Cupat 證券集體訴訟：</strong>第十巡迴上訴法院 2026-03-16 言詞辯論，判決還沒查到（查過 Law360、Bloomberg Law，2026-12-01）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>13、接班計畫：</strong>10-K、公司官網高管頁、網路新聞都沒有公開接班計畫（2026-12-01 查）。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【第二階段 2026-12-01】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text">14、Snowflake 往 AI 代理擴張會不會分走 Palantir 美國企業客戶：Snowflake 2027 財年第二季（到 2026-07-31）產品營收 <span class='num'>1,491.9 百萬美元</span>、年增 <span class='num'>37%</span>，CoCo 帳戶 9,100、一季多 2,000 以上（出處：SNOW_2026-09-02_財報新聞稿 第 1 頁）；淨留存率 <span class='num'>126%</span>、剩餘履約義務 9.00 billion、年增 <span class='num'>30%</span>（同出處）。Palantir 淨留存率 <span class='num'>165%</span>（出處：Q3 法說會第 9 頁）。兩家 2025-10-16 宣布合作（出處：Snowflake 新聞稿）。要查：有沒有客戶用 Snowflake 的 AI 代理取代 Palantir、或反過來的公開案例；Snowflake 2026-12-02 財報的 AI 營收與帳戶數。查到實際客戶取捨案例或兩家 AI 營收趨勢才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15、國防預算從「買人力」轉「買產品」對 Palantir 的影響：</strong>Booz Allen 2027 財年第二季（到 2026-09-30）營收 <span class='num'>2,778 百萬美元</span>、年減 <span class='num'>3.9%</span>，國防與情報 2,076、年增 <span class='num'>0.6%</span>，民間與企業 702、年減 <span class='num'>15.1%</span>（出處：BAH_2026-10-23_10-Q 第 15 頁；自算 2,076 ÷ 2,063 − 1、702 ÷ 827 − 1）；花約 <span class='num'>729 百萬美元</span>買 Ultra Mission Solutions 做國防產品（同出處第 17 頁）。陸軍企業協議整併 75 份合約、取消轉手費（出處：army.mil 2025-07-31）。要查：有沒有 Booz Allen 等整合商的工作被 Palantir 企業協議取代的金額或案例。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16、雙方委託書互相提到對方：</strong>Snowflake 2026-05-18 委託書提到 Palantir，Palantir 2026-04-24 委託書提到 Snowflake（出處：SEC 全文搜尋，2026-12-01）。依專案規定沒讀委託書，完整研究時（使用者同意讀委託書）查是董事經歷、薪酬同業組還是關係人交易。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17、股票報酬比較：</strong>Palantir 前三季占營收 <span class='num'>13.4%</span>（自算 785,690 ÷ 5,881,458；出處 PLTR_2026-11-03_10-Q 第 17 頁），Snowflake 上半年 <span class='num'>28.1%</span>（自算 826,052 ÷ 2,937,744；出處 SNOW_2026-09-04_10-Q 第 54 頁），Booz Allen 上半年 <span class='num'>0.8%</span>（自算 44 ÷ 5,578；出處 BAH_2026-10-23_10-Q 第 9 頁）。查 Palantir 這個比例的趨勢和有沒有新的買回計畫抵銷稀釋。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【第三階段 2026-12-01】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18、遞延所得稅備抵什麼時候轉回、金額多大：</strong>第三季稅前 1,148,001、所得稅 13,560 千美元，稅率 <span class='num'>1.18%</span>（出處：10-Q 2026-11-03 第 29 頁）；美國、英國遞延所得稅資產全額備抵，「reasonable possibility」未來全部或部分轉回（出處：同 10-Q 第 17 頁附註 10）。照 <span class='num'>23%</span> 算差 250,480 千美元、每股約 <span class='num'>0.097 美元</span>（自算：1,148,001 × <span class='num'>23%</span> − 13,560；÷ 2,573,926 千股）。要查：10-K 的遞延所得稅資產與備抵金額、哪一季轉回；查到備抵餘額和公司預計轉回時點才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19、Surf Air Mobility 用股票付應收帳款：</strong>Palantir 2026-09-30 收 2,043,226 股抵應收，合計持有 11,450,053 股、<span class='num'>8.5%</span>（出處：Schedule 13G/A，SEC 2026-11-16）；Surf Air 季報說 2026 年前九月用 11,450,053 股付了 <span class='num'>11.8 百萬美元</span>帳款，9 月那批值 <span class='num'>2.3 百萬美元</span>（出處：Surf Air 10-Q，SEC 2026-11-05）。要查：還有沒有其他客戶用股票或非現金付款、金額占應收多少、這些股票的評價損益（其他收支第三季 −25,780 千美元，出處：10-Q 2026-11-03 第 29 頁）。查到公司揭露非現金收款金額才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20、產能夠不夠接單：</strong>Karp 在 Q3 法說會說「we don&#x27;t have even the bandwidth to do that」，要重新分配人力（出處：Q3 法說會第 12 頁）；調整後營業費用第三季 887 百萬、季增 <span class='num'>20%</span>（出處：Q3 法說會第 9 頁）。要查：員工數與部署工程師人數趨勢（10-K 員工數）、第四季費用；查到人力成長和新約交付速度才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21、國際企業停滯：</strong>第三季國際企業營收 184 百萬、季增 <span class='num'>1%</span>（出處：Q3 法說會第 9 頁）；Karp 說歐洲「we should kind of avoid talking about it」（同出處第 11 頁）。要查：歐洲企業客戶數、流失或縮約案例；英國 NHS 資料平台重新採購進度：2027-01 起市場溝通、現有合約 2029-03 結束（出處：英國國會 Hansard 2026-11-16 部長說明）。查到國際企業連兩季回到季增 <span class='num'>5%</span> 以上或明確流失才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22、Thiel 10b5-1 計畫買進：</strong>2026-11-20 買 850,100 股、約 <span class='num'>122.25 百萬美元</span>，計畫 2026-08-19 設立，申報沒寫成交條件（出處：Form 4，SEC 2026-11-25）。要查：計畫還有沒有後續買進額度（之後的 Form 4）。之後三個月沒有新買進就結案。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【第四階段 2026-12-02】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23、第四季每股盈餘共識各家不一：</strong>GNG 0.53（出處：GNG Research PLTR Forecast，2026-11-27 更新）、Finabase 0.52023（出處：Finabase PLTR Analysts，頁面停在 2026-11-25）、BusinessQuant 0.56（出處：BusinessQuant PLTR Estimates，2026-11-30）；用公司第四季財測推算約 0.5153（自算：(調整後營業利益中間值 1,642 + 第三季利息收入 88.936) × (1 − <span class='num'>23%</span>) − 少數股權 6.429 = 1,326.392 百萬 ÷ 第三季調整後稀釋股數 2,573.926 百萬股；出處：PLTR_2026-11-02_8-K財報新聞稿 第 3、9、13 頁）。要查：第四季實際調整後每股盈餘、利息收入和調整後稀釋股數；查到實際數字就結案。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>24、2027 年每股盈餘共識的逐季分布：</strong>只查到 2027 第一季 0.52（GNG）與全年 2.54（區間 2.11 到 2.91，GNG、Finabase 2026-12-01 讀取），第二、三季是照 2026 年第二到四季比重自己拆的（自算：2.02 × 0.41 ÷ 1.38 = 0.6001；2.02 × 0.44 ÷ 1.38 = 0.6441）。要查：有逐季共識的來源，或財報後公司給的 2027 年調整後營業利益財測，用財測推一次。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>25、股票報酬拉低真實獲利多少：</strong>第三季股票報酬 318,889 加相關薪資稅 23,106 千美元，稅後每股約 <span class='num'>0.1023 美元</span>、一年約 0.4092（自算：341,995 × 0.77 ÷ 2,573,926 千股；× 4；出處：PLTR_2026-11-02_8-K財報新聞稿 第 13 頁調節表）。調整後每股盈餘不扣這筆。要查：2027 年股票報酬財測或趨勢、有沒有新的買回計畫抵銷（第 5、17 題同一件事的估值面）；查到公司全年股票報酬金額和買回金額才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>26、自由現金流相對市值很低：</strong>近十二個月自由現金流 4,053,956 千美元（自算：營業現金流 2,134,473 + 3,319,902 − 1,357,178 = 4,097,197；資本支出 33,882 + 29,969 − 20,610 = 43,241；出處：PLTR_2026-02-17_10-K 第 89 頁、PLTR_2026-11-03_10-Q 第 8 頁）；公司 2026 全年調整後自由現金流財測 4.8 到 5.0 billion（出處：8-K 新聞稿第 3 頁）。要查：2027 年調整後自由現金流財測、雲端承諾（第 9 題）會不會拉高資本支出或營收成本。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>27、歷史上只有一個「正常年份」可比：</strong>Palantir 預估本益比 2021 97.64、2022 43.47、2023 58.80、2024 165.78、2025 <span class='num'>191.54 倍</span>，對應營收成長 <span class='num'>41.11%</span>、<span class='num'>23.61%</span>、<span class='num'>16.74%</span>、<span class='num'>28.79%</span>、<span class='num'>56.18%</span>（出處：StockAnalysis PLTR Ratios、Forecast，2026-12-01 讀取）；2021、2022 帳面虧損，2024、2025 是 AI 熱潮。要查：其他營收連兩年成長 <span class='num'>40%</span> 以上、已獲利的大型軟體公司，成長放慢到 <span class='num'>30%</span> 左右時倍數掉到哪裡（完整研究估值步驟用）。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">開頭總評</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ PLTR（Palantir Technologies）下單前反方壓力測試報告</h1>
+          <div class="source-chip">來源：PLTR_反方壓力測試_2026-12-10(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（3 條）</summary>
+          <ul><li>壓測日期：2026-12-10（台北）</li><li>最新收盤價：188.41 美元（2026-12-09 美股收盤；原報告基準為同日盤中 187.63 美元，差異僅 +0.42%，無空窗期大異動）</li><li>52 週高點對照：209.05 美元（2026-10-09 收盤，現價僅回檔 9.87%，近兩週已自 11 月底低點 143.49 美元強彈約三成）</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜開頭總評</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告嚴格度評鑑：</strong>Claude 在 2026-12-10 重寫的最新第 4 階段報告，嚴格度比舊版（中樞 <span class='num'>212.26 美元</span>）大幅提升，已經相當有紀律。它把華爾街目標價中位數 <span class='num'>235 美元</span>，改除以「一年後那四季」的獲利預估 <span class='num'>3.40 美元</span>，得出 <span class='num'>69.07 倍</span>作為中樞（對應 <span class='num'>159.73 美元</span>），且主動放在「分析師眼光 <span class='num'>69.07 倍</span>～對手 Snowflake 換算 <span class='num'>125.24 倍</span>」區間的最下緣，沒有拿 2024、2025 年 AI 狂潮（<span class='num'>165 倍</span>、<span class='num'>192 倍</span>）來灌水。因此本次壓測「沿用原中樞 <span class='num'>159.73 美元</span>」，不為了演黑臉而重複砍一刀。</li>
+<li><strong class='leadin'>市場消化了多少利空：</strong>幾乎還沒消化。現價 <span class='num'>188.41 美元</span>離 10 月高點不到 <span class='num'>10%</span>，預估本益比高達 <span class='num'>81.47 倍</span>，離過熱線 <span class='num'>191.67 美元</span>只差一步；若把發給員工的股票（股票報酬）當真實成本扣掉，現價其實高達 <span class='num'>98.99 倍</span>。</li>
+<li><strong class='leadin'>核心暗坑摘要：</strong>公司 Q3 營收年增 <span class='num'>96%</span> 確實是怪物級成績，但翻開原始季報附註，有三個被輕描淡寫的硬傷正同步浮現——（1）單季新增營收的邊際毛利率急降至 <span class='num'>77.14%</span>，且 10 年雲端保底承諾暴增近三倍至 <span class='num'>56 億美元</span>；（2）單一神祕客戶（Customer I）就占了全公司 <span class='num'>27%</span> 的應收帳款（約 <span class='num'>5.09 億美元</span>），卻沒出現在 <span class='num'>10%</span> 營收大客戶名單上；（3）新簽合約總金額（TCV）年增急煞車至 <span class='num'>6%</span>、剩餘履約義務（RPO）季增 <span class='num'>0%</span>，同時股票報酬單季暴增 <span class='num'>85%</span> 卻終止了 <span class='num'>10 億美元</span>庫藏股計畫。</li>
+<li><strong class='leadin'>操作態度（四級擇一）：</strong>【等正常回檔小試】</li>
+</ul>
+<p class='lead-para'>白話說，這是一家基本面極強、零負債且本業獲利真實爆發的好公司，但 <span class='num'>188 美元</span>的現價已經把 2027 年的完美劇本提前買光，上檔肉少、下檔空間大（中度反轉就可能跌近四成）。絕不在這裡追高，耐心等市場回測 136～<span class='num'>150 美元</span>（11 月下旬才剛碰過 <span class='num'>143.49 美元</span>）再用小倉位試單，並嚴守紅線。</p>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <ul class='main-list detail-block'>
+<li>原中樞 <span class='num'>69.07 倍</span>（<span class='num'>159.73 美元</span>）合理，本次選擇沿用，不重複打折。</li>
+<li><strong class='leadin'>為什麼不往下硬砍：</strong>Palantir Q3 營收年增 <span class='num'>96%</span>、美國商業營收年增 <span class='num'>148%</span>，即使把所有股票報酬都當費用扣掉，帳面（GAAP）營業利益率依然高達 <span class='num'>46.9%</span>，這種「超高成長＋超高獲利」在美股大型軟體史上極為罕見。如果為了顯得保守，硬拿傳統軟體股的 30～<span class='num'>40 倍</span>來套，只會嚴重脫離市場定價現實。</li>
+<li><strong class='leadin'>同業定錨反查（Snowflake 沒有失真壓低，反而是虛高）：</strong></li>
+<ul class='sub-list'>
+<li>原報告把資料雲端對手 Snowflake（預估本益比 <span class='num'>103.78 倍</span>、每 <span class='num'>1%</span> 成長付 <span class='num'>2.03 倍</span>）當作倍數區間上端 <span class='num'>125.24 倍</span>，並主動棄用。</li>
+<li><strong class='leadin'>反查 Snowflake 2026 年 12 月 2 日剛公布的最新季報：</strong>它確實因 AI 運算毛利較低，把全年產品毛利率預估下修到 <span class='num'>73.5%</span>（單季掉到 <span class='num'>72.6%</span>），財務長也在 12 月 1 日剛換人，但因產品營收連四季加速至 <span class='num'>45%</span>，股價反而大漲，市場依然給它逾 <span class='num'>100 倍</span>倍數。</li>
+<li>重點在於 Snowflake 股票報酬占營收高達 <span class='num'>25.3%</span>（Palantir 為 <span class='num'>13.8%</span>），不扣股票報酬讓它的調整後倍數看起來特別寬鬆。原報告沒有被它拉高、直接把中樞定在 <span class='num'>69.07 倍</span>，判斷非常正確。</li>
+</ul>
+<li><strong class='leadin'>分母暗藏的高標準：</strong>原報告未來 12 個月（2026Q4～2027Q3）調整後每股盈餘 <span class='num'>2.3126 美元</span>，以及一年後四季 <span class='num'>3.4025 美元</span>，前提是 2027 年營收再長 <span class='num'>54%</span>（至 <span class='num'>131 億美元</span>）、2028 年每股盈餘再跳到 <span class='num'>3.80 美元</span>。只要 2027 年財測略為降速，高倍數就會立刻收縮。</li>
+<li>光殺倍數、獲利還沒被下修就會跌到哪裡（以最新收盤價 <span class='num'>188.41 美元</span>、分母 <span class='num'>2.3126 美元</span>重算）：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>退回分析師一年後中樞 <span class='num'>69.07 倍</span>：</strong><span class='num'>159.72 美元</span>（跌幅 <span class='num'>15.2%</span>）。</li>
+<li><strong class='leadin'>退回 2023 年正常年份 <span class='num'>58.80 倍</span>：</strong><span class='num'>135.98 美元</span>（跌幅 <span class='num'>27.8%</span>）。</li>
+<li><strong class='leadin'>退回原報告便宜區門檻 <span class='num'>55.25 倍</span>：</strong><span class='num'>127.78 美元</span>（跌幅 <span class='num'>32.2%</span>）。</li>
+<li><strong class='leadin'>退回高成長軟體折價 <span class='num'>50.00 倍</span>：</strong><span class='num'>115.63 美元</span>（跌幅 <span class='num'>38.6%</span>）。</li>
+<li><strong class='leadin'>退回 2022 年熊市谷底 <span class='num'>43.47 倍</span>：</strong><span class='num'>100.53 美元</span>（跌幅 <span class='num'>46.6%</span>）。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1、<span class='badge tone-red'>未爆新地雷</span> 單季新增營收的「邊際毛利率」急降至 <span class='num'>77.14%</span>，10 年雲端保底承諾暴增近三倍至 <span class='num'>56 億美元</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>Palantir 每多賺進 <span class='num'>1 美元</span>新營收，背後要付給雲端大廠的算力與主機過路費正快速變重，而且已經簽了十年高額保底長約，未來一旦成長降速，固定成本會反咬毛利。</div></div>
+<ul class='main-list detail-block'>
+<li>帳面毛利率從 2026Q1 的 <span class='num'>86.8%</span>、Q2 的 <span class='num'>84.7%</span>，連兩季滑落至 Q3 的 <span class='num'>83.4%</span>。</li>
+<li>用程式重算 Q3 比 Q2 多出來的「邊際毛利率」（新增毛利 <span class='num'>2.915 億美元</span> ÷ 新增營收 <span class='num'>3.779 億美元</span>），只剩下 <span class='num'>77.14%</span>，遠低於過去 <span class='num'>85%</span> 以上的水準（對照去年同期的年增邊際毛利率仍為 <span class='num'>84.46%</span>，代表成本壓力是在近兩季才開始浮現）。</li>
+<li>Q3 營收成本比去年同期暴增 <span class='num'>1.76 億美元</span>，其中高達 <span class='num'>1.35 億美元</span>（占 <span class='num'>77%</span>）都是「第三方雲端主機費用」增加所致。</li>
+<li>2026 年 3 月公司修訂第三方雲端合約，將 10 年不可取消的最低保底採購金額，從 2025 年報的 <span class='num'>19.5 億美元</span>一口氣拉高到 <span class='num'>56 億美元</span>（每年最低須付 <span class='num'>2.68 億</span>～<span class='num'>9.79 億美元</span>，一路鎖到 2036 年 2 月）。</li>
+</ul>
+<div class='st-source'>出處：PLTR_2026-11-03_10-Q.pdf p4、p13、p30；PLTR_2026-08-04_10-Q.pdf p4；PLTR_2026-02-17_10-K.pdf p102</div>
+<h3 class='st-subhead'>2、<span class='badge tone-red'>未爆新地雷</span> 單一神祕大客戶（Customer I）就占了全公司 <span class='num'>27%</span> 應收帳款（約 <span class='num'>5.09 億美元</span>），卻不在 <span class='num'>10%</span> 營收大客戶名單上</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>有一家大客戶佔營收不到一成，卻欠了 Palantir 超過 <span class='num'>5 億美元</span>的帳款沒付清，相當於欠了兩到三季以上的費用，這是原報告漏看的最大信用與收款紅旗。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年 9 月底全公司應收帳款高達 <span class='num'>18.835 億美元</span>，比去年底的 <span class='num'>10.421 億美元</span>暴增 <span class='num'>80.7%</span>，收款天數拉長至 <span class='num'>74.9 天</span>。</li>
+<li>季報附註揭露，單一客戶「Customer I」就占了 9 月底總應收帳款的 <span class='num'>27%</span>（約 <span class='num'>5.085 億美元</span>；去年底為 <span class='num'>25%</span>、約 <span class='num'>2.605 億美元</span>），但同一頁又明確寫著「前三季沒有任何單一客戶占總營收超過 <span class='num'>10%</span>」。</li>
+<li>換句話說，這位客戶前 9 個月貢獻的營收不到 <span class='num'>5.88 億美元</span>（平均每季不到 <span class='num'>1.96 億</span>），帳上卻壓著 <span class='num'>5.09 億美元</span>未收回，極可能是大額政府或大型企業里程碑驗收延遲，或付款條件大幅放寬。</li>
+<li>同時，公司仍持續接受部分早期或小型客戶用股票抵帳（如 Surf Air），帳上持有公開上市股票 <span class='num'>1.85 億美元</span>（多數有短期賣出限制）加上無市場報價的私募股權（會計稱 Level 3）<span class='num'>2.17 億美元</span>，合計 <span class='num'>4.02 億美元</span>，Q3 就因公開持股跌價認列了 <span class='num'>2,500 萬美元</span>未實現虧損。</li>
+</ul>
+<div class='st-source'>出處：PLTR_2026-11-03_10-Q.pdf p3、p10、p12、p13、p35</div>
+<h3 class='st-subhead'>3、<span class='badge tone-amber'>已知硬傷／已部分反映</span> 新簽合約（TCV）年增急煞車至 <span class='num'>6%</span>、RPO 季增 <span class='num'>0%</span>，管理層悄悄隱藏上季吹捧的年化指標，且承認人力頻寬不足</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>已經入帳的營收衝出 <span class='num'>96%</span> 高成長，但代表未來新訂單彈藥的指標全面停頓，加上執行長自承人力不夠、歐洲市場停滯，一旦美國短約續約不如預期，2027 年成長就會斷崖式放緩。</div></div>
+<ul class='main-list detail-block'>
+<li>Q3 全公司新簽合約總金額（TCV，含未來續約選項的潛在總值）為 <span class='num'>29.18 億美元</span>，僅年增 <span class='num'>6%</span>；美國商業 TCV 也僅年增 <span class='num'>11%</span>。</li>
+<li>代表「不可取消的未認列合約（RPO）」為 <span class='num'>49 億美元</span>，與上一季相比完全持平（季增 <span class='num'>0%</span>）；總剩餘合約價值（RDV）<span class='num'>134 億美元</span>也僅季增 <span class='num'>2%</span>。</li>
+<li>財務長在法說會解釋是「主權 AI 多筆八位數新約期間較短」，但 Q2 法說會還高調公布的「加權合約期間年化成長率（當時全公司 <span class='num'>129%</span>、美國商業 <span class='num'>271%</span>）」，Q3 新聞稿保留了定義卻直接不公布數字。</li>
+<li>執行長 Alex Karp 在法說會 Q&amp;A 坦承「我們甚至沒有足夠的人力頻寬（bandwidth）去接單」，必須重新調配人力；而國際商業營收單季僅 <span class='num'>1.84 億美元</span>（季增 <span class='num'>1%</span>），Karp 更直言歐洲市場「我們應該避免談論它」，代表公司目前幾乎 <span class='num'>100%</span> 押注美國單一市場。</li>
+</ul>
+<div class='st-source'>出處：PLTR_2026-11-02_8-K財報新聞稿.pdf p1、p6；PLTR_2026-11-02_法說會逐字稿.pdf p7、p8、p9、p11</div>
+<h3 class='st-subhead'>4、<span class='badge tone-red'>未爆新地雷</span> 股票報酬單季暴增 <span class='num'>85%</span>，新發「40 年期、一發即歸屬」股票增值權（SARs），且已終止 <span class='num'>10 億美元</span>庫藏股計畫</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>股價大漲後，公司給員工與高層的發股成本正急劇膨脹，卻停止了庫藏股買回，未來獲利持續被稀釋，且執行長正排程大額賣股。</div></div>
+<ul class='main-list detail-block'>
+<li>Q3 股票報酬（SBC）高達 <span class='num'>3.189 億美元</span>，比去年同季暴增 <span class='num'>85%</span>（前三季 <span class='num'>7.857 億美元</span>，年增 <span class='num'>61%</span>），占營收達 <span class='num'>13.8%</span>。</li>
+<li>2026 前三季新發了 789.6 萬單位股票增值權（SARs，讓持有人賺取股價上漲價差的工具），附註揭露其中包含一種「一發下來就 <span class='num'>100%</span> 歸屬、履約期限長達 40 年」的特殊激勵（已歸屬 SARs 平均剩餘年限高達 39.8 年）。</li>
+<li>截至 9 月底，帳上還有 <span class='num'>1.468 億</span>股均價僅 <span class='num'>10.16 美元</span>的極深度價內選擇權（內含價值高達 <span class='num'>259.7 億美元</span>）、<span class='num'>3,550 萬股</span>未歸屬限制股（RSU）及 1,851 萬單位 SARs，合計潛在股權懸崖達 <span class='num'>2.01 億</span>股，占基本流通股 <span class='num'>8.34%</span>。</li>
+<li>在此同時，公司卻在 2026 年 1 月終止了 <span class='num'>10 億美元</span>庫藏股計畫，前三季幾乎零回購（僅 <span class='num'>150 萬美元</span>），且執行長 Alex Karp 於 2026 年 8 月底新設了最多賣出 <span class='num'>708 萬股</span>（按現價逾 <span class='num'>13 億美元</span>）的預定賣股計畫。</li>
+</ul>
+<div class='st-source'>出處：PLTR_2026-11-03_10-Q.pdf p6、p15、p16、p17、p89；PLTR_2026-02-17_10-K.pdf p103</div>
+<p class='lead-para'><strong class='leadin'>反向平衡：</strong>財報裡被市場忽略的硬底氣（僅收錄已入帳硬證據）</p>
+<h3 class='st-subhead'>1、本業營運槓桿極為真實，零負債坐擁 <span class='num'>105.6 億美元</span>現金與美債</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>這不是靠作帳或口號撐出來的公司，就算把所有發給員工的股票全數當成本扣掉，本業利潤率依然逼近五成。</div></div>
+<ul class='main-list detail-block'>
+<li>Q3 照最嚴格會計準則（GAAP）計算的營業利益高達 <span class='num'>10.85 億美元</span>，營業利益率 <span class='num'>46.9%</span>（去年同季為 <span class='num'>33.3%</span>）；商業部門貢獻利益率從 <span class='num'>66%</span> 跳升至 <span class='num'>77%</span>，政府部門從 <span class='num'>66%</span> 升至 <span class='num'>70%</span>。</li>
+<li>帳上完全沒有任何銀行借款或債券負債，現金加美國公債高達 <span class='num'>105.62 億美元</span>，具備極強的下檔資產保護墊。</li>
+</ul>
+<div class='st-source'>出處：PLTR_2026-11-03_10-Q.pdf p3、p4、p13、p19</div>
+<h3 class='st-subhead'>2、高達 <span class='num'>90 億美元</span>的美國聯邦虧損扣抵與 2025 新稅法，讓實付現金稅短期極低</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>雖然看盤網站的 <span class='num'>1.4%</span> 帳面稅率不能當常態，但未來幾年公司真正要掏出去給美國國稅局的現金稅確實遠低於 <span class='num'>23%</span>，這對自由現金流是實打實的保護。</div></div>
+<ul class='main-list detail-block'>
+<li>2025 全年公司實際支付的美國聯邦現金所得稅為 <span class='num'>0 美元</span>（全公司實付現金稅僅 <span class='num'>2,169 萬美元</span>，主要在韓國、日本與歐洲）。</li>
+<li>主因是截至 2025 年底公司累積了高達 <span class='num'>90 億美元</span>美國聯邦虧損扣抵（其中 <span class='num'>83 億</span>無到期日）與 <span class='num'>5.78 億美元</span>聯邦研發抵減，加上 2025 年 7 月美國通過《大而美法案（OBBBA）》恢復國內研發費用當期全額抵稅，讓短期現金稅負遠低於 Non-GAAP 假設的 <span class='num'>23%</span>。</li>
+</ul>
+<div class='st-source'>出處：PLTR_2026-02-17_10-K.pdf p109、p110</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'>1、自由現金流（FCF）有沒有水分？扣掉發股與利息後只剩 <span class='num'>0.68%</span> 殖利率（屬結構性估值警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>表面上近四季自由現金流 <span class='num'>40.54 億美元</span>非常亮眼，但把發給員工的股票與美債利息扣掉後，本業真實自由現金流對應 <span class='num'>4,540 億美元</span>市值，倍數高達 <span class='num'>155.9 倍</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>近四季自由現金流 <span class='num'>40.54 億美元</span>（營業現金流 <span class='num'>40.97 億</span>減資本支出 <span class='num'>0.43 億</span>），對應現價市值殖利率僅 <span class='num'>0.89%</span>。</li>
+<li>扣掉近四季股票報酬 <span class='num'>9.82 億美元</span>後，真實自由現金流降至 <span class='num'>30.72 億美元</span>（殖利率 <span class='num'>0.68%</span>，本益比概念高達 <span class='num'>147.8 倍</span>）；若再扣掉稅後美債利息收入 <span class='num'>2.28 億美元</span>，純本業真實自由現金流為 <span class='num'>28.44 億美元</span>，企業價值倍數高達 <span class='num'>155.9 倍</span>。</li>
+<li>至於 2026 前三季營運資金淨流出 <span class='num'>4.32 億美元</span>（應收帳款大增吸走 <span class='num'>8.43 億</span>現金，部分由預收款與客戶訂金增加 <span class='num'>3.97 億</span>、應付帳款增加 <span class='num'>2.04 億</span>抵銷），這是營收暴增 <span class='num'>92%</span> 下的「成長期過渡現象」，不是營運流血，真正要緊盯的是前面提過的單一客戶 Customer I 欠款集中度。</li>
+</ul>
+<div class='st-source'>出處：PLTR_2026-11-03_10-Q.pdf p8；PLTR_2026-02-17_10-K.pdf p89</div>
+<h3 class='st-subhead'><strong class='leadin'>2、Non-GAAP 與 GAAP 的真實落差：</strong>把發股當成本，現價其實在 <span class='num'>99 倍</span>（屬結構性警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司調整後每股盈餘（Non-GAAP）把每年逾 <span class='num'>13 億美元</span>的員工股票與相關薪資稅整筆拿掉，但發股票是每年重複發生的常態人力成本，絕非一次性費用。</div></div>
+<ul class='main-list detail-block'>
+<li>以 Q3 股票報酬 <span class='num'>3.189 億美元</span>加相關雇主薪資稅 <span class='num'>2,311 萬美元</span>年化計算，稅後每年吃掉每股盈餘約 <span class='num'>0.4092 美元</span>。</li>
+<li>將未來 12 個月分母 <span class='num'>2.3126 美元</span>扣掉 <span class='num'>0.4092 美元</span>，真實核心每股盈餘剩下 <span class='num'>1.9034 美元</span>，對應最新收盤價 <span class='num'>188.41 美元</span>，真實本益比高達 <span class='num'>98.99 倍</span>。</li>
+<li><strong class='leadin'>若看過去四季實際 GAAP（帳面）獲利：</strong>帳面每股盈餘 <span class='num'>1.43 美元</span>（本益比 <span class='num'>132.2 倍</span>）是受惠於 <span class='num'>1.36%</span> 超低稅率；若將近四季稅前淨利 <span class='num'>37.39 億美元</span>還原成正常 <span class='num'>23%</span> 稅率並扣掉少數股權，稀釋每股盈餘僅 <span class='num'>1.11 美元</span>，正常化 GAAP 本益比高達 <span class='num'>169.6 倍</span>。</li>
+</ul>
+<div class='st-source'>出處：PLTR_2026-11-02_8-K財報新聞稿.pdf p9、p12、p13；PLTR_2026-11-03_10-Q.pdf p4</div>
+<h3 class='st-subhead'><strong class='leadin'>3、稅率雙面刃：</strong>短期實付低，但帳面隨時可能出現「<span class='num'>34.5 億美元</span>備抵轉回」假暴衝（屬口徑陷阱）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司帳上留著 <span class='num'>34.52 億美元</span>的遞延所得稅資產備抵（過去虧損時先全部打折為零），未來隨時可能一次轉回，製造單季帳面淨利暴衝的假象，千萬別被那季的 GAAP 本益比騙了。</div></div>
+<ul class='main-list detail-block'>
+<li>10-Q 附註明確預告，鑑於近期持續大賺，未來「有合理可能（reasonable possibility）」轉回全部或部分備抵；這筆收益純屬會計帳面調整，不會多進來 1 毛現金。</li>
+<li>另外，10-K 附註顯示美國聯邦研發抵減（<span class='num'>5.78 億美元</span>）與資本虧損扣抵（<span class='num'>3.55 億美元</span>）將於 2027 年起陸續開始面臨到期年限，長期稅率終究會往 <span class='num'>23%</span> 靠攏。</li>
+</ul>
+<div class='st-source'>出處：PLTR_2026-11-03_10-Q.pdf p17；PLTR_2026-02-17_10-K.pdf p109、p110</div>
+<h3 class='st-subhead'><strong class='leadin'>4、庫藏股回購真實效率：</strong>形同虛設、淨股數持續膨脹（屬結構性稀釋）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司並沒有用龐大現金幫股東抵銷發股稀釋，股本每年仍在穩定變大。</div></div>
+<ul class='main-list detail-block'>
+<li>2025 全年只花了 <span class='num'>7,500 萬美元</span>買回 <span class='num'>60 萬股</span>（均價約 <span class='num'>125 美元</span>），但全年基本股數卻淨增加了 <span class='num'>5,240 萬股</span>（稀釋 <span class='num'>2.24%</span>），回購量連發股的零頭都不到。</li>
+<li>2026 年 1 月公司直接終止了原本的 <span class='num'>10 億美元</span>買回計畫，前三季僅零星買回 <span class='num'>150 萬美元</span>（8 千股），基本股數再淨增 <span class='num'>1,796 萬股</span>（稀釋 <span class='num'>0.75%</span>）。</li>
+</ul>
+<div class='st-source'>出處：PLTR_2026-11-03_10-Q.pdf p6；PLTR_2026-02-17_10-K.pdf p89、p103</div>
+<h3 class='st-subhead'>5、近期單季超標是否靠業外撐出？否，本業很硬，但業外股權波動正在放大</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>Q3 獲利完全靠本業撐起，沒有靠業外灌水；反而業外還拖累了 <span class='num'>2,578 萬美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>Q3 業外其他收支為負 <span class='num'>2,578 萬美元</span>（主因公開持股跌價），但 2026 前三季累計業外其他收支高達正 <span class='num'>1.343 億美元</span>（受惠私募股權上調與公開持股未實現獲利），未來每季這項數字都會隨所持股權的股價上下震盪。</li>
+</ul>
+<div class='st-source'>出處：PLTR_2026-11-03_10-Q.pdf p4、p12、p32</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史慘劇對照：</strong>上一輪 2021～2022 年高估成長股殺估值時，Palantir 營收其實還有 <span class='num'>23.6%</span> 成長，並未衰退，但股價仍從 2021 年底 <span class='num'>18.21 美元</span>（當年高點逾 <span class='num'>39 美元</span>）慘跌至 2022 年底 <span class='num'>6.42 美元</span>（從高點腰斬再腰斬，累計跌幅逾 <span class='num'>80%</span>），預估本益比從 <span class='num'>97.6 倍</span>殺到 <span class='num'>43.5 倍</span>。</li>
+<li><strong class='leadin'>檢驗原報告最傷情境：</strong>原報告設 2027 營收財測低於 <span class='num'>120 億美元</span>、EPS 往 <span class='num'>2.11 美元</span>靠，配 <span class='num'>58.8 倍</span>（<span class='num'>124.07 美元</span>，跌 <span class='num'>34%</span>）或 <span class='num'>43.47 倍</span>（<span class='num'>91.73 美元</span>，跌 <span class='num'>51%</span>）。這個設定對「標準修正」已算有誠意，但如果真的遇到 AI 支出空窗期或美國國防預算縮水，獲利下修幅度不會只停在分析師最低值 <span class='num'>2.11 美元</span>，而是會出現更深的三層壓力。</li>
+</ul>
+<p class='lead-para'>用 Python 程式重算三層壓力情境（以最新收盤 <span class='num'>188.41 美元</span>與 52 週高點 <span class='num'>209.05 美元</span>雙重對照）：</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第一層：</strong>中度反轉 → <span class='num'>115.00 美元</span>（較現價跌 <span class='num'>39.0%</span>｜較高點累計跌 <span class='num'>45.0%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>情境公式：</strong>未來 12 個月 EPS 下修 <span class='num'>10%</span> 至 <span class='num'>2.08 美元</span> × 倍數殺回原報告便宜線 <span class='num'>55.25 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>2027 年營收成長從 <span class='num'>90%</span>+ 放緩至 <span class='num'>40%</span> 左右（逼近 <span class='num'>120 億美元</span>下緣）、TCV 連兩季低於雙位數，市場開始把倍數向 2023 年水準修正。</li>
+</ul>
+<li><strong class='leadin'>第二層：</strong>標準循環修正 → <span class='num'>88.80 美元</span>（較現價跌 <span class='num'>52.9%</span>｜較高點累計跌 <span class='num'>57.5%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>情境公式：</strong>未來 12 個月 EPS 下修 <span class='num'>20%</span> 至 <span class='num'>1.85 美元</span>（相當於市場開始把 SBC 扣進來算）× 倍數殺至 <span class='num'>48.0 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>2027 年財測低於 <span class='num'>120 億美元</span>、雲端保底成本拉低毛利率跌破 <span class='num'>80%</span>、且美國新國會壓縮部分聯邦政府預算，引發機構砍倉。</li>
+</ul>
+<li><strong class='leadin'>第三層：</strong>戴維斯雙殺（極端尾部風險）→ <span class='num'>64.75 美元</span>（較現價跌 <span class='num'>65.6%</span>｜較高點累計跌 <span class='num'>69.0%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>情境公式：</strong>未來 12 個月 EPS 下修 <span class='num'>30%</span> 至 <span class='num'>1.62 美元</span> × 倍數殺至 <span class='num'>40.0 倍</span>（略低於 2022 年熊市底 <span class='num'>43.47 倍</span>）。</li>
+<li><strong class='leadin'>觸發條件：</strong>企業 AI 資本支出出現明顯空窗期（類似 2022 年雲端優化潮）、主權 AI 短約續約率崩跌，疊加大盤系統性熊市。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>現在買不買（賠率與倉位態度）：</strong>【等正常回檔小試，現價 <span class='num'>188.41 美元</span>絕不追高】</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>賠率對比：</strong>現價往原報告樂觀情境（<span class='num'>220 美元</span>）看，上漲空間約 <span class='num'>+16.8%</span>；但只要回到壓測中樞（<span class='num'>159.73 美元</span>）就先跌 <span class='num'>15.2%</span>，遇到中度反轉（<span class='num'>115 美元</span>）更是大跌 <span class='num'>39.0%</span>。目前是「賺 1 塊要扛 2.3 塊風險」的劣質賠率，沒有立刻出手的理由。</li>
+</ul>
+<li><strong class='leadin'>壓測後的雙軌進場區（嚴守順序：</strong>恐慌加碼 95～115 &lt; 壓測試單 136～150 ≤ 壓測中樞 159.73 &lt; 過熱賣 192～220）：</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1、可觸及的試單區：</strong>136 ～ <span class='num'>150 美元</span>（對應未來 12 個月 <span class='num'>58.8 倍</span> ～ <span class='num'>64.9 倍</span>，較現價回檔 <span class='num'>20.4%</span> ～ <span class='num'>27.8%</span>）</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導與歷史可達性：</strong>下緣 <span class='num'>136 美元</span>剛好對應 2023 年正常年份 <span class='num'>58.8 倍</span>（<span class='num'>135.98 美元</span>），上緣 <span class='num'>150 美元</span>比壓測中樞 <span class='num'>159.73 美元</span>留出 <span class='num'>6%</span> 緩衝。這個區間絕非幻想——就在三週前（2026 年 11 月下旬），PLTR 才剛回檔到 <span class='num'>143.49 美元</span>，完全落在這條區間正中央！</li>
+<li><strong class='leadin'>建議倉位與控險：</strong>碰到此區僅先建立目標倉位的 1/4 ～ 1/3（小額試單），絕不一次重壓，進場後靠下方「早期先跑紅線」嚴格控險。</li>
+<li><strong class='leadin'>遠距試單防踏空說明（現價離試單上緣逾 <span class='num'>20%</span>）：</strong>落差主因是目前股價本身高於基本面中樞 <span class='num'>18%</span>、已提前定價完美。如果股價一路強勢不回頭，防踏空條件是「2027 年 2 月初 Q4 財報開出 2027 全年營收財測明顯高於 <span class='num'>135 億美元</span>，且將未來 12 個月調整後 EPS 共識推升至 <span class='num'>2.73 美元</span>以上（比目前高 <span class='num'>18%</span>）」，屆時 <span class='num'>188 美元</span>才會自然落回 <span class='num'>69 倍</span>中樞，再依新分母上移試單區即可，不需在財報前硬追。</li>
+</ul>
+</ul>
+<p class='lead-para'><strong class='leadin'>2、極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>95 ～ <span class='num'>115 美元</span>（對應現有分母 <span class='num'>41.1 倍</span> ～ <span class='num'>49.7 倍</span>，或中度反轉 EPS <span class='num'>2.08 美元</span>的 45.7 ～ <span class='num'>55.3 倍</span>）</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>這個區間已經提前把「中度反轉～標準修正」與「扣除股票報酬」的安全邊際算進去，只有遇到財測失準或大盤恐慌殺盤才會出現。這是留給崩盤時分批撿屍的加碼區，不當成首次進場前提。</li>
+</ul>
+<li><strong class='leadin'>兩種賣出時機：</strong></li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1、賺錢賣（過熱分批出場區）：</strong>192 ～ <span class='num'>220 美元</span>（對應現有分母 <span class='num'>83.0 倍</span> ～ <span class='num'>95.1 倍</span>；<span class='num'>191.67 美元</span>為原報告過熱線，<span class='num'>219.63 美元</span>為最好情境配中樞價位）</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li>若手上已有低成本持股，股價站上 <span class='num'>192 美元</span>起就應分批減碼鎖利，越靠近 <span class='num'>220 美元</span>越要收割，避免坐雲霄飛車。</li>
+</ul>
+</ul>
+<p class='lead-para'><strong class='leadin'>2、認錯／避險賣（早期先跑紅線，按時間排序，中了就減碼或撤退、不等股價跌爛）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>紅線一（2026-12-11 起，美國國會國防撥款）：</strong>若國防暫時撥款（CR）談判破裂引發停擺，或 2027 正式國防撥款大幅刪減 Maven／AI 軟體預算，且 2027 年 1 月下旬對手 Booz Allen 財報證實聯邦合約全面凍結。</li>
+<li><strong class='leadin'>紅線二（預計 2027-02-01 盤後，Q4 財報與 2027 首份財測）：</strong>2027 全年營收財測中間值低於 <span class='num'>120.0 億美元</span>（年增低於 <span class='num'>40.4%</span>），或 Q4 美國商業營收低於 <span class='num'>12.16 億美元</span>，代表高成長引擎正式降速。</li>
+<li><strong class='leadin'>紅線三（2027-02-01 財報，訂單與毛利結構）：</strong>Q4 新簽合約總金額（TCV）年增連續第二季低於 <span class='num'>10%</span>（且 RPO 續呈停滯），或單季 GAAP 毛利率跌破 <span class='num'>81.5%</span>（調整後毛利率跌破 <span class='num'>83.5%</span>），證實雲端保底成本正持續侵蝕獲利。</li>
+<li><strong class='leadin'>紅線四（2027 年 2 月中旬 10-K 年報／隨時）：</strong>神祕大客戶 Customer I 的應收帳款占比突破 <span class='num'>30%</span> 或全公司收款天數（DSO）突破 <span class='num'>85 天</span>且提列重大壞帳；或 2027 年 SBC 占營收比例不降反升突破 <span class='num'>16%</span> 且仍無庫藏股計畫。</li>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_PLTR_qa_v2';
+  const TOTAL_QA = 27;
+  const TICKER = 'PLTR';
+  const VAL_META = {"current": 187.63, "cheap": 127.78, "mid": 159.73, "hot": 191.67, "label": "合理偏貴", "note": "中樞採分析師目標價 $235 換算一年後四季之 69.07 倍；若扣員工股票報酬或獲利打七五折，現價已落入過熱區", "scenarios": [{"name": "最傷極端 (43.5x)", "price": "$91.73", "diff": "-51.1%", "tone": "red"}, {"name": "最傷保守 (58.8x)", "price": "$124.07", "diff": "-33.9%", "tone": "red"}, {"name": "合理中樞 (69.1x)", "price": "$159.73", "diff": "-14.9%", "tone": "blue"}, {"name": "最好情境 (69.1–81.1x)", "price": "$219.63–258.01", "diff": "+17.1%~37.5%", "tone": "green"}, {"name": "華爾街目標中位", "price": "$235.00", "diff": "+25.2%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 188.41, "panic_low": 95, "panic_high": 115, "entry_low": 136, "entry_high": 150, "mid": 159.73, "sell_low": 192, "sell_high": 220};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
