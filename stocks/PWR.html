@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>PWR 投資研究閱讀儀表板｜Quanta Services, Inc.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="PWR.html" selected>PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">PWR</span>
+        <span class="co-name">Quanta Services, Inc.</span>
+        <span class="badge tone-amber" id="hdrZoneBadge">合理偏貴</span>
+        <span class="co-sub">全美最大電力與電網工程總承包商（兼具資料中心電力機電業務）｜2026-12-01（動態補至 12-10）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (6)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (29)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">基準股價（12/9 盤中 / 收盤）</div>
+          <div class="kpi-val">$639.64</div>
+          <div class="kpi-sub">12/9 收盤 $640.39｜離高點差 18.5%｜比中樞貴 15.1%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">$120.1 億</div>
+          <div class="kpi-sub">年增 57.4%（扣併購 +37.1%）｜電力部門占 81.6%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">未完工訂單餘額</div>
+          <div class="kpi-val">$637.3 億</div>
+          <div class="kpi-sub">年增 62.7%、季增 19.3%｜已簽合約 $417.5 億</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">毛利率 / 營業利益率（Q3）</div>
+          <div class="kpi-val">16.7% / 8.5%</div>
+          <div class="kpi-sub">電力部門利潤率 12.6%｜仍低於 EMCOR 的 9.8%</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">前九個月自由現金流</div>
+          <div class="kpi-val">$22.70 億</div>
+          <div class="kpi-sub">合約負債暴增貢獻大；扣預收與 SBC 約 $15.23 億</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">30.43 倍</div>
+          <div class="kpi-sub">分母調整後 EPS $21.02｜距過熱線僅差 3.5%</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$639.64</span>
+            <span class="badge tone-amber" id="valZoneBadge">合理偏貴</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $639.64</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $446.47</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$555.56</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $661.71</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:66.0%">
+          <div class="pin-tag" id="valCurPinTag">現價 $639.64</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:19.4%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:51.9%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:28.7%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:19.4%">$446.47</div>
+        <div class="ruler-tick mid-tick" style="left:45.7%">▲ 中樞 $555.56</div>
+        <div class="ruler-tick" style="left:71.3%">$661.71</div>
+      </div>
+      <div class='val-note'>中樞採近五年預估本益比中位數 26.43 倍（不加 AI 溢價）；現價距過熱線僅 3.5%，往下空間大於往上</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (19.16–21.24x)</div>
+              <div class="sc-price">$399–442</div>
+              <div class="sc-diff">-34.2% (中位)</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (26.43x)</div>
+              <div class="sc-price">$555.56</div>
+              <div class="sc-diff">-13.1%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (31.48–35.30x)</div>
+              <div class="sc-price">$747–838</div>
+              <div class="sc-diff">+23.9% (中位)</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$800.00</div>
+              <div class="sc-diff">+25.1%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（不追現價；站上 $665 過熱線分批減碼）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-09 收盤 $640.39｜自 52 週高點 $785.24 回檔 18.5%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$350–$405</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$470–$515</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$515.00</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$665–$740+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:69.8%">
+          <div class="pin-tag" id="stCurPinTag">現價 $640.39</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:8.8%"></div>
+          <div class="r-zone r-panic" style="width:11.5%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:13.6%"></div>
+          <div class="r-zone r-cheap" style="width:9.4%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:31.5%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:25.1%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:14.6%">$350–405</div>
+        <div class="ruler-tick green-tick" style="left:38.7%">$470–515</div>
+        <div class="ruler-tick red-tick" style="left:74.9%">$665+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:43.5%">▲ 中樞 $515.00</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$350 – $405</div>
+          <div class="az-sub">16.7–19.3x｜撿屍備案，已計入倍數殺回 EMCOR 水準（-37%~-45%）</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$470 – $515</div>
+          <div class="az-sub">22.4–24.5x｜投入 1/4~1/3 倉小試（較現價回檔 19.6%~26.6%）</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$515.00</div>
+          <div class="az-sub">24.5x｜較原中樞微調 -7.3%（距現價 -19.6%）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$665 – $740</div>
+          <div class="az-sub">31.6–35.2x｜站上過熱線即分批鎖利（+3.8%~+15.6%）</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$420.00</strong>
+          <span class="crash-diff">現價 -34.4%（高點 -46.5%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$330.60</strong>
+          <span class="crash-diff">現價 -48.4%（高點 -57.9%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$244.44</strong>
+          <span class="crash-diff">現價 -61.8%（高點 -68.9%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>2026 年 4 月董事會新發最高 <span class='num'>600%</span> 倍率 5 年期高管獎金（價值約 <span class='num'>$1.55 億</span>），拿掉 ROIC 門檻只看調整後 EPS，恐誘發高價併購。</li><li>帳面 DSO <span class='num'>50 天</span>靠扣除 <span class='num'>$55.36 億</span>合約負債美顏，還原毛應收實為 <span class='num'>90.8 天</span>；長期工程保留款九個月暴增 <span class='num'>72.6%</span> 至 <span class='num'>$3.95 億</span>。</li><li><span class='num'>$1.75 億</span>代扣員工股票稅藏在融資現金流，商譽與無形資產 <span class='num'>$112.52 億</span>已超越股東權益（有形淨值轉負 <span class='num'>-$7.16 億</span>）。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>未完工訂單高達 <span class='num'>$637.3 億</span>（年增 <span class='num'>62.7%</span>），765kV 超高壓輸電大案預計最快今年 Q4 或明年 Q1 進訂單，且 BAAJA 電網審批加速法已於 12/3 正式生效。</li><li>成長動能居同業之冠：Q3 營收年增 <span class='num'>57.4%</span>、扣掉併購內生成長仍有 <span class='num'>37.1%</span>，大幅領先 EMCOR（<span class='num'>25.5%</span>）與 MasTec（<span class='num'>12%</span>），全年獲利預測今年已三度上調。</li><li>資料中心與晶片廠客戶今年預估大增 <span class='num'>260%</span>～<span class='num'>280%</span>，加上近九成工作由自家 9.5 萬名師傅施工、又是高壓設備前五大買家，規模護城河難以繞過。</li><li>新增營收邊際毛利率達 <span class='num'>18.06%</span>、高風險未核准求償金額砍半至 <span class='num'>$4.88 億</span>，證明公司在大案子上具備實質收款與議價能力。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>估值偏貴且賠率不利：未來 12 月調整後本益比 <span class='num'>30.43 倍</span>（帳面本益比約 43～<span class='num'>58 倍</span>），距離過熱線僅差 <span class='num'>3.5%</span>，2027 年市場共識 <span class='num'>$21.80</span> 也已算到管理層口頭目標（<span class='num'>+20%</span>）上緣。</li><li>獲利效率與體質輸給對手 EMCOR：Quanta 營業利益率 <span class='num'>8.5%</span>、毛利率 <span class='num'>16.7%</span>，低於 EMCOR 的 <span class='num'>9.8%</span> 與 <span class='num'>20.0%</span>；且 EMCOR 零借款並把過半自由現金流發回股東，本益比僅 <span class='num'>17 倍</span>。</li><li>現金流與應收帳款存在美化風險：Q3 合約負債（預收與超前開單）暴增壓低 DSO 至 <span class='num'>50 天</span>，還原毛應收實為 <span class='num'>90.8 天</span>；且 <span class='num'>$1.75 億</span>代扣員工股票稅藏在融資流，扣回預收與 SBC 後真實自由現金流縮水 <span class='num'>32.9%</span>。</li><li>連環併購撐爆無形資產：商譽加無形資產達 <span class='num'>$112.52 億</span>（已超過股東權益 <span class='num'>$105.36 億</span>），固定總價合約升至 <span class='num'>68.1%</span>，加上德州等地出現限制資料中心許可的政治雜音。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-10 / 17</div><div class="tl-event">德州電網 ERCOT 交出大型資料中心審查報告，12/17 州電力主管機關開會討論</div></div><div class="tl-item"><div class="tl-date">2027-01-12 / 19</div><div class="tl-event">德州州議會開議（29 件資料中心提案待審）、新任州長 Hinojosa 就任</div></div><div class="tl-item"><div class="tl-date">2027-02-11 前後</div><div class="tl-event">AEP（全美最大 765kV 業主）Q4 財報，觀察 765kV 工程發包進度（估）</div></div><div class="tl-item"><div class="tl-date">2027-02-17 前後</div><div class="tl-event">Quanta Q4 財報與 2027 年全年指引（核心驗證點，估）</div></div><div class="tl-item"><div class="tl-date">2027-02-24 前後</div><div class="tl-event">對手 EMCOR、MasTec Q4 財報（驗證資料中心搶單與成長比較，估）</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Quanta 是全美最大的電力工程包商，但股價已先算進不少好消息。第一，手上還沒做完的訂單 <span class='num'>637 億美元</span>，一年多了 <span class='num'>63%</span>，12/2 執行長說 765kV 大案最快今年第四季進訂單，對股價是好事。第二，資料中心工程今年預估長 <span class='num'>260%</span> 以上，但選後各地想管資料中心，對股價是壞事；12/3 聯邦審批加速法成了法律，但管不到州。第三，現金流強、借款不重，但錢大多拿去買公司，好壞參半。股價約是近十二個月帳面獲利的 <span class='num'>54 倍</span>，第四階段不該給比現在更高的倍數。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這次拿 EMCOR（EME，大樓機電包商）和 MasTec（MTZ，電網和管線工程商）來比：EMCOR 在資料中心機房裡跟 Quanta 搶冷卻和配電工程，MasTec 在電網和電廠搶同一種生意。Quanta 的規模、訂單和扣掉併購的成長都是三家第一，第三季扣掉併購營收年增 <span class='num'>37.1%</span>，EMCOR <span class='num'>25.5%</span>、MasTec <span class='num'>12%</span>。相對的壞事：Quanta 營業利益率 <span class='num'>8.5%</span> 本身不差，但 EMCOR 有 <span class='num'>9.8%</span>，而且沒有借款。兩家對手也在買公司搶資料中心工程，MasTec 12/1 還說明年資料中心營收占比要從今年約一成拉到兩成以上。Quanta 本益比約 <span class='num'>54 倍</span>，是 EMCOR 的將近三倍，第四階段的倍數不該再往上加。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Quanta（電力工程包商）第三季遠比預期好，全年預測今年第三次調高。第一，2027 年每股盈餘的平均預估調高一成，已經到了公司口頭說的兩成成長。第二，現金流暴增，一大塊是客戶先付的錢，之後會回落。第三，765kV（美國最高電壓的輸電線）大案，執行長 12/2 改說今年第四季、不然明年第一季會有更多進訂單，電網審批法案也成了法律。算合理價用的獲利預估高了一成，下一步算出的合理價會比財報前高，但不該再替 2027 年加碼。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Quanta 現價 <span class='num'>639.64 美元</span>（12/9 盤中）在合理偏貴，比中樞 <span class='num'>555.56 美元</span>貴 <span class='num'>15.1%</span>，再漲 <span class='num'>3.5%</span> 就過熱。便宜低於 <span class='num'>446.47 美元</span>，過熱 <span class='num'>661.71 美元</span>以上，中間是合理。前提：用 Quanta 自己 2021 到 2025 年底預估本益比的中位數 <span class='num'>26.43 倍</span>，乘未來四季每股盈餘預估 <span class='num'>21.02 美元</span>；它是景氣循環股，不另加溢價。把三個價位推高的是 2027 年獲利預估調高一成；讓倍數不能再加的是對手 EMCOR 只要 <span class='num'>17 倍</span>。現在往下的空間比往上大。目標價中位數 <span class='num'>800 美元</span>約 <span class='num'>38 倍</span>：如果市場的看法對，這三個價位偏低。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">另外查的兩件</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>PWR 快速看懂　第1階段：快速摸底基本面</h1>
+          <div class="source-chip">來源：PWR_快速看懂_第1階段_2026-12-01.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-01，股價用 11/30 收盤 596.25 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Quanta 是全美最大的電力工程包商，但股價已先算進不少好消息。第一，手上還沒做完的訂單 <span class='num'>637 億美元</span>，一年多了 <span class='num'>63%</span>，12/2 執行長說 765kV 大案最快今年第四季進訂單，對股價是好事。第二，資料中心工程今年預估長 <span class='num'>260%</span> 以上，但選後各地想管資料中心，對股價是壞事；12/3 聯邦審批加速法成了法律，但管不到州。第三，現金流強、借款不重，但錢大多拿去買公司，好壞參半。股價約是近十二個月帳面獲利的 <span class='num'>54 倍</span>，第四階段不該給比現在更高的倍數。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>Quanta Services（代號 PWR）幫電力公司蓋電網，也幫科技巨頭把電拉進資料中心。它像電力界一家「自己養師傅的大工程行」，大約八成工作由自己的工人做。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>起家時是四家修電線公司合體：</strong>1997 年 8 月，創辦人 John Colson 把四家電力線路包商合在一起，1998 年 2 月在紐約證交所上市。那時它被當成電力公司的外包工班，靠架線、修線和災後搶修賺錢。之後靠買公司長大，成立以來買了 300 多家。</li>
+<li><strong class='leadin'>最大的轉折是 Duke Austin 當上執行長：</strong>他 2001 年因為家族公司被 Quanta 收購而加入，2016 年 3 月接任執行長。他把公司從「修電網的隊伍」改成「從發電廠一路做到資料中心機房」的一條龍工程商，主要做法是下面三筆大併購。</li>
+<li><strong class='leadin'>第一筆 Blattner（2021 年 10 月）：</strong>買下整家公司，付現金 <span class='num'>23.7 億美元</span>，加上約 <span class='num'>333 萬股</span> Quanta 股票（當時值 <span class='num'>3.45 億</span>）。Blattner 是蓋大型太陽能和風力電場的包商，從此電廠工程變成 Quanta 的一大塊。</li>
+<li><strong class='leadin'>第二筆 Cupertino Electric（2024 年 7 月）：</strong>買下整家公司，總價約 <span class='num'>20.4 億美元</span>，其中現金 <span class='num'>16.5 億</span>、股票 <span class='num'>2.16 億</span>。它替科技、再生能源和商業客戶做電力工程，10-K 說買下後，科技和資料中心客戶找 Quanta 做關鍵電力設計和安裝的需求變多。</li>
+<li><strong class='leadin'>第三筆 Dynamic Systems（2025 年 7 月）：</strong>買下整家公司，付現金約 <span class='num'>12.6 億美元</span>，加上股票 <span class='num'>2.19 億</span>。它替科技、半導體和醫療客戶做機械、水電管線和製程配管，讓 Quanta 從「拉電」延伸到「機房裡的管線」。</li>
+<li><strong class='leadin'>三筆都有過尾款條件：</strong>原股東達到業績目標才能再領的錢叫對賭款。三筆的上限依序是 <span class='num'>3 億</span>、<span class='num'>2 億</span>、<span class='num'>2.16 億美元</span>，已付多少公司沒逐筆揭露。Blattner 那筆算到 2024 年，已經結束。</li>
+<li><strong class='leadin'>Blattner 借的錢還沒還完：</strong>買 Blattner 的現金，一部分來自 2021 年 9 月發的公司債。其中 2032 年和 2041 年到期的兩批，到今年 9 月底還在帳上。</li>
+<li><strong class='leadin'>現在是業界第一：</strong>ENR（美國最有名的工程業雜誌，每年替包商排名）把它排在專業包商第一名，2025 年營收 <span class='num'>284.8 億美元</span>，第二名 EMCOR 是 <span class='num'>169.9 億</span>。</li>
+<li><strong class='leadin'>查詢時的股價：</strong>查詢日是台灣 2026-12-01 下午，美股還沒開盤，用美東 11/30 收盤 <span class='num'>596.25 美元</span>，市值約 <span class='num'>898 億美元</span>。比 11/23 收盤 <span class='num'>609 美元</span>低 <span class='num'>2.1%</span>，這一週沒有單日漲跌超過 <span class='num'>5%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>八成營收來自「電」。最旺的是資料中心，最大的底盤是電網工程。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>電力部門是主力：</strong>營收（公司做工程收進來的錢）2026 年第三季 <span class='num'>98.0 億美元</span>，占全公司 <span class='num'>81.6%</span>，比去年同季多 <span class='num'>59%</span>。跟上一季比多 <span class='num'>25.0%</span>。2025 全年占 <span class='num'>80.8%</span>。它架高壓輸電線、蓋變電站和太陽能電場、裝儲能電池，也做資料中心裡面的配電。</li>
+<li>地下部門（公司叫 Underground and Infrastructure，管線和工業工程）是第二塊：第三季營收 <span class='num'>22.2 億美元</span>，占 <span class='num'>18.4%</span>，年增 <span class='num'>52%</span>。跟上一季比多 <span class='num'>28.8%</span>，比電力部門還快。它做天然氣配管、油氣管線、通訊網路和工業廠房，2025 年買的機電管線公司 Dynamic Systems 也算在這裡。兩個部門都沒掉隊。</li>
+<li><strong class='leadin'>電網是底盤：</strong>照客戶市場拆，電網和燃氣公司約占 2025 年營收一半，公司預估今年長 25～<span class='num'>30%</span>。發電和儲能約占四分之一，預估長 10～<span class='num'>15%</span>。</li>
+<li><strong class='leadin'>資料中心是最快的引擎：</strong>資料中心和晶片廠這類吃電大戶，2025 年只占營收約一成，公司預估今年長 260～<span class='num'>280%</span>。</li>
+<li><strong class='leadin'>成長有一部分是買來的：</strong>第三季營收年增 <span class='num'>57.4%</span>，扣掉過去一年買進的公司後是 <span class='num'>37.1%</span>。</li>
+<li><strong class='leadin'>客戶的真實例子：</strong>AEP（美國中西部的大電力公司，擁有全美最多的 765kV 線路）2025 年 11 月和 Quanta 簽長期合作。765kV 是美國電壓最高的輸電線，像電網裡的高速公路。雙方約好一起設計、採購、施工，Quanta 還要幫它擴建大型變壓器的產能。NiSource（印第安納州的電力公司）則在 2025 年 10 月選 Quanta，替一個大用電客戶蓋電廠和電網，燃氣電廠由 Quanta 和未上市的工程公司 Zachry 各占一半的合資公司做。</li>
+<li><strong class='leadin'>一直重複進來的那塊是長約派工：</strong>很多工作走 MSA（主服務合約，先和電力公司講好價格和條件，之後要維修、換線、擴建就一張張派工單）。財報沒有單獨揭露 MSA 的營收。能看的是它占未完工訂單（已經拿到、還沒做完的工作）多少：2026 年 9 月底，MSA 占未來十二個月訂單的 <span class='num'>31%</span>，2025 年底是 <span class='num'>37%</span>。比重下降，代表大型專案的訂單長得比日常派工快。景氣差時的底線可看 2009 年，營收只掉 <span class='num'>12.2%</span>（第 4 題）。</li>
+<li><strong class='leadin'>同一個部門裡有兩層生意：</strong>執行長說電力公司那塊大約 <span class='num'>200 億美元</span>營收，利潤率刻意壓在 10～<span class='num'>12%</span>，不往上拉，他說要顧到最後付電費的用戶。財報則寫，高電壓輸電、大型電廠、複雜資料中心這類大案子，利潤率比日常派工高，風險也比較大。兩層各自的營收公司沒揭露。利潤率要往上，主要看大案子。</li>
+<li><strong class='leadin'>幾乎只做美國：</strong>第三季美國占營收 <span class='num'>95.2%</span>。海外占比從 2023 年 <span class='num'>14.2%</span> 降到 2025 年 <span class='num'>7.0%</span>，新成長幾乎都在美國。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>建設預算一花下去，它最先拿到錢，營收很快跟著長；材料或政府許可一卡住，它也最先被延誤。它賺的主要是工錢，利潤率不會像賣設備的公司那麼高。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游是材料和設備：</strong>銅線、變壓器、斷路器、電線桿和鋼構塔的廠商。執行長在法說會說，接下來會卡住成長的是這些關鍵材料，不是工人。Quanta 說自己是高壓設備的前五大買家，還在大約十個州擴充自己的工廠。9 月底之後又買下一家做鋼製電桿和鋼管塔的工廠，價格公司沒揭露，媒體說在德州 Fort Worth（沃斯堡，達拉斯旁的城市）。</li>
+<li>下游是三種客戶（照客戶是誰分，電力公司也找它蓋電廠；第 1 題照工程種類分，電網和燃氣約一半）：2025 年電力公司占營收 <span class='num'>70%</span>，能源公司占 <span class='num'>17%</span>，科技、製造和通訊業占 <span class='num'>13%</span>。科技這群 2023 年只占 <span class='num'>6%</span>，兩年翻了一倍多。</li>
+<li><strong class='leadin'>生活比喻是統包水電行：</strong>把電網想成一棟大樓。電力公司是房東，科技巨頭是剛搬進來的大租戶。房東要拉新電線、換總開關，租戶要在新樓層裝幾萬台伺服器的配電和管線，都找 Quanta 一家包。</li>
+<li><strong class='leadin'>它的師傅是自己養的：</strong>員工從 2025 年底約 6.95 萬人，增加到 2026 年第三季約 9.5 萬人。別家缺工時只能轉包，它可以自己調人。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>規模和自己養的工人是有數字撐的護城河，大案子很難繞過它。漲價能力有，但電力公司那塊刻意不漲，利潤率要靠資料中心和大案子往上拉。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>電網戰場的頭號對手 MasTec：</strong>MasTec（代號 MTZ）的主業之一是輸配電和潔淨能源工程，在電網和電廠兩個戰場都和 Quanta 搶，查了新聞和公司公告，目前沒看到兩家合作。</li>
+<li><strong class='leadin'>專做電網的 MYR Group：</strong>MYR（代號 MYRG）主業是輸配電加商用電力，在電網戰場搶案子，目前沒看到合作。</li>
+<li><strong class='leadin'>電廠戰場的 Primoris：</strong>Primoris（代號 PRIM）在太陽能電場和電廠工程和 Quanta 搶，目前沒看到合作。</li>
+<li><strong class='leadin'>資料中心戰場的 EMCOR：</strong>EMCOR（代號 EME）主業是建築電力和機械工程，在資料中心機房和 Quanta 搶，目前沒看到合作。</li>
+<li><strong class='leadin'>有數字證據的護城河一，規模最大：</strong>2025 年營收比第二名 EMCOR 多約 <span class='num'>68%</span>。規模大，才能同時接 765kV 長程線路、幾十億美元的電廠和整座資料中心園區。</li>
+<li><strong class='leadin'>有數字證據的護城河二，自己做：</strong>10-K 說大約只有兩成工作轉包。缺工的年代，能保證工期就是籌碼。</li>
+<li><strong class='leadin'>有數字證據的護城河三，大客戶指名找它：</strong>電力公司 AEP 和它簽長期合作，印第安納州的電力公司 NiSource 把發電加電網一次交給它。</li>
+<li><strong class='leadin'>公司自己說的護城河：</strong>Quanta 說自己在北美蓋過最多的 765kV 線路，2024 年的簡報寫超過 2,000 英里，查了 ENR 排名和新聞搜尋，沒有第三方統計可對。對得上的事實是全美最大的 765kV 業主 AEP 選它簽長期合作。全美電力工程市占率，查了 10-K 競爭段、ENR 排名、投資人日簡報都沒有，查不到。</li>
+<li><strong class='leadin'>毛利率連四季穩住：</strong>毛利率是營收扣掉直接施工成本後剩下的比例，2025 年第四季是 <span class='num'>15.5%</span>。2026 年第一季 <span class='num'>14.1%</span>，第二季 <span class='num'>16.2%</span>，第三季 <span class='num'>16.7%</span>。</li>
+<li><strong class='leadin'>第一季下滑是季節性：</strong>冬天施工少，第一季通常最弱。和去年同季比，今年三季都比較高，例如第三季從 <span class='num'>15.9%</span> 升到 <span class='num'>16.7%</span>。</li>
+<li><strong class='leadin'>單價對不起來，只能看包的範圍：</strong>公司沒揭露工程單價。執行長說資料中心每兆瓦（電力容量單位，常用來量資料中心多大）建設費約 <span class='num'>1,500 萬美元</span>。Quanta 一年前每兆瓦只拿到 300～400 萬，現在 500～700 萬。這比較像包的範圍變大，不是同一件工程漲價。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>本業越來越會賺，現金流比帳面獲利強，借款不重。弱點是股東拿到的很少。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收連年加速：</strong>2024 年年增 <span class='num'>13.4%</span>，2025 年年增 <span class='num'>20.3%</span> 到 <span class='num'>284.8 億美元</span>。公司自己給的 2026 全年預測是 413～<span class='num'>416 億</span>。</li>
+<li><strong class='leadin'>毛利率慢慢往上：</strong>2023 年 <span class='num'>14.1%</span>，2024 年 <span class='num'>14.8%</span>，2025 年 <span class='num'>15.0%</span>。2026 年第三季到 <span class='num'>16.7%</span>。</li>
+<li><strong class='leadin'>營業利益率今年跳一級：</strong>營業利益率是營收扣掉施工成本和管理費後，本業賺的比例。2023 到 2025 年是 <span class='num'>5.4%</span>、<span class='num'>5.7%</span>、<span class='num'>5.7%</span>。2026 年第三季跳到 <span class='num'>8.5%</span>，去年同季是 <span class='num'>6.8%</span>。</li>
+<li><strong class='leadin'>拉低全公司利潤率的是總部：</strong>第三季電力部門利潤率 <span class='num'>12.6%</span>、地下部門 <span class='num'>9.4%</span>，都比全公司高。拉低的是總部和沒分攤的費用 <span class='num'>4.2 億美元</span>，其中 <span class='num'>1.89 億</span>是併購攤銷。</li>
+<li><strong class='leadin'>帳面和調整後差很多：</strong>每股盈餘（公司賺的錢平均分到每一股）第三季帳面 <span class='num'>4.55 美元</span>，公司自己算的調整後是 <span class='num'>6.06 美元</span>。差額主要是無形資產攤銷，也就是買公司時買到的客戶名單、品牌，要分年認列成費用。市場常用調整後數字算倍數，它比帳面好看。</li>
+<li><strong class='leadin'>自由現金流比獲利強：</strong>自由現金流是營業現金流減資本支出，不含買公司的錢，也不是公司自己的口徑。2023 年 <span class='num'>11.4 億美元</span>，2024 年 <span class='num'>14.8 億</span>，2025 年 <span class='num'>16.2 億</span>。2025 年帳面淨利只有 <span class='num'>10.3 億</span>。</li>
+<li><strong class='leadin'>今年九個月就超過去年全年：</strong>2026 年前九個月自由現金流 <span class='num'>22.2 億美元</span>。原因之一是合約負債（客戶先付、工程還沒做完的錢）從 2025 年底 <span class='num'>32.6 億</span>增加到 <span class='num'>55.4 億</span>。</li>
+<li><strong class='leadin'>應收帳款沒有亂長：</strong>應收帳款從 2025 年底 <span class='num'>68.5 億美元</span>增加到 9 月底 <span class='num'>101.4 億</span>，多了 <span class='num'>48%</span>。同期季營收從 <span class='num'>78.4 億</span>增加到 <span class='num'>120.1 億</span>，多了 <span class='num'>53%</span>。應收長得比營收慢，收款天數也從一年前的 <span class='num'>66 天</span>降到 <span class='num'>50 天</span>，不列地雷。</li>
+<li><strong class='leadin'>現金和借款：</strong>9 月底現金 <span class='num'>23.2 億美元</span>，借款 <span class='num'>69.9 億</span>，淨借款約 <span class='num'>46.8 億</span>。銀行算的淨負債除以 EBITDA（稅前息前折舊攤銷前獲利，粗看本業一年賺多少現金）是 <span class='num'>1.3 倍</span>，2025 年底是 <span class='num'>1.95 倍</span>。</li>
+<li><strong class='leadin'>發給股東的很少：</strong>2025 年股利加買回合計約 <span class='num'>1.95 億美元</span>，只占當年自由現金流的 <span class='num'>12%</span>。2026 年前九個月只發股利 5,090 萬，沒有買回，占自由現金流 <span class='num'>2%</span>。</li>
+<li><strong class='leadin'>錢都拿去買公司了：</strong>2025 年買公司付的現金約是股利加買回的 <span class='num'>16 倍</span>，逐年金額在第 5 題。流通股沒減少，從 2025 年底 <span class='num'>1.496 億</span>股變成 9 月底 <span class='num'>1.506 億</span>股。5 月宣布的 <span class='num'>10 億美元</span>買回額度，到 9 月底沒用。</li>
+<li><strong class='leadin'>上一輪谷底，營收撐住、毛利還升：</strong>2009 年金融海嘯，營收從 <span class='num'>37.8 億美元</span>掉到 <span class='num'>33.2 億</span>，少 <span class='num'>12.2%</span>。毛利率反而從 <span class='num'>16.8%</span> 升到 <span class='num'>17.9%</span>，因為公司拒接低價案子。</li>
+<li><strong class='leadin'>上一輪谷底，股價撐不住：</strong>2008 年 8 月到 11 月，股價從約 <span class='num'>33 美元</span>跌到約 <span class='num'>14 美元</span>，少掉約 <span class='num'>58%</span>。2015 年營收只少 <span class='num'>2.3%</span>，股價卻從 2014 年高點跌掉約一半。這家公司的壞情況是市場不肯給倍數，不是生意崩掉。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>動能很強，地雷都不是立即會爆的。最大變數是政治，其次是「價格先講死」的大案子變多。</div></div>
+<p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<p class='body-para'><strong class='leadin'>3 大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>動能一，資料中心一條龍：</strong>執行長說美國前五大科技公司的建設支出是電力公司的三倍，而資料中心只占 Quanta 業務約 10～<span class='num'>15%</span>。照第 1 題今年的預估粗算，比重會接近兩成五，和這個說法對不上，查了第三季說明和會議摘要，算法差在哪查不到。不論哪個數字，比重都還不大，往上的空間大。</li>
+<li><strong class='leadin'>動能二，電網大翻修和 765kV：</strong>電網和燃氣這塊今年預估長 25～<span class='num'>30%</span>。未完工訂單一年多了 <span class='num'>62.7%</span>，印第安納州電力公司 NiSource 的計畫是這季最大的一筆新增訂單。執行長 10/29 法說會預估 765kV（最高電壓輸電線）的新訂單 2027 年上半年開始進來，德州和俄亥俄州先。12/2 他在 UBS（瑞銀，大型投資銀行）的產業會議改口說，「大概第四季、不然第一季」就會開始進訂單，2027 年上半年會開工一些。</li>
+<li><strong class='leadin'>動能三，公司目標顯得保守：</strong>今年 3/31 投資人日（公司向法人說明長期目標的大會）定下 2030 年調整後每股盈餘（公司扣掉併購攤銷等的獲利）21.60～<span class='num'>26.75 美元</span>。公司自己給的今年預測中間值 <span class='num'>18.10 美元</span>，已經做到目標下緣的 <span class='num'>84%</span>。公司還說 2027 年會有「強勁的兩位數成長」，12/2 財務長說得更具體：每股盈餘長 15～<span class='num'>20%</span>，執行長說有信心到兩成。上修長期目標是下一個看點。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>3 大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>風險一，選後的資料中心反彈：</strong>11/3 期中選舉民主黨拿下參眾兩院。路透社統計，34 個限制資料中心的地方公投過了 33 個。11/4 Quanta 沒有任何公告卻跌 <span class='num'>11.65%</span>，MasTec 跌 <span class='num'>15.4%</span>、Primoris 跌 <span class='num'>14.0%</span>，整群一起跌。11/5 再跌 <span class='num'>12.30%</span>。</li>
+<li><strong class='leadin'>風險一的後續：</strong>11/6 漲 <span class='num'>6.25%</span>、11/9 漲 <span class='num'>9.35%</span>，是 AI 基建股整群反彈。投票日 11/3 先漲 <span class='num'>5.77%</span>，查了新聞和報價網站，查不到單一原因。執行長說資料中心工作就算少一半，公司也「不會掉下懸崖」。</li>
+<li><strong class='leadin'>風險二，價格先講死的合約變多：</strong>固定總價合約（價格先講好，成本超支要自己吞）第三季占營收 <span class='num'>68.1%</span>，去年同季 <span class='num'>63.1%</span>。公司設了紅線：超過 <span class='num'>3 億美元</span>的固定總價大案，占營收不超過 <span class='num'>15%</span>；兩者不衝突，紅線只管 <span class='num'>3 億美元</span>以上的大案。執行長說風險控制「比以往都好」，但比重往上走是事實。</li>
+<li><strong class='leadin'>風險三，股價跟著 AI 情緒大起大落：</strong>10/22 跌 <span class='num'>8.10%</span>，因為高盛（Goldman Sachs）把目標價從 <span class='num'>902 美元</span>降到 <span class='num'>781 美元</span>，加上 AI 基建股一起被賣。11/20 跟著 AI 股重挫跌 <span class='num'>4.83%</span>。11/23 漲 <span class='num'>8.94%</span>，因為 Nvidia 宣布前執行長黃仁勳復職，AI 股全面反彈。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>稀釋沒問題，其他四項都是一半沒問題、一半要盯。最該盯的是買公司留下的商譽和無形資產已比股東權益多，和 <span class='num'>231 億美元</span>的履約保證。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋沒問題：</strong>流通股一年多約 <span class='num'>1.0%</span>，主要是買公司時付股票。股票報酬費用（發給員工的股票，算成費用）第三季占營收 <span class='num'>0.57%</span>。沒有可轉債。</li>
+<li><strong class='leadin'>控制權部分有問題：</strong>只有一種股票，沒有超級投票權，這一半沒問題。財報列的關係人是合資公司，例如 LUMA（Quanta 持股一半、負責營運波多黎各電網的公司），今年前九個月 Quanta 從這類合資公司收入 <span class='num'>7,250 萬美元</span>。內部人質押只寫在委託書（股東會開會資料），委託書照專案規定沒讀，未查。</li>
+<li><strong class='leadin'>客戶集中部分有問題：</strong>最大客戶占營收 <span class='num'>8%</span>，前十大合計 <span class='num'>30%</span>，這一半沒問題。要盯的是財報寫大部分合約客戶可以短期通知就解約，MSA（長約派工）也沒保證工作量。9 月底 <span class='num'>637.3 億美元</span>的未完工訂單裡，簽好合約、還沒做的是 <span class='num'>417.5 億</span>，其餘是公司估的 MSA 派工量。</li>
+<li><strong class='leadin'>借款與資金部分有問題：</strong>下一筆到期是 2027 年 8 月的 <span class='num'>6 億美元</span>公司債，手上的錢加銀行可借額度共 <span class='num'>52 億美元</span>，借款這一半沒問題。2025 年底已簽的租約和採購承諾合計 <span class='num'>11.7 億美元</span>，2026 年要付 <span class='num'>5.8 億</span>；材料和分包的採購大多能轉給客戶。</li>
+<li><strong class='leadin'>借款與資金要盯的那一半：</strong><span class='num'>231 億美元</span>的履約保證，也就是保險公司向業主擔保 Quanta 會完工，做不完時保險公司先賠、再找 Quanta 要。下一個檢查點是第四季財報的專案虧損。</li>
+<li><strong class='leadin'>對賭款也是一筆要付的錢：</strong>9 月底所有併購的對賭款上限合計 <span class='num'>9.2 億美元</span>，帳上估要付 <span class='num'>8.37 億</span>，2025 年底是 <span class='num'>5.94 億</span>。今年前九個月實際只付了 <span class='num'>720 萬美元</span>現金加 3,000 股，大部分還在後面。</li>
+<li><strong class='leadin'>最近一年重大事件與併購，部分有問題：</strong>Quanta 是每年買好幾家公司的類型。照現金流量表，買公司付的現金（扣掉買到的現金）2023 年 <span class='num'>6.5 億美元</span>，2024 年 <span class='num'>17.5 億</span>，2025 年 <span class='num'>30.5 億</span>。</li>
+<li><strong class='leadin'>併購的家數：</strong>2023 年 5 家，2024 年 8 家（含 Cupertino Electric），2025 年 8 家（含 Dynamic Systems）。2026 年前九個月又買 5 家、付現 <span class='num'>11.0 億</span>，9 月底後再買一家鋼製電桿廠，價格沒揭露。</li>
+<li><strong class='leadin'>併購要盯的那一半：</strong>現金流付得起，淨負債對 EBITDA（粗看本業一年賺的現金）只有 <span class='num'>1.3 倍</span>，這一半沒問題。要盯的是商譽（買公司時多付的溢價）加無形資產合計 <span class='num'>112.5 億美元</span>，比股東權益 <span class='num'>105.4 億</span>還多。被收購的公司做不好，這些帳要減記，下一個檢查點是明年 2 月的年報。</li>
+<li><strong class='leadin'>官司要盯 LUMA：</strong>波多黎各總督告 LUMA，要求作廢它 2022 年的合約延長。當地最高法院 11/25 以 5 比 4 判延長無效，要在一年內交給新的營運商。LUMA 12/7 聲請重審（只能聲請一次），還說會考慮找聯邦法院。原合約寫 2026 年被提前終止時，電力局要付 LUMA 終止費 <span class='num'>1.433 億美元</span>，這次判決適不適用，查了判決說明和兩篇報導都沒提，查不到。LUMA 這類合資公司今年前九個月帶給 Quanta 的收入是 <span class='num'>7,250 萬美元</span>，和全公司比很小。</li>
+<li><strong class='leadin'>其他官司目前看不大：</strong>南加州 Silverado（當地地名）野火的賠償，公司說不太會有重大損失、保險夠。11/5 有員工在德州聯邦法院告公司歧視。查了 USITC（美國國際貿易委員會，專管進口產品侵權）的案件搜尋，沒有對手告 Quanta 的案子。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <p class='lead-para'><strong class='leadin'>政府決定（不算進地雷標籤）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>德州限制資料中心，還只是政見：</strong>州長當選人 Gina Hinojosa 11/19 上 Fox News（美國的新聞電視台）說，要先暫停新的資料中心許可，等州法通過再放行，但管不到已經在蓋的。她 2027 年 1 月 19 日才就任，州議會 1 月 12 日開議，共和黨州參議員 Perry 已提案管新資料中心的用水用電，有 16 位共同提案人。</li>
+<li><strong class='leadin'>全國喊暫停，只是個人主張：</strong>參議員 Bernie Sanders 選後喊全國暫停資料中心，這不是民主黨定案。</li>
+<li><strong class='leadin'>電網許可改革 BAAJA（重點卡說的聯邦審批加速法），已定案：</strong>BAAJA 是兩黨合提的法案，要縮短電網、電廠這類工程的聯邦審批時間。參議院 11/19 以 62 比 33 通過，眾議院美東 12/1 以 249 比 176 通過，總統 12/3 簽署成法律。內容包括輸電線和電廠的聯邦環評要在一到兩年內做完、告聯邦核准的期限縮成 <span class='num'>150 天</span>、大用電戶要自己出錢升級電網。接下來要由聯邦機關訂細則。</li>
+<li><strong class='leadin'>BAAJA 對 Quanta 代表什麼：</strong>電網和電廠案子能比較早開工、比較早變成營收，執行長 12/2 也說這對跨州輸電線和聯邦土地上的案子有幫助。它管不到州和地方政府，德州這類限制資料中心的提案不受影響。</li>
+<li><strong class='leadin'>電費保護法案，已提案：</strong>眾議院 9 月以 417 比 3 通過，要大型資料中心自己負擔用電造成的漲價。參議院沒單獨表決，相近條款寫進了 BAAJA，隨 BAAJA 12/3 成為法律。</li>
+<li><strong class='leadin'>影響金額查不到：</strong>查了第三季法說會逐字稿、10-Q、10-K、投資人日簡報和券商新聞，公司和分析師都沒量化這幾項的影響。方向上是兩面刃：資料中心案子若被管，進度會變慢，但大用電戶出錢升級電網，等於多一筆電網工程。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>經營團隊：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>執行長 Duke Austin 在位快 11 年：</strong>創辦人 Colson 2011 年就退休了。10-K 說董事會有督導接班計畫，但查了 10-K、最近一年的 8-K 和新聞，都沒有點名接班人，查不到。</li>
+<li><strong class='leadin'>高管沒有異動：</strong>最近一年的 8-K 沒有執行長或財務長離職，11/24 之後到今天也沒有新申報。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的理由：</strong>手上有 <span class='num'>637 億美元</span>訂單，一半營收是需求穩定的電網工程。資料中心每兆瓦拿到的錢越來越多，現金流也比帳面獲利強。</p>
+<p class='body-para'><strong class='leadin'>看空的理由：</strong>股價是帳面獲利的 <span class='num'>54 倍</span>左右，已經算進很多好消息。選後各地想管資料中心，價格先講死的大案比重又在上升。錢大多拿去買公司，商譽和無形資產已比股東權益多，對賭款上限還有 <span class='num'>9 億</span>多美元。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點：</strong>建設潮能不能在政治反彈下撐過 2027、2028 年。撐得過，獲利會追上現在的倍數；撐不過，照過去兩次經驗，營收沒怎麼掉，股價卻先腰斬。</p>
+<p class='body-para'>想知道它和 EMCOR、MasTec 比起來誰更划算，在這個討論串打「對手比較」；不比對手，就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、挑哪兩家，在哪裡打</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術（包得到哪一段工程）</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與資本支出花多少（工程包商沒…</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營團隊與賺的錢怎麼用</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>PWR 快速看懂　第2階段：對手比較</h1>
+          <div class="source-chip">來源：PWR_快速看懂_第2階段_2026-12-01.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-01，股價用 2026-11-30 收盤）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這次拿 EMCOR（EME，大樓機電包商）和 MasTec（MTZ，電網和管線工程商）來比：EMCOR 在資料中心機房裡跟 Quanta 搶冷卻和配電工程，MasTec 在電網和電廠搶同一種生意。Quanta 的規模、訂單和扣掉併購的成長都是三家第一，第三季扣掉併購營收年增 <span class='num'>37.1%</span>，EMCOR <span class='num'>25.5%</span>、MasTec <span class='num'>12%</span>。相對的壞事：Quanta 營業利益率 <span class='num'>8.5%</span> 本身不差，但 EMCOR 有 <span class='num'>9.8%</span>，而且沒有借款。兩家對手也在買公司搶資料中心工程，MasTec 12/1 還說明年資料中心營收占比要從今年約一成拉到兩成以上。Quanta 本益比約 <span class='num'>54 倍</span>，是 EMCOR 的將近三倍，第四階段的倍數不該再往上加。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">Quanta（PWR）像電網工程的總承包</div>
+              <div class="comp-body">從電廠、高壓線一路做到資料中心機房，2025 年營收 <span class='num'>284.8 億美元</span>。ENR（美國工程業雜誌）2026 年照 2025 年營收排的專業包商榜，前三名是 Quanta <span class='num'>284.8 億</span>、EMCOR <span class='num'>169.9 億</span>、APi Group（消防設備包商）<span class='num'>79.1 億美元</span>；MasTec 沒出現在這份榜的前 25 名，ENR 怎麼歸類它沒查。ENR 把 Quanta 約八成五營收算在電力市場（電廠、電網和替資料中心供電都算，和第 0 題按客戶算的「一半」口徑不同）；電力工程是這幾年需求最大的一塊，它做得最多，所以排第一。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">EMCOR（EME）像大樓裡的水電空調行</div>
+              <div class="comp-body">EMCOR（大樓機電包商，同一份排名第二）專做建築物裡的配電、冷氣、管線和消防，2025 年營收 <span class='num'>169.9 億美元</span>。它的前身 JWP（一家過度擴張的工程集團）破產重整後，1994 年底改名 EMCOR。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">MasTec（MTZ）像什麼都包的基礎建設工班</div>
+              <div class="comp-body">MasTec（電網和管線工程商）做電網、太陽能和風電場、天然氣管線、電信光纖，2025 年營收 <span class='num'>143.0 億美元</span>。它源自 1929 年的電話線包商，現在由 Mas 家族（創辦家族）經營。</div>
+            </div>
+            </div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，Quanta 對 EMCOR 只在成長贏，產品和訂單平手，利潤率、借款和發給股東的錢輸；對 MasTec 則六題都贏。</div></div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、挑哪兩家，在哪裡打</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>MasTec 是同一種生意、規模小一半的對手，EMCOR 是資料中心營收占比更高、專做機房內部的對手。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>機電工程是什麼：</strong>建築物裡配電、冷氣、水管、消防設備的安裝。資料中心的伺服器又吃電又發熱，配電和冷卻是機房裡最大的兩筆工程。</li>
+<li><strong class='leadin'>先找戰場：</strong>第一階段查到，Quanta 約一半營收來自電網和燃氣公司，資料中心這類科技客戶 2025 年約占一成，但公司預估今年長 260～<span class='num'>280%</span>。最大戰場是電網，成長最快的是資料中心。</li>
+<li><strong class='leadin'>MasTec（電網和管線工程商）在電網和電廠打：</strong>第三季它的電網部門營收占全公司 <span class='num'>35.6%</span>，潔淨能源與基礎建設部門占 <span class='num'>35.4%</span>，合起來約七成，都是 Quanta 的主戰場。</li>
+<li><strong class='leadin'>EMCOR（大樓機電包商）在資料中心打：</strong>第三季它的網路與通訊類營收 <span class='num'>20.3 億美元</span>，占全公司 <span class='num'>36.7%</span>。這一類包含資料中心、光纖和佈線，公司說成長主要來自資料中心。EMCOR 年報的競爭段直接點名 Quanta 和 MasTec。</li>
+<li><strong class='leadin'>沒比的兩家：</strong>MYR Group（較小的電網包商）帶來的威脅和 MasTec 重疊，Primoris（電廠工程商）主要在電廠戰場，這次不比。</li>
+<li><strong class='leadin'>換題說明：</strong>工程包商沒有研發費用，也不靠專利，第 1 題改比「包得到哪一段工程、有沒有第三方證據」，第 5 題的研發改比資本支出（買機具、蓋工廠的錢）。</li>
+<li><strong class='leadin'>比較基礎：</strong>三家都用美國會計準則、美元記帳，都比 2026 年第三季（截至 9 月 30 日），時間沒有落差。查了三家的年報、季報和新聞，三家之間沒有合資或共同投標。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術（包得到哪一段工程）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>電網這段 Quanta 有客戶背書，但 Quanta 越往機房裡面長，越會碰上 EMCOR。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Quanta 有客戶背書：</strong>765kV 是美國電壓最高的輸電線。擁有全美最多 765kV 線路的 AEP（美國中西部大電力公司），2025 年 11 月的新聞稿稱 Quanta 是全美最有經驗的 765kV 施工商。</li>
+<li><strong class='leadin'>MasTec（電網和管線工程商）範圍最廣：</strong>2026-07-20 買 Superior（做資料中心配電的電機包商），總價約 <span class='num'>18.3 億美元</span>（含現金、約 <span class='num'>122 萬股</span>庫藏股和三年達標才付的款項）；2026-11-20 用約 <span class='num'>12.5 億美元</span>現金買 Murphy（冷氣管線包商）。公司說之後開始承接資料中心統包，從整地、拉電到光纖一家包；12/1 還說 Superior 已把原本外包的變電站和挖溝工作收回自己做，這是公司說法。</li>
+<li><strong class='leadin'>對 MasTec 判贏：</strong>同樣做電網，Quanta 有最大業主公開背書。MasTec 在超高壓（765kV 這類最高電壓的輸電線）這段，年報、季報和新聞都沒有第三方評價，資料中心統包也才剛起步。</li>
+<li><strong class='leadin'>EMCOR（大樓機電包商）強在機房冷卻：</strong>季報寫資料中心要的冷卻越來越多，它做的範圍跟著變大。第三季機械部門的網路與通訊類營收 <span class='num'>9.85 億美元</span>，比去年同季多一倍以上。</li>
+<li><strong class='leadin'>Quanta 的機房那塊比較新：</strong>Quanta 2024 年買 Cupertino Electric（機房配電包商）、2025 年買 Dynamic Systems（機房管線包商），才補上 EMCOR 擅長的那段。</li>
+<li><strong class='leadin'>對 EMCOR 判平手：</strong>Quanta 贏在資料中心圍牆外的變電站、輸電線和發電，EMCOR 贏在圍牆內的冷卻和機電。</li>
+<li><strong class='leadin'>專利雙向查過：</strong>三家年報都沒把專利當競爭條件，比的是人手、安全紀錄和價格。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Quanta 訂單量最大，但資料中心這塊 EMCOR 看得更清楚。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>三家手上的訂單：</strong>Quanta 未完工訂單 <span class='num'>637.3 億美元</span>，約是今年預估營收的 <span class='num'>1.54 倍</span>。MasTec（電網和管線工程商）未來 18 個月的訂單 <span class='num'>245.5 億</span>，約 <span class='num'>1.34 倍</span>。EMCOR（大樓機電包商）的剩餘履約義務（已簽約、還沒做完的部分）<span class='num'>185.7 億</span>，約 <span class='num'>0.89 倍</span>。</li>
+<li><strong class='leadin'>算法不一樣：</strong>Quanta 和 MasTec 都含公司估的長約派工量，EMCOR 只算簽好的合約，所以 EMCOR 的倍數偏保守。</li>
+<li><strong class='leadin'>EMCOR 的資料中心訂單有數字：</strong>法說會上公司說，資料中心的剩餘履約義務 <span class='num'>87.4 億美元</span>，占全部的 <span class='num'>47%</span>，主要客戶是大型雲端公司。Quanta 沒單獨揭露資料中心訂單。</li>
+<li><strong class='leadin'>MasTec 有客戶縮手：</strong>MasTec 2025 年 <span class='num'>44%</span> 營收來自長約派工（MSA，先講好價格、要做再派單的合約）。但電信客戶延後花錢，第三季電信營收少 <span class='num'>11.8%</span>，管線案也平均延後約 <span class='num'>60 天</span>開工。12/1 公司說明年電信營收約 <span class='num'>30 億美元</span>，和今年差不多。</li>
+<li><strong class='leadin'>客戶集中都不高：</strong>Quanta 最大客戶占 <span class='num'>8%</span>（第一階段已講）。MasTec 今年前九個月沒有客戶超過一成。EMCOR 年報沒揭露一成以上的客戶。</li>
+<li><strong class='leadin'>沒查到正面搶單：</strong>三家年報的競爭段、法說會和新聞，都沒有三家之間點名的丟單或搶單事件。</li>
+<li><strong class='leadin'>對 MasTec 判贏：</strong>Quanta 訂單多又有 AEP 長期合作，MasTec 有一塊客戶正在縮手。</li>
+<li><strong class='leadin'>對 EMCOR 判平手：</strong>Quanta 贏在訂單看得更遠，EMCOR 贏在資料中心的訂單有數字、而且都簽好了。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Quanta 的成長大部分不是買公司來的，這是它倍數比較高的主要理由。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>同一戰場比：</strong>第三季 Quanta 電力部門營收年增 <span class='num'>59%</span>，扣掉一年內買進的公司還有 <span class='num'>39.0%</span>。MasTec（電網和管線工程商）電網部門年增 <span class='num'>65.2%</span>，扣掉併購只剩 <span class='num'>22%</span>。EMCOR（大樓機電包商）電機部門年增 <span class='num'>44.3%</span>，扣掉併購約 <span class='num'>33.4%</span>。</li>
+<li><strong class='leadin'>整家公司比：</strong>第三季 Quanta 營收年增 <span class='num'>57.4%</span>，扣掉併購 <span class='num'>37.1%</span>。EMCOR 年增 <span class='num'>28.8%</span>，扣掉併購和出售英國業務的影響是 <span class='num'>25.5%</span>。MasTec 年增 <span class='num'>29.9%</span>，扣掉併購只有 <span class='num'>12%</span>。</li>
+<li><strong class='leadin'>EMCOR 資料中心長得也快：</strong>第三季網路與通訊類營收年增 <span class='num'>92.8%</span>。Quanta 預估今年資料中心客戶長 260～<span class='num'>280%</span>，但起點比較小。</li>
+<li><strong class='leadin'>Quanta 今年營收預測：</strong>413～<span class='num'>416 億美元</span>，比去年多約 45～<span class='num'>46%</span>。</li>
+<li><strong class='leadin'>兩家對手今年營收預測：</strong>EMCOR 上修到 206～<span class='num'>210 億</span>，多約 21～<span class='num'>24%</span>。MasTec 約 <span class='num'>183 億</span>，多約 <span class='num'>28%</span>。</li>
+<li><strong class='leadin'>明年以後：</strong>Quanta 說 2027 年調整後每股盈餘會有強勁的兩位數成長。MasTec 11 月重申 2028 年營收 <span class='num'>220 億</span>、調整後每股盈餘 <span class='num'>15 美元</span>的目標，不含併購。MasTec 12/1 另說，資料中心營收占比要從今年約一成拉到明年兩成以上。EMCOR 還沒給 2027 年預測，下一個檢查點是 2027 年 2 月下旬的第四季財報。</li>
+<li><strong class='leadin'>對手長的市場 Quanta 也有賣：</strong>資料中心這類科技客戶 2025 年約占 Quanta 營收一成，今年預估長 260～<span class='num'>280%</span>（第一階段已講）。</li>
+<li><strong class='leadin'>兩家都判贏：</strong>Quanta 扣掉併購的成長比兩家都快，規模還最大。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>同樣 <span class='num'>1 美元</span>營收，Quanta 賺到的錢比 EMCOR 少，這是它最弱的地方。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營業利益率（營收扣掉施工成本和管理費後，本業賺的比例）：</strong>第三季 EMCOR（大樓機電包商）<span class='num'>9.8%</span>，Quanta <span class='num'>8.5%</span>，MasTec（電網和管線工程商）<span class='num'>5.3%</span>，都是帳面數字。</li>
+<li><strong class='leadin'>毛利率（營收扣掉直接施工成本後的比例）：</strong>EMCOR <span class='num'>20.0%</span>，Quanta <span class='num'>16.7%</span>，差 <span class='num'>3.3 個百分點</span>。MasTec 的施工成本不含折舊，算法不同，不並排比。</li>
+<li><strong class='leadin'>同戰場部門比：</strong>Quanta 電力部門利潤率 <span class='num'>12.6%</span>，EMCOR 電機部門 <span class='num'>13.3%</span>。MasTec 電網部門的 EBITDA 利潤率 <span class='num'>13.2%</span>，EBITDA 是稅前息前折舊攤銷前獲利，沒扣折舊，同口徑會比前兩家低。</li>
+<li><strong class='leadin'>EMCOR 這季有一次性減損：</strong>它替一個子公司的無形資產提列 <span class='num'>3,400 萬美元</span>減損。扣掉後營業利益率是 <span class='num'>10.5%</span>，和 Quanta 差距更大。</li>
+<li><strong class='leadin'>MasTec 淨利被利息拖累：</strong>利息支出從 <span class='num'>4,540 萬美元</span>增加到 6,180 萬，季報說主要是買 Superior 借的錢。管線部門 EBITDA 利潤率也從 <span class='num'>15.4%</span> 掉到 <span class='num'>10.4%</span>。</li>
+<li><strong class='leadin'>對 MasTec 判贏、對 EMCOR 判輸：</strong>同樣做機電，EMCOR 毛利率和營業利益率都比 Quanta 高。一部分原因是 Quanta 執行長說，替電力公司做的工程利潤率刻意壓在 10～<span class='num'>12%</span> 左右（第一階段已講）；第三季電力部門 <span class='num'>12.6%</span>，已略高於這個範圍。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與資本支出花多少（工程包商沒有研發，改看資本支出）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Quanta 現金流最強，但 EMCOR 的帳更乾淨，景氣反轉時最不用擔心還債。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>EMCOR（大樓機電包商）沒有借款：</strong>9 月底現金 <span class='num'>7.7 億美元</span>，銀行額度沒借。Quanta 淨借款 <span class='num'>46.8 億</span>，約是一年 EBITDA 的 <span class='num'>1.3 倍</span>（第一階段已講）。</li>
+<li><strong class='leadin'>MasTec（電網和管線工程商）借款跳升：</strong>9 月底淨借款 <span class='num'>36.9 億美元</span>，11 月為了買 Murphy 又借 <span class='num'>12.5 億</span>，合計約 <span class='num'>49.4 億</span>。公司估淨借款約是一年 EBITDA 的 <span class='num'>2.7 倍</span>，12/1 說 2027 年現金流超過 <span class='num'>10 億美元</span>、2027 年底降到 <span class='num'>2 倍</span>以下。</li>
+<li><strong class='leadin'>MasTec 季底後發債：</strong>11/30 訂了 <span class='num'>15 億美元</span>公司債（2030、2034 年到期各 <span class='num'>7.5 億</span>，利率 <span class='num'>5.875%</span> 和 <span class='num'>6.25%</span>），12/7 完成，用來還那筆 <span class='num'>12.5 億</span>短期借款，多的約 <span class='num'>2.5 億</span>可再還其他借款。借款總額差不多，只是把一年內要還的錢換成四到八年後還。Quanta 和 EMCOR 季底到 12/8 沒有新發債或增資：查了 SEC 申報清單，兩家 10/29 之後只有第三季季報和財報 8-K。</li>
+<li><strong class='leadin'>自由現金流占營收（營業現金流扣掉資本支出）：</strong>今年前九個月 Quanta <span class='num'>7.5%</span>，EMCOR <span class='num'>6.5%</span>，MasTec <span class='num'>0.8%</span>。</li>
+<li><strong class='leadin'>資本支出占營收：</strong>Quanta <span class='num'>2.4%</span>，MasTec <span class='num'>2.1%</span>，EMCOR <span class='num'>0.6%</span>。Quanta 的金額 <span class='num'>7.19 億美元</span>是 MasTec 的 <span class='num'>2.6 倍</span>，因為它自己養工班、買大型機具。</li>
+<li><strong class='leadin'>股票獎勵占營收（發給員工的股票算成費用）：</strong>Quanta <span class='num'>0.57%</span>，MasTec <span class='num'>0.23%</span>，EMCOR <span class='num'>0.13%</span>，三家都不高。</li>
+<li><strong class='leadin'>股數一年的變化：</strong>稀釋後股數 Quanta 多 <span class='num'>1.0%</span>，MasTec 多 <span class='num'>1.5%</span>，EMCOR 因為一直買回股票，少 <span class='num'>1.6%</span>。</li>
+<li><strong class='leadin'>對 EMCOR 判輸、對 MasTec 判贏：</strong>Quanta 現金流最強，但借款比 EMCOR 多。MasTec 現金流最弱，借款又在增加。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Quanta 用錢比 MasTec 穩定，但比不上 EMCOR 兼顧股東。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>三位執行長都做很久：</strong>Quanta 的 Duke Austin（執行長）2016 年接任，創辦人 2011 年已退休（第一階段已講）。EMCOR 的 Tony Guzzi（執行長兼董事長）2011 年接任。MasTec 的 José Mas（執行長）2007 年接任，他父親創立了 MasTec 的前身之一。三家年報都沒寫接班人選；委託書（股東會前寄給股東的說明文件）這次沒讀，未查。</li>
+<li><strong class='leadin'>MasTec 家族說了算：</strong>年報寫，董事長 Jorge Mas 和執行長 José Mas 兩兄弟合計持股約 <span class='num'>23%</span>，能左右股東投票。</li>
+<li><strong class='leadin'>EMCOR（大樓機電包商）錢花得最平衡：</strong>2025 年買回股票加股利 <span class='num'>6.3 億美元</span>，占自由現金流 <span class='num'>53%</span>。今年前九個月發回 <span class='num'>5.1 億</span>，同時花 <span class='num'>8.0 億</span>買公司。11 月又宣布要買 P1 Construction（工程包商），它預估今年營收 6～<span class='num'>6.5 億美元</span>，預計 2027 年第一季完成。</li>
+<li><strong class='leadin'>Quanta 的錢大多拿去買公司：</strong>今年前九個月發給股東的錢只占自由現金流 <span class='num'>2%</span>（第一階段已講）。</li>
+<li><strong class='leadin'>MasTec 一個月內說法變了兩次：</strong>11/5 它宣布暫停一筆大型併購的談判，改把錢優先拿去買回股票。11/20 卻借 <span class='num'>12.5 億美元</span>買下預估今年營收 <span class='num'>7.75 億美元</span>的 Murphy，當天股價跌 <span class='num'>12.2%</span>。到 9 月底，<span class='num'>2.5 億美元</span>的買回額度一股都沒用；12/1 公司說買完 Murphy 已重新開始買回，並設了自動買回計畫（事先約定條件、到價自動買）。</li>
+<li><strong class='leadin'>MasTec 股價從高點跌約 <span class='num'>64%</span>：</strong>5 月高點 <span class='num'>441.43 美元</span>，11/30 收在 <span class='num'>159.63 美元</span>。7/31 第二季財報後跌 <span class='num'>18.9%</span>，原因是電信客戶延後花錢；11/4（美國期中選舉隔天）跌 <span class='num'>15.4%</span>。12/1 它在瑞銀（UBS，投資銀行）辦的研討會講明年展望，當天漲 <span class='num'>14.0%</span>、收 <span class='num'>181.93 美元</span>，仍比高點低約 <span class='num'>59%</span>。</li>
+<li><strong class='leadin'>對 MasTec 判贏、對 EMCOR 判輸：</strong>EMCOR 一邊買公司一邊發錢給股東，Quanta 幾乎只買公司。MasTec 雖然 12/1 恢復買回，但一個月內先說停併購、又借錢買公司，用錢方向還不穩，所以仍判 Quanta 贏。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏的兩點：</strong>扣掉併購的成長最快，兩家都贏（第 3 題）；訂單最多、還有最大 765kV 業主背書（第 1、2 題，這點只贏 MasTec，對 EMCOR 平手）。</li>
+<li><strong class='leadin'>輸的兩點：</strong>利潤率比 EMCOR 低，毛利率差 <span class='num'>3.3 個百分點</span>（第 4 題）；借款和發給股東的錢都輸 EMCOR（第 5、6 題）。</li>
+<li><strong class='leadin'>總分：</strong>對 EMCOR 1 勝 2 平 3 輸，對 MasTec 6 勝 0 平 0 輸。Quanta 比 MasTec 全面強，和 EMCOR 比則是成長較快、體質較差。</li>
+<li><strong class='leadin'>季底後的發債：</strong>MasTec 12/7 發完 <span class='num'>15 億美元</span>公司債，換掉短期借款，借款總額差不多，第 5 題判決不變；Quanta、EMCOR 季底後沒有發債或增資（SEC 申報清單查過）。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（用的人越多越好用）：</strong>工程包商不靠這個。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>三家：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（客戶換包商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Quanta 中：</strong>有 AEP 長期合作，但大部分合約客戶可以短期通知解約。</li>
+<li><strong class='leadin'>MasTec 中：</strong><span class='num'>44%</span> 營收來自長約派工，但電信客戶照樣縮手。</li>
+<li><strong class='leadin'>EMCOR 弱：</strong>年報寫大部分營收要靠競標拿到。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Quanta 強：</strong>營收比 EMCOR 多約七成，約 9.5 萬名員工、約八成工作自己做。</li>
+<li><strong class='leadin'>EMCOR 中：</strong>2025 年底約 4.4 萬名員工。</li>
+<li><strong class='leadin'>MasTec 中：</strong>9 月底約 4.2 萬名員工。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Quanta 中：</strong>有最大 765kV 業主公開背書，但沒有專利。</li>
+<li><strong class='leadin'>EMCOR 中：</strong>冷卻和機電的專業主要是公司自己說的。</li>
+<li><strong class='leadin'>MasTec 弱：</strong>超高壓和機房冷卻都只有公司自己的說法。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住高倍數的：</strong>扣掉併購的成長和規模優勢，三家裡 Quanta 最好，這是它比兩家貴的理由。</li>
+<li><strong class='leadin'>該打折的：</strong>利潤率和財務體質都輸 EMCOR。用 11/30 收盤價算，Quanta 約是近十二個月帳面獲利的 <span class='num'>54 倍</span>，EMCOR 約 <span class='num'>18.8 倍</span>，MasTec 約 <span class='num'>26.0 倍</span>（MasTec 12/1 漲 <span class='num'>14%</span> 後約 <span class='num'>29.7 倍</span>）。Quanta 賺錢效率比 EMCOR 低，倍數卻是將近三倍，第四階段算合理價用的中間倍數（中樞）不該再往上調。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>MasTec 買 Superior（2026-07-20，約 <span class='num'>18.3 億美元</span>）和 Murphy（2026-11-20，約 <span class='num'>12.5 億美元</span>），EMCOR 買 Miller Electric（電機包商，2025-02-03，約 <span class='num'>8.8 億美元</span>現金）並宣布買 P1（工程包商，2026-11-13 宣布，價格沒揭露），都在補資料中心配電和冷卻，正好搶 Quanta 成長最快的那塊。MasTec 12/1 說明年資料中心營收占比要到兩成以上，搶的意圖更明確。MasTec 從 5 月高點到 11/30 跌約 <span class='num'>64%</span>、12/1 一天又漲 <span class='num'>14%</span>，也說明這個產業的倍數變得很快。</li>
+<li><strong class='leadin'>官司雙向查過：</strong>三家之間沒有互告的案子。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>MasTec 資料中心營收占比能不能到兩成以上：</strong>2027 年 2 月下旬（估 2/25）第四季財報給明年預測時先看說法。</li>
+<li><strong class='leadin'>EMCOR 收購 P1：</strong>預計 2027 年第一季完成，看完成時的價格和併入後的資料中心訂單。</li>
+<li><strong class='leadin'>三家扣掉併購的成長誰快：</strong>Quanta 估 2/18、EMCOR 和 MasTec 估 2/25 的第四季財報揭曉。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的理由：</strong>Quanta 在電網、電廠和資料中心三個戰場都有規模，扣掉併購還長 <span class='num'>37.1%</span>，比兩家對手都快。電網這段有最大業主背書，兩家對手都沒有同類的第三方評價。</p>
+<p class='body-para'><strong class='leadin'>看空的理由：</strong>EMCOR（大樓機電包商）利潤率更高、沒有借款、把約一半的自由現金流發給股東，本益比卻只有 Quanta 的三分之一。兩家對手都在買公司搶進資料中心。MasTec 還說明年資料中心營收占比要到兩成以上。MasTec 從 5 月高點到 11/30 跌掉約 <span class='num'>64%</span>，12/1 一天又漲 <span class='num'>14%</span>，說明這類股票的倍數變得很快。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點：</strong>Quanta 扣掉併購的成長，能不能一直比 EMCOR 快。能，就撐得住高倍數；慢下來，市場有機會改用接近 EMCOR 的倍數看它。下一個會給答案的是 2027 年 2 月中下旬三家的第四季財報和明年預測（Quanta 估 2/18，EMCOR、MasTec 估 2/25）。</p>
+<p class='body-para'>想看 Quanta 最新一季財報細節，在這個討論串打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、這季考贏多少，2027 年的獲利預估…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、現金流暴增，有多少是客戶先付的錢？</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、訂單餘額一季多 100 億，765k…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>PWR 快速看懂　第3階段：最新一季財報與法說會</h1>
+          <div class="source-chip">來源：PWR_快速看懂_第3階段_2026-12-01.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-09，股價用 12/8 收盤 621.05 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Quanta（電力工程包商）第三季遠比預期好，全年預測今年第三次調高。第一，2027 年每股盈餘的平均預估調高一成，已經到了公司口頭說的兩成成長。第二，現金流暴增，一大塊是客戶先付的錢，之後會回落。第三，765kV（美國最高電壓的輸電線）大案，執行長 12/2 改說今年第四季、不然明年第一季會有更多進訂單，電網審批法案也成了法律。算合理價用的獲利預估高了一成，下一步算出的合理價會比財報前高，但不該再替 2027 年加碼。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>財報後，分析師把 2027 年的獲利預估調高一成，股價六週下來卻只漲 <span class='num'>2.3%</span>，市場在猶豫什麼？答案是財報本身是好的，公司之後也沒有壞消息；股價跟著整群 AI 基建股（替 AI 資料中心蓋電力和機房的工程股）同漲同跌，漲得少的確切原因，查了公司申報、新聞和同業同日漲跌，查不到單一說法。算總帳，Quanta（美國的電力與基礎建設工程包商）還贏大盤 <span class='num'>8.6 個百分點</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>財報當天漲、大盤跌：</strong>2026 年第三季（7 到 9 月）財報在美東 10/29 開盤前公布。前一天收 <span class='num'>606.89 美元</span>，當天收 <span class='num'>635.18 美元</span>，漲 <span class='num'>4.7%</span>。同一天標普 500（美國五百大公司的股價指數）跌 <span class='num'>0.3%</span>，Quanta 多贏 <span class='num'>5.0 個百分點</span>。</li>
+<li><strong class='leadin'>之後整群一起晃：</strong>11 月初大跌兩天、12 月初又大漲兩天，同業工程商的漲跌方向都一樣。這段期間 Quanta 沒有向美國證券交易委員會（SEC）交新申報，公司自己的新消息只有調高股利和兩場投資人研討會的說法。外部有兩件：電網審批法案成了法律，LUMA 的合約延長被法院判無效（細節見第 3 題、這對第四階段代表什麼）。</li>
+<li><strong class='leadin'>總帳：</strong>從財報前一天 10/28 收盤到 12/8 收盤 <span class='num'>621.05 美元</span>，Quanta 漲 <span class='num'>2.3%</span>。同期標普 500 跌 <span class='num'>6.3%</span>。</li>
+<li><strong class='leadin'>同業更慘：</strong>同期 MasTec（同樣做電網和資料中心工程的對手）跌 <span class='num'>5.8%</span>，Primoris（做電力和管線工程的同業）跌 <span class='num'>11.5%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、這季考贏多少，2027 年的獲利預估墊高多少？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>這季營收和獲利都大幅超過預期，主要靠電力部門；全年預測今年第三次調高。2027 年每股盈餘的平均預估從財報前到 12/8 高了一成，已經到了公司自己口頭說的兩成成長，第四階段的分母不用再往上加。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>考贏多少：</strong>營收 <span class='num'>120.1 億美元</span>，比去年同季多 <span class='num'>57.4%</span>，比財報前的共識（分析師預估的平均）多 <span class='num'>9.4%</span>。調整後每股盈餘（公司扣掉收購攤銷、股票報酬和併購費用後，每股賺多少）<span class='num'>6.06 美元</span>，比共識多 <span class='num'>20.5%</span>。帳面每股盈餘（照會計規定算、不做任何調整）<span class='num'>4.55 美元</span>，去年同季 <span class='num'>2.24 美元</span>。</li>
+<li><strong class='leadin'>誰貢獻最多：</strong>營收比去年同季多 <span class='num'>43.8 億美元</span>。電力部門（電網、電廠和資料中心的電力工程）多 <span class='num'>36.3 億</span>，占增加的 <span class='num'>83%</span>。地下設施與基礎建設部門（天然氣管線、工業廠區工程）多 <span class='num'>7.6 億</span>，占 <span class='num'>17%</span>。增加的錢裡約三成半來自買來的公司，扣掉併購，公司算的成長是 <span class='num'>37.1%</span>。</li>
+<li><strong class='leadin'>超標靠電力部門：</strong>公司 7 月說第三季各部門利潤率會和第二季差不多。第二季電力部門營業利益率是 <span class='num'>11.5%</span>，第三季做到 <span class='num'>12.6%</span>，公司也說超過自己的預期。地下設施部門營收反而比分析師預估少 <span class='num'>2%</span>。</li>
+<li><strong class='leadin'>今年第三次調高：</strong>全年調整後每股盈餘預測的中間值，2 月 <span class='num'>13.00 美元</span>，4 月 13.90，7 月 16.70，10 月 18.10，今年內調高 <span class='num'>39%</span>。公司說原因是前三季表現強、第四季預期更強，也算進 7 月後買的公司。</li>
+<li><strong class='leadin'>分析師跟著調：</strong>2027 年（1 到 12 月）調整後每股盈餘的平均預估，財報前約 10/9 是 <span class='num'>19.77 美元</span>，12/8 是 <span class='num'>21.80 美元</span>，高 <span class='num'>10.3%</span>。</li>
+<li><strong class='leadin'>共識已經算到兩成：</strong>12/2 的投資人研討會上，財務長說 2027 年每股盈餘成長 15～<span class='num'>20%</span>，執行長接著說「我說兩成」，之後正式給的區間會包含兩成。照 2026 年預測區間 17.90～<span class='num'>18.30 美元</span>算，成長兩成是 21.48～<span class='num'>21.96 美元</span>。共識 <span class='num'>21.80 美元</span>就落在這裡面，等於市場已經照公司說的上緣算。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、現金流暴增，有多少是客戶先付的錢？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>第三季自由現金流是去年同季的 <span class='num'>2.7 倍</span>，但其中一大塊來自客戶先付款，不是獲利突然變好那麼多；照公司全年預測倒算，第四季會少很多。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>暴增多少：</strong>自由現金流是營業現金流減掉買機具的淨支出，代表付完該付的、手上多出的現金。第三季 <span class='num'>11.99 億美元</span>，去年同季 <span class='num'>4.38 億</span>；今年前九個月 <span class='num'>22.70 億</span>，去年同期 <span class='num'>7.26 億</span>。</li>
+<li><strong class='leadin'>扣掉股票報酬再看一次：</strong>股票報酬是發給員工的股票，帳上當費用、不花現金。把它當成本扣掉，前九個月還有 <span class='num'>20.76 億美元</span>，仍是很大的數字。公司另外花 <span class='num'>1.75 億美元</span>現金，替領到股票的員工先繳稅（去年同期 <span class='num'>0.98 億</span>），再扣掉這筆還有 <span class='num'>19.01 億</span>。</li>
+<li><strong class='leadin'>錢從哪來：</strong>營運資金是應收、應付、預收這類帳款的變化。照現金流量表主要六項算，今年前九個月營運資金帶進 <span class='num'>5.09 億美元</span>現金，去年同期吃掉 <span class='num'>4.82 億</span>。一來一回差 <span class='num'>9.91 億</span>，約占自由現金流多出那 <span class='num'>15.43 億</span>的 <span class='num'>64%</span>。</li>
+<li><strong class='leadin'>先收的錢大增：</strong>合約負債是工程還沒做、但已經向客戶開帳單或收了錢的部分，包含客戶預付和照進度先開的帳單。資產負債表上它從 2025 年底的 <span class='num'>32.6 億美元</span>增到 9 月底的 <span class='num'>55.4 億</span>，含買來的公司帶進的部分。光第三季，它在現金流量表上就帶進 <span class='num'>12.84 億美元</span>現金，去年同季只有 <span class='num'>1.58 億</span>。其中客戶實際預付多少，公司沒單獨揭露。</li>
+<li><strong class='leadin'>公司怎麼說：</strong>季報說合約負債增加，主要是幾個大案子的付款條件對公司有利，其次是併購。財務長在法說會說，今年的現金轉換率會在 55～<span class='num'>60%</span> 的上緣或更高，之後抓 50～<span class='num'>60%</span>。現金轉換率是自由現金流除以調整後 EBITDA（稅前、息前、折舊攤銷前的獲利，再加回股票報酬和一次性費用）。</li>
+<li><strong class='leadin'>沒答清楚的：</strong>Quanta 自己也有工廠，做變壓器、鋼製電桿這類電網設備。有分析師問這些工廠的資本支出還是不是之前說的 5～<span class='num'>7 億美元</span>，執行長沒給新數字。11/11 財務長在另一場研討會說，擴建工廠會讓自由現金流受點壓力，之後兩年抓 55～<span class='num'>60%</span>，比法說會說的 50～<span class='num'>60%</span> 高一點。</li>
+<li><strong class='leadin'>第四季會掉：</strong>照公司全年自由現金流預測倒算，第四季只剩 2.3～<span class='num'>7.3 億美元</span>。去年第四季是 <span class='num'>9.46 億</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、訂單餘額一季多 100 億，765kV 大案什麼時候進來？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>訂單創新高，看得到的工作量變多；最高電壓的 765kV 大案，公司說法 7 月到 12 月改了兩次，現在說大概今年第四季、不然明年第一季開始進訂單。電網審批法案 12/3 成了法律，對之後的輸電線是順風，但要等主管機關訂細則，現在還算不出多少錢。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>訂單長得比營收快：</strong>訂單餘額是公司估計還沒做完的工作，分兩種。一種是已簽合約、還沒做完的 <span class='num'>417.5 億美元</span>；另一種是長期派工合約和短期非固定價合約裡，公司估計會派下來的 <span class='num'>219.8 億</span>。9 月底合計 <span class='num'>637.3 億美元</span>，季增 <span class='num'>19.3%</span>。年增 <span class='num'>62.7%</span>，比營收年增 <span class='num'>57.4%</span> 快。扣掉這季買的公司帶進的約 <span class='num'>13 億美元</span>，季增仍有 <span class='num'>16.8%</span>。</li>
+<li><strong class='leadin'>訂單不是全部的工作：</strong>法說會問答時執行長說，過去幾季營收比預期多出的約 <span class='num'>10 億美元</span>，有一部分是接了就做、從沒進過訂單餘額的工作。</li>
+<li><strong class='leadin'>765kV 說法改了兩次：</strong>kV 是千伏，電壓的單位；765kV 是美國電壓最高的輸電線，比常見的 345kV 高一倍多，德州和俄亥俄州的電力公司都在規劃新線。7/30 第二季法說會，執行長說之前已有一筆 765kV 工作進了訂單，765、500、345kV 這批大案今年下半年開始進訂單。10/29 第三季法說會改說很多還沒進訂單，有些先用有限開工通知（客戶先授權一部分工作，例如先訂材料）算進訂單餘額，較好的接單要到 2027 年上半年，而且很難說；有分析師追問時程，他也說很難說。12/2 投資人研討會，執行長說手上 765kV 的訂單還不多，接著說大概第四季、不然第一季會開始看到越來越多進來，2027 年上半年也會開工一些。</li>
+<li><strong class='leadin'>怎麼看這次改口：</strong>三次說法都出自執行長，最新一次說的進訂單時間比 10 月說的早，但原話是「大概」。要等 2027 年 2 月第四季財報的訂單餘額，才看得到進來多少。</li>
+<li><strong class='leadin'>電網審批法案成了法律：</strong>BAAJA（縮短電網和電廠聯邦審批的法案）11/19 參議院以 62 比 33 通過，12/1 眾議院以 249 比 176 通過，12/3 總統簽署。它把多數告聯邦許可的提告期限縮成 <span class='num'>150 天</span>。它也讓聯邦能源管制委員會（FERC，管跨州電網的聯邦機關）更容易替跨州輸電線核發許可，並要求資料中心自己付它需要的電網升級費。各條款要主管機關訂細則的期限不同，從 <span class='num'>90 天</span>到 18 個月都有。公司這次沒有發新聞稿說這會帶來多少訂單。</li>
+<li><strong class='leadin'>資料中心沒給數字：</strong>有分析師在法說會問資料中心案子有沒有延後或停工，執行長說自己沒有市場那麼擔心，但沒給數字。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母：</strong>2026 年公司預測調整後每股盈餘 17.90～<span class='num'>18.30 美元</span>，共識 <span class='num'>18.18 美元</span>（12/8）。2027 年共識 <span class='num'>21.80 美元</span>（12/8），財報前約 10/9 是 <span class='num'>19.77 美元</span>。照公司口頭說的成長兩成算是 21.48～<span class='num'>21.96 美元</span>，共識已在這個範圍裡（第 1 題）。</li>
+<li><strong class='leadin'>中樞往貴調的候選理由：</strong>訂單餘額年增 <span class='num'>62.7%</span>，比營收年增 <span class='num'>57.4%</span> 快；765kV 公司改說大概第四季、不然明年第一季開始進訂單；電網審批法案成了法律（第 3 題）。</li>
+<li><strong class='leadin'>中樞往便宜調的候選理由：</strong>自由現金流有一塊是先收的工程款，不能照今年往上推（第 2 題）。照全年預測中間值倒算，第四季的調整後 EBITDA（稅前息前折舊攤銷前、再加回股票報酬等的獲利）占營收 <span class='num'>10.4%</span>，比去年第四季 <span class='num'>10.8%</span> 低（附錄第 4 題）。</li>
+<li><strong class='leadin'>風險：</strong>LUMA（Quanta 持股一半的波多黎各電網營運公司）的合約延長被判無效，LUMA 12/7 已聲請重審，被駁回還會再上訴；LUMA 等合資公司前九個月合計獲利約占稅前獲利 <span class='num'>2%</span>，扣掉其他投資虧損後約 <span class='num'>1.4%</span>（附錄其他查過的）。</li>
+<li><strong class='leadin'>現金、借款、股數：</strong>財報後沒有發債，也沒有另外募資增資；10/26 流通股 150,677,145 股。7 到 10 月四筆併購實際發了 316,967 股，約占流通股 <span class='num'>0.21%</span>，影響很小（附錄其他查過的）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <p class='lead-para'>公司還沒公布第四季財報日，去年是 2 月中旬。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第四季營收：</strong>照全年預測倒算是 118.533～<span class='num'>121.533 億美元</span>，低於 <span class='num'>118.533 億</span>就是沒達全年預測下限。</li>
+<li><strong class='leadin'>第四季調整後每股盈餘：</strong>照全年預測倒算是 4.92～<span class='num'>5.32 美元</span>（粗算），低於 4.92 就是沒達全年預測下限；共識 <span class='num'>5.24 美元</span>（12/8）。</li>
+<li><strong class='leadin'>2027 年全年預測：</strong>照 2026 年預測中間值 <span class='num'>18.10 美元</span>算（這是試算，不是公司訂的門檻），2027 年調整後每股盈餘預測中間值低於 <span class='num'>20.815 美元</span>，就是低於財務長口頭說的 <span class='num'>15%</span> 下限；低於 <span class='num'>21.80 美元</span>，就是比分析師共識低。</li>
+<li><strong class='leadin'>765kV 進訂單：</strong>執行長 12/2 說大概第四季、不然第一季開始進來；看第四季法說會有沒有說進了哪幾條、多少錢。</li>
+<li><strong class='leadin'>第四季自由現金流：</strong>照全年預測倒算是 2.302～<span class='num'>7.302 億美元</span>，低於 <span class='num'>2.302 億</span>就是沒達全年預測下限。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>財報後獲利預估調高一成，股價卻只漲 <span class='num'>2.3%</span>。財報本身是好的，公司之後也沒有壞消息，股價跟著整群 AI 基建股同漲同跌，Quanta（電力工程包商）六週還贏大盤 <span class='num'>8.6 個百分點</span>。看多的人會說：公司今年調高三次全年預測，訂單餘額一季多 <span class='num'>100 億美元</span>，765kV 大案今年第四季、不然明年第一季會有更多進來，電網審批也變快了。看空的人會說：現金流有一大塊是先收的工程款，之後會回落；2027 年的共識已經照公司口頭說的兩成算，再超出的空間變小。真正的分歧在於：你相信「預測保守、一再上調」能延續到 2027 年，還是今年就是最好的一年。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、真正的分歧：資料中心算不算讓 Qua…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>PWR 快速看懂　第4階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：PWR_快速看懂_第4階段_2026-12-01.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-10 台灣時間，股價用美東 12/9 上午 11:00 盤中 639.64 美元；前一天 12/8 收盤 621.05 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Quanta 現價 <span class='num'>639.64 美元</span>（12/9 盤中）在合理偏貴，比中樞 <span class='num'>555.56 美元</span>貴 <span class='num'>15.1%</span>，再漲 <span class='num'>3.5%</span> 就過熱。便宜低於 <span class='num'>446.47 美元</span>，過熱 <span class='num'>661.71 美元</span>以上，中間是合理。前提：用 Quanta 自己 2021 到 2025 年底預估本益比的中位數 <span class='num'>26.43 倍</span>，乘未來四季每股盈餘預估 <span class='num'>21.02 美元</span>；它是景氣循環股，不另加溢價。把三個價位推高的是 2027 年獲利預估調高一成；讓倍數不能再加的是對手 EMCOR 只要 <span class='num'>17 倍</span>。現在往下的空間比往上大。目標價中位數 <span class='num'>800 美元</span>約 <span class='num'>38 倍</span>：如果市場的看法對，這三個價位偏低。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>12/1 寫的上一版合理價說「往上、往下的空間差不多大」，八天後還成立嗎？不成立了。股價從 11/30 收盤 <span class='num'>596 美元</span>漲到 <span class='num'>640 美元</span>，這八天獲利預估只多 <span class='num'>0.2%</span>，現價離過熱線只剩 <span class='num'>3.5%</span>。最好的情況漲 <span class='num'>24%</span>，最壞的情況跌 <span class='num'>34%</span>，往下的空間比往上大。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最新股價：</strong>美東 12/9 上午 11 點盤中 <span class='num'>639.64 美元</span>，比前一天收盤漲 <span class='num'>3.0%</span>，市值約 <span class='num'>964 億美元</span>。</li>
+<li><strong class='leadin'>今天是電力工程股一起漲：</strong>同一時間對手 MasTec（電網和管線工程商）漲 <span class='num'>5.3%</span>，標普 500（美國五百大公司的股價指數）幾乎沒動。</li>
+<li><strong class='leadin'>最近兩週怎麼走：</strong>只有 12/1 一天漲跌超過 <span class='num'>5%</span>，漲了 <span class='num'>9.4%</span>，同天 MasTec 漲 <span class='num'>14.0%</span>。第三階段查過，這是電力工程股一起反彈；那天收盤後眾議院表決通過電網審批法案（加快電網和電廠審批的法律，參議院 11/19 已通過，總統 12/3 簽署）。12/2、12/3 兩天收在過熱線以上，12/4 跌 <span class='num'>3.7%</span>、12/7 跌 <span class='num'>4.9%</span>，又回到合理偏貴。</li>
+<li><strong class='leadin'>離高點多遠：</strong>52 週最高收盤是 2026-05-06 的 <span class='num'>785.24 美元</span>，現價還低 <span class='num'>18.5%</span>。2026 年以來股價漲 <span class='num'>51.7%</span>。</li>
+<li><strong class='leadin'>落在哪一區：</strong>合理偏貴。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價在合理偏貴，比中樞貴 <span class='num'>15.1%</span>，再漲 <span class='num'>3.5%</span> 就到過熱線，要跌 <span class='num'>30.2%</span> 才到便宜線。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>446.47 美元</span>（不到 <span class='num'>21.24 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong>446.47 到不到 <span class='num'>555.56 美元</span>（21.24 到不到 <span class='num'>26.43 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong>555.56 到不到 <span class='num'>661.71 美元</span>（26.43 到不到 <span class='num'>31.48 倍</span>），現價在這裡</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>661.71 美元</span>以上（<span class='num'>31.48 倍</span>以上）</li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>555.56 美元</span>（<span class='num'>26.43 倍</span>）</li>
+<li><strong class='leadin'>用哪把尺：</strong>用「未來十二個月預估本益比」。本益比是股價除以每股一年賺多少，代表用今天的價格買，要幾年的獲利才回本。Quanta（美國最大的電力工程包商，幫電力公司蓋電網、幫科技巨頭把電拉進資料中心）已經穩定賺錢很多年，用它最直接。</li>
+<li><strong class='leadin'>現在幾倍：</strong><span class='num'>30.43 倍</span>。分母是分析師對 2026 年第四季到 2027 年第三季每股盈餘預估的平均（叫「共識」），四季加起來 <span class='num'>21.02 美元</span>。用的是調整後每股盈餘：買公司的攤銷、發給員工的股票和併購費用不算成費用，比照會計規定算的獲利高。</li>
+<li><strong class='leadin'>中位數幾倍：</strong>Quanta 自己 2021 到 2025 年底的預估本益比，排中間的是 2023 年底的 <span class='num'>26.43 倍</span>。最低是 2021 年底 <span class='num'>19.16 倍</span>，最高是 2025 年底 <span class='num'>35.30 倍</span>。現在比 5 個年底中的 3 個貴。</li>
+<li><strong class='leadin'>便宜和過熱線怎麼來：</strong>用五年裡第二低和第二高的倍數，避開最極端的一年。便宜線是 2022 年底的 <span class='num'>21.24 倍</span>，那時資料中心還不是 Quanta 的主要故事。過熱線是 2024 年底的 <span class='num'>31.48 倍</span>，回到那裡以上，等於在賭電網和資料中心的建設潮不放慢。</li>
+<li><strong class='leadin'>中樞為什麼不加溢價：</strong>電力工程包商要看電力公司和科技巨頭的投資臉色，屬於景氣循環股（第一階段：2009 年營收少 <span class='num'>12.2%</span>，2015 年股價從高點腰斬）。這種股票的中樞不往上加，除非有業務結構改變的數字證據。分析師預估 2027 年每股盈餘比 2026 年多 <span class='num'>19.9%</span>，和過去五年每年 <span class='num'>13%</span> 到 <span class='num'>29%</span> 差不多，不算更好。</li>
+<li><strong class='leadin'>中樞為什麼也不往下壓：</strong>對手 EMCOR（大樓機電包商，在資料中心裡跟 Quanta 搶配電和冷卻工程）只要 <span class='num'>17.02 倍</span>，看起來是壓低的理由。但未來四季比近四季，EMCOR 每股盈餘預估只長兩成，Quanta 長三成。照每 <span class='num'>1%</span> 成長付幾倍算，Quanta 比 EMCOR 貴 <span class='num'>16%</span>，不算便宜；這是中樞不加溢價的另一個理由，但差距還不到要再往下打折的程度。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、真正的分歧：資料中心算不算讓 Quanta 換了一種生意？</h2>
+              <p class='lead-para'><strong class='leadin'>三區靠的判斷只有一個：</strong>Quanta 的倍數該看 2021 到 2025 年全部五年，還是只看資料中心變成主要故事之後的 2023 到 2025 年。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>照現在的算法：</strong>五年中位數 <span class='num'>26.43 倍</span>，現價在合理偏貴、快到過熱。</li>
+<li><strong class='leadin'>如果只看 2023 到 2025 年：</strong>中位數是 2024 年底的 <span class='num'>31.48 倍</span>，中樞會是 <span class='num'>661.71 美元</span>，剛好是現在的過熱線。現價反而比這個中樞便宜 <span class='num'>3.3%</span>，落在合理偏便宜。</li>
+<li><strong class='leadin'>為什麼現在不這樣算：</strong>資料中心和晶片廠這類大用電客戶，2025 年只占營收約一成，公司說 2026 年會長 <span class='num'>260%</span> 到 <span class='num'>280%</span>（變成 3.6 到 <span class='num'>3.8 倍</span>）。全公司 2026 年營收預估也長約 <span class='num'>46%</span>，粗算這類客戶占比約兩成半，還不到一半；資料中心單獨占多少，公司沒拆。電網工程才是最大的營收來源，2009、2015 年那種景氣下滑的風險還在。所以還不夠當「換了一種生意」的證據。</li>
+<li><strong class='leadin'>什麼時候能判斷：</strong>2027 年 2 月中的第四季財報，看公司給的 2027 年預測和資料中心訂單。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>要一年後股價至少守住現價，獲利得略好於現在的預估，或倍數不能跌破 <span class='num'>26.93 倍</span>；往下的空間比往上大。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>一年後倍數如果回到中位數 <span class='num'>26.43 倍</span>，股價要守住現價，那時未來四季每股盈餘要有 <span class='num'>24.20 美元</span>。分析師對那四季（2027 年第四季到 2028 年第三季）的預估是 <span class='num'>23.76 美元</span>，現價等於要求獲利比預估多 <span class='num'>1.9%</span>，或倍數守在 <span class='num'>26.93 倍</span>以上。12/1 那份只要求達到預估的 <span class='num'>95%</span>，八天內股價漲了，要求就變高了。</li>
+<li><strong class='leadin'>目標價換算倍數：</strong>分析師目標價中位數 <span class='num'>800 美元</span>，除以現在的分母是 <span class='num'>38.06 倍</span>；目標價是一年後的價格，除以一年後的分母也有 <span class='num'>33.67 倍</span>。等於假設市場繼續付 2024、2025 年那種三十幾倍。</li>
+<li><strong class='leadin'>最傷情境的門檻：</strong>2027 年 2 月中公司給的 2027 年每股盈餘預測，中間值低於 <span class='num'>20.82 美元</span>，也就是比 2026 年預測中間值 <span class='num'>18.10 美元</span>長不到 <span class='num'>15%</span>。12/2 財務長說 2027 年會長 <span class='num'>15%</span> 到 <span class='num'>20%</span>，執行長接著說兩成，這等於連公司自己說的下限都沒達到。</li>
+<li><strong class='leadin'>最傷情境會怎樣：</strong>財報後未來四季就換成 2027 年整年，分析師的 2027 年預估會從 <span class='num'>21.80 美元</span>往 <span class='num'>20.82 美元</span>拉；倍數假設退回 2021、2022 年底的 19.16 到 <span class='num'>21.24 倍</span>，那是資料中心還不是主要故事的年份。股價約 399 到 <span class='num'>442 美元</span>，中間值約 <span class='num'>421 美元</span>，跌 <span class='num'>34.2%</span>。</li>
+<li><strong class='leadin'>最好情境的門檻：</strong>2027 年預測中間值給到 <span class='num'>23.73 美元</span>以上（兩個整理分析師預估的網站列的最高值，另一個網站最高是 <span class='num'>24.20 美元</span>），765kV（美國最高電壓的輸電線，kV 是千伏）大案也開始簽約、算進手上待做的訂單。</li>
+<li><strong class='leadin'>最好情境會怎樣：</strong>倍數往 2024、2025 年底的 31.48 到 <span class='num'>35.30 倍</span>靠。股價約 747 到 <span class='num'>838 美元</span>，中間值約 <span class='num'>792 美元</span>，漲 <span class='num'>23.9%</span>。</li>
+<li><strong class='leadin'>三個幅度：</strong>跌回中樞要跌 <span class='num'>13.1%</span>；最好情境漲 <span class='num'>23.9%</span>；最傷情境跌 <span class='num'>34.2%</span>。往下的空間比往上大，現價又已經比中樞貴，報酬和風險偏向不利。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>12/10、12/17：</strong>Quanta 在德州做電網和資料中心工程。德州電網營運商 12/10 交出大型資料中心接上電網的審查報告，州電力主管機關 12/17 開會討論。</li>
+<li><strong class='leadin'>2027-01-12：</strong>德州州議會開議；1/19 新州長就任。新州長說要暫停新資料中心許可；如果州法照這樣通過，德州新的資料中心案子會先停下來，對 Quanta 是壞消息。</li>
+<li><strong class='leadin'>LUMA（Quanta 持股一半的波多黎各電網營運公司）：</strong>波多黎各最高法院 11/25 判 LUMA 2022 年延長營運合約無效。LUMA 12/7 已請法院重審，結果日期未定；被駁回還會上訴美國最高法院。LUMA 這類合資公司的獲利約占 Quanta 稅前獲利 <span class='num'>2%</span>；另外 9 月底 Quanta 對這類合資公司（含 LUMA）還有 <span class='num'>1.585 億美元</span>應收款，季報沒拆出 LUMA 占多少，收不收得回要看交接怎麼走。</li>
+<li><strong class='leadin'>2027-02-11 前後：</strong>AEP（美國電力公司，最大的 765kV 業主）第四季財報，估計日，看它的 765kV 工程有沒有發包。</li>
+<li><strong class='leadin'>2027-02-17 前後：</strong>Quanta 第四季財報和 2027 年全年預測，公司還沒公告日期。2027 年每股盈餘預測中間值低於 <span class='num'>20.82 美元</span>是最傷情境，<span class='num'>23.73 美元</span>以上是最好情境。</li>
+<li><strong class='leadin'>2027-02-24 前後：</strong>對手 EMCOR（大樓機電包商）、MasTec（電網工程商）第四季財報，估計日。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>八天前「往上往下差不多」的說法已經不成立，現在往下的空間比較大。看多的人說：2027 年獲利預估從 10 月初的 <span class='num'>19.77 美元</span>調高到 <span class='num'>21.80 美元</span>，執行長 12/2 說 2027 年會長兩成；電網審批法 12/3 成了法律；如果資料中心算換了一種生意，現價其實在合理偏便宜。看空的人說：工程包商是景氣循環股，獲利預估是在建設最熱的時候估的；分析師的 2027 年預估已經照公司口頭說法的上緣算，現價離過熱線只差 <span class='num'>3.5%</span>，最傷情境要跌 <span class='num'>34.2%</span>。真正的分歧只有一個：資料中心能不能讓 Quanta 長期值三十倍以上。2027 年 2 月 17 日前後公司給的 2027 年預測，會給第一個答案。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>PWR 快速看懂：追蹤清單（共 6 項）</h1>
+        <div class="source-chip">來源：PWR_快速看懂追蹤清單_2026-12-01.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">對手搶單</span>
+              <h2>1. 對手買機電包商搶資料中心工程</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第二階段問答 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>MasTec 2026 年 7 月買 Superior（資料中心配電）、11/20 借 <span class='num'>12.5 億美元</span>買 Murphy（冷氣管線）；EMCOR 2025 年買 Miller Electric、2026 年前九個月買 9 家，都在補資料中心配電和冷卻，正好搶 Quanta 成長最快的那塊；MasTec 12/1 說資料中心營收占比要從今年約一成拉到 2027 年兩成以上；下一個檢查點是 2027 年 2 月三家第四季財報</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Quanta 資料中心業務（Cupertino Electric、Dynamic Systems）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（倍數）；完整研究第二動（競爭）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">同業併購</span>
+              <h2>2. EMCOR 收購 P1 Construction</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-01</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-11-13 宣布，P1 預估今年營收 6～<span class='num'>6.5 億美元</span>，價格沒揭露，預計 2027 年第一季完成</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>EMCOR 資料中心和機電工程規模</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（同業倍數與競爭）；完整研究第二動（競爭）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">合資訴訟</span>
+              <h2>3. LUMA 合約延長被波多黎各最高法院判無效</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-11-25 以 5 比 4 判 LUMA（Quanta 持股一半的波多黎各電網營運商）2022 年的合約延長無效，一年內交給新營運商；LUMA 12/3 說 12/7（週一）向最高法院聲請重審（只能聲請一次），被駁回還會找美國最高法院或聯邦法院；LUMA 說 <span class='num'>62 億美元</span>待做工程卡住；Quanta 到 12/5 沒發 8-K，終止費 <span class='num'>1.433 億美元</span>這次適不適用不知道；下一個檢查點是重審結果和 2027 年 2 月第四季財報</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Quanta 電力部門的合資獲利（LUMA 等合資公司今年前九個月 <span class='num'>0.36 億美元</span>）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（風險）；完整研究第四動（風險）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">大案進單</span>
+              <h2>4. 765kV 大型輸電案什麼時候進訂單</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>7/30 第二季法說會說 765、500、345kV 大案今年下半年開始進訂單（第一季已進過一筆 765），10/29 第三季法說會說很多還沒進訂單、有些先用有限開工通知入帳，較好的接單要到 2027 年上半年，而且很難說；12/2 UBS 會議執行長改口說 765kV「大概第四季、不然第一季」開始進訂單，2027 上半年就會開工一些；同場說 2027 年每股盈餘成長約兩成；下一個檢查點是 2027 年 2 月第四季財報的訂單餘額和法說會說法</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Quanta 電網輸電業務、德州和俄亥俄州的超高壓新線</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（倍數、能見度）；完整研究第三動（成長）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">政策順風</span>
+              <h2>5. BAAJA 電網審批法案眾議院表決</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>已成法律：眾議院美東 12/1 收盤後以 249 比 176 通過，總統 12/3 簽署；訴訟期限縮成 <span class='num'>150 天</span>、FERC 管輸電選址的權力變大、資料中心要自付電網升級費；多數條文要 FERC 等機關 18 個月內訂細則，下一個檢查點是 FERC 細則與 2027 年 2 月財報有沒有講接單變快</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Quanta 電網和電廠工程的開工速度</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（成長時程）；完整研究第三動（成長）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">地方監管</span>
+              <h2>6. 德州要限制資料中心</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>德州州長當選人 Hinojosa 11/19 說要暫停新資料中心許可，直到州法通過；州議會 2027-01-12 開議，州參議員 Perry 的提案有 16 位共同提案人；他 2027-01-19 就任；到 12/5 州議會已有 29 件資料中心提案（含 Gutierrez 的兩年暫停案 SB 296），都還沒開議審查；電網營運商 ERCOT 暫停接新的 75 MW 以上資料中心，審查報告預定 12/10 交、12/17 電力主管機關開會討論</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Quanta 資料中心業務（Cupertino Electric、Dynamic Systems）和德州電網工程</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（倍數、成長）；完整研究第四動（監管）</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>PWR 快速看懂：待查疑問清單（共 29 題）</h1>
+        <div class="source-chip">來源：PWR_快速看懂疑問_2026-11-24.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 29 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (29)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">一、會影響結論的 (4)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">二、稀釋與股東權益 (2)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">三、業務與客戶 (4)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">2026-12-01 第一階段照新規則修訂時補的 (1)</button><button class="filter-pill" onclick="filterQA('qag-4', this)">2026-12-01 第二階段對手比較補的 (4)</button><button class="filter-pill" onclick="filterQA('qag-5', this)">2026-12-01 第三階段最新一季財報補的 (6)</button><button class="filter-pill" onclick="filterQA('qag-6', this)">2026-12-01 第四階段算合理價補的 (6)</button><button class="filter-pill" onclick="filterQA('qag-7', this)">2026-12-10 Gemini 壓測回饋補的 (2)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【一、會影響結論的】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text">1、資料中心工作到底占營收多少、選後有沒有客戶延後或取消。執行長說資料中心約占業務 10～<span class='num'>15%</span>（出處：執行長 2026-11-11 Baird 工業會議發言，Perplexity Finance 2026-11-11 摘要）；「科技與大用電客戶」2025 年約占營收 <span class='num'>10%</span>，公司預估 2026 年長 260～<span class='num'>280%</span>（出處：Quanta 第三季營運與財務說明，2026-10-29）。法說會上分析師 Philip Shen 說查到部分資料中心工作延後，執行長說不擔心（出處：第三季法說會逐字稿，2026-10-29）。要查到：第四季財報或 2026 年 10-K 的客戶市場營收拆分、未完工訂單按客戶市場拆分，以及有沒有取消或延後的公告，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text">2、固定總價合約變多，超過 <span class='num'>3 億美元</span>的固定總價大案現在占營收多少。固定總價合約第三季占營收 <span class='num'>68.1%</span>，去年同季 <span class='num'>63.1%</span>（出處：第三季 10-Q 營收拆分，2026-10-29）；公司紅線是這類大案占營收不到 <span class='num'>15%</span>（出處：投資人日簡報、第三季法說會逐字稿）。要查到：公司揭露的目前大案占比，和第四季有沒有專案虧損，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text">3、投資人日的 2030 年目標會不會上修。2030 年調整後每股盈餘目標 21.60～<span class='num'>26.75 美元</span>（出處：Quanta 投資人簡報 2026-08 版）；2026 年財測 17.90～<span class='num'>18.30 美元</span>（出處：第三季財報新聞稿 2026-10-29），自算中間值 18.10 ÷ 21.60 ＝ <span class='num'>83.8%</span>。要查到：第四季財報或 2027 年新目標，才算解決。第四階段用預估每股盈餘時要考慮這點。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text">4、政府決定的影響金額。BAAJA 參議院 2026-11-20 以 62 比 33 通過（出處：CNBC 2026-11-20）；電費保護法案眾議院 417 比 3 通過（出處：Politico 2026-09-16）；德州州長當選人 Hinojosa 承諾暫停或凍結資料中心許可（出處：CEPA 2026-11）。公司和分析師都沒量化影響（查了第三季逐字稿、10-Q、10-K、投資人日簡報、券商與媒體報導，2026-11-23）。要查到：法案最後版本與公司或券商的量化，才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【二、稀釋與股東權益】 <span class="count-chip">2 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text">5、內部人質押。委託書照規定沒讀，未查。要查到：最新委託書的質押段，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text">6、併購累積的商譽和無形資產會不會減損。商譽 <span class='num'>80.8 億</span>加無形資產 <span class='num'>31.7 億美元</span>，合計 <span class='num'>112.5 億</span>，比股東權益 <span class='num'>105.4 億</span>還多（出處：第三季 10-Q 資產負債表，2026-09-30；自算 80.8 ＋ 31.7 ＝ 112.5）。或有尾款最多 <span class='num'>2.424 億</span>（2026 年併購）加 <span class='num'>2.16 億</span>（Dynamic Systems）美元（出處：第三季 10-Q 併購附註）。要查到：2026 年 10-K 的減損測試結論與尾款實際付多少，才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【三、業務與客戶】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text">7、MSA（長約派工）營收占比沒揭露。MSA 占未來十二個月訂單 <span class='num'>31%</span>（2025 年底 <span class='num'>37%</span>），占全部未完工訂單 <span class='num'>37%</span>（2025 年底 <span class='num'>44%</span>）（出處：第三季 10-Q 未完工訂單段，2026-10-29）。要查到：公司或法說會給的 MSA 營收占比，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text">8、電力公司那塊和大案子兩層營收各多少。執行長說電力公司那塊約 <span class='num'>200 億美元</span>、利潤率 10～<span class='num'>12%</span>（出處：第三季法說會逐字稿，2026-10-29），公司沒揭露兩層各自營收。要查到：公司拆分或法說會說法，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text">9、LUMA 官司的結果與時程。波多黎各最高法院 2026-08-05 以 5 比 4 受理（出處：2026 TSPR 85），到 2026-10-20 還沒就實體判決（出處：puertorico.com 2026-10-20）；2026 年提前終止時電力局要付 LUMA 終止費 <span class='num'>143,322,503.48 美元</span>（出處：LUMA 2026-06-23 法院答辯書）。Quanta 前九個月來自合資關係企業的營收 <span class='num'>72.5 百萬美元</span>，應收關係企業 <span class='num'>158.5 百萬美元</span>（出處：第三季 10-Q 關係人附註）。要查到：判決結果與 Quanta 認列的影響，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text">10、履約保證與求償。履約保證約 <span class='num'>231 億美元</span>（出處：第三季 10-Q 承諾與或有事項附註，2026-09-30）；未核准的變更單與求償 <span class='num'>4.884 億美元</span>，2025 年底是 <span class='num'>9.836 億</span>（出處：第三季 10-Q）。要查到：有沒有保證被要求理賠、求償最後收回多少，才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【2026-12-01 第一階段照新規則修訂時補的】 <span class="count-chip">1 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text">11、9 月底後買的鋼製電桿廠價格多少。10-Q 只寫 9 月底後完成收購、沒給價格（出處：第三季 10-Q 併購附註，PDF 第 23～24 頁）；Kalkine 2026-11-26 說在德州 Fort Worth。要查到：2026 年 10-K 的併購附註，才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-4">
+          <h2>【2026-12-01 第二階段對手比較補的】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text">12、Quanta 資料中心訂單有多少，和 EMCOR 比誰拿得多。EMCOR 資料中心剩餘履約義務 <span class='num'>87.4 億美元</span>，占它全部 <span class='num'>185.7 億</span>的 <span class='num'>47%</span>（出處：EMCOR 第三季法說會逐字稿 2026-10-29、第三季財報新聞稿 2026-10-29；自算 87.4 ÷ 185.7 ＝ <span class='num'>47.1%</span>）；Quanta 沒單獨揭露資料中心訂單（出處：Quanta 第三季 10-Q 未完工訂單段）。要查到：Quanta 2026 年 10-K 或第四季法說會的未完工訂單按客戶市場拆分，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text">13、Quanta 扣掉併購的成長能不能一直比 EMCOR 快。第三季 Quanta 扣掉併購 <span class='num'>37.1%</span>（出處：Quanta 第三季營運與財務說明），EMCOR <span class='num'>25.5%</span>（出處：EMCOR 第三季財報新聞稿），MasTec <span class='num'>12%</span>（出處：MasTec 第三季 10-Q）。EMCOR 還沒給 2027 年預測（出處：EMCOR 第三季財報新聞稿只到 2026 年）。要查到：2027 年 2 月三家第四季財報的 2027 年營收預測（Quanta 估 2/18，EMCOR、MasTec 估 2/25，出處：財報行事曆.txt），才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text">14、Quanta 利潤率輸 EMCOR 的差距會不會縮小。第三季毛利率 EMCOR <span class='num'>20.0%</span>、Quanta <span class='num'>16.7%</span>（自算：1,108.2 ÷ 5,541.5 ＝ <span class='num'>20.0%</span>，出處：EMCOR 第三季財報新聞稿第 9 頁；Quanta 出處：第三季財報新聞稿）；同戰場部門利潤率 Quanta 電力部門 <span class='num'>12.6%</span>、EMCOR 電機部門 <span class='num'>13.3%</span>（出處：兩家第三季財報新聞稿部門表）。要查到：2027 年各季兩家部門利潤率，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text">15、本益比差距的依據。11/30 收盤算近十二個月帳面本益比 Quanta 約 <span class='num'>54.0 倍</span>、EMCOR 約 <span class='num'>18.8 倍</span>、MasTec 約 <span class='num'>26.0 倍</span>（自算：596.25 ÷ 11.05、651.15 ÷ 34.59、159.63 ÷ 6.13；股價出處 Fiscal.ai 2026-12-01 讀）。第四階段算合理價時要說明為什麼 Quanta 可以貴這麼多。要查到：第四階段用的預估倍數和成長差距對得上，才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-5">
+          <h2>【2026-12-01 第三階段最新一季財報補的】 <span class="count-chip">6 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text">16、合約負債（客戶預付）會吐回多少。今年前九個月合約負債增加 <span class='num'>19.84 億美元</span>，營運資金帶進 <span class='num'>4.46 億</span>現金，去年同期吃掉 <span class='num'>5.00 億</span>（連「其他資產負債」七行全算；只算主要六項是帶進 <span class='num'>5.09 億</span>、去年吃掉 <span class='num'>4.82 億</span>，2026-12-09 依 ChatGPT 檢查補）（出處：第三季 10-Q 現金流量表，PDF 第 9 頁）；公司全年自由現金流預測 25～<span class='num'>30 億</span>，倒算第四季只剩 2.3～<span class='num'>7.3 億</span>，去年第四季 <span class='num'>9.46 億</span>（出處：第三季財測摘要、2025 年第四季財報新聞稿；自算 2,500 − 2,269.8 ＝ 230.2、3,000 − 2,269.8 ＝ 730.2）；財務長說之後現金轉換率 50～<span class='num'>60%</span>（出處：第三季法說會逐字稿 PDF 第 8 頁）。要查到：2026 年 10-K 的合約負債餘額和 2027 年自由現金流預測，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text">17、765kV 大型輸電案進訂單時程。第二季法說會說 765、500、345kV 大案 2026 下半年開始進訂單，第一季已進過一筆 765（出處：第二季逐字稿 PDF 第 13～14 頁）；第三季法說會說很多還沒進訂單、有些先用有限開工通知入帳，較好的接單要到 2027 上半年、很難說（出處：第三季逐字稿 PDF 第 7、11 頁）；是同一批全部延後還是部分，公司沒說清楚（2026-12-01 依 ChatGPT 檢查改）。要查到：2027 年 2 月第四季財報的訂單餘額和法說會說法，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text">18、第四季預測是不是又太保守。倒算第四季調整後 EBITDA 率 <span class='num'>10.1%</span>～<span class='num'>10.6%</span>，比第三季 <span class='num'>12.1%</span>、去年第四季 <span class='num'>10.8%</span> 都低（自算：(4,399 − 3,201.9) ÷ 11,853.3、(4,492 − 3,201.9) ÷ 12,153.3；出處：第三季財測摘要、第三季財報新聞稿、2025 年第四季財報新聞稿）；第四季每股盈餘共識 <span class='num'>5.24 美元</span>已高於公司倒算中間值 5.12，營收共識 <span class='num'>121.8 億</span>高於公司上限 <span class='num'>121.5 億</span>（出處：GNG Research 預測頁，2026-11-30 更新）。要查到：2027 年 2 月第四季實際數字，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text">19、LUMA 換營運商對 Quanta 的影響。最高法院 2026-11-25 判合約延長無效、一年內換營運商（出處：2026 TSPR 118）；LUMA 等合資公司前九個月權益法獲利 <span class='num'>3,600 萬美元</span>，約占稅前獲利 <span class='num'>2%</span>（出處：第三季 10-Q PDF 第 28、44 頁；自算 36.0 ÷ 1,818.1 ＝ <span class='num'>2.0%</span>）；第一階段查到 2026 年提前終止時終止費 <span class='num'>1.433 億美元</span>（出處：LUMA 2026-06-23 答辯書），這次判決適不適用查不到。要查到：重審結果、Quanta 10-K 或 8-K 的說法，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text">20、2027 年營收共識財報前是多少。現在 <span class='num'>490.2 億美元</span>（出處：GNG Research、StockAnalysis，2026-11-30 更新）；財報前的查不到（Finabase 403、GNG 沒有營收變化表、Yahoo 只有 11/6 快取、Wayback 最近一份 StockAnalysis 存檔是 2026-07-24）。要查到：財報前 <span class='num'>30 天</span>內有日期的營收共識，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text">21、總部費用為什麼比預估多。第三季總部和沒分攤的費用 <span class='num'>4.195 億美元</span>，Zacks 預估 <span class='num'>3.651 億</span>（出處：第三季財報新聞稿 PDF 第 11 頁、Zacks 2026-10-29），法說會沒人問。要查到：公司說明或 10-K 拆分，才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-6">
+          <h2>【2026-12-01 第四階段算合理價補的】 <span class="count-chip">6 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text">22、歷年預估本益比只查到五年。StockAnalysis 比率頁（S&amp;P 資料）只列 2021～2025 年底：19.16、21.24、26.43、31.48、35.30（2026-12-01 讀），2020 年以前和建設潮前的正常年份查不到。要查到：2016～2020 年底的預估本益比（同口徑），看中位數會不會更低，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text">23、EMCOR 第四季每股盈餘共識兩個網站不同。Finabase 9.50（頁面停在 2026-11-28）、GNG Research 9.58（2026-11-30 更新），第四階段用 9.58。要查到：同一天的共識，或 2027 年 2 月實際數字，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text">24、反推隱含成長的起點少一項近四季數字。融資租賃本金 10-Q 沒單獨列，用 2025 全年 <span class='num'>11.852 百萬美元</span>代替（出處：2025 年 10-K 租賃附註）；起點 <span class='num'>24.32 億美元</span>、要求每年成長 <span class='num'>16.10%</span>（自算，見第四階段全文出處區）。金額小，不影響結論。要查到：2026 年 10-K 的融資租賃本金，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text">25、2027 年全年預測會給多少。最傷情境用中間值約 <span class='num'>20.0 美元</span>（自算 18.18 × 1.10；2026 年共識 18.18，出處：StockAnalysis Forecast 頁 2026-12-01），今年 2 月給的 2026 年預測比前一年多 <span class='num'>20.9%</span>（自算 13.00 ÷ 10.75 − 1，出處：第三階段全文出處 1、BusinessQuant）。要查到：2027 年 2 月第四季財報的 2027 年預測，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text">26、2027 年度最高預估各網站不同。GNG、Yahoo 最高 23.73，BusinessQuant 最高 24.11（ChatGPT 檢查 2026-12-01 指出）；第四階段最好情境用 23.73。要查到：2 月財報前同一天的最高預估，才算解決。<div class='qa-note'>25 補充（2026-12-10 第四階段重寫）：最傷情境門檻改成 2027 年預測中間值低於 <span class='num'>20.82 美元</span>（自算 18.10 × 1.15 ＝ 20.815 進位；2026 年預測中間值 18.10，出處：第三季財測摘要；財務長 12/2 說 2027 年成長 15～<span class='num'>20%</span>，出處：第三階段第 1 題）。</div><div class='qa-note'>26 補充（2026-12-10）：BusinessQuant 2027 年度最高改為 24.20（出處：BusinessQuant Estimates 頁 2026-12-10 台灣時間讀），GNG、Finabase 最高仍 23.73。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text">27、資料中心占營收多少，算不算業務結構改變。公司說 2025 年約一成、2026 年長 260～<span class='num'>280%</span>（出處：第一階段第 1 題），粗算 2026 年約兩成半（自算 284.8 × <span class='num'>10%</span> × 3.6～3.8 ÷ 415.2；2025 年營收 <span class='num'>284.8 億</span>、2026 年營收共識 <span class='num'>415.2 億</span>，出處：StockAnalysis Forecast 頁 2026-12-10）。只看 2023～2025 年中位數 <span class='num'>31.48 倍</span>時中樞 <span class='num'>661.71 美元</span>（自算 31.48 × 21.02）。要查到：公司公布資料中心營收或占比的確切數字（2027 年 2 月第四季財報或 10-K），才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-7">
+          <h2>【2026-12-10 Gemini 壓測回饋補的】 <span class="count-chip">2 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text">28、收款天數 <span class='num'>50 天</span>是扣掉客戶預付款後的數。公司算法是（應收＋合約資產－合約負債）÷ 每天營收（出處：第三季 10-Q 流動性段，PDF 第 52 頁）。不扣預付款的毛天數：9 月底約 <span class='num'>90.8 天</span>、一年前約 <span class='num'>95.5 天</span>（自算 (10,144.1 ＋ 1,713.2) ÷ (12,014.9 ÷ 92)、(6,356.1 ＋ 1,563.9) ÷ (7,631.4 ÷ 92)；2025 年 9 月底餘額出處：SEC XBRL 2025 年第三季 10-Q）。毛天數也在降，只是少 <span class='num'>4.7 天</span>、不是 <span class='num'>16 天</span>；第一階段「不列地雷」不變，天數大降主要是預付款變多。已查，結案。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text">29、高管五年期績效股會不會鼓勵多併購。2026-04-10 發給部分高管的績效股，2030 年底結算：調整後每股盈餘年複合成長決定最多 <span class='num'>3 倍</span>，再依股東總報酬乘最多 <span class='num'>2 倍</span>，合計最多 <span class='num'>6 倍</span>（出處：第三季 10-Q 股票報酬附註，PDF 第 33 頁）。調整後每股盈餘不扣收購攤銷，買公司比較容易墊高，可能鼓勵併購；Gemini 說這批拿掉了 ROIC（投入資本報酬率）門檻，那要看委託書薪酬段，照規定沒讀、沒核對。要查到：2027 年委託書的績效股條件，和之後併購金額與投入資本報酬率，才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">開頭總評</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ PWR（Quanta Services）下單前反方壓力測試（務實風控閘門）</h1>
+          <div class="source-chip">來源：PWR_反方壓力測試_2026-12-10(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（4 條）</summary>
+          <ul><li>測試日期：2026-12-10</li><li>原報告基準：Claude 快速看懂第 4 階段與合理價（2026-12-10 重寫版，美東 12/9 盤中 639.64 美元）</li><li>最新收盤價：640.39 美元（美東 2026-12-09 收盤，與原基準價差 +0.12%，無空窗期重大偏離）</li><li>對應市值：約 964.9 億美元（依 10/26 流通股 1.5068 億股算）</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜開頭總評</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告嚴格度客觀評價：</strong>Claude 12/10 重寫版已經相當嚴謹，有三點做得非常到位，壓測直接沿用：第一，堅持把 Quanta 歸類為景氣循環工程股，拒絕採納 2023～2025 年 <span class='num'>31.48 倍</span>的 AI 題材溢價；第二，點出 2027 年市場共識 <span class='num'>21.80 美元</span>已經算到管理層口頭承諾（成長 <span class='num'>15%</span>～<span class='num'>20%</span>）的上緣；第三，誠實給出現價「合理偏貴、往下空間比往上大」的判斷。</li>
+<li><strong class='leadin'>壓測抓出的兩處偏溫柔：</strong>第一，原中樞 <span class='num'>26.43 倍</span>（<span class='num'>555.56 美元</span>）只取近五年（2021～2025），已混入電網與 AI 建設潮的景氣上升段，若對照 Quanta 2018～2020 年正常時期（9～<span class='num'>15 倍</span>）與體質更優的對手 EMCOR 現價（<span class='num'>17.0 倍</span>），中樞仍有小幅下修空間至 <span class='num'>24.5 倍</span>（<span class='num'>515 美元</span>）。第二，原最傷情境假設 2027 年每股盈餘仍比今年成長 <span class='num'>15%</span>（<span class='num'>20.82 美元</span>），這其實只是「成長略放緩」的中度反轉，遠不足以衡量工程股真正的景氣修正威力。</li>
+<li><strong class='leadin'>現價已消化多少利空：</strong>股價雖自今年 5 月 52 週高點 <span class='num'>785.24 美元</span>回檔 <span class='num'>18.5%</span>，但今年以來仍大漲 <span class='num'>51.9%</span>，目前預估本益比 <span class='num'>30.47 倍</span>（帳面預估本益比約 <span class='num'>43.2 倍</span>），距離過熱線僅差 <span class='num'>3.3%</span>，只反映了部分期中選舉後的政策雜音，並未反映景氣放緩或預收款退潮的風險。</li>
+<li><strong class='leadin'>賠率與操作態度：</strong>【等正常回檔小試】。以最新收盤 <span class='num'>640.39 美元</span>算，漲到過熱中段（<span class='num'>700 美元</span>）空間僅 <span class='num'>+9.3%</span>（就算衝上 <span class='num'>740 美元</span>也僅 <span class='num'>+15.6%</span>），但光是不砍獲利、純殺倍數回壓測中樞（<span class='num'>515 美元</span>）就要跌 <span class='num'>19.6%</span>，若遇中度反轉（<span class='num'>420 美元</span>）更要跌 <span class='num'>34.4%</span>，現價賠率明顯不利，切勿追高，耐心等股價拉回 470～<span class='num'>515 美元</span>再分批小試。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原中樞 <span class='num'>26.43 倍</span>混入景氣擴張段，微調校準至 <span class='num'>24.5 倍</span>（<span class='num'>515 美元</span>）：</strong></li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>原報告只看 2021～2025 年中位數 <span class='num'>26.43 倍</span>，跳過了建設潮之前的常態低倍數；壓測避免重複打折殺回 <span class='num'>15 倍</span>，但小幅下修至 <span class='num'>24.5 倍</span>更貼近真實風控。</div></div>
+<ul class='main-list detail-block'>
+<li>原報告只查到 2021～2025 年底預估本益比（19.16、21.24、26.43、31.48、<span class='num'>35.30 倍</span>），這五年正好全落在買下 Blattner 轉型再生能源與後續 AI 資料中心爆發的順風期。</li>
+<li>查 2018～2020 年正常電網工程時期，Quanta 預估本益比僅約 <span class='num'>9.3 倍</span>、<span class='num'>11.3 倍</span>與 <span class='num'>15.1 倍</span>；雖然現在規模更大、電力升級能見度更高，不該直接拿十年前倍數硬套，但 <span class='num'>26.43 倍</span>顯然已是「景氣偏熱」的中樞。</li>
+<li>此外，原報告 DCF 反推企業價值 <span class='num'>1,010 億美元</span>需要未來十年自由現金流每年複合成長 <span class='num'>17.28%</span>，雖低於過去五年 <span class='num'>25.1%</span>，但過去五年含大量連環併購（2023～2026 前九個月累計砸現 <span class='num'>65.45 億美元</span>買公司），不能把「花錢買來的成長」當成免費內生成長外推十年。</li>
+<li>綜合考量 Quanta 內生成長領先同業、但不宜給 AI 軟體級高倍數，壓測將中樞倍數由 <span class='num'>26.43 倍</span>校準為 <span class='num'>24.5 倍</span>（介於 2022 年底 <span class='num'>21.24 倍</span>與 2023 年底 <span class='num'>26.43 倍</span>之間），對應壓測中樞價為 <span class='num'>515 美元</span>（24.5 × 21.02 ＝ 514.99，取整 <span class='num'>515 美元</span>），比原中樞下修 <span class='num'>7.3%</span>。</li>
+<li><strong class='leadin'>同業定錨反查（EMCOR <span class='num'>17.0 倍</span>並未扭曲，更凸顯 Quanta 高溢價）：</strong></li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>對手 EMCOR 體質比 Quanta 更乾淨卻只給 <span class='num'>17 倍</span>，沒有特殊暴雷扭曲，證明市場對工程股高檔週期本就謹慎。</div></div>
+<ul class='main-list detail-block'>
+<li>EMCOR（大樓機電與資料中心機房包商）12/9 收盤 <span class='num'>667.34 美元</span>，對應未來四季預估本益比約 <span class='num'>17.07 倍</span>，略低於其 10 年歷史中位數 <span class='num'>19.4 倍</span>；它毛利率比 Quanta 高 <span class='num'>3.3 個百分點</span>、帳上零借款、還把逾半自由現金流發回給股東，並無財測踩雷或財務扭曲。</li>
+<li>MasTec（電網與管線工程商）12/9 收盤 <span class='num'>178.93 美元</span>、約 <span class='num'>15.86 倍</span>，確實受到電信衰退與 11/20 舉債 <span class='num'>12.5 億美元</span>併購 Murphy 的雜音壓抑，因此不拿 MasTec 當硬上限。</li>
+<li>即便只看無扭曲的 EMCOR（<span class='num'>17.07 倍</span>），Quanta 現價 <span class='num'>30.47 倍</span>仍貴了 <span class='num'>78.5%</span>，一旦 2027 年成長從三成放緩到兩成以下，倍數向 22～<span class='num'>24.5 倍</span>靠攏的重力非常強。</li>
+<li><strong class='leadin'>假設分母（<span class='num'>21.02 美元</span>）一毛不砍，光靠「市場不買單殺倍數」的跌幅試算：</strong></li>
+<li><strong class='leadin'>殺回原報告中樞 <span class='num'>26.43 倍</span>：</strong><span class='num'>555.56 美元</span>（較現價跌 <span class='num'>13.2%</span>）。</li>
+<li><strong class='leadin'>殺回壓測校準中樞 <span class='num'>24.50 倍</span>：</strong><span class='num'>515.00 美元</span>（較現價跌 <span class='num'>19.6%</span>）。</li>
+<li><strong class='leadin'>殺回溫和折價 <span class='num'>22.00 倍</span>：</strong><span class='num'>462.44 美元</span>（較現價跌 <span class='num'>27.8%</span>）。</li>
+<li><strong class='leadin'>殺回 2022 年前緣 <span class='num'>20.00 倍</span>：</strong><span class='num'>420.40 美元</span>（較現價跌 <span class='num'>34.4%</span>）。</li>
+<li><strong class='leadin'>殺向體質更優的 EMCOR 現價 <span class='num'>17.00 倍</span>：</strong><span class='num'>357.34 美元</span>（較現價跌 <span class='num'>44.2%</span>）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1.<span class='badge tone-red'>未爆新地雷</span> 2026 年 4 月董事會新開「無資本回報門檻、最高 <span class='num'>600%</span> 倍率」的 5 年期高管獎金</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>原本常態獎金有管資本效率，但今年 4 月新發給高層的超大型 5 年期股票獎金直接拿掉資本回報（ROIC）約束、只看調整後每股盈餘，等於重金鼓勵管理層繼續借錢、發股連環併購衝帳面數字。</div></div>
+<ul class='main-list detail-block'>
+<li>常態 3 年期績效股票（PSU）原本綁定 <span class='num'>60%</span> 投入資本回報率（ROIC）與 <span class='num'>40%</span> 累積調整後每股盈餘，對亂花錢併購有一定約束力。</li>
+<li>但 2026 年 4 月 10 日薪酬委員會另批一包給核心高層的 5 年期 PSU（算到 2030 年底），完全取消 ROIC 門檻，改為只看「調整後每股盈餘年複合成長率（最高 <span class='num'>300%</span>）」再乘上「股東總報酬乘數（最高 <span class='num'>200%</span>）」，最高可領目標股數的 <span class='num'>600%</span>。</li>
+<li>受此影響，2026 年前九個月新發出的 PSU 從去年同期 <span class='num'>9.2 萬股</span>暴增至 <span class='num'>19.6 萬股</span>，單股公允價值跳升至 <span class='num'>790.20 美元</span>（去年僅 <span class='num'>259.17 美元</span>），光今年新發這批估計價值就達 <span class='num'>1.55 億美元</span>。</li>
+<li>由於調整後每股盈餘會把併購攤銷、併購整合費、對賭款上調與股票報酬全部剔除，這套激勵機制在景氣高檔時極易誘發高價併購衝動，把風險留給小股東。</li>
+</ul>
+<div class='st-source'>出處：PWR_2026-10-29_10-Q.pdf p33；PWR_2026-04-10_DEF14A.pdf p55。</div>
+<h3 class='st-subhead'>2.<span class='badge tone-red'>未爆新地雷</span> 收款天數（DSO）降到 <span class='num'>50 天</span>是公式美顏，真實毛應收與長期保留款正快速膨脹</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>財報把客戶預付款直接從應收帳款裡扣掉，讓收款天數看起來從 <span class='num'>66 天</span>漂亮降到 <span class='num'>50 天</span>；一旦預收潮退去，將近一整個季度的真實毛應收與暴增的長期保留款會瞬間反咬現金流。</div></div>
+<ul class='main-list detail-block'>
+<li>季報附註明寫，公司計算收款天數（DSO）的分子是「應收帳款＋合約資產－合約負債」，也就是靠暴增至 <span class='num'>55.36 億美元</span>的合約負債（客戶預收與超前開單）把天數硬壓下來。</li>
+<li>若還原不扣預收款的「毛應收＋合約資產」，9 月底高達 <span class='num'>118.57 億美元</span>，幾乎等於第三季整季營收 <span class='num'>120.15 億美元</span>，換算真實毛應收天數高達 <span class='num'>90.8 天</span>。</li>
+<li><strong class='leadin'>更須留意「工程保留款（業主扣留到完工驗收才付的尾款）」：</strong>9 月底合計 <span class='num'>17.55 億美元</span>（年增 <span class='num'>43.5%</span>），其中超過一年才收得回來的長期保留款藏在「其他資產」裡，九個月內從 <span class='num'>2.29 億</span>暴增 <span class='num'>72.6%</span> 至 <span class='num'>3.95 億美元</span>。</li>
+</ul>
+<div class='st-source'>出處：PWR_2026-10-29_10-Q.pdf p6、p21、p52。</div>
+<h3 class='st-subhead'>3.<span class='badge tone-amber'>已知硬傷／已部分反映</span> 連環併購撐爆無形資產（有形淨值轉負）＋<span class='num'>9.22 億</span>對賭款與 <span class='num'>6.89 億</span>自保準備金</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司這幾年賺的現金幾乎全拿去溢價買公司，帳上有形淨值已經是負數，後面還排著 <span class='num'>8.37 億美元</span>未付的對賭尾款，以及隨 9.5 萬名員工快速膨脹的工安理賠準備金。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年前九個月收購 5 家公司總對價 <span class='num'>18.00 億美元</span>，其中就有 <span class='num'>14.67 億美元</span>（高達 <span class='num'>81.5%</span>）變成商譽與無形資產；截至 9 月底，商譽 <span class='num'>80.82 億</span>加無形資產 <span class='num'>31.70 億</span>合計 <span class='num'>112.52 億美元</span>，已超過總股東權益 <span class='num'>105.36 億美元</span>（有形淨值為負 <span class='num'>7.16 億美元</span>）。</li>
+<li>併購對賭款（原賣方達標要再付的尾款）帳面負債九個月內從 <span class='num'>5.94 億</span>跳升至 <span class='num'>8.37 億美元</span>（上限 <span class='num'>9.22 億</span>），其中 <span class='num'>1.62 億美元</span>已轉入流動負債即將付現，但前九個月實際只付了 <span class='num'>720 萬美元</span>，現金流出高峰落在未來一兩年。</li>
+<li>此外，因員工人數從 6.95 萬暴增至約 9.5 萬人，職災、車險與責任險的「自我保險準備金」九個月暴增 <span class='num'>32.1%</span> 至 <span class='num'>6.89 億美元</span>（可向保險公司收回的金額僅 <span class='num'>570 萬美元</span>），一旦大型工地發生重大事故，理賠壓力不容小覷。</li>
+</ul>
+<div class='st-source'>出處：PWR_2026-10-29_10-Q.pdf p6、p25、p26、p36。</div>
+<h3 class='st-subhead'>4.<span class='badge tone-amber'>已知硬傷／已部分反映</span> 固定總價合約逼近七成、高層迴避關鍵紅線數字，外加多雇主工會退休金表外連帶責任</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>價格講死的固定總價工程比重持續拉高，但法說會上分析師追問大案占比與擴廠花費時管理層都避談數字；若遇通膨或工期延宕，加上表外工會退休金連帶責任，利潤會面臨雙向夾擊。</div></div>
+<ul class='main-list detail-block'>
+<li>固定總價合約（成本超支自己吞）第三季占營收升至 <span class='num'>68.1%</span>（去年同季 <span class='num'>63.1%</span>）；法說會上分析師追問「單筆超過 <span class='num'>3 億美元</span>大案是否仍守在 <span class='num'>15%</span> 紅線內」與「製造工廠擴建資本支出還是不是 5～<span class='num'>7 億美元</span>」，執行長皆未給出最新數字。</li>
+<li>765kV 超高壓大案的接單時程從 7 月說下半年、10 月改口 2027 上半年且「很難說」、12/2 又改說「大概第四季不然第一季」，口徑反覆顯示業主發包節奏仍具高度不確定性。</li>
+<li>年報另揭露公司大量雇用工會師傅並參與「多雇主工會退休金計畫」，依美國法律若同業倒閉退出且計畫提撥不足，剩餘參與雇主須連帶分攤缺口，目前無法估計金額且未列於資產負債表。</li>
+</ul>
+<div class='st-source'>出處：PWR_2026-10-29_10-Q.pdf p17；Quanta Services Q3 2026 Earnings Call Transcript.pdf p10～11、p20；PWR_2026-02-19_10-K.pdf p109。</div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>反向平衡：</strong>財報裡被市場忽略的硬底氣（2 條）：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 新增營收的邊際毛利率不降反升，證明不是削價搶單：</strong>2026 年第三季新增營收 <span class='num'>43.84 億美元</span>帶來 <span class='num'>7.92 億美元</span>新增毛利，邊際毛利率高達 <span class='num'>18.06%</span>（前九個月更達 <span class='num'>18.19%</span>），遠高於去年同期的 <span class='num'>15.94%</span>（前九個月 <span class='num'>14.82%</span>），顯示新承接的資料中心與大型電力工程確實具備高獲利結構。</li>
+</ul>
+</ul>
+<div class='st-source'>出處：PWR_2026-10-29_10-Q.pdf p7。</div>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>2. 現金稅率紮實無延稅灌水，且高風險未核准求償順利砍半收回：</strong>2025 全年帳面所得稅 <span class='num'>3.476 億美元</span>、實付現金稅 <span class='num'>3.472 億美元</span>（兩者皆 <span class='num'>25.0%</span>，毫無延稅水分）；同時帳上最容易變壞帳的「未核准變更單與工程求償」因加拿大再生能源輸電案獲業主正式核准，從 2025 年底 <span class='num'>9.84 億</span>大降 <span class='num'>50.3%</span> 至 <span class='num'>4.88 億美元</span>，證明公司在大型固定價案上的議價收款能力有實績撐腰。</li>
+</ul>
+</ul>
+<div class='st-source'>出處：PWR_2026-02-19_10-K.pdf p67、p113；PWR_2026-10-29_10-Q.pdf p19。</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1. 自由現金流真實水分拆解：</strong>前九個月核心自由現金流比公司口徑縮水 <span class='num'>32.9%</span>（屬「成長期過渡＋口徑美化」混合）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳面 <span class='num'>22.70 億美元</span>自由現金流裡，有將近三分之一靠客戶先付錢、未付設備款與沒扣股票報酬撐出，另外還有一筆 <span class='num'>1.75 億美元</span>替員工代扣股票稅的現金流出藏在融資現金流裡。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年前九個月公司口徑自由現金流為 <span class='num'>22.70 億美元</span>（標準口徑不加回賣設備為 <span class='num'>22.22 億美元</span>）。</li>
+<li><strong class='leadin'>水分一（營運資金順風）：</strong>前九個月營運資金淨帶進 <span class='num'>4.46 億美元</span>現金（去年同期吃掉 <span class='num'>5.00 億</span>），主因合約負債大增 <span class='num'>19.84 億</span>與應付應計大增 <span class='num'>19.29 億</span>；這屬於大案付款條件佳的成長期紅利，但無法永續外推，公司自己倒算第四季自由現金流就會驟降至 2.3～<span class='num'>7.3 億美元</span>。</li>
+<li><strong class='leadin'>水分二（代扣員工股票稅藏在融資流）：</strong>前九個月股票報酬（SBC）費用 <span class='num'>1.94 億美元</span>，而現金流量表的「融資活動」裡竟躺著高達 <span class='num'>1.75 億美元</span>的「替員工代扣股票報酬稅金（占 SBC 費用 <span class='num'>90.1%</span>）」真金白銀流出，這筆實質現金成本完全沒扣在自由現金流裡。</li>
+<li><strong class='leadin'>水分三（未付設備款增加）：</strong>9 月底已買還沒付錢的應計資本支出達 <span class='num'>8,590 萬美元</span>，較 2025 年底 <span class='num'>2,690 萬美元</span>增加 <span class='num'>5,900 萬美元</span>，延後了現金流出。</li>
+<li>綜合扣回營運資金（<span class='num'>4.46 億</span>）、SBC（<span class='num'>1.94 億</span>）與未付設備款增量（<span class='num'>0.59 億</span>）後，前九個月真實核心自由現金流約 <span class='num'>15.23 億美元</span>，比公司口徑縮水 <span class='num'>32.9%</span>。</li>
+</ul>
+<div class='st-source'>出處：PWR_2026-10-29_10-Q.pdf p9、p39；PWR_2026-02-19_10-K.pdf p113。</div>
+<h3 class='st-subhead'>2. Non-GAAP 排除項目多為常態成本，換算真實 GAAP 本益比高達 43～<span class='num'>58 倍</span>（屬「結構性口徑落差」）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>Quanta 靠連環併購長大，把併購攤銷、併購整合費和對賭款上調全當成「一次性費用」剔除並不合理，真實會計獲利比調整後少了近三成。</div></div>
+<ul class='main-list detail-block'>
+<li>依 2026 全年財測中點，調整後每股盈餘 <span class='num'>18.10 美元</span>、帳面（GAAP）每股盈餘 <span class='num'>12.77 美元</span>，兩者落差高達 <span class='num'>5.33 美元</span>（調整項吃掉 <span class='num'>29.4%</span> 獲利），其中無形資產攤銷（全年約 <span class='num'>6.87 億</span>）、股票報酬（約 <span class='num'>2.65 億</span>）、併購整合費（前九月 7,450 萬）與對賭款公允價值上調（前九月 3,620 萬）年年重複發生，本質是連環併購商業模式的常態成本。</li>
+<li>以最新收盤 <span class='num'>640.39 美元</span>換算，近四季帳面本益比高達 <span class='num'>57.95 倍</span>，2026 全年帳面本益比 <span class='num'>50.15 倍</span>，就算依同樣比例推估未來四季帳面每股盈餘約 <span class='num'>14.83 美元</span>，未來十二個月帳面本益比也達 <span class='num'>43.18 倍</span>，絕非便宜標的。</li>
+</ul>
+<div class='st-source'>出處：PWR_2026-10-29_財報新聞稿EX99.1.pdf p14；PWR_2026-10-29_財測摘要.pdf。</div>
+<h3 class='st-subhead'>3. 有效稅率小幅受惠股票報酬稅務利益，尚未出現惡性扭曲（屬「過渡順風」）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司現金繳稅誠實，但今年前九個月有效稅率壓低 <span class='num'>2.1 個百分點</span>，主要靠股價大漲帶來的員工股票稅務抵減，未來股價若回檔稅率就會彈回 <span class='num'>25%</span> 以上。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年前九個月有效稅率 <span class='num'>23.11%</span>，低於去年同期的 <span class='num'>25.22%</span>，季報明言主因是員工非現金股票報酬歸屬帶來了額外 <span class='num'>3,330 萬美元</span>的聯邦與州稅務利益（占稅前獲利 <span class='num'>1.83%</span>）。</li>
+<li>由於這項節稅效果高度仰賴股價上漲，若未來股價回檔修正，有效稅率將回歸 <span class='num'>25%</span>～<span class='num'>26%</span> 的常態區間。</li>
+</ul>
+<div class='st-source'>出處：PWR_2026-10-29_10-Q.pdf p45；PWR_2026-02-19_10-K.pdf p98。</div>
+<h3 class='st-subhead'>4. 庫藏股回購形同虛設，股東幾乎只吃到稀釋（屬「結構性資本配置偏好」）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司把絕大多數現金拿去買公司，2026 年前九個月一股都沒回購，流通股數反而淨增加，股東回報全押在併購整合不翻車。</div></div>
+<ul class='main-list detail-block'>
+<li>2025 全年公司花 <span class='num'>1.346 億美元</span>買回 <span class='num'>53.9 萬股</span>（均價 <span class='num'>249.64 美元</span>），但因併購與員工發股，2025 年底至 2026 年 9 月底流通股數不減反增 <span class='num'>105.5 萬股</span>（<span class='num'>+0.7%</span>）。</li>
+<li>今年 5 月宣布的 <span class='num'>10 億美元</span>回購額度，到 9 月底動用金額為零，前九個月發給股東的現金股利僅 <span class='num'>5,090 萬美元</span>（占自由現金流 <span class='num'>2.3%</span>）。</li>
+</ul>
+<div class='st-source'>出處：PWR_2026-02-19_10-K.pdf p101；PWR_2026-10-29_10-Q.pdf p6、p9、p31。</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史反轉對照：</strong></li>
+<li><strong class='leadin'>2008 年金融海嘯：</strong>Quanta 2009 年營收只掉 <span class='num'>12.2%</span>、毛利率還逆勢升到 <span class='num'>17.9%</span>，但股價在 2008 年 8 月到 11 月三個月內仍從 <span class='num'>33.3 美元</span>暴跌至 <span class='num'>14.1 美元</span>（累計重挫 <span class='num'>57.7%</span>）。</li>
+<li><strong class='leadin'>2015 年能源投資放緩：</strong>當年營收僅微跌 <span class='num'>2.3%</span>，股價照樣從 2014 年高點 <span class='num'>37.20 美元</span>腰斬至 <span class='num'>18.74 美元</span>（累計下跌 <span class='num'>49.6%</span>）。</li>
+<li><strong class='leadin'>2026 年同業活生生案例：</strong>對手 MasTec 從今年 5 月高點 <span class='num'>441.43 美元</span>摔到 11 月底 <span class='num'>159.63 美元</span>，累計慘跌 <span class='num'>63.8%</span>，印證工程股一旦觸發倍數重估，跌幅極其劇烈。</li>
+<li>對照之下，Claude 原報告的最傷情境（<span class='num'>20.82 美元</span> × 19.16～<span class='num'>21.24 倍</span> ＝ 399～<span class='num'>442 美元</span>，中間 <span class='num'>421 美元</span>、跌 <span class='num'>34.2%</span>）其實連 2015 年的「營收微跌、股價腰斬」都沒測到，只算得上「中度反轉」。</li>
+<li>三層壓力情境具體價位與跌幅（以最新收盤 <span class='num'>640.39 美元</span>與 52 週高點 <span class='num'>785.24 美元</span>雙對照）：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 中度反轉：</strong><span class='num'>420.00 美元</span>（較現價跌 <span class='num'>34.4%</span>，自高點累計跌 <span class='num'>46.5%</span>）</li>
+</ul>
+<li><strong class='leadin'>假設條件：</strong>2027 年財測略低於預期（未來四季 EPS 較共識 <span class='num'>21.02 美元</span>微砍 <span class='num'>4.9%</span> 至 <span class='num'>20.00 美元</span>，相當於 2026 年成長放緩至 <span class='num'>10.5%</span>），市場情緒降溫、倍數殺回 <span class='num'>21.0 倍</span>（略低於 2022 年底 <span class='num'>21.24 倍</span>）。</li>
+<li><strong class='leadin'>觸發條件：</strong>2027 年 2 月財報給的 2027 年 EPS 指引落在 20.0～<span class='num'>20.8 美元</span>，或 765kV 訂單再度遞延、合約負債開始吐回。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2. 標準循環修正：</strong><span class='num'>330.60 美元</span>（較現價跌 <span class='num'>48.4%</span>，自高點累計跌 <span class='num'>57.9%</span>）</li>
+</ul>
+<li><strong class='leadin'>假設條件：</strong>德州與地方政府限制資料中心落地、大型雲端客戶放緩建設步調，加上固定總價合約出現部分成本超支，未來四季 EPS 下修 <span class='num'>15%</span> 至 <span class='num'>17.87 美元</span>（幾乎回到 2026 年獲利水準、零成長），倍數殺回 <span class='num'>18.5 倍</span>（接近 2021 年底 <span class='num'>19.16 倍</span>與 EMCOR 十年中位數 <span class='num'>19.4 倍</span>）。</li>
+<li><strong class='leadin'>觸發條件：</strong>電力部門營業利益率跌破 <span class='num'>11%</span>、訂單餘額連續兩季季減、同業 EMCOR／MasTec 同步下修資料中心展望。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>3. 戴維斯雙殺（極端尾部風險）：</strong><span class='num'>244.44 美元</span>（較現價跌 <span class='num'>61.8%</span>，自高點累計跌 <span class='num'>68.9%</span>）</li>
+</ul>
+<li><strong class='leadin'>假設條件：</strong>AI 資料中心資本支出大幅砍單疊加大型固定總價專案爆雷虧損，未來四季 EPS 打七五折至 <span class='num'>15.77 美元</span>，倍數殺回建設潮前水準 <span class='num'>15.5 倍</span>（對照 2020 年底 <span class='num'>15.05 倍</span>與 MasTec 現價 <span class='num'>15.9 倍</span>）。</li>
+<li><strong class='leadin'>觸發條件：</strong>美國總體經濟衰退或 AI 資本支出泡沫破裂，引發大型客戶啟動短期解約條款與商譽減損。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>現在買不買（賠率與倉位態度）：</strong>【等正常回檔小試】。</li>
+<li>現價 <span class='num'>640.39 美元</span>往上到過熱賣出區下緣（<span class='num'>665 美元</span>）只剩 <span class='num'>+3.8%</span> 空間、到中段（<span class='num'>700 美元</span>）僅 <span class='num'>+9.3%</span>；但往下光殺回壓測中樞（<span class='num'>515 美元</span>）就要跌 <span class='num'>19.6%</span>，遇到中度反轉（<span class='num'>420 美元</span>）跌 <span class='num'>34.4%</span>、標準循環修正（<span class='num'>331 美元</span>）跌 <span class='num'>48.4%</span>。</li>
+<li>上檔肉少、下檔坑深，現在進場等於幫華爾街追高抬轎；空手者建議完全耐心等待，切勿在 <span class='num'>600 美元</span>以上急著建倉。</li>
+<li><strong class='leadin'>壓測後的雙軌進場區（嚴守由下往上順序：</strong>恐慌加碼 ＜ 壓測試單 ≦ 壓測中樞 ＜ 過熱賣）：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 可觸及的試單區（正常震盪有機會碰到）：</strong>470 ～ <span class='num'>515 美元</span>（對應未來四季預估本益比 22.4 ～ <span class='num'>24.5 倍</span>，較現價回檔 <span class='num'>19.6%</span> ～ <span class='num'>26.6%</span>）</li>
+</ul>
+<li><strong class='leadin'>白話推導：</strong>上緣 <span class='num'>515 美元</span>就是壓測校準中樞（<span class='num'>24.5 倍</span>），下緣 <span class='num'>470 美元</span>（<span class='num'>22.4 倍</span>）介於 2022 年底與 2023 年底倍數之間。Quanta 過去一年單月波動常達 <span class='num'>15%</span>～<span class='num'>25%</span>（例如今年 5 月 <span class='num'>785 美元</span>也曾大幅拉回），只要碰到 11 月初那類政策雜音或大盤修正，就有機會進入此區。</li>
+<li><strong class='leadin'>倉位紀律：</strong>觸及此區僅用目標倉位的 1/4 ～ 1/3 分批試單，不一次打滿，靠下方早期先跑紅線控風險。</li>
+<li><strong class='leadin'>遠距試單防踏空說明：</strong>試單區上緣 <span class='num'>515 美元</span>低於現價 <span class='num'>19.6%</span>，主因現價本身已比基本面中樞貴了約 <span class='num'>24.3%</span>（<span class='num'>30.47 倍</span> vs <span class='num'>24.5 倍</span>）。如果股價強勢不回頭，防踏空的明確出口在 2027 年 2 月中旬第四季財報：唯有公司正式給出 2027 年調整後每股盈餘指引中點達到 23.0 ～ <span class='num'>23.73 美元</span>以上（顯著超車目前 <span class='num'>21.80 美元</span>共識）、且 765kV 大案實質進單推升訂單餘額突破 <span class='num'>660 億美元</span>，<span class='num'>24.5 倍</span>中樞才會自然上移至 564 ～ <span class='num'>581 美元</span>，屆時再依新中樞重訂試單區，絕不盲目追高。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2. 極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>350 ～ <span class='num'>405 美元</span>（對應 16.7 ～ <span class='num'>19.3 倍</span>，較現價跌 <span class='num'>36.8%</span> ～ <span class='num'>45.3%</span>）</li>
+</ul>
+<li><strong class='leadin'>白話推導：</strong>落在「標準循環修正（<span class='num'>331 美元</span>）」與「中度反轉（<span class='num'>420 美元</span>）」之間，等同已經提前把獲利下修或倍數重估回 EMCOR 水準算進去，具備厚實安全邊際。此區屬於市場恐慌崩盤時的加碼備案，不當成首次進場前提。</li>
+<li><strong class='leadin'>兩種賣出時機：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 賺錢賣（過熱分批出場區）：</strong>665 ～ <span class='num'>740 美元</span>（對應 31.6 ～ <span class='num'>35.2 倍</span>，對齊 2024～2025 年底高峰過熱倍數，較現價 <span class='num'>+3.8%</span> ～ <span class='num'>+15.6%</span>）</li>
+</ul>
+<li>若已有持股，股價只要重新站上 <span class='num'>665 美元</span>（原過熱線 <span class='num'>661.71 美元</span>上方）即可開始分批減碼鎖利，逼近 <span class='num'>740 美元</span>附近大幅降倉，不賭市場永遠給 <span class='num'>35 倍</span>以上。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2. 認錯／避險賣（早期先跑紅線，中紅線就先減碼或走人，不等股價跌爛）：</strong></li>
+</ul>
+<li>紅線一（12/17 德州主管機關會議與 2027/1/12～1/19 德州州議會開議／新州長就任）：若德州實質通過或行政凍結 75 MW 以上新資料中心許可逾 6 個月，且對手或 Quanta 坦承影響德州電網與機房進度。</li>
+<li>紅線二（2027/2/11 前後 AEP 財報與 2027/2/17 前後 Quanta 第四季財報）：2027 年全年調整後每股盈餘正式指引中點低於 <span class='num'>20.82 美元</span>（連公司口頭承諾下限 <span class='num'>15%</span> 都沒達到），或第四季單季低於 <span class='num'>4.92 美元</span>。</li>
+<li><strong class='leadin'>紅線三（2027/2 中下旬第四季財報與 10-K）：</strong>訂單餘額跌破 <span class='num'>637.3 億美元</span>（季減且 765kV 仍未實質進單），或全年自由現金流低於 <span class='num'>25 億美元</span>（客戶預收款提前吐回），或電力部門營業利益率跌破 <span class='num'>10.8%</span>（固定價大案成本超支訊號）。</li>
+<li><strong class='leadin'>紅線四（2027/2 下旬 10-K 與隨時公告）：</strong>公司未守住大案紅線而爆出單筆逾 <span class='num'>1 億美元</span>固定總價專案虧損、再度舉債逾 <span class='num'>15 億美元</span>高價併購拉高槓桿破 <span class='num'>2 倍</span>，或 LUMA 案引爆逾 <span class='num'>1.5 億美元</span>應收壞帳減損。</li>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_PWR_qa_v2';
+  const TOTAL_QA = 29;
+  const TICKER = 'PWR';
+  const VAL_META = {"current": 639.64, "cheap": 446.47, "mid": 555.56, "hot": 661.71, "label": "合理偏貴", "note": "中樞採近五年預估本益比中位數 26.43 倍（不加 AI 溢價）；現價距過熱線僅 3.5%，往下空間大於往上", "scenarios": [{"name": "最傷情境 (19.16–21.24x)", "price": "$399–442", "diff": "-34.2% (中位)", "tone": "red"}, {"name": "合理中樞 (26.43x)", "price": "$555.56", "diff": "-13.1%", "tone": "blue"}, {"name": "最好情境 (31.48–35.30x)", "price": "$747–838", "diff": "+23.9% (中位)", "tone": "green"}, {"name": "華爾街目標中位", "price": "$800.00", "diff": "+25.1%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 640.39, "panic_low": 350, "panic_high": 405, "entry_low": 470, "entry_high": 515, "mid": 515, "sell_low": 665, "sell_high": 740};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
