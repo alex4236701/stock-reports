@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>GEV 投資研究閱讀儀表板｜GE Vernova Inc.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" selected>GEV — GE Vernova Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">GEV</span>
+        <span class="co-name">GE Vernova Inc.</span>
+        <span class="badge tone-amber" id="hdrZoneBadge">合理偏貴</span>
+        <span class="co-sub">奇異分拆的燃氣渦輪與電網設備龍頭（吃 AI 與電網擴建資本支出）｜2026-12-10（整合第 1～4 階段與反方壓力測試）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (11)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (37)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">基準股價（12/09 盤中）</div>
+          <div class="kpi-val">$745.00</div>
+          <div class="kpi-sub">比中樞高 16.7%｜距 7 月高點 $1,195.94 跌 37.7%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">$126.42 億</div>
+          <div class="kpi-sub">年增 26.8%（有機 +18%）｜電力 47.9%・電氣化 30.5%</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">設備 / 服務毛利率（Q3）</div>
+          <div class="kpi-val">23.4% / 26.9%</div>
+          <div class="kpi-sub">賣機器毛利一年翻倍（12.2%→23.4%），服務略降</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">前九月自由現金流</div>
+          <div class="kpi-val">$153.07 億</div>
+          <div class="kpi-sub">扣合約負債增 $195.11 億後為 -$42.04 億（靠訂金）</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">燃機合約總量（Q3 底）</div>
+          <div class="kpi-val">122 GW</div>
+          <div class="kpi-sub">正式訂單 64 GW ＋ 保留產能 58 GW（年底估 ≥130 GW）</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">未來四季預估本益比</div>
+          <div class="kpi-val">32.69 倍</div>
+          <div class="kpi-sub">分母 EPS $22.79｜正面對手西門子能源僅 19.72 倍</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$745.00</span>
+            <span class="badge tone-amber" id="valZoneBadge">合理偏貴</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $745.00</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $517.37</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$638.16</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $765.79</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:66.9%">
+          <div class="pin-tag" id="valCurPinTag">現價 $745.00</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:19.4%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:51.8%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:28.7%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:19.4%">$517.37</div>
+        <div class="ruler-tick mid-tick" style="left:44.6%">▲ 中樞 $638.16</div>
+        <div class="ruler-tick" style="left:71.3%">$765.79</div>
+      </div>
+      <div class='val-note'>中樞採 28.0 倍（對標西門子能源同成長 22.13 倍再加美股平均溢價約 27%），分母為未來四季預估 EPS $22.79；若分母打七五折僅 $17.09，現價達 43.58 倍（過熱）。</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (22.1–22.7x)</div>
+              <div class="sc-price">$469–481</div>
+              <div class="sc-diff">-35.4%~-37.1%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">便宜線門檻 (22.7x)</div>
+              <div class="sc-price">$517.37</div>
+              <div class="sc-diff">-30.6%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (28.0x)</div>
+              <div class="sc-price">$638.16</div>
+              <div class="sc-diff">-14.3%</div>
+            </div>
+            
+            <div class="sc-item tone-amber">
+              <div class="sc-name">過熱線門檻 (33.6x)</div>
+              <div class="sc-price">$765.79</div>
+              <div class="sc-diff">+2.8%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (33.6x 上限)</div>
+              <div class="sc-price">$819.46</div>
+              <div class="sc-diff">+10.0%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位 (35.1x 一年後)</div>
+              <div class="sc-price">$1,125.00</div>
+              <div class="sc-diff">+51.0%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（現價不追買；已有持股不加碼，反彈進 770～850 美元過熱區可分批減碼）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">壓測基準 2026-12-09 盤中 $745.00｜距 7 月高點 $1,195.94 回檔 -37.7%｜倍數仍達 32.69x</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$430–$480</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$540–$600</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$603.97</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$770–$850+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:70.1%">
+          <div class="pin-tag" id="stCurPinTag">現價 $745.00</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:9.9%"></div>
+          <div class="r-zone r-panic" style="width:9.6%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:11.5%"></div>
+          <div class="r-zone r-cheap" style="width:11.5%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:32.5%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:25.1%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:14.7%">$430–480</div>
+        <div class="ruler-tick green-tick" style="left:36.7%">$540–600</div>
+        <div class="ruler-tick red-tick" style="left:74.9%">$770+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:43.2%">▲ 中樞 $603.97</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$430 – $480</div>
+          <div class="az-sub">18.9–21.1x｜撿屍備案，對齊標準循環修正至原最傷情境（跌 35.6%～42.3%）</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$540 – $600</div>
+          <div class="az-sub">23.7–26.3x｜投入 1/4~1/3 倉，貼近壓測中樞以下與 Redburn 目標價 $590 重疊</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$603.97</div>
+          <div class="az-sub">26.5x｜擠掉標普科技股大盤溢價（美歐工業溢價改採 1.20x，微調 -5.4%）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$770 – $850</div>
+          <div class="az-sub">33.8–37.3x｜跨過原過熱線 $766 至提前透支一年後壓測中樞 $849</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$516</strong>
+          <span class="crash-diff">現價 -30.7%（高點 -56.8%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$428</strong>
+          <span class="crash-diff">現價 -42.5%（高點 -64.2%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$308</strong>
+          <span class="crash-diff">現價 -58.7%（高點 -74.3%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>併購紀律鬆動與攤銷拖累：砸 <span class='num'>96.14 億</span>（含原持股重估）買下的 Prolec GE 至今 GAAP 稅前仍虧 <span class='num'>1.71 億</span>，全公司商譽加無形資產達 <span class='num'>139.52 億</span>（占股東權益 <span class='num'>122.6%</span>），卻再花約 <span class='num'>90 億</span>買兩年漲價 <span class='num'>20 倍</span>的 Trench。</li><li>拿預收訂金在高點買庫藏股：前九月可用現金 <span class='num'>163.60 億</span>僅覆蓋合約負債（<span class='num'>456.69 億</span>）的 <span class='num'>35.8%</span>，公司卻以均價 <span class='num'>$885.00</span>（Q3 達 <span class='num'>$948.72</span>）買回 <span class='num'>52.96 億</span>庫藏股，每淨消滅 1 股實花 <span class='num'>$1,091.42</span>。</li><li>實付現金稅 <span class='num'>2.39 倍</span>與風電 <span class='num'>32.48 億</span>商譽雷：前九月實付現金所得稅高達 <span class='num'>26.81 億</span>（帳面稅費 <span class='num'>11.23 億</span>），Q3 常態稅率 <span class='num'>27.7%</span>；風電背負 <span class='num'>32.48 億</span>商譽，2027 年底 45X 補貼退場後恐面臨減損。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>高價訂單開始兌現：Q3 設備毛利率從去年同季 <span class='num'>12.2%</span> 跳升至 <span class='num'>23.4%</span>（新增設備邊際毛利率高達 <span class='num'>50.2%</span>），已簽約設備積壓達 <span class='num'>1,041 億美元</span>（預計兩年內認列六成），漲價單排到 2032 年交貨。</li><li>2027 年獲利預估持續上修：Q3 財報公布後分析師將 2027 年 EPS 共識從 <span class='num'>$24.61</span> 上調 <span class='num'>6.6%</span> 至 <span class='num'>$26.24</span>，執行長 12/03 亦將 Q4 新簽燃機展望調高至 15～20 GW（年底總量 ≥130 GW）。</li><li>財務體質為淨現金：帳上可用現金約 <span class='num'>163.6 億美元</span>（總現金 <span class='num'>167.64 億</span>扣 <span class='num'>4 億</span>受限現金），借款 <span class='num'>28.26 億</span>，淨現金約 <span class='num'>135 億</span>，且惠譽信評於 8 月調升至 A-。</li><li>燃機市占與規模居首：2024 年全球燃機訂單市占 <span class='num'>34%</span> 居第一（航改型與 Baker Hughes 合計約 <span class='num'>85%</span>），全球運轉中燃機約半數為 GEV 設備，帶動服務積壓達 <span class='num'>930 億美元</span>。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>自由現金流高度依賴客戶訂金：前九月 FCF <span class='num'>153.07 億</span>若扣掉合約負債增加的 <span class='num'>195.11 億</span>反為負 <span class='num'>42.04 億</span>；高盛估 2027 年新簽燃機約減半（35 GW），分析師估明年 FCF 腰斬至約 <span class='num'>83 億美元</span>。</li><li>同業擴產與券商連續降評：西門子能源與三菱重工同步擴產，12 月初 Redburn（目標價 1,200→590）與摩根大通（1,000→950）接連降評至中立，擔憂訂單與現金流見頂及 2030 年代供過於求。</li><li>電網有機成長落後與軟銀改單警訊：Q3 電氣化有機成長僅 <span class='num'>16%</span>（靠併購 Prolec 撐到 <span class='num'>51%</span>），落後西門子能源電網的 <span class='num'>36.3%</span>；軟銀 11 月認列 <span class='num'>28.5 億</span>不可退預付款損失，凸顯保留產能（58 GW）仍有變數。</li><li>風電與政策變數仍在：風電 2026 全年預估虧 4～<span class='num'>5 億美元</span>，且美國 45X 製造補貼（2025 年省下 <span class='num'>4.01 億</span>成本）將於 2027 年底退場；德州、俄亥俄新州長與電網營運商對資料中心審批亦帶來不確定性。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2027-01-01</div><div class="tl-event">新任財務長 Claire McDonough（前 Rivian CFO）正式接任，Ken Parks 於 4 月退休</div></div><div class="tl-item"><div class="tl-date">2027-01-19</div><div class="tl-event">德州新任州長就任（政見主張暫停新資料中心審批），觀察 ERCOT 併網限制變化</div></div><div class="tl-item"><div class="tl-date">2027-01-27 盤前</div><div class="tl-event">GEV 2026 Q4 財報：公布 2027 年財測、確認 Q4 新簽約是否達 15 GW 與年底總量 ≥130 GW</div></div><div class="tl-item"><div class="tl-date">2027-01-28 估</div><div class="tl-event">日立（Hitachi）Q3 財報，觀察電網設備同業成長動能</div></div><div class="tl-item"><div class="tl-date">2027-02-10～11</div><div class="tl-event">三菱重工（2/10 估）與西門子能源（2/11 確定）財報，交叉驗證燃機保留產能轉單速度</div></div><div class="tl-item"><div class="tl-date">2027 春季</div><div class="tl-event">GEV 資本市場日（日期未定），預計公布 2030 年目標與更新電力服務展望</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>結論：</strong>GE Vernova 本業正從打平變成真賺錢，但帳上的錢一大半是客戶先付的訂金，股價比 7 月高點低約三成九。第一，賣機器的毛利率一年從 <span class='num'>12.2%</span> 跳到 <span class='num'>23.4%</span>，漲價後接的單開始出貨。第二，九個月自由現金流（本業進帳扣掉投資）<span class='num'>153 億</span>，扣掉客戶訂金增加的 <span class='num'>195 億</span>反而是負的，摩根大通 12 月也以「現金流到頂」降評。第三，市場怕的事變了：執行長 12 月 3 日調高接單展望，隔天起 Redburn 和摩根大通先後降評，股價兩個交易日跌一成三。給第四階段（算合理價）：帳面獲利有一次性利益、現金靠訂金，不能用帳面本益比和今年現金流把價格推高。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>結論：</strong>對手是西門子能源（SMERY）和三菱重工（MHVIY），搶燃機和電網。GEV 和西門子能源打平、贏三菱重工。第一，GEV 鎖住的燃機量 122 GW（百萬瓩）比西門子能源多 18 GW，但 11 月軟銀退的預訂多是 GEV 的。第二，電網 GEV 長 <span class='num'>16%</span>、西門子能源 <span class='num'>36%</span>，是相對的壞事。第三，Redburn（英國券商）12 月怕燃機供過於求，改推西門子能源。給第四階段：倍數可比三菱重工高，不該比西門子能源高太多。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>結論：</strong>這季本業很強；從兩家降評的理由看，市場怕的是訂單和現金已經到頂。第一，營收和每股盈餘比預估高約 <span class='num'>5%</span> 和 <span class='num'>20%</span>，最大來源是燃氣渦輪漲價和出貨，是真本事。第二，新簽燃氣渦輪合約第三季掉到 11 GW（百萬瓩），執行長 12 月把第四季調高到 15 至 20 GW，但照分析師按他的 2027 年目標估算，明年新簽約約只有今年一半。第三，今年現金靠客戶訂金撐，明年會少很多。給第四階段（算合理價）：拿來算本益比的獲利預估可用上調後的數字，倍數不該往高給。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>結論：</strong><span class='num'>745 美元</span>在「合理偏貴」，比中樞 <span class='num'>638.16 美元</span>貴 <span class='num'>16.7%</span>，離過熱線 <span class='num'>765.79 美元</span>只差 <span class='num'>2.7%</span>；便宜線是 <span class='num'>517.37 美元</span>。中樞約 <span class='num'>28 倍</span>，是照成長差不多的西門子能源的價錢，再加美股比歐股貴的那一截。好消息：股價比財報前跌 <span class='num'>17%</span>，明年獲利預估卻調高 <span class='num'>6.6%</span>，倍數降下來是股價跌的，不是獲利變差。壞消息：兩家券商 12 月以燃機供過於求、訂單和現金到頂為由降評；如果 1 月財測讓明年預估少一成，股價約 469 至 <span class='num'>481 美元</span>，下跌空間比上漲大。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">另外查的兩件</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>GEV 快速看懂　第一階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：GEV_快速看懂_第一階段_2026-11-20.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-20 台灣時間，2026-12-09 修正並整合寫完後的大事；股價用 2026-12-07 美股收盤 731.42 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>結論：</strong>GE Vernova 本業正從打平變成真賺錢，但帳上的錢一大半是客戶先付的訂金，股價比 7 月高點低約三成九。第一，賣機器的毛利率一年從 <span class='num'>12.2%</span> 跳到 <span class='num'>23.4%</span>，漲價後接的單開始出貨。第二，九個月自由現金流（本業進帳扣掉投資）<span class='num'>153 億</span>，扣掉客戶訂金增加的 <span class='num'>195 億</span>反而是負的，摩根大通 12 月也以「現金流到頂」降評。第三，市場怕的事變了：執行長 12 月 3 日調高接單展望，隔天起 Redburn 和摩根大通先後降評，股價兩個交易日跌一成三。給第四階段（算合理價）：帳面獲利有一次性利益、現金靠訂金，不能用帳面本益比和今年現金流把價格推高。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>GE Vernova（代號 GEV）是奇異（GE）在 2024 年 4 月拆出來的發電與電網設備公司，前身是奇異的電力和再生能源部門。它以前被當成奇異的「問題兒童」：2017 到 2019 年燃氣渦輪市場崩盤，奇異電力部門營收兩年掉了三成七，分拆前一年（2023 年）全公司營業虧損還有 <span class='num'>9.23 億美元</span>。現任執行長 Scott Strazik 2018 年接手燃氣部門做重整，分拆後當執行長。最大的轉折是 AI 資料中心和電網擴建讓發電設備大缺貨，燃氣渦輪從賣不掉變成要排隊，已經賣到 2032 年交貨。</p>
+<p class='body-para'>它的設備發出全世界約 <span class='num'>25%</span> 的電（公司說法）。賣一次設備，之後幾十年還能年年收保養錢。</p>
+<p class='body-para'>最近一個月股價被兩股力量拉扯。12 月 3 日執行長在高盛的產業研討會說，第四季燃氣新簽約會有 15 到 20 GW（GW 是百萬瓩，衡量發電能力；10 月時說至少 13 GW），2027 年底總積壓訂單（已簽約、還沒交貨的訂單）至少 <span class='num'>2,500 億美元</span>，比第三季底的 <span class='num'>1,970 億</span>多約兩成七。當天股價漲 <span class='num'>2.7%</span>。隔天 Rothschild &amp; Co Redburn（英國券商）把評等降到中立，目標價從 1,200 砍到 590，理由是各家一起擴產，燃氣渦輪 2030 年代會供過於求，股價跌 <span class='num'>6.7%</span>。12 月 7 日摩根大通也降到中立，目標價 1,000 降到 950，理由是電力設備訂單和自由現金流都在到頂，客戶預付款會變少；同一天 AI 相關股一起被賣，股價再跌 <span class='num'>6.9%</span>。</p>
+<p class='body-para'>股價 <span class='num'>731.42 美元</span>（2026-12-07 美股收盤），市值約 <span class='num'>1,926 億美元</span>，比 7 月高點 1,195.94 低約 <span class='num'>39%</span>。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>故事核心是「燃氣渦輪漲價＋電網缺貨」，風電是拖油瓶，但已拖不垮全局。</div></div>
+<p class='lead-para'>先講名詞。燃氣渦輪是燒天然氣發電的大機器，像巨型噴射引擎接發電機；這是 GEV 最大的生意。營收就是賣東西收到的錢；季增率是這一季比上一季多多少。公司 2026 年起重新劃分部門，下面 2026 年的數字用新分法，2025 全年用舊分法，兩年不能直接比。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最大的金雞母，電力部門：</strong>賣燃氣、核能、水力發電設備和保養。2026 年第三季營收 <span class='num'>60.67 億美元</span>，占 <span class='num'>47.9%</span>，比上一季多 <span class='num'>10.8%</span>；2025 全年占 <span class='num'>51.3%</span>。裡面的燃氣發電一季 <span class='num'>51.17 億</span>，一年多 <span class='num'>29.6%</span>。第三季出貨 32 台燃氣渦輪，去年同季 20 台。</li>
+<li><strong class='leadin'>成長最快的新引擎，電氣化部門：</strong>賣變壓器、開關設備、高壓直流輸電（HVDC，把大量電力用直流電長距離送出去的系統）。第三季 <span class='num'>38.62 億</span>，占 <span class='num'>30.5%</span>，比上一季多 <span class='num'>6.2%</span>。一年多 <span class='num'>51%</span>，但裡面有 2 月併進來的變壓器廠 Prolec GE 約 <span class='num'>9.45 億</span>，扣掉併購和匯率，自己長的只有 <span class='num'>16%</span>。帳面上的高成長大部分是買來的，不是自己長的。</li>
+<li><strong class='leadin'>最大的拖油瓶，風電部門：</strong>陸上和離岸風機。第三季 <span class='num'>27.41 億</span>，占 <span class='num'>21.6%</span>，比上一季多 <span class='num'>35.3%</span>，但一年只多 <span class='num'>3.6%</span>。前九個月營收比去年少 <span class='num'>8%</span>，部門利潤（不扣折舊）還虧 <span class='num'>5.85 億</span>。公司全年指引是虧 4 到 <span class='num'>5 億</span>，等於預期第四季轉賺約 0.85 到 <span class='num'>1.85 億</span>（第三季已賺 <span class='num'>1.06 億</span>）。季增大是因為下半年交機集中，不是需求回來。</li>
+<li><strong class='leadin'>部門裡衰退的三小塊：</strong>電力部門裡的水力發電一年少 <span class='num'>8.0%</span>，電氣化部門裡的儲能與電力轉換少 <span class='num'>8.4%</span>、電網軟體少 <span class='num'>7.0%</span>。金額都不大，合計約 <span class='num'>12 億</span>，但說明不是每塊都在跟著 AI 熱潮走。</li>
+<li><strong class='leadin'>年年收的底，服務：</strong>保養、零件、升級，第三季 <span class='num'>43.02 億</span>，占營收 <span class='num'>34.0%</span>，一年多 <span class='num'>5.2%</span>。比上一季少 <span class='num'>7.4%</span>，公司說第三季本來就是保養最淡的一季。2025 全年服務 <span class='num'>171.34 億</span>，占 <span class='num'>45.0%</span>。就算哪天沒人買新機器，一年大約還有這 <span class='num'>170 億</span>上下的底。</li>
+<li><strong class='leadin'>兩層生意的差距在縮小：</strong>賣機器的毛利率（賣價扣掉直接成本後剩幾成）從去年同季 <span class='num'>12.2%</span> 跳到 <span class='num'>23.4%</span>，做保養反而從 <span class='num'>28.9%</span> 降到 <span class='num'>26.9%</span>。公司說第三季是第一批「漲價後接的單」開始出貨的一季。保養還是比較賺，但以前靠保養養機器，現在機器本身也開始賺了。</li>
+<li><strong class='leadin'>地區沒拆開：</strong>10-Q 沒有單獨揭露各地區營收；公司只說電氣化的設備訂單在北美一年翻倍，北美是這波需求的中心。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>它吃的是全世界蓋電廠、蓋電網的錢，不是賣電的錢；電價漲跌不直接影響它，蓋不蓋電廠才影響它。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游是零件和原料供應商：</strong>財報沒列主要供應商名單。看得到的例子是變壓器用的套管（變壓器上像絕緣柱的零件，讓電線安全接進去），公司說大多向外買。其中最大供應商之一 Trench（德國的高壓電網零件廠）10 月談好要被 GEV 用約 <span class='num'>90 億美元</span>買下。</li>
+<li><strong class='leadin'>下游是電力公司、電廠開發商、政府和資料中心：</strong>公司說燃氣客戶約 100 家、分布 25 國，八成是傳統電力客戶、兩成是資料中心。真實例子：Homer City（賓州一座原本燒煤、改建成燃氣的大電廠）11 月已收到前兩台 7HA.02 燃氣渦輪（GEV 最高效率的大型 HA 機種）。印度 Barmer（拉賈斯坦邦的地名）高壓直流輸電案第四季會入帳約 <span class='num'>15 億美元</span>訂單。軟銀在俄亥俄的資料中心電廠，執行長 12 月 3 日說合約不到 8 GW（百萬瓩）、照常進行，現金已收超過五成，2028、2029 年才大量出貨。</li>
+<li><strong class='leadin'>電梯廠商：</strong>它像賣電梯的公司，先賣最難做的大設備，再簽二、三十年的保養約。公司說每 1 GW 的 HA 渦輪，頭 20 年大約帶來 <span class='num'>5 億美元</span>保養收入。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>短期的定價權有毛利率數字撐；長期要看對手擴產後價格會不會鬆，12 月已有券商押「會鬆」。</div></div>
+<p class='lead-para'><strong class='leadin'>對手照業務挑：</strong>電力部門最大，對手是西門子能源和三菱重工（旗下三菱電力）；電氣化對手是日立旗下的電網設備公司日立能源，和西門子能源；風電對手是丹麥風機廠 Vestas。日立同時是 GEV 核能事業的合資夥伴，雙方合做小型模組化核反應爐（SMR，比傳統核電廠小、可在工廠先做好模組的反應爐）。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>有數字證據的，市占第一：</strong>產業刊物 Gas Turbine World（燃氣渦輪產業雜誌）引用市場統計機構 McCoy 的數字，2024 年全球燃氣渦輪訂單 GEV 約占 <span class='num'>34%</span>，三菱 <span class='num'>27%</span>、西門子能源 <span class='num'>24%</span>，三家合計約八成五。第一的原因是老客戶多：執行長說全球運轉中的燃氣渦輪大約一半是它的，電廠擴建常找原廠。航改型渦輪（從飛機引擎改來的小型渦輪，開機快）GEV 和油服設備商 Baker Hughes（美國油田設備公司）合計約占 <span class='num'>85%</span>（2024 年，Turbomachinery 雜誌引顧問說法）。</li>
+<li><strong class='leadin'>有數字證據的，毛利率一路往上：</strong>最近四季帳面毛利率是 2025 年第四季 <span class='num'>21.2%</span>、2026 年第一季 <span class='num'>19.1%</span>、第二季 <span class='num'>21.3%</span>、第三季 <span class='num'>24.6%</span>。第一季掉了一次，但沒有連兩季下滑。</li>
+<li><strong class='leadin'>公司自己說的，漲價能力：</strong>第三季燃氣訂單每瓩（每 1 千瓦發電能力）價格比 2025 年第四季高兩成以上，全年訂單價格比 2025 年高約五成。但公司也說，第三季高一部分是因為貴的航改型機種比重高，第四季每瓩價格會比第三季低。公司沒揭露實際出貨單價；賣機器毛利率翻倍和漲價單出貨的時間點對得上。</li>
+<li><strong class='leadin'>公司自己說的，客戶綁很緊：</strong>保留產能協議（SRA，客戶先付錢預訂未來的生產排程，還不是正式訂單）的訂金，媒體轉述公司說法是不退款。拿一件事實對：軟銀 11 月 10 日說它改了採購策略，認列 <span class='num'>37 億美元</span>損失，其中約 <span class='num'>28.5 億</span>是付給設備商、拿不回的預付款。華爾街日報報導，軟銀退掉的渦輪預訂多數是 GEV 的；GEV 對 CNBC（美國財經電視台）說這對它沒有財務影響，留下的俄亥俄合約照常。這說明訂金收得到，但也說明預訂的客戶會改主意。</li>
+<li><strong class='leadin'>裂縫在 2030 年後：</strong>西門子能源說燃氣渦輪產能 2030 財年（2029 年 10 月到 2030 年 9 月）前要加五成以上，三菱重工也說要倍增產能，GEV 自己也要從每年約 20 GW（百萬瓩）擴到 30 GW。燃機市場顧問公司 Dora Partners 說，150 到 300 MW（百萬瓦，1 GW＝1,000 MW）的機種強勁到 2028 年，2029 年起有下滑風險。Redburn 12 月 4 日降評時說，燃氣渦輪 2030 年代會大幅供過於求。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>已是淨現金、利潤率快速爬升的公司，但現金一大半是客戶的錢；景氣一反轉，營收掉三、四成是有前例的。</div></div>
+<p class='lead-para'>先講名詞。營業利益率是營收扣掉所有營業成本和費用後剩幾成；自由現金流是營業現金流減掉蓋廠買設備的錢（這裡含內部使用軟體，不含併購）。下面都是帳面數字，不是公司的「調整後」數字。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收在加速：</strong>2023 到 2025 年 <span class='num'>332.39 億</span>、<span class='num'>349.35 億</span>、<span class='num'>380.68 億</span>，年增 <span class='num'>5.1%</span>、<span class='num'>9.0%</span>。2026 年第三季 <span class='num'>126.42 億</span>，一年多 <span class='num'>26.8%</span>，扣掉併購和匯率是 <span class='num'>18%</span>。執行長 12 月 3 日說 2026 全年營收約 <span class='num'>470 億</span>。</li>
+<li><strong class='leadin'>利潤剛起飛：</strong>帳面毛利率三年 <span class='num'>14.5%</span>、<span class='num'>17.4%</span>、<span class='num'>19.8%</span>，第三季 <span class='num'>24.6%</span>。營業利益率三年負 <span class='num'>2.8%</span>、<span class='num'>1.3%</span>、<span class='num'>3.6%</span>，第三季 <span class='num'>11.0%</span>。從賠錢走到真賺錢，主因是燃氣漲價單開始出貨。</li>
+<li><strong class='leadin'>帳面淨利被一次性利益灌水：</strong>前九個月淨利 <span class='num'>66.87 億</span>，裡面有 <span class='num'>39.92 億</span>是 Prolec 從持股一半變全買時，把原本那一半重新估價的稅前利益，還有出售 Proficy（工業軟體業務）的 <span class='num'>3.66 億</span>。這兩筆不是本業賺的，以後不會再有。</li>
+<li><strong class='leadin'>自由現金流要打折：</strong>三年 <span class='num'>4.42 億</span>、<span class='num'>17.00 億</span>、<span class='num'>37.10 億</span>。2026 前九個月 <span class='num'>153.07 億</span>，但同期客戶訂金和預收款（財報叫合約負債）多了 <span class='num'>195.11 億</span>，扣掉反而是負約 <span class='num'>42 億</span>。今年的現金幾乎都是客戶先付的錢，等機器交了，這些錢就變成營收，不會再流進來；摩根大通 12 月降評就是看這點。</li>
+<li><strong class='leadin'>現金與借款：</strong>現金 <span class='num'>167.64 億</span>，其中約 <span class='num'>4 億</span>是奇異分拆時轉來、限定處理舊官司用的受限現金，扣掉約 <span class='num'>163.6 億</span>；沒有股票型投資。借款 <span class='num'>28.26 億</span>（含租賃與其他借款），淨現金約 <span class='num'>135 億</span>。</li>
+<li><strong class='leadin'>應收帳款長得比營收快一點，但不算地雷：</strong>應收帳款（賣了還沒收到的錢）從去年底 <span class='num'>98.03 億</span>到 <span class='num'>115.87 億</span>，多 <span class='num'>18.2%</span>。季營收從 <span class='num'>109.56 億</span>到 <span class='num'>126.42 億</span>，多 <span class='num'>15.4%</span>。應收略快，但期間併進 Prolec，差距不大。</li>
+<li><strong class='leadin'>股東回饋很大方：</strong>2025 年股利 <span class='num'>2.75 億</span>加買回 <span class='num'>33.16 億</span>，占當年自由現金流 <span class='num'>96.8%</span>。2026 前九個月股利 <span class='num'>4.06 億</span>加買回 <span class='num'>52.96 億</span>，占 <span class='num'>37.3%</span>。流通股一年從 <span class='num'>2.713 億</span>股降到 <span class='num'>2.647 億</span>股，少 <span class='num'>2.45%</span>。</li>
+<li><strong class='leadin'>景氣循環的壞情況參考：</strong>上一輪谷底在 2017 到 2019 年。奇異電力部門營收從 <span class='num'>294 億美元</span>掉到 <span class='num'>186 億</span>（少 <span class='num'>37%</span>），2018 年部門利潤率是負 <span class='num'>3.6%</span>；當時奇異股價一年腰斬。GEV 那時還沒上市，這是同一批工廠和產品的前身。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>動能都有訂單數字撐，風險都在 2028 年以後；最該盯 1 月 27 日財報的燃氣新簽約有沒有到 15 GW（百萬瓩）。</div></div>
+<p class='body-para'><strong class='leadin'>三大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>漲價單開始出貨：</strong>燃氣已下單加保留產能共 122 GW（百萬瓩），年初才 83 GW，公司說年底至少 130 GW，2027 年底至少 150 GW（其中至少 90 GW 是正式訂單）。公司把 2026 年電力部門利潤率指引調到 <span class='num'>19%</span> 到 <span class='num'>21%</span>。</li>
+<li><strong class='leadin'>電網缺貨：</strong>電氣化的設備積壓訂單 <span class='num'>422 億</span>，一年多六成；今年資料中心相關訂單已超過 <span class='num'>60 億</span>。執行長說第四季會是電氣化全年接單最多的一季。</li>
+<li><strong class='leadin'>保養越收越多：</strong>服務積壓約 <span class='num'>930 億</span>；運轉中加已簽約的 HA（GEV 最高效率的大型燃氣渦輪）機組，2027 年底會至少 400 台。核能方面，田納西河谷管理局的 Clinch River（田納西州的核電預定地）小型核反應爐拿到建造許可，是更遠的選擇權。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>三大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>保留產能不轉單：</strong>軟銀式「改採購」變多，積壓和訂金都會縮，而今年現金流正靠訂金撐。這件事細節見下面地雷健檢的客戶集中。</li>
+<li><strong class='leadin'>風電繼續失血：</strong>公司給的 2026 年風電 EBITDA（扣利息、稅、折舊攤提前的利潤）是虧 <span class='num'>4 億</span>到 <span class='num'>5 億</span>。美國陸上市場還弱，45X 補貼 2027 年底結束，英國離岸風場 Dogger Bank（英國外海、全球最大的離岸風場）還有一年要做。</li>
+<li><strong class='leadin'>對手擴產加政治反彈：</strong>2028 年後價格和需求未必像現在這麼好。12 月兩家券商降評，說的就是這個擔心。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>稀釋、控制權沒問題；客戶集中、借款與資金、重大事件各有一半要盯，最該盯的是保留產能能不能轉成訂單。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋，沒問題：</strong>稀釋是公司多發股票讓每股變薄。流通股一年少 <span class='num'>2.45%</span>，靠買回。股票報酬費用前九個月 <span class='num'>1.94 億</span>，占營收 <span class='num'>0.59%</span>；同類工業設備公司的比例沒查到（查了股價網站 StockAnalysis 上伊頓（美國電氣設備公司）的現金流量表，沒列這一項），單看不到 <span class='num'>1%</span> 不算高。沒有可轉債（可換成股票的債券）。</li>
+<li><strong class='leadin'>控制權與關係人，沒問題：</strong>一股一票，董事和高管禁止質押股票；關係人交易只有兩位主管的家人受僱於公司。內部人最近一年在市場上賣出約 <span class='num'>1.2 萬股</span>、約 <span class='num'>1,154 萬美元</span>，沒有人買進，執行長沒在市場賣；金額相對市值很小。</li>
+<li><strong class='leadin'>客戶集中，部分有問題：</strong>10-K、10-Q 都沒寫最大客戶占比，最大的燃氣客戶是誰、占多少都沒揭露。好的一半是客戶約 100 家、分散 25 國。要盯的一半是保留產能：58 GW 的保留產能能不能取消、訂金占多少，公司都沒揭露，只有媒體轉述「不退款」。執行長 12 月 3 日說軟銀合約照常進行，但這只是一個客戶。下一個檢查點是 1 月 27 日第四季財報，看保留產能有沒有照公司說的轉成訂單。</li>
+<li><strong class='leadin'>借款與資金，部分有問題：</strong>公司債最早 2031 年才到期，信評在 8 月被信評公司惠譽調升到 A-，借款這半沒問題。要盯的是表外承諾（不在資產負債表上、但之後要付錢或負責的承諾）：替客戶與合資公司做的保證 <span class='num'>7.31 億</span>；奇異分拆前替 GEV 的合約開的保證，還對應約 <span class='num'>54 億</span>義務，出事時 GEV 要負責。美國國稅局正在查奇異 2016 到 2020 年的稅，GEV 有分攤的風險，金額公司說估不出來。不能取消的採購承諾，10-Q 沒揭露；2025 年底的未折現租約共 <span class='num'>10.03 億</span>。</li>
+<li><strong class='leadin'>最近一年重大事件，部分有問題：</strong>2 月花 <span class='num'>52 億美元</span>現金買下 Prolec 另一半，沒發新股、股東沒被稀釋，代價是現金少了一塊。10 月宣布用約 <span class='num'>80 億</span>歐元（約 <span class='num'>90 億美元</span>）買 Trench（高壓電網零件廠），打算一半現金一半借款（約借 <span class='num'>45 億</span>），也不發新股，預計 2027 年底完成，還要歐盟和美國反壟斷核准。12 月 9 日查了美國聯邦貿易委員會（ftc.gov）提前結束公告、MLex 和新聞，都沒看到審批進度或反對意見；拿不到核准要付解約費，金額沒揭露。官司方面，和 Vineyard Wind（美國麻州外海的離岸風場）的糾紛 9 月已和解。6 月有一家 Vision Sphere Labs（原告公司，公開資料看不出主要業務）在德州聯邦法院告 GEV 專利侵權，Justia（美國法院案件查詢網站）的案件頁沒寫求償金額。11 月 20 日搜美國國際貿易委員會（USITC）337 調查，沒有對手告 GEV 的案子。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>政府決定裡風電補貼確定會沒，資料中心審批是最大的未知數；經營團隊一年內換財務長、風電負責人和離岸風電主管，要看新人接不接得穩。</div></div>
+<p class='lead-para'><strong class='leadin'>政府決定（不算進上面的地雷健檢）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>關稅：</strong>已定案。公司估 2026 年關稅成本扣掉合約保護後不到 <span class='num'>1 億美元</span>。下一個決定是美國對風電設備的 232 關稅結果（以國安理由加的關稅），逐字稿和新聞都沒寫日期。</li>
+<li><strong class='leadin'>風電製造補貼 45X：</strong>已定案會結束。2025 年這筆補貼讓風電成本少了 <span class='num'>4.01 億美元</span>；2025 年的稅改法案規定，2027 年底以後賣出的風電零件不再適用。這等於風電 2028 年起少一筆約 <span class='num'>4 億</span>的成本補助，以 2025 年金額粗估。</li>
+<li><strong class='leadin'>資料中心審批：</strong>只是政見和行政暫停。德州現任州長 8、9 月已暫停部分資料中心的電網和空污審批，這已生效。11 月 3 日選舉，民主黨拿下國會兩院（2027 年 1 月就任），德州州長當選人 Hinojosa 進一步主張全面暫停新資料中心審批（還沒就任），俄亥俄州長當選人 Acton 主張有條件暫停。公司說燃氣合約約兩成是資料中心，財報和逐字稿沒算對營收的影響。民主黨國會對 45X 和資料中心的正式立場，新聞搜尋沒看到；分析師（Glenmede，美國投資管理公司）說，國會有機會檢討資料中心設備一次全額抵稅的優惠。選後隔天 GEV 跌 <span class='num'>9.3%</span>，再隔天又跌 <span class='num'>7.5%</span>。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>經營團隊：</strong>Strazik 從 2018 年帶燃氣部門，2024 年分拆起當執行長，委託書和新聞都沒寫接班安排。財務長 Ken Parks 2027 年 4 月退休，1 月 1 日起由前 Rivian（美國電動車廠）財務長 Claire McDonough 接任。風電執行長 Vic Abate 也會在 1 月交棒給前 Prysmian（義大利電纜大廠）高管 Hakan Ozmen（新任風電執行長）。12 月 1 日 Andreas Johansson（離岸風電產品主管）離職，產業媒體 Recharge 報導公司內部公告，之後不再爭取新的離岸風電訂單（報導說中國市場除外），公司沒有公開說明。</p>
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到的是：</strong>漲價訂單排到 2032 年、執行長 12 月還調高接單展望、利潤率才剛起飛、手上有淨現金還在大買回，股價從高點跌三成九是被政治、軟銀和券商降評嚇出來的。看空的人看到的是：保留產能不是正式訂單、現金是客戶的錢、今年現金流就是高峰（摩根大通的說法）、對手一起擴產，2017 年那種「以為需求永遠在」的錯，奇異自己就犯過一次。真正的分歧是年底預計 130 GW（百萬瓩）的燃氣訂單加保留產能，到底有多少會在 2027、2028 年照原價變成營收，以及 2030 年以後還有沒有人接著買。</p>
+<p class='body-para'>想看它和西門子能源、三菱重工實際比起來誰強，下一步請打「對手比較」；不比對手就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">重點卡</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">三家各像什麼</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">0、這次比誰？為什麼是這兩家</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">1、產品與技術：誰的機器比較好？</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">2、客戶與搶單：誰把客戶綁得比較緊？</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">3、成長：誰長得比較快？</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">4、賺錢能力：誰比較會賺？</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">5、財務體質與研發花多少：誰的口袋比較深…</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">6、經營團隊與賺的錢怎麼用：誰在掌舵，錢…</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-11" data-target="s2-sec-11">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>GEV 快速看懂　第二階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：GEV_快速看懂_第二階段_2026-11-20.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-11-20 台灣時間，2026-12-09 修正並整合寫完後的大事；這一階段比的是財報與訂單，沒有用到股價；對手財報都是 2026-11-06、11-11 公布的最新一份）</li><li>財年對照：</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card content-panel">
+              
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>GEV：</strong>財年就是日曆年，第三季是 2026 年 7 到 9 月。</li>
+<li><strong class='leadin'>西門子能源：</strong>財年是 10 月到隔年 9 月，2026 財年第四季也是 2026 年 7 到 9 月。</li>
+<li><strong class='leadin'>三菱重工：</strong>財年是 4 月到隔年 3 月，上半年是 2026 年 4 到 9 月。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>結論：</strong>對手是西門子能源（SMERY）和三菱重工（MHVIY），搶燃機和電網。GEV 和西門子能源打平、贏三菱重工。第一，GEV 鎖住的燃機量 122 GW（百萬瓩）比西門子能源多 18 GW，但 11 月軟銀退的預訂多是 GEV 的。第二，電網 GEV 長 <span class='num'>16%</span>、西門子能源 <span class='num'>36%</span>，是相對的壞事。第三，Redburn（英國券商）12 月怕燃機供過於求，改推西門子能源。給第四階段：倍數可比三菱重工高，不該比西門子能源高太多。</p>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">GE Vernova（GEV）像燃機界的龍頭車廠</div>
+              <div class="comp-body">大型、小型燃氣渦輪都賣，美國客戶最多，賣完再收幾十年保養費。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">西門子能源（美股存託憑證代號 SMERY，德國代號 ENR）像兩條腿都粗的德國對手</div>
+              <div class="comp-body">燃機和電網設備各占營收三成多，電網比 GEV 強。它 2020 年從德國西門子集團拆出來，2026 年 12 月 1 日起和旗下風電公司西門子歌美颯一起改用新品牌 Omterra，上市公司名稱暫時沒變。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">三菱重工（美股存託憑證代號 MHVIY，東京代號 7011）像技術派的日本工程師</div>
+              <div class="comp-body">燃機效率做到世界頂尖，但燃機只占全公司營收兩成多，其餘是核能、國防、航太。</div>
+            </div>
+            </div><div class='takeaway'><span class='tk-icon'>◆</span><div>先認識主角。燃氣渦輪是燒天然氣發電的巨型引擎，接上發電機就能發電；這是三家正面對打的主戰場。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，GEV 贏在燃機訂單加保留產能 122 GW（西門子能源 104 GW）、以燃機為主的電力部門利潤率 <span class='num'>21.4%</span>（西門子能源燃氣服務約 <span class='num'>17.5%</span>）、淨現金約 <span class='num'>135 億美元</span>（西門子能源約 <span class='num'>87 億</span>、三菱重工約 <span class='num'>56 億</span>）；輸在電網營收自己只長 <span class='num'>16%</span>，西門子能源長 <span class='num'>36%</span>，現金也比較靠客戶訂金。</div></div>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>0、這次比誰？為什麼是這兩家</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>燃機兩家都比，電網只比西門子能源；這兩家加起來，就是 GEV 在主戰場最怕的兩種人。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先找戰場：</strong>GEV 第三季營收裡，電力部門約占四成八（燃氣發電單獨就占約四成），電氣化（變壓器、開關、輸電系統這些電網設備）約三成，風電約兩成二。三塊都超過兩成，最大的是燃機。</li>
+<li><strong class='leadin'>GEV 是多業務公司，所以只比最大的兩個戰場：</strong>燃機和電網。這是工業設備，第 1 題看產品線與技術，第 2 題看訂單、積壓和交期。</li>
+<li><strong class='leadin'>西門子能源兩個戰場都打：</strong>它 2026 財年營收裡，燃氣服務部門（賣燃機加保養）占 <span class='num'>32.8%</span>，電網部門占 <span class='num'>31.9%</span>。GEV 年報競爭段在電力和電氣化兩份名單都點名它。它代表的威脅是「每個戰場都跟你一樣大」。</li>
+<li><strong class='leadin'>三菱重工在燃機正面打：</strong>它的燃氣複循環事業（GTCC，就是賣燃機電廠）上半年營收 <span class='num'>5,871 億</span>日圓，占全公司 <span class='num'>23.3%</span>；GEV 年報也點名它旗下的三菱電力。它代表的威脅是「技術一樣強，而且曾經把你擠下第一名」。</li>
+<li><strong class='leadin'>合作關係：</strong>2026-11-20 查了三家的新聞稿和合資消息，沒查到兩家和 GEV 有合作或共同投標。</li>
+<li><strong class='leadin'>這次沒比的：</strong>日立（東京代號 6501）旗下的日立能源是電網強者，同時和 GEV 合資做核能，但電網已經有西門子能源；Vestas（丹麥風機公司）只在風電打，風電是 GEV 最小的戰場。</li>
+<li><strong class='leadin'>期間與會計：</strong>西門子能源第四季和 GEV 第三季同一段，不差月份；三菱重工上半年比 GEV 第三季多涵蓋前三個月。兩家都用國際會計準則（IFRS，歐洲和日本大公司常用的會計規則），GEV 用美國會計準則，帳面數字只看量級和方向。</li>
+<li><strong class='leadin'>匯率：</strong>三菱重工用它自己揭露的上半年平均匯率，<span class='num'>1 美元</span>兌 158.1 日圓。西門子能源財報沒寫平均匯率，要換美元時借用 GEV 10 月宣布收購電網零件公司 Trench 時用的 1 歐元兌 <span class='num'>1.12 美元</span>，只看量級。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>1、產品與技術：誰的機器比較好？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>GEV 的技術沒有獨家，優勢在型號齊、裝機多；第一名兩年前還是三菱重工，不能把 GEV 當壟斷來估值。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>效率紀錄三家輪流拿：</strong>熱效率是燒同樣的天然氣能變出多少電，越高越省燃料，有金氏世界紀錄可對照。GEV 的 HA（GEV 的大型燃機機種）2016、2018 年各拿過一次。三菱重工的 JAC（三菱重工的大型燃機機種）2023 年在日本東北電力上越電廠拿到 <span class='num'>63.62%</span>。西門子能源的 HL（西門子能源的大型燃機機種）2024 年在英國 Keadby 2（英國的燃氣電廠）拿到 <span class='num'>64.2%</span>，是查得到最新的紀錄。</li>
+<li><strong class='leadin'>型錄上打平：</strong>三家最新型號的複循環效率（燃機排出的熱再推蒸汽渦輪多發一次電）都寫超過 <span class='num'>64%</span>，這是公司說法，但和紀錄方向一致：技術同一級。</li>
+<li><strong class='leadin'>GEV 贏在型號最齊：</strong>航改型渦輪是從飛機引擎改來的小型機，開機快，資料中心很愛用。GEV 和 Baker Hughes（美國油服設備公司）賣的航改型 2024 年合計約占八成五市場。真實例子：Crusoe（AI 雲端公司）2026 年 9 月報導向 GEV 訂了 29 台 35 MW（百萬瓦，1,000 MW 是 1 GW）的航改型機。西門子能源航改型訂單從 2024 財年的 0 台變成 2026 財年的 30 台，才剛重新打回這個市場。</li>
+<li><strong class='leadin'>市占第一會換人：</strong>產業刊物 Gas Turbine World（燃機業界刊物）引用 McCoy（能源設備市場統計公司）的接單容量統計，2024 年全球燃機接單 GEV <span class='num'>34%</span>、三菱重工 <span class='num'>27%</span>、西門子能源 <span class='num'>24%</span>。GEV 第一，原因是大小型號都賣、美國客戶多。但三菱重工引用同一家統計說，它 2022、2023 年是第一，2023 年占 <span class='num'>36%</span>。西門子能源自己算 2024 到 2026 財年（10 MW 以上、不含油氣用途）約占三成。查了 Gas Turbine World、三家財報簡報和新聞（2026-11-20），2025 年的三家市占查不到。</li>
+<li><strong class='leadin'>電網西門子能源比較強：</strong>西門子能源說它在直流輸電（HVDC，把大量電力長距離送出去的系統）、變電站、變壓器、開關設備都是第一名，這是公司說法。它的電網積壓訂單（已簽約還沒交貨的單）<span class='num'>520 億</span>歐元，約 <span class='num'>580 億美元</span>；GEV 電氣化積壓約 <span class='num'>460 億美元</span>。</li>
+<li><strong class='leadin'>官司雙向查過：</strong>西門子能源和三菱重工的財報都沒點名 GE。過去出過事：2019 年 Dominion（美國維吉尼亞州的電力公司）招標燃機電廠，西門子能源美國子公司拿到 GE 和三菱重工的保密報價，壓低價格搶下標案。GE 2021 年提告、同年和解；西門子能源美國子公司 2024 年認罪，付 <span class='num'>1.04 億美元</span>。GE 和西門子能源旗下風電公司西門子歌美颯的風機專利官司，2023 年和解並互相授權。查了美國國際貿易委員會（USITC）案件和法院新聞（2026-11-20），沒查到三家現在還在打的案子。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對西門子能源平手。燃機的市占和型號 GEV 贏，電網和最新效率紀錄西門子能源贏。對三菱重工，GEV 贏。效率打平，但 2024 年市占和航改型 GEV 都領先。</p>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>2、客戶與搶單：誰把客戶綁得比較緊？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>GEV 綁進排程的燃機量最多，但軟銀退單顯示這些量不全是穩的，西門子能源也正用保留產能追上來；明年兩家誰轉單轉得快，比誰簽得多更重要。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>保留產能是新的綁人方法：</strong>保留產能協議（SRA）是客戶先付錢卡位工廠排程，還不是正式訂單。GEV 第三季燃機已下單 64 GW（GW 是百萬瓩，1 GW 約是一座大型電廠的發電能力）、保留 58 GW，合計 122 GW。這一季它新簽 11 GW（8 GW 保留、3 GW 正式訂單），還把 13 GW 保留轉成正式訂單；公司說 2026 年底合計至少 130 GW。</li>
+<li><strong class='leadin'>西門子能源在追：</strong>同樣是 7 到 9 月，西門子能源新接正式燃機訂單只有約 2 GW、保留轉單是 0，但新增保留 14 GW。到 9 月底它已下單 65 GW、保留 39 GW，合計 104 GW，公司說這 39 GW 會在 2027 財年（2026 年 10 月到 2027 年 9 月）轉成訂單。要注意，西門子能源寫明它的 GW 含複循環裡汽輪機的容量，GEV 沒寫怎麼算，兩邊只能看量級。</li>
+<li><strong class='leadin'>三菱重工這半年接得比較少：</strong>三菱重工沒揭露保留產能。它上半年接大型燃機 19 台、8 GW，去年同期是 23 台、10 GW；大型燃機積壓 83 台、37 GW。GEV 光正式訂單就比它多約七成，但兩邊都沒寫 GW 怎麼算，只看量級。</li>
+<li><strong class='leadin'>軟銀退單是警訊：</strong>軟銀 2026 年 11 月 10 日說改了發電設備採購策略，認列 <span class='num'>37 億美元</span>損失，其中約 <span class='num'>28.5 億</span>是拿不回的預付款；華爾街日報報導，退掉的燃機預訂多數是 GEV 的。GEV 對 CNBC（美國財經電視台）說沒有財務影響，執行長 12 月 3 日說它和軟銀的合約不到 8 GW、已收超過五成現金、照常在 2028 到 2029 年出貨。兩邊說法對不上：報導說退的多是 GEV 的，GEV 說合約照常；退的是保留還是正式訂單，兩邊都沒公布。三菱重工執行長在 11 月 6 日法說說，它兩年來沒有客戶取消訂單，2024、2025 年燃機新單 <span class='num'>94%</span> 來自電力公司和獨立發電商。</li>
+<li><strong class='leadin'>三家都拿到大單：</strong>GEV 有 Crusoe 的 29 台航改型。西門子能源接到 Taweelah（阿布達比的電廠）3 台 HL 大型機。三菱重工拿下 Tallgrass（美國能源基礎建設公司）在 Cheyenne（美國懷俄明州城市）的電力中心 2 台 M501JAC（三菱重工 JAC 系列的大型機），替一座大型資料中心供約 1,150 MW 的電（三菱電力 2026 年 5 月公布）。</li>
+<li><strong class='leadin'>西門子能源也用長約綁電網客戶：</strong>2026 年 11 月 30 日它和沙烏地國營電力公司 Saudi Energy 簽 7 年、約 <span class='num'>14 億</span>歐元的變壓器與電抗器框架協議（這是 7 年內預計下單的總量，不是今年的訂單），並投資約 <span class='num'>1.4 億</span>歐元擴建當地工廠。</li>
+<li><strong class='leadin'>客戶集中都不嚴重：</strong>GEV 財報沒有占營收一成以上的客戶，公司說燃機客戶約 100 家、兩成是資料中心。西門子能源說和資料中心有關的積壓約 <span class='num'>150 億</span>歐元，不到總積壓一成。三菱重工最大客戶是日本防衛省，2025 年度占營收約兩成，但那是國防生意，不是燃機。GEV 和西門子能源的資料中心數字口徑不同，不能直接比高低。</li>
+<li><strong class='leadin'>Trench 會改變電網的綁法：</strong>Trench 做變壓器套管（讓高壓電線安全接進變壓器的絕緣零件）。西門子能源 2024 年才用約 <span class='num'>4.01 億</span>歐元把它賣給私募基金 Triton，GEV 2026 年 10 月 28 日宣布用約 <span class='num'>80 億</span>歐元（約 <span class='num'>90 億美元</span>，一半現金一半借款）買下，預計 2027 年底完成；GEV 說這價格是 Trench 2028 年預估調整後 EBITDA（扣利息、稅、折舊攤提前的利潤）的 <span class='num'>13 倍</span>。兩年價格差約 <span class='num'>20 倍</span>，查了雙方新聞稿都沒說明原因。Trench 和 GEV、日立能源、西門子能源都簽了長期供貨框架協議。買下後，西門子能源有一部分零件要向對手買；這對 GEV 是籌碼，也會是反壟斷審批被追問的地方。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對西門子能源平手。GEV 鎖住的總量大、轉單也快；西門子能源這一季新增的保留 14 GW 比 GEV 的 8 GW 多，電網還有沙烏地這類長約。對三菱重工，GEV 贏，但贏在量不在穩。GEV 正式訂單多約七成；三菱重工客戶九成以上是電力公司、兩年沒有取消，綁得比較穩。</p>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>3、成長：誰長得比較快？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>GEV 的燃機成長大多還鎖在訂單裡，要等工廠產能放大才變成營收；電網則是同期營收成長確實落後西門子能源（<span class='num'>16%</span> 對 <span class='num'>36.3%</span>）。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>燃機營收 GEV 反而最慢：</strong>同樣看 7 到 9 月，GEV 燃氣發電營收年增 <span class='num'>29.6%</span>，西門子能源燃氣服務扣掉匯率和併購後年增 <span class='num'>31.2%</span>。三菱重工燃氣複循環上半年年增 <span class='num'>37.4%</span>，主因是新機出貨變多：售後服務占它燃機營收的比例從 <span class='num'>51%</span> 降到 <span class='num'>42%</span>。GEV 的卡點是工廠產能，公司說 2026 年第三季才做到年產 20 GW，2028 年 24 GW。</li>
+<li><strong class='leadin'>電網差最多：</strong>GEV 電氣化（電網設備部門）扣掉 2 月併進來的 Prolec GE（墨西哥變壓器廠，原本和 GEV 各半合資）後，營收年增 <span class='num'>16%</span>；西門子能源電網扣掉匯率後年增 <span class='num'>36.3%</span>，是 GEV 的兩倍多。差距是積壓轉營收的時間差還是丟單，查了兩家財報和法說都沒說明。</li>
+<li><strong class='leadin'>接單 GEV 最猛：</strong>GEV 電力部門第三季訂單扣掉併購匯率後年增 <span class='num'>178%</span>。西門子能源燃氣服務第四季訂單只多 <span class='num'>7.8%</span>，全年多 <span class='num'>45.9%</span>。三菱重工燃氣複循環上半年訂單多 <span class='num'>9.0%</span>。</li>
+<li><strong class='leadin'>對需求的看法不一樣：</strong>三菱重工執行長 11 月 6 日估，未來五年全球燃機需求一年平均約 70 GW，今年各家合計約 100 GW 是特別旺、不會一直這樣。GEV 執行長 12 月 3 日則把第四季燃機新簽約展望從至少 13 GW 調高到 15 到 20 GW，說 2027 年底至少 150 GW 已簽約。</li>
+<li><strong class='leadin'>明年的目標：</strong>西門子能源 2027 財年（2026 年 10 月到 2027 年 9 月）燃氣服務營收要多 <span class='num'>24%</span> 到 <span class='num'>26%</span>，電網多 <span class='num'>22%</span> 到 <span class='num'>24%</span>。三菱重工 2026 年度（到 2027 年 3 月）燃氣複循環營收目標 1.28 兆日圓，比上一年度多 <span class='num'>29%</span>。GEV 還沒給 2027 年指引，今年電力部門有機營收（扣掉併購和匯率）指引是多 <span class='num'>19%</span> 到 <span class='num'>21%</span>；下一個檢查點是 2027 年 1 月 27 日第四季財報。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對西門子能源，GEV 輸。兩個戰場營收都長得比較慢，西門子能源明年的目標也比 GEV 今年的指引高。對三菱重工平手。營收三菱重工快，訂單 GEV 快很多。</p>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>4、賺錢能力：誰比較會賺？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>GEV 近兩年漲價後接的燃機訂單開始出貨，賺得最多（以燃機為主的電力部門 <span class='num'>21.4%</span>，西門子能源燃氣服務約 <span class='num'>17.5%</span>），但西門子能源的目標顯示它還會往上追，這個領先不會一直這麼大。</div></div>
+<p class='lead-para'>先講名詞。毛利率是賣價扣掉直接成本後剩幾成；營業利益率是再扣掉管銷和研發後剩幾成。EBITDA 是扣利息、稅、折舊攤提之前的利潤，GEV 的部門利潤用這個。西門子能源的部門利潤叫「扣特殊項目前利潤」，是扣過折舊、但排除一次性項目的利潤，所以同樣的生意會比 EBITDA 低一點。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>整家公司帳面差不多：</strong>GEV 第三季毛利率 <span class='num'>24.6%</span>、營業利益率 <span class='num'>11.0%</span>。西門子能源第四季毛利率 <span class='num'>22.1%</span>、營業利益率 <span class='num'>13.0%</span>，但裡面有一筆航改型渦輪資產「減損迴轉」（以前認列的損失沖回來變成獲利），約 <span class='num'>1.84 億</span>歐元，扣掉後營業利益率粗算約 <span class='num'>11.6%</span>。三菱重工上半年毛利率 <span class='num'>21.6%</span>，事業利益率（三菱重工自己定義的本業利潤）<span class='num'>9.9%</span>。</li>
+<li><strong class='leadin'>燃機 GEV 最會賺：</strong>GEV 電力部門第三季 EBITDA 率 <span class='num'>21.4%</span>。西門子能源燃氣服務第四季扣特殊項目前利潤率 <span class='num'>16.0%</span>；它 2025 財年燃氣服務的折舊攤提約占營收 <span class='num'>1.5%</span>，加回去約 <span class='num'>17.5%</span>，還是比 GEV 低約 <span class='num'>4 個百分點</span>。三菱重工能源系統部門上半年事業利益率 <span class='num'>12.9%</span>，扣掉燃煤氣化電廠的 <span class='num'>700 億</span>日圓損失後約 <span class='num'>19.2%</span>；但這個部門還有核能和航空引擎，燃機單獨的利潤率沒揭露。</li>
+<li><strong class='leadin'>電網西門子能源比較賺：</strong>西門子能源電網第四季扣特殊項目前利潤率 <span class='num'>20.1%</span>，換成 EBITDA 率是 <span class='num'>20.6%</span>；GEV 電氣化 EBITDA 率 <span class='num'>19.1%</span>。</li>
+<li><strong class='leadin'>風電拖累不一樣大：</strong>西門子歌美颯 2026 財年剛好打平；GEV 風電今年指引是 EBITDA 虧 <span class='num'>4 億</span>到 <span class='num'>5 億美元</span>。</li>
+<li><strong class='leadin'>對手的目標往上追：</strong>西門子能源燃氣服務的利潤率目標是 2027 財年 <span class='num'>18%</span> 到 <span class='num'>20%</span>、2030 財年 <span class='num'>25%</span> 到 <span class='num'>27%</span>；GEV 今年電力部門 EBITDA 率指引是 <span class='num'>19%</span> 到 <span class='num'>21%</span>。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>判決：</strong>對西門子能源平手。燃機 GEV 贏約 <span class='num'>4 個百分點</span>，電網和風電西門子能源贏。對三菱重工，GEV 贏。全公司毛利率 <span class='num'>24.6%</span> 比 <span class='num'>21.6%</span> 高 <span class='num'>3 個百分點</span>；三菱重工能源系統部門扣掉一次性損失後約 <span class='num'>19.2%</span>，仍比 GEV 電力部門 <span class='num'>21.4%</span> 低。</p>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少：誰的口袋比較深？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>GEV 口袋最深（淨現金約 <span class='num'>135 億美元</span>，西門子能源約 <span class='num'>87 億</span>、三菱重工約 <span class='num'>56 億</span>），但其中一大塊是客戶的錢；機器交了，訂金就變成營收，不會再流進來。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>淨現金 GEV 最多：</strong>GEV 現金 <span class='num'>167.64 億美元</span>，扣掉約 <span class='num'>4 億</span>不能自由動用的受限現金，再減借款 <span class='num'>28.26 億</span>，淨現金約 <span class='num'>135 億</span>。西門子能源調整後淨現金 <span class='num'>78 億</span>歐元，約 <span class='num'>87 億美元</span>。三菱重工現金 1.71 兆日圓、借款類負債約 0.82 兆，淨現金約 <span class='num'>8,862 億</span>日圓，約 <span class='num'>56 億美元</span>。信用評等（評等公司給的還債能力分數）GEV 是惠譽 A-，西門子能源是標普 BBB+（標普的評等級別）、穆迪 Baa1（穆迪的同級寫法），兩者是同一級，都比 A- 低一級；三菱重工的評等這次沒比。</li>
+<li><strong class='leadin'>現金都靠訂金，GEV 最依賴：</strong>自由現金流是本業賺進的現金減掉蓋廠買設備的錢。它占營收的比例，GEV 九個月 <span class='num'>46.3%</span>、西門子能源全年 <span class='num'>18.1%</span>、三菱重工上半年 <span class='num'>13.0%</span>。但三家都有一大塊來自合約負債（客戶先付的訂金和預收款）增加。扣掉這塊後，GEV 是負 <span class='num'>42 億美元</span>，三菱重工是負 <span class='num'>1,021 億</span>日圓，只有西門子能源還剩正 <span class='num'>21.76 億</span>歐元。西門子能源的現金比較是自己賺的。</li>
+<li><strong class='leadin'>研發金額 GEV 不輸：</strong>GEV 九個月研發 <span class='num'>9.96 億美元</span>，占營收 <span class='num'>3.0%</span>；西門子能源全年 <span class='num'>11.83 億</span>歐元，占 <span class='num'>2.7%</span>。比例差不多；西門子能源換成美元約 <span class='num'>13.25 億</span>，GEV 九個月的金額已是它全年的七成五。三菱重工上半年 <span class='num'>1,414 億</span>日圓，約 <span class='num'>8.9 億美元</span>，占營收 <span class='num'>5.6%</span>，但這數字含客戶委託研發和國防。</li>
+<li><strong class='leadin'>股票獎勵都不大：</strong>GEV 占營收 <span class='num'>0.59%</span>，西門子能源 <span class='num'>0.28%</span>，三菱重工半年報沒單獨列。</li>
+<li><strong class='leadin'>股數：</strong>GEV 流通股一年少 <span class='num'>2.45%</span>。西門子能源第四季加權股數比去年同季少 <span class='num'>3.75%</span>，縮得更快。三菱重工幾乎不變，11 月才宣布最多 <span class='num'>3,000 億</span>日圓的買回。</li>
+<li><strong class='leadin'>季底後沒有發債或增資：</strong>查了 GEV 在美國證管會的申報（10 月 28 日財報後只有一份大股東持股申報）、西門子能源投資人關係的股票與債券頁、三菱重工社債明細頁和新聞（2026-12-09），三家都沒查到 9 月底以後新發債或增資。GEV 為 Trench 要借約 <span class='num'>45 億美元</span>，2027 年底完成交易前才會用到。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對西門子能源平手。GEV 錢多、信評高；西門子能源現金品質好、股數縮得更快。對三菱重工，GEV 贏。淨現金是它的兩倍多，股數也在變少。</p>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用：誰在掌舵，錢往哪裡去？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三家都在擴產加回饋股東，沒有人亂花錢；GEV 的差別是押更多在併購，Trench 能不能順利過審就是考題。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>GEV 的執行長最懂燃機起死回生：</strong>Scott Strazik（GEV 執行長）2018 年起帶奇異（GE）燃機部門重整，2024 年分拆後當執行長；財務長 2027 年 1 月換人。</li>
+<li><strong class='leadin'>西門子能源的執行長坐最久：</strong>Christian Bruch（西門子能源執行長）2020 年分拆時上任，合約延到 2030 年 4 月。</li>
+<li><strong class='leadin'>三菱重工的社長是燃機工程師：</strong>伊藤榮作 2025 年 4 月才上任，在高砂工廠做了約 30 年燃機開發。</li>
+<li><strong class='leadin'>接班：</strong>三家都沒有創辦人；2026-11-20 查了三家官網和新聞，都沒查到公開的接班安排。</li>
+<li><strong class='leadin'>GEV 押最多在併購：</strong>買回授權加到 <span class='num'>200 億美元</span>，2025 到 2028 年資本支出 <span class='num'>60 億美元</span>，還有 Prolec GE 和 Trench 兩筆大併購。</li>
+<li><strong class='leadin'>西門子能源押最多在回饋股東：</strong>每股股利從 0.70 歐元調到 2.30 歐元，2027 到 2030 財年預計發給股東超過 <span class='num'>250 億</span>歐元；工廠投資 2025 到 2030 財年約 <span class='num'>40 億</span>歐元。</li>
+<li><strong class='leadin'>三菱重工押在擴產：</strong>宣布最多 <span class='num'>3,000 億</span>日圓買回，2027 年度起規劃約 <span class='num'>5,000 億</span>日圓投資燃機擴產，含高溫零件產能。</li>
+<li><strong class='leadin'>股東結構：</strong>GEV 一股一票，第一階段查過委託書。西門子能源以前的母公司西門子集團，持股 2026 年 9 月降到 <span class='num'>4.98%</span>，已沒有控股股東。三菱重工：2026-11-20 查了公司股東資料和新聞，沒查到控股股東。</li>
+<li><strong class='leadin'>西門子能源有污點：</strong>上面那件偷報價案，美國子公司 2024 年認罪，還有三年的保護管束。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對西門子能源平手。西門子能源執行長在位久、合約長，但有偷報價的污點；GEV 花錢比較積極，併購是押注也是風險。對三菱重工平手。伊藤懂燃機，但剛上任一年半，三菱重工的錢還要分給國防和核能。</p>
+<p class='body-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏的兩點：</strong>第一，燃機訂單加保留產能（客戶付錢卡位）122 GW，比西門子能源 104 GW 多；2024 年接單市占 GEV <span class='num'>34%</span>、三菱重工 <span class='num'>27%</span>、西門子能源 <span class='num'>24%</span>（Gas Turbine World 引 McCoy），GEV 第一，原因是大小型號都賣、美國客戶多。第二，以燃機為主的電力部門利潤率 <span class='num'>21.4%</span> 比西門子能源燃氣服務約 <span class='num'>17.5%</span> 高，淨現金約 <span class='num'>135 億美元</span>也比兩家多。</li>
+<li><strong class='leadin'>輸的兩點：</strong>第一，電網營收成長 <span class='num'>16%</span> 對 <span class='num'>36.3%</span>、EBITDA 率 <span class='num'>19.1%</span> 對 <span class='num'>20.6%</span>，都輸西門子能源。第二，燃機營收年增 <span class='num'>29.6%</span>，比西門子能源 <span class='num'>31.2%</span>、三菱重工 <span class='num'>37.4%</span> 都慢，現金又最靠客戶訂金（扣掉訂金增加後自由現金流是負 <span class='num'>42 億美元</span>）。</li>
+<li><strong class='leadin'>總分：</strong>對西門子能源 0 勝 5 平 1 輸；對三菱重工 4 勝 2 平 0 輸。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong>發電設備不太靠這個，客戶買的是機器本身。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>GEV、西門子能源、三菱重工：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>GEV 中：</strong>賣完機器再收幾十年保養費，客戶付訂金卡位；但 11 月軟銀退掉的燃機預訂裡多數是 GEV 的，大客戶退得掉。</li>
+<li><strong class='leadin'>西門子能源 中：</strong>電網有沙烏地 7 年框架協議這類長約，燃機保留 39 GW；前面六題沒有比 GEV 更強的證據。</li>
+<li><strong class='leadin'>三菱重工 中：</strong>客戶九成以上是電力公司，兩年沒有取消訂單（公司說法）；但 2024 年接單第一被 GEV 搶走，客戶會在三家之間換。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低；看整家公司在燃機和電網兩個戰場加起來的量）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>GEV 強：</strong>2024 年燃機接單市占 <span class='num'>34%</span>，電力部門利潤率 <span class='num'>21.4%</span> 比西門子能源燃氣服務約 <span class='num'>17.5%</span> 高。</li>
+<li><strong class='leadin'>西門子能源 強：</strong>燃機市占 <span class='num'>24%</span> 比三菱重工低，但加上電網積壓 <span class='num'>520 億</span>歐元，兩個戰場都大，電網利潤率比 GEV 高。</li>
+<li><strong class='leadin'>三菱重工 中：</strong>燃機市占 <span class='num'>27%</span>，但沒有大電網生意，燃機只占全公司營收 <span class='num'>23.3%</span>，錢要分給國防和核能。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>GEV 中：</strong>HA 機種拿過兩次效率紀錄，但三家型錄效率都超過 <span class='num'>64%</span>，技術沒有獨家。</li>
+<li><strong class='leadin'>西門子能源 中：</strong>HL 機種 2024 年拿到最新的效率紀錄 <span class='num'>64.2%</span>，但美國子公司偷報價認罪，品牌有污點。</li>
+<li><strong class='leadin'>三菱重工 中：</strong>JAC 機種 2023 年效率紀錄 <span class='num'>63.62%</span>，技術同一級。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>總評：</strong>GEV 在燃機三強裡接單市占第一（<span class='num'>34%</span>，三菱重工 <span class='num'>27%</span>、西門子能源 <span class='num'>24%</span>），但不是甩開對手的那種強；跟西門子能源基本上打平，GEV 的護城河四類沒有一類比西門子能源強。</p>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住比三菱重工高倍數的：</strong>燃機訂單量、燃機利潤率和淨現金，護城河的規模優勢判強。</li>
+<li><strong class='leadin'>該打折的：</strong>電網落後西門子能源，營收成長和明年目標也比不上西門子能源，現金又靠訂金。所以 GEV 的倍數不該比西門子能源高太多。</li>
+<li><strong class='leadin'>第四階段已做過：</strong>算便宜、合理、過熱三個價位那一階段 2026-11-20 已交稿，這次不重算。軟銀退的預訂多是 GEV 的、三菱重工估需求會從今年約 100 GW 降到一年約 70 GW、Redburn 12 月 4 日以 2030 年代燃機供過於求為由把 GEV 降到中立（同日把西門子能源升到買進），三件都讓燃機領先能撐多久變得更不確定，所以中樞不該往上調。但這三件是看法和單一客戶，不是訂單大量取消；GEV 執行長 12 月 3 日還調高第四季新簽約展望。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>西門子能源正用保留產能（客戶付錢卡位）追上來，這一季新增 14 GW。Trench 方面，GEV 說會繼續供貨給 Trench 原有客戶，但這還不是寫進合約的條款；審批時若被要求寫死，綁住對手的效果就會打折。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li>GEV 年底燃機合約有沒有到至少 130 GW、第四季新簽有沒有 15 到 20 GW、2027 年指引：2027 年 1 月 27 日第四季財報。</li>
+<li><strong class='leadin'>西門子能源 39 GW 保留產能轉單多少、電網成長：</strong>2027 年 2 月 11 日它的 2027 財年第一季財報。</li>
+<li><strong class='leadin'>三菱重工大型燃機接單有沒有回升：</strong>2027 年 2 月初第三季財報（去年是 2 月 4 日公布，今年日期還沒公布）。</li>
+<li><strong class='leadin'>西門子能源 2026 財年年報：</strong>2026 年 12 月 10 日公布，補讀業務、部門、訴訟三段。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-11" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到的是：</strong>GEV 燃機鎖住的量最多、賺得最多，近兩年漲價後接的訂單才剛開始出貨，執行長 12 月還把第四季新簽約展望調高到 15 到 20 GW；工廠產能一放大，營收成長就會追上對手，口袋又最深，可以邊擴產邊買回。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到的是：</strong>技術沒有獨家，第一名兩年前還是三菱重工；西門子能源電網跑得更快，燃機也在用保留產能追。三家一起擴產，三菱重工自己估未來五年需求一年只有約 70 GW，Redburn 12 月因此把 GEV 降到中立、改推西門子能源。軟銀退的預訂又多數是 GEV 的，而 GEV 的現金最靠訂金，一旦客戶不再搶著付訂金，現金流掉得最快。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧是：</strong>GEV 的燃機領先，撐不撐得過三家擴產完的 2028 年以後；電網追不追得上西門子能源。下一批答案在 2027 年 1 月 27 日 GEV 第四季財報（年底至少 130 GW 有沒有到、2027 年指引）、2 月初三菱重工第三季、2 月 11 日西門子能源 2027 財年第一季（39 GW 轉單了多少）。</p>
+<p class='body-para'>四個階段都做過了；如果覺得新事件讓燃機前景變了，可以打「GEV 重算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、這季超標，是漲價出貨的真本事，還是一…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、新簽燃機合約第三季砍半，是需求到頂還…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、自由現金流一季 54 億，有多少是客…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>GEV 快速看懂　第三階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：GEV_快速看懂_第三階段_2026-12-09.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-09 台灣時間；股價用 2026-12-08 美股收盤 739.55 美元；財報 2026-10-28 美股盤前公布）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>結論：</strong>這季本業很強；從兩家降評的理由看，市場怕的是訂單和現金已經到頂。第一，營收和每股盈餘比預估高約 <span class='num'>5%</span> 和 <span class='num'>20%</span>，最大來源是燃氣渦輪漲價和出貨，是真本事。第二，新簽燃氣渦輪合約第三季掉到 11 GW（百萬瓩），執行長 12 月把第四季調高到 15 至 20 GW，但照分析師按他的 2027 年目標估算，明年新簽約約只有今年一半。第三，今年現金靠客戶訂金撐，明年會少很多。給第四階段（算合理價）：拿來算本益比的獲利預估可用上調後的數字，倍數不該往高給。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>營收、獲利、全年財測全面超標還上調，到 12 月 8 日股價卻比財報前一天低 <span class='num'>17.4%</span>，市場在怕什麼？從兩家券商降評的理由看，市場怕的不是這份成績單，而是燃機訂單和客戶訂金已經到頂（這是推論，跌幅不能全算在這件事上）；財報裡新簽約放慢，照全年財測減掉前三季倒算，第四季現金流也驟降，給了這個擔心理由。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>哪一季：</strong>GE Vernova（GEV，奇異拆出來的發電與電網設備公司）2026 年第三季（7 到 9 月），10 月 28 日美股開盤前公布。</li>
+<li><strong class='leadin'>公布當天跑輸：</strong>前一天收 <span class='num'>895.08 美元</span>，當天跌 <span class='num'>1.9%</span>；標普 500 指數漲 <span class='num'>0.28%</span>。</li>
+<li><strong class='leadin'>到 12 月 8 日的總帳：</strong>收 <span class='num'>739.55 美元</span>，比財報前一天跌 <span class='num'>17.4%</span>。同期標普 500 跌 <span class='num'>6.0%</span>。</li>
+<li><strong class='leadin'>比同類股：</strong>工業類股基金（XLI，追蹤標普 500 裡的工業股）同期只跌 <span class='num'>0.7%</span>。GEV 跌得比大盤和工業股都多，第一階段找到兩件可能有關的事：11 月 3 日（台灣是 4 日）美國期中選舉後，有州長當選人主張暫停新資料中心許可；11 月 10 日軟銀公布調整美國資料中心的發電設備採購，媒體報導退掉一部分燃機預訂。</li>
+<li><strong class='leadin'>期間公司的新消息：</strong>沒有新的重大事件申報（8-K，美國公司發生大事要交的報告）。12 月 3 日執行長在高盛的產業研討會調高第四季接單展望，當天股價漲 <span class='num'>2.7%</span>。</li>
+<li><strong class='leadin'>兩家降評：</strong>12 月 4 日 Rothschild &amp; Co Redburn（英國券商）以「燃機會供過於求」降評，股價跌 <span class='num'>6.7%</span>；12 月 7 日摩根大通以「訂單和現金流到頂」降評，股價再跌 <span class='num'>6.8%</span>，媒體說同天 AI 相關股一起被賣（資料中心是 GEV 燃機的新客戶）。</li>
+</ul>
+<p class='body-para'>先講幾個名詞。共識是追蹤這檔股票的分析師預估平均值。財測是公司自己預告今年會做到多少。GW（百萬瓩）是發電能力的單位，一 GW 約一座大型核電機組。調整後 EBITDA 是扣掉折舊、利息、稅和一次性項目之前的本業獲利，GEV 拿它當主要利潤指標。自由現金流是本業收進來的現金，扣掉蓋廠買設備的錢後剩下的。</p>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、這季超標，是漲價出貨的真本事，還是一次性？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>是真本事。和去年比，成長最大的來源是燃氣渦輪（燒天然氣發電的大型機器，簡稱燃機）漲價和出貨，其次是買來的變壓器廠；一次性項目估計每股只有約 <span class='num'>0.24 美元</span>。這讓第四階段的獲利預估站得住。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>成績單全面超標：</strong>營收 <span class='num'>126.42 億美元</span>，比共識 <span class='num'>120.1 億</span>高 <span class='num'>5.3%</span>。帳面（照會計準則、沒有調整過）稀釋每股盈餘 <span class='num'>4.81 美元</span>，比共識 <span class='num'>4.01 美元</span>高約兩成；稀釋是把員工認股等會變成股票的也算進股數。GEV 不公布調整後每股盈餘，只能帳面對帳面比。</li>
+<li><strong class='leadin'>利潤率大跳：</strong>調整後 EBITDA 率 <span class='num'>15.4%</span>，去年同季約 <span class='num'>8.1%</span>，多 <span class='num'>7.3 個百分點</span>。</li>
+<li><strong class='leadin'>燃氣發電是最大引擎：</strong>營收比去年同季多 <span class='num'>26.73 億</span>，燃氣發電（電力部門裡最大的一塊）就多 <span class='num'>11.69 億</span>、占 <span class='num'>43.7%</span>。燃機出貨 32 台，去年同季 20 台。真實例子：賓州的 Homer City（燒煤改燒天然氣的大電廠）9 月下旬已收到並裝好前兩台 HA（GEV 最高效率的大型燃機機種），業主 11 月 17 日公告。</li>
+<li><strong class='leadin'>漲價看得到：</strong>電力部門 EBITDA 多 <span class='num'>6.46 億</span>，占調整後 EBITDA 增加額的 <span class='num'>57.1%</span>，公司說是漲價和出貨量帶動，沒拆各多少。燃機設備新訂單的每千瓦價格，第三季比 2025 年第四季高兩成以上，一部分是因為小型的航改機（飛機引擎改的燃機）占比較高；公司 10 月預估今年全年新訂單價格比去年約高五成。</li>
+<li><strong class='leadin'>買來的一大塊：</strong>Prolec GE（2 月買下另一半股權的墨西哥變壓器廠）帶來 <span class='num'>9.45 億</span>營收、占總增加 <span class='num'>35.4%</span>。電氣化部門扣掉它只多約 <span class='num'>3.5 億</span>。</li>
+<li><strong class='leadin'>一次性很小：</strong>第三季開始把部分退休金負債移轉給保險公司認列的利益、出售業務股權的利益，扣掉重組和分拆費用，淨額每股約 <span class='num'>0.24 美元</span>（四項一律照 <span class='num'>21%</span> 扣稅的估算）。扣掉後每股約 <span class='num'>4.57 美元</span>，比共識高約一成四；但共識是帳面數字，沒有同口徑的調整後版本，只能粗比。</li>
+<li><strong class='leadin'>稅率只影響和去年比：</strong>稅率從去年同季 <span class='num'>39.2%</span> 降到 <span class='num'>27.7%</span>。今年如果照去年稅率算，每股盈餘會少約 <span class='num'>0.77 美元</span>；換個算法，把去年改用今年稅率，去年每股盈餘會多約 <span class='num'>0.31 美元</span>。兩種算法都說明年增有一部分是去年基期偏高；共識預估的是今年的數字，所以和共識比的超標不用再扣這筆。</li>
+<li><strong class='leadin'>弱的地方是保養：</strong>服務毛利率從 <span class='num'>28.9%</span> 降到 <span class='num'>26.9%</span>，因為服務成本漲得比營收快；公司說第三季是保養最淡的一季，零件優先給新機出貨。</li>
+<li><strong class='leadin'>問答沒給數字的一題：</strong>高盛分析師問下半年的電力利潤率能不能當 2027 年起點，執行長說「沒有理由不這樣看」，但沒給數字；要等 1 月財報給 2027 年財測。</li>
+<li><strong class='leadin'>全年財測第四次上調：</strong>營收 465 至 <span class='num'>475 億</span>，原本 455 至 <span class='num'>465 億</span>。</li>
+<li><strong class='leadin'>利潤率財測也上調：</strong>調整後 EBITDA 率 <span class='num'>13.5%</span> 至 <span class='num'>14.5%</span>，原本 <span class='num'>12%</span> 至 <span class='num'>14%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、新簽燃機合約第三季砍半，是需求到頂還是只是節奏？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>短期看是節奏，第四季又拉回 15 至 20 GW（百萬瓩）；但照公司給的 2027 年目標算，明年新簽約會比今年少，燃機訂單的高峰看起來就在今年。這是第四階段倍數不往高給的主要理由。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第三季明顯放慢：</strong>新簽燃機合約 11 GW，含正式訂單和保留產能協議（SRA，客戶先付訂金卡位，還不是正式訂單）；第二季 20 GW、第一季 21 GW；去年同季略高於 12 GW。比上季少 <span class='num'>45%</span>，比去年同季少約一成。</li>
+<li><strong class='leadin'>合約總量還在長：</strong>燃機合約總量 122 GW，上季 116 GW；其中正式訂單 64 GW，保留產能 58 GW。已在賣 2032 年交貨的產能。</li>
+<li><strong class='leadin'>12 月 3 日拉回來：</strong>執行長在高盛研討會說，第四季新簽約會有 15 至 20 GW，10 月說的是「至少 13 GW」；年底合約總量會超過 130 GW，10 月新聞稿已說至少 130 GW。照這樣算，2026 全年新簽約約 67 至 72 GW（前三季 52 GW 加第四季）。</li>
+<li><strong class='leadin'>照目標算明年約一半：</strong>執行長說 2027 年底合約總量至少 150 GW、其中至少 90 GW 是正式訂單。高盛分析師當場估算，這代表 2027 年要新簽約 35 GW 左右，大約是今年的一半（不是 150 減 130 的 20 GW，因為明年還有一批機組出貨、會從合約總量移出）。執行長沒否認這個數，只說訂單會比較不平均，要看客戶願不願意現在就訂 2033 年的貨；他也說過去一年已經上調合約目標約六次，意思是他的目標常常偏保守。</li>
+<li><strong class='leadin'>兩家降評的理由和這件事有關：</strong>Redburn 12 月 4 日說，各家燃機廠一起擴產，供過於求會一直到 2030 年代，對手開特彼勒（Caterpillar，美國重機廠，也做發電用燃機）也在擴產。摩根大通 12 月 7 日說電力部門訂單已到頂。</li>
+<li><strong class='leadin'>問答說「沒有」，兩週後軟銀就公布調整採購：</strong>10 月法說會，摩根士丹利問客戶會不會退出保留產能，執行長說沒有。兩週後軟銀公布調整美國資料中心採購，媒體報導退掉一部分燃機預訂（第一階段講過）；GEV 被退多少、什麼時候接到通知，兩家都沒公布。執行長 12 月 3 日說，軟銀留下的俄亥俄合約不到 8 GW、照常進行，合約現金已收超過一半，比一般客戶先付的兩成高。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、自由現金流一季 54 億，有多少是客戶先付的訂金？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>比全部還多。這季合約負債（主要是客戶先付的訂金）增加的錢，比自由現金流還多；照公司對 2027 年的說法推算，明年自由現金流會比今年少很多，分析師共識也是明年只剩今年一半左右。第四階段不能用今年的現金流把價格推高。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>單季：</strong>自由現金流 <span class='num'>54.09 億</span>，去年同季 <span class='num'>7.32 億</span>。同一季合約負債（主要是客戶先付、貨還沒交的訂金，報表上和遞延收入算同一項）多 <span class='num'>58.16 億</span>，扣掉後約負 <span class='num'>4.07 億</span>。公司沒有單獨公布實收訂金，這是扣掉整個項目後的估算。前九個月扣掉後約負 <span class='num'>42 億</span>，第一階段講過。</li>
+<li><strong class='leadin'>第四季倒算驟降：</strong>照全年財測 160 至 <span class='num'>170 億</span>倒算，第四季自由現金流只剩 <span class='num'>6.93 億</span>至 <span class='num'>16.93 億</span>。</li>
+<li><strong class='leadin'>比去年還少：</strong>去年第四季是 <span class='num'>18.09 億</span>。公司 7 月說過，下半年現金流會比上半年少很多，因為保留產能轉成訂單時，訂金早在保留時就收了。10 月法說會沒有分析師追問這件事。</li>
+<li><strong class='leadin'>公司說的明年：</strong>執行長 12 月 3 日說，2027 年自由現金流至少會比調整後 EBITDA 多一點。今年的自由現金流財測約是今年調整後 EBITDA（照財測算約 <span class='num'>62.78 億</span>至 <span class='num'>68.88 億</span>）的 <span class='num'>2.5 倍</span>。他沒給明年比例的上限；就算明年自由現金流是 EBITDA 的 <span class='num'>1.25 倍</span>，EBITDA 也要長到今年的約 <span class='num'>2 倍</span>，自由現金流才追得上今年。這是推算，公司沒說明年會少；分析師共識是今年約 <span class='num'>168 億</span>、明年約 <span class='num'>83 億</span>。</li>
+<li><strong class='leadin'>訂金的來源：</strong>執行長說，客戶平均在交貨前約 6 年就先付燃機合約的兩成。明年新簽約如果只剩一半，新進來的訂金也會變少，這就是摩根大通說「現金流到頂」的原因。</li>
+<li><strong class='leadin'>錢先拿去買回：</strong>執行長說，第四季到 12 月 3 日流通股已經少了超過 <span class='num'>2%</span>，大多在 11 月買回。9 月底帳上現金 <span class='num'>167.64 億</span>（含約 <span class='num'>4 億</span>限定用途的現金）、借款 <span class='num'>28.26 億</span>，淨現金約 <span class='num'>139.38 億</span>，扣掉限定用途的約 <span class='num'>135.38 億</span>；要買的 Trench（德國高壓電網零件廠）約 <span class='num'>90 億</span>，一半要借錢，預計 2027 年底完成。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母（第四階段拿來算本益比的獲利預估）：</strong>2027 年每股盈餘共識 <span class='num'>26.24 美元</span>（12 月 8 日），財報前約 <span class='num'>24.61 美元</span>（約 10 月 9 日），上調 <span class='num'>6.6%</span>；2027 年營收共識 <span class='num'>536.6 億</span>。2026 年全年每股盈餘共識含第一季 Prolec 的一次性利益（買下另一半時，把原本持有的一半重新估值），不能拿來和 2027 年比（附錄第 4 題）。</li>
+<li><strong class='leadin'>合理價中樞往便宜調的候選理由：</strong>照分析師按公司 2027 年目標估算，明年新簽燃機合約約只有今年一半；兩家券商降評的理由是訂單到頂和供過於求，不是這個推算（第 2 題）。</li>
+<li><strong class='leadin'>風險：</strong>照公司說法推算，明年自由現金流會比今年少很多，今年的現金流不能當常態（第 3 題）。</li>
+<li><strong class='leadin'>現金借款股數：</strong>9 月 30 日流通股 <span class='num'>2.6468 億</span>股（10-Q 季報封面），第四季到 12 月 3 日又少了超過 <span class='num'>2%</span>，第四階段要用最新股數；淨現金約 <span class='num'>139.38 億</span>（扣掉限定用途現金約 <span class='num'>135.38 億</span>），Trench（要買的德國電網零件廠）約 <span class='num'>90 億</span>待付，其中約一半借款（第 3 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <p class='lead-para'>2027 年 1 月 27 日美股盤前公布 2026 年第四季（10 到 12 月）。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>燃機新簽約：</strong>第四季低於 15 GW（百萬瓩），就是沒做到執行長 12 月 3 日說的下限；年底合約總量低於 130 GW，就是沒做到 10 月新聞稿說的「至少 130 GW」。</li>
+<li><strong class='leadin'>營收：</strong>照全年財測倒算，第四季要有 <span class='num'>134.16 億</span>以上，低於就是全年財測下限沒做到；共識 <span class='num'>139.7 億</span>。</li>
+<li><strong class='leadin'>利潤：</strong>照全年財測下限倒算，第四季調整後 EBITDA 要有 <span class='num'>21.89 億</span>以上。</li>
+<li><strong class='leadin'>現金：</strong>照全年財測倒算，第四季自由現金流要有 <span class='num'>6.93 億</span>以上；另看 2027 年自由現金流財測是不是真的高於 EBITDA。</li>
+<li><strong class='leadin'>2027 年財測：</strong>營收財測中間值低於共識 <span class='num'>536.6 億</span>，代表分析師的預估要往下修。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>從降評理由看，市場怕的不是這份成績單，而是訂單和訂金已經到頂；股價財報後跌 <span class='num'>17.4%</span>，比大盤多跌 <span class='num'>11 個百分點</span>。</p>
+<p class='body-para'><strong class='leadin'>看多的人會說：</strong>利潤率才剛起飛，調整後 EBITDA 率一季跳到 <span class='num'>15.4%</span>，漲價單要出貨到 2032 年；執行長 12 月又把第四季新簽約調高到 15 至 20 GW（百萬瓩），分析師把 2027 年每股盈餘預估調高 <span class='num'>6.6%</span>。</p>
+<p class='body-para'><strong class='leadin'>看空的人會說：</strong>今年最亮的現金是客戶訂金，照公司目標算明年新簽約約只有今年一半，訂金跟著變少；Redburn 說對手一起擴產會供過於求，摩根大通說訂單和現金都到頂。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧是：</strong>你看的是已經簽下的合約（正式訂單會照高價出貨到 2032 年，保留產能還沒轉成正式訂單），還是新簽約和訂金的速度。前者撐住到 2032 年的出貨和獲利，後者決定 2032 年以後還有沒有這麼好，也決定明年的現金。第一個答案在 2027 年 1 月 27 日的第四季財報：第四季有沒有簽到 15 GW、2027 年自由現金流財測多少。</p>
+<p class='body-para'>要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、真正的分歧：燃機新簽約掉一半，會不會…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>GEV 快速看懂　第四階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：GEV_快速看懂_第四階段_2026-12-10.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-10 台灣時間；股價用 2026-12-09 美東上午 11:09 盤中 745.00 美元，前一天收盤 739.55 美元；最新財報 2026-10-28 美股盤前公布）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>結論：</strong><span class='num'>745 美元</span>在「合理偏貴」，比中樞 <span class='num'>638.16 美元</span>貴 <span class='num'>16.7%</span>，離過熱線 <span class='num'>765.79 美元</span>只差 <span class='num'>2.7%</span>；便宜線是 <span class='num'>517.37 美元</span>。中樞約 <span class='num'>28 倍</span>，是照成長差不多的西門子能源的價錢，再加美股比歐股貴的那一截。好消息：股價比財報前跌 <span class='num'>17%</span>，明年獲利預估卻調高 <span class='num'>6.6%</span>，倍數降下來是股價跌的，不是獲利變差。壞消息：兩家券商 12 月以燃機供過於求、訂單和現金到頂為由降評；如果 1 月財測讓明年預估少一成，股價約 469 至 <span class='num'>481 美元</span>，下跌空間比上漲大。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>兩家大券商一週內降評，股價也比 7 月高點少了近四成，為什麼照我們的算法還是不便宜？</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最新股價：</strong>GE Vernova（GEV，奇異分拆出來的發電與電網設備公司）12 月 9 日美東上午 11 點 9 分盤中 <span class='num'>745.00 美元</span>，前一天收盤 <span class='num'>739.55 美元</span>。</li>
+<li><strong class='leadin'>市值約 <span class='num'>1,972 億美元</span>：</strong>9 月底季報上的流通股數 <span class='num'>2.647 億</span>股乘股價。</li>
+<li><strong class='leadin'>財報後：</strong>10 月 27 日財報前一天收 <span class='num'>895.08 美元</span>，到現在跌 <span class='num'>16.8%</span>；分析師的 2027 年每股盈餘預估，從財報前（約 10 月 9 日）的 <span class='num'>24.61 美元</span>調高到 <span class='num'>26.24 美元</span>，多 <span class='num'>6.6%</span>。</li>
+<li><strong class='leadin'>離高點：</strong>比 2026 年 7 月的 52 週高點 <span class='num'>1,195.94 美元</span>少 <span class='num'>37.7%</span>。</li>
+<li><strong class='leadin'>最近兩週：</strong>比 11 月 24 日收盤 <span class='num'>720.65 美元</span>漲 <span class='num'>3.4%</span>，中間三天漲跌超過 <span class='num'>5%</span>。</li>
+<li><strong class='leadin'>11 月 30 日漲 <span class='num'>5.6%</span>：</strong>摩根士丹利策略師把 GEV 列進買進名單，替 AI 資料中心供電的設備股一起反彈；同天標普 500 基金只漲 <span class='num'>0.6%</span>。</li>
+<li><strong class='leadin'>12 月 4 日跌 <span class='num'>6.7%</span>：</strong>英國券商 Redburn 降評到中立，目標價從 <span class='num'>1,200 美元</span>砍到 <span class='num'>590 美元</span>，理由是各家燃機廠一起擴產，供過於求會到 2030 年代。</li>
+<li><strong class='leadin'>12 月 7 日跌 <span class='num'>6.9%</span>：</strong>摩根大通降評到中立，目標價從 <span class='num'>1,000 美元</span>降到 <span class='num'>950 美元</span>，理由是電力訂單和現金流到頂；同天資料中心電源設備廠維諦、重機廠開拓重工也跌約 <span class='num'>7%</span>，整個 AI 電力族群一起賣。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>先回答開頭的問題：</strong>股價是從熱潮價往下修，還沒到便宜。用未來四季獲利預估算，現在約 <span class='num'>32.69 倍</span>；成長差不多的西門子能源（德國上市，燃機和電網都跟 GEV 正面打）只有 <span class='num'>19.72 倍</span>。</p>
+<p class='body-para'>先講幾個名詞。本益比是股價除以每股一年賺多少，代表用今天的價格買，要幾年的獲利才回本。共識是追蹤這檔股票的分析師預估平均值。財測是公司自己預告今年或明年會做到多少。燃機是燃氣渦輪，燒天然氣發電的大型機器，是 GEV 最大的生意。GW（百萬瓩）是發電能力的單位，一 GW 約一座大型核電機組。</p>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>745.00 美元</span>在合理偏貴；往上離過熱線差 <span class='num'>2.7%</span>，往下比便宜線高 <span class='num'>44.0%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>517.37 美元</span>（不到 <span class='num'>22.70 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong>517.37 到不到 <span class='num'>638.16 美元</span>（<span class='num'>22.70 倍</span>到不到 <span class='num'>28.00 倍</span>）</li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>638.16 美元</span>（<span class='num'>28.00 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong>638.16 到不到 <span class='num'>765.79 美元</span>（<span class='num'>28.00 倍</span>到不到 <span class='num'>33.60 倍</span>）</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>765.79 美元</span>以上（<span class='num'>33.60 倍</span>以上）</li>
+<li><strong class='leadin'>用本益比這把尺：</strong>GEV 已穩定賺錢，用預估本益比。</li>
+<li><strong class='leadin'>分母用未來四季：</strong>2026 年 10 月到 2027 年 9 月的每股盈餘預估（12 月 8 日）合計約 <span class='num'>22.79 美元</span>，下面叫「分母」；現價是它的 <span class='num'>32.69 倍</span>。</li>
+<li><strong class='leadin'>歷史中位數不能用：</strong>GEV 2024 年 4 月才分拆，只有兩個年底，<span class='num'>51.96 倍</span>和 <span class='num'>59.60 倍</span>，都是 AI 搶電的熱潮價，中位數 <span class='num'>55.78 倍</span>不採用。</li>
+<li><strong class='leadin'>便宜線 <span class='num'>22.70 倍</span>：</strong>美國標普 500 工業類股 12 月 4 日的平均倍數，等於 GEV 的成長只拿到一般工業股的價錢。</li>
+<li><strong class='leadin'>過熱線 <span class='num'>33.60 倍</span>：</strong>中樞往上兩成。再往上，就是照熱潮在付錢（分析師目標價換算一年後約 <span class='num'>35 倍</span>，比過熱線還高，見第 3 題）。</li>
+<li><strong class='leadin'>中樞 <span class='num'>28 倍</span>怎麼來：</strong>西門子能源每 <span class='num'>1%</span> 營收成長，市場付 <span class='num'>1.23 倍</span>本益比；換到 GEV 未來一年營收成長 <span class='num'>17.93%</span>，約 <span class='num'>22.13 倍</span>。美股平均又比歐股貴約兩成七，加上去約 <span class='num'>28 倍</span>，這是我的判斷。</li>
+<li><strong class='leadin'>不再往下扣：</strong>高盛估明年新簽約約減半、現金靠訂金、景氣循環，這三件只當「不再多加溢價」的理由；燃機景氣循環和收訂金的做法西門子能源也有，GEV 只多加美股平均溢價，不再各扣一次。</li>
+<li><strong class='leadin'>看盤網站的 <span class='num'>19.47 倍</span>是假便宜：</strong>近十二個月獲利含兩筆不會再來的利益（2025 年第四季稅務利益、2026 年第一季買下 Prolec 墨西哥變壓器廠另一半股權時，原本那一半照新價重估，帳上多出的利益），扣掉後約 <span class='num'>63.14 倍</span>。</li>
+<li><strong class='leadin'>分母打七五折：</strong>景氣循環股在高峰時，獲利預估最容易高估；分析師還估 2028 年比 2027 年多約四成，等於假設高峰還沒到。壓力測試：如果未來一年獲利只有預估的七成五，現價就是 <span class='num'>43.58 倍</span>，落在過熱區。</li>
+<li><strong class='leadin'>粗估：</strong>這三區是粗估，不是買點。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、真正的分歧：燃機新簽約掉一半，會不會把倍數和分母一起拉下來？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>高盛分析師估 2027 年新簽約約減半；最能改變區位的，是它會不會拖低 2027 年財測，和市場願意給的倍數。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>公司說還在長：</strong>執行長 12 月 3 日說，第四季新簽燃機合約 15 至 20 GW（百萬瓩，發電能力單位），比 10 月說的「至少 13 GW」多。</li>
+<li><strong class='leadin'>但速度會慢：</strong>公司說 2027 年底合約加保留產能（客戶先付訂金卡位的產能）至少 150 GW；高盛分析師在 12 月 3 日研討會上照這個目標，估算 2027 年新簽約約 35 GW，約是 2026 年的一半，執行長沒否認。</li>
+<li><strong class='leadin'>兩家降評講的就是這件：</strong>Redburn（英國券商）說各家燃機廠一起擴產，會供過於求；摩根大通說訂單少了，訂金跟著少，現金流就到頂。</li>
+<li><strong class='leadin'>現金會掉一半：</strong>今年自由現金流（本業收進來的現金扣掉蓋廠買設備的錢）財測 160 至 <span class='num'>170 億美元</span>，大半是客戶訂金；分析師估 2027 年約 <span class='num'>83 億美元</span>。</li>
+<li><strong class='leadin'>照現金看也不便宜：</strong>照今年現金流，一年拿回市值的 <span class='num'>8.4%</span>，看似不貴，但大半是預收訂金；照明年只有 <span class='num'>4.2%</span>。</li>
+<li><strong class='leadin'>分母有兩個版本：</strong>另一組分析師彙總高 <span class='num'>3.3%</span>，用它算中樞 <span class='num'>659 美元</span>，現價一樣在合理偏貴。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>一年後的分母預估約 <span class='num'>32.02 美元</span>。做到的話，一年後給 <span class='num'>23.27 倍</span>就撐得住 <span class='num'>745 美元</span>。</li>
+<li><strong class='leadin'>賭的是獲利：</strong>現價賭的是 2027、2028 年的獲利照預估做出來；再給中樞 <span class='num'>28 倍</span>，一年後約 <span class='num'>897 美元</span>，多 <span class='num'>20.4%</span>。</li>
+<li><strong class='leadin'>跟現金對照：</strong>扣掉客戶預付的訂金後，近十二個月現金是負的，所以不能用現金倒推市場在賭什麼。</li>
+<li><strong class='leadin'>目標價換算：</strong>分析師目標價中位數 <span class='num'>1,125 美元</span>，約是一年後分母的 <span class='num'>35.13 倍</span>、現在分母的 <span class='num'>49.36 倍</span>，等於假設一年後 GEV 還比中樞貴兩成五。</li>
+<li><strong class='leadin'>最傷情境的門檻：</strong>1 月 27 日財報給 2027 年財測後，2027 年每股盈餘預估從 <span class='num'>26.24 美元</span>砍到 <span class='num'>23.62 美元</span>以下（少一成）。</li>
+<li><strong class='leadin'>最傷情境的倍數：</strong>分母（<span class='num'>22.79 美元</span>）裡 2027 年那三季少一成，分母變 <span class='num'>21.19 美元</span>；預估被砍時市場通常不再給溢價，倍數往 <span class='num'>22.13 倍</span>（西門子能源同成長倍數）到 <span class='num'>22.70 倍</span>（工業股平均）靠。</li>
+<li><strong class='leadin'>最傷情境的股價：</strong>約 469 至 <span class='num'>481 美元</span>；分母變小，便宜線也跟著降到約 <span class='num'>481 美元</span>，股價就在新便宜線或以下。</li>
+<li><strong class='leadin'>最傷情境的跌幅：</strong>跌 <span class='num'>35.4%</span> 到 <span class='num'>37.1%</span>。</li>
+<li><strong class='leadin'>最好情境的門檻：</strong>預估調高一成，到 <span class='num'>28.87 美元</span>以上。</li>
+<li><strong class='leadin'>最好情境的價格：</strong>分母裡 2027 年那三季多一成，分母變 <span class='num'>24.39 美元</span>，倍數最多算到過熱線 <span class='num'>33.60 倍</span>，再上去就是熱潮價，所以兩邊不對稱。</li>
+<li><strong class='leadin'>最好情境的股價：</strong>約 <span class='num'>819 美元</span>，漲 <span class='num'>10.0%</span>。</li>
+<li><strong class='leadin'>三個幅度（都以現價算）：</strong>回到中樞要跌 <span class='num'>14.3%</span>，最好情境漲 <span class='num'>10.0%</span>，最傷情境跌三成五以上。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2027 年 1 月 27 日 GEV 第四季財報（美股盤前）：</strong>給 2027 年財測，看預估往最傷還是最好門檻走；另看第四季新簽燃機合約有沒有 15 GW（百萬瓩）、年底燃機合約加保留產能有沒有到公司說的至少 130 GW。</li>
+<li><strong class='leadin'>1 月 28 日左右：</strong>日立第三季財報（2026 年 10 到 12 月；照去年估的日期），日立能源是 GEV 電網生意的對手。</li>
+<li><strong class='leadin'>2 月 10 日左右：</strong>三菱重工第三季財報（看盤網站列 2 月 10 日，公司還沒公布，去年是 2 月 4 日），看大型燃機接單有沒有回升。</li>
+<li><strong class='leadin'>2 月 11 日：</strong>西門子能源 2027 財年第一季財報（2026 年 10 到 12 月），看客戶卡位的保留產能轉成正式訂單多少，分辨燃機放慢是整個市場還是 GEV 自己。</li>
+<li><strong class='leadin'>2027 年春季：</strong>GEV 資本市場日給 2030 年目標，日期未定。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>跌了近四成還不便宜，是因為之前是熱潮價，現在只降到「比同業貴一截」。</p>
+<p class='body-para'><strong class='leadin'>看多的人會說：</strong>明年獲利預估還在上調；已簽約還沒交貨的設備訂單 <span class='num'>1,041 億美元</span>，公司預計約六成在兩年內認列。</p>
+<p class='body-para'><strong class='leadin'>看空的人會說：</strong>每 <span class='num'>1%</span> 營收成長比西門子能源貴近五成；高盛估明年新簽約約減半、自由現金流預估約剩一半，兩家券商已為此降評；分母打七五折，現價就過熱。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>2027、2028 年的獲利會不會照預估一路往上，還是新簽約減半後，高峰比預估早來。1 月 27 日 GEV 財報給第一個答案；2 月 11 日西門子能源的轉單數字，告訴你這是 GEV 自己的問題，還是整個燃機市場在降溫。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>GEV 快速看懂：追蹤清單（共 11 項）</h1>
+        <div class="source-chip">來源：GEV_快速看懂追蹤清單_2026-11-15.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">燃機訂單</span>
+              <h2>1. 燃氣保留產能轉單</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>第三季已下單 64 GW、保留 58 GW；執行長 12-03 高盛會議把第四季新簽約從 13 GW 以上調高到 15 至 20 GW，說 2027 年底合約至少 150 GW（至少 90 GW 是正式訂單、其餘保留），總積壓 2027 年至少 <span class='num'>2,500 億美元</span>（第三季底 <span class='num'>1,970 億</span>）；軟銀俄亥俄案說是不到 8 GW、仍在進行、已收超過一半合約現金，2028 至 2029 年才大量出貨（路透 2026-12-03）；反方：Rothschild Redburn 12-04 降到中立、目標價 1,200→590，理由是燃機 2030 年代供過於求，但它的 GEV 預估到 2028 年仍高於共識</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>電力部門燃氣渦輪、2027 至 2028 年營收與每股盈餘共識</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（2028 成長溢價）、第一動（大合約與客戶得失）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">現金流/訂金</span>
+              <h2>2. 客戶訂金放慢、自由現金流</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-15</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>九個月自由現金流扣掉合約負債增加 <span class='num'>195.11 億</span>後約負 <span class='num'>42 億</span>；全年指引隱含第四季只剩 7 至 <span class='num'>17 億</span></div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>合約負債、自由現金流、買回能力</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（不拿現金流撐倍數）、第四動（造血能力）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">併購動態</span>
+              <h2>3. Trench 收購</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-20</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'><span class='num'>90 億美元</span>，一半舉債約 <span class='num'>45 億</span>，預計 2027 年底完成，審批進度與分手費未揭露；Trench 是西門子能源 2024 年以 <span class='num'>4.01 億</span>歐元賣掉的，現在和西門子能源、日立能源都簽長期供貨框架協議，GEV 說會繼續供貨，但不是公開合約條款；價格約 Trench 2028 年 EBITDA 的 <span class='num'>13 倍</span>，財報後到 11-19 沒有新的審批消息</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>電網部門、借款、對手的套管供貨</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（淨現金減少）、第四動（融資借債）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">政策/需求</span>
+              <h2>4. 資料中心需求與州政策</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>德州、俄亥俄新州長主張暫停新資料中心許可（約占規劃容量四成，TIKR 二手引用）；聯邦許可改革法（BAAJA）12-03 簽署生效：加快電廠與輸電審批，但規定資料中心自付併網與輸電成本（McGuireWoods、TechCrunch 2026-12-03／04），可能讓更多資料中心改自建電廠；對 GEV 沒有金額</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>燃氣訂單、新簽約 GW</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（倍數與成長）、第一動（客戶）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">財測驗證</span>
+              <h2>5. 2027 年財測</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>還沒公布，預估 2027-01-27 第四季財報一起給；2027 營收共識約 <span class='num'>536 億</span>、每股盈餘 25.90（S&amp;P 2026-11-18）；隱含每股盈餘比共識少一成（約 23.3 以下）是第四階段最傷情境，股價約 439 至 471；券商 Erste 11-18 以 2027 年訂單放慢為由降到持有</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>全公司營收、調整後 EBITDA 率、自由現金流</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（分母，最傷的數字）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">對手比較</span>
+              <h2>6. 西門子能源保留產能轉單</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-20</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 財年第四季新增保留 14 GW、轉單 0 GW，手上 39 GW 預計 2027 財年轉單；GEV 同季轉單 13 GW</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>燃機搶單、GEV 市占</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（倍數不該比西門子能源高太多）、第一動（大合約與客戶得失）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">對手比較</span>
+              <h2>7. 電網成長落後西門子能源</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-20</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>同期電網營收 GEV 有機 <span class='num'>16%</span>、西門子能源可比 <span class='num'>36.3%</span>；利潤率 GEV <span class='num'>19.1%</span>、西門子能源 <span class='num'>20.1%</span>；兩家都沒說差距原因，下次看 2027-01-27 GEV、2027-02-11 西門子能源財報</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>電氣化部門、Trench 收購的必要性</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（電網成長溢價）、第一動（客戶得失）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">核能題材</span>
+              <h2>8. 小型核反應爐</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-11-28</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>美國田納西河谷管理局 Clinch River 案拿到核能管理委員會建造許可（GEV 與日立合作的機型），瑞典 1.2 GW 技術選定；公司沒給營收或訂單金額，長期題材不算進價格。壞消息：加拿大安大略發電公司（OPG）11-10 說達靈頓第一座同型反應爐（BWRX-300，GEV 日立核能供應）趕不上 2030 年 10 月商轉、超出 <span class='num'>77 億</span>加幣預算（4 座總預算 <span class='num'>209 億</span>加幣），原因部分歸給 GEV 日立首座新設計的工程進度；金額與新日期要等 2027 年中評估，安大略能源委員會 12-08 重開協商、12-11 回報；GEV 日立回應說工程成熟度只是原因之一；GEV 沒公布自己要分擔多少</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>電力部門核能、日立合資</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（長期題材，不算進價格，也沒有金額）、第二動（競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">新產品</span>
+              <h2>9. 電網新產品（固態變壓器、中壓不斷電系統）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-20</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>6 MW 固態變壓器拿到一家大型雲端業者得標通知、第四季簽約；中壓不斷電系統拿到第一張雲端業者訂單；金額未揭露</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>電氣化部門、資料中心客戶</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（長期題材，不算進價格）、第二動（競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">風電虧損</span>
+              <h2>10. 風電去留</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>離岸風電產品線主管 Andreas Johansson 12-01 離職（Recharge、Ocean Energy Resources 2026-12-01／02，非申報高管）；第三季轉盈，但全年虧損指引擴大到 4 至 <span class='num'>5 億</span>；執行長說要再看一年美國陸上風電市場再決定怎麼處理，沒說賣、留或縮；11-18 SSE 半年報說英國 Dogger Bank A 約幾十台 Haliade-X 13 MW 要修理或換零件（Recharge 等 2026-11-20 報導），SSE 預計 Dogger Bank A 2027 年第一季底大致可發電、2027 年第三季底全部完成，第一批 300 MW 差價合約起算日已延到 2027-07-31；GEV 沒公布保固費用金額</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>風電部門、Dogger Bank 離岸收尾</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（部門加總、虧損縮小）、第一動（業務組合）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">人事/展望</span>
+              <h2>11. 財務長交接與 2030 目標</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>前 Rivian 財務長 Claire McDonough 2027-01-01 接任，Ken Parks 2027-04-02 退休；2027 年 1 月第四季財報會公布下次投資人日日期；執行長 12-03 說是 2027 年春天的資本市場日，會上調 2035 年電力服務營收 <span class='num'>220 億</span>的目標（Quartr 會議摘要），還沒有確定日期</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>管理層、長期財測</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（2030 目標可能改變成長假設）、第三動（管理層與治理）</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>GEV 快速看懂：待查疑問清單（共 37 題）</h1>
+        <div class="source-chip">來源：GEV_快速看懂疑問_2026-11-20.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 37 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (37)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">一、會影響結論的 (5)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">二、一次性與口徑 (2)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">三、借款、表外與併購 (3)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">四、業務與客戶 (3)</button><button class="filter-pill" onclick="filterQA('qag-4', this)">五、政策 (1)</button><button class="filter-pill" onclick="filterQA('qag-5', this)">六、第二階段（對手比較）2026-11-20 新增 (5)</button><button class="filter-pill" onclick="filterQA('qag-6', this)">七、第三階段（最新一季財報）2026-11-20 新增 (7)</button><button class="filter-pill" onclick="filterQA('qag-7', this)">八、第四階段（合理價）2026-11-20 新增 (11)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【一、會影響結論的】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>1、現金有多少是客戶訂金：</strong>九個月自由現金流 <span class='num'>15,307 百萬美元</span>，其中合約負債增加 19,511（出處：GEV_2026-10-28_10-Q.pdf 現金流量表）；自算：15,307－19,511＝-4,204。要查：合約負債裡燃機 SRA 訂金、設備預收、服務預收各多少，以及交機後會轉回營收的時間表。查到各類金額與預計轉回年度才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>2、SRA（產能保留協議）能不能取消、訂金占合約總額多少：</strong>58 GW SRA（出處：財報新聞稿 2026-10-28 第 1 頁）；「訂金不退款」只有媒體轉述（出處：MLQ.ai 2026-11-10）。要查：SRA 合約條款、轉成正式訂單的比例、過去有沒有客戶放棄保留。查到公司說法或合約範本才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3、燃機客戶有多少是資料中心、集中在誰：</strong>公司說約 100 家客戶、兩成資料中心（出處：Q3 2026 逐字稿 Strazik）；財報沒有主要客戶占比（出處：10-K、10-Q 全文查無）。要查：前十大燃機客戶與占積壓比例、軟銀這類客戶有幾家。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>4、軟銀改採購對 GEV 的實際影響：</strong>軟銀認列 <span class='num'>37 億美元</span>損失、約 <span class='num'>28.5 億</span>不可退預付款（出處：Bloomberg、MLQ.ai 2026-11-10）；GEV 說無財務影響（出處：MLQ.ai 轉述 CNBC）。要查：俄亥俄 9.2 GW 案保留的 GEV 產能多少 GW、是否已轉給別的客戶、第四季訂單有沒有受影響。查到第四季財報或公司說法才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5、漲價有沒有反映在單價：</strong>公司說第三季訂單每瓩比 2025 Q4 高兩成以上、全年約高五成（出處：Q3 逐字稿）；財報沒揭露每台或每瓩平均售價。要查：用出貨台數與燃氣設備營收粗算每台營收的走勢（第三季 32 台，出處：10-Q Sales in units），或分析師估的每瓩價格。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【二、一次性與口徑】 <span class="count-chip">2 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text">6、九個月淨利 6,687 含 Prolec 重估稅前利益 3,992、Proficy 處分稅前利益 366（出處：財報新聞稿第 7 頁註 a）。要查：稅後各多少、對每股盈餘影響多少，扣掉後的本業淨利。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7、風電 45X 補貼退場：</strong>2025 年 45X 降低風電成本 <span class='num'>401 百萬美元</span>（出處：10-K 政府補助段）；2027-12-31 後賣出的風電零件不適用（出處：26 U.S.C. §45X(b)(3)(D)）。要查：2026 年 45X 金額、2028 年起風電毛利少幾個百分點、公司有沒有給說法。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【三、借款、表外與併購】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8、Trench 併購審批：</strong>約 <span class='num'>80 億</span>歐元、一半現金一半借款、預計 2027 年底完成、有解約費（出處：10-Q Part II Item 5）；需歐盟與美國反壟斷核准（出處：MLex 2026-10-29）。要查：各地審批進度、解約費金額、合併後借款與 EBITDA 倍數。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>9、不可取消採購承諾：</strong>10-Q、10-K 承諾附註查無總額。要查：10-K 是否另有採購義務揭露，以及之後每年要付多少。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>10、奇異舊稅務與擔保：</strong>國稅局查奇異 2016 至 2020 年申報、金額無法估計；奇異信用支援約 <span class='num'>54 億</span>；保證 731（出處：10-Q Note 22、MD&amp;A Parent Company Credit Support）。要查：分拆協議裡 GEV 的分攤比例、國稅局進度。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【四、業務與客戶】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11、服務第三季季減 <span class='num'>7.4%</span>（4,302 對 4,645，出處：</strong>Q2、Q3 10-Q 損益表）：公司說第三季本來最淡（出處：Q3 逐字稿）。要查：過去兩年第三季是否也季減、服務毛利率從 <span class='num'>28.9%</span> 降到 <span class='num'>26.9%</span>（自算，出處：10-Q 損益表）的原因。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12、電網兩家對手成長比較：</strong>西門子能源電網 2026 財年第四季可比成長 <span class='num'>36.3%</span>（出處：西門子能源_2026 Q4財報.pdf），GEV 電氣化有機 <span class='num'>16%</span>（出處：財報新聞稿第 5 頁）。要查：差距是積壓轉營收時間差還是丟單，日立能源同期成長。（第二階段 2026-11-20 補：同期西門子能源電網可比 <span class='num'>36.3%</span>、GEV <span class='num'>16%</span>，兩家都沒說差距原因，仍未解決；西門子能源電網第四季扣特殊項目前利潤率 <span class='num'>20.1%</span>、EBITDA 897 百萬歐元，GEV 電氣化 EBITDA 率 <span class='num'>19.1%</span>。出處：西門子能源_2026 Q4財報.pdf 第 3 頁與 EBITDA 對照表、GEV 財報新聞稿第 3 頁。日立能源同期成長仍沒查。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>13、燃機下一輪谷底：</strong>Dora Partners 說強到 2028 年、2029 年可能下滑（出處：Gas Turbine World 2026-05-28）；上一輪奇異電力營收 2017 至 2019 年掉 <span class='num'>36.7%</span>（自算，出處：奇異 2019 年 10-K）。要查：對手擴產總量（西門子能源 2030 財年前加五成以上，出處：西門子能源 Q4 簡報第 7 頁）與需求預測是否會供過於求。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-4">
+          <h2>【五、政策】 <span class="count-chip">1 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>14、民主黨拿下兩院後對 45X、<span class='num'>100%</span> 費用化、資料中心審批的立場：</strong>Glenmede 說 <span class='num'>100%</span> 費用化可能被檢討（出處：Seeking Alpha 2026-11-04）；民主黨對 45X 的公開立場 2026-11-20 搜尋查不到。要查：新國會的稅改提案與時間表。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-5">
+          <h2>【六、第二階段（對手比較）2026-11-20 新增】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15、GW 口徑不一：</strong>GEV 第三季已下單 64 GW＋保留 58 GW（出處：GEV 財報新聞稿 2026-10-28 第 1 頁）；西門子能源 2026 財年底 65 GW＋39 GW，註明含複循環汽輪機容量（出處：西門子能源_2026 Q4簡報.pdf 第 10 頁註 1、3）；三菱重工大型燃機積壓 83 台、37 GW（出處：三菱重工_2026 Q2財報.pdf 簡報第 22 頁）。要查：GEV 和三菱重工的 GW 含不含汽輪機、每台平均 GW，換成同口徑後三家積壓比例。查到公司說明或法說問答才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16、西門子能源保留產能轉單：</strong>2026 財年第四季新增保留 14 GW、轉單 0 GW、新接正式訂單約 2 GW，39 GW 預計 2027 財年轉單（出處：西門子能源_2026 Q4簡報.pdf 附錄註 4、第 10 頁註 2）。要查：2027 財年第一季（2027-02-11 公布）轉了多少、保留條款是否和 GEV 一樣不退訂金。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17、燃機單獨利潤率：</strong>GEV 只揭露電力部門 EBITDA 率 <span class='num'>21.4%</span>（出處：GEV 財報新聞稿第 3 頁）；西門子能源燃氣服務第四季扣特殊項目前利潤率 <span class='num'>16.0%</span>，含服務（出處：Q4財報第 3 頁）；三菱重工燃氣複循環利潤率沒揭露，能源系統 <span class='num'>12.9%</span>、扣 IGCC 損失 <span class='num'>700 億</span>日圓約 <span class='num'>19.2%</span>（出處：Q2財報簡報第 9、10 頁；自算 (145.1＋70)÷1,122.5）。要查：三家新機與服務分開的利潤率、新接單的毛利率走勢。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18、Trench 對對手的供貨：</strong>西門子能源 2024 年以暫定 <span class='num'>4.01 億</span>歐元把 Trench 賣給 Triton（出處：西門子能源 2024 年報 Note 3）；Trench 和 GEV、日立能源、西門子能源都簽長期框架協議（出處：Trench 官網 2025-05-14）；GEV 說會繼續供貨給原有客戶，但不是公開合約條款（出處：DealFlow.energy 2026-10-28）。要查：框架協議到期日與數量、歐盟與美國審批是否要求供貨承諾、西門子能源有沒有自建或另找套管來源。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19、西門子能源現金品質較好：</strong>2026 財年自由現金流 7,988 減合約負債變動 5,812＝2,176 百萬歐元（出處：Q4財報現金流量表；自算）；GEV 九個月 15,307 減 19,511＝<span class='num'>-4,204 百萬美元</span>（出處：10-Q 現金流量表；自算）。要查：兩家訂金占合約總額的比例、交機後訂金轉營收的速度。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-6">
+          <h2>【七、第三階段（最新一季財報）2026-11-20 新增】 <span class="count-chip">7 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20、第四季自由現金流驟降：</strong>全年財測 160 至 <span class='num'>170 億</span>減前九個月 15,307，第四季只剩 693 至 <span class='num'>1,693 百萬美元</span>（自算；出處：GEV 財報新聞稿 2026-10-28 第 2、7 頁），低於 2025 年第四季 1,808（自算 3,710－1,902；出處：10-K、2025 第三季 10-Q）。公司 7 月說下半年現金流會比上半年少很多，因為保留產能轉訂單（出處：Q2 2026 逐字稿 Ken Parks）；第三季法說會沒人問。要查：第四季合約負債增減、保留轉訂單時訂金怎麼處理、2027 年自由現金流指引。查到第四季現金流量表與公司說法才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21、服務毛利率下滑：</strong>服務營收 4,302 對 4,089（<span class='num'>+5.2%</span>）、服務成本 3,145 對 2,906（<span class='num'>+8.2%</span>），帳面服務毛利率 <span class='num'>26.9%</span> 對 <span class='num'>28.9%</span>（出處：GEV_2026-10-28_10-Q.pdf 損益表；自算）。公司說第三季保養最淡、零件優先給新機出貨（出處：Q3 2026 逐字稿 Strazik）。要查：不含折舊的服務成本、服務延後的營收多少、第四季服務毛利率有沒有回來。（第 11 條相關。）補充（2026-12-10 第四階段 Gemini 壓測回饋，已對 10-Q）：前九個月合約服務協議（CSA）有不利的獲利估計調整 <span class='num'>2.93 億美元</span>（出處：GEV_2026-10-28_10-Q.pdf Note 9），可能是服務毛利率下滑的原因之一，不只是季節性；10-Q 只給前九個月合計，第三季單季多少沒拆。第三季服務營收多 <span class='num'>2.13 億</span>、成本多 <span class='num'>2.39 億</span>，新增的部分毛利是負 <span class='num'>12.2%</span>（自算 (213−239)÷213）。還沒全解：要看第四季財報或 10-K 有沒有拆單季 CSA 調整、第四季服務毛利率有沒有回到 <span class='num'>28%</span> 以上。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22、稅率結構：</strong>第三季有效稅率 <span class='num'>27.7%</span>、2025 年前九個月 <span class='num'>29.8%</span>，原因是某些國家虧損不能抵稅與海外所得美國稅（出處：10-Q Note 16）；比 <span class='num'>21%</span> 多繳約 <span class='num'>119 百萬美元</span>（自算 1,782×<span class='num'>6.7%</span>）。要查：哪些國家、哪些業務的虧損（是否離岸風電），何時能開始抵稅，長期稅率指引。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23、新簽燃機放慢：</strong>第三季新簽 11 GW，第二季 20 GW、第一季約 21 GW（出處：新聞稿第 1 頁、Q2 逐字稿；第一季自算 100－83＋4.2）；公司說第四季約 13 GW 以上、2027 年每季像第三、四季（出處：Q3 逐字稿回答 Julian Mitchell）。要查：第四季實際新簽 GW、年底是否到 130 GW、2027 年第一季新簽。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>24、Trench 價格與內部供貨：</strong><span class='num'>90 億美元</span>、約 2028 年 EBITDA 的 <span class='num'>13 倍</span>、Trench 2026 年營收約 <span class='num'>14 億</span>、2028 年 EBITDA 率約 <span class='num'>36%</span>（出處：Q3 逐字稿 Strazik、Ken Parks）；賣給 GEV 的比例只說「很小一部分」（出處：Q3 逐字稿回答 Nigel Coe）。要查：Trench 對 GEV 的銷售金額、同業收購倍數、審批進度（第 8、18 條相關）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>25、離岸風電收尾成本：</strong>Vineyard Wind 第三季和解、損益影響「很小」（出處：Q3 逐字稿、10-Q Offshore Wind 段），Dogger Bank 還有一年（出處：Q3 逐字稿回答 Andrew Obin）；風電全年虧損指引從約 400 擴大到 400 至 <span class='num'>500 百萬美元</span>（出處：新聞稿 2026 Guidance）。要查：和解金額、虧損合約準備餘額、Dogger Bank 剩餘成本。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>26、第三季一次性項目的稅後金額：</strong>稅前淨額約 <span class='num'>83 百萬美元</span>（退休金轉保險利益 84、業務股權利益 36、重組 -6、分拆 -31；出處：新聞稿第 7 頁、Q3 逐字稿 Ken Parks），稅後每股約 <span class='num'>0.24 美元</span>是用 <span class='num'>21%</span> 估的（自算 83×0.79÷268）。要查：各項實際稅務影響。<div class='qa-note'>（第三階段 2026-11-20 補第 5 條：公司說第三季燃機訂單每瓩價格比 2025 年第四季高兩成以上、2026 全年約高五成、第四季會比第三季低（產品組合）（出處：Q3 2026 逐字稿），單價仍未揭露，仍未解決。）</div></span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-7">
+          <h2>【八、第四階段（合理價）2026-11-20 新增】 <span class="count-chip">11 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>27、歷史倍數只有兩年：</strong>年底 Forward PE 2024 年 51.96、2025 年 59.60（出處：StockAnalysis GEV Ratios，S&amp;P，2026-11-19），都是熱潮年；TIKR 一年平均約 <span class='num'>54 倍</span>、低點約 <span class='num'>33 倍</span>（出處：TIKR，2026-11-19）。要查：券商或研究報告給的 GEV 合理倍數區間，以及奇異電力部門 2014 至 2019 年（上一輪燃機循環）的預估本益比，當多年參照。查到有出處的多年平均才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>28、美股對歐股溢價：</strong>標普 500 未來十二個月 <span class='num'>18.3 倍</span>（出處：FactSet 2026-11-13）、斯托克 600 約 <span class='num'>14 倍</span>（出處：Investing.com 2026-11-15），比值 1.307（自算）。要查：同產業（電力設備）美歐倍數差的長期平均，確認 <span class='num'>1.3 倍</span>溢價是否適用 GEV 與西門子能源。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>29、一年後分母的季節拆法：</strong>S&amp;P 隱含 2027 第四季 9.61（自算 25.90－(23.24－6.95)）、Zacks 2027 第四季 9.44（出處：therighttrader，2026-11-19）；2028 年共識 MarketWatch 35.83、Zacks 33.97、TIKR 37.13 至 37.32（2026-11-18、11-19）。要查：2028 年各季共識（付費資料或公司季度指引），確認一年後分母 32.15（自算）是否偏高。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>30、帳面一次性項目的每股金額：</strong>2025 第四季稅務備抵迴轉約 <span class='num'>29 億</span>、每股約 10.51（自算 2,900÷276，出處：10-K 所得稅附註）；2026 第一季 Prolec 重新估價利益 3,992 百萬（出處：2026 第一季 10-Q）。要查：兩筆的確切稅後每股金額，確認扣後近十二個月每股約 11.90（自算）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-31">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-31" onchange="toggleQA('q-31', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>31、券商降評理由：</strong>Erste 2026-11-18 以 2027 年訂單放慢降到持有、BNP Paribas 目標價 1,090→797（出處：StockAnalysis Forecast 分析師列表，2026-11-19）。要查：報告原文對 2027 年新簽 GW 或營收的假設，和 2027 年財測對照。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-32">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-32" onchange="toggleQA('q-32', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>32、2027 年新簽燃機合約：</strong>高盛分析師 2026-12-03 依公司「2027 年底至少 150 GW」估算 2027 年約要新簽 35 GW（出處：GEV_2026-12-03_高盛會議逐字稿.pdf 第 3 頁），2026 全年約 67 至 72 GW（自算前三季 21＋20＋11＝52，加第四季 15 至 20；第一季 21 GW 出自 2026 第一季新聞稿）。要查：2027 年 1 月財報給的年底合約總量、2027 年出貨 GW，算出 2027 年實際要新簽多少，確認「約今年一半」是否成立。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-33">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-33" onchange="toggleQA('q-33', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>33、2027 年自由現金流：</strong>執行長說 2027 年自由現金流至少略多於調整後 EBITDA（出處：高盛會議逐字稿第 2 頁）；2026 年財測自由現金流 16,000 至 17,000 約是調整後 EBITDA 6,278 至 6,888 的 <span class='num'>2.5 倍</span>（自算）。要查：2027 年財測自由現金流與 EBITDA 的實數，確認比 2026 年少多少；分析師共識 2026 年 16,800、2027 年 8,300（StockAnalysis、TIKR 2026-12-07）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-34">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-34" onchange="toggleQA('q-34', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>34、第四季買回：</strong>執行長說第四季到 12 月 3 日流通股減少超過 <span class='num'>2%</span>，大多在 11 月（出處：高盛會議逐字稿第 2 頁），9 月 30 日流通股 264,677,066（出處：2026-10-28 10-Q 封面）。要查：10-K 封面最新股數、第四季買回金額與均價。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-35">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-35" onchange="toggleQA('q-35', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>35、Prolec 併入後還在虧：</strong>2 月 2 日併入到 9 月底，Prolec GE 營收 <span class='num'>22.87 億</span>、稅前虧 <span class='num'>1.71 億</span>，第三季單季營收 <span class='num'>9.44 億</span>、稅前虧 <span class='num'>0.05 億</span>（含存貨評價攤提、無形資產攤銷、整合費用；出處：GEV_2026-10-28_10-Q.pdf Note 8）。商譽 <span class='num'>96.09 億</span>加無形資產 <span class='num'>43.43 億</span>共 <span class='num'>139.52 億</span>，是 GEV 股東權益 <span class='num'>113.82 億</span>的 <span class='num'>122.6%</span>（出處：同 10-Q 資產負債表；自算 139.52÷113.82）。要查：存貨評價攤提跑完後 Prolec 第四季起能不能轉賺、10-K 有沒有商譽減損測試結果。（2026-12-10 第四階段 Gemini 壓測回饋，已對 10-Q。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-36">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-36" onchange="toggleQA('q-36', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>36、風電商譽：</strong>風電部門商譽 <span class='num'>32.48 億</span>（出處：GEV_2026-10-28_10-Q.pdf Note 8 商譽表）。風電今年還在虧，45X 稅額抵減 2027 年底結束後，如果獲利再變差，這塊可能要減損（推論，公司沒說）。要查：10-K 的年度減損測試寫風電部門公允價值比帳面高多少、2027 年財測裡風電虧損有沒有擴大。（2026-12-10 第四階段 Gemini 壓測回饋。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-37">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-37" onchange="toggleQA('q-37', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>37、現金稅與其他撐現金的做法：</strong>前九個月實付所得稅 <span class='num'>26.81 億</span>，是損益表所得稅費用 <span class='num'>11.23 億</span>的 <span class='num'>2.39 倍</span>（出處：GEV_2026-10-28_10-Q.pdf 現金流量表；自算）；供應商融資計畫餘額從 2025 年底 <span class='num'>15.42 億</span>增到 9 月底 <span class='num'>21.11 億</span>，多 <span class='num'>5.69 億</span>（出處：同 10-Q 應付帳款附註）；前九個月賣斷客戶應收帳款後收回 <span class='num'>10.42 億</span>（出處：同 10-Q Note 4，去年同期 <span class='num'>9.71 億</span>）。前九個月買回 <span class='num'>600 萬股</span>、付 <span class='num'>52.74 億</span>，平均約 <span class='num'>879 美元</span>（自算，不含手續費；Gemini 寫 885、第三季 948.72、每淨減 1 股花 1,091，照 10-Q 四捨五入後的股數算不出來，不確定）。要查：2027 年付稅會不會因為遞延稅資產用完變得更多、供應商融資和賣應收帳款有沒有繼續加大，撐高了今年的自由現金流。（2026-12-10 第四階段 Gemini 壓測回饋。）</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">【開頭總評】</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ GEV（GE Vernova）下單前反方壓力測試報告（Gemini 務實風控閘門版）</h1>
+          <div class="source-chip">來源：GEV_反方壓力測試_2026-12-10(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（4 條）</summary>
+          <ul><li>測試日期：2026-12-10</li><li>基準股價：745.00 美元（2026-12-09 美東盤中基準，對齊 Claude 同日合理價檔；12-08 收盤 739.55 美元，12-09 盤中區間 728.00～747.92 美元，空窗期偏離不到 1%，無未反映之新突發事件）</li><li>52 週高點：1,195.94 美元（2026-07-06，現價已自高點回檔 37.7%）</li><li>檢驗對象：GEV_快速看懂合理價_2026-12-10.txt、GEV_快速看懂_第四階段_2026-12-10.txt、GEV_快速看懂_第三階段_2026-12-09.txt、GEV_2026-10-28_10-Q.pdf、GEV_2026-01-29_10-K.pdf、GEV_2026-12-03_高盛會議逐字稿.pdf、GE Vernova Q3 2026 Earnings Call Transcript.pdf</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜【開頭總評】</div>
+              <p class='lead-para'><strong class='leadin'>原報告嚴格度評價：</strong>Claude 2026-12-10 版本整體已經相當嚴格、沒有亂追高。它果斷剔除 2024～2025 年 52～<span class='num'>60 倍</span>的 AI 搶電熱潮倍數，改以正面對手西門子能源（<span class='num'>19.72 倍</span>）做同成長校準，並明確揭露「扣訂金後現金流為負」與「2027 年新簽約恐減半」兩大核心分歧，大方向完全站得住腳。</p>
+<p class='lead-para'><strong class='leadin'>不過，反方壓力測試仍抓出兩處原報告偏溫柔或沒深挖的地方：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第一，估值倍數小幅偏鬆：</strong>原報告把「美股標普 500 ÷ 歐股斯托克 600 ＝ <span class='num'>1.27 倍</span>」的大盤溢價直接套在 GEV 身上給出 <span class='num'>28 倍</span>中樞（<span class='num'>638.16 美元</span>）；但標普 500 溢價大半是科技巨頭拉出來的，工業設備股的合理美歐溢價應收斂至約 <span class='num'>1.20 倍</span>，壓測中樞微調至 <span class='num'>26.5 倍</span>（<span class='num'>604 美元</span>）。</li>
+<li><strong class='leadin'>第二，原始財報附註藏著三個沒被講透的硬傷：</strong>砸 <span class='num'>96 億美元</span>（含原持股重估）買下的變壓器廠 Prolec GE 帳面仍在虧損，卻馬上再花約 <span class='num'>90 億美元</span>買兩年身價暴漲 <span class='num'>20 倍</span>的 Trench；公司拿客戶預收訂金在 885～<span class='num'>1,015 美元</span>高點狂買庫藏股，帳上不受限現金僅夠覆蓋合約負債的 <span class='num'>35.8%</span>；風電部門背著 <span class='num'>32.48 億美元</span>商譽，2027 年底美國 45X 補貼退場後恐引爆減損。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>利空消化與賠率判斷：</strong>GEV 已從 7 月高點 <span class='num'>1,195.94 美元</span>大跌 <span class='num'>37.7%</span>，市場確實已經先反映一部分「兩大券商降評＋軟銀改單＋訂單見頂」的擔憂，所以絕不能為了演黑臉就無腦亂砍。但就算如此，現價 <span class='num'>745 美元</span>對應未來四季預估每股盈餘 <span class='num'>22.79 美元</span>仍高達 <span class='num'>32.69 倍</span>——往上走到一年後壓測中樞（<span class='num'>849 美元</span>）只有 <span class='num'>+13.9%</span> 空間，往下只要遇上中度景氣反轉就要跌 <span class='num'>30.7%</span>（<span class='num'>516 美元</span>），賠率明顯倒掛。</p>
+<p class='lead-para'><strong class='leadin'>操作態度：</strong>【等正常回檔小試】</p>
+<p class='lead-para'>（現價不追買；若已有持股則不加碼，反彈靠近 770～<span class='num'>850 美元</span>過熱區反而適合分批減碼鎖利。）</p>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1、分母檢查（未來四季預估每股盈餘 <span class='num'>22.7913 美元</span>）：</strong></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>明年獲利預估沒有明顯灌水，但已經站在漲價循環的順風高檔，一旦交機或利潤率不如預期，下修幅度會很快。</div></div>
+<ul class='main-list detail-block'>
+<li>分母由 2026Q4（<span class='num'>6.82 美元</span>）＋ 2027Q1（<span class='num'>5.01 美元</span>）＋ 2027Q2～Q3（<span class='num'>10.96 美元</span>）組成，與 10-Q 設備積壓 <span class='num'>1,040.54 億美元</span>（預計兩年內認列 <span class='num'>60%</span>）的能見度吻合，屬於實打實的訂單兌現，並非純靠後半場畫大餅。</li>
+<li>但分析師同時預估 2028 年每股盈餘再暴衝 <span class='num'>38%</span> 到 <span class='num'>35.74 美元</span>，等於把 2026 年燃機漲價五成的極致賣方市場一路線性外推，完全沒預留對手擴產（西門子能源、三菱重工、開特彼勒）後的價格鬆動空間。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2、同業定錨反查（西門子能源 <span class='num'>19.72 倍</span>有沒有失真？）：</strong></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>西門子能源沒有被短期暴雷壓爛，它反而是非常乾淨、合理的錨點；問題出在原報告多給了「美股科技股拉出來的大盤溢價」。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>查核西門子能源 2026 年 11 月剛公布的 2026 財年財報：</strong>過去拖油瓶 Gamesa 風電已正式達到損益兩平，2027 財年集團營收成長指引 <span class='num'>14%</span>～<span class='num'>16%</span>、淨利約 <span class='num'>50 億</span>歐元、稅前自由現金流約 <span class='num'>100 億</span>歐元，並宣布 <span class='num'>90 億</span>歐元庫藏股買回，基本面相當健康，<span class='num'>19.72 倍</span>並非異常折價。</li>
+<li>照西門子能源每 <span class='num'>1%</span> 營收成長付 <span class='num'>1.234 倍</span>推算，GEV（成長 <span class='num'>17.93%</span>）的同成長基準是 <span class='num'>22.13 倍</span>。原報告再乘上「標普 500 ÷ 歐股斯托克 600 ＝ <span class='num'>1.2695 倍</span>」得到 <span class='num'>28 倍</span>；但標普 500 估值高主要是微軟、輝達等科技巨頭撐起，傳統工業設備龍頭的美歐合理溢價大約 1.15～<span class='num'>1.20 倍</span>。</li>
+<li><strong class='leadin'>校準結果：</strong>取 22.13 × 1.20 ＝ <span class='num'>26.55 倍</span>，將壓測合理中樞微調至 <span class='num'>26.5 倍</span>（<span class='num'>603.97 美元</span>，取整 <span class='num'>604 美元</span>），不對原報告重複重砍，只擠掉 <span class='num'>1.5 倍</span>的「科技大盤錯配溢價」。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3、純殺倍數試算（假設分母 <span class='num'>22.79 美元</span>完全沒被砍，光是市場不願再給溢價）：</strong></h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>殺回原報告中樞 <span class='num'>28.0 倍</span>：</strong><span class='num'>638.16 美元</span>（較現價 <span class='num'>-14.3%</span>）</li>
+<li><strong class='leadin'>殺回壓測校準中樞 <span class='num'>26.5 倍</span>：</strong><span class='num'>603.97 美元</span>（較現價 <span class='num'>-18.9%</span>）</li>
+<li><strong class='leadin'>殺回景氣降溫倍數 <span class='num'>24.0 倍</span>：</strong><span class='num'>546.99 美元</span>（較現價 <span class='num'>-26.6%</span>）</li>
+<li><strong class='leadin'>殺回美國標普工業類股平均 <span class='num'>22.7 倍</span>：</strong><span class='num'>517.36 美元</span>（較現價 <span class='num'>-30.6%</span>）</li>
+<li><strong class='leadin'>殺回西門子能源同成長倍數 <span class='num'>22.13 倍</span>：</strong><span class='num'>504.37 美元</span>（較現價 <span class='num'>-32.3%</span>）</li>
+<li><strong class='leadin'>殺回歐日同業水準 <span class='num'>20.0 倍</span>：</strong><span class='num'>455.83 美元</span>（較現價 <span class='num'>-38.8%</span>）</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1、<span class='badge tone-red'>未爆新地雷</span> 併購紀律明顯鬆動：</strong>高價買的 Prolec GE 帳面還在虧，卻馬上再砸約 <span class='num'>90 億美元</span>買兩年身價暴漲 <span class='num'>20 倍</span>的 Trench</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司正拿景氣高峰的便宜籌碼與訂金大舉高價併購，無形資產攤銷已經吃光新業務的帳面獲利，若日後景氣反轉，商譽減損會直接炸穿財報。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年 2 月完成買下墨西哥變壓器廠 Prolec GE 剩餘 <span class='num'>50%</span> 股權，現金支出 <span class='num'>52.12 億美元</span>、連同原持股重估總對價高達 <span class='num'>96.14 億美元</span>；但認列的商譽（<span class='num'>52.22 億</span>）加無形資產（<span class='num'>41.72 億</span>）高達 <span class='num'>93.94 億美元</span>，占總對價 <span class='num'>97.7%</span>，等於幾乎全買在溢價上。</li>
+<li>財報附註揭露，Prolec GE 雖然替電氣化部門美化了調整後 EBITDA，但帳面 GAAP 稅前淨利竟然還在虧損：第三季單季虧 <span class='num'>500 萬美元</span>，2 月併入至 9 月底累計虧損 <span class='num'>1.71 億美元</span>（被庫存重估、整合費與無形資產攤銷吃光，其中 <span class='num'>7.71 億</span>商標要在短短 2 年內攤完）。</li>
+<li>全公司商譽（<span class='num'>96.09 億</span>）加無形資產（<span class='num'>43.43 億</span>）已暴衝到 <span class='num'>139.52 億美元</span>，高達 GEV 股東權益（<span class='num'>113.82 億</span>）的 <span class='num'>122.6%</span>。</li>
+<li>在此基礎上，公司 10 月 25 日又簽約花約 <span class='num'>80 億</span>歐元（約 <span class='num'>90 億美元</span>，一半現金一半借錢）向私募基金 Triton 買下高壓電網套管廠 Trench；但對手西門子能源 2024 年才以 <span class='num'>4.01 億</span>歐元把 Trench 賣給 Triton，短短兩年身價翻了約 <span class='num'>20 倍</span>！且協議包含「反壟斷審批未過須付解約費」條款（預計 2027 年底前交割，若卡關最快 2027 下半年付錢）。</li>
+</ul>
+<div class='st-source'>出處：GEV_2026-10-28_10-Q.pdf p5、p11～p12（Note 8）、p34（Item 5）；GEV_2026-12-03_高盛會議逐字稿.pdf p6。</div>
+<h3 class='st-subhead'>2、<span class='badge tone-red'>未爆新地雷</span> 拿客戶預收訂金在歷史高檔狂買庫藏股，帳上真現金遠不夠覆蓋客戶預收款</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司帳上看似坐擁 <span class='num'>168 億美元</span>現金，其實全是客戶先付的造機訂金，卻被管理層拿去 900～<span class='num'>1,015 美元</span>高點掃自家股票，現已帳面套牢逾兩成，一旦進入交機燒料期且新訂金退潮，資金調度會變緊。</div></div>
+<ul class='main-list detail-block'>
+<li>截至 9 月底，帳上現金含受限資金共 <span class='num'>167.64 億美元</span>，扣掉 <span class='num'>4.04 億美元</span>替奇異保留的法律受限現金後，可用現金 <span class='num'>163.60 億美元</span>；對比高達 <span class='num'>456.69 億美元</span>的合約負債（主要是客戶預收的設備訂金），可用現金僅覆蓋 <span class='num'>35.8%</span>。</li>
+<li>然而前九個月公司豪砸 <span class='num'>52.96 億美元</span>買回庫藏股，平均買回價 <span class='num'>885.00 美元</span>（現價已套牢 <span class='num'>15.8%</span>）；其中第三季均價更高達 <span class='num'>948.72 美元</span>（7 月買在 <span class='num'>1,014.65 美元</span>、8 月 <span class='num'>944.76 美元</span>、9 月 <span class='num'>910.18 美元</span>），單季投入的 <span class='num'>16.3 億美元</span>現已套牢 <span class='num'>21.5%</span>。</li>
+<li>10 月 1 日至 23 日又花了約 <span class='num'>13 億美元</span>買回約 <span class='num'>140 萬股</span>（均價約 <span class='num'>929 美元</span>），且董事會 10 月底還把買回額度加碼到 <span class='num'>200 億美元</span>，同時又承諾 2027 年底要掏約 <span class='num'>45 億美元</span>現金買 Trench。在 2027 年自由現金流共識腰斬（從約 <span class='num'>165 億</span>掉到約 <span class='num'>83 億</span>）的背景下，這種「高峰期高價回購＋高價併購」的資本配置紀律相當危險。</li>
+</ul>
+<div class='st-source'>出處：GEV_2026-10-28_10-Q.pdf p5～p6、p13（Note 9）、p18（Note 22）、p34（Item 2）；GEV_2026-10-28_財報新聞稿EX99.1.pdf p1。</div>
+<h3 class='st-subhead'>3、<span class='badge tone-red'>未爆新地雷</span> 風電部門背著 <span class='num'>32.48 億美元</span>商譽，2027 年底 45X 補貼退場恐引爆大額減損</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>風電目前還沒虧到更慘，全靠美國政府 45X 製造補貼硬撐；2027 年底補貼到期後，帳上占全公司三分之一的風電商譽將面臨減損壓力。</div></div>
+<ul class='main-list detail-block'>
+<li>風電部門 2026 全年虧損財測已從約 <span class='num'>4 億美元</span>擴大到 4～<span class='num'>5 億美元</span>，離岸風電 Dogger Bank 還有一年收尾期。</li>
+<li>翻查年報附註，美國《通膨削減法案》45X 風電零件稅額抵減，2025 年單年就幫風電壓低了 <span class='num'>4.01 億美元</span>成本（2024 年 <span class='num'>3.19 億</span>），若沒這筆補貼，風電年虧損將直接逼近 9～<span class='num'>10 億美元</span>。</li>
+<li>依法規，2027 年 12 月 31 日後售出的風電零件不再適用 45X 補貼，但風電部門帳上仍掛著 <span class='num'>32.48 億美元</span>商譽（占全公司商譽 <span class='num'>33.8%</span>），且 10-Q 尚未提列任何減損。</li>
+</ul>
+<div class='st-source'>出處：GEV_2026-10-28_10-Q.pdf p12（Note 8）；GEV_2026-01-29_10-K.pdf p43；GEV_2026-10-28_財報新聞稿EX99.1.pdf p2。</div>
+<h3 class='st-subhead'>4、<span class='badge tone-amber'>已知硬傷／已部分反映</span> 服務長約獲利估計負向調整 <span class='num'>2.93 億美元</span>，加上奇異舊案查稅未提列負債</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>第三季服務毛利率下滑不只是管理層講的「季節性淡季」，附註藏著近 <span class='num'>3 億美元</span>的合約獲利下修；此外，母公司奇異的舊稅務地雷今年連續兩季傳出新進度，卻一毛錢準備金都還沒提。</div></div>
+<ul class='main-list detail-block'>
+<li>Note 9 附註揭露，前九個月合約服務協議（CSA，長約保養合約）因「估計獲利能力不利變動」被負向調整了 <span class='num'>2.93 億美元</span>；反映在第三季損益表上，服務營收年增 <span class='num'>2.13 億</span>，但服務成本卻大增 <span class='num'>2.39 億</span>，導致新增服務營收的邊際毛利率為負 <span class='num'>12.2%</span>。</li>
+<li>Note 22 附註揭露，美國國稅局（IRS）正審查奇異 2016～2020 年合併所得稅申報（當時 GEV 尚未分拆），2026 年第一季與第三季奇異皆通知 GEV 查稅有新進展；依分拆時的稅務分攤協議（TMA），若結果不利，GEV 可能須支付「重大賠償金額」，但目前因無法合理估計，帳上提列負債為 0。</li>
+</ul>
+<div class='st-source'>出處：GEV_2026-10-28_10-Q.pdf p4、p12（Note 9）、p18（Note 22）。</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣（上限 2 條）</span></h3>
+<h3 class='st-subhead'><strong class='leadin'>1、設備業務邊際毛利率高達 <span class='num'>50.2%</span>，高價訂單是真的在入帳：</strong></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>這不是靠嘴砲畫大餅，第三季多賣出來的設備營收，有一半直接變成毛利。</div></div>
+<ul class='main-list detail-block'>
+<li>第三季設備營收年增 <span class='num'>24.60 億美元</span>（<span class='num'>58.80 億</span>跳到 <span class='num'>83.40 億</span>），設備毛利年增 <span class='num'>12.34 億美元</span>（<span class='num'>7.15 億</span>跳到 <span class='num'>19.49 億</span>），設備毛利率從 <span class='num'>12.2%</span> 暴增至 <span class='num'>23.4%</span>，新增設備營收的邊際毛利率高達 <span class='num'>50.2%</span>。搭配已簽約的 <span class='num'>1,040.54 億美元</span>設備積壓訂單（兩年內認列 <span class='num'>60%</span>），2027～2028 年的獲利爆發有硬底子支撐。</li>
+</ul>
+<div class='st-source'>出處：GEV_2026-10-28_10-Q.pdf p4、p13（Note 9）。</div>
+<h3 class='st-subhead'>2、軟銀俄亥俄合約已預收逾 <span class='num'>50%</span> 現金，且前九個月現金流含 <span class='num'>8.69 億</span>自願退休金提撥：</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>市場把軟銀改單當成全面砍單有些過度反應，且前九個月帳面現金支出包含兩筆不會年年發生的退休金大手筆。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>執行長 12 月 3 日在高盛會議上直接給出硬數字：</strong>軟銀在俄亥俄的合約不到 8 GW（占年底 130+ GW 總量約 <span class='num'>6%</span>），且 GEV 已經收到該合約超過 <span class='num'>50%</span> 的現金（遠高於一般客戶預付的 <span class='num'>20%</span>），工地與工程總包商（Kiewit）持續推進，短期沒有財務衝擊。</li>
+<li>此外，前九個月營業現金流被 <span class='num'>8.69 億美元</span>的自願性退休金給付壓低（6 月自願提撥美國主退休金 <span class='num'>5.16 億</span>＋第三季退休福利移轉保險公司付現 <span class='num'>3.53 億</span>），公司附註明言可預見未來不需再對美國主退休金強制補提，代表後續現金壓力會比前九個月少掉這塊。</li>
+</ul>
+<div class='st-source'>出處：GEV_2026-12-03_高盛會議逐字稿.pdf p3；GEV_2026-10-28_10-Q.pdf p14（Note 13）、p28。</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1、自由現金流水分：</strong>靠訂金、供應鏈融資與賣斷應收帳款撐出（屬成長期先期投入＋訂金高峰雙重交織，絕不能當常態）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>今年 160～<span class='num'>170 億美元</span>的自由現金流財測嚴重失真，扣掉客戶預收訂金後本業現金其實是負的；雖然部分原因是交機潮前先備料與提前繳稅／提撥退休金，但絕對不能拿 <span class='num'>8.4%</span> 現金流殖利率當便宜理由。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月報告自由現金流 <span class='num'>153.07 億美元</span>（營業現金流 <span class='num'>167.37 億</span>減資本支出 <span class='num'>14.30 億</span>），但光是「合約負債與流動遞延收入」現金流入就高達 <span class='num'>195.11 億美元</span>；扣掉訂金後為負 <span class='num'>42.04 億美元</span>，再扣員工股票報酬 <span class='num'>1.94 億</span>為負 <span class='num'>43.98 億美元</span>。</li>
+<li>就算公道地加回「自願退休金給付 <span class='num'>8.69 億</span>」與「實付現金稅超額 <span class='num'>15.58 億</span>」，扣訂金後仍為負 <span class='num'>17.77 億美元</span>，主因成長爆發前先墊高存貨（流出 <span class='num'>20.52 億</span>）與應收帳款（流出 <span class='num'>16.67 億</span>），這塊屬於交機前正常備料，不代表本業失血。</li>
+<li><strong class='leadin'>但仍須注意兩項財務工程美化：</strong>供應鏈融資（延後付給供應商的融資安排）餘額從去年底 <span class='num'>15.42 億</span>膨脹到 <span class='num'>21.11 億美元</span>（多留住 <span class='num'>5.69 億</span>現金）；同時前九個月賣斷應收帳款（應收保理，提前變現出表）收現 <span class='num'>10.42 億美元</span>（去年同期 <span class='num'>9.71 億</span>）。</li>
+</ul>
+<div class='st-source'>出處：GEV_2026-10-28_10-Q.pdf p6、p11（Note 4）、p14（Note 12）、p28。</div>
+<h3 class='st-subhead'><strong class='leadin'>2、GAAP 與調整後 EBITDA 的結構性落差：</strong>併購無形資產攤銷已成常態拖累（屬結構性警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>GEV 最愛用「調整後 EBITDA」報喜，但連環高價併購帶來的無形資產攤銷已年化近 <span class='num'>10 億美元</span>，會實打實壓低未來幾年的 GAAP 每股盈餘。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月無形資產攤銷從去年同期 <span class='num'>1.77 億</span>暴增到 <span class='num'>6.50 億美元</span>，第三季單季達 <span class='num'>2.39 億美元</span>（年化 <span class='num'>9.56 億</span>，換算稅前每股約 <span class='num'>3.57 美元</span>、以 <span class='num'>27.7%</span> 稅率計稅後約 <span class='num'>2.58 美元</span>）。</li>
+<li>若 2027 年底再完成 <span class='num'>90 億美元</span>的 Trench 併購，無形資產攤銷還會再跳一階，讓調整後 EBITDA 與真正算本益比的 GAAP 淨利差距越拉越大。</li>
+</ul>
+<div class='st-source'>出處：GEV_2026-10-28_10-Q.pdf p6、p12（Note 8）、p32。</div>
+<h3 class='st-subhead'>3、實付現金所得稅是帳面稅費的 <span class='num'>2.39 倍</span>（屬帳面一次性利益扭曲＋海外高稅率雙重警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳面有效稅率看似只有 <span class='num'>14.4%</span>，實際上公司前九個月真金白銀繳出去的現金稅高達 <span class='num'>26.81 億美元</span>，幾乎吃掉本業大半現金。</div></div>
+<ul class='main-list detail-block'>
+<li>損益表前九個月所得稅費用僅 <span class='num'>11.23 億美元</span>（有效稅率 <span class='num'>14.4%</span>），但那是因為 Prolec GE 重估利益 <span class='num'>39.92 億</span>免稅拉低分母；現金流量表顯示前九個月實際繳出去的現金稅高達 <span class='num'>26.81 億美元</span>（去年同期僅 <span class='num'>4.89 億</span>），實付稅是帳面稅的 <span class='num'>2.39 倍</span>。</li>
+<li>第三季沒有重估干擾後，帳面有效稅率立刻回到 <span class='num'>27.7%</span>（高於美國法定 <span class='num'>21%</span>，主因部分國家虧損不能抵稅及海外所得美國稅），代表未來常態稅率偏高，無法享受低稅紅利。</li>
+</ul>
+<div class='st-source'>出處：GEV_2026-10-28_10-Q.pdf p4、p6、p15（Note 16）。</div>
+<h3 class='st-subhead'><strong class='leadin'>4、庫藏股回購真實效率：</strong>每淨消滅 1 股實花 <span class='num'>1,091 美元</span>（屬資本配置警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>回購花掉的錢沒有全變成流通股減少，扣掉員工發股稀釋後，每淨消滅 1 股的真實成本破千美元，等於幫股東在高點接盤。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月現金流量表花掉 <span class='num'>52.96 億美元</span>買回 <span class='num'>598.4 萬股</span>（均價 <span class='num'>885.00 美元</span>）；但期末流通股數只從 <span class='num'>2.6953 億</span>股淨減到 <span class='num'>2.6468 億</span>股（淨消滅 <span class='num'>485.2 萬股</span>，中間有約 <span class='num'>113 萬股</span>被員工股權激勵發出去抵銷）。</li>
+<li>換算每淨消滅 1 股的真實現金代價高達 <span class='num'>1,091.42 美元</span>，比現價 <span class='num'>745 美元</span>貴了 <span class='num'>46.5%</span>。</li>
+</ul>
+<div class='st-source'>出處：GEV_2026-10-28_10-Q.pdf p5～p6、p16（Note 17）。</div>
+<h3 class='st-subhead'>5、最近一季超標成色與邊際毛利率拆解（正向與負向並存）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>第三季整體超標是真的靠設備漲價出貨撐出來的，沒有靠業外灌水（一次性淨利益僅約每股 <span class='num'>0.24 美元</span>）；但內部呈現「設備大賺、服務變薄」的兩極化。</div></div>
+<ul class='main-list detail-block'>
+<li>整體新增營收 <span class='num'>26.73 億</span>帶來新增毛利 <span class='num'>12.10 億</span>，整體邊際毛利率高達 <span class='num'>45.3%</span>；其中設備邊際毛利率高達 <span class='num'>50.2%</span>（硬底氣），但服務邊際毛利率卻是負 <span class='num'>12.2%</span>（營收 <span class='num'>+2.13 億</span>、毛利 <span class='num'>-0.26 億</span>，受零件挪給新機與 CSA 獲利下修雙重拖累）。</li>
+</ul>
+<div class='st-source'>出處：GEV_2026-10-28_10-Q.pdf p4、p12（Note 9）。</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <p class='lead-para'><strong class='leadin'>歷史景氣反轉參照：</strong>GEV 2024 年才分拆，上一輪燃氣渦輪景氣反轉要看前身奇異電力部門（GE Power）——2017 至 2019 年燃機供過於求時，營收兩年大跌 <span class='num'>36.7%</span>，獲利直接腰斬轉虧。本輪雖然有 AI 資料中心與電網現代化提供更厚實的 <span class='num'>1,967 億美元</span>積壓訂單緩衝，不太可能重演當年的虧損慘劇，但原報告把「最傷情境」只設在「2027 年三季獲利少 <span class='num'>10%</span>、倍數殺到 22.1～<span class='num'>22.7 倍</span>（469～<span class='num'>481 美元</span>，跌 <span class='num'>35%</span>～<span class='num'>37%</span>）」，在循環設備股裡其實只算「中度偏標準」的修正，還沒測到真正的循環雙殺。</p>
+<p class='lead-para'>以下以現價 <span class='num'>745.00 美元</span>（以及 52 週高點 <span class='num'>1,195.94 美元</span>累計跌幅）重算三層壓力情境：</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第一層【中度反轉】：</strong><span class='num'>516 美元</span>（較現價 <span class='num'>-30.7%</span> ｜ 較高點累計 <span class='num'>-56.8%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>假設：</strong>2027 年三季獲利共識小幅下修 <span class='num'>8%</span>（未來四季每股盈餘降至 <span class='num'>21.51 美元</span>），倍數壓縮至 <span class='num'>24.0 倍</span>（標普工業平均略帶成長溢價）。</li>
+<li><strong class='leadin'>觸發條件：</strong>1 月 27 日財報公布 2027 年財測略低於預期，或 2027 年新簽燃機確認放緩至 35 GW 以下、訂金現金流腰斬，市場不再願給 <span class='num'>30 倍</span>以上高倍數。發生機率中等偏高。</li>
+</ul>
+<li><strong class='leadin'>第二層【標準循環修正】：</strong><span class='num'>428 美元</span>（較現價 <span class='num'>-42.5%</span> ｜ 較高點累計 <span class='num'>-64.2%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>假設：</strong>2027 年三季獲利共識下修 <span class='num'>15%</span>（未來四季每股盈餘降至 <span class='num'>20.40 美元</span>），倍數壓縮至 <span class='num'>21.0 倍</span>（向西門子能源與三菱重工的 <span class='num'>20 倍</span>靠攏）。</li>
+<li><strong class='leadin'>觸發條件：</strong>類似軟銀的資料中心客戶延後或放棄保留產能（SRA）轉單擴散，加上 45X 風電補貼退場前夕風電虧損擴大、Prolec 與 Trench 攤銷拖累 GAAP 獲利。屬於標準景氣降溫情境。</li>
+</ul>
+<li><strong class='leadin'>第三層【戴維斯雙殺（極端尾部風險）】：</strong><span class='num'>308 美元</span>（較現價 <span class='num'>-58.7%</span> ｜ 較高點累計 <span class='num'>-74.3%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>假設：</strong>未來四季每股盈餘大砍 <span class='num'>25%</span>（降至 <span class='num'>17.09 美元</span>），倍數殺回 <span class='num'>18.0 倍</span>（大盤與循環工業股低谷倍數）。</li>
+<li><strong class='leadin'>觸發條件：</strong>美國 AI 資料中心資本支出出現明顯急煞車，疊加德州／俄亥俄等州級審批全面凍結，同時全球燃機廠同步擴產引爆 2028～2030 年供過於求預期（Redburn 悲觀劇本成真）。屬低機率但會重傷本金的尾部風險。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1、現在買不買（賠率與倉位態度）：</strong></h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>結論：</strong>【等正常回檔小試】。</li>
+<li><strong class='leadin'>賠率對比：</strong>以現價 <span class='num'>745 美元</span>計，若 2027～2028 年一切順利，一年後按壓測中樞 <span class='num'>26.5 倍</span>算約 <span class='num'>849 美元</span>（上漲 <span class='num'>+13.9%</span>），短期最好情境約 <span class='num'>819 美元</span>（<span class='num'>+10.0%</span>）；但只要進入中度反轉就要跌到 <span class='num'>516 美元</span>（<span class='num'>-30.7%</span>），標準循環修正更會跌到 <span class='num'>428 美元</span>（<span class='num'>-42.5%</span>）。上漲不到一成五、下跌三到四成，現價進場的風險報酬比不划算。</li>
+<li><strong class='leadin'>倉位節奏：</strong>空手者現價完全不追，耐心等回檔；已持股者不加碼，若反彈進過熱區（770～<span class='num'>850 美元</span>）可分批減碼回收資金，把部位控制在你睡得著的水位。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2、壓測後的雙軌進場區（嚴守：</strong>恐慌加碼 ＜ 壓測試單 ≤ 壓測中樞 ＜ 過熱賣）：</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>壓測合理中樞：</strong><span class='num'>604 美元</span>（<span class='num'>26.5 倍</span>，較現價 <span class='num'>-18.9%</span>）</li>
+<li><strong class='leadin'>【可觸及的試單區】：</strong>540 ～ <span class='num'>600 美元</span>（對應 <span class='num'>23.7 倍</span> ～ <span class='num'>26.3 倍</span>，較現價 <span class='num'>-19.5%</span> ～ <span class='num'>-27.5%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導與可達性：</strong>GEV 單月波動動輒 <span class='num'>15%</span>～<span class='num'>20%</span>（11 月底到 12 月初兩週內就數次單日漲跌逾 <span class='num'>5%</span>～<span class='num'>7%</span>），只要 1 月底財報對 2027 年訂單或現金流口風偏保守，就有真實機會回測 540～<span class='num'>600 美元</span>的合理偏便宜區（貼近壓測中樞以下、與華爾街最低目標價 Redburn <span class='num'>590 美元</span>重疊）。</li>
+<li><strong class='leadin'>試單紀律：</strong>到了此區只先下目標倉位的 1/4 ～ 1/3，絕不一次梭哈，且買進後嚴守下方早期先跑紅線。</li>
+<li><strong class='leadin'>【防踏空條件（因試單上緣低於現價逾 <span class='num'>15%</span>）】：</strong>落差主因現價本身仍比壓測中樞貴了 <span class='num'>23.3%</span>。若 GEV 股價一路強勢不回頭，只要 2027 年 1 月 27 日財報公布 2027 年財測後，讓市場把 2027 年每股盈餘共識上調到 <span class='num'>28.1 美元</span>以上（未來四季分母拉升至 <span class='num'>28.1 美元</span>以上），壓測中樞 <span class='num'>26.5 倍</span>就會自然上移到 <span class='num'>745 美元</span>以上，屆時再依新分母重新上調試單區，不必在現價硬追。</li>
+</ul>
+<li><strong class='leadin'>【極端恐慌／敢加碼區（撿屍備案）】：</strong>430 ～ <span class='num'>480 美元</span>（對應 <span class='num'>18.9 倍</span> ～ <span class='num'>21.1 倍</span>，較現價 <span class='num'>-35.6%</span> ～ <span class='num'>-42.3%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>直接對齊「標準循環修正 <span class='num'>428 美元</span>」到「Claude 原最傷情境 <span class='num'>481 美元</span>」，等於市場已經提前把 2027 年獲利打折與歐日同業倍數算進去。這區不一定等得到，僅作為大盤崩盤或財報踩雷時的重手加碼備案，不當成首次進場前提。</li>
+</ul>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3、兩種賣出時機：</strong></h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>【賺錢賣（過熱分批出場區）】：</strong>770 ～ <span class='num'>850 美元</span>（對應 <span class='num'>33.8 倍</span> ～ <span class='num'>37.3 倍</span>，較現價 <span class='num'>+3.4%</span> ～ <span class='num'>+14.1%</span>）</li>
+<ul class='sub-list'>
+<li><span class='num'>770 美元</span>即跨過原報告過熱線（<span class='num'>766 美元</span>），<span class='num'>850 美元</span>等於提前透支完「一年後 <span class='num'>26.5 倍</span>中樞（<span class='num'>849 美元</span>）」的整年漲幅，若有反彈到此區間應分批獲利了結或縮減倉位。</li>
+</ul>
+<li><strong class='leadin'>【認錯／避險賣（早期先跑紅線，中線先減碼不等跌爛）】：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 2027 年 1 月 27 日 Q4 財報（訂單與現金流紅線）：</strong>Q4 新簽燃機合約低於 15 GW、或年底合約總量低於 130 GW；或 Q4 自由現金流低於 <span class='num'>6.93 億美元</span>且資產負債表合約負債出現季減（確認訂金退潮）。</li>
+<li><strong class='leadin'>2. 2027 年 1 月 27 日 Q4 財報（獲利與財測紅線）：</strong>2027 年財測公布後一週內，華爾街 2027 年每股盈餘共識跌破 <span class='num'>24.0 美元</span>，或 2027 年自由現金流指引低於調整後 EBITDA（打破執行長高盛會議承諾）。</li>
+<li><strong class='leadin'>3. 2027 年 2 月 11 日西門子能源財報（產業交叉驗證紅線）：</strong>若西門子能源 2027 財年第一季大型燃機保留產能轉單持續低迷（繼上季 0 GW 後仍無起色），確認燃機降溫不是 GEV 單一問題而是全產業反轉。</li>
+<li><strong class='leadin'>4. 2027 年 Q1～下半年隨時（資產負債表與併購紅線）：</strong>Trench 併購遭歐美反壟斷阻攔觸發解約費，或風電部門啟動大額商譽減損（<span class='num'>32.48 億</span>部位），或公司再發生類似軟銀等級的大額保留產能取消。</li>
+</ul>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_GEV_qa_v2';
+  const TOTAL_QA = 37;
+  const TICKER = 'GEV';
+  const VAL_META = {"current": 745.0, "cheap": 517.37, "mid": 638.16, "hot": 765.79, "label": "合理偏貴", "note": "中樞採 28.0 倍（對標西門子能源同成長 22.13 倍再加美股平均溢價約 27%），分母為未來四季預估 EPS $22.79；若分母打七五折僅 $17.09，現價達 43.58 倍（過熱）。", "scenarios": [{"name": "最傷情境 (22.1–22.7x)", "price": "$469–481", "diff": "-35.4%~-37.1%", "tone": "red"}, {"name": "便宜線門檻 (22.7x)", "price": "$517.37", "diff": "-30.6%", "tone": "green"}, {"name": "合理中樞 (28.0x)", "price": "$638.16", "diff": "-14.3%", "tone": "blue"}, {"name": "過熱線門檻 (33.6x)", "price": "$765.79", "diff": "+2.8%", "tone": "amber"}, {"name": "最好情境 (33.6x 上限)", "price": "$819.46", "diff": "+10.0%", "tone": "green"}, {"name": "華爾街目標中位 (35.1x 一年後)", "price": "$1,125.00", "diff": "+51.0%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 745.0, "panic_low": 430, "panic_high": 480, "entry_low": 540, "entry_high": 600, "mid": 603.97, "sell_low": 770, "sell_high": 850};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
