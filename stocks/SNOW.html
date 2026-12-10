@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>SNOW 投資研究閱讀儀表板｜Snowflake Inc.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SNOW.html" selected>SNOW — Snowflake Inc.</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">SNOW</span>
+        <span class="co-name">Snowflake Inc.</span>
+        <span class="badge tone-blue" id="hdrZoneBadge">合理偏便宜</span>
+        <span class="co-sub">雲端資料倉儲龍頭，轉型企業級 AI 資料平台｜2026-12-10（第 1–4 階段 ＋ 反方壓測）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (5)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (26)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">基準股價（12/09 收盤）</div>
+          <div class="kpi-val">$292.24</div>
+          <div class="kpi-sub">離 10 月收盤高點 $368.89 差 20.8%｜比中樞低 6.6%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（FY27 Q3）</div>
+          <div class="kpi-val">$17.35 億</div>
+          <div class="kpi-sub">年增 43.1%｜產品營收 $16.82 億（+45.2%，占 96.9%）</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">調整後產品毛利率</div>
+          <div class="kpi-val">72.6%</div>
+          <div class="kpi-sub">年減 3.3 個百分點｜Q4 倒算約 72.0%，新增邊際毛利 65.4%</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">近 12 月自由現金流</div>
+          <div class="kpi-val">$12.47 億</div>
+          <div class="kpi-sub">占企業價值 1.20%｜扣股票報酬 $16.69 億後為 -$4.21 億</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">剩餘履約義務（RPO）</div>
+          <div class="kpi-val">$95.69 億</div>
+          <div class="kpi-sub">12 月內認列 $52.63 億（+39.1%）｜1 年後僅 +5%</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">未來 12 月 EV/營收</div>
+          <div class="kpi-val">13.18 倍</div>
+          <div class="kpi-sub">分母 $79.10 億（+32.8%）｜4 年正常中位數 14.10 倍</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$292.24</span>
+            <span class="badge tone-amber" id="valZoneBadge">合理偏便宜</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $292.24</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $247.22</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$312.83</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $369.97</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:38.3%">
+          <div class="pin-tag" id="valCurPinTag">現價 $292.24</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:19.0%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:52.5%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:28.5%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:19.0%">$247.22</div>
+        <div class="ruler-tick mid-tick" style="left:47.1%">▲ 中樞 $312.83</div>
+        <div class="ruler-tick" style="left:71.5%">$369.97</div>
+      </div>
+      <div class='val-note'>中樞採剔除 2022 熱潮年的 4 個正常年底中位數 14.10 倍（成長加速與 AI 壓低毛利互抵）；分析師目標中位 $440（19.83x）</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (11.15x)</div>
+              <div class="sc-price">$237.11</div>
+              <div class="sc-diff">-18.9%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (14.10x)</div>
+              <div class="sc-price">$312.83</div>
+              <div class="sc-diff">+7.0%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (16.68x)</div>
+              <div class="sc-price">$378.34</div>
+              <div class="sc-diff">+29.5%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$440.00</div>
+              <div class="sc-diff">+50.6%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（現價不追；等回檔至 $245–$265 再分批小倉試單）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-09 收盤 $292.24｜已自 9 月盤中高點 $384.56 回檔 24.0%（10 月收盤高點 $368.89 回檔 20.8%）</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$185–$215</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$245–$265</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$288.44</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$345–$370+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:56.4%">
+          <div class="pin-tag" id="stCurPinTag">現價 $292.24</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:9.7%"></div>
+          <div class="r-zone r-panic" style="width:13.1%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:13.1%"></div>
+          <div class="r-zone r-cheap" style="width:8.7%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:34.9%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:20.6%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:16.2%">$185–215</div>
+        <div class="ruler-tick green-tick" style="left:40.2%">$245–265</div>
+        <div class="ruler-tick mid-tick" style="left:54.8%">▲ 中樞 $288.44</div>
+        <div class="ruler-tick red-tick" style="left:79.4%">$345+</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$185 – $215</div>
+          <div class="az-sub">9.0–9.6x｜標準循環修正與景氣降速撿屍備案（-26.4%~-36.7%）</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$245 – $265</div>
+          <div class="az-sub">11.0–11.9x｜投入 1/4~1/3 倉，動態便宜線附近（-9.3%~-16.2%）</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$288.44</div>
+          <div class="az-sub">13.00x｜反應邊際毛利降至 65.4% 與動態可轉債缺口（距現價 -1.3%）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$345 – $370</div>
+          <div class="az-sub">15.6–16.8x｜逼近 10 月收盤高點與暴雷前高估倍數（+18.1%~+26.6%）</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$239.04</strong>
+          <span class="crash-diff">現價 -18.2%（9 月高點 -37.8%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$187.71</strong>
+          <span class="crash-diff">現價 -35.8%（9 月高點 -51.2%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$138.64</strong>
+          <span class="crash-diff">現價 -52.6%（9 月高點 -63.9%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>Q3 新增產品營收的調整後邊際毛利率驟降至 <span class='num'>65.43%</span>（GAAP 僅 <span class='num'>62.48%</span>），且近半年簽下逾 <span class='num'>$95.7 億</span>雲端與 AI 固定保底長約，景氣反轉將鎖死毛利。</li><li>向自家董事高價實砸 <span class='num'>$8.08 億</span>（逾 <span class='num'>33 倍</span>營收）併購虧損公司 Observe，帳外另發 <span class='num'>$2.12 億</span>留任股灌進未來 SBC，商譽與無形資產已超過淨值。</li><li>近 12 個月自由現金流扣掉員工代繳稅 <span class='num'>$7.91 億</span>後實質殖利率僅 <span class='num'>0.44%</span>、扣全部 SBC 更轉負 <span class='num'>$4.21 億</span>；過去 1.75 年花 <span class='num'>$11.73 億</span>回購仍淨增 <span class='num'>2,202 萬股</span>。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>產品營收連四季加速，FY27 Q3 達 <span class='num'>$16.82 億</span>（年增 <span class='num'>45.2%</span>），CoCo（<span class='num'>32%</span> 使用者）與 CoWork（逾 8,500 帳戶）帶動用量。</li><li>老客戶黏性強：淨收入留存率（NRR）升至 <span class='num'>129%</span>，年消費破百萬美元大客達 906 家（年增 <span class='num'>32%</span>），<span class='num'>44%</span> 客戶有穩定資料分享連線。</li><li>營業費用槓桿強勁，Q3 調整後行銷費用率大降 <span class='num'>5.4 個百分點</span>至 <span class='num'>30.0%</span>，GAAP 營業虧損率單季收斂 <span class='num'>14.2 個百分點</span>至 <span class='num'>-12.9%</span>。</li><li>短期 12 個月內即將認列的 RPO 達 <span class='num'>$52.63 億</span>（年增 <span class='num'>39.1%</span>），且帳上累積 <span class='num'>$73 億</span>聯邦虧損扣抵提供低現金稅護盾。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>AI 算力與模型分潤成本拉低獲利：調整後產品毛利率一年從 <span class='num'>75.9%</span> 降至 <span class='num'>72.6%</span>（Q4 倒算約 <span class='num'>72.0%</span>），且近半年簽下逾 <span class='num'>$95.7 億</span>雲端保底長約。</li><li>一年後才會認列的長期 RPO 僅年增 <span class='num'>5%</span>，續約能見度尚待 2027 年 2 月底 Q4 財報驗證，且面臨未上市對手 Databricks（年增逾 <span class='num'>80%</span>）強勢競爭。</li><li>股票報酬（SBC）近 12 月達 <span class='num'>$16.69 億</span>（占營收 <span class='num'>25.3%</span>），扣除後自由現金流轉負（<span class='num'>-$4.21 億</span>），近 1.75 年買回庫藏股後流通股仍淨增 <span class='num'>2,202 萬股</span>。</li><li>前財務長上任僅 14 個月於財報前一天閃辭，董事長亦計畫於 2027 年 6 月前出售最多 <span class='num'>251 萬股</span>；2027 與 2029-A 舊可轉債已產生 <span class='num'>$8.70 億</span>未避險缺口。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2027-02-04（估）</div><div class="tl-event">Alphabet 第四季財報（觀察 Google BigQuery 成長與客戶遷移說法）</div></div><div class="tl-item"><div class="tl-date">2027-02-24（估）</div><div class="tl-event">Snowflake FY27 第四季財報與 FY28 首次產品營收預測（關鍵驗證點）</div></div><div class="tl-item"><div class="tl-date">2027-03 下旬</div><div class="tl-event">Snowflake FY27 全年 10-K 年報（檢視 $32.6 億發債餘款用途與 RPO 續約）</div></div><div class="tl-item"><div class="tl-date">待定（無明確日期）</div><div class="tl-event">Databricks 新一輪 $2,320 億估值募資進展與 SEC 上市申請動向</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>SNOW 生意重新加速，但帳面還虧、AI 開始吃毛利。</p>
+<p class='body-para'>一、產品營收年增 <span class='num'>45%</span>，今年每季加速，好事。</p>
+<p class='body-para'>二、調整後產品毛利率一年從 <span class='num'>75.9%</span> 掉到 <span class='num'>72.6%</span>，壞事。</p>
+<p class='body-para'>三、發給員工的股票費用第三季約占營收四分之一，股數一年多 <span class='num'>4%</span>，壞事。</p>
+<p class='body-para'><strong class='leadin'>這些會讓第四階段：</strong>倍數可以高於一般軟體股，但不該回到 2021 年高峰。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Snowflake（SNOW）的對手是 Databricks（沒上市）和 Google（GOOGL）的 BigQuery，搶企業雲端資料倉儲生意，Snowflake 對兩家各 1 勝 2 平 3 輸。</p>
+<p class='body-para'>一、Snowflake 年增 <span class='num'>45%</span> 不差，Databricks 超過八成，相對的壞事。</p>
+<p class='body-para'>二、Google 雲端部門營業利益率 <span class='num'>36.2%</span>，Snowflake 調整後 <span class='num'>16.6%</span>，壞事。</p>
+<p class='body-para'>三、Snowflake 市占第一（<span class='num'>27.62%</span>，Google <span class='num'>18.56%</span>、微軟 <span class='num'>9.38%</span>）、跨三朵雲、自己賺現金，好事。</p>
+<p class='body-para'><strong class='leadin'>這些會讓第四階段：</strong>成長溢價不該給太滿，Databricks 的私募價可能被炒高，不拿來比。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這季營收大超標，賺錢品質卻變差，對公司的看法和前兩階段一樣。</p>
+<p class='body-para'>一、產品營收比公司預測上限多 <span class='num'>5.6%</span>，好事。</p>
+<p class='body-para'>二、AI 讓調整後產品毛利率從 <span class='num'>74.7%</span> 掉到 <span class='num'>72.6%</span>，第四季還會更低，壞事。</p>
+<p class='body-para'>三、2026 年 10 月初發 <span class='num'>43 億美元</span>可轉債後，公司估全年調整後股數從 <span class='num'>3.80 億</span>調到 <span class='num'>3.83 億</span>股，第四季 <span class='num'>3.91 億</span>，壞事。</p>
+<p class='body-para'><strong class='leadin'>這些會讓第四階段：</strong>營收預估可照財報後共識上調，但毛利率沒見底，倍數不該再加碼。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>SNOW 現價落在合理偏便宜，比合理中樞低 <span class='num'>6.6%</span>，還不到便宜區。</p>
+<p class='body-para'>便宜低於 <span class='num'>247.22 美元</span>，合理 247.22 到不到 369.97，過熱 369.97 以上；合理中樞 312.83，現價 292.24。</p>
+<p class='body-para'>一、未來一年營收預估長約 <span class='num'>33%</span>，推高價格。</p>
+<p class='body-para'>二、AI 壓低毛利率，公司估一年以後才變營收的訂單只多 <span class='num'>5%</span>，倍數不該比過去高。</p>
+<p class='body-para'>三、股票報酬約占營收四分之一，也不支持加價。</p>
+<p class='body-para'><strong class='leadin'>前提：</strong>中樞照 SNOW 自己 4 個正常年底企業價值營收比的中位數 <span class='num'>14.10 倍</span>。分析師目標價換算約 <span class='num'>19.83 倍</span>，如果分析師的看法對，三個價位偏低。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">另外查的兩件</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>SNOW 快速看懂　第1階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：SNOW_快速看懂_第1階段_2026-12-06.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-06，股價用 2026-12-04 收盤 293.19 美元）</li><li>財年對照：Snowflake 財年從 2 月到隔年 1 月；這次用的最新一季是 2027 財年第三季，也就是 2026 年 8 到 10 月。</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>SNOW 生意重新加速，但帳面還虧、AI 開始吃毛利。</p>
+<p class='body-para'>一、產品營收年增 <span class='num'>45%</span>，今年每季加速，好事。</p>
+<p class='body-para'>二、調整後產品毛利率一年從 <span class='num'>75.9%</span> 掉到 <span class='num'>72.6%</span>，壞事。</p>
+<p class='body-para'>三、發給員工的股票費用第三季約占營收四分之一，股數一年多 <span class='num'>4%</span>，壞事。</p>
+<p class='body-para'><strong class='leadin'>這些會讓第四階段：</strong>倍數可以高於一般軟體股，但不該回到 2021 年高峰。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>Snowflake（代號 SNOW）2012 年 7 月由Benoit Dageville、Thierry Cruanes（兩位前 Oracle 工程師，Oracle 是傳統資料庫龍頭）創立。它賣的是「雲端資料倉儲」：企業把散在各系統的資料集中起來分析的大資料庫，Snowflake 把它搬到雲端、按用量收費。可以想成一間蓋在 Amazon、微軟、Google 雲端土地上的「中央倉庫兼加工廠」：資料搬進來，要算、要查、要給 AI 用時才付錢。2020 年 9 月 16 日以每股 <span class='num'>120 美元</span>上市，2021 年 11 月 16 日收盤衝到歷史最高 <span class='num'>401.89 美元</span>。</p>
+<p class='body-para'>最近兩年有兩個大轉折。第一個在 2024 年 2 月：執行長 Frank Slootman 退休，由 Sridhar Ramaswamy（前 Google 廣告業務主管）接任（他是 2023 年 5 月 Snowflake 花 <span class='num'>1.854 億美元</span>買下 AI 搜尋公司 Neeva 時加入的）。同一天公司下修成長預測，說客戶改用開放格式（任何軟體都能讀的資料格式，資料比較好搬走）、Snowflake 自己的產品變得更省運算，都會讓客戶的用量變少，2024 年 2 月 29 日股價一天跌 <span class='num'>18.14%</span>，收 <span class='num'>188.28 美元</span>。</p>
+<p class='body-para'>第二個轉折是 2026 年的「先崩後飛」。年初市場怕 AI 代理（能自己做事的 AI 程式）取代企業軟體，軟體股重挫，Snowflake 在 2026 年 4 月 9 日前後跌到 52 週低點約 <span class='num'>118.30 美元</span>。之後財報證明 AI 反而帶來更多用量：2026 年 5 月 28 日公布第一季成長加速，又宣布 5 年 <span class='num'>60 億美元</span>的 AWS 採購約，股價一天漲 <span class='num'>36.48%</span> 到 <span class='num'>239.20 美元</span>，是上市以來最大單日漲幅；2026 年 9 月 3 日第二季財報後再漲 <span class='num'>16.55%</span>，收 <span class='num'>356.47 美元</span>。主因是產品營收加速：2026 財年（2025 年 2 月到 2026 年 1 月）全年年增 <span class='num'>29%</span>，2027 財年第一季（2026 年 2 到 4 月）<span class='num'>34%</span>、第二季 <span class='num'>37%</span>，第三季（2026 年 8 到 10 月）跳到 <span class='num'>45%</span>。</p>
+<p class='body-para'>2026 年 12 月 2 日公布第三季時，公司同時宣布財務長 Brian Robins 因家庭因素卸任。用 2026 年 12 月 4 日收盤價 <span class='num'>293.19 美元</span>算，市值約 <span class='num'>1,044 億美元</span>。股價比 52 週高點 <span class='num'>384.56 美元</span>低 <span class='num'>23.8%</span>。這檔股票的個性是：財報好壞會讓股價一天動兩、三成。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong><span class='num'>96.9%</span> 的營收是看客戶實際用了多少才收的錢，生意好時放大、景氣差時也放大，這是看這檔股票最要記得的一件事。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>按用量收的產品營收是幾乎全部：</strong>產品營收是客戶在 Snowflake 上用掉的運算、儲存和資料傳輸費用，看實際用了多少才認列。2027 財年第三季產品營收 <span class='num'>16.82 億美元</span>，占全公司營收 <span class='num'>96.9%</span>。年增 <span class='num'>45.2%</span>、季增 <span class='num'>12.7%</span>。</li>
+<li><strong class='leadin'>專業服務是賠錢的小配角：</strong>專業服務是幫客戶導入、搬資料的顧問費。第三季 <span class='num'>5,365 萬美元</span>，占 <span class='num'>3.1%</span>，季減 <span class='num'>2.3%</span>；帳面（照會計規則算、不做任何調整）毛利率負 <span class='num'>39%</span>，目的是把客戶帶上平台。</li>
+<li><strong class='leadin'>公司沒按產品線拆營收：</strong>分析、資料工程、AI 各賺多少，AI 營收金額，財報都沒單獨揭露。2026 年 9 月執行長告訴路透社，AI 產品約占第二季加速幅度的一半。</li>
+<li><strong class='leadin'>兩個新 AI 產品是這波加速的引擎：</strong>CoCo 是 2026 年 2 月推出的 AI 寫程式助手，幫工程師寫資料處理程式、搬舊系統資料，第三季 Snowflake 的所有使用者裡有 <span class='num'>32%</span> 在用。CoWork 是給業務、財務人員用的 AI 代理，用白話問公司資料就能得到答案，第三季底超過 8,500 個帳戶在用，一季多 2,700 個。</li>
+<li><strong class='leadin'>其他新地盤：</strong>Snowflake Postgres 是 2025 年 6 月花 <span class='num'>1.645 億美元</span>現金、整家買下資料庫新創 Crunchy Data 得來的一般資料庫服務（Postgres 是最多人用的開源資料庫，用來記錄每筆交易，和 Snowflake 本業做分析的資料庫不同）。Observe 是 2026 年 2 月整家買下的「可觀測性」工具（監控企業系統有沒有出錯的軟體），會計上總價 <span class='num'>5.96 億美元</span>：現金 <span class='num'>2.86 億</span>、新發約 <span class='num'>150 萬股</span>股票 <span class='num'>2.85 億</span>，其餘是原本就持有的 Observe 股份，沒有借錢；公司說貢獻 2027 財年約 <span class='num'>1 個百分點</span>成長。第三季簽下史上最大的 3 年合約，客戶每年承諾花 <span class='num'>1 億美元</span>，內容包含這兩樣。</li>
+<li><strong class='leadin'>不是訂閱，是「先買點數、用了才算錢」：</strong>大客戶通常先簽一年或多年容量合約再慢慢用。已簽約、還沒認列的錢叫「剩餘履約義務」（RPO，可以想成訂單存量），第三季底 <span class='num'>95.69 億美元</span>。公司估 <span class='num'>55%</span>（約 <span class='num'>52.6 億</span>）會在未來 12 個月變營收，約是近四季產品營收 <span class='num'>57.3 億</span>的九成。</li>
+<li><strong class='leadin'>景氣變差時的底不像訂閱股硬：</strong>客戶可以少用、晚用，沒用完的額度常能挪到下一張合約，RPO 不保證什麼時候變營收。參考 2023 年企業「省雲端錢」那波：2024 財年（2023 年 2 月到 2024 年 1 月）產品營收仍年增 <span class='num'>38%</span>，沒有衰退，但成長率從前一年近七成一路掉下來。這種收費方式好時放大、壞時也放大。</li>
+<li><strong class='leadin'>各地區都在長：</strong>第三季美國占營收 <span class='num'>74.5%</span>、季增 <span class='num'>12.1%</span>；歐洲中東非洲占 <span class='num'>16.5%</span>、季增 <span class='num'>10.8%</span>；亞太日本占 <span class='num'>6.4%</span>、年增 <span class='num'>61.5%</span>；其他美洲占 <span class='num'>2.6%</span>。美國和歐洲一季就多一成以上，亞太一年多六成，這波成長不是單一市場撐起來的。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Snowflake 是租三大雲端機房做生意的房客，毛利永遠受房東租金影響；但房東也靠它帶人潮，願意幫它賣。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游是三大雲端房東：</strong>Snowflake 不蓋機房，平台跑在 AWS（Amazon 的雲端）、微軟 Azure（微軟的雲端）、Google Cloud（Google 的雲端）三朵雲上，年報直說毛利率很大一部分取決於跟雲端談到的價格，而這些雲端同時是競爭對手。2026 年起再加上資料庫公司 Oracle 的雲端和專做 AI 運算的雲端公司 Nebius；AI 功能向外部 AI 模型公司買，2026 年 2 月和 ChatGPT 的開發商 OpenAI 簽了 <span class='num'>2 億美元</span>多年合作。</li>
+<li><strong class='leadin'>下游是大型企業：</strong>第三季底 15,129 家客戶，其中 841 家是《富比士》全球 2000 大企業，貢獻 2027 財年前三季約 <span class='num'>41%</span> 的營收。</li>
+<li><strong class='leadin'>房東同時是通路：</strong>企業可以在 AWS 的雲端市集（像網購平台）直接訂 Snowflake，錢記在原本的 AWS 帳單上，一年經這個管道簽下的交易超過 <span class='num'>30 億美元</span>（這是客戶簽約的金額，不是 Snowflake 當年認列的營收）。2026 年 12 月和微軟擴大合作，Snowflake 承諾約 5 年在 Azure 花數十億美元租機房，微軟則同意和 Snowflake 一起向客戶推銷。</li>
+<li><strong class='leadin'>比喻：</strong>Snowflake 像在百貨公司裡租櫃位的人氣美食街。百貨公司（雲端）收租金、還自己開餐廳搶客人，但美食街帶來大量人潮，百貨公司也願意幫它打廣告。只要人潮夠多，三朵雲都不會趕它走。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>護城河在「老客戶越用越多」的黏性，不在漲價；搶新生意的速度還輸 Databricks，所以「贏對手」只算一半成立。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>主要對手：</strong>Databricks 是最大戰場（資料工程、資料倉儲、AI）的正面對手，還沒上市，2026 年 8 月公布年化營收（用最近的營收速度換算的一年營收）破 <span class='num'>70 億美元</span>、年增超過八成，兩家沒有合作。三大雲端的自家資料倉儲產品（AWS Redshift、Google BigQuery、微軟 Fabric）在同一戰場搶客戶，同時是供應商和通路。Oracle 是傳統資料庫龍頭、Snowflake 搬家生意（客戶把舊系統的資料搬進 Snowflake）的來源，2026 年 12 月起在自家雲端賣 Snowflake，變成半個夥伴。</li>
+<li><strong class='leadin'>市占率看算哪個市場：</strong>研究機構 GMI 2026 年 11 月報告算「雲端資料倉儲」，2025 年 Snowflake <span class='num'>27.62%</span> 排第一，Google <span class='num'>18.56%</span>、微軟 <span class='num'>9.38%</span> 次之，Databricks 在前五但沒列數字。研究機構 Gartner 算「整個資料庫市場」（含銀行交易系統那種一般資料庫），前五名是 AWS、微軟、Oracle、Google、IBM（老牌電腦公司），Snowflake 不在前五，因為它幾乎只做分析、不做交易資料庫。</li>
+<li><strong class='leadin'>有數字證據的護城河一，老客戶越用越多：</strong>淨收入留存率（NRR，同一群老客戶今年比去年多花多少）第三季 <span class='num'>129%</span>，2026 年 1 月底是 <span class='num'>125%</span>。去年付 100 元的老客戶，今年付 129 元。年花超過 <span class='num'>100 萬美元</span>的客戶 906 家，一年多 <span class='num'>32%</span>。</li>
+<li><strong class='leadin'>有數字證據的護城河二，資料分享網路：</strong><span class='num'>44%</span> 的客戶和其他客戶有穩定資料分享連線，資料市集有 4,346 個商品，例如財經資訊公司彭博第三季上架 32 個。客戶和資料越多，新客戶越有理由加入。</li>
+<li><strong class='leadin'>公司自己說的護城河：</strong>大公司常同時用好幾朵雲，Snowflake 在三朵雲上是同一套、資料可以互通，權限與資安管控也內建。拿事實對照：Databricks 年增超過八成，Snowflake <span class='num'>45%</span>，搶新生意的速度 Databricks 還是比較快。公司這幾年改支援 Iceberg（開放的資料存放格式，資料可以放在客戶自己的地方），年報也承認這讓客戶比較不會被綁住，競爭變激烈。</li>
+<li><strong class='leadin'>漲價能力有限，帳面毛利率剛開始往下：</strong>自己用財報算最近四季帳面毛利率，2026 財年第四季 <span class='num'>66.8%</span>、2027 財年第一季 <span class='num'>66.6%</span>；第二季 <span class='num'>67.0%</span>、第三季 <span class='num'>65.9%</span>。前三季都在 <span class='num'>66.6%</span> 到 <span class='num'>67.0%</span> 之間，最近一季才明顯掉到 <span class='num'>65.9%</span>，還沒連兩季明顯下滑。公司說原因是 AI 功能要付外部 AI 模型公司和雲端的錢、利潤比較低，而它又是用量長最快的一塊，把平均毛利率往下拉。調整後（扣掉股票報酬等非現金費用）產品毛利率第三季 <span class='num'>72.6%</span>，一年前 <span class='num'>75.9%</span>。全年預測從 2026 年 9 月說的 <span class='num'>74%</span> 再降到 <span class='num'>73.5%</span>。</li>
+<li><strong class='leadin'>單價沒揭露：</strong>公司沒公布每點數實際售價，沒辦法用單價驗證漲價能力。執行長說會靠跟雲端談更好的價錢、自己用 GPU（AI 運算用的晶片）跑開源 AI 模型把毛利拉回來；新財務長提到 2019 財年產品毛利率只有 <span class='num'>58%</span>，後來拉到七成五。毛利能不能回升，要看接下來兩三季。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>營收加速、自由現金流是正的、還有約 <span class='num'>12 億美元</span>淨現金，體質不差；但帳面還在虧，發給員工的股票太多，買回補不完，股數一年還多 <span class='num'>4%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收先慢後快：</strong>2024 財年營收 <span class='num'>28.06 億美元</span>；2025 財年 <span class='num'>36.26 億</span>、年增 <span class='num'>29.2%</span>；2026 財年 <span class='num'>46.84 億</span>、年增 <span class='num'>29.2%</span>。第三季單季 <span class='num'>17.35 億</span>、年增 <span class='num'>43.1%</span>；公司預估 2027 財年產品營收 <span class='num'>62.32 億</span>、年增 <span class='num'>39%</span>。</li>
+<li><strong class='leadin'>帳面毛利率卡在六成七上下：</strong>毛利率是營收扣掉主要成本（主要是付給雲端的錢）後剩幾成，三年分別 <span class='num'>68.0%</span>、<span class='num'>66.5%</span>、<span class='num'>67.2%</span>。</li>
+<li><strong class='leadin'>帳面還在大虧，最近一年才快速縮小：</strong>營業利益率（本業賺賠占營收比例）三年分別負 <span class='num'>39.0%</span>、負 <span class='num'>40.2%</span>、負 <span class='num'>30.6%</span>，前兩年沒改善。第三季縮到負 <span class='num'>12.9%</span>。帳面虧損和調整後獲利的差距，主要是股票報酬費用（發股票給員工當薪水，不付現金、改用新股付），2026 財年占營收 <span class='num'>34%</span>，在營收 <span class='num'>10 億美元</span>以上的大型軟體公司裡最高。同樣快速成長的軟體股大多 <span class='num'>20%</span> 到 <span class='num'>25%</span>，例如系統監控軟體 Datadog <span class='num'>21.9%</span>、資安軟體 CrowdStrike <span class='num'>22.8%</span>；成熟的企業流程軟體 ServiceNow <span class='num'>14.7%</span>、客戶管理軟體 Salesforce <span class='num'>8.5%</span>。第三季已降到 <span class='num'>25.3%</span>，接近同類水準。扣掉股票報酬後的調整後營業利益率第三季正 <span class='num'>16.6%</span>。公司預計 2028 財年第四季（2027 年 11 月到 2028 年 1 月）帳面轉盈。</li>
+<li><strong class='leadin'>自由現金流是正的，但要打折看：</strong>自由現金流是營業現金流減買設備的錢，三年分別 <span class='num'>7.79 億</span>、<span class='num'>8.84 億</span>、<span class='num'>11.20 億美元</span>。各占營收 <span class='num'>27.8%</span>、<span class='num'>24.4%</span>、<span class='num'>23.9%</span>。要注意員工股票發到手上時公司代繳的稅（2026 財年 <span class='num'>6.73 億</span>）不算在裡面；算進去，2026 財年只剩約 <span class='num'>4.47 億</span>，被吃掉六成。</li>
+<li><strong class='leadin'>現金和借款：</strong>現金加投資共 <span class='num'>75.61 億美元</span>，都是貨幣基金、公司債、政府債這類。借款全是 <span class='num'>0%</span> 利率的可轉換公司債（可轉債，債主到期前可以換成股票的債），本金合計 <span class='num'>63.38 億</span>，扣完還有約 <span class='num'>12.23 億</span>淨現金。2026 年 10 月才新發 <span class='num'>43 億美元</span>可轉債，其中 <span class='num'>4.40 億</span>拿去買避險合約，<span class='num'>5.48 億</span>拿去買回部分 2027 年到期的舊債（本金只少 <span class='num'>2.62 億</span>，因為股價遠高於轉換價，買回價要包含換股的價值）。</li>
+<li><strong class='leadin'>應收帳款沒異常：</strong>2026 年 1 月底到 10 月底只多 <span class='num'>4.4%</span>，比營收成長慢很多（前三季營收年增 <span class='num'>37.4%</span>），沒有「營收灌水、收不到錢」的跡象。</li>
+<li><strong class='leadin'>買回不少，股數還是增加：</strong>2026 財年花 <span class='num'>8.74 億美元</span>買回，占當年自由現金流 <span class='num'>78%</span>；2027 財年前三季花 <span class='num'>3.00 億</span>，第三季沒買，授權還剩 <span class='num'>8.03 億</span>。沒配股利。平均流通股還是一年多 <span class='num'>4.1%</span>（<span class='num'>3.396 億</span>股到 <span class='num'>3.535 億</span>股），因為發給員工的更多。</li>
+<li><strong class='leadin'>壞情況參考：</strong>2021 年股價盤中最高 <span class='num'>405 美元</span>，2022 年最低 <span class='num'>110.27 美元</span>，跌掉 <span class='num'>72.8%</span>，那段時間營收一直在長。這檔股票的風險不在營收崩，而在市場突然不肯給高倍數。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>接下來最要看 AI 帶進的新用量能不能撐住四成成長，同時毛利不再往下掉；地雷健檢沒有致命問題，但五項裡有四項要盯。</div></div>
+<p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>動能一，AI 讓核心平台用量變多：</strong>第三季只透過 AI 代理 CoWork 進來的新用戶占全部新增用戶 <span class='num'>21%</span>（第二季 <span class='num'>5%</span>），多半是以前不碰 Snowflake 的業務、財務人員。</li>
+<li><strong class='leadin'>動能二，搬家生意加快：</strong>第三季 <span class='num'>55%</span> 的搬家案（客戶把舊系統的資料和程式搬進 Snowflake）用了 Snowflake 自己的 AI 搬家工具（第二季 <span class='num'>43%</span>），AI 自動改寫舊程式，搬得比較快；網通設備大廠思科用 AI 寫程式助手 CoCo，把 1.2 PB（約 120 萬 GB，GB 是電腦存資料的單位）資料從舊平台搬進 Snowflake，比原定提早一年。新客戶一季淨增 612 家。</li>
+<li><strong class='leadin'>動能三，大合約和雲端夥伴：</strong>最大合約、微軟同意一起向客戶推銷（Snowflake 也承諾在 Azure 花數十億美元）、資料庫公司 Oracle 在自家雲端賣 Snowflake；2027 財年產品營收預測從 2026 年 9 月的 <span class='num'>60.70 億</span>再上調到 <span class='num'>62.32 億</span>。第四季預估年增 <span class='num'>40%</span> 到 <span class='num'>41%</span>。</li>
+<li><strong class='leadin'>風險一，AI 讓毛利往下：</strong>調整後產品毛利率從 <span class='num'>75.9%</span> 掉到 <span class='num'>72.6%</span>，公司現在先衝用量、之後再優化。AI 占比越來越高、優化又跟不上的話，營收長再快，賺的錢也不會同比例長。</li>
+<li><strong class='leadin'>風險二，稀釋和估值：</strong>股票報酬費用第三季 <span class='num'>4.39 億美元</span>，占營收 <span class='num'>25.3%</span>；市值 <span class='num'>1,044 億美元</span>，對一家帳面還在虧的公司，市場已經把很多成長算進去。</li>
+<li><strong class='leadin'>風險三，對手和收費方式：</strong>未上市的頭號對手 Databricks 長得比較快。執行長說「我們會上市」、最快 2027 年，還沒送申請；彭博 2026 年 12 月 2 日報導它在談 <span class='num'>2,320 億美元</span>估值的新募資，是 Snowflake 市值的兩倍多。上市後要公布查過帳的財報，兩家可以直接比，想投資資料平台加 AI 的投資人也多一個選擇；開放格式讓客戶更容易搬走；消費制下營收跟著客戶用量走，2023 年那波省錢潮就是一年內成長率掉一半。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>稀釋有問題；控制權、借款、重大事件三項部分有問題；只有客戶集中沒問題。最該盯的是股數還在增加、Observe 收購後的營收貢獻、對雲端的固定消費承諾，和資料外洩案的集體認定裁定。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（有問題）：</strong>2026 年 11 月 20 日流通股 <span class='num'>3.562 億</span>股，平均流通股一年多 <span class='num'>4.1%</span>；股票報酬費用占營收 <span class='num'>25.3%</span>。還沒發的限制型股票加選擇權約 <span class='num'>3,027 萬股</span>，是流通股的 <span class='num'>8.5%</span>。可轉債共四批，本金合計 <span class='num'>63.38 億美元</span>。第一批 2027 年 10 月到期，剩 <span class='num'>8.88 億</span>（原本 <span class='num'>11.5 億</span>，2026 年 10 月買回一部分），轉換價 <span class='num'>157.50 美元</span>。第二批 2029 年 10 月到期的 A 系列 <span class='num'>11.5 億</span>，轉換價也是 <span class='num'>157.50 美元</span>。第三批 2029 年 10 月到期的 B 系列 <span class='num'>23 億</span>，轉換價 <span class='num'>500.38 美元</span>；第四批 2031 年 10 月到期 <span class='num'>20 億</span>，轉換價 <span class='num'>483.98 美元</span>，這兩批都是 2026 年 10 月新發的。前兩批轉換價遠低於現價 <span class='num'>293.19 美元</span>，用本金付現金、超出部分給股票算，會多約 <span class='num'>599 萬股</span>（流通股 <span class='num'>1.7%</span>）；後兩批轉換價比現價高六、七成，現在不會多股。公司每批都買了「上限買權」（抵銷換股的避險合約）：股價在上限以下時，換股多出的股票可以由它抵掉；前兩批上限 <span class='num'>225 美元</span>，現價已超過，超過 225 的那段抵不掉；後兩批上限 <span class='num'>820.30 美元</span>。</li>
+<li><strong class='leadin'>控制權與關係人交易（部分有問題）：</strong>股權結構沒問題，2025 年 7 月起一股一票，董事和高管合計持股 <span class='num'>4.8%</span>，不准質押。要盯的是 2026 年 2 月宣布約 <span class='num'>6.5 億美元</span>買下的 Observe（宣布時的金額；會計上記 <span class='num'>5.96 億</span>，見第 1 題），問題在 Snowflake 的董事同時站在買賣兩邊，價格可能對賣方比較有利，吃虧的是一般股東：董事 Mike Speiser（Snowflake 創業時的兼職執行長）任職的 Sutter Hill（創投公司）換到約 <span class='num'>2.08 億美元</span> Snowflake 股票，Speiser 本人約 2,100 萬；Observe 執行長 Jeremy Burton 原是 Snowflake 董事（2026 年 1 月 30 日因這筆交易辭職），夫妻拿到約 <span class='num'>1,890 萬美元</span>，又被聘為員工、拿到 <span class='num'>1,800 萬美元</span>股票獎勵。降低疑慮的是，交易由沒有利益關係的獨立董事組特別委員會核准，也有外部機構出具價格公平的意見。下一個檢查點：之後幾季法說會有沒有講 Observe 營收貢獻，對照公司說的約 <span class='num'>1 個百分點</span>。另外 2026 年 12 月 2 到 4 日，創辦人 Dageville、董事 Speiser 和董事 Mark Garrett 共申報預計賣約 <span class='num'>19.9 萬股</span>（約 <span class='num'>5,847 萬美元</span>）；Dageville 和 Speiser 是事先排好的售股計畫，Garrett 約 <span class='num'>9.78 萬股</span>是行使選擇權後直接賣，申報表沒填計畫日期，不能確認是事先排好的。</li>
+<li><strong class='leadin'>客戶集中（沒問題）：</strong>沒有任何客戶占營收或應收帳款一成以上；全球 2000 大合計約 <span class='num'>41%</span>，分散在 841 家。</li>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>借款這半沒問題，淨現金約 <span class='num'>12 億美元</span>、自由現金流是正的，2027 年 10 月要還的 <span class='num'>8.88 億</span>現金付得起。要盯的是對雲端的「最低消費承諾」（不在資產負債表上，但不用完也要付）：2026 年 4 月改簽的 AWS 約 5 年最少 <span class='num'>60 億美元</span>（每年 <span class='num'>9 億</span>到 <span class='num'>12.5 億</span>）；2026 年 11 月提前續約另一朵雲 <span class='num'>30 億美元</span>到 2032 年 2 月（時間和微軟宣布的合作吻合，季報沒點名）。以第三季營業成本換算一年約 <span class='num'>23.7 億美元</span>，目前撐得住；用量放慢時這些固定承諾不會跟著少，毛利會被壓。下一個檢查點：2027 年 3 月的年報承諾表，和每季帳面毛利率。</li>
+<li><strong class='leadin'>重大事件，最近一年加上還沒結束的舊事（部分有問題）：</strong>併購這半沒問題。近三年買了 Samooha（讓兩家公司一起分析資料、又看不到對方原始資料的工具，約 <span class='num'>2.19 億美元</span>）、Datavolo（資料串接，約 <span class='num'>1.07 億</span>）、Crunchy Data（<span class='num'>1.645 億</span>）、Observe（會計上 <span class='num'>5.96 億</span>）、Natoma（<span class='num'>1.28 億</span>，做 AI 代理接企業系統的管控），都是整家買、沒借錢、沒有達標才付的追加款，買的理由都還在：最大合約就包含 Postgres 和 Observe；商譽（買價高於對方資產的部分）<span class='num'>16.39 億</span>、無形資產 <span class='num'>3.84 億</span>，沒減損（公司沒認列「買貴了」要打掉的損失）。要盯的是官司：2024 年 4 到 6 月駭客用偷來的帳密（客戶沒開雙重驗證）登入 AT&amp;T（美國電信商）、售票網站 Ticketmaster 等客戶在 Snowflake 的帳戶，外洩大量消費者個人資料；相關訴訟併成蒙大拿聯邦法院的 MDL 3126 案（MDL 是把各地同類官司併給一個法院審），2025 年 10 月法院駁回 Snowflake 撤案聲請，2026 年 9 到 10 月原告遞出集體認定聲請（請法院准許代表所有受害者一起告，准了求償規模可能變大），還沒裁定，公司說無法估計損失。兩件股東集體訴訟：2024 年 2 月那件 2026 年 9 月 8 日被駁回，原告上訴；2026 年 2 月那件公司 10 月 13 日聲請駁回、待裁。另有一件拿受著作權作品訓練 AI 的集體訴訟在調查證據，一件前員工勞資案公司估損失 0 到 <span class='num'>2,500 萬美元</span>加利息，正在上訴。下一個檢查點：外洩案的集體認定裁定，和下一份季報（10-Q）的訴訟段。在美國國際貿易委員會（USITC）的案件搜尋、季報和年報都沒找到 Snowflake 的案子；季報沒提稅務爭議。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>政府決定：</strong>公司沒揭露政府客戶占比，財報和法說會也沒量化任何關稅、補貼、出口管制的影響，不符合要列的條件（政府付的收入占兩成以上，或公司量化過某項政府決定的影響）。</li>
+<li><strong class='leadin'>經營團隊（部分有問題）：</strong>執行長這半沒問題，Ramaswamy 2024 年 2 月上任約 2 年 10 個月，之前在 Google 管廣告業務；創辦人 Dageville 現任首席架構師，前執行長 Slootman 當董事長。要盯的是財務長換得快：2025 年 9 月 Robins 接替退休的前財務長 Michael Scarpelli，才 15 個月就在 2026 年 12 月 1 日卸任（12 月 2 日公布財報時一起宣布）；新財務長 Brad Floering 在公司快十年，原本管營收預測、定價和雲端成本。下一個檢查點：2027 年 2 到 3 月公布的第四季財報，看新財務長給的 2028 財年毛利率和利潤率指引。2026 年 5 月的委託書和 2026 年 3 月的年報都沒寫執行長接班安排。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到：</strong>一家年營收 <span class='num'>46.84 億美元</span>的公司，產品營收成長率從 2026 財年的 <span class='num'>29%</span> 加速到第三季 <span class='num'>45%</span>。老客戶多花 <span class='num'>29%</span>，AI 不但沒取代它，反而把業務、財務部門的人帶進來；三朵雲和資料庫公司 Oracle 都搶著合作，手上有淨現金，公司說 2028 財年第四季帳面就能賺錢。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到：</strong>AI 越賣越多、毛利越來越薄；發給員工的股票 2026 財年占營收 <span class='num'>34%</span>、第三季還有 <span class='num'>25%</span>，買回補不完；頭號對手 Databricks 長得更快；財務長 15 個月換兩次；市值 <span class='num'>1,044 億美元</span>已經把很多好消息算進去。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點只有一個：</strong>這波 <span class='num'>45%</span> 的加速是 AI 帶來的長期新用量，還是一次性的搬家潮加 AI 嘗鮮？如果是前者，毛利會在規模變大後回升；如果是後者，成長會很快掉回三成，股價也會跟著修正。</p>
+<p class='body-para'>想看 Snowflake 和 Databricks、三大雲端怎麼比，打「對手比較」；不比對手、想直接看最新一季財報，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">重點卡</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">三家各像什麼</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">0、挑哪兩家、為什麼</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">1、產品與技術：誰的東西比較好用？</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">2、客戶與搶單：誰把客人綁得比較緊？</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">3、成長：誰長得快？</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">4、賺錢能力：誰比較會賺？</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">5、財務體質與研發花多少：誰的口袋深？</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">6、經營團隊與賺的錢怎麼用：誰的團隊比較…</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-11" data-target="s2-sec-11">1. Databricks 新一輪募資和…</a><a class="toc-link" href="#s2-sec-12" data-target="s2-sec-12">2. Google 第四季財報（2027…</a><a class="toc-link" href="#s2-sec-13" data-target="s2-sec-13">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>SNOW 快速看懂　第2階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：SNOW_快速看懂_第2階段_2026-12-06.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-06，股價用 2026-12-04 收盤 293.19 美元；對手用 Databricks 2026 年 8 月公布的數字、Alphabet 2026 年第三季財報）</li><li>財年對照：</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card content-panel">
+              
+              <p class='lead-para'>Snowflake 財年從 2 月到隔年 1 月（例如 2027 財年＝2026 年 2 月到 2027 年 1 月），這次用的最新一季是 2026 年 8 到 10 月。</p>
+<p class='body-para'>Alphabet 財年就是日曆年，最新一季 2026 年 7 到 9 月，比 Snowflake 早一個月。</p>
+<p class='body-para'>Databricks 財年從 2 月到隔年 1 月，最新公布的是 2026 年 5 到 7 月那一季，比 Snowflake 早三個月。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Snowflake（SNOW）的對手是 Databricks（沒上市）和 Google（GOOGL）的 BigQuery，搶企業雲端資料倉儲生意，Snowflake 對兩家各 1 勝 2 平 3 輸。</p>
+<p class='body-para'>一、Snowflake 年增 <span class='num'>45%</span> 不差，Databricks 超過八成，相對的壞事。</p>
+<p class='body-para'>二、Google 雲端部門營業利益率 <span class='num'>36.2%</span>，Snowflake 調整後 <span class='num'>16.6%</span>，壞事。</p>
+<p class='body-para'>三、Snowflake 市占第一（<span class='num'>27.62%</span>，Google <span class='num'>18.56%</span>、微軟 <span class='num'>9.38%</span>）、跨三朵雲、自己賺現金，好事。</p>
+<p class='body-para'><strong class='leadin'>這些會讓第四階段：</strong>成長溢價不該給太滿，Databricks 的私募價可能被炒高，不拿來比。</p>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'></div><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>Snowflake（SNOW）像開在三家百貨公司裡的人氣美食街：</strong>Amazon、微軟、Google 三朵雲它都進駐，客戶在哪家逛都吃得到，但店面是租的。Databricks（沒上市，資料平台公司）像隔壁的「自備廚房」餐廳：讓客戶把資料放在自己家的冰箱，廚具是開放規格，原本做工程師的重工，現在也搶美食街的客人，而且長得更快。Google（GOOGL）的 BigQuery（Google 雲端的資料倉儲）像百貨公司自己開的美食街：場地、電、廚師都是自己的，成本最低，但主要只開在自家百貨裡。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，Snowflake 贏在哪朵雲都能用、市占第一、自己賺得到現金。它輸在成長：產品營收年增 <span class='num'>45%</span>，Databricks 整體超過八成，Google 雲端部門 <span class='num'>103%</span>。它也輸在利潤：帳面營業利益率負 <span class='num'>12.9%</span>，Google 雲端部門正 <span class='num'>36.2%</span>。</div></div>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>0、挑哪兩家、為什麼</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>一個是長得更快的專業對手，一個是自帶場地的房東對手，Snowflake 兩面受夾。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>只有一個戰場：</strong>第一階段查過，Snowflake <span class='num'>96.9%</span> 營收是產品營收，也就是客戶用掉的運算和儲存費，公司沒再拆業務。所以只比一個戰場，企業的雲端資料平台（資料倉儲加資料處理加 AI），兩家都從這裡挑、代表兩種威脅。</li>
+<li><strong class='leadin'>Databricks 是長得比你快的威脅：</strong>Databricks 是 2013 年由開源軟體 Spark（把大量資料分給很多電腦一起算的程式）的發明人創立。2026 年 8 月 13 日它說年化營收（最近一段營收乘成一整年，不是查帳過的全年數）超過 <span class='num'>70 億美元</span>，年增超過八成。它的資料倉儲產品 Lakehouse（對應 Snowflake 本業的產品）年化營收超過 <span class='num'>15 億美元</span>，約占兩成一，年增超過一倍，直接搶 Snowflake 的客人。</li>
+<li><strong class='leadin'>Google BigQuery 是比你大、成本比你低的威脅：</strong>研究機構 GMI 2026 年 11 月的報告算 2025 年雲端資料倉儲市占，Snowflake <span class='num'>27.62%</span> 第一，Google <span class='num'>18.56%</span> 第二，微軟 <span class='num'>9.38%</span> 第三。GMI 沒寫 Snowflake 為什麼第一，比較可能是三朵雲都能用、會 SQL 就能上手（這是本文的推論）。Google 雲端部門 2026 年第三季營收 <span class='num'>307.09 億美元</span>，占 Alphabet（Google 母公司）<span class='num'>24.1%</span>，是主業之一；BigQuery 自己的營收沒拆開公布。</li>
+<li><strong class='leadin'>這次沒比的：</strong>微軟 Fabric（微軟的資料分析平台）市占第三（<span class='num'>9.38%</span>），但 2026 年 12 月 2 日起和 Snowflake 擴大合作、一起去賣，比較像夥伴。AWS（Amazon 的雲端）的 Redshift（AWS 的資料倉儲）沒有單獨數字，而且 Snowflake 2026 年 3 月的年報自己寫，大部分業務跑在 AWS 上（沒公布確切比例），向 AWS 租運算和儲存，比較像房東；AWS 同時也賣 Redshift 跟它搶客人。</li>
+<li><strong class='leadin'>三家資料期間不同：</strong>Snowflake 用 2026 年 8 到 10 月；Alphabet 用 2026 年 7 到 9 月，早一個月，兩家都照美國會計準則。Databricks 只有公司自己說的年化營收（截至 2026 年 7 月那一季），早三個月，沒有查帳。</li>
+<li><strong class='leadin'>對手也是夥伴：</strong>Snowflake 也跑在 Google 雲端上，2026 年 1 月起把 Google 的 Gemini（Google 的 AI 模型）接進平台，客戶也能在 Google 雲端市集買 Snowflake、抵用對 Google 的消費承諾（客戶事先答應幾年內在 Google 雲端花多少錢）。Databricks 和 Snowflake 沒有合作，2026 年 10 月兩家執行長還在社群網站上互嗆。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>1、產品與技術：誰的東西比較好用？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>產品上 Snowflake 沒落後，但也沒甩開誰，三家新客戶增加速度幾乎一樣。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Snowflake 主打開箱即用：</strong>代管好的雲端資料倉儲，客戶不用管機器，用 SQL（查資料的標準語言）就能查，跨三朵雲同一套。它這幾年改支援 Iceberg（開放的資料存放格式），年報也承認這讓客戶比較不會被綁住。</li>
+<li><strong class='leadin'>Databricks 主打開放的湖倉：</strong>資料用開放格式放在客戶自己的雲端空間，上面接資料處理、SQL 分析和 AI 開發，業界叫「湖倉」（資料湖加資料倉儲）。強項是工程師的大型資料處理和機器學習，近兩年用 Lakehouse（Databricks 的資料倉儲產品，英文名稱就是「湖倉」，這裡指這個產品）補報表查詢這塊。它的 Lakebase（給 AI 程式用的 Postgres 資料庫，Postgres 是很普及的開源資料庫）年化營收超過 <span class='num'>1 億美元</span>；Snowflake 也有 Snowflake Postgres（同類產品），但沒公布營收。</li>
+<li><strong class='leadin'>BigQuery 主打全自動：</strong>BigQuery（Google 的資料倉儲）和 Snowflake 用法不同，用 Snowflake 要先選開多大的運算能力（雲端機房裡跑查詢的電腦，不是 AI 模型）來算，從特小到特大分好幾級；用 BigQuery 不用選，Google 自己決定派多少電腦去算、照用量收錢。Google 2026 年 10 月說，BigQuery 查詢速度一年快了四成多、處理成本降了一半多，Gemini 也帶動它的資料庫和分析產品加速成長。缺點是主要只跑在 Google 雲端。</li>
+<li><strong class='leadin'>第三方證據：</strong>市占看 GMI（研究機構），Snowflake 第一、Google 第二、微軟第三（<span class='num'>27.62%</span>、<span class='num'>18.56%</span>、<span class='num'>9.38%</span>），Databricks 在前五但沒列數字。新客戶看 PredictLeads（追蹤企業用哪些軟體的數據公司）2026 年 9 月的統計，過去 12 個月新偵測到用 Snowflake 的公司 13,635 家，多 <span class='num'>72.0%</span>；Databricks 多 <span class='num'>71.7%</span>、BigQuery 多 <span class='num'>71.1%</span>，三家幾乎一樣快。效能方面，各家自己做的測試各說自己好；第三方的有顧問公司 Scalefree 2026 年 10 月 28 日的測試，Snowflake 和 Databricks 都只開最小的運算能力（BigQuery 沒測），跑同一道很複雜的查詢，資料從 2,310 萬筆加到 7,800 萬筆。一道查詢分兩段：先「規劃」（電腦想好怎麼算），Snowflake 3 到 7 秒、Databricks 16 到 17 秒；再「執行」（實際去算），兩家都從約 1 分鐘拉長到約 5 分 20 秒，最大那輪差不到 <span class='num'>1.3%</span>。所以資料少時 Snowflake 較快，資料多了以後兩家從丟進去到算完只差幾秒。費用看 Snowflake 買哪個等級，標準版比 Databricks 便宜，企業版差不多。這只是一家顧問公司測一種工作，不代表所有用法。</li>
+<li><strong class='leadin'>專利或技術糾紛：</strong>查了法院紀錄整理網站 Docket Nexus 列的 Databricks 7 件、Snowflake 35 件聯邦訴訟，沒有兩家互告；Alphabet 年報和 2026 年第三季季報全文也沒提到 Snowflake。第一階段查過美國國際貿易委員會，也沒有 Snowflake 的案子。</li>
+<li><strong class='leadin'>兩家各有主場客人：</strong>Snowflake 是給會查資料的人用的。客戶不用管機器，只要會 SQL（查資料的標準語言，很多財務、業務分析人員都會）就能查，開好就能用，三朵雲操作一樣；像會計部門想查每家分店上個月賣多少，打一段 SQL 就有答案。Databricks 是給會寫程式的工程師用的。它從 Spark 起家，工程師用 Python（很普及的程式語言）這類語言寫程式，在同一個地方把雜亂的原始資料清乾淨、整理好，再拿去訓練和管理 AI 模型，整條流程都在它家做完。Snowflake 近幾年也補了這些功能，但工程師圈的口碑還是 Databricks 比較強。這是業界常見看法和兩家官網比較頁的說法，沒有第三方數字證明誰比較好用。</li>
+<li><strong class='leadin'>判決：</strong>對 Databricks 平手，Snowflake 贏在市占第一和分析人員好上手，Databricks 贏在開放格式和工程師整條流程做得完整。對 Google 贏，贏在跨三朵雲和市占第一。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>2、客戶與搶單：誰把客人綁得比較緊？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Snowflake 老客戶還在加碼，但力道輸給 Databricks；Google 兩種搶法都有，一種是比價錢單獨搶資料倉儲，另一種是客戶整家公司搬上 Google 雲端時，資料倉儲跟著換成 BigQuery，後者 Snowflake 比較難防。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Databricks 老客戶加碼比較兇：</strong>淨收入留存率（NRR，同一群老客戶今年比去年多花多少）Snowflake 2026 年 10 月底是 <span class='num'>129%</span>。Databricks（未上市對手）最近一次公布是 2026 年 1 月那一季，超過 <span class='num'>140%</span>。去年花 100 元的老客戶，在 Snowflake 今年花 129 元，在 Databricks 花 140 元以上。</li>
+<li><strong class='leadin'>大客戶數差不多：</strong>Snowflake 過去 12 個月花超過 <span class='num'>100 萬美元</span>的客戶 906 家。Databricks 2026 年 8 月說年化消費超過 <span class='num'>100 萬美元</span>的客戶超過 1,000 家。算法不同，只能說規模相近。</li>
+<li><strong class='leadin'>有名有姓的搬家案：</strong>Google 官方部落格登了兩家客戶自己寫的故事。2025 年 7 月 AI 公司 SmarterX 從 Snowflake 搬到 BigQuery（Google 的資料倉儲），說成本砍半。2025 年 12 月二手 3C 平台 Back Market 把 Snowflake 和 Databricks 都換成 BigQuery，原因是整家公司搬上 Google 雲端。</li>
+<li><strong class='leadin'>反方向也有：</strong>Snowflake 2026 年 12 月法說會說，用 Snowpark Connect（讓原本跑在 Spark 上的程式少改幾行就搬過來的工具）把對手的工作搬來，花的時間很少，這是公司自己的說法。PredictLeads（數據公司）統計用戶評論裡的換供應商案例，搬進 Snowflake 104 件、搬出 54 件，但沒拆是從哪一家搬來。</li>
+<li><strong class='leadin'>綁客戶的方法：</strong>Snowflake 靠預付容量合約（客戶先簽約答應一段時間花多少錢），剩餘履約義務（RPO，已簽約還沒認列的錢）2026 年 10 月底 <span class='num'>95.7 億美元</span>，年增 <span class='num'>21%</span>。Google 雲端的同類數字 2026 年 9 月底 <span class='num'>5,608 億美元</span>，但主要是 AI 運算的大合約，和資料倉儲不是同一回事。Databricks 沒公布這個數字。</li>
+<li><strong class='leadin'>客戶集中：</strong>Snowflake 沒有單一客戶占營收一成以上；Alphabet 年報說 2023 到 2025 年也沒有；Databricks 沒揭露。</li>
+<li><strong class='leadin'>判決：</strong>對 Databricks 輸，輸在老客戶加碼的力道少了 <span class='num'>11 個百分點</span>以上（Databricks 的數字早 9 個月，也沒查帳）。對 Google 平手，Google 贏在客戶整家搬上 Google 雲端時會順便換掉資料倉儲，Snowflake 贏在客戶可以在 Google 雲端市集買 Snowflake、抵用對 Google 的承諾。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>3、成長：誰長得快？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Snowflake 從 2026 財年（2025 年 2 月到 2026 年 1 月）的 <span class='num'>29%</span> 加速到 <span class='num'>45%</span> 已經不錯，但對手更快，市占第一的位置正在被追。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>同戰場比，Databricks 快一倍以上：</strong>Databricks 的資料倉儲 Lakehouse 年化營收超過 <span class='num'>15 億美元</span>，年增超過一倍；整家公司超過八成。Snowflake 2026 年 8 到 10 月產品營收年增 <span class='num'>45%</span>，全公司營收 <span class='num'>43.1%</span>。</li>
+<li><strong class='leadin'>Databricks 規模已經比較大：</strong>Databricks 年化營收超過 <span class='num'>70 億美元</span>；Snowflake 第三季產品營收乘 4 約 <span class='num'>67.27 億美元</span>。</li>
+<li><strong class='leadin'>Databricks 的數字要打折看：</strong>都是公司自己說的、沒查帳。2026 年 10 月 Snowflake 執行長公開問，Databricks 的八成成長扣掉轉賣別家 AI 模型使用量的收入，會不會只剩 <span class='num'>65%</span>；這是他的質疑，Databricks 沒正面回應。</li>
+<li><strong class='leadin'>Google 雲端年增 <span class='num'>103%</span>，混了賣晶片：</strong>Google 雲端部門 2026 年第三季營收 <span class='num'>307.09 億美元</span>，一年前 <span class='num'>151.57 億</span>。Google 說成長主要來自雲端平台和 TPU（Google 自己設計的 AI 晶片）整機銷售；BigQuery 單獨長多少沒公布。</li>
+<li><strong class='leadin'>下一個目標：</strong>Snowflake 預估 2026 年 11 月到 2027 年 1 月這季產品營收年增 <span class='num'>40%</span> 到 <span class='num'>41%</span>，2027 年 2 月 24 日前後公布（估計日期）。Databricks 不給預測，執行長 2026 年 11 月 17 日在 All-In（美國科技投資播客）上說每年長 <span class='num'>70%</span> 到 <span class='num'>80%</span>。Google 不給雲端預測，2027 年 2 月 4 日前後公布第四季（估計日期）。</li>
+<li><strong class='leadin'>判決：</strong>對兩家都輸。對 Databricks 輸在同一個戰場上，它的資料倉儲年增超過一倍，Snowflake 是 <span class='num'>45%</span>。對 Google 輸在雲端部門年增 <span class='num'>103%</span>，雖然混了賣晶片、BigQuery 單獨長多少沒公布，差距仍大。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>4、賺錢能力：誰比較會賺？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Snowflake 付租金給雲端房東，利潤天生比房東薄；AI 讓三家毛利都在變薄。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Snowflake 引用第一階段：</strong>毛利率（營收扣掉主要成本後剩幾成）2026 年 8 到 10 月帳面 <span class='num'>65.9%</span>。調整後（扣掉股票報酬等非現金費用）產品毛利率 <span class='num'>72.6%</span>，一年前 <span class='num'>75.9%</span>。營業利益率（本業賺賠占營收比例）帳面負 <span class='num'>12.9%</span>，調整後 <span class='num'>16.6%</span>。</li>
+<li><strong class='leadin'>Google 雲端部門賺得多：</strong>營業利益率 2026 年第三季 <span class='num'>36.2%</span>，一年前 <span class='num'>23.7%</span>。這個部門數字不含 Alphabet（Google 母公司）共用的 AI 研發費用，算法介於 Snowflake 帳面和調整後之間；就算拿 Snowflake 調整後的 <span class='num'>16.6%</span> 比，Google 也高將近 <span class='num'>20 個百分點</span>。Google 沒公布雲端毛利率。</li>
+<li><strong class='leadin'>Databricks 沒公布利潤率：</strong>研究機構 Sacra 說，Databricks（未上市對手）2024 年 6 月公布過毛利率 <span class='num'>80%</span>。CNBC（美國財經電視台）2026 年 6 月 16 日報導，客戶大量用 AI 代理（能自己做事的 AI 程式），Databricks 利潤率在縮小，沒給新數字。</li>
+<li><strong class='leadin'>判決：</strong>對 Google 輸，輸在 Google 用自己的機房和晶片，雲端部門營業利益率 <span class='num'>36.2%</span>，Snowflake 調整後才 <span class='num'>16.6%</span>。對 Databricks 平手，Databricks 2024 年毛利率 <span class='num'>80%</span> 比較高，但 2026 年也被 AI 壓；Snowflake 贏在數字經過查帳。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少：誰的口袋深？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Snowflake 自己賺得到錢、不用靠募資，但和房東比，研發只是零頭。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Snowflake 引用第一階段：</strong>現金加投資 <span class='num'>75.61 億美元</span>，借款全是 <span class='num'>0%</span> 利率的可轉換公司債（可以換成股票的債），淨現金約 <span class='num'>12.23 億</span>。自由現金流（營業現金流減買設備的錢）2026 財年占營收 <span class='num'>23.9%</span>。</li>
+<li><strong class='leadin'>Snowflake 的投入和稀釋：</strong>2026 年 8 到 10 月研發 <span class='num'>5.99 億美元</span>，占營收 <span class='num'>34.5%</span>。股票報酬占營收 <span class='num'>25.3%</span>，平均流通股一年多 <span class='num'>4.1%</span>。</li>
+<li><strong class='leadin'>Google 口袋深，但在燒錢蓋機房：</strong>Alphabet（Google 母公司）9 月底現金加有價證券 <span class='num'>2,650.98 億美元</span>，長期借款 <span class='num'>1,251.02 億</span>。第三季研發 <span class='num'>206.40 億美元</span>，是 Snowflake 的 <span class='num'>34 倍</span>，占營收 <span class='num'>16.2%</span>。第三季自由現金流負 <span class='num'>90.65 億</span>，近 12 個月只占營收 <span class='num'>4.2%</span>，2026 全年買設備預算 <span class='num'>1,950 億</span>到 <span class='num'>2,050 億美元</span>。</li>
+<li><strong class='leadin'>Google 也在借錢、賣新股：</strong>2026 年第三季發了 <span class='num'>287 億美元</span>公司債，又透過隨時在市場上賣新股的方案賣了 <span class='num'>3,600 萬股</span>、拿到約 <span class='num'>124 億美元</span>。季底後 2026 年 11 月再發 <span class='num'>60 億</span>歐元和 <span class='num'>60 億</span>加幣公司債。第三季沒有買回股票，稀釋後股數一年多 <span class='num'>1.35%</span>，股票報酬占營收 <span class='num'>6.8%</span>。</li>
+<li><strong class='leadin'>Databricks 靠私募拿錢：</strong>2026 年 8 月募 <span class='num'>50 億美元</span>股權，估值 <span class='num'>1,900 億美元</span>。它說近 12 個月調整後自由現金流為正，沒給金額，執行長 2026 年 9 月說大約打平；研發、股票報酬、股數都沒公布。2026 年 12 月 2 日彭博報導它在談新一輪募資，投資前估值（還沒算進這輪新募的錢）<span class='num'>2,320 億美元</span>，Databricks 沒證實。</li>
+<li><strong class='leadin'>判決：</strong>對 Google 輸，輸在研發金額差 <span class='num'>34 倍</span>，Google 就算在燒錢也撐得住。對 Databricks 贏，贏在 Snowflake 自由現金流占營收兩成多，Databricks 只說打平，而且沒查帳。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用：誰的團隊比較穩？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Snowflake 經營沒有大問題，但穩定度輸給創辦人一路帶到底的 Databricks。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Snowflake 引用第一階段：</strong>執行長 Ramaswamy 2024 年 2 月上任，約 2 年 10 個月；創辦人 Dageville 是首席架構師；財務長 15 個月換兩次，2026 年 12 月 1 日由內部老員工接任。2026 財年花 <span class='num'>8.74 億美元</span>買回股票，近三年買了五家公司，最大是監控軟體公司 Observe（會計上 <span class='num'>5.96 億美元</span>）。2025 年 7 月起一股一票。</li>
+<li><strong class='leadin'>Databricks 創辦人團隊還在：</strong>執行長 Ali Ghodsi 是共同創辦人，2016 年 1 月接任，快 11 年，另兩位創辦人當董事長和技術長。錢花在併購，2025 年 5 月約 <span class='num'>10 億美元</span>買資料庫新創 Neon（Lakebase 的技術來源），2026 年 8、9 月又買兩家小公司；2026 年 11 月宣布三年在歐洲和中東投資約 <span class='num'>30 億美元</span>。</li>
+<li><strong class='leadin'>Google 創辦人握有投票權：</strong>Google 雲端執行長 Thomas Kurian 2018 年 11 月上任，8 年。Alphabet 的 B 股一股十票，董事和高管合計握 <span class='num'>54.3%</span> 投票權，主要在兩位創辦人手上。錢花在 AI 機房，2026 年第三季沒有買回股票，只發股利。</li>
+<li><strong class='leadin'>判決：</strong>對 Databricks 輸，輸在 Databricks 執行長做快 11 年、創辦人團隊都在，Snowflake 財務長 15 個月換兩次。對 Google 平手，Google 贏在雲端主管做了 8 年很穩，Snowflake 贏在一股一票，小股東的票算數。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏一，市占第一又跨雲中立：</strong>雲端資料倉儲市占 <span class='num'>27.62%</span> 第一，三朵雲都能用；Google <span class='num'>18.56%</span> 第二，主要只在自家雲；微軟 <span class='num'>9.38%</span> 第三。</li>
+<li>贏二，自己賺現金（這點贏 Databricks；對 Google 第 5 題因研發差 <span class='num'>34 倍</span>判輸）：自由現金流 2026 財年占營收 <span class='num'>23.9%</span>，淨現金約 <span class='num'>12 億美元</span>；Databricks（未上市對手）只說打平。</li>
+<li><strong class='leadin'>輸一，成長慢一截：</strong>產品營收年增 <span class='num'>45%</span>；Databricks 整體超過八成、資料倉儲超過一倍，Google 雲端部門 <span class='num'>103%</span>。</li>
+<li><strong class='leadin'>輸二，老客戶加碼和利潤都輸：</strong>NRR（老客戶多花幾成）<span class='num'>129%</span>，Databricks 超過 <span class='num'>140%</span>；帳面營業利益率負 <span class='num'>12.9%</span>，Google 雲端部門 <span class='num'>36.2%</span>。</li>
+<li><strong class='leadin'>總分：</strong>對 Databricks 1 勝 2 平 3 輸（贏財務，平產品、賺錢能力，輸客戶、成長、經營）；對 Google 1 勝 2 平 3 輸（贏產品，平客戶、經營，輸成長、賺錢能力、財務）。總評：Snowflake 是這個戰場的現任第一名，但兩個追兵都在加速。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Snowflake 中：</strong><span class='num'>44%</span> 客戶和別的客戶穩定分享資料，但還沒擋住客戶搬走。</li>
+<li><strong class='leadin'>Databricks、Google：</strong>前面六題沒有這類證據，不判。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Snowflake 中：</strong>老客戶還在加碼，但支援開放格式，搬家變容易。</li>
+<li><strong class='leadin'>Databricks 中：</strong>老客戶也在加碼，同樣支援開放格式。</li>
+<li><strong class='leadin'>Google 中：</strong>前面六題沒有客戶搬離 Google 的例子；Back Market（二手 3C 平台）反而是整家搬上 Google 雲端時，資料倉儲跟著換過去。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Google 強：</strong>研發是 Snowflake 的 <span class='num'>34 倍</span>，BigQuery 處理成本一年降一半多。</li>
+<li><strong class='leadin'>Snowflake 中：</strong>量大能跟雲端談價，但機房是租的。</li>
+<li><strong class='leadin'>Databricks 中：</strong>量大能跟雲端談價，但機房也是租的。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong>三家都沒查到能擋人的專利。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Google 強：</strong>自有 Gemini（Google 的 AI 模型），Snowflake 自己也接它給客戶用。</li>
+<li><strong class='leadin'>Snowflake 中：</strong>靠市占第一的品牌。</li>
+<li><strong class='leadin'>Databricks 中：</strong>靠 Spark（它發明的開源資料處理程式）在工程師間的口碑。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住比一般軟體股高的倍數：</strong>市占第一、跨雲中立、自己賺現金，讓 Snowflake 的倍數不該比一般軟體股低。</li>
+<li><strong class='leadin'>Databricks 的私募價不拿來比：</strong>用 2026 年 12 月 4 日收盤算，Snowflake 市值約 <span class='num'>1,044 億美元</span>，是第三季營收乘 4（<span class='num'>69.42 億</span>）的 <span class='num'>15.0 倍</span>。Databricks（未上市對手）2026 年 8 月估值 <span class='num'>1,900 億美元</span>，約是它自己說的年化營收的 <span class='num'>27.1 倍</span>；彭博報導在談的 <span class='num'>2,320 億</span>約 <span class='num'>33.1 倍</span>。但私募價只是少數大基金談出來的，投資人常拿到先拿回本金的保障所以願意喊高，營收也沒查帳，可能被炒高，不能當成 Snowflake 的倍數該往哪走，只說明 AI 熱潮下有人願意對這個戰場付高價。Google 雲端只占 Alphabet 四分之一，它的倍數也只當參照。</li>
+<li><strong class='leadin'>該打折的地方：</strong>成長慢一截、老客戶加碼輸 Databricks、利潤輸 Google，加上第一階段講的 AI 壓毛利，第四階段（算便宜、合理、過熱三個價位）給的成長溢價（因為長得快多給的倍數）不該太滿。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>Google 把資料倉儲和雲端整包賣的威脅。另外 Databricks 執行長說遲早會上市，上市後它能在公開市場拿錢、曝光變多。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-11" class="panel-card content-panel">
+              <h2>1. Databricks 新一輪募資和下一次營收更新：彭博 2026 年 12 月 2 日報導在談，還沒談成，揭曉日沒定；看成長有沒有掉到 65% 以下。</h2>
+              
+            </article>
+            
+            <article id="s2-sec-12" class="panel-card content-panel">
+              <h2>2. Google 第四季財報（2027 年 2 月 4 日前後，估計日期）：看 BigQuery 和資料分析的成長說法。</h2>
+              
+            </article>
+            
+            <article id="s2-sec-13" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到：</strong>Snowflake 是雲端資料倉儲第一名，三朵雲都能用，連微軟和 Oracle（傳統資料庫龍頭）都來合作。它自己賺得到現金，不用像 Databricks 一樣靠募資，也不用像 Google 一樣一季自由現金流負 90 多億美元。Databricks 私募估值約是它自己說的年化營收的 <span class='num'>27.1 倍</span>，代表 AI 熱潮下有人願意為這個戰場付高價（私募價可能偏高，只當氣氛參考）。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到：</strong>Databricks 成長率將近兩倍、老客戶加碼更兇；Google 用自己的機房、晶片和 Gemini 把成本壓到 Snowflake 比不上。Snowflake 付租金給房東，AI 越多、毛利越薄。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點：</strong>Snowflake 能不能在兩面夾擊下守住市占第一？答案在 2027 年 2 月：4 日前後 Google 第四季財報看分析產品成長，24 日前後 Snowflake 第四季財報看產品營收能不能維持四成以上。</p>
+<p class='body-para'>想看 Snowflake 最新一季財報細節，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、營收超標，每股盈餘卻沒達標：AI 吃…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、營收加速 45%，訂單存量卻只長 2…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、現金多了，股數也多了：43 億美元可…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>SNOW 快速看懂　第3階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：SNOW_快速看懂_第3階段_2026-12-06.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-09，股價用 2026-12-08 收盤 298.28 美元）</li><li>財年對照：Snowflake 的財年從 2 月到隔年 1 月；這次最新一季是 2027 財年第三季，也就是 2026 年 8 到 10 月。</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這季營收大超標，賺錢品質卻變差，對公司的看法和前兩階段一樣。</p>
+<p class='body-para'>一、產品營收比公司預測上限多 <span class='num'>5.6%</span>，好事。</p>
+<p class='body-para'>二、AI 讓調整後產品毛利率從 <span class='num'>74.7%</span> 掉到 <span class='num'>72.6%</span>，第四季還會更低，壞事。</p>
+<p class='body-para'>三、2026 年 10 月初發 <span class='num'>43 億美元</span>可轉債後，公司估全年調整後股數從 <span class='num'>3.80 億</span>調到 <span class='num'>3.83 億</span>股，第四季 <span class='num'>3.91 億</span>，壞事。</p>
+<p class='body-para'><strong class='leadin'>這些會讓第四階段：</strong>營收預估可照財報後共識上調，但毛利率沒見底，倍數不該再加碼。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'><strong class='leadin'>營收大超、全年預測第三次上調，股價隔天卻跌 <span class='num'>5%</span>，市場在怕什麼？直接回答：</strong>怕的不是生意變差，是賺錢的品質跟不上，而且好消息在財報前已經先漲了一段；到 12 月 8 日算總帳，股價幾乎回到財報前，是市場不願為這份財報給更高的股價，不是看壞公司。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先講公司在做什麼：</strong>Snowflake 賣雲端資料平台，企業把資料放上去存、算、分析，照實際用量收錢。</li>
+<li><strong class='leadin'>財報當天：</strong>Snowflake 在 2026 年 12 月 2 日（週三）美股收盤後公布 2027 財年第三季（2026 年 8 到 10 月）財報，當天收 <span class='num'>298.75 美元</span>。</li>
+<li><strong class='leadin'>隔天跌 <span class='num'>5.07%</span>：</strong>12 月 3 日收 <span class='num'>283.61 美元</span>。同一天追蹤標普 500 指數的基金 SPY 只漲 <span class='num'>0.04%</span>，軟體股基金 IGV（一籃子美國軟體股）還漲 <span class='num'>1.84%</span>，看起來是 Snowflake 自己的事。</li>
+<li><strong class='leadin'>媒體說的原因：</strong>財經媒體把下跌歸因於三件事，調整後每股盈餘比預期少、全年毛利率預測再下調、財務長換人。</li>
+<li><strong class='leadin'>財務長換人：</strong>前財務長 Brian Robins（2025 年 9 月上任）、做約 14 個月，12 月 1 日由在公司 9 年的財務資深副總 Brad Floering（新財務長）接任；公司沒說 Robins 為什麼走。</li>
+<li><strong class='leadin'>財報前先漲：</strong>2026 年 11 月 20 日到 12 月 1 日，股價從 254.82 漲到 <span class='num'>299.72 美元</span>，六個交易日漲 <span class='num'>17.6%</span>。12 月 1 日已有分析師報告的標題提醒期待很高、上漲空間可能有限。</li>
+<li><strong class='leadin'>到 12 月 8 日的總帳：</strong>從財報當天收盤到 12 月 8 日收 <span class='num'>298.28 美元</span>，只跌 <span class='num'>0.16%</span>。同期 SPY 跌 <span class='num'>1.96%</span>，IGV 漲 <span class='num'>2.24%</span>；Snowflake 比大盤好約 <span class='num'>1.8 個百分點</span>，比軟體股差約 <span class='num'>2.4 個百分點</span>。</li>
+<li><strong class='leadin'>期間沒有新消息：</strong>12 月 3 日到 8 日公司沒發新消息，向 SEC（美國證券交易委員會）的申報只有季報和內部人賣股。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、營收超標，每股盈餘卻沒達標：AI 吃掉多少毛利，會吃到哪裡？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>每股盈餘沒達標，差距可以用一筆業外投資認賠解釋，本業其實超標；但 AI 讓毛利率連兩季往下，照公司全年預測倒算，第四季還會更低。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>每股盈餘輸在業外：</strong>調整後每股盈餘 <span class='num'>0.57 美元</span>，財報前市場預期約 <span class='num'>0.60 美元</span>。每股盈餘是平均一股賺多少；調整後是公司扣掉股票報酬、併購攤銷（買公司後每年攤掉的無形資產）這類非現金或一次性費用後的數字。</li>
+<li><strong class='leadin'>認賠一家沒上市的公司：</strong>Snowflake 投資了一家未上市公司，看了對方收到的收購出價、手上現金和再募資能力後，判斷這筆投資不值錢，<span class='num'>4,500 萬美元</span>全部認列損失。連同其他投資的增減，這季業外投資合計虧 <span class='num'>4,238.5 萬美元</span>。公司算調整後每股盈餘時沒有把這筆虧損排除，所以它直接拉低了 0.57 這個數字。</li>
+<li><strong class='leadin'>不算這筆就超標：</strong>照這季調整後稅率 <span class='num'>25%</span> 算，這筆讓每股少約 <span class='num'>0.08 美元</span>；不算它，每股盈餘約 <span class='num'>0.65 美元</span>，比預期多。公司沒說這筆實際能抵多少稅，所以這是推算。</li>
+<li><strong class='leadin'>本業比公司自己預測好：</strong>調整後營業利益率（本業賺的錢占營收幾成）<span class='num'>16.6%</span>，比公司 2026 年 9 月預測的 <span class='num'>15.5%</span> 高。</li>
+<li><strong class='leadin'>毛利率連兩季往下：</strong>調整後產品毛利率是產品營收扣掉付給雲端等直接成本後剩幾成。2026 年 1 月和 4 月結束的兩季都是 <span class='num'>75.1%</span>，7 月那季降到 <span class='num'>74.7%</span>，這季 <span class='num'>72.6%</span>。</li>
+<li><strong class='leadin'>原因是 AI 用的雲端成本：</strong>季報說，雲端成本（含跑 AI 用的 GPU 晶片）比去年同季多 <span class='num'>1.72 億美元</span>，新推的功能用的人還不夠多，成本攤不低。調整後產品成本一年多 <span class='num'>64.8%</span>，產品營收只多 <span class='num'>45.2%</span>，成本漲得比營收快。</li>
+<li><strong class='leadin'>全年預測連砍兩次：</strong>公司 2026 年 2 月和 5 月都說全年產品毛利率 <span class='num'>75%</span>，9 月降到 <span class='num'>74%</span>，這次降到 <span class='num'>73.5%</span>。</li>
+<li><strong class='leadin'>第四季還會更低：</strong>前三季已做到 <span class='num'>74.1%</span>，照全年 <span class='num'>73.5%</span> 倒算，第四季只剩約 <span class='num'>72.0%</span>，比這季再低。</li>
+<li><strong class='leadin'>問見底在哪，沒給數字：</strong>分析師問毛利率會在哪見底、有多少是新產品還沒優化好而多花的運算成本。執行長只列方法：跟雲端和 AI 模型公司談價錢、自己用 GPU 跑開源模型（免費公開、可以自己架的 AI 模型）、用 AI 讓自家系統跑得更省，沒給數字和時間。</li>
+<li><strong class='leadin'>新財務長舉的老例子：</strong>新財務長 Floering（12 月 1 日接任）說，2019 財年（2018 年 2 月到 2019 年 1 月）產品毛利率只有 <span class='num'>58%</span>，到 2023 財年（2022 年 2 月到 2023 年 1 月）拉到 <span class='num'>75%</span>；這是舉例，不是目標。</li>
+<li><strong class='leadin'>AI 營收沒揭露：</strong>這季 AI 營收多少、占產品營收幾成，新聞稿和法說會都沒揭露；分析師問核心業務和 AI 各貢獻多少，執行長只說兩者互相帶動，沒拆。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、營收加速 45%，訂單存量卻只長 21%：第四季預測只多 2%，加速會停在這裡嗎？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>短期看不出掉速，第四季預測照近兩年習慣偏保守，未來 12 個月要變成營收的訂單還長 <span class='num'>39%</span>；但一年以後那段幾乎沒長，長期能見度沒有營收看起來那麼好。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>連四季加速：</strong>產品營收是客戶實際用掉的運算、儲存和傳輸費用。年增從一年前那季的 <span class='num'>30%</span> 一路加到這季 <span class='num'>45%</span>，公司說是連續第四季加速。</li>
+<li><strong class='leadin'>全年預測又調高：</strong>2027 財年產品營收預測今年第三次上調，這次到 <span class='num'>62.32 億美元</span>、年增 <span class='num'>39%</span>。</li>
+<li><strong class='leadin'>第四季預測像急煞車：</strong>公司預估第四季（2026 年 11 月到 2027 年 1 月）產品營收 <span class='num'>17.19 億</span>到 <span class='num'>17.24 億美元</span>。</li>
+<li><strong class='leadin'>只比這季多一點：</strong>比這季只多 <span class='num'>2.2%</span> 到 <span class='num'>2.5%</span>；去年第四季比第三季多 <span class='num'>5.9%</span>。</li>
+<li><strong class='leadin'>這季又超過上限：</strong>這季產品營收 <span class='num'>16.82 億美元</span>，比公司 9 月給的上限 <span class='num'>15.93 億</span>多 <span class='num'>5.6%</span>。</li>
+<li><strong class='leadin'>公司習慣保守：</strong>從 2025 財年第四季（2024 年 11 月到 2025 年 1 月）起連續 8 季，實際數都比公司自己給的上限多。照今年前三季平均多 <span class='num'>5.3%</span> 算，第四季會是 <span class='num'>18.16 億美元</span>。</li>
+<li><strong class='leadin'>第四季超得比較少：</strong>過去兩年的第四季只超過上限 <span class='num'>3.5%</span> 和 <span class='num'>2.2%</span>。照這兩年算，這次第四季是 <span class='num'>17.62 億</span>到 <span class='num'>17.85 億美元</span>，比 <span class='num'>18.16 億</span>低。</li>
+<li><strong class='leadin'>公司怎麼說：</strong>上面兩種都是照過去習慣推的，不是公司說法。新財務長 Floering 說預測方法沒變；季報提醒假期用量通常較低。</li>
+<li><strong class='leadin'>訂單存量放慢：</strong>剩餘履約義務（RPO）是客戶已簽約、還沒用掉的錢，可以想成訂單存量，不含隨用隨付、沒簽最低用量的客戶。季底 <span class='num'>95.69 億美元</span>，年增從 7 月那季的 <span class='num'>30%</span> 降到 <span class='num'>21%</span>。</li>
+<li><strong class='leadin'>比年初還少：</strong>季底數字還低於 2026 年 1 月底的 <span class='num'>97.72 億</span>。前財務長 Robins 在 2026 年 9 月就說，續約集中在第四季，所以要到 2027 年 1 月底的數字才看得出續約好不好。</li>
+<li><strong class='leadin'>近一年那段還很強：</strong>公司估訂單存量有 <span class='num'>55%</span> 會在未來 12 個月變成營收，一年前是 <span class='num'>48%</span>。</li>
+<li><strong class='leadin'>一年內那段年增 <span class='num'>39%</span>：</strong>照公司給的比例算出來的。</li>
+<li><strong class='leadin'>一年以後那段幾乎沒長：</strong>同樣算法，12 個月以後那段只多 <span class='num'>5%</span>。</li>
+<li><strong class='leadin'>說法和數字有落差：</strong>Floering 說，客戶簽新約時承諾的金額，和他們過去一年實際用量的比，這季符合預期。問答時執行長說平均合約年限沒變，明年還要調業務獎金鼓勵簽更長；但一年以後那段只多 <span class='num'>5%</span>，公司沒解釋。</li>
+<li><strong class='leadin'>續約能見度沒給數字：</strong>分析師問第四季續約能見度，執行長只說照計畫在走。</li>
+<li><strong class='leadin'>老客戶多花錢：</strong>淨收入留存率（NRR）是同一群老客戶今年花的錢是去年的幾倍，這季 <span class='num'>129%</span>（<span class='num'>1.29 倍</span>），上季 <span class='num'>126%</span>。Floering 說，不滿兩年、沒算進 NRR 的新客戶也長得快。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、現金多了，股數也多了：43 億美元可轉債之後，一股分到多少？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>發債讓現金加投資變成 <span class='num'>75.6 億美元</span>，但扣掉借款，淨現金反而變少；公司自己算的調整後股數也跟著往上跳。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>發了什麼債：</strong>2026 年 9 月 28 日定價、10 月 1 日交割，加上承銷商 10 月加買，合計 <span class='num'>43 億美元</span>可轉債。可轉債是不付利息、債主符合條件時可以申請換成股票的債，公司可以付現金、股票或兩者。這批 2029 年和 2031 年到期，轉換價約 <span class='num'>500 美元</span>和 <span class='num'>484 美元</span>，股價要高過轉換價，債主換股才划算。</li>
+<li><strong class='leadin'>先花掉一部分：</strong>發行費、上限買權和提前買回 2027 年到期的舊債，合計約 <span class='num'>10.4 億美元</span>，剩約 <span class='num'>32.6 億</span>。上限買權是公司花錢買的避險合約，股價漲到一定價位內，換股的稀釋由它抵銷。</li>
+<li><strong class='leadin'>剩下的錢沒給比例：</strong>財務長說要用在買回股票、再買回舊債和可能的併購。分析師沒問多少拿去買回，也沒問股數為什麼比預估多。</li>
+<li><strong class='leadin'>淨現金變少：</strong>淨現金是現金加投資扣掉可轉債本金。2026 年 7 月底可轉債本金 <span class='num'>23 億</span>，淨現金約 <span class='num'>20.3 億美元</span>；10 月底只剩約 <span class='num'>12.2 億</span>。</li>
+<li><strong class='leadin'>少在哪：</strong>10 月底現金加投資 <span class='num'>75.61 億</span>，可轉債本金也變成 <span class='num'>63.38 億</span>；少掉的主要是發行費、避險合約和買回舊債時高於面額多付的錢。</li>
+<li><strong class='leadin'>調整後股數往上跳：</strong>公司 2026 年 9 月預估第三季調整後稀釋股數 <span class='num'>3.82 億</span>股，實際 <span class='num'>3.874 億</span>，第四季預估 <span class='num'>3.91 億</span>。</li>
+<li><strong class='leadin'>全年也調高：</strong>全年預估從 <span class='num'>3.80 億</span>股調到 <span class='num'>3.83 億</span>股。</li>
+<li><strong class='leadin'>主因是可轉債：</strong>公司的算法假設可轉債全部換股、再扣掉上限買權抵銷的部分。9 月（發新債前，只有舊債）估全年可轉債算進約 <span class='num'>1,000 萬股</span>，這次估全年約 <span class='num'>1,400 萬股</span>、第四季約 <span class='num'>1,900 萬股</span>。</li>
+<li><strong class='leadin'>股票報酬還在稀釋：</strong>股票報酬是用股票付給員工的薪酬，這季 <span class='num'>4.39 億美元</span>，占營收從去年同季的 <span class='num'>34.0%</span> 降到 <span class='num'>25.3%</span>。這季沒有買回股票。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母（第四階段估價用的未來一年營收）：</strong>2027 財年第四季產品營收預測 <span class='num'>17.19 億</span>到 <span class='num'>17.24 億美元</span>；2028 財年（2027 年 2 月到 2028 年 1 月）總營收共識財報後 <span class='num'>84.4 億</span>，財報前 <span class='num'>81.9 億</span>（第 2 題、附錄第 4 題）。</li>
+<li><strong class='leadin'>驗分母（每股盈餘）：</strong>2028 財年每股盈餘共識財報後 <span class='num'>3.09 美元</span>，財報前 <span class='num'>3.07 美元</span>（附錄第 4 題）。</li>
+<li><strong class='leadin'>合理價中間值往哪調：</strong>毛利率連兩季往下、見底沒給數字，可當往便宜調的理由；營收連四季加速、今年每季超過預測上限，可當往貴調的理由（第 1、2 題）。</li>
+<li><strong class='leadin'>風險：</strong>一年以後的訂單存量只多 <span class='num'>5%</span>，長期能見度沒變好（第 2 題）。</li>
+<li><strong class='leadin'>現金、借款和股數：</strong>淨現金約 <span class='num'>12.2 億</span>；流通股 <span class='num'>3.562 億</span>股（2026 年 11 月 20 日，季報封面），第四季調整後稀釋股數預估 <span class='num'>3.91 億</span>，差在公司假設可轉債和員工股票都換成股票（第 3 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <p class='lead-para'>2027 財年第四季財報（2026 年 11 月到 2027 年 1 月），估計 2027 年 2 月底公布。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第四季產品營收：</strong>低於公司預測上限 <span class='num'>17.24 億美元</span>，就是連續 8 季超過上限的紀錄斷掉。</li>
+<li><strong class='leadin'>2028 財年全年產品營收第一次預測：</strong>低於 <span class='num'>77.24 億美元</span>要警覺，等於年增不到約 <span class='num'>23.9%</span>；<span class='num'>83.89 億</span>以上是最好情況（照合理價階段，也就是已做完的第四階段，用營收共識推的門檻算）。</li>
+<li><strong class='leadin'>2028 財年調整後產品毛利率預測：</strong>低於 2027 財年的 <span class='num'>73.5%</span>，代表毛利率還在往下。</li>
+<li><strong class='leadin'>訂單存量：</strong>2027 年 1 月底剩餘履約義務低於 <span class='num'>118.235 億美元</span>，就是年增不到 <span class='num'>21%</span>，續約旺季連這季的成長速度都守不住。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>照什麼算：</strong>2026 年 1 月底 <span class='num'>97.715 億</span>乘 1.21。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>股價隔天跌 <span class='num'>5%</span>，不是生意變差，是期待太高、又看到毛利率和每股盈餘沒跟上；一週後股價回到財報前，市場還在等答案。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>看多的人說：</strong>產品營收連四季加速到 <span class='num'>45%</span>，今年每季都超過公司預測上限；AI 助手 CoWork（讓業務員、財務人員用白話問公司資料）帳戶一季多 2,700 個，把沒用過 Snowflake 的人帶進來。</li>
+<li><strong class='leadin'>看空的人說：</strong>調整後產品毛利率從 <span class='num'>75.1%</span> 掉到 <span class='num'>72.6%</span>，第四季還要更低；訂單存量只長 <span class='num'>21%</span>，一年以後那段只多 <span class='num'>5%</span>；發債後股數還在變多。</li>
+<li><strong class='leadin'>真正的分歧在：</strong>AI 帶來的營收，能不能像 2019 到 2023 財年毛利率從 <span class='num'>58%</span> 拉高到 <span class='num'>75%</span> 那樣，用規模把現在 <span class='num'>72.6%</span> 的產品毛利率撐住、再拉上去；公司只拿這段當例子，沒給目標。</li>
+</ul>
+<p class='body-para'>要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、營收加速，倍數該不該比過去高？</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>SNOW 快速看懂　第4階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：SNOW_快速看懂_第4階段_2026-12-10.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-10 台北，股價用 2026-12-09 美股收盤 292.24 美元；12 月 10 日美股還沒開盤）</li><li>財年對照：Snowflake 的財年從 2 月到隔年 1 月，這次用的最新一季是 2027 財年第三季（2026 年 8 月到 10 月）。</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>SNOW 現價落在合理偏便宜，比合理中樞低 <span class='num'>6.6%</span>，還不到便宜區。</p>
+<p class='body-para'>便宜低於 <span class='num'>247.22 美元</span>，合理 247.22 到不到 369.97，過熱 369.97 以上；合理中樞 312.83，現價 292.24。</p>
+<p class='body-para'>一、未來一年營收預估長約 <span class='num'>33%</span>，推高價格。</p>
+<p class='body-para'>二、AI 壓低毛利率，公司估一年以後才變營收的訂單只多 <span class='num'>5%</span>，倍數不該比過去高。</p>
+<p class='body-para'>三、股票報酬約占營收四分之一，也不支持加價。</p>
+<p class='body-para'><strong class='leadin'>前提：</strong>中樞照 SNOW 自己 4 個正常年底企業價值營收比的中位數 <span class='num'>14.10 倍</span>。分析師目標價換算約 <span class='num'>19.83 倍</span>，如果分析師的看法對，三個價位偏低。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>營收連四季加速，全年預測第三次上調，股價卻比 10 月高點低兩成，現在是撿便宜還是剛剛好？直接回答：落在合理偏便宜，比合理中樞低 <span class='num'>6.6%</span>，但還不到便宜區。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最新股價：</strong>2026 年 12 月 9 日收盤 <span class='num'>292.24 美元</span>。12 月 10 日盤前約 <span class='num'>288.40 美元</span>，開盤後可能差很多。</li>
+<li><strong class='leadin'>市值約 <span class='num'>1,041 億美元</span>：</strong>市值是股價乘流通股數，流通股用季報封面 2026 年 11 月 20 日的 <span class='num'>3.562 億</span>股。</li>
+<li><strong class='leadin'>最近兩週漲 <span class='num'>9.2%</span>：</strong>從 11 月 25 日的 <span class='num'>267.72 美元</span>漲上來，中間有三天漲跌超過 <span class='num'>5%</span>。</li>
+<li><strong class='leadin'>11 月 30 日漲 <span class='num'>5.40%</span>：</strong>同一天軟體股 ETF（IGV，一籃子美國軟體股的基金）只漲 <span class='num'>1.25%</span>。查了 SEC（美國證券交易委員會）申報、新聞紀錄和網路搜尋，查不到個別原因。</li>
+<li><strong class='leadin'>12 月 3 日跌 <span class='num'>5.07%</span>：</strong>財報公布後，調整後每股盈餘 <span class='num'>0.57 美元</span>低於分析師預估的 <span class='num'>0.60 美元</span>，毛利率也往下掉。</li>
+<li><strong class='leadin'>12 月 7 日跌 <span class='num'>3.64%</span>：</strong>券商 Phillip Securities 擔心 AI 壓低調整後毛利率，把目標價從 423 降到 <span class='num'>417 美元</span>。</li>
+<li><strong class='leadin'>12 月 8 日漲 <span class='num'>5.57%</span>：</strong>軟體股一起反彈，IGV 同一天漲 <span class='num'>3.94%</span>，Snowflake 多漲約 <span class='num'>1.6 個百分點</span>；報導只說軟體股反彈，沒說各占多少。</li>
+<li><strong class='leadin'>離高點兩成：</strong>比 2026 年 10 月 9 日的收盤高點 <span class='num'>368.89 美元</span>低 <span class='num'>20.8%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>292.24 美元</span>在合理偏便宜，比中樞 312.83 低 <span class='num'>6.6%</span>，比便宜線高 <span class='num'>18.2%</span>，離過熱線還差 <span class='num'>26.6%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>247.22 美元</span>（不到 <span class='num'>11.15 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong>247.22 到不到 <span class='num'>312.83 美元</span>（<span class='num'>11.15 倍</span>到不到 <span class='num'>14.10 倍</span>）</li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>312.83 美元</span>（<span class='num'>14.10 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong>312.83 到不到 <span class='num'>369.97 美元</span>（<span class='num'>14.10 倍</span>到不到 <span class='num'>16.68 倍</span>）</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>369.97 美元</span>以上（<span class='num'>16.68 倍</span>以上）</li>
+<li><strong class='leadin'>用營收當尺：</strong>Snowflake（雲端資料倉儲公司，幫企業存資料、算資料）帳面還在虧錢，所以用「企業價值除以未來十二個月營收」。企業價值是把整家公司買下來要付的錢，等於市值加借款、減現金；借款主要是可轉債（債主可以換成股票的債）。現在企業價值約 <span class='num'>1,042 億美元</span>，借款和現金差不多互相抵掉，所以和市值很接近。</li>
+<li><strong class='leadin'>現在 <span class='num'>13.18 倍</span>：</strong>分母是 2026 年 11 月到 2027 年 10 月這四季的營收預估，約 <span class='num'>79.10 億美元</span>。</li>
+<li><strong class='leadin'>分母怎麼來：</strong>2026 年 11 月到 2027 年 4 月兩季是分析師預估；2027 年 5 到 10 月兩季，是我用分析師 2026 年 12 月 9 日對 2028 財年（2027 年 2 月到 2028 年 1 月）的全年預估，照今年各季比重拆出來的。</li>
+<li><strong class='leadin'>中位數 <span class='num'>14.10 倍</span>：</strong>Snowflake 過去 4 個正常年底（財年結束的 1 月底，拿掉 2022 年 1 月的熱潮年）分別是 11.15、13.03、15.18、<span class='num'>16.68 倍</span>，中間兩個平均是 <span class='num'>14.10 倍</span>。中樞就用它，沒有往上加，也沒有往下減。</li>
+<li><strong class='leadin'>便宜線與過熱線：</strong>便宜線 <span class='num'>11.15 倍</span>，是 2026 年 1 月底的低點；一個月後財報時，市場預估下一年營收只長 <span class='num'>23%</span>。過熱線 <span class='num'>16.68 倍</span>，是 2024 年 1 月底的正常年份最高，那次一個月後公司給的預測讓市場失望，股價一天跌兩成。</li>
+<li><strong class='leadin'>扣掉股票報酬算不出來：</strong>股票報酬（用股票付給員工的薪水）約占營收 <span class='num'>25%</span>。近十二個月自由現金流（營業賺進的現金減買設備的錢）<span class='num'>12.47 億美元</span>，減掉股票報酬 <span class='num'>16.69 億</span>是負的，所以「企業價值除以扣掉股票報酬後的現金流」算不出來。</li>
+</ul>
+<p class='lead-para'>這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、營收加速，倍數該不該比過去高？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三個價位靠「成長加快的好處，和毛利率變差的壞處互相抵掉」這個判斷撐著，這是我的判斷；哪邊贏，中樞就往哪邊移一大段。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>成長確實變快：</strong>產品營收（客戶用 Snowflake 平台付的錢，占營收約九成七）年增已從一年前的 <span class='num'>29%</span> 加速到 <span class='num'>45%</span>（2026 年 8 到 10 月這季）。</li>
+<li><strong class='leadin'>未來一年也比過去快：</strong>分析師估未來一年營收長約 <span class='num'>33%</span>，比這季慢，但比過去三年財報時市場估的下一年 <span class='num'>22%</span> 到 <span class='num'>29%</span> 都快。</li>
+<li><strong class='leadin'>毛利率確實變差：</strong>調整後產品毛利率（不把股票報酬等費用算進成本的毛利率）一年從 <span class='num'>75.9%</span> 掉到 <span class='num'>72.6%</span>，因為 AI 工作要付很多雲端算力成本（第三階段拆過）。</li>
+<li><strong class='leadin'>長期訂單沒跟上：</strong>已簽約的訂單裡，公司估計一年以後才會變成營收的那段，只比一年前多 <span class='num'>5%</span>；實際時間還要看客戶用量。</li>
+<li><strong class='leadin'>如果成長贏：</strong>倍數回到 2024 年 1 月底的 <span class='num'>16.68 倍</span>，中樞就變成現在的過熱線 <span class='num'>369.97 美元</span>，比現價高 <span class='num'>26.6%</span>。</li>
+<li><strong class='leadin'>如果調整後毛利率變差贏：</strong>倍數回到 2026 年 1 月底的 <span class='num'>11.15 倍</span>，中樞掉到現在的便宜線 <span class='num'>247.22 美元</span>，比現價低 <span class='num'>15.4%</span>。</li>
+<li><strong class='leadin'>分析師站在成長那邊：</strong>2026 年 12 月 9 日 49 位分析師的目標價中位數 <span class='num'>440 美元</span>，除以未來一年營收約 <span class='num'>19.83 倍</span>，比中樞高四成。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>短期門檻不高，但 2027 年 2 月底那份全年預測，會決定股價往 237 還是往 <span class='num'>378 美元</span>走。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推短期：</strong>未來一年營收預估就算少 <span class='num'>6.6%</span>、只有 <span class='num'>73.90 億美元</span>，中樞也只是掉到現價。一年後營收照預估長的話，市場只要給 <span class='num'>10.24 倍</span>股價就不會跌，比過去 5 個年底最低的 <span class='num'>11.15 倍</span>還低。</li>
+<li><strong class='leadin'>長期要求高：</strong>用未來現金流倒推（折現率 <span class='num'>10%</span> 是假設），自由現金流要十年每年長約 <span class='num'>28%</span>，比最近三年每年約 <span class='num'>31%</span> 慢一點，但要撐十年不容易。</li>
+<li><strong class='leadin'>目標價等於假設什麼：</strong>目標價是一年後的價格，除以一年後那四季的營收預估約 <span class='num'>15.40 倍</span>，在合理偏貴、還沒到過熱線，等於假設一年後市場還願意給接近 2024 年 1 月底的倍數。</li>
+<li><strong class='leadin'>最傷情境：</strong>2027 年 2 月底 Snowflake（雲端資料倉儲公司）第一次給 2028 財年（2027 年 2 月到 2028 年 1 月）產品營收預測，如果低於約 <span class='num'>77.24 億美元</span>（年增不到約 <span class='num'>23.9%</span>），等於像 2024 年 2 月那次比市場預估低 <span class='num'>5.2%</span>。未來一年營收預估跟著降約 <span class='num'>4.1%</span>，倍數掉回 <span class='num'>11.15 倍</span>，股價約 <span class='num'>237 美元</span>，跌 <span class='num'>18.9%</span>，剛好落在新的便宜線上。</li>
+<li><strong class='leadin'>最好情境：</strong>如果預測在約 <span class='num'>83.89 億美元</span>以上（年增約 <span class='num'>34.6%</span> 以上），等於像 2026 年 2 月那次比市場預估高 <span class='num'>2.9%</span>。未來一年營收預估升約 <span class='num'>2.3%</span>，倍數回到 <span class='num'>16.68 倍</span>，股價約 <span class='num'>378 美元</span>，漲 <span class='num'>29.5%</span>，剛好落在新的過熱線上。</li>
+<li><strong class='leadin'>三個幅度：</strong>現價到中樞要漲 <span class='num'>7.0%</span>（和「比中樞低 <span class='num'>6.6%</span>」是同一段距離，基準不同），最好情境漲 <span class='num'>29.5%</span>，最傷情境跌 <span class='num'>18.9%</span>；往上空間比往下大，有一點安全邊際，但不多。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2027 年 2 月 4 日前後（估計）：</strong>Alphabet（Google 母公司）第四季財報，看 BigQuery（Google 的資料倉儲，Snowflake 的正面對手）和資料分析的成長說法。</li>
+<li><strong class='leadin'>2027 年 2 月 24 日前後（估計）：</strong>Snowflake 第四季財報與 2028 財年產品營收預測。低於約 <span class='num'>77.24 億美元</span>偏向最傷情境，<span class='num'>83.89 億</span>以上偏向最好情境（兩條是我照 2024 到 2026 年這三次預測和市場預估的差距推的，不是分析師公布的數字）。</li>
+<li><strong class='leadin'>沒有日期：</strong>Databricks（做資料平台和 AI 的未上市頭號對手）新一輪募資，到 2026 年 12 月 9 日查到的報導都還說在談，沒看到宣布；上市也還沒向 SEC（美國證券交易委員會）送申請。</li>
+<li><strong class='leadin'>政府決定：</strong>沒有會影響估值的法案、關稅或政府審批日期要盯（第一階段第 5 題查過）。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>股價比高點低兩成，現在落在合理偏便宜，還不到便宜。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>看多的人說：</strong>產品營收年增從一年前的 <span class='num'>29%</span> 加速到這季的 <span class='num'>45%</span>，未來一年預估還長約 <span class='num'>33%</span>，倍數卻低於自己的中位數；分析師目標價中位數 <span class='num'>440 美元</span>，換算一年後約 <span class='num'>15.40 倍</span>。</li>
+<li><strong class='leadin'>看空的人說：</strong>調整後產品毛利率一年從 <span class='num'>75.9%</span> 掉到 <span class='num'>72.6%</span>，扣掉股票報酬後現金流是負的；分析師估明年每股盈餘長超過三成，照規則要做壓力測試：未來一年營收只有預估的七成五，現價就落在過熱區。</li>
+<li><strong class='leadin'>真正的分歧：</strong>這波加速能不能延續到 2028 財年。2027 年 2 月 24 日前後，Snowflake（雲端資料倉儲公司）第一次給 2028 財年產品營收預測，會給第一個答案。</li>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>SNOW 快速看懂：追蹤清單（共 5 項）</h1>
+        <div class="source-chip">來源：SNOW_快速看懂追蹤清單_2026-12-06.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">競爭對手募資</span>
+              <h2>1. Databricks 新一輪募資與下一次營收更新</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-06</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>彭博 2026-12-02 報導 Databricks 在談 <span class='num'>2,320 億美元</span>估值的新一輪募資，公司沒證實；上次 2026-08 說年化營收超過 <span class='num'>70 億</span>、年增超過八成。看成長有沒有掉到 <span class='num'>65%</span> 以下、有沒有拆出轉手 AI 模型的收入。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Snowflake 資料倉儲主戰場的市占與成長溢價；第四階段 Databricks 倍數參照</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">雲端競合</span>
+              <h2>2. Alphabet 第四季財報（約 2027-02-04，估計日期）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-06</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Google 雲端 2026 年第三季營收年增 <span class='num'>103%</span>、營業利益率 <span class='num'>36.2%</span>，BigQuery 沒單獨公布；看第四季法說會對 BigQuery 和資料分析的成長說法、有沒有點名從 Snowflake 搬過去的客戶。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Google 把資料倉儲和雲端整包賣的威脅；Snowflake 在 Google 雲端的合作</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">發債資金用途</span>
+              <h2>3. 剩下約 32.6 億美元可轉債資金的用途</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-12-06</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 年 10 月發 <span class='num'>43 億</span>可轉債，扣掉費用、避險合約和買回舊債後剩約 <span class='num'>32.6 億</span>；財務長說要用在買回股票、再買回舊債和可能的併購，沒給比例。這季沒有買回股票，買回額度剩 <span class='num'>8.03 億</span>、2027 年 3 月到期。看有沒有新買回授權、大型併購。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>股數（第四季調整後稀釋股數預估 <span class='num'>3.91 億</span>）與淨現金（約 <span class='num'>12.2 億</span>）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">AI 新產品</span>
+              <h2>4. 沒給數字的長期題材</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-12-06</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>CoCo 和 CoWork 常駐機器人（私人測試中）、App Runtime（在 Snowflake 上直接做網頁程式）、Oracle 雲端代賣、Nebius 的 AI 運算；2026-12-02 法說會都沒給營收數字，所以沒算進價格。看哪一個先公布營收、用戶或上線時間。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>AI 能不能把新客群帶進來、讓營收加速撐久</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>觀察</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">對手上市</span>
+              <h2>5. Databricks 上市</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第一階段問答 2026-12-07</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>執行長說會上市、最快 2027 年，截至 2026-12-02 還沒向 SEC 送申請；同時在談 <span class='num'>2,320 億美元</span>估值的新募資，是 Snowflake 市值的兩倍多。看它什麼時候送上市申請、申請書裡查過帳的營收成長和毛利。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Snowflake 的成長溢價與倍數（多一家可直接比的上市對手，也可能分走資料平台加 AI 的資金）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>SNOW 快速看懂：待查疑問清單（共 26 題）</h1>
+        <div class="source-chip">來源：SNOW_快速看懂疑問_2026-12-06.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 26 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (26)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">會影響結論的 (3)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">稀釋與股東權益 (3)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">業務與客戶 (3)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">官司 (1)</button><button class="filter-pill" onclick="filterQA('qag-4', this)">對手比較（第二階段 2026-12-06 加） (5)</button><button class="filter-pill" onclick="filterQA('qag-5', this)">最新一季財報（第三階段 2026-12-06 加） (4)</button><button class="filter-pill" onclick="filterQA('qag-6', this)">合理價（第四階段 2026-12-07 加） (5)</button><button class="filter-pill" onclick="filterQA('qag-7', this)">第四階段整篇重寫（2026-12-10 加） (2)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【會影響結論的】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>1、AI 毛利會不會回升：</strong>調整後產品毛利率第三季 <span class='num'>72.6%</span>，一年前 <span class='num'>75.9%</span>（出處：2027Q3 財報新聞稿 p3、2026-12-02）；全年指引 <span class='num'>73.5%</span>，9 月時 <span class='num'>74.0%</span>（出處：2027Q3 新聞稿 p2、2027Q2 新聞稿 p2）。需要：2027 年 2 到 3 月第四季財報給的 2028 財年產品毛利率指引，和 AI 營收占比。指引回到 <span class='num'>74%</span> 以上或公司說 AI 優化見效才算解決。<div class='qa-note'>第三階段補（2026-12-06）：還沒解決。照全年 <span class='num'>73.5%</span> 和第四季產品營收上限 <span class='num'>17.24 億</span>倒算，第四季約 <span class='num'>72.0%</span>（全年落在 <span class='num'>73.45%</span> 到 <span class='num'>73.55%</span> 時是 <span class='num'>71.9%</span> 到 <span class='num'>72.2%</span>），比第三季再低（自算，2027Q3 新聞稿 p2、10-Q 損益表）。法說會 Stifel 問見底點，執行長沒給數字和時間（2027Q3 逐字稿問答）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>2、<span class='num'>45%</span> 加速能撐多久：</strong>產品營收年增第一季 <span class='num'>33.9%</span>（自算：1,334.3 ÷ 996.8 − 1，2027Q2 10-Q 損益表）、第二季 <span class='num'>37%</span>、第三季 <span class='num'>45%</span>（2027Q3 新聞稿 p1），第四季指引 <span class='num'>40%</span> 到 <span class='num'>41%</span>（2027Q3 新聞稿 p2）。需要：2028 財年產品營收初步指引；新客戶與 NRR <span class='num'>129%</span> 是否續升（2027Q3 簡報 p15）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3、雲端最低消費承諾占營業成本比例：</strong>AWS 5 年 <span class='num'>60 億</span>（每年 9 到 <span class='num'>12.5 億</span>，2027Q3 10-Q p47）＋ 11 月另一朵雲至少 <span class='num'>30 億</span>到 2032 年 2 月（10-Q p48）；第三季營業成本年化約 <span class='num'>23.67 億</span>（自算：591.674 × 4，10-Q p11）。需要：2027 年 3 月年報的承諾表逐年金額，算未來每年承諾占營業成本幾成。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【稀釋與股東權益】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>4、實際股數成長：</strong>平均流通股一年多 <span class='num'>4.1%</span>（自算：353.467 ÷ 339.648 − 1，2027Q3 新聞稿 p10）；股票報酬占營收 <span class='num'>25.3%</span>（自算：439.228 ÷ 1,735.375，新聞稿 p12、p10）。需要：2028 財年股票報酬占營收指引、新買回授權（現有 <span class='num'>8.027 億</span>，2027 年 3 月到期，10-Q p51）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5、可轉債實際稀釋：</strong>2027 和 2029-A 轉換價 157.50、底層 12.941 百萬股，上限買權 225（10-Q p41–46）。股價 293.19 時多約 5.99 百萬股（自算：12.941 ×（1 − 157.50 ÷ 293.19））。需要：公司用現金還本金的確認、超過 225 後上限買權實際抵掉多少。<div class='qa-note'>第三階段補（2026-12-06）：10 月新發 <span class='num'>43 億</span>可轉債（2029 年轉換價約 500、2031 年約 484）後，四批債底層合計約 <span class='num'>2,167 萬股</span>（10-Q 可轉債附註）。公司 9 月估第三季和全年可轉債各多算約 <span class='num'>1,000 萬股</span>，第三季實際約 <span class='num'>1,420 萬股</span>（16.839 − 上限買權 2.642，2027Q3 新聞稿 p21）；這次估全年約 1,400 萬、第四季約 <span class='num'>1,900 萬股</span>，都是假設全部換股再扣上限買權的估法，第四季調整後稀釋股數預估 <span class='num'>3.91 億</span>（2027Q3 新聞稿 p2 註 3）。2,167 萬是還沒扣避險的數字；第四階段要寫明股數用流通股 <span class='num'>3.562 億</span>還是 <span class='num'>3.91 億</span>。</div><div class='qa-note'>2026-12-07 補（Gemini 壓測，已核 10-Q）：2027 與 2029-A 上限買權上限 225，股價 293.19 時超過上限的部分沒避險，約 12.941 ×（293.19 − 225）= <span class='num'>8.82 億</span>（自算；10-Q Capped Calls 附註）；兩批公允價值 1,680.845 + 2,317.426 = 3,998.3 百萬、本金 2,038.2 百萬（10-Q 可轉債附註）。第四階段三區只扣本金；改扣這 <span class='num'>8.82 億</span>，三區各低約 <span class='num'>2.48 美元</span>（246.98／312.53／369.63），現價區不變（自算）。重算時要決定扣不扣。已處理：使用者 2026-12-07 決定扣，第四階段三區改 246.98／312.53／369.63。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>6、員工股票代繳稅：</strong>2026 財年 <span class='num'>6.729 億</span>（10-K 現金流量表），2027 財年前三季 <span class='num'>6.035 億</span>（2027Q3 新聞稿 p12）。重算合理價時自由現金流要不要扣掉這筆，要決定並寫明。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【業務與客戶】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7、Observe 實際貢獻：</strong>公司說占 2027 財年約 <span class='num'>1 個百分點</span>成長（2027Q3 逐字稿 p9）；併購價會計上 <span class='num'>5.958 億</span>（10-Q p37），交易對象含董事 Speiser 的 Sutter Hill（DEF14A p81）。需要：之後幾季 Observe 營收或產品貢獻說法。<div class='qa-note'>2026-12-07 補（Gemini 壓測，已核 10-Q）：另有留任 RSU <span class='num'>2.12 億</span>（10-Q 併購附註）；模擬合併 2026 財年前九個月營收 3,418.231 對實際 3,399.952，Observe 約 18.3 百萬；淨虧 1,142.823 對 1,019.485，多約 123.3 百萬（10-Q 模擬合併表、損益表）。5.958 + 2.12 = <span class='num'>8.08 億</span>，約 <span class='num'>33 倍</span>年化營收（自算：808 ÷（18.279 × 12 ÷ 9））。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8、11 月新雲端承諾是不是微軟：</strong>10-Q p48 沒點名；時間和微軟數十億 Azure 承諾吻合（2027Q3 逐字稿 p9）。需要：年報或公司說法確認。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>9、AI 營收占比：</strong>公司沒揭露，只有 2026 年 9 月執行長說 AI 約占第二季加速一半（路透社經 TNW 轉述）。需要：任何官方 AI 營收或用量數字。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【官司】 <span class="count-chip">1 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>10、資料外洩 MDL 3126：</strong>集體認定聲請 2026 年 9 到 10 月遞出未裁定（10-Q p49）；公司無法估計損失。需要：裁定結果、和解金額。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-4">
+          <h2>【對手比較（第二階段 2026-12-06 加）】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11、Databricks 扣掉轉手 AI 模型收入後的真實成長：</strong>公司說年化營收超過 <span class='num'>70 億美元</span>、年增超過八成，資料倉儲 Lakehouse 超過 <span class='num'>15 億</span>、年增超過一倍（出處：Databricks 新聞稿 2026-08-13 p1–2，對手/Databricks_2026-08-13_新聞稿.pdf）；Snowflake 執行長質疑扣掉後只剩 <span class='num'>65%</span>（出處：Analytics India Magazine 2026-10-29）。執行長說每年長 <span class='num'>70%</span> 到 <span class='num'>80%</span>（出處：All-In 2026-11-17，經 Dealroom 2026-12-02 引述）。需要：Databricks 下一次營收更新（新一輪募資或上市文件）裡拆開 AI 模型轉手收入的數字。年增掉到 <span class='num'>65%</span> 以下或拆出數字才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12、Databricks 沒公布的指標：</strong>NRR 最近一次是 2026 年 1 月那一季超過 <span class='num'>140%</span>（出處：Databricks 新聞稿 2026-02-09 p2）；毛利率只有 2024 年 6 月的 <span class='num'>80%</span>（出處：Sacra 2026-10-10）；利潤率在縮小但沒數字（出處：CNBC 2026-06-16）；RPO、研發、股票報酬、股數都沒公布。需要：新募資新聞稿或上市申報（S-1）的毛利率、NRR、自由現金流。拿到經查帳的數字才算解決，第四階段先只把 Databricks 倍數當參照。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>13、Databricks 估值：</strong>2026 年 8 月 <span class='num'>1,900 億美元</span>（出處：Databricks 新聞稿 2026-08-13 p1）；彭博 2026-12-02 報導談 <span class='num'>2,320 億</span>投資前估值，公司沒證實（出處：Bloomberg 經 Dealroom 2026-12-02 轉述）。倍數 190,000 ÷ 7,000 = <span class='num'>27.1 倍</span>、232,000 ÷ 7,000 = <span class='num'>33.1 倍</span>（自算，年化營收用 <span class='num'>70 億</span>下限）。需要：新一輪正式公告的估值與當時年化營收。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>14、BigQuery 自己的營收和成長：</strong>Alphabet 沒拆開，雲端部門 2026 年第三季營收 30,709 百萬、年增 <span class='num'>103%</span>，主要來自雲端平台與 TPU 整機（出處：GOOGL 2026-10-28 財報新聞稿 p3、2026-10-29 10-Q p52）。Google 只說 BigQuery 查詢快四成多、處理成本降一半多（出處：Alphabet 2026Q3 法說會逐字稿 p8）。需要：2027-02-04 前後 Alphabet 第四季法說會對 BigQuery 或資料分析的成長說法、任何具名搬家案例。說出具體成長率才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15、Google 雲端待交付合約組成：</strong>2026 年 9 月底 560.8 十億美元（出處：GOOGL 2026-10-29 10-Q p16），主要是 AI 運算大合約，資料分析占多少沒拆。需要：法說會或年報有沒有拆分；只當參考，不影響 Snowflake 估值。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-5">
+          <h2>【最新一季財報（第三階段 2026-12-06 加）】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16、策略投資認賠：</strong>第三季一家未上市投資對象 <span class='num'>4,500 萬美元</span>全數打掉，業外投資合計淨虧 4,238.5 萬，公司調整後每股盈餘沒扣，假設適用 <span class='num'>25%</span> 稅率約少 <span class='num'>0.08 美元</span>，只算 4,500 萬那筆約 0.087（出處：2027Q3 10-Q p30 附註 4、新聞稿 p19–20 調節表；公司沒說實際稅效果）。需要：手上其他策略投資帳面總額，和之後幾季還有沒有類似認賠。若每季都有，調整後每股盈餘要不要扣掉，第四階段要決定並寫明。<div class='qa-note'>已查（Gemini 壓測，2026-12-07 核 10-Q 策略投資附註）：帳上剩 318.184 百萬（一年前 380.619）；成本法累計上調 37.4 百萬、累計減損 128.9 百萬；2027 財年前九個月減損 50.7 百萬、上調 21.469、已實現利得 18.103，合計 −17.128；2026 財年前九個月減損 32.021、合計 −35.52。兩年都有減損，重算時把它當常態風險；但今年有上調和賣出利得抵掉一部分，不是全額流血。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17、一年以後的訂單存量只多 <span class='num'>5%</span>：</strong>RPO <span class='num'>95.69 億</span>、年增 <span class='num'>21%</span>；公司估 <span class='num'>55%</span> 在未來 12 個月認列（一年前 <span class='num'>48%</span>），自算 12 個月以後那段約 <span class='num'>43.1 億</span>、年增約 <span class='num'>5%</span>（出處：2027Q3 10-Q RPO 附註、2026Q3 10-Q 同附註）。執行長說平均合約年限沒變（逐字稿問答），和數字對不上，公司沒解釋。需要：第四季（續約旺季）RPO 和 12 個月以後那段有沒有回升；長段年增回到 <span class='num'>15%</span> 以上才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18、MarketWatch 說股數讓每股盈餘少 5 美分：</strong>MarketWatch 2026-12-03 這樣寫；照公司 9 月預估 <span class='num'>3.82 億</span>股算，每股盈餘 <span class='num'>0.579 美元</span>，只差約 1 美分（自算：0.57 × 387.4 ÷ 382）。報導沒寫算法；公司表上調整後基本每股 0.62、稀釋 0.57，剛好差 5 美分（2027Q3 新聞稿 p20–21），報導可能拿這兩個比（ChatGPT 檢查 2026-12-06 提出，不確定）。需要：其他報導或分析師報告的算法；不影響結論，只是不要沿用 5 美分。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19、剩下約 <span class='num'>32.6 億</span>可轉債資金怎麼用：</strong>發債 <span class='num'>43 億</span>扣發行費 5,520 萬、上限買權 <span class='num'>4.40 億</span>、買回舊債 <span class='num'>5.48 億</span>後剩約 <span class='num'>32.6 億</span>（自算，2027Q3 10-Q 可轉債附註）；財務長說用在買回股票、再買回舊債和可能併購（逐字稿），沒給比例；買回額度剩 <span class='num'>8.03 億</span>、2027 年 3 月到期。需要：2027 年 2 到 3 月第四季財報有沒有新買回授權或併購。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-6">
+          <h2>【合理價（第四階段 2026-12-07 加）】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20、2024 年 1 月底的歷年倍數缺一年：</strong>當時對 2025 財年產品營收的全年共識查不到（查過 Reuters 經 Yahoo 轉載、Bloomberg、CNBC 2024-02-28 報導，只寫公司預測成長 <span class='num'>22%</span> 低於預期）。年底企業價值有（StockAnalysis Ratios）。需要：2024 年 1 月底前後的 2025 財年產品營收或總營收共識金額（券商報告、LSEG 或 FactSet 引述）。補上後重算正常年份中位數；現在 3 年中位數 <span class='num'>13.0329 倍</span>（自算，2023、2025、2026 年 1 月底）。<div class='qa-note'>已查：SiliconANGLE 2024-02-28 寫 2025 財年產品營收共識 <span class='num'>34.3 億</span>（內文誤標 fiscal 2024），年底企業價值 60,199（StockAnalysis Ratios）、產品占比 0.950244（2024 財年第四季新聞稿），倍數 16.6775；4 個正常年底中位數改 <span class='num'>14.1041 倍</span>（ChatGPT 檢查提出，2026-12-07 核對 SiliconANGLE 原頁與 SEC 新聞稿）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21、未來十二個月分母第四季用哪一家：</strong>GNG <span class='num'>17.6 億</span>、Yahoo 財經 <span class='num'>17.9 億</span>（2026-12-06 查）；公司指引產品營收 17.19 到 <span class='num'>17.24 億</span>加專業服務每季約 <span class='num'>0.54 億</span>約 <span class='num'>17.75 億</span>（自算，2027Q3 新聞稿 p2、10-Q 損益表）。用 Yahoo 重拆倍數 13.0517，現價區不變（自算）。Finabase 財報前快取只估 <span class='num'>16.5 億</span>、頁面 403。需要：Finabase 或 BusinessQuant 財報後更新的季預估；兩家差超過 <span class='num'>5%</span> 才要改分母。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22、股數用流通股 <span class='num'>3.562 億</span>還是調整後 <span class='num'>3.91 億</span>：</strong>照規定用季報封面流通股 356.2 百萬（2027Q3 10-Q 封面 2026-11-20）；公司第四季調整後稀釋股數預估 <span class='num'>3.91 億</span>（2027Q3 新聞稿 p2 註 3），三區都低約 <span class='num'>9%</span>（自算：便宜 228.50、中樞 266.56、過熱 309.87）。可轉債本金 <span class='num'>63.382 億</span>已在淨現金扣掉，用 <span class='num'>3.91 億</span>等於重複算一部分。需要：公司是否用現金還本金（第 5 條）、上限買權實際抵掉多少，才能決定要不要改用介於兩者之間的股數。<div class='qa-note'>2026-12-07 補：<span class='num'>3.91 億</span>只是第四季平均稀釋股數預估，含可轉債約 <span class='num'>1,900 萬股</span>且已扣上限買權（2027Q3 新聞稿 p2）；公司可用現金、股票或兩者交付，正文改寫成「只換股數」的敏感度。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23、2028 財年第一次產品營收預測的門檻：</strong>過去第一次預測對共識 2023 年 3 月 −<span class='num'>4.2817%</span>（27.05 對 <span class='num'>28.26 億</span>，SiliconANGLE 2023-03-01）、2025 年 2 月 <span class='num'>+1.66%</span>、2026 年 2 月 <span class='num'>+2.9091%</span>（56.60 對 <span class='num'>55.00 億</span>，Reuters 2026-02-25）；這次 2028 財年產品營收共識換算約 <span class='num'>81.4 億</span>（自算：S&amp;P 總營收共識 <span class='num'>84.4 億</span> × 產品占比，第四階段出處區）。需要：2027 年 2 月公司給的預測金額與當時同一財年的產品營收共識；低於約 <span class='num'>77.94 億</span>、高於約 <span class='num'>83.79 億</span>各代表最傷、最好情境（自算，合理價檔第四段）。<div class='qa-note'>2026-12-07 補：最傷改用 2024 年 2 月第一次全年預測 3,250 對共識 3,430（−<span class='num'>5.2478%</span>，2024 財年第四季新聞稿、SiliconANGLE 2024-02-28），門檻改低於約 <span class='num'>77.15 億</span>；2023 年 3 月那次是 2022-11-30 先給約 <span class='num'>47%</span> 後的更新（2023 財年第三季法說會逐字稿 p7），不列入。兩條都是自算的模型門檻，不是分析師公布的產品營收共識。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>24、營收倍數要不要扣股票報酬：</strong>股票報酬近十二個月 <span class='num'>16.69 億</span>、占營收約 <span class='num'>25%</span>（自算，2027Q3 新聞稿現金流量表四季加總）；自由現金流 <span class='num'>12.47 億</span>減掉為負，扣股票報酬的倍數算不出來（自算）。需要：2028 財年公司股票報酬占營收指引；降到兩成以下、或自由現金流減股票報酬轉正時，再算扣掉後的收益率。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-7">
+          <h2>【第四階段整篇重寫（2026-12-10 加）】 <span class="count-chip">2 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>25、2028 財年營收共識各家不同、同一家財報前後拆不出來：</strong>S&amp;P 彙總 <span class='num'>84.50 億</span>（StockAnalysis 2026-12-09）、Yahoo <span class='num'>84.6 億</span>（47 位，2026-12-10）、GNG <span class='num'>81.9 億</span>（頁面 2026-12-09 更新但年度營收停在財報前數字）、Finabase 直接抓 403（2026-12-10）；財報前只有 Finabase 快取 <span class='num'>81.9 億</span>（2026-12-02）。解決：Finabase 或 GNG 更新年度營收後，用同一家比財報前後，拆出倍數下降是股價（298.75 → 292.24，−<span class='num'>2.18%</span>）還是分母造成的。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>26、可轉債缺口跟著股價變：</strong>2027 與 2029-A 底層 12.941 百萬股、上限買權 <span class='num'>225 美元</span>（2027Q3 10-Q Capped Calls 附註）；缺口 12.941 ×（股價 − 225），12-09 收盤時 870.15284 百萬，三區邊界價位上的缺口不同（便宜線 247.22 時約 287.9 百萬，自算 12.941 ×（247.22 − 225））。解決：下次重算合理價決定要不要改成按各價位算缺口。2026-12-10 Gemini 回饋更正方向（自己重算核對過）：按各價位算是「雙向收斂」，不是全部變低；價格 =（倍數 × 7,909.7196 + 737.023 + 12.941 × 225）÷（356.2 + 12.941），只適用 225 以上；便宜線 247.22 → 248.79、中樞 312.83 → 312.10、過熱線 369.97 → 367.24，都在 <span class='num'>3 美元</span>內，現價落區不變。這次照規則（現價 − 上限價）不改價位，規則要不要改另記。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">開頭總評</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（強調買得到、控得住…</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ SNOW（Snowflake）下單前反方壓力測試（Gemini 務實風控版）</h1>
+          <div class="source-chip">來源：SNOW_反方壓力測試_2026-12-10(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）｜驗算聲明：已用程式重算，共 28 條，修正 2 處（因第三季新增產品營收邊際毛利率驟降至 65.43% 與每年 4.1% 股本稀釋，將合理中樞倍數自 14.10 倍校準為 13.00 倍；並將舊可轉債 1,294.1 萬股超出 225 美元上限買權的未避險缺口，由現價固定值改為隨股價動態連動解，使壓測中樞定於 288.4 美元、三層壓力情境同步精算）。</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（3 條）</summary>
+          <ul><li>執行日期：2026-12-10（台北）</li><li>最新收盤價：292.24 美元（2026-12-09 美股收盤；與 Claude 2026-12-10 合理價基準價 292.24 美元完全一致，無空窗期偏離）</li><li>對照原檔：SNOW_快速看懂合理價_2026-12-10.txt、SNOW_快速看懂_第4階段_2026-12-10.txt、SNOW_快速看懂_第1至3階段</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜開頭總評</div>
+              <p class='lead-para'><strong class='leadin'>原報告嚴格度評鑑：</strong>整體屬於「相當嚴謹、已補齊關鍵負債缺口，僅在中樞倍數折價與邊際毛利拆解上略顯溫柔」。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>值得沿用的部分：</strong>Claude 2026-12-10 最新版已正式將兩批舊可轉債超出上限買權的 <span class='num'>8.70 億美元</span>未避險缺口納入企業價值（使淨負債為 <span class='num'>1.33 億美元</span>），也剔除 2021 年 <span class='num'>39 倍</span>熱潮年與反推起點裡的非現金投資折價攤提，同時點出 AI 壓低毛利率、一年後訂單存量只長 <span class='num'>5%</span>、扣股票報酬後自由現金流為負，這幾點都非常紮實。</li>
+<li><strong class='leadin'>仍需壓測校準與補齊的部分：</strong></li>
+</ul>
+<p class='lead-para'>1. 合理中樞維持 4 個正常年底中位數 <span class='num'>14.10 倍</span>「不加不減」，但本次用程式拆出第三季「新增產品營收的邊際毛利率」後，發現新增業務的調整後毛利率竟驟降至 <span class='num'>65.43%</span>（GAAP 僅 <span class='num'>62.48%</span>），比原本核心資料庫足足薄了 <span class='num'>10.5 個百分點</span>；加上每年 <span class='num'>4.1%</span> 股本稀釋與一年後長段訂單只長 <span class='num'>5.1%</span>，不適合給跟過去毛利高點相同的倍數。</p>
+<p class='lead-para'>2. 原報告在反推便宜線與過熱線時，把可轉債缺口固定鎖死在現價的 <span class='num'>8.70 億美元</span>；若改用隨股價動態連動的精確解，過熱線會再往下修 <span class='num'>2.72 美元</span>、便宜線則微升 <span class='num'>1.58 美元</span>。</p>
+<p class='lead-para'>3. 原始財報附註裡仍藏著高價向自家董事買下虧損公司 Observe（加計留任股票獎金實質砸了 <span class='num'>8.08 億美元</span>、逾 <span class='num'>33 倍</span>營收）、近半年狂簽逾 <span class='num'>95.7 億美元</span>雲端與 AI 固定採購保底合約，以及帳上 <span class='num'>3.18 億美元</span>未上市策略投資的常態性減損。</p>
+<p class='lead-para'><strong class='leadin'>現價消化程度與操作態度：</strong></p>
+<ul class='main-list detail-block'>
+<li>股價已從 2026 年 9 月盤中高點 <span class='num'>384.56 美元</span>回檔 <span class='num'>24.0%</span>（從 10 月收盤高點 <span class='num'>368.89 美元</span>回檔 <span class='num'>20.8%</span>），市場確實已先消化部分毛利率下滑與財務長上任僅 14 個月就閃辭的利空，因此壓測不會過度悲觀、不會把合理倍數亂砍到個位數。</li>
+<li>經校準中樞倍數至 <span class='num'>13.0 倍</span>（採可轉債缺口動態連動解）後，壓測中樞為 <span class='num'>288.4 美元</span>，現價 <span class='num'>292.24 美元</span>其實比真實中樞還略高 <span class='num'>1.3%</span>，並非原報告所稱的「合理偏便宜」。</li>
+<li><strong class='leadin'>賠率比一比：</strong>往上看過熱分批賣出區 345 到 <span class='num'>370 美元</span>約 <span class='num'>+18.1%</span> 到 <span class='num'>+26.6%</span>；往下看中度反轉 <span class='num'>239 美元</span>（<span class='num'>-18.2%</span>）、標準循環修正 <span class='num'>188 美元</span>（<span class='num'>-35.8%</span>）。上檔與下檔空間幾乎 1 比 1，且 2027 年 2 月底即將面對 2028 財年首次全年指引大考，現價追高並不划算。</li>
+<li><strong class='leadin'>四級操作態度：</strong>【等正常回檔小試】（等正常震盪回到 245 到 <span class='num'>265 美元</span>再分批小倉試單，嚴守早期先跑紅線）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <h3 class='st-subhead'>1、原報告中樞為什麼需要小幅下修（避免重複打折，只修核心毛利折價與動態缺口）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>原報告已正確把 <span class='num'>8.70 億美元</span>舊可轉債缺口算進企業價值，這點直接沿用；但在新增營收邊際毛利大掉 <span class='num'>10.5 個百分點</span>下，中樞維持 <span class='num'>14.10 倍</span>略顯寬鬆，壓測校準為 <span class='num'>13.0 倍</span>、動態中樞價 <span class='num'>288.4 美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第一處校準（中樞倍數）：</strong>原報告取 4 個正常年底中位數 <span class='num'>14.10 倍</span>，其中 2024 年 1 月底（<span class='num'>16.68 倍</span>）是一個月後財測暴雷單日大跌兩成前的高估點，且過去三年調整後產品毛利率都穩在 <span class='num'>75%</span> 以上。如今 AI 推論與算力成本把調整後產品毛利率壓到 <span class='num'>72.64%</span>（第四季倒算約 <span class='num'>72.0%</span>），新增產品營收的邊際毛利率更只剩 <span class='num'>65.43%</span>，且一年後訂單存量只長 <span class='num'>5.1%</span>。</li>
+<li>基於反過度悲觀原則，不否認目前 <span class='num'>45%</span> 產品營收加速的強勁動能，因此只把中樞小幅校準至 <span class='num'>13.0 倍</span>（與 2025 年 1 月底 <span class='num'>13.03 倍</span>相當），不重複砍殺。</li>
+<li><strong class='leadin'>第二處校準（可轉債缺口隨股價動態連動，順解疑問清單第 26 條）：</strong>2027 與 2029-A 兩批舊債底層約 <span class='num'>1,294.1 萬股</span>，上限買權（用來抵銷換股稀釋的避險合約）只保到 <span class='num'>225 美元</span>。股價越高、未避險負債越大；股價跌破 <span class='num'>225 美元</span>則缺口歸零。</li>
+<li>改用精確代數方程重算各價位（當股價高於 <span class='num'>225 美元</span>時，企業價值隨股價多出 <span class='num'>1,294.1 萬股</span>的連動負擔）：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>原報告便宜線 <span class='num'>11.15 倍</span>：</strong>固定缺口 <span class='num'>247.22 美元</span> → 動態精確解 <span class='num'>248.79 美元</span>（高 <span class='num'>1.58 美元</span>）。</li>
+<li><strong class='leadin'>壓測校準中樞 <span class='num'>13.00 倍</span>：</strong>固定缺口 <span class='num'>288.30 美元</span> → 動態精確解 <span class='num'>288.44 美元</span>（幾乎無差，約 <span class='num'>288.4 美元</span>；也與原報告 <span class='num'>3.91 億</span>稀釋股數敏感度的 <span class='num'>284.98 美元</span>相近）。</li>
+<li><strong class='leadin'>原報告中樞 <span class='num'>14.10 倍</span>：</strong>固定缺口 <span class='num'>312.83 美元</span> → 動態精確解 <span class='num'>312.10 美元</span>（低 <span class='num'>0.72 美元</span>）。</li>
+<li><strong class='leadin'>原報告過熱線 <span class='num'>16.68 倍</span>：</strong>固定缺口 <span class='num'>369.97 美元</span> → 動態精確解 <span class='num'>367.24 美元</span>（低 <span class='num'>2.72 美元</span>）。</li>
+</ul>
+<li><strong class='leadin'>同業定錨檢查：</strong>原報告已正確指出沒有可直接推價的上市同業（Databricks 屬未上市私募且未查帳，Google 雲端未拆出 BigQuery），因此不存在同業錨點扭曲問題。</li>
+</ul>
+<div class='st-source'>出處：SNOW_2026-12-04_10-Q.pdf p45–46；SNOW_快速看懂合理價_2026-12-10.txt；SNOW_快速看懂疑問_2026-12-06.txt 第 26 條。</div>
+<h3 class='st-subhead'>2、分母還沒被砍、光是市場不買單殺倍數，會跌到哪裡？</h3>
+<ul class='main-list detail-block'>
+<li>假設華爾街對未來 12 個月營收 <span class='num'>79.10 億美元</span>的預估一毛都沒少，只看市場情緒降溫、倍數往下壓（採動態可轉債缺口與 <span class='num'>3.562 億</span>流通股精算）：</li>
+<li><strong class='leadin'>殺回 <span class='num'>12.0 倍</span>（微幅折價）：</strong>股價約 <span class='num'>267.01 美元</span>，比現價跌 <span class='num'>8.6%</span>。</li>
+<li><strong class='leadin'>殺回 <span class='num'>11.15 倍</span>（2026 年 1 月底歷史低點）：</strong>股價約 <span class='num'>248.79 美元</span>，比現價跌 <span class='num'>14.9%</span>。</li>
+<li><strong class='leadin'>殺回 <span class='num'>10.0 倍</span>（毛利率跌破 <span class='num'>71%</span> 觸發重估）：</strong>股價約 <span class='num'>224.13 美元</span>，比現價跌 <span class='num'>23.3%</span>。</li>
+<li><strong class='leadin'>殺回 <span class='num'>9.0 倍</span>（成長股轉成熟軟體折價）：</strong>股價約 <span class='num'>201.92 美元</span>，比現價跌 <span class='num'>30.9%</span>。</li>
+<li><strong class='leadin'>這代表：</strong>就算未來一年業績完全沒失誤，只要市場對 AI 邊際毛利失去耐心，光靠殺倍數就能輕鬆回測 <span class='num'>249 美元</span>以下。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1、<span class='badge tone-red'>未爆新地雷</span> 新增產品營收邊際毛利率驟降至 <span class='num'>65.4%</span>，近半年又狂簽逾 <span class='num'>95.7 億美元</span>雲端與 AI 保底長約</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司表面上毛利率只掉 <span class='num'>3.3 個百分點</span>，但拆開來看新賺進來的每一元 AI 營收毛利足足薄了 <span class='num'>10.5 個百分點</span>；同時公司跟雲端房東與 AI 模型商簽下超過 <span class='num'>95 億美元</span>的「保底消費合約」，景氣一放緩就會直接鎖死毛利。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>邊際毛利率拆解：</strong>第三季產品營收年增 <span class='num'>5.23 億美元</span>（<span class='num'>+45.2%</span>），但調整後產品毛利只增加 <span class='num'>3.42 億美元</span>，換算新增營收的調整後邊際毛利率僅 <span class='num'>65.43%</span>（GAAP 邊際毛利率更低到 <span class='num'>62.48%</span>），遠低於去年同期原有核心業務的 <span class='num'>75.90%</span>。</li>
+<li>同時，原本還能微幅獲利的專業服務部門，本季調整後毛利率也從去年同期的 <span class='num'>+2.1%</span> 翻黑至 <span class='num'>-9.44%</span>（GAAP 毛損率達 <span class='num'>-38.88%</span>）。</li>
+<li><strong class='leadin'>更危險的是成本端鎖死：</strong>2026 年 6 月至 11 月短短半年內，公司一口氣背上多筆龐大固定保底承諾，合計超過 <span class='num'>95.7 億美元</span>（對照目前年化營業成本才約 <span class='num'>23.7 億美元</span>）：</li>
+<ul class='sub-list'>
+<li>AWS 雲端 5 年最少買 <span class='num'>60 億美元</span>（每年 9 到 <span class='num'>12.5 億</span>，至 2031 年 3 月），外加 10 年期儲存承諾 <span class='num'>5,800 萬美元</span>。</li>
+<li>2026 年 11 月提前續約另一朵雲（時間與微軟 Azure 吻合），至 2032 年 2 月最少花 <span class='num'>30 億美元</span>，沒用完須補差額。</li>
+<li>兩度加碼第三方 AI 模型商合約，3 年最低承諾拉高到 <span class='num'>3.90 億美元</span>（首年直接多承諾 <span class='num'>1.90 億</span>），沒達標每年補現金。</li>
+<li>2026 年 10 月簽署第三方雲端與 GPU 算力合約，3 至 5 年合計 <span class='num'>1.241 億美元</span>。</li>
+</ul>
+<li>現在 AI 用量火熱還撐得住，一旦企業縮減 IT 預算，營收按用量掉、成本卻被保底合約卡死，毛利率將立刻遭到夾殺。</li>
+</ul>
+<div class='st-source'>出處：SNOW_2026-12-02_2027Q3財報新聞稿.pdf p15–16；SNOW_2026-12-04_10-Q.pdf p47–48、p80。</div>
+<h3 class='st-subhead'><strong class='leadin'>2、<span class='badge tone-red'>未爆新地雷</span> 跨年度併購紀律紅旗：</strong>向自家董事實砸 <span class='num'>8.08 億美元</span>（<span class='num'>33 倍</span>營收）買虧損公司 Observe，帳外再塞 <span class='num'>2.66 億</span>留任股</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司這兩年狂買新創補 AI 與監控拼圖，不只會計收購價高，還在帳外塞進大筆員工留任股票獎金；以 Observe 為例，實質花掉 <span class='num'>8.08 億美元</span>卻只買到年化約 <span class='num'>2,437 萬美元</span>的虧損生意，且賣方就是自家現任與前任董事。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>跨年度核對併購紀律：</strong>2024 年 11 月買 Datavolo（帳外另發 6,460 萬留任股）、2025 年 6 月買 Crunchy Data（<span class='num'>1.645 億</span>現金）、2026 年 2 月買 Observe、2026 年 6 月買 Natoma，商譽已膨脹至 <span class='num'>16.39 億美元</span>、無形資產 <span class='num'>3.84 億美元</span>（兩者合計 <span class='num'>20.23 億美元</span>，已超過全公司 <span class='num'>13.90 億美元</span>的股東權益淨值）。</li>
+<li><strong class='leadin'>拆解 Observe 併購附註：</strong>會計收購價寫 <span class='num'>5.958 億美元</span>，但同時額外發給留任員工 <span class='num'>2.12 億美元</span>的限制型股票（RSU，分 2 至 4 年認列為股票報酬費用），實質總代價高達 <span class='num'>8.08 億美元</span>。</li>
+<li>對照 10-Q 模擬合併報表（Pro Forma，假設 2026 財年初就買下 Observe）：前九個月全公司營收只多 <span class='num'>1,828 萬美元</span>（年化約 <span class='num'>2,437 萬美元</span>），但淨損卻多虧了 <span class='num'>1.23 億美元</span>，換算實質花超過 <span class='num'>33 倍</span>營收高價向自家董事 Speiser（創投 Sutter Hill 拿走約 <span class='num'>2.08 億美元</span>股票）與前董事 Burton（Observe 原執行長，另拿 <span class='num'>1,800 萬股</span>票獎金）買下虧損公司。</li>
+<li><strong class='leadin'>同樣手法也用在 Natoma：</strong>會計收購價 <span class='num'>1.283 億美元</span>，帳外再塞 <span class='num'>5,440 萬美元</span>留任股票（實質 <span class='num'>1.83 億美元</span>），收購後營收對全公司「不具重大性」。這些留任股票不會記在併購價裡，卻會灌進未來幾年的股票報酬並被 Non-GAAP 輕鬆排除。</li>
+</ul>
+<div class='st-source'>出處：SNOW_2026-12-04_10-Q.pdf p9、p35–40、p60；SNOW_2026-03-20_10-K.pdf p112–113、p131。</div>
+<h3 class='st-subhead'>3、<span class='badge tone-red'>未爆新地雷</span> 舊可轉債大幅進入價內且避險爆表，10 月提前買回已實付 <span class='num'>2.09 倍</span>本金</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳面寫著 <span class='num'>0%</span> 利率看似免費借錢，但 2027 與 2029-A 兩批舊債轉換價只有 <span class='num'>157.50 美元</span>，遠低於現價；公司 10 月才剛花 <span class='num'>5.48 億美元</span>只買回 <span class='num'>2.62 億美元</span>本金，後面還有 <span class='num'>20.38 億</span>舊債隨時可能讓公司多掏真金白銀或稀釋股權。</div></div>
+<ul class='main-list detail-block'>
+<li>兩批舊債自 2025 年下半年起每季都已觸發股價轉換門檻，債主現在就有權隨時申請轉換，合計市場公允價值高達 <span class='num'>39.98 億美元</span>（超出帳面本金 <span class='num'>19.60 億美元</span>）。</li>
+<li>其中 <span class='num'>8.88 億美元</span>的 2027 債將在 2027 年 10 月到期（已列為流動負債）。公司當初買的上限買權只保到股價 <span class='num'>225 美元</span>，超過 <span class='num'>225 美元</span>以上每漲 <span class='num'>1 美元</span>，公司實質負債或稀釋就跟著多出 <span class='num'>1,294 萬美元</span>，目前已有 <span class='num'>8.70 億美元</span>缺口完全裸奔。</li>
+</ul>
+<div class='st-source'>出處：SNOW_2026-12-04_10-Q.pdf p9、p19–20、p45–46。</div>
+<h3 class='st-subhead'>4、<span class='badge tone-amber'>已知硬傷／已部分反映</span> 財務長上任僅 14 個月在財報前一天閃辭，高層迴避毛利見底點且董事長持續大賣股</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>前財務長在財報前 <span class='num'>4 天</span>通知離職、前 <span class='num'>1 天</span>火速生效，加上法說會上管理層迴避「AI 毛利何時見底」與「一年後訂單只長 <span class='num'>5%</span>」兩個最核心提問，讓市場對 2028 財年展望不敢掉以輕心。</div></div>
+<ul class='main-list detail-block'>
+<li>8-K 揭露前財務長 Brian Robins 於 2026 年 11 月 27 日通知卸任、12 月 1 日生效（12 月 2 日盤後發財報），12 月 4 日再簽 <span class='num'>52 萬美元</span>現金加半年續領股票的顧問協議。雖然官方理由是家庭通勤因素，但大公司財務長任職僅 14 個月且選在財報前夕交棒，仍屬明顯公司治理警訊。</li>
+<li>法說會問答時，研究機構 Stifel 追問毛利率見底價位與時間，執行長只列改善方向不給數字；新財務長拿 2019 財年毛利率 <span class='num'>58%</span> 拉到 <span class='num'>75%</span> 當比喻，但 2019 年跑的是純傳統資料庫，現在跑的是須向外部模型商與昂貴 GPU 分潤的 AI 推論，歷史經驗未必適用。</li>
+<li>此外，董事長 Frank Slootman 剛在 2026 年 9 月 15 日新簽預先排程售股計畫（10b5-1），預計在 2027 年 6 月前再賣最多 <span class='num'>251 萬股</span>（現值約 <span class='num'>7.34 億美元</span>），內部人籌碼持續倒出。</li>
+</ul>
+<div class='st-source'>出處：SNOW_2026-12-02_8-K財務長更換.pdf p3；SNOW_2026-12-04_10-Q.pdf p129；SNOW_2026-12-02_2027Q3法說會逐字稿.pdf p11–12、p15。</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣</span></h3>
+<h3 class='st-subhead'>1、營業費用槓桿強勁＋短期 12 個月已簽約訂單暴增 <span class='num'>39%</span>，GAAP 虧損率單季收斂 <span class='num'>14.2 個百分點</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>雖然 AI 壓低毛利率 <span class='num'>3.3 個百分點</span>，但公司靠規模經濟在行銷與研發端省下更多費用，且未來一年內即將認列的短期訂單大增近四成，證明這波加速不是靠燒行銷費硬買出來的。</div></div>
+<ul class='main-list detail-block'>
+<li>第三季調整後銷售與行銷費用占營收比率從 <span class='num'>35.42%</span> 大降到 <span class='num'>30.00%</span>（省下 <span class='num'>5.4 個百分點</span>），研發費用率從 <span class='num'>20.99%</span> 降到 <span class='num'>19.21%</span>，帶動 GAAP 營業虧損率從 <span class='num'>-27.16%</span> 大幅收斂至 <span class='num'>-12.94%</span>（改善 <span class='num'>14.2 個百分點</span>）。</li>
+<li>剩餘履約義務（RPO）裡「未來 12 個月內即將認列」的短期部分達 <span class='num'>52.63 億美元</span>、年增 <span class='num'>39.1%</span>，搭配老客戶淨留存率（NRR）維持 <span class='num'>129%</span> 高檔、年消費破百萬美元大客達 906 家，代表未來四季的營收動能有扎實的已簽約底座。</li>
+</ul>
+<div class='st-source'>出處：SNOW_2026-12-02_2027Q3財報新聞稿.pdf p10、p17；SNOW_2026-12-02_2027Q3法說會簡報.pdf p15、p19。</div>
+<h3 class='st-subhead'>2、新發 <span class='num'>43 億美元</span> <span class='num'>0%</span> 可轉債避險上限拉高至 <span class='num'>820.30 美元</span>，加上龐大虧損扣抵提供現金稅護盾</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>雖然舊債有缺口，但公司 10 月趁市場熱度新借的 <span class='num'>43 億美元</span>長債條件極度優渥，加上帳上累積巨額虧損扣抵額度，讓公司未來 3 到 5 年幾乎沒有利息與美國現金稅壓力。</div></div>
+<ul class='main-list detail-block'>
+<li>2029-B（<span class='num'>23 億</span>）與 2031（<span class='num'>20 億</span>）兩批新債票息 <span class='num'>0.00%</span>，轉換價高達 500.38 與 <span class='num'>483.98 美元</span>，且新買的上限買權將避險保護一路拉到 <span class='num'>820.30 美元</span>（約現價 <span class='num'>2.8 倍</span>），<span class='num'>4.40 億</span>權利金還依法可分年抵稅。</li>
+<li>同時，帳上累積高達 <span class='num'>73 億美元</span>美國聯邦與 <span class='num'>65 億美元</span>州稅虧損扣抵（NOL），近三年實付現金所得稅每年僅 1,250 萬至 <span class='num'>1,570 萬美元</span>（美國聯邦實付 0 元），大幅減緩現金流壓力。</li>
+</ul>
+<div class='st-source'>出處：SNOW_2026-12-04_10-Q.pdf p46；SNOW_2026-03-20_10-K.pdf p135–136。</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1、自由現金流水分：</strong>延後付款撐帳面、客戶狂燒預收款，扣員工代繳稅或股票報酬直接變負數【結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>表面上近四季自由現金流有 <span class='num'>12.47 億美元</span>，但把「用股票發薪水」或「幫員工代繳的股票稅」扣回來，股東實際拿到的自由現金流幾乎歸零甚至倒貼。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營運資金水分（2027 財年前九個月）：</strong>營業現金流 <span class='num'>5.05 億美元</span>，比去年同期只多 <span class='num'>6,385 萬美元</span>，其中應付帳款延後付款一口氣貢獻 <span class='num'>+1.814 億美元</span>（去年同期僅 <span class='num'>+3,630 萬美元</span>），撐起逾三分之一的營業現金流。</li>
+<li>同一期間，遞延收入（客戶預付點數）現金流大減 <span class='num'>5.013 億美元</span>（去年同期僅減 <span class='num'>1.724 億美元</span>），顯示客戶正在加速消耗先前預付額度，需靠第四季續約旺季補回（屬季節性與消耗加速的混合現象，須盯第四季收現）。</li>
+<li><strong class='leadin'>扣掉員工股票代繳稅（會計放在融資活動，未扣在自由現金流裡）：</strong>前九個月自由現金流 <span class='num'>4.823 億美元</span>，扣掉幫員工代繳的 <span class='num'>6.035 億美元</span>稅金後，直接變負 <span class='num'>1.212 億美元</span>；拉長看近 12 個月，自由現金流 <span class='num'>12.47 億</span>扣掉代繳稅 <span class='num'>7.91 億</span>，只剩 <span class='num'>4.56 億美元</span>，對照 <span class='num'>1,042 億</span>企業價值，真實現金殖利率僅 <span class='num'>0.44%</span>。</li>
+<li><strong class='leadin'>扣掉全部股票報酬（SBC）：</strong>近 12 個月股票報酬高達 <span class='num'>16.69 億美元</span>，自由現金流扣完直接變負 <span class='num'>4.21 億美元</span>。截至 2026 年 10 月底，帳上還有約 <span class='num'>36 億美元</span>「尚未認列的員工股票獎金」排隊在未來約 2.7 年陸續灌進損益表，屬於長期結構性流血。</li>
+</ul>
+<div class='st-source'>出處：SNOW_2026-12-04_10-Q.pdf p18–19、p57。</div>
+<h3 class='st-subhead'><strong class='leadin'>2、庫藏股回購真實效率：</strong>砸了近 <span class='num'>37 億美元</span>買自家股票，結果股數「一股沒少、反增逾兩千萬股」【結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>Snowflake 買庫藏股不是在幫股東縮減股本，而是拿現金去幫員工發股票擦屁股，而且擦完股本還是越發越大。</div></div>
+<ul class='main-list detail-block'>
+<li>從 2024 財年到 2027 財年前九個月，公司累計花了 <span class='num'>36.97 億美元</span>買回 <span class='num'>2,537.8 萬股</span>（均價 <span class='num'>145.69 美元</span>）。</li>
+<li>單看最近 1.75 年（2026 財年加 2027 財年前九個月），公司花 <span class='num'>11.73 億美元</span>買回 <span class='num'>660.1 萬股</span>（均價 <span class='num'>177.77 美元</span>），結果期末流通股反而從 2025 年 1 月底的 <span class='num'>3.339 億</span>股膨脹到 2026 年 10 月底的 <span class='num'>3.559 億</span>股，淨增加 <span class='num'>2,202 萬股</span>。</li>
+<li><strong class='leadin'>換算「每淨消滅 1 股的真實成本」：</strong>分母為負數，回購淨縮股效率為零。公司員工股權計畫還設有「常青條款」（每年自動免費增發額度給員工池），2026 年 2 月 1 日又自動新增 <span class='num'>2,060 萬股</span>；目前未計入稀釋的潛在股票仍高達 <span class='num'>5,295 萬股</span>（占流通股 <span class='num'>14.9%</span>）。</li>
+</ul>
+<div class='st-source'>出處：SNOW_2026-12-04_10-Q.pdf p9、p50–51、p60；SNOW_2026-03-20_10-K.pdf p86、p127。</div>
+<h3 class='st-subhead'>3、Non-GAAP 調節表與策略投資常態減損【部分常態成本、部分雜音】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>調整後獲利排除了年年發生的鉅額股票報酬與併購攤銷，讓帳面營業利益率從負 <span class='num'>12.9%</span> 一秒變正 <span class='num'>16.6%</span>；業外未上市策略投資則連續兩年大額認賠，已成常態風險。</div></div>
+<ul class='main-list detail-block'>
+<li>第三季帳面每股虧損 <span class='num'>0.65 美元</span>（GAAP 本益比為負、完全算不出來），調整後每股盈餘 <span class='num'>0.57 美元</span>，中間被排掉的營業費用高達 <span class='num'>5.13 億美元</span>（股票報酬相關 <span class='num'>4.71 億</span>＋併購無形資產攤銷 4,229 萬）。未來 2028 財年已知無形資產攤銷已排定 <span class='num'>1.33 億美元</span>，加上 Observe 與 Natoma 的 <span class='num'>2.66 億</span>留任股，GAAP 與 Non-GAAP 的鴻溝短期難縮小。</li>
+<li><strong class='leadin'>業外策略投資：</strong>截至 2026 年 10 月底，帳上仍躺著 <span class='num'>3.18 億美元</span>沒有公開報價的未上市策略投資，歷史累計減損高達 <span class='num'>1.289 億美元</span>（去年前三季減損 3,202 萬、今年前三季再減損 5,070 萬）。雖今年有 2,147 萬帳面上調與 1,810 萬已實現利得抵掉一部分（前九個月淨虧 1,713 萬），但頻繁爆雷代表創投部位屬於常態風險而非偶發意外。</li>
+</ul>
+<div class='st-source'>出處：SNOW_2026-12-04_10-Q.pdf p30、p40；SNOW_2026-12-02_2027Q3財報新聞稿.pdf p18–20。</div>
+<h3 class='st-subhead'>4、實付現金稅 vs 帳面稅率【非暗坑，屬短期護盾】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>Snowflake 稅務口徑沒有灌水，反而因為長期累積虧損扣抵，未來幾年現金稅負擔極低；公司計算 Non-GAAP 每股盈餘時已保守套用 <span class='num'>25%</span> 假設稅率，這點相當公道。</div></div>
+<div class='st-source'>出處：SNOW_2026-03-20_10-K.pdf p135–136；SNOW_2026-12-04_10-Q.pdf p59。</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <p class='lead-para'><strong class='leadin'>原報告最傷情境檢驗：</strong></p>
+<ul class='main-list detail-block'>
+<li>原報告把最傷情境設在「2028 財年指引像 2024 年 2 月低 <span class='num'>5.2%</span>、倍數掉回 <span class='num'>11.15 倍</span>」，算出 <span class='num'>237.11 美元</span>（跌 <span class='num'>18.9%</span>）。</li>
+<li>這組數字當成「單一季指引小失誤」很精準，但當成「最傷情境」明顯偏溫柔。對照 Snowflake 真實歷史：2021 年 11 月高點 <span class='num'>405 美元</span>殺到 2022 年低點 <span class='num'>110.27 美元</span>整整跌掉 <span class='num'>72.8%</span>；就算看今年 2026 年 4 月軟體股恐慌時，股價也一度殺到 <span class='num'>118.30 美元</span>。</li>
+<li>考量目前股價 <span class='num'>292.24 美元</span>已自 9 月盤中高點 <span class='num'>384.56 美元</span>回檔 <span class='num'>24.0%</span>，以下採「動態可轉債缺口＋<span class='num'>3.562 億</span>流通股」重算三層壓力情境，並同步標示「離 9 月高點累計跌幅」：</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>1、中度反轉（指引小失誤＋毛利續滑）：</strong>約 <span class='num'>239 美元</span>（比現價跌 <span class='num'>18.2%</span>，離 9 月高點累計跌 <span class='num'>37.8%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算式：</strong>未來 12 個月營收比共識少 <span class='num'>4.1%</span>（<span class='num'>75.87 億美元</span>，對應 2028 財年產品營收指引低於預期約 <span class='num'>5.2%</span>），倍數殺回 2026 年 1 月底歷史低點 <span class='num'>11.15 倍</span> → 動態精確解 <span class='num'>239.04 美元</span>（固定缺口為 <span class='num'>237.11 美元</span>）。</li>
+<li><strong class='leadin'>觸發條件：</strong>2027 年 2 月底第四季財報開出的 2028 財年產品營收指引低於 <span class='num'>77.2 億美元</span>，或 2028 財年調整後產品毛利率指引跌破 <span class='num'>72.0%</span>。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2、標準循環修正（AI 嘗鮮退燒＋企業縮減雲端支出）：</strong>約 <span class='num'>188 美元</span>（比現價跌 <span class='num'>35.8%</span>，離 9 月高點累計跌 <span class='num'>51.2%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算式：</strong>未來 12 個月營收下修 <span class='num'>12%</span> 至 <span class='num'>69.61 億美元</span>（類似 2023 年省雲端潮，成長率從四成多掉回 <span class='num'>18%</span> 到 <span class='num'>20%</span>），市場取消高成長溢價、倍數殺回 <span class='num'>9.5 倍</span> → 動態解（已低於 <span class='num'>225 美元</span>，可轉債缺口歸零）<span class='num'>187.71 美元</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>RPO 一年後長段續約持續卡關、老客戶留存率（NRR）跌破 <span class='num'>125%</span>、同時毛利率因 <span class='num'>95.7 億</span>雲端保底合約被壓到 <span class='num'>70%</span> 附近。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3、戴維斯雙殺（極端尾部風險）：</strong>約 <span class='num'>139 美元</span>（比現價跌 <span class='num'>52.6%</span>，離 9 月高點累計跌 <span class='num'>63.9%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算式：</strong>未來 12 個月營收下修 <span class='num'>18%</span> 至 <span class='num'>64.86 億美元</span>（成長掉到 <span class='num'>15%</span> 以下），倍數殺回成熟軟體低谷 <span class='num'>7.5 倍</span> → 動態解 <span class='num'>138.64 美元</span>（接近 2026 年 4 月 52 週低點 <span class='num'>118.30 美元</span>）。</li>
+<li><strong class='leadin'>觸發條件：</strong>Databricks 順利上市吸走資金且持續以兩倍速搶走大客戶、AI 毛利率跌破 <span class='num'>70%</span> 且無法靠漲價回收、蒙大拿資料外洩集體訴訟（MDL 3126）爆出上億美元和解金。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（強調買得到、控得住）</h2>
+              <h3 class='st-subhead'>1、現在買不買（賠率與倉位態度）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>操作態度：</strong>【等正常回檔小試】。</li>
+<li><strong class='leadin'>原因白話說：</strong>現價 <span class='num'>292.24 美元</span>略高於壓測校準中樞 <span class='num'>288.4 美元</span>，往上到過熱賣出區（345 到 <span class='num'>370 美元</span>）空間約 <span class='num'>+18.1%</span> 到 <span class='num'>+26.6%</span>，往下到中度反轉（<span class='num'>239 美元</span>）跌 <span class='num'>-18.2%</span>、標準修正（<span class='num'>188 美元</span>）跌 <span class='num'>-35.8%</span>。在「新增營收邊際毛利跌到 <span class='num'>65.4%</span>、新財務長剛接棒、2 月底將面對 2028 財年首次指引大考」之前，現價賠率不值得先追高，耐心等正常震盪回落約 <span class='num'>9%</span> 到 <span class='num'>16%</span> 再小倉試水溫。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2、壓測後的雙軌進場區（由下往上排列：</strong>恐慌加碼 &lt; 壓測試單 &lt;= 壓測中樞 &lt; 過熱賣）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>可觸及的試單區（正常震盪買得到）：</strong>245 到 <span class='num'>265 美元</span></li>
+<li><strong class='leadin'>白話推導：</strong>對應約 <span class='num'>11.0 倍</span>到 <span class='num'>11.9 倍</span>真實企業價值營收比（比壓測中樞 <span class='num'>288.4 美元</span>打 85 折到 92 折，也正好落在原報告便宜線 247.22 到動態便宜線 <span class='num'>248.79 美元</span>附近）。</li>
+<li><strong class='leadin'>歷史可達性：</strong>2026 年 11 月 20 日（不到三週前）股價才收在 <span class='num'>254.82 美元</span>，以這檔股票平常動輒 <span class='num'>15%</span> 震盪的個性，正常拉回或財報前觀望就買得到。</li>
+<li><strong class='leadin'>建議倉位：</strong>只投入目標倉位的 1/4 到 1/3 分批試單，絕不一次買滿，並嚴守下方早期先跑紅線。</li>
+<li><strong class='leadin'>防踏空條件：</strong>若股價不回頭，等 2027 年 2 月底第四季財報確認「2028 財年產品營收指引逾 <span class='num'>83.89 億美元</span>（年增逾 <span class='num'>34.6%</span>）且調整後產品毛利率指引守住 <span class='num'>73.5%</span> 以上」，分母與毛利疑慮同步解除，屆時再依新中樞重新評估進場。</li>
+<li><strong class='leadin'>極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>185 到 <span class='num'>215 美元</span></li>
+<li><strong class='leadin'>白話推導：</strong>對應標準循環修正 <span class='num'>188 美元</span>（<span class='num'>9.5 倍</span>下修營收）到「分母不變、倍數殺到 9.0 至 <span class='num'>9.6 倍</span>」（202 到 <span class='num'>215 美元</span>），相當於從 9 月高點腰斬附近。這區已提前把景氣降速算進去，適合大盤恐慌或財報錯殺時分批加碼，不當成首次進場前提。</li>
+</ul>
+<h3 class='st-subhead'>3、兩種賣出時機</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賺錢賣（過熱分批出場區）：</strong>345 到 <span class='num'>370 美元</span></li>
+<li><strong class='leadin'>白話推導：</strong>對應動態倍數約 <span class='num'>15.6 倍</span>到 <span class='num'>16.8 倍</span>真實企業價值營收比（逼近 2024 年 1 月底暴雷前正常年份最高倍數 <span class='num'>16.68 倍</span>，也正好碰到 2026 年 10 月收盤高點 <span class='num'>368.89 美元</span>）。漲到這區代表市場再次把高成長與毛利反轉提前定價，應分批獲利了結。</li>
+<li><strong class='leadin'>認錯／避險賣（早期先跑紅線，中紅線就先減碼或走人，不等股價跌爛）：</strong></li>
+</ul>
+<p class='lead-para'>1. 2027 年 2 月初 Alphabet 第四季財報與 Databricks 募資／上市進度：若 Google 點名 BigQuery 搶走 Snowflake 大客戶，或 Databricks 公布經查帳年增仍逾 <span class='num'>75%</span> 且搶先向 SEC 送件上市，高倍數溢價將被分流，持股先減碼避險。</p>
+<p class='lead-para'>2. 2027 年 2 月底 Snowflake 2027 財年第四季財報（最關鍵）：若 2028 財年首次產品營收指引低於 <span class='num'>77.24 億美元</span>（年增不到 <span class='num'>23.9%</span>），或第四季實際產品營收沒超過指引上限 <span class='num'>17.24 億美元</span>（打破連三季超標慣例），立刻觸發中度反轉警訊，先減碼一半或出場。</p>
+<p class='lead-para'><strong class='leadin'>3. 2027 年 2 月底財報毛利與長期訂單雙指標：</strong>若 2028 財年調整後產品毛利率指引再砍破 <span class='num'>72.0%</span>（證明邊際毛利 <span class='num'>65%</span> 持續拖垮整體毛利且雲端長約鎖死成本），或第四季續約旺季後 RPO 總額仍低於 <span class='num'>118.2 億美元</span>、且一年後長段年增仍卡在 <span class='num'>10%</span> 以下，果斷認錯出場。</p>
+<p class='lead-para'><strong class='leadin'>4. 2027 年 3 月年報（10-K）與隨時突發事件：</strong>若公司把剛借來的 <span class='num'>32.6 億美元</span>可轉債資金又拿去高溢價併購關係人或虧損新創（而非買回舊債或縮減股本）、或蒙大拿資料外洩集體訴訟（MDL 3126）裁定集體成立並爆出上億美元和解，立即停損離場。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_SNOW_qa_v2';
+  const TOTAL_QA = 26;
+  const TICKER = 'SNOW';
+  const VAL_META = {"current": 292.24, "cheap": 247.22, "mid": 312.83, "hot": 369.97, "label": "合理偏便宜", "note": "中樞採剔除 2022 熱潮年的 4 個正常年底中位數 14.10 倍（成長加速與 AI 壓低毛利互抵）；分析師目標中位 $440（19.83x）", "scenarios": [{"name": "最傷情境 (11.15x)", "price": "$237.11", "diff": "-18.9%", "tone": "red"}, {"name": "合理中樞 (14.10x)", "price": "$312.83", "diff": "+7.0%", "tone": "blue"}, {"name": "最好情境 (16.68x)", "price": "$378.34", "diff": "+29.5%", "tone": "green"}, {"name": "華爾街目標中位", "price": "$440.00", "diff": "+50.6%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 292.24, "panic_low": 185, "panic_high": 215, "entry_low": 245, "entry_high": 265, "mid": 288.44, "sell_low": 345, "sell_high": 370};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
