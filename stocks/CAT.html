@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>CAT 投資研究閱讀儀表板｜Caterpillar Inc.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" selected>CAT — Caterpillar Inc.</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">CAT</span>
+        <span class="co-name">Caterpillar Inc.</span>
+        <span class="badge tone-red" id="hdrZoneBadge">過熱區</span>
+        <span class="co-sub">百年營建礦業機械龍頭，轉型 AI 資料中心發電機大戶｜2026-12-10（第 1、3、4 階段 ＋ 反方壓測）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (11)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (42)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">基準股價（12/09 收盤）</div>
+          <div class="kpi-val">$574.87</div>
+          <div class="kpi-sub">離高點 $1,064.90 差 46.0%｜比中樞貴 17.1%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">$206.82 億</div>
+          <div class="kpi-sub">年增 17.3%｜發電 $34.2 億（+30%，占 16.5%）</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">毛利率（帳面 / 扣退款）</div>
+          <div class="kpi-val">32.2% / 31.5%</div>
+          <div class="kpi-sub">Q3 季減 1.2 個百分點｜調整後營益率 20.0%（扣退款）</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">前九月製造本業 FCF</div>
+          <div class="kpi-val">$95.25 億</div>
+          <div class="kpi-sub">其中 $40.02 億（42%）來自客戶預付訂金</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">未出貨訂單餘額</div>
+          <div class="kpi-val">$781 億</div>
+          <div class="kpi-sub">年增 96%（58% 一年內出貨）｜Q3 新接單季減 11%</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">19.26 倍</div>
+          <div class="kpi-sub">分母 EPS $29.85（較近一年成長 +14.5%）</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$574.87</span>
+            <span class="badge tone-amber" id="valZoneBadge">過熱區</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $574.87</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $433.13</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$490.89</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $567.91</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:69.8%">
+          <div class="pin-tag" id="valCurPinTag">現價 $574.87</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:24.7%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:42.8%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:32.5%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:24.7%">$433.13</div>
+        <div class="ruler-tick mid-tick" style="left:43.1%">▲ 中樞 $490.89</div>
+        <div class="ruler-tick" style="left:67.5%">$567.91</div>
+      </div>
+      <div class='val-note'>中樞採剔除 2025 熱潮年的歷史中位數 16.45 倍；現價僅高過熱線 1.2%，1 月財報後換季分母升至 $31.56 即退回合理偏貴</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (14.51x)</div>
+              <div class="sc-price">$395.34</div>
+              <div class="sc-diff">-31.2%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (16.45x)</div>
+              <div class="sc-price">$490.89</div>
+              <div class="sc-diff">-14.6%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">最好情境 (17.95x)</div>
+              <div class="sc-price">$567.66</div>
+              <div class="sc-diff">-1.3%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$792.50</div>
+              <div class="sc-diff">+37.9%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（現價不追、不加碼；等回檔至 $455–$488 再小額試單）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-09 收盤 $574.87｜已自 6/30 收盤高點 $1,064.90 回檔 46.0%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$360–$405</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$455–$488</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$490.89</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$600–$650+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:69.3%">
+          <div class="pin-tag" id="stCurPinTag">現價 $574.87</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:11.6%"></div>
+          <div class="r-zone r-panic" style="width:12.1%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:13.4%"></div>
+          <div class="r-zone r-cheap" style="width:8.9%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:30.1%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:23.9%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:17.7%">$360–405</div>
+        <div class="ruler-tick green-tick" style="left:41.6%">$455–488</div>
+        <div class="ruler-tick red-tick" style="left:76.1%">$600+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:46.8%">▲ 中樞 $490.89</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$360 – $405</div>
+          <div class="az-sub">12.1–13.6x｜系統性崩盤撿屍備案（-29.5%~-37.4%）</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$455 – $488</div>
+          <div class="az-sub">15.2–16.3x｜投入 1/4~1/3 倉，中樞正下方（-15.1%~-20.9%）</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$490.89</div>
+          <div class="az-sub">16.45x｜沿用剔除 2025 熱潮年倍數（距現價 -14.6%）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$600 – $650</div>
+          <div class="az-sub">20.1–21.8x｜若 2027 共識未上修即分批鎖利（+4.4%~+13.1%）</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$412.50</strong>
+          <span class="crash-diff">現價 -28.2%（高點 -61.3%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$343.00</strong>
+          <span class="crash-diff">現價 -40.3%（高點 -67.8%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$234.00</strong>
+          <span class="crash-diff">現價 -59.3%（高點 -78.0%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>Q2、Q3 在 <span class='num'>$833</span>–<span class='num'>$947</span> 高檔砸 <span class='num'>$77.94 億</span>買庫藏股（每消滅 1 股實花 <span class='num'>$963.04</span>），同期執行長與高管卻逢高賣股。</li><li>製造本業 FCF 靠 <span class='num'>$40.02 億</span>客戶訂金與轉賣逾 <span class='num'>$27.28 億</span>應收給 Cat Financial 雙重墊高，且保固負債新提列暴增 <span class='num'>43.3%</span>。</li><li>帳上 <span class='num'>$11.95 億</span>關稅應收退款收現時點不明，且逾 <span class='num'>$326 億</span>訂單排在一年後、公司拒絕揭露雲端巨頭占比。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>未出貨訂單創 <span class='num'>$781 億</span>新高（年增 <span class='num'>96%</span>），大型發電引擎訂單排到 2029 年、渦輪機排到 2030 年，Q3 發電營收年增 <span class='num'>30%</span>。</li><li>漲價權回來了：Q3 漲價貢獻 <span class='num'>$6.63 億</span>（年增約 <span class='num'>3.8%</span>），扣掉關稅退款後年增邊際毛利率仍達 <span class='num'>38.97%</span>。</li><li>零件與維修服務年營收約 <span class='num'>$240 億</span>（約占 <span class='num'>35.5%</span>），成為景氣轉弱時的穩定底盤；Cat Financial 逾期率 <span class='num'>1.31%</span> 創 1998 年以來最低。</li><li>製造本業淨借款僅約 <span class='num'>$23 億</span>（信評 A 級），兩位董事於 11 月財報大跌後在公開市場買進，且公司規劃 2030 年發電營收比 2024 年翻倍以上。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>Q3 新接訂單約 <span class='num'>$256.5 億</span>、較 Q2 少約 <span class='num'>11%</span>，且全年營收財測未再上調，隱含 Q4 營收（中值 <span class='num'>$204.39 億</span>）比 Q3 還少。</li><li>成本與品管壓力浮現：全年關稅約 <span class='num'>$22 億</span>、調整後營益率貼近目標底部，保固負債新提列年增 <span class='num'>43.3%</span>，測試台也曾故障。</li><li>現金流與資本配置隱憂：前九月 FCF <span class='num'>42%</span> 靠客戶預付訂金、還把逾 <span class='num'>$27 億</span>應收賣給自家金融子公司；高層卻在 <span class='num'>$800</span>～<span class='num'>$947</span> 高檔砸 <span class='num'>$77.94 億</span>買庫藏股。</li><li>營建加礦業（不含鐵路）仍占營收 <span class='num'>56.1%</span>，Q4 經銷商減庫存約 <span class='num'>$16 億</span>；現價 <span class='num'>19.26 倍</span>處於獲利高峰，往下到中樞有 <span class='num'>-14.6%</span> 回檔空間。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2027-01 下旬</div><div class="tl-event">小松 Q3 財報（估 1/28–1/29，觀察營建與礦業開工率）</div></div><div class="tl-item"><div class="tl-date">2027-01 底–02 初</div><div class="tl-event">CAT 第四季財報與 2027 年展望（估 1/28–2/4，關鍵驗證點）</div></div><div class="tl-item"><div class="tl-date">2027-02 初</div><div class="tl-event">康明斯 Q4 財報（估 2/5，牽動資料中心發電與過熱線倍數）</div></div><div class="tl-item"><div class="tl-date">2027-02 中旬</div><div class="tl-event">CAT 2026 全年 10-K（檢視合約負債沖回、Fabick 併表與 Q4 買回）</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>結論：</strong>CAT 的本業正走在史上最好的一段，靠資料中心發電機把訂單堆到 <span class='num'>780 億美元</span>，但股價已從 6 月高點 <span class='num'>1,073 美元</span>跌到 <span class='num'>600 美元</span>（跌 <span class='num'>44%</span>），市場怕的是 AI 熱潮退燒、關稅和擴廠成本吃掉利潤。三件最重要的事：第一，發電這塊第三季年增 <span class='num'>30%</span>，大型引擎訂單排到 2029 年、渦輪機到 2030 年，是好消息；第二，關稅一年約 <span class='num'>22 億美元</span>，加上運費和擴廠費用，讓利潤率卡在公司目標區間的底部，是壞消息；第三，零件和維修這種「重複收」的生意一年約 <span class='num'>240 億美元</span>，景氣轉差時是一塊底，是好消息。給第三階段的提醒：營收和獲利離景氣高點不遠，又有一部分是 AI 題材撐起來的，倍數不該給到歷史高檔，分母要做打折測試。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>第三季及格，壞在下一季和訂單速度。一，全年預測照中間值換算，第四季營收比第三季還少，分析師把第四季每股盈餘預估從約 6.92 砍到 <span class='num'>6.46 美元</span>，少 <span class='num'>6.6%</span>（壞）。二，每股 <span class='num'>7.20 美元</span>裡 <span class='num'>0.21 美元</span>是關稅退款，扣掉後比預期少 <span class='num'>0.04 美元</span>，但本業獲利仍長三成（好壞參半）。三，新訂單比上一季少約一成（壞）。CAT 的發電機生意被當成 AI 題材，下一步算合理價時，倍數不該照熱潮時給。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>結論：</strong>CAT <span class='num'>574.87 美元</span>在「過熱」區，但只比過熱線高 <span class='num'>1.2%</span>，比合理中樞高 <span class='num'>17.1%</span>。一，未來一年每股獲利預估 <span class='num'>29.85 美元</span>，比近一年多 <span class='num'>14.5%</span>（好）。二，發電只占營收約 <span class='num'>17%</span>，營建加礦業（不含鐵路）約 <span class='num'>56%</span>，CAT 還是景氣股（偏壞）。三，就算一月的 2027 年展望很好，財報後也只值約 <span class='num'>568 美元</span>（偏壞）。三區：便宜低於 433.13、合理 433.13 到不到 567.91（中樞 490.89）、過熱 567.91 以上；中樞照 CAT 不含熱潮年的歷史倍數 <span class='num'>16.45 倍</span>，過熱線看康明斯的倍數。分析師目標價中位數除以未來一年獲利是 <span class='num'>26.55 倍</span>，比中樞高六成；如果市場的看法對，三區偏低。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢與同行對比…</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>CAT 快速看懂　第一階段：公司在做什麼、憑什麼贏、財務體質與地雷</h1>
+          <div class="source-chip">來源：CAT_快速看懂_第一階段_2026-11-15.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-15，股價用 2026-11-13 週五收盤）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>結論：</strong>CAT 的本業正走在史上最好的一段，靠資料中心發電機把訂單堆到 <span class='num'>780 億美元</span>，但股價已從 6 月高點 <span class='num'>1,073 美元</span>跌到 <span class='num'>600 美元</span>（跌 <span class='num'>44%</span>），市場怕的是 AI 熱潮退燒、關稅和擴廠成本吃掉利潤。三件最重要的事：第一，發電這塊第三季年增 <span class='num'>30%</span>，大型引擎訂單排到 2029 年、渦輪機到 2030 年，是好消息；第二，關稅一年約 <span class='num'>22 億美元</span>，加上運費和擴廠費用，讓利潤率卡在公司目標區間的底部，是壞消息；第三，零件和維修這種「重複收」的生意一年約 <span class='num'>240 億美元</span>，景氣轉差時是一塊底，是好消息。給第三階段的提醒：營收和獲利離景氣高點不遠，又有一部分是 AI 題材撐起來的，倍數不該給到歷史高檔，分母要做打折測試。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>開拓重工（Caterpillar Inc.，代號 CAT），1925 年以 Caterpillar Tractor（當年的拖拉機公司）起家，一百年來大家把它當成「怪手和礦車的代名詞」，是景氣循環股的教科書：蓋房子、修公路、挖礦熱就賺，冷就跌。最近最大的轉折，是它變成 AI 資料中心的「發電機大戶」：它的大型燃氣、柴油引擎發電機組和旗下渦輪機子公司 Solar Turbines 的燃氣渦輪機，被資料中心搶著買來當備用電，甚至直接當主電源。打個比方，賣怪手的五金行，突然有蓋 AI 機房的人排隊跟他買發電機，還先付訂金。2025 年 5 月接任的執行長 Joe Creed 做過油氣與船舶事業部主管和營運長，任內把「2030 年發電營收比 2024 年翻倍以上」列成公司目標。</p>
+<p class='body-para'>查詢日期 2026-11-15（台灣時間）；股價用 2026-11-13（週五）收盤 <span class='num'>600.20 美元</span>，市值約 <span class='num'>2,746 億美元</span>。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>CAT 已經不是純挖土機公司，最賺、長最快的是發電，股價也跟著 AI 題材大起大落。</div></div>
+<p class='lead-para'>最新一季（2026 年第三季）總營收 <span class='num'>206.8 億美元</span>，年增 <span class='num'>17%</span>，季增 <span class='num'>0.7%</span>。各塊用「對外銷售」算占比，季增用含內部銷售的部門總額算：</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>老本行營建機械是最大的口袋：</strong><span class='num'>79.1 億美元</span>，<span class='num'>79.1 億</span>除以 <span class='num'>206.8 億</span>，約 <span class='num'>38.2%</span>，年增 <span class='num'>18%</span>；但季增是負 <span class='num'>4.3%</span>（從 <span class='num'>83.5 億</span>降到 <span class='num'>79.8 億</span>），是季減最多的部門，公司沒單獨解釋。賣怪手、推土機、裝載機，今年還推出給小包商的 Cat Compact（小型機具系列）。2025 全年對外 <span class='num'>248 億美元</span>，占 <span class='num'>36.7%</span>。</li>
+<li><strong class='leadin'>能源動力是 AI 印鈔機：</strong><span class='num'>72.9 億美元</span>，約 <span class='num'>35.2%</span>，年增 <span class='num'>18%</span>，季增 <span class='num'>6.6%</span>，三大部門唯一季增。裡面發電 <span class='num'>34.2 億美元</span>、年增 <span class='num'>30%</span>（光這一項就占全公司約 <span class='num'>16.5%</span>），油氣 <span class='num'>22.4 億</span>、年增 <span class='num'>13%</span>，工業 <span class='num'>16.3 億</span>、只長 <span class='num'>4%</span>。這塊同時是最會賺的，部門利潤 <span class='num'>21.4 億美元</span>，利潤率 <span class='num'>24.4%</span>。2025 全年對外 <span class='num'>271 億美元</span>，占 <span class='num'>40.2%</span>（當時含鐵路，2026 年起鐵路搬到礦業，兩年不能直接比）。</li>
+<li><strong class='leadin'>礦業是落後的那塊：</strong><span class='num'>45.3 億美元</span>，約 <span class='num'>21.9%</span>，年增 <span class='num'>16%</span>，季增負 <span class='num'>0.7%</span>；裡面的火車頭和鐵路 <span class='num'>8.3 億美元</span>，年減 <span class='num'>5%</span>。利潤率 <span class='num'>13.5%</span>，和去年一樣，賣得多但材料和關稅把多賺的吃掉。</li>
+<li><strong class='leadin'>Cat Financial 是放款小金庫：</strong><span class='num'>10.3 億美元</span>，約 <span class='num'>5.0%</span>，年增 <span class='num'>13%</span>。</li>
+<li><strong class='leadin'>成長幾乎全靠北美：</strong>北美 <span class='num'>120.2 億美元</span>、年增 <span class='num'>24%</span>，亞太 <span class='num'>28.1 億美元</span>、年減 <span class='num'>2%</span>，是唯一衰退的地區。美國政策一變就直接打到它。</li>
+<li><strong class='leadin'>零件與維修是景氣差時的底：</strong>零件與維修服務營收 2025 全年約 <span class='num'>240 億美元</span>，<span class='num'>240 億</span>除以 2025 營收 <span class='num'>676 億</span>，約 <span class='num'>35.5%</span>；2023 年是 <span class='num'>230 億</span>，長得慢但穩，最新一季沒揭露。機器可以晚點買，在跑的機器一定要換零件，所以景氣轉差時大約三成五的營收還在。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>CAT 不直接面對多數終端客戶，經銷商補不補庫存，會讓單季營收忽高忽低。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上下游：</strong>上游是鋼材、鑄鍛件和零組件供應商；下游主要透過全球約 150 家獨立經銷商賣（美國 41 家、海外 109 家，涵蓋 190 國），再賣或租給營建商、礦業和資料中心業者；渦輪機和火車頭由公司直賣。</li>
+<li><strong class='leadin'>像車廠、保養廠加車貸三合一：</strong>工廠造車，經銷商像汽車經銷商一樣賣車、修車、賺保養，Cat Financial（CAT 的放款子公司）放車貸。</li>
+<li><strong class='leadin'>真實客戶例子：</strong>媒體普遍報導（引述金融時報），AI 公司 Anthropic 以約 <span class='num'>34 億美元</span>、接手 OnePWR（發電開發商）原本向 CAT 下的 1.7 吉瓦（1 吉瓦約等於一座大型發電廠的發電量）燃氣發電機訂單，CAT 沒公開證實。礦業這邊，公司說巴西礦業巨頭 Vale（全球最大鐵礦公司之一）簽了 90 多台自動駕駛礦車的方案。順帶說明：我是 Anthropic 做的 AI 助手 Claude，這筆客戶剛好是我的公司，我只照公開報導寫，不加評價。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>護城河有數字撐，價格也漲得動，但成本跟著漲，賺到的沒全部留下來。</div></div>
+<p class='lead-para'><strong class='leadin'>主要對手：</strong>營建礦業是小松（10-K 點名，營建礦業機械是它的主業）；能源動力是康明斯（10-K 點名，引擎和發電機組是它主業之一）。渦輪機有 GE Vernova（從奇異拆出來的電力設備公司）、西門子能源只當參照：它們主業是電力設備，和 CAT 只重疊渦輪機，這塊占 CAT 多少沒揭露。查過，沒看到這幾家和 CAT 有合資或共同投標。</p>
+<p class='body-para'><strong class='leadin'>有數字證據的：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>漲得動價：</strong>第三季漲價貢獻 <span class='num'>6.63 億美元</span>，<span class='num'>6.63 億</span>除以去年同季營收 <span class='num'>176.4 億</span>，約 <span class='num'>3.8%</span>，三大部門都有漲。2025 全年是「價格不利」（等於降價），2026 年轉成漲價，代表定價權跟著訂單回來了。實際單價公司沒揭露。</li>
+<li><strong class='leadin'>訂單一整年份：</strong>未出貨訂單 <span class='num'>780 億美元</span>，大約等於過去十二個月營收 <span class='num'>778 億</span>，一年前才約 <span class='num'>400 億</span>；其中 <span class='num'>58%</span>、約 <span class='num'>452 億</span>預計一年內出貨。客戶前九個月多付了約 <span class='num'>40 億美元</span>訂金。</li>
+<li><strong class='leadin'>客戶信用好：</strong>放款子公司 Cat Financial 逾期率 <span class='num'>1.31%</span>，是 1998 年以來最低。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>公司自己說的：</strong>「全球領先」「客戶總持有成本最低」，沒有可比的數字。</p>
+<p class='body-para'><strong class='leadin'>最近四季毛利率（機器銷售減銷貨成本，除以機器銷售）：</strong>2025 第四季 <span class='num'>26.9%</span>、2026 第一季 <span class='num'>31.4%</span>、第二季 <span class='num'>34.7%</span>、第三季 <span class='num'>32.2%</span>。第三季掉了 <span class='num'>2.5 個百分點</span>，只有一季，還不算連續下滑；公司給的原因是運費、擴廠折舊、材料和關稅。和去年同季 <span class='num'>30.2%</span> 比，仍高 <span class='num'>2 個百分點</span>。</p>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢與同行對比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>財務很硬，現金流強、借款輕，問題在利潤率能不能跟著營收往上走。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>三年加一季：</strong>2023 年營收 <span class='num'>670.6 億美元</span>、年增 <span class='num'>12.8%</span>，毛利率 <span class='num'>33.0%</span>，營業利益率 <span class='num'>19.3%</span>；2024 年 <span class='num'>648.1 億</span>、年減 <span class='num'>3.4%</span>，毛利率 <span class='num'>34.5%</span>，營業利益率 <span class='num'>20.2%</span>；2025 年 <span class='num'>675.9 億</span>、年增 <span class='num'>4.3%</span>，毛利率掉到 <span class='num'>30.1%</span>，營業利益率 <span class='num'>16.5%</span>（關稅開始咬人）；2026 年第三季 <span class='num'>206.8 億</span>、年增 <span class='num'>17.3%</span>，毛利率 <span class='num'>32.2%</span>，營業利益率 <span class='num'>20.4%</span>。</li>
+<li>自由現金流（製造本業營業現金流減資本支出，不含 Cat Financial 放款）：2023 年 <span class='num'>100 億</span>、2024 年 <span class='num'>94.5 億</span>、2025 年 <span class='num'>94.8 億</span>；2026 前九個月 <span class='num'>95.3 億</span>，去年同期 <span class='num'>58.0 億</span>。但前九個月裡約 <span class='num'>40 億</span>是客戶預付訂金，不是每年都有。</li>
+<li><strong class='leadin'>現金與借款：</strong>製造本業現金 <span class='num'>71.0 億</span>加債券型短期投資 <span class='num'>15.7 億</span>，共 <span class='num'>86.7 億美元</span>；製造本業借款 <span class='num'>109.49 億</span>，淨借款約 <span class='num'>23 億</span>，和一年近 <span class='num'>95 億</span>的自由現金流比很輕，信評 A 級（信用很好、借錢利息低的等級）。Cat Financial 另有借款 <span class='num'>345.5 億</span>，背後是 <span class='num'>254.5 億</span>客戶分期款和租賃設備，槓桿 <span class='num'>8.01 倍</span>（借款大約是自有資本的 <span class='num'>8 倍</span>），合約上限 <span class='num'>10 倍</span>。</li>
+<li><strong class='leadin'>地雷候選是應收帳款長太快：</strong>應收帳款從 2025 年底 <span class='num'>109.2 億</span>到 9 月底 <span class='num'>134.4 億</span>，增加 <span class='num'>23%</span>（扣掉關稅退款的應收 <span class='num'>1.95 億</span>，還是 <span class='num'>21%</span>）；同期單季營收只從 <span class='num'>191.3 億</span>長到 <span class='num'>206.8 億</span>，多 <span class='num'>8%</span>。年底本來是應收偏低的季節，去年同期數字這次資料裡沒有，第二階段再對。存貨同期也多 <span class='num'>22%</span>，到 <span class='num'>222 億</span>，公司說是為了擴產出貨。</li>
+<li><strong class='leadin'>同行比（同一季，2026 年 7 到 9 月）：</strong>營業利益率 CAT <span class='num'>20.4%</span>、康明斯 <span class='num'>15.3%</span>、小松 <span class='num'>12.1%</span>；毛利率 CAT <span class='num'>32.2%</span>、康明斯 <span class='num'>27.7%</span>；營收年增 CAT <span class='num'>17%</span>、康明斯 <span class='num'>13%</span>、小松 <span class='num'>13.6%</span>（日圓計，扣掉匯率後營建礦業只長 <span class='num'>5.9%</span>）。CAT 在前段。內部拖累利潤率的是礦業（<span class='num'>13.5%</span>），不是營建（<span class='num'>22.9%</span>）或能源動力（<span class='num'>24.4%</span>）。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>地雷五項沒有大問題，最該盯的是 AI 發電需求能不能撐住，和成本會不會繼續吃利潤。</div></div>
+<p class='lead-para'><strong class='leadin'>先看地雷五項：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋：</strong>查過，沒有，反而在縮股。第三季平均股數 <span class='num'>4.591 億</span>，比去年同季 <span class='num'>4.686 億</span>少 <span class='num'>2.0%</span>；前九個月股票報酬費用 <span class='num'>2.27 億美元</span>，除以營收 <span class='num'>586.4 億</span>，只有 <span class='num'>0.4%</span>；沒有可轉債。</li>
+<li><strong class='leadin'>控制權與關係人交易：</strong>查過，沒有問題。一股一票，公司禁止董事和主管質押、避險自家股票；關係人交易只有兩位主管的姻親在公司領薪，各約 <span class='num'>20 萬美元</span>上下。</li>
+<li><strong class='leadin'>客戶集中：</strong>查過，沒有單一客戶或經銷商占比顯著，資料中心客戶多集中沒揭露；經銷合約雙方都能 <span class='num'>90 天</span>通知解約，雙方合作已有百年。</li>
+<li><strong class='leadin'>借款與表外承諾：</strong>本業淨借款約 <span class='num'>23 億</span>，不用擔心現金。2025 年底已下單、還沒交貨的採購 <span class='num'>96.3 億美元</span>，長期合約 <span class='num'>24.0 億</span>（其中 <span class='num'>6.95 億</span>一年內要付），擔保上限 <span class='num'>6.31 億</span>。訂單一放慢，這些採購會變成存貨壓力。</li>
+<li><strong class='leadin'>最近一年的重大事件：</strong>2 月 17 日完成收購澳洲礦業軟體 RPMGlobal（約 <span class='num'>7.9 億美元</span>）；2 月 20 日美國最高法院判 IEEPA（國際緊急經濟權力法）關稅違法，這是川普政府用緊急權力課的關稅；CAT 帳上約有 <span class='num'>12 億美元</span>的退稅應收，今年已認列約 <span class='num'>5.2 億</span>回收，第三季 <span class='num'>1.28 億</span>，約占營收 <span class='num'>0.6%</span>，屬於一次性順風車；11 月 2 日收購美國中西部百年經銷商 Fabick（起因是對方家族爭產，金額沒揭露）；礦業部門總裁換人；財報大跌後有律師事務所發「證券調查通知」，只是招攬，搜了新聞和 SEC（美國證券交易委員會）申報清單，查不到正式訴訟。媒體說 AI 公司 Anthropic 那筆是兩年前就在 CAT 訂單裡的單換了買主，不算新增。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>三大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>發電訂單排到 2030 年：</strong>大型引擎產能 2030 年要做到 2024 年的近 <span class='num'>3 倍</span>，現在產能就是營收上限，擴多少賣多少。</li>
+<li><strong class='leadin'>美國營建還熱：</strong>北美營建終端銷售連 7 季年增，租賃車隊大補貨。</li>
+<li><strong class='leadin'>關稅壓力開始退：</strong>第四季關稅成本預估約 <span class='num'>6 億美元</span>，比去年同季少約 <span class='num'>2 億</span>，加上退稅，利潤率有往上的空間。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>三大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>AI 熱退燒或被政策卡住：</strong>資料中心建設放慢、或像媒體報導的德州暫停資料中心空污許可，都會直接打到最賺的那塊；股價從 1,073 跌到 600，市場已經在反映這個擔心。</li>
+<li><strong class='leadin'>成本吃利潤：</strong>2026 年關稅約 <span class='num'>22 億美元</span>，加上運費和擴廠折舊，公司自己說全年利潤率在目標區間的「底部附近」；產能「沒有餘裕」。</li>
+<li><strong class='leadin'>景氣循環還在：</strong>營建加礦業仍占對外營收六成左右；第四季經銷商預計減庫存 <span class='num'>16 億美元</span>，營建銷量會比去年少；礦業有出貨延遲，亞太在衰退。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'>多方看的是一整年份的訂單、會漲價的發電生意和很硬的現金流；空方看的是股價曾漲到 <span class='num'>1,073 美元</span>把好消息先賺走了，利潤率被關稅和擴廠卡住，而且營建礦業本來就是景氣循環，現在離高點不遠。真正的分歧是：發電這塊到底是「長期結構改變」還是「AI 一波熱潮」。想看 CAT 和小松、康明斯誰比較強，打「對手比較」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、公司暗示第四季比第三季還少，市場的預…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、每股 7.20 美元打敗預期，扣掉退…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、訂單還在創新高，為什麼說在放慢？</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>CAT 快速看懂　第三階段：最新一季財報（2026 年第三季）</h1>
+          <div class="source-chip">來源：CAT_快速看懂_第三階段_2026-11-15.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-09，台灣時間；股價用 2026-12-08 美股收盤；2026-11-15 原版，2026-12-09 照最新規則整篇重寫）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>第三季及格，壞在下一季和訂單速度。一，全年預測照中間值換算，第四季營收比第三季還少，分析師把第四季每股盈餘預估從約 6.92 砍到 <span class='num'>6.46 美元</span>，少 <span class='num'>6.6%</span>（壞）。二，每股 <span class='num'>7.20 美元</span>裡 <span class='num'>0.21 美元</span>是關稅退款，扣掉後比預期少 <span class='num'>0.04 美元</span>，但本業獲利仍長三成（好壞參半）。三，新訂單比上一季少約一成（壞）。CAT 的發電機生意被當成 AI 題材，下一步算合理價時，倍數不該照熱潮時給。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>營收創公司史上單季新高、每股盈餘打敗預期，股價卻在財報當天跌 <span class='num'>9.25%</span>，到 12 月 8 日累計跌 <span class='num'>21%</span>，市場在怕什麼？答案是：怕的不是這一季，而是公司暗示第四季比第三季還少、訂單變慢，靠 AI 發電題材撐起來的高股價撐不住。</p>
+<p class='body-para'>開拓重工（CAT）在 2026 年 10 月 29 日美東開盤前公布第三季（7 到 9 月）財報。股價從 10 月 28 日收盤 <span class='num'>713.38 美元</span>跌到 <span class='num'>647.39 美元</span>，跌 <span class='num'>9.25%</span>；同一天標普 500 指數只跌 <span class='num'>0.30%</span>，工業類股基金（XLI，追蹤美股工業股的基金）還漲 <span class='num'>0.97%</span>。CAT 比大盤多跌約 <span class='num'>8.9 個百分點</span>，大致是市場對財報的反應；當天報導也提到成本壓力和市場對 AI 投資的疑慮，不全是財報本身。</p>
+<p class='body-para'>從 10 月 28 日到 12 月 8 日收盤 <span class='num'>563.40 美元</span>，CAT 累計跌 <span class='num'>21.0%</span>，標普 500 跌 <span class='num'>6.3%</span>，工業類股基金只跌 <span class='num'>1.0%</span>。這段期間公司沒有壞消息，只有收購經銷商 Fabick（美國中西部的百年 CAT 經銷商）完成、旗下放款公司發債、新安全配備等例行新聞；媒體 11 月 8 日報導 AI 公司 Anthropic 接手另一家公司原本向 CAT 下的發電機訂單，CAT 沒證實。之後多跌的部分不能全算在財報頭上，AI 類股整體退燒也有份。</p>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、公司暗示第四季比第三季還少，市場的預期被砍了多少？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>全年營收預測沒再上調，照中間值換算的第四季營收比第三季還少，當天報導點名第四季展望是最大的失望；之後分析師的第四季預估也往下修。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>全年預測今年第一次沒上調：</strong>公司自己給的預測（業界叫財測），四月調高到「年增低雙位數」，七月再調高到「年增十幾 % 中段到高段」，這次十月維持不變。</li>
+<li><strong class='leadin'>照中間值算第四季比第三季少：</strong>前三季已做 <span class='num'>586.40 億美元</span>；照全年長 <span class='num'>17%</span> 算，第四季約 <span class='num'>204.39 億</span>，比第三季的 <span class='num'>206.82 億</span>還少 <span class='num'>1.2%</span>。照區間算，長 <span class='num'>15%</span> 時第四季只有 <span class='num'>190.9 億</span>，長 <span class='num'>19%</span> 時是 <span class='num'>217.9 億</span>（公司只說「十幾 % 中段到高段」，<span class='num'>15%</span> 到 <span class='num'>19%</span> 是我的讀法，公司沒給第四季金額）。公司自己的說法是第四季比去年同季溫和成長；照 <span class='num'>17%</span> 算，比去年第四季的 <span class='num'>191.33 億</span>多 <span class='num'>6.8%</span>。</li>
+<li><strong class='leadin'>分析師預估跟著下修：</strong>同一資料商的第四季每股盈餘平均預估（業界叫共識），財報前約 <span class='num'>6.92 美元</span>，12 月初 <span class='num'>6.46 美元</span>，少 <span class='num'>6.6%</span>。營收預估財報前只有新聞報導寫的 <span class='num'>214.2 億美元</span>，12 月初是 <span class='num'>207.7 億</span>；兩個數字來自不同資料商，不拿來算砍了多少。</li>
+<li><strong class='leadin'>公司說原因是產能和經銷商減庫存：</strong>執行長說發電設備「生產完就出貨，沒有餘裕」，第三季還有一座引擎測試台壞了一陣子。營建機械的經銷商第四季會照季節減少庫存約 <span class='num'>16 億美元</span>，去年同季只減 <span class='num'>6 億</span>，等於少賣約 <span class='num'>10 億</span>。七月時公司說的是減庫存「超過 <span class='num'>10 億</span>」，這次說得更多。</li>
+<li><strong class='leadin'>分析師追問 2027 年，公司說一月再講：</strong>好幾位分析師問，產能在加、第四季卻幾乎不長，2027 年能不能比公司長期目標（2024 到 2030 年平均每年長 <span class='num'>6%</span> 到 <span class='num'>9%</span>，四月才從 <span class='num'>5%</span> 到 <span class='num'>7%</span> 調高）長得快。執行長兩次都說一月再多談 2027 年，沒給數字。同樣賣發電設備的 GE Vernova（美國大型渦輪機公司）和 Vertiv（資料中心電力與散熱設備公司）前一天才上調財測，市場拿 CAT 跟它們比，失望就更大。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、每股 7.20 美元打敗預期，扣掉退款還剩多少？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>扣掉一次性的關稅退款，每股盈餘就比預期少一點點；但扣掉退款和去年的一次性稅費，可比的每股盈餘仍長約 <span class='num'>36%</span>，本業有在長，只是利潤率卡在公司目標的底部。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>調整後贏預期 <span class='num'>0.17 美元</span>：</strong>調整後每股盈餘（公司扣掉重整費用後的每股獲利）<span class='num'>7.20 美元</span>（帳面 <span class='num'>7.13 美元</span>），財報前共識 <span class='num'>7.03 美元</span>。營收 <span class='num'>206.82 億</span>，共識 <span class='num'>206.9 億</span>，等於打平。</li>
+<li><strong class='leadin'>關稅退款墊了 <span class='num'>0.21 美元</span>：</strong>美國最高法院 2026 年 2 月判定，依國際緊急經濟權力法（IEEPA，總統用來緊急課關稅的法律）課的關稅不合法，CAT 這季認列退款 <span class='num'>1.28 億美元</span>，算成銷貨成本減少。扣稅後每股約 <span class='num'>0.21 美元</span>，扣掉後剩 <span class='num'>6.99 美元</span>，比共識 7.03 少 <span class='num'>0.04 美元</span>。</li>
+<li><strong class='leadin'>去年基期被稅費壓低：</strong>2025 年第三季補了約 <span class='num'>0.95 億美元</span>一次性稅費，每股約 <span class='num'>0.20 美元</span>。兩邊都扣掉後，可比的每股盈餘從約 <span class='num'>5.15 美元</span>長到 <span class='num'>6.99 美元</span>，約 <span class='num'>+36%</span>。</li>
+<li><strong class='leadin'>成長來自出貨量和漲價：</strong>扣掉退款後，調整後稅前獲利 <span class='num'>41.33 億</span>對去年 <span class='num'>31.64 億</span>，長 <span class='num'>30.6%</span>，比營收的 <span class='num'>17.3%</span> 快將近一倍。漲價貢獻 <span class='num'>6.63 億美元</span>，等於去年同季營收的 <span class='num'>3.8%</span>。</li>
+<li><strong class='leadin'>利潤率卡在目標底部：</strong>扣掉退款，前九個月調整後營業利益率約 <span class='num'>19.4%</span>。CAT 的利潤率目標會隨營收變大往上移：營收 <span class='num'>600 億美元</span>時是 <span class='num'>15%</span> 到 <span class='num'>19%</span>，<span class='num'>1,000 億</span>時是 <span class='num'>21%</span> 到 <span class='num'>25%</span>。執行長說公司的利潤率一直貼著區間底部，希望未來兩年回到中間，沒給時間表。第三季毛利率扣掉退款是 <span class='num'>31.5%</span>，比第二季的 <span class='num'>32.7%</span> 掉 <span class='num'>1.2 個百分點</span>。公司沒單獨解釋比第二季掉的原因；法說講的是和去年同季比，製造成本被運費和擴廠支出拉高。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、訂單還在創新高，為什麼說在放慢？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>未出貨訂單創新高 <span class='num'>781 億美元</span>，但這季新接的訂單比上一季少約一成，訂單增加的速度在放慢；需求沒退，卡的是產能。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>未出貨訂單創新高：</strong>客戶已下單、還沒交貨的金額（業界叫訂單餘額）<span class='num'>781 億美元</span>，比上一季多 <span class='num'>60 億</span>，比去年同季多 <span class='num'>96%</span>。其中 <span class='num'>455 億</span>預計一年內出貨，占 <span class='num'>58%</span>，上一季是 <span class='num'>59%</span>。</li>
+<li><strong class='leadin'>新接訂單少了約一成：</strong>用「這季出貨加訂單餘額增加」粗算（出貨用機器和引擎銷售 <span class='num'>196.54 億</span>，不含放款收入），這季新接訂單約 <span class='num'>256.5 億美元</span>，上一季約 <span class='num'>289.8 億</span>，少約 <span class='num'>11%</span>。新接訂單除以出貨，從上一季約 <span class='num'>1.48 倍</span>降到約 <span class='num'>1.31 倍</span>；大於 1 代表訂單還在累積，只是累積得比較慢。</li>
+<li><strong class='leadin'>摩根士丹利說大戶原本期待更多：</strong>摩根士丹利 11 月初的報告說，這季訂單低於大型投資機構期待的 <span class='num'>290 億美元</span>以上。</li>
+<li><strong class='leadin'>終端需求還很強：</strong>賣給終端用戶的金額，發電設備年增 <span class='num'>75%</span>，營建 <span class='num'>20%</span>；資源產業部門（礦業機械加上重型營建、採石）只長 <span class='num'>4%</span>，低於公司預期，其中礦業是下降的，原因是出貨和試車延誤。大型引擎有些訂單已排到 2029 年，渦輪機排到 2030 年。</li>
+<li><strong class='leadin'>產能是天花板：</strong>公司計畫 2030 年把大型往復式引擎（用活塞發動的大型發電引擎）產能做到 2024 年的近三倍；10 百萬瓦的 MaK（CAT 旗下大型船用與發電引擎品牌）引擎拿回來改做發電用，第四季首批出貨。</li>
+<li><strong class='leadin'>四成現金來自客戶訂金：</strong>前九個月製造本業自由現金流 <span class='num'>95.25 億美元</span>，其中客戶預付款增加 <span class='num'>40.02 億</span>，<span class='num'>40.02 億</span>除以 <span class='num'>95.25 億</span>等於 <span class='num'>42%</span>。意思是四成現金來自客戶先付的訂金，交貨時沖掉帳上的負債。去年同期也多進 <span class='num'>16.49 億</span>，今年多了一倍多；新訂單變慢時，這塊可能變小。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母（第四階段算合理價要用的未來獲利預估）：</strong>2026 全年每股盈餘共識 <span class='num'>27.03 美元</span>、2027 全年 <span class='num'>32.18 美元</span>（12 月 4 日），2027 年財報前約 <span class='num'>32.38 美元</span>，只少 <span class='num'>0.6%</span>；第四季每股盈餘共識 <span class='num'>6.46 美元</span>，財報前約 <span class='num'>6.92 美元</span>（第 1 題、附錄第 4 題）。</li>
+<li><strong class='leadin'>中樞（合理價的中間值）往便宜調的理由：</strong>利潤率卡在目標底部、新訂單比上一季少約一成，成長在放慢，不該給 AI 熱潮時的倍數（第 2、3 題）。</li>
+<li><strong class='leadin'>新增的風險：</strong>發電訂單排到 2030 年，但公司不說多少來自大型雲端公司；AI 類股一跌，CAT 跟著跌得比大盤多（開頭段、第 3 題）。</li>
+<li><strong class='leadin'>現金借款股數：</strong>10 月 31 日收購經銷商 Fabick 付現 <span class='num'>12.4 億美元</span>，之後還要付約 <span class='num'>1.65 億</span>，第四階段算現金要先扣；9 月 30 日流通股數 457,594,174 股；旗下放款公司 11 月 13 日發的 <span class='num'>10 億美元</span>債，是放款業務自己借的，不算進第四階段要扣的本業借款（附錄其他查過的）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>第四季營收：</strong>把財測的「中段」讀成全年長 <span class='num'>15%</span>，第四季低於 <span class='num'>190.87 億美元</span>，全年大概就沒達到財測下緣（公司沒給數字下限）；高於 <span class='num'>207.7 億美元</span>，就是打敗目前的共識。</li>
+<li><strong class='leadin'>第四季調整後每股盈餘：</strong>低於共識 <span class='num'>6.46 美元</span>，就是獲利不如分析師預期。公司沒給每股盈餘指引，財測也不含新的關稅退款，要先看這季有沒有新退款，再判斷本業好壞。</li>
+<li><strong class='leadin'>新接訂單：</strong>照「出貨加訂單餘額增加」算，第四季新接訂單除以出貨低於 <span class='num'>1 倍</span>，代表訂單餘額開始縮小。</li>
+<li><strong class='leadin'>2027 年展望：</strong>2027 營收共識 <span class='num'>884.4 億美元</span>，比 2026 共識 <span class='num'>793.7 億</span>多 <span class='num'>11.4%</span>；公司一月才會給 2027 年展望，給的成長如果明顯低於 <span class='num'>11.4%</span>，共識還要再砍。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>這份財報本身沒毛病，市場怕的是下一季油門踩不下去。看多的人會說：<span class='num'>781 億美元</span>訂單裡，大型發電設備已排到 2029、2030 年，可比的每股盈餘長三成多，第四季不長只是產能和經銷商減庫存的時間問題。看空的人會說：新訂單已經比上一季少一成，利潤率卡在底部，前九個月自由現金流有四成是客戶訂金，之前靠 AI 題材給的高倍數，成長一慢就要重新算。真正的分歧在一月的 2027 年展望：產能放大後，營收能不能回到每季明顯成長、利潤率能不能離開底部。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、CAT 該照景氣股算，還是照發電成長…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>CAT 快速看懂　第四階段：合理價</h1>
+          <div class="source-chip">來源：CAT_快速看懂_第四階段_2026-11-15.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-10，股價用 2026-12-09（週三）收盤 574.87 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>結論：</strong>CAT <span class='num'>574.87 美元</span>在「過熱」區，但只比過熱線高 <span class='num'>1.2%</span>，比合理中樞高 <span class='num'>17.1%</span>。一，未來一年每股獲利預估 <span class='num'>29.85 美元</span>，比近一年多 <span class='num'>14.5%</span>（好）。二，發電只占營收約 <span class='num'>17%</span>，營建加礦業（不含鐵路）約 <span class='num'>56%</span>，CAT 還是景氣股（偏壞）。三，就算一月的 2027 年展望很好，財報後也只值約 <span class='num'>568 美元</span>（偏壞）。三區：便宜低於 433.13、合理 433.13 到不到 567.91（中樞 490.89）、過熱 567.91 以上；中樞照 CAT 不含熱潮年的歷史倍數 <span class='num'>16.45 倍</span>，過熱線看康明斯的倍數。分析師目標價中位數除以未來一年獲利是 <span class='num'>26.55 倍</span>，比中樞高六成；如果市場的看法對，三區偏低。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>股價離 6 月高點少了 <span class='num'>46%</span>，為什麼還算過熱？只超過過熱線 <span class='num'>1.2%</span>，這個「過熱」站得住嗎？</p>
+<p class='body-para'>CAT 2026 年 12 月 9 日（週三）收盤 <span class='num'>574.87 美元</span>，市值約 <span class='num'>2,631 億美元</span>。最近兩週從 11 月 25 日的 <span class='num'>543.69 美元</span>漲了 <span class='num'>5.7%</span>，沒有單日漲跌 <span class='num'>5%</span> 以上的日子。更早的 11 月 20 日，股價跌 <span class='num'>5.0%</span>、收 <span class='num'>510.45 美元</span>，是一年來最低收盤：那天 AI 股全面被賣，CAT 自己沒有新消息；美國股票分析網站 Trefis 把「CAT 賣發電設備給資料中心、被看成 AI 受惠股」列為跟著跌的原因之一。11 月 23 日 AI 股反彈（媒體報導的原因是輝達董事會讓黃仁勳回任執行長），CAT 漲 <span class='num'>7.2%</span>。現在離 6 月 30 日的一年最高收盤 <span class='num'>1,064.90 美元</span>還少 <span class='num'>46.0%</span>。</p>
+<p class='body-para'><strong class='leadin'>答案先講：</strong><span class='num'>574.87 美元</span>落在「過熱」區。跌這麼多還貴，是因為現在 <span class='num'>19.26 倍</span>，仍比 CAT 過去正常年份的 <span class='num'>16.45 倍</span>高。</p>
+<p class='body-para'>上一版（2026 年 11 月 15 日寫的）也是過熱，這次三個價位都往上調。便宜線從 415 調到 <span class='num'>433 美元</span>，中樞從 488 調到 <span class='num'>491 美元</span>。過熱線從 558 調到 <span class='num'>568 美元</span>。分析師把未來一年獲利預估從 28.59 調到 <span class='num'>29.85 美元</span>，多了 <span class='num'>4.4%</span>；中樞只多約 <span class='num'>0.6%</span>，是因為這次拿掉 2025 熱潮年，中樞倍數從 17.06 降到 <span class='num'>16.45 倍</span>。</p>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>574.87 美元</span>在過熱區，比過熱線高 <span class='num'>1.2%</span>，比中樞高 <span class='num'>17.1%</span>，比便宜線高 <span class='num'>32.7%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>433.13 美元</span>（不到 <span class='num'>14.51 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong>433.13 到不到 <span class='num'>490.89 美元</span>（14.51 到不到 <span class='num'>16.45 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong>490.89 到不到 <span class='num'>567.91 美元</span>（16.45 到不到 <span class='num'>19.03 倍</span>）</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>567.91 美元</span>以上（<span class='num'>19.03 倍</span>以上）</li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>490.89 美元</span>（<span class='num'>16.45 倍</span>）</li>
+<li><strong class='leadin'>用預估本益比當尺：</strong>預估本益比是股價除以未來一年每股獲利。CAT 一直賺錢，獲利跟著營建、礦業景氣上下，用這把尺最直接。</li>
+<li><strong class='leadin'>現價 <span class='num'>19.26 倍</span>：</strong>未來十二個月（2026 年 10 月到 2027 年 9 月）每股盈餘（每股分到的獲利）共識 <span class='num'>29.85 美元</span>，四季都是分析師平均預估，574.87 除以它等於 <span class='num'>19.26 倍</span>。</li>
+<li><strong class='leadin'>歷年中位數 <span class='num'>17.06 倍</span>：</strong>每年年底市場對下一年的預估本益比，2021 到 2025 年的中位數是 <span class='num'>17.06 倍</span>；現價比五個年底裡的四個都貴，只比 2025 年便宜。</li>
+<li><strong class='leadin'>便宜線 <span class='num'>14.51 倍</span>：</strong>這是 2023 年底的倍數、五年最低，那年市場怕景氣到頂。另一個算法：本益比除以獲利成長率，叫「每 <span class='num'>1%</span> 成長付幾倍」。康明斯（美國引擎與發電機組大廠，和 CAT 搶資料中心發電生意）每 <span class='num'>1%</span> 成長只付約 <span class='num'>0.85 倍</span>，CAT 若照這個價錢只值 <span class='num'>12.33 倍</span>，所以 <span class='num'>14.51 倍</span>不算苛。</li>
+<li><strong class='leadin'>過熱線 <span class='num'>19.03 倍</span>：</strong>康明斯現在 <span class='num'>14.08 倍</span>。過去五個年底，CAT 的倍數最多是康明斯的 <span class='num'>1.35 倍</span>（2021 年），兩個相乘用原值算是 <span class='num'>19.03 倍</span>。再貴上去，等於 CAT 比康明斯貴得比過去任何一年都多，是在賭發電成長不放慢。</li>
+<li><strong class='leadin'>中樞比中位數便宜一點：</strong>照 <span class='num'>17.06 倍</span>算是 <span class='num'>509.24 美元</span>。我拿掉 2025 年這個 AI 發電熱潮年（每股獲利少 <span class='num'>13%</span>，市值卻漲 <span class='num'>53%</span>），剩下四年的中位數是 <span class='num'>16.45 倍</span>、<span class='num'>490.89 美元</span>。上一階段看最新財報時，公司預估今年扣掉關稅退款的利潤率接近自己設的目標區間底部，粗算新訂單也比上一季少約一成；這兩點只用來支持選較低的中位數，不再把價格往下壓。</li>
+<li><strong class='leadin'>不往上加：</strong>CAT 是景氣股，中樞不高過自己的中位數；2027 年營收共識只多 <span class='num'>11.4%</span>，落在 2021 到 2024 年實際成長負 <span class='num'>3.4%</span> 到 <span class='num'>22.1%</span> 之間，沒有比過去好。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、CAT 該照景氣股算，還是照發電成長股算？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三區撐在「CAT 還是景氣股」這個判斷上。但現價離過熱線只有 <span class='num'>1.2%</span>，最容易讓它換區的，是康明斯的倍數和一月換季。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>不是谷底：</strong>未來一年每股 <span class='num'>29.85 美元</span>，比 2021 到 2025 年實際每股的中位數 <span class='num'>19.06 美元</span>高 <span class='num'>57%</span>，也比這五年每一年都高，像山頂不像谷底。</li>
+<li><strong class='leadin'>還是景氣生意為主：</strong>2026 年第三季營建加礦業（礦業含重型營建和砂石，不含鐵路）占營收 <span class='num'>56.1%</span>；成長最快的發電只占 <span class='num'>16.5%</span>，年增 <span class='num'>29.9%</span>。發電再好，也拉不動一半以上跟著景氣走的生意。</li>
+<li><strong class='leadin'>康明斯漲 <span class='num'>1.2%</span>，就換區：</strong>過熱線是康明斯的倍數乘 1.35；康明斯從 441.97 漲到 <span class='num'>447.40 美元</span>，過熱線就跑到現價上面，CAT 變成合理偏貴。</li>
+<li><strong class='leadin'>一月換季也會換區：</strong>第四季財報公布後，計算用的四季往後移一季，2026 年第四季變成實際數字、改算進 2027 年第四季。分析師一個數字都不改，每股獲利也從 29.85 變 <span class='num'>31.56 美元</span>，現價只剩 <span class='num'>18.22 倍</span>，落在合理偏貴。</li>
+<li><strong class='leadin'>比較站得住的說法：</strong>現價比中樞貴 <span class='num'>17.1%</span>，在合理偏貴和過熱的交界，不是明顯泡沫，也不便宜。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價主要在賭一件事：一年後的獲利預估再長兩成多。都成立時，照中樞算一年後約 <span class='num'>606 美元</span>，只比現在多 <span class='num'>5.4%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推一年後：</strong>一年後看的未來四季（2027 年 10 月到 2028 年 9 月），分析師現在估每股 <span class='num'>36.84 美元</span>，比 29.85 多 <span class='num'>23.4%</span>。574.87 除以 36.84 是 <span class='num'>15.60 倍</span>，比中樞還低，所以倍數不用多高，難的是獲利要長出來。</li>
+<li><strong class='leadin'>另一個算法也要求不低：</strong>把現價當成未來現金的總值往回推，製造本業每年賺進的現金（扣掉買設備的錢）要連十年、每年長 <span class='num'>12.5%</span>。這是十年的長跑，景氣股中間碰到一次衰退就很難做到。</li>
+<li><strong class='leadin'>目標價在賭 CAT 變成長股：</strong>目標價是一年後的價格，中位數 <span class='num'>792.5 美元</span>除以一年後的 36.84，等於 <span class='num'>21.51 倍</span>，比 2021 到 2024 年每個年底都高。</li>
+<li><strong class='leadin'>兩個情境的門檻怎麼來：</strong>我拿分析師裡最悲觀、最樂觀的 2027 年每股預估，照現在共識「獲利成長約是營收成長的 <span class='num'>1.66 倍</span>」換成營收成長。為了和現在比，情境仍用同一段未來十二個月，第四季不動、只改 2027 年前三季。</li>
+<li><strong class='leadin'>最傷的情境：</strong>一月公司給的 2027 年營收展望成長低於約 <span class='num'>3.5%</span>（共識 <span class='num'>11.4%</span>）。前三季獲利預估降到最悲觀那位的水準，少約一成一，未來一年每股變 <span class='num'>27.25 美元</span>；倍數回到 2023 年的 <span class='num'>14.51 倍</span>，股價約 <span class='num'>395 美元</span>，跌 <span class='num'>31.2%</span>。獲利一降，三條線也跟著往下移，便宜線變成 <span class='num'>395.35 美元</span>，<span class='num'>395 美元</span>剛好在新的便宜區上緣。</li>
+<li><strong class='leadin'>最好的情境：</strong>2027 年營收展望成長高於約 <span class='num'>16.9%</span>。前三季調到最樂觀那位的水準，多約 <span class='num'>7.6%</span>，未來一年每股 <span class='num'>31.62 美元</span>；倍數給到不算熱潮年裡最高的 <span class='num'>17.95 倍</span>，財報後股價約 <span class='num'>568 美元</span>，反而比現在低 <span class='num'>1.3%</span>，落在新的合理偏貴。這是財報後馬上的價格，和上面一年後的 <span class='num'>606 美元</span>不是同一個時間點。</li>
+<li><strong class='leadin'>三個幅度：</strong>到中樞跌 <span class='num'>14.6%</span>｜最好情境跌 <span class='num'>1.3%</span>｜最傷情境跌 <span class='num'>31.2%</span>。</li>
+<li><strong class='leadin'>粗估不是買點：</strong>這三個價位只是用歷史和對手量出來的範圍。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>CAT 第四季財報：</strong>公司還沒公布日期，各網站估 2027 年 1 月 28 日到 2 月 4 日。2027 年營收展望成長低於約 <span class='num'>3.5%</span> 是最傷情境，高於約 <span class='num'>16.9%</span> 是最好情境。光是換季，現價就會落到合理偏貴；真正要看的是分析師 2027 全年每股共識（現在 <span class='num'>32.16 美元</span>）往上還是往下改。</li>
+<li><strong class='leadin'>小松（日本營建礦業機械大廠，和 CAT 搶挖土機、礦車生意）：</strong>公司只說 2027 年 1 月下旬公布（各網站估 1 月 28 到 29 日），看營建、礦業景氣。</li>
+<li><strong class='leadin'>康明斯第四季：</strong>公司還沒公布日期，去年是 2 月 5 日，估 2027 年 2 月初，看資料中心發電訂單；它的倍數一變，過熱線也跟著動。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>股價少了 <span class='num'>46%</span> 還算過熱，是因為現在 <span class='num'>19.26 倍</span>仍高過 CAT 正常年份的 <span class='num'>16.45 倍</span>，而且這個倍數是乘在比近五年每一年都高的獲利上，獲利一回落，倍數還會變高。看多的人說：還沒交貨的累積訂單有 <span class='num'>781 億美元</span>，大型發電設備的交貨已排到 2029、2030 年，分析師目標價中位數比現價高 <span class='num'>37.9%</span>，CAT 已經半個是發電成長股。看空的人說：營收一半以上還是營建和礦業，粗算這季新接的訂單比上一季少一成，公司自己預估今年利潤率靠近目標底部；連最好的情境都只值約 <span class='num'>568 美元</span>。真正的分歧只有一個：發電能不能讓市場長期多付錢，把 CAT 從景氣股變成成長股。第一個答案在 2027 年 1 月底到 2 月初的第四季財報和 2027 年展望。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>CAT 快速看懂：追蹤清單（共 11 項）</h1>
+        <div class="source-chip">來源：CAT_快速看懂追蹤清單_2026-11-15.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">併購動態</span>
+              <h2>1. 收購經銷商 Fabick</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-15</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-10-31 完成，交割付現 <span class='num'>12.4 億美元</span>，保留期後再付約 <span class='num'>1.65 億</span>，收購價分配要到 2026 年 10-K</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>美國中西部 37 個據點、製造本業現金</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（現金已扣 <span class='num'>12.4 億</span>）、第一動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">AI 訂單</span>
+              <h2>2. 媒體報導 Anthropic 接手 OnePWR 的 1.7 吉瓦發電機訂單</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段重寫 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>金融時報 2026-11-08 報導約 <span class='num'>34 億美元</span>換買家，到 2026-11-18 CAT、Anthropic 都沒證實，看起來不是新增訂單</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>能源動力：發電、訂單餘額</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價、第一動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">關稅退款</span>
+              <h2>3. IEEPA 關稅退款</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-15</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>帳上應收約 <span class='num'>11.95 億</span>（長期 <span class='num'>10 億</span>＋流動 <span class='num'>1.95 億</span>，2026-09-30），今年已認列回收約 <span class='num'>5.2 億</span>，第四季指引不含退款，回收時程看海關</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>銷貨成本、每股盈餘一次性項目</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價、第四動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">展望與庫存</span>
+              <h2>4. 2027 年展望與第四季經銷商減庫存</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段重寫 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>公司說 2027-01 才講 2027 年；第四季營建經銷商減庫存約 <span class='num'>16 億</span>（去年約 <span class='num'>6 億</span>）；第三季新接訂單約 <span class='num'>256.5 億</span>，比第二季約 <span class='num'>289.8 億</span>少約一成（<span class='num'>11%</span>）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>營建、全公司營收與利潤率</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價、第一動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">現金流品質</span>
+              <h2>5. 客戶預付款撐高現金流</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-15</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>前九月客戶預付款增加 <span class='num'>40.02 億</span>，占製造本業自由現金流 <span class='num'>95.25 億</span>的 <span class='num'>42%</span>，交貨後會沖回，時程公司沒說</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>製造本業營業現金流、資料中心發電</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價、第四動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">產能擴充</span>
+              <h2>6. 大型引擎與渦輪擴產</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-15</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>大型引擎產能目標 2030 年約 2024 年的 <span class='num'>3 倍</span>，第三季一座引擎測試台故障，產能是發電營收上限</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>能源動力：發電、資本支出</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價、第一動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">金融子公司</span>
+              <h2>7. Cat Financial 發債</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-15</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-11-13 發 <span class='num'>10 億美元</span>債，屬金融子公司，製造本業企業價值不計入</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Cat Financial 借款與槓桿（合約上限 <span class='num'>10 倍</span>，目前約 <span class='num'>8 倍</span>）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>第四動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">內部人動向</span>
+              <h2>8. 內部人買賣</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-15</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>執行長 2026-08-28 履約後市場賣出 32,401 股約 2,621 萬（未勾 10b5-1）；兩位董事 11-02、11-12 財報大跌後市場買進</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>管理層與治理</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>第三動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">訴訟雜音</span>
+              <h2>9. 財報後律師事務所「證券調查」招攬</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-15</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>只有招攬通知，查不到正式訴訟</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>股東訴訟風險</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>第四動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">華爾街目標價</span>
+              <h2>10. 華爾街財報後全面調降目標價</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第四階段重寫 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>財報後多家調降；S&amp;P 彙總 2026-12-02 更新為 28 家、中位數 792.5（等於未來一年獲利的 <span class='num'>26.55 倍</span>，比合理中樞高六成），近期摩根大通 12/1 重申買進 1,000、Bernstein 11/30 持有 664</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>估值、市場預期</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">產能擴充</span>
+              <h2>11. 北卡羅來納約 10 億美元小型營建機械產能</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第四階段重寫 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-09-30 宣布在北卡增加約 <span class='num'>10 億美元</span>產能、Cat Compact 小型機械 2028 年底前全球推出；12 月初媒體報導已買地；管理層 11-17 在 Bernstein 活動說看好 2027</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>營建部門、資本支出（2026 全年約 <span class='num'>33 億</span>）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>CAT 快速看懂：待查疑問清單（共 42 題）</h1>
+        <div class="source-chip">來源：CAT_快速看懂疑問_2026-11-15.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 42 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (42)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">一、只能暫用替代數字的 (3)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">二、會影響結論的 (6)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">三、稀釋與股東權益 (2)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">四、業務與客戶 (5)</button><button class="filter-pill" onclick="filterQA('qag-4', this)">五、第二階段新增（2026-11-15，台灣時間；最新一季 2026Q3，2026-10-29 美東盤前公布） (7)</button><button class="filter-pill" onclick="filterQA('qag-5', this)">六、第三階段新增（2026-11-15，台灣時間；合理價） (6)</button><button class="filter-pill" onclick="filterQA('qag-6', this)">七、第三階段重寫新增（2026-12-09，台灣時間；四階段制的第三階段＝最新一季財報，2026Q3） (5)</button><button class="filter-pill" onclick="filterQA('qag-7', this)">八、第四階段整篇重寫新增（2026-12-10，台灣時間；合理價，現價 2026-12-09 收盤 574.87） (4)</button><button class="filter-pill" onclick="filterQA('qag-8', this)">八之二、ChatGPT 檢查後補充（2026-12-10，台灣時間） (2)</button><button class="filter-pill" onclick="filterQA('qag-9', this)">八之三、Gemini 壓測後補充（2026-12-10，台灣時間） (2)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【一、只能暫用替代數字的】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text">1. 最新一季服務營收（零件、維修）沒揭露，第一階段只能用 2025 全年約 <span class='num'>240 億美元</span>（占 2025 營收 <span class='num'>676 億</span>的約 <span class='num'>35.5%</span>）當「重複收的底」。需要：2026 前三季或第三季服務營收、年增。查到公司揭露的季度或年度新數字才算解決。出處：Q4 2025 法說會逐字稿（2026-01-29，「Full year Services Revenues totaled <span class='num'>$24</span> billion in 2025」）；2023 年 <span class='num'>230 億</span>出處：Q4 2023 法說會逐字稿（2024-02-05）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text">2. 2025 全年各部門營收是鐵路搬家前的舊口徑（能源動力對外 <span class='num'>271.43 億</span>、營建 <span class='num'>248.00 億</span>、礦業 <span class='num'>121.85 億</span>）。需要：2026-03 重編 8-K 的 2025 全年新口徑數字，才能和 2026 年同口徑比。出處：CAT 2025 10-K 部門附註（2026-02-13）；10-K MD&amp;A 說 2026 年 3 月會申報重編 8-K。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text">3. 毛利率用「機器銷售減銷貨成本，除以機器銷售」自算（不含 Cat Financial 收入），和看盤網站用總營收算的口徑不同。自算：2025Q4（639.80−457.78=<span class='num'>182.02 億</span>銷售；447.52−314.45=<span class='num'>133.07 億</span>成本）<span class='num'>26.9%</span>；2026Q1（164.73−113.06）÷164.73=<span class='num'>31.4%</span>；Q2（195.81−127.81）÷195.81=<span class='num'>34.7%</span>；Q3（196.54−133.32）÷196.54=<span class='num'>32.2%</span>。出處：2025 10-K、2026 年三份 10-Q 損益表。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【二、會影響結論的】 <span class="count-chip">6 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>4. 應收帳款成長比營收快：</strong>應收帳款－貿易及其他從 2025-12-31 的 <span class='num'>109.20 億</span>到 2026-09-30 的 <span class='num'>134.40 億</span>（<span class='num'>+23.1%</span>；扣關稅退款應收 <span class='num'>1.95 億</span>後 <span class='num'>+21.3%</span>），同期單季營收從 <span class='num'>191.33 億</span>（2025Q4，自算：675.89−484.56）到 <span class='num'>206.82 億</span>（<span class='num'>+8.1%</span>）。需要：2025-09-30 的應收帳款，看是不是季節性；以及 9 個月現金流量表「應收－貿易及其他」−<span class='num'>37.61 億</span>裡，合併調整的 −<span class='num'>27.28 億</span>（與 Cat Financial 之間的應收）各是什麼。去年同期也是相近幅度就算季節性、解決。出處：2026-11-04 10-Q 資產負債表、現金流量表；Q3 新聞稿補充現金流表。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5. 客戶預付款撐高現金流：</strong>前九個月製造本業營業現金流 <span class='num'>115.34 億</span>裡，客戶預付款增加 <span class='num'>40.02 億</span>；製造本業自由現金流前九個月自算 <span class='num'>95.25 億</span>（115.34−19.93−0.16），去年同期 <span class='num'>58.01 億</span>。需要：預付款屬於哪些客戶與產品（推測是資料中心發電，公司沒說）、交貨後會不會反轉。查到公司說法或附註即解決。出處：Q3 2026 新聞稿補充現金流表。（第二階段補：客戶預付款 <span class='num'>40.02 億</span>除以製造本業自由現金流 <span class='num'>95.25 億</span>＝<span class='num'>42%</span>；去年同期預付款 <span class='num'>16.49 億</span>。仍需交貨後回沖時程。自算：4002÷9525；出處：Q3 2026 新聞稿補充現金流表，2025 年同期欄。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>6. 發電營收裡資料中心占多少、前幾大資料中心客戶占比：</strong>公司沒揭露。Q3 發電 <span class='num'>34.21 億</span>、年增 <span class='num'>30%</span>，占營收約 <span class='num'>16.5%</span>（自算 34.21÷206.82）。需要：10-K 或法說會有沒有給資料中心占比、客戶集中度。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7. 未出貨訂單 <span class='num'>780 億</span>裡各部門多少、發電占多少：</strong>法說會只說三大部門都成長、<span class='num'>58%</span> 一年內出貨（上一季 <span class='num'>59%</span>）。需要：各部門訂單金額（10-K 年報可能有），和訂單有沒有可取消條款。出處：Q3 2026 法說會逐字稿（2026-10-29）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text">8. 媒體說 Anthropic 以約 <span class='num'>34 億美元</span>接手 OnePWR 原先向 CAT 下的 1.7 吉瓦發電機訂單（金融時報 2026-11-08 報導，CAT 未證實）。需要：這筆是否原本就在 CAT 訂單裡、有無改單價或交期、OnePWR 先前是否付了訂金。出處：DCD、TechCrunch、Dealroom 2026-11-08～11-12 報導。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>9. 第三季毛利率從第二季 <span class='num'>34.7%</span> 掉到 <span class='num'>32.2%</span>：</strong>公司說是運費、擴廠折舊、材料與關稅。需要：第二季是否含關稅退款回收（今年前三季回收約 <span class='num'>5.2 億</span>，第三季 <span class='num'>1.28 億</span>），扣掉後兩季毛利率各多少。出處：Q3 法說會（「year-to-date tariff recoveries of about <span class='num'>$520</span> million」）。（第二階段部分回答：第二季關稅退款 <span class='num'>3.92 億</span>、第三季 <span class='num'>1.28 億</span>，第一季 0，都記在銷貨成本；扣退款後毛利率第二季 <span class='num'>32.7%</span>、第三季 <span class='num'>31.5%</span>，掉 1.2 點，不是 2.5 點。自算：（195.81−127.81−3.92）÷195.81；（196.54−133.32−1.28）÷196.54。出處：Q2 2026 法說會逐字稿（「IEEPA tariff recoveries of 392 million」）、Q3 法說會（年初至今約 <span class='num'>5.2 億</span>）、2026-11-04 10-Q 附註 1。仍需：公司說的運費、折舊、材料各占多少。）</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【三、稀釋與股東權益】 <span class="count-chip">2 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>10. 縮股：</strong>第三季加權基本股數 <span class='num'>4.591 億</span>，去年同季 <span class='num'>4.686 億</span>（−<span class='num'>2.0%</span>）；前九個月買回 <span class='num'>910 萬股</span>、<span class='num'>71 億美元</span>。股票報酬費用前九個月 <span class='num'>2.27 億</span>（占營收 <span class='num'>586.40 億</span>的 <span class='num'>0.39%</span>）。目前看沒有問題，留著對照之後的買回節奏。出處：2026-11-04 10-Q 附註（每股盈餘、股票報酬）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11. 兩位董事在財報大跌後市場買進：</strong>James Fish Jr. 2026-11-02 買 1,000 股、均價 <span class='num'>620.39 美元</span>；David MacLennan 2026-11-12 買 350 股、<span class='num'>596.10 美元</span>。第二階段要和近六個月賣股（含執行長 10b5-1 計畫，10-K 提到 2025-11-21 執行長訂了賣股計畫）一起分類。出處：SEC Form 4（0001104659-26-121809、0001104659-26-127088）。（第二階段已分類：2026-05-14～11-14 市場買進 2 筆（上述兩董事）；10b5-1 計畫賣出 0；其他賣出：執行長 Creed 2026-08-28 履約 44,403 股選擇權（履約價 219.76）後以 12,002 股抵付、市場賣 32,401 股、加權均價約 809、約 <span class='num'>2,621 萬美元</span>，申報 10b5-1 勾選「否」，註腳沒提計畫；礦業總裁 Denise Johnson 2026-05-14 賣 12,605 股約 <span class='num'>1,144 萬美元</span>（已宣布退休）。仍需：10-K 說的 2025-11-21 執行長 10b5-1 計畫涵蓋哪些交易（雷達彙總只有 2,500 股標為 10b5-1）。出處：CAT_insider_2025-11-04_2026-11-04.txt（SEC Form 4 0001104659-26-121809 等）；sec-radar sent_sec_log 0001104659-26-127088。）</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【四、業務與客戶】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12. Fabick 經銷商收購（2026-11-02 完成，37 個據點）：</strong>金額、會不會把經銷商損益併進 CAT（像日本直營經銷商放在 All Other）。需要：8-K 或第四季 10-K 附註。出處：CAT 新聞稿 2026-11-02；Equipment World 2026-11-03。（第二階段補：2026-10-31 完成，初步價格含交割付現 <span class='num'>12.4 億美元</span>、保留期後再付約 <span class='num'>1.65 億</span>，另含原有往來應收的結清；收購價分配要到 2026 年 10-K。第三階段現金與借款要扣這 <span class='num'>12.4 億</span>。出處：2026-11-04 10-Q 附註 23 Subsequent event。仍需：併表後經銷商營收、利潤率對 CAT 毛利率的影響。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>13. 經銷合約雙方 <span class='num'>90 天</span>通知可解約：</strong>完整研究可查經銷商集中度（前幾大經銷商占營收）。出處：2025 10-K Item 1 Dealers and Distributors。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>14. 表外承諾（2025 年底數字）：</strong>已下單未交貨的材料與服務 <span class='num'>96.33 億</span>、長期合約 <span class='num'>23.99 億</span>（一年內 <span class='num'>6.95 億</span>）、擔保上限 <span class='num'>6.31 億</span>（2026-09-30）。需要：2026 年底更新數字，和訂單放慢時的取消條款。出處：2025 10-K 流動性段；2026-11-04 10-Q 附註 11。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15. IEEPA 關稅退款：</strong>長期應收 <span class='num'>10 億</span>＋流動應收 <span class='num'>1.95 億</span>（2026-09-30），回收時程看海關，不確定。需要：第四季後實收多少、會不會再認列利益。出處：2026-11-04 10-Q 附註 1。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text">16. 營建部門第三季季減 <span class='num'>4.3%</span>（<span class='num'>83.46 億</span>→<span class='num'>79.83 億</span>，含內部銷售），公司沒單獨解釋季減。需要：是否純季節性（看 2025Q2→Q3 的變化）。出處：2026-08-05 與 2026-11-04 10-Q 部門表。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-4">
+          <h2>【五、第二階段新增（2026-11-15，台灣時間；最新一季 2026Q3，2026-10-29 美東盤前公布）】 <span class="count-chip">7 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17. 第三季「打敗預期」全靠關稅退款：</strong>調整後每股 7.20，財報前共識 7.03（出處：Yahoo Finance Analysis 頁 Earnings History，2026-10-29 讀；StreetInsider 2026-10-29；Zacks 共識 7.12）；退款 <span class='num'>1.28 億</span>，稅後每股約 0.21（自算：128×（1−<span class='num'>23%</span>）÷<span class='num'>4.61 億</span>稀釋股；稀釋股自算 3,319÷7.20）。扣掉後約 6.99，與共識持平。需要：財報前共識有沒有含退款（看券商報告）；查到即解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18. 第四季隱含營收約與第三季持平：</strong>全年指引「mid to high teens」，2025 全年 <span class='num'>675.89 億</span>、前九月 <span class='num'>586.40 億</span>；全年 <span class='num'>+17%</span> 時第四季約 <span class='num'>204 億</span>（年增約 <span class='num'>7%</span>、比第三季 <span class='num'>206.82 億</span>低），<span class='num'>+15%</span> 時年增約 0（自算：675.89×1.17−586.40）。財報前第四季共識 <span class='num'>214.2 億</span>、每股 6.99（出處：Yahoo Analysis 頁，2026-10-29 讀，尚未更新）；財報後約 <span class='num'>207.7 億</span>（自算：StockAnalysis Forecast 頁 2026 全年 <span class='num'>794.1 億</span>−586.40，S&amp;P 資料，2026-11-04 更新）、每股約 6.20（自算：27.11−5.54−8.17−7.20）；BusinessQuant 2026-11-12 仍是 <span class='num'>215.8 億</span>、6.23，營收疑似沒更新。Finabase 打不開（403）。需要：2027-02 第四季實際與 2027 年展望；第四季營收 ≥ 約 <span class='num'>204 億</span>算符合。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19. 接單放慢：</strong>自算接單＝本季機器銷售＋訂單餘額季增。第三季 196.54＋約 61＝約 <span class='num'>257.5 億</span>，除以 196.54＝約 <span class='num'>1.31 倍</span>；第二季 195.81＋90＝約 <span class='num'>285.8 億</span>，約 <span class='num'>1.46 倍</span>。Baird 分析師在 Q3 法說說年初曾到 1.7。出處：Q2 法說會（餘額季增 <span class='num'>90 億</span>到 <span class='num'>720 億</span>）、Q3 法說會（<span class='num'>780 億</span>，<span class='num'>58%</span> 一年內）、10-Q 損益表。需要：公司揭露的實際接單金額或各部門餘額；查到即解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20. 礦業利潤率不動：</strong>第三季製造成本多 <span class='num'>2.08 億</span>（材料含關稅），漲價 <span class='num'>0.96 億</span>、量的利潤貢獻 <span class='num'>1.81 億</span>，利潤率 <span class='num'>13.5%</span>（去年 <span class='num'>13.6%</span>）；終端用戶銷售只 <span class='num'>+4%</span>，低於公司預期（出貨與試車延誤），機車交付改為「比去年略少」。出處：2026-11-04 10-Q 部門段；Q3 法說會。需要：第四季礦業利潤率與試車是否追回。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text">21. 其他營業費用從 <span class='num'>1.90 億</span>升到 <span class='num'>3.59 億</span>（<span class='num'>+1.69 億</span>），其中重整員工離職 <span class='num'>0.34 億</span>（去年 <span class='num'>0.32 億</span>），其餘公司沒解釋。出處：2026-11-04 10-Q 損益表、附註 20。需要：明細（可能含金融子公司信用損失準備 <span class='num'>+0.34 億</span>、租賃設備折舊）；查到即解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22. 調整後利益率底部：</strong>前九月調整後營業利益率扣關稅退款約 <span class='num'>19.4%</span>（自算：（115.94＋2.84−5.20）÷586.40）；公司說全年扣退款「near the bottom of the target range」，目標區間隨營收變動。需要：目標區間在約 <span class='num'>790 億</span>營收時的上下限數字（投資人日或 10-K 圖表）；查到即解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23. 財報前後股價：</strong>10/28 713.38 → 10/29 647.39（−<span class='num'>9.25%</span>，標普 500 −<span class='num'>0.30%</span>）→ 10/30 622.75（−<span class='num'>3.81%</span>，標普 −<span class='num'>1.82%</span>）；11/13 收 600.20，10/28 起累計 −<span class='num'>15.9%</span>，標普 −<span class='num'>2.4%</span>（自算）。出處：StockAnalysis 歷史頁、Yahoo ^GSPC 歷史頁、CNBC 2026-11-13（標普收 7,561.67）。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-5">
+          <h2>【六、第三階段新增（2026-11-15，台灣時間；合理價）】 <span class="count-chip">6 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>24. 未來十二個月分母 28.59 的爬坡沒有公司數字撐：</strong>2027Q2 7.71、Q3 8.69，Q3 比 2026Q3 7.20 多 <span class='num'>21%</span>（出處：BusinessQuant CAT Estimates 頁 2026-11-12 版）；管理層說 2027 展望 2027-01 才給（出處：Q3 2026 法說會逐字稿，2026-10-29）。需要：2027 年營收成長與利潤率說法；查到即解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>25. 季度共識來源不齊：</strong>Finabase Analysts 頁 403（2026-11-14 再試仍 403）；BusinessQuant 第四季營收 <span class='num'>215.8 億</span>疑似沒更新（指引隱含約 <span class='num'>204 億</span>，自算：675.89×1.17−586.40），但第四季每股 6.23 已下修；The Right Trader 第四季 7.04 像財報前。需要：財報後逐季共識（Twelve Data、Moomoo 等）確認 2027 各季；兩家差一成以內即解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text">26. 歷年預估本益比只查到 5 年（2021–2025，StockAnalysis Ratios 頁 Forward PE，S&amp;P），其中 2025 年 27.73 是熱潮年；大摩說 CAT 歷史區間 11–<span class='num'>22 倍</span>（出處：TheStreet 2026-11-04 引大摩報告），沒寫年份與口徑。需要：10 年以上同口徑（年底對下一年預估）倍數，看中位數 17.06 是否偏高或偏低。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>27. 製造本業借款數字：</strong>第一階段寫 <span class='num'>106.5 億</span>，2026-11-04 10-Q 補充合併資產負債表 ME&amp;T 欄是 0.36＋109.13＝<span class='num'>109.49 億</span>；差 <span class='num'>3 億</span>不改結論，需要確認第一階段 <span class='num'>106.5 億</span>的出處是哪個口徑（可能扣了與 Cat Financial 之間的往來）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>28. 華爾街彙總落後：</strong>StockAnalysis（S&amp;P）目標價最高 1,045 是 Evercore 11-10 調降（1,045→833）前的數字；最低 575 是哪一家查不到。需要：最新彙總與最低價券商名；查到即解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>29. CAT 相對康明斯溢價：</strong>年底預估本益比比值 2021–2025 為 1.35、1.25、1.16、1.07、1.30，中位數 1.25（自算；StockAnalysis 兩家 Ratios 頁）；現在 1.48（CAT <span class='num'>21.0 倍</span>、康明斯 <span class='num'>14.2 倍</span>，康明斯分母出處 Arincen 2026-11-13）。DA Davidson 2026-11-02 說 CAT 比同業貴約 <span class='num'>50%</span>。需要：完整研究確認溢價擴大是否有業務結構（發電占比、利潤率）數字撐。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-6">
+          <h2>【七、第三階段重寫新增（2026-12-09，台灣時間；四階段制的第三階段＝最新一季財報，2026Q3）】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>30. 財報前的第四季每股盈餘彙總、2027 營收共識：</strong>Finabase、GNG 沒有歷史欄，Yahoo 財報前快取、Wayback 都沒有；只有 TIKR 2026-10-29 報導第四季營收共識 <span class='num'>214.2 億</span>。需要：任一固定來源財報前版本，才能算第四季每股與 2027 營收的上修下修。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-31">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-31" onchange="toggleQA('q-31', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>31. 營業利益率口徑兩邊說法不同：</strong>新聞稿調整後 <span class='num'>20.6%</span> 含 <span class='num'>1.28 億</span>退款（自算扣退款 (42.55−1.28)÷206.82≈<span class='num'>20.0%</span>），法說會逐字稿（Benzinga 自動逐字稿）寫「<span class='num'>20.6%</span> excluding the tariff recoveries」。需要：官網第三季簡報第 8 頁或正式逐字稿確認，查到才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-32">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-32" onchange="toggleQA('q-32', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>32. 利潤率目標區間數字只有二手轉述：</strong>TIKR 2026-10-31 說 2025 投資人日目標是營收 <span class='num'>600 億</span>時 <span class='num'>15%</span>–<span class='num'>19%</span>、<span class='num'>1,000 億</span>時 <span class='num'>21%</span>–<span class='num'>25%</span>。需要：2025 投資人日簡報原文，算出營收 <span class='num'>793.7 億</span>（2026 共識）時區間底部是多少，和前九個月扣退款 <span class='num'>19.4%</span> 比。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-33">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-33" onchange="toggleQA('q-33', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>33. 第四季接單比：</strong>第三季 <span class='num'>1.31 倍</span>（自算 256.5÷196.54）、第二季 <span class='num'>1.46 倍</span>。需要：第四季財報的訂單餘額與機器銷售，算第四季新接訂單；低於 <span class='num'>1 倍</span>代表訂單餘額縮小。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-34">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-34" onchange="toggleQA('q-34', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>34. 客戶預付款沖回時程：</strong>前九個月增加 <span class='num'>40.02 億</span>（占製造本業自由現金流 <span class='num'>95.25 億</span>的 <span class='num'>42%</span>），公司沒說何時隨交貨沖回。需要：2026 10-K 客戶預付款（合約負債）預計認列時程，查到才算解決。出處：2026-10-29 新聞稿第 24 頁。<div class='qa-note'>（2026-12-10 ChatGPT 檢查第三階段後：第 30 題已查：財報前第四季每股盈餘彙總約 6.92（Twelve Data EPS trend「60 days ago」，約 10/9），12 月初 6.46，少 <span class='num'>6.6%</span>；2027 營收共識 9/30 約 <span class='num'>880 億</span>、10/31 約 <span class='num'>884 億</span>（TIKR 2026-10-31，17 位），財報前後幾乎沒變。第 31 題已查：公司官網正式逐字稿是「20.6 percent. Excluding the IEEPA tariff recoveries, both were in-line with our expectations」，<span class='num'>20.6%</span> 含退款，和新聞稿一致；Benzinga 自動逐字稿把兩句接錯。第 33 題更正：第二季訂單餘額增加照第二季 10-Q 是 <span class='num'>94 億</span>（法說說 <span class='num'>90 億</span>），第二季新接訂單 <span class='num'>289.8 億</span>、接單比 <span class='num'>1.48 倍</span>，第三季比第二季少約 <span class='num'>11%</span>。）</div></span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-7">
+          <h2>【八、第四階段整篇重寫新增（2026-12-10，台灣時間；合理價，現價 2026-12-09 收盤 574.87）】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-35">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-35" onchange="toggleQA('q-35', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>35. 過熱線貼著現價：</strong>過熱線＝康明斯未來十二個月倍數 × CAT 對康明斯五年最高比值 1.351657＝<span class='num'>19.025213 倍</span>、<span class='num'>567.91 美元</span>，現價只高 <span class='num'>1.23%</span>；康明斯漲到 447.40（<span class='num'>+1.23%</span>）或第四季財報後換季（分母 31.56）都會讓現價變合理偏貴。自算見 CAT_快速看懂合理價_2026-12-10.txt【三】。需要：財報後重算時先看換季後同一年度（2027 全年）共識有沒有下修，再判斷區位；判斷完即解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-36">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-36" onchange="toggleQA('q-36', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>36. 康明斯第三季每股口徑：</strong>新聞稿稀釋 GAAP 8.25 含 0.54 有利一次性稅項（出處：Cummins_2026 Q3財報新聞稿.txt），BusinessQuant 實際欄 8.79、共識 8.38（BusinessQuant CMI Estimates，2026-12-09 讀），口徑不明。用 8.25 時康明斯近四季成長 <span class='num'>16.43%</span>、扣稅項 7.71 時 <span class='num'>18.80%</span>。需要：分析師共識用的康明斯口徑（是否含一次性稅項）；查到即解決，結論（康明斯每 <span class='num'>1%</span> 成長比 CAT 便宜）不受影響。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-37">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-37" onchange="toggleQA('q-37', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>37. 反推起點的利息收入用合併數：</strong>投資與利息收入近十二個月 <span class='num'>5.31 億</span>（自算 4.16＋3.95−2.80；出處 10-K 第 99 頁、10-Q 第 51 頁）含 Cat Financial，製造本業只占一部分，起點扣得偏多（起點 <span class='num'>89.35 億</span>偏保守）。需要：製造本業自己的利息收入（10-Q 補充損益表 ME&amp;T 欄若有）；查到即重算反推成長。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-38">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-38" onchange="toggleQA('q-38', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>38. 2027Q2、Q3 每股只有一家逐季來源：</strong>BusinessQuant 8.00、8.87；GNG 沒有逐季、Finabase 只有本季下季。需要：第二家同口徑逐季共識（例如 Twelve Data、Moomoo），差一成以內即解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-8">
+          <h2>【八之二、ChatGPT 檢查後補充（2026-12-10，台灣時間）】 <span class="count-chip">2 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-39">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-39" onchange="toggleQA('q-39', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>39. 分母來源會改變落區：</strong>BusinessQuant 第四季營收 <span class='num'>215.1 億</span>比財測中值隱含 <span class='num'>204.39 億</span>高 <span class='num'>5.24%</span>（自算見全文出處附 1）。若因此不用 BusinessQuant、2027Q2、Q3 改用 Finabase 2027 年度共識 32.16 照 2026 同季比重推（9.60、8.46），分母 31.03，現價 <span class='num'>18.52 倍</span>，落在合理偏貴，不是過熱。這次照規則比全年營收（差 <span class='num'>1.34%</span>）而照用 BusinessQuant。需要：第二家 2027Q2、Q3 逐季共識（同第 38 題），或一月第四季財報後 BusinessQuant 第四季預估和實際比；兩家差一成以內，或 BusinessQuant 第四季不再偏高，即解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-40">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-40" onchange="toggleQA('q-40', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>40. 應收退款和 IEEPA 退款對不起來：</strong>10-Q 附註寫進口溢付的應收退款 <span class='num'>11.95 億</span>（長期 <span class='num'>10.0 億</span>＋流動 <span class='num'>1.95 億</span>，年初已有 <span class='num'>3.77 億</span>），前九月認列的 IEEPA 退款是 <span class='num'>5.20 億</span>（出處：CAT_2026-11-04_10-Q 附註 1）。需要：公司說明應收退款裡 IEEPA 占多少、什麼時候收現；查到即判斷反推起點要不要調。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-9">
+          <h2>【八之三、Gemini 壓測後補充（2026-12-10，台灣時間）】 <span class="count-chip">2 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-41">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-41" onchange="toggleQA('q-41', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>41. 製造本業自由現金流可能被放款公司買應收墊高：</strong>製造本業把貿易應收賣給 Cat Financial 就算收到現金，Cat Financial 再靠借錢支付；合併調整欄的應收前九月增加 <span class='num'>15.62 億</span>（63.80→79.42），比去年同期大很多（見第 4 題）。第四階段反推的起點（近十二個月本業自由現金流 <span class='num'>132.08 億</span>）可能因此偏高、隱含成長 <span class='num'>12.53%</span> 可能偏低。調整欄也含放款公司自己的批發存貨應收，10-Q 沒拆開兩者，不能直接扣。需要：10-K 揭露當年製造本業賣給放款公司的應收金額，或公司說明；查到即重算反推起點。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-42">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-42" onchange="toggleQA('q-42', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>42. 公司高價買回、主管同期賣股：</strong>第二季買回 <span class='num'>141 萬股</span>、均價 <span class='num'>880.26 美元</span>，第三季 <span class='num'>217 萬股</span>、均價 <span class='num'>832.64 美元</span>（10-Q Item 2，第二季、第三季）；前九月付現買股 <span class='num'>77.45 億</span>（現金流量表）。同期執行長 8/28 賣 32,401 股、均價約 808.98（第三階段已列），兩位集團總裁 8/13、8/26 簽 10b5-1 賣股計畫（第三季 10-Q Item 5），現價 574.87 比第三季買回均價低約 <span class='num'>31%</span>。可能代表管理層買回不看價格，是資本配置要留意的地方，不是確定的警訊。需要：第四季股價在 510 到 <span class='num'>600 美元</span>時買回有沒有加速（2026 年 10-K Item 5 第四季買回表）；買回變多就算解，停或變少就記一筆。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ CAT（開拓重工 Caterpillar）下單前反方壓力測試（務實風控閘門｜Gemini 版）</h1>
+          <div class="source-chip">來源：CAT_反方壓力測試_2026-12-10(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（10 條）</summary>
+          <ul><li>測試日期：2026-12-10（台灣時間）</li><li>股價基準：574.87 美元（2026-12-09 美股收盤；與 Claude 同日合理價檔一致，無空窗期偏離）</li><li>歷史高點對照：2026-06-30 收盤高點 1,064.90 美元（盤中 1,073.46 美元），現價已自高點回檔 46.0%</li><li>參考底稿：CAT_快速看懂合理價_2026-12-10.txt、第三與第四階段檔、2025 10-K、2026 Q1～Q3 10-Q 與 Q3 法說會逐字稿</li><li>【開頭總評】</li><li>白話結論：Claude 的原報告已經夠嚴格，沒有過度樂觀，我們直接沿用它的 16.45 倍中樞（491 美元），不重複打折；現價 574.87 美元雖然已經從年中歷史高點腰斬近半，但因為仍在獲利高峰附近、本益比 19.26 倍高於歷史常態，往上空間有限、往下回檔風險不小，目前屬於「賠率偏差、再等等更划算」的位置。</li><li>・原報告嚴格度評核：Claude 已主動剔除 2025 年 AI 題材狂潮倍數（27.73 倍），將中樞壓回 16.45 倍（490.89 美元），也抓出 Q3 財報靠關稅退款撐 EPS、客戶預付款占自由現金流逾四成與新訂單季減約一成，整體偏嚴謹，沒有必要為了演黑臉再無條件砍一刀。</li><li>・已反映的舊利空：股價從 6 月底 1,064.90 美元跌到 574.87 美元（回檔 46.0%），代表市場已經把「AI 發電題材泡沫」與「Q4 展望平淡、經銷商去庫存 16 億美元」先吐掉一大半，不能再拿這些舊利空重複扣分。</li><li>・還沒被充分定價的新隱憂：翻完原始財報後，發現公司今年前九個月在 800～947 美元高檔砸近 78 億美元買庫藏股接刀、製造本業現金流其實靠「客戶訂金 ＋ 賣應收帳款給自家金融子公司」雙重墊高，且保固準備金提列增速是營收的兩倍。</li><li>・操作態度（四級制）：【等正常回檔小試】（現價不追、不加碼；等回檔至 455～488 美元區間再小額分批試單，若已持股則嚴守先跑紅線）。</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>沿用原報告 <span class='num'>16.45 倍</span>中樞（約 <span class='num'>491 美元</span>）完全合理；但 2027 年每股獲利分母暗藏「後半場大幅加速」的樂觀假設，萬一 1 月底財報給不出亮眼展望，光是市場不買單殺回正常倍數，股價就容易先跌 <span class='num'>15%</span>～<span class='num'>25%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>中樞倍數校準（沿用 <span class='num'>16.45 倍</span>）：</strong>2021～2024 年四個正常景氣年底，CAT 預估本益比落在 14.51～<span class='num'>17.95 倍</span>，中位數 <span class='num'>16.45 倍</span>。營收仍有 <span class='num'>56.1%</span> 來自營建與礦業（不含鐵路），發電僅占 <span class='num'>16.5%</span>，還不足以讓市場長期給予 <span class='num'>20 倍</span>以上的成長股定價，因此沿用 <span class='num'>16.45 倍</span>（對應 <span class='num'>490.89 美元</span>，取整 <span class='num'>491 美元</span>），不重複打折。</li>
+<li><strong class='leadin'>分母暗藏後半場加速風險：</strong>未來 12 個月共識 EPS <span class='num'>29.85 美元</span>（2026Q4 6.46 ＋ 2027Q1 6.52 ＋ 2027Q2 8.00 ＋ 2027Q3 8.87），把重頭戲全壓在 2027 年第二、三季（較今年 Q3 的 <span class='num'>7.20 美元</span>跳增 <span class='num'>23%</span>），但公司目前對 2027 年完全沒給數字，且 Q4 產能已「生產完就出貨、零餘裕」。</li>
+<li><strong class='leadin'>反推現金流成長偏激進：</strong>若扣掉一次性客戶預付款與股票報酬，近 12 個月製造本業真實自由現金流約 <span class='num'>86.55 億美元</span>（相對市值殖利率僅 <span class='num'>3.29%</span>，相對企業價值僅 <span class='num'>3.25%</span>），現價隱含未來十年自由現金流每年複合成長 <span class='num'>12.5%</span>，對景氣循環股來說門檻很高。</li>
+<li><strong class='leadin'>同業定錨反查（康明斯 CMI）：</strong>康明斯（美國大型引擎與資料中心發電機正面對手）現價 <span class='num'>441.97 美元</span>、預估本益比 <span class='num'>14.08 倍</span>，近期隨北美重卡循環回檔約 <span class='num'>13%</span>，但並無財測暴雷或燒錢扭曲，近十年本益比中位數亦在 16～<span class='num'>18 倍</span>區間。因此拿它當相對溢價上限沒有失真；只是考量明年 1 月換季後 CAT 分母會自然升至 <span class='num'>31.56 美元</span>，過熱線也會上移到 <span class='num'>600 美元</span>，不宜在 <span class='num'>568 美元</span>就急著賣飛。</li>
+<li><strong class='leadin'>純殺倍數情境（假設分母 <span class='num'>29.85 美元</span>一毛未砍，純看市場不買單）：</strong></li>
+<li><strong class='leadin'>殺回 <span class='num'>17.95 倍</span>（2021 正常高點）：</strong><span class='num'>535.81 美元</span>（較現價 <span class='num'>-6.8%</span>）</li>
+<li><strong class='leadin'>殺回 <span class='num'>17.06 倍</span>（五年中位數）：</strong><span class='num'>509.24 美元</span>（較現價 <span class='num'>-11.4%</span>）</li>
+<li><strong class='leadin'>殺回 <span class='num'>16.45 倍</span>（去熱潮中樞）：</strong><span class='num'>490.88 美元</span>（較現價 <span class='num'>-14.6%</span>）</li>
+<li><strong class='leadin'>殺回 <span class='num'>15.83 倍</span>（2022 升息年）：</strong><span class='num'>472.53 美元</span>（較現價 <span class='num'>-17.8%</span>）</li>
+<li><strong class='leadin'>殺回 <span class='num'>14.51 倍</span>（2023 景氣擔憂年）：</strong><span class='num'>433.12 美元</span>（較現價 <span class='num'>-24.7%</span>）</li>
+<li><strong class='leadin'>殺回 <span class='num'>12.50 倍</span>（歷史循環低谷）：</strong><span class='num'>373.12 美元</span>（較現價 <span class='num'>-35.1%</span>）</li>
+</ul>
+<div class='st-source'>出處：CAT_快速看懂合理價_2026-12-10.txt；CAT_2026-11-04_10-Q.pdf p3、p5、p81、p83</div>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1. <span class='badge tone-red'>未爆新地雷</span> 公司在股價山頂狂砸近 <span class='num'>78 億美元</span>買庫藏股接刀，高管同期卻逢高大賣</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司拿股東的真金白銀在 800～<span class='num'>947 美元</span>歷史高點猛買自家股票，現在跌回 <span class='num'>575 美元</span>帳面直接蒸發約 <span class='num'>22.6 億美元</span>，資本配置紀律明顯失控。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年第一季透過加速庫藏股回購（ASR，先付大筆現金給投行代買股票的合約）與公開市場買回均價 <span class='num'>661.64 美元</span>；第二季拉高到均價 <span class='num'>880.26 美元</span>（6 月甚至買在 <span class='num'>947.20 美元</span>）；第三季仍繼續買在 <span class='num'>832.64 美元</span>。</li>
+<li>前九個月實際花掉現金 <span class='num'>77.45 億美元</span>外加 <span class='num'>0.49 億美元</span>回購稅，合計 <span class='num'>77.94 億美元</span>；即使把 10 月結算補收的 <span class='num'>40 萬股</span>算進去，每淨消滅 1 股的真實現金代價高達 <span class='num'>963.04 美元</span>，比現價貴了 <span class='num'>67.5%</span>。</li>
+<li>諷刺的是，就在公司第三季 800～<span class='num'>890 美元</span>狂買庫藏股的同時，兩位集團總裁在 8 月 13 日與 8 月 26 日相繼簽下預定賣股計畫（10b5-1），執行長 Joe Creed 更在 8 月 28 日未勾選預設計畫、直接履約以均價 <span class='num'>808.98 美元</span>套現 <span class='num'>2,621 萬美元</span>。</li>
+</ul>
+<div class='st-source'>出處：CAT_2026-05-06_10-Q.pdf p68；CAT_2026-08-05_10-Q.pdf p85；CAT_2026-11-04_10-Q.pdf p11、p27～28、p88</div>
+<h3 class='st-subhead'>2. <span class='badge tone-red'>未爆新地雷</span> 保固準備金提列暴增 <span class='num'>43%</span>，加上產能緊繃與測試台故障，品管成本正在反噬</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>為了趕資料中心發電與重機交貨，工廠操到「零餘裕」，品質保固的未來賠付成本增速是營收增速的兩倍，恐持續壓抑後續毛利率。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年前九個月新提列的產品保固負債高達 <span class='num'>8.08 億美元</span>，比去年同期的 <span class='num'>5.64 億美元</span>暴增 <span class='num'>43.3%</span>，遠超同期機器與能源營收年增幅（<span class='num'>21.7%</span>），期末保固負債餘額升至 <span class='num'>17.94 億美元</span>。</li>
+<li>執行長在法說會坦言發電產能處於「生產完就出貨（hand-to-mouth）、系統沒有任何緩衝餘裕」，第三季甚至發生一座引擎測試台故障；礦業部門也出現交貨與試車延誤、產能爬坡不順。</li>
+<li>第三季營收幾乎與第二季持平（僅多 <span class='num'>0.73 億美元</span>），但扣掉關稅退款後的真實銷貨成本卻季增 <span class='num'>2.87 億美元</span>，顯示趕工運費、擴廠折舊與品管成本正在吃掉利潤。</li>
+</ul>
+<div class='st-source'>出處：CAT_2026-11-04_10-Q.pdf p26～27；Caterpillar (CAT) Q3 2026 Earnings Call Transcript.pdf p12、p14</div>
+<h3 class='st-subhead'>3. <span class='badge tone-amber'>已知硬傷／已部分反映</span> 今年連砸逾 <span class='num'>21 億美元</span>高溢價併購，把輕資產模式往重資產與商譽風險推</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>上半年花大錢買礦業軟體幾乎全變商譽，10 月底又砸 <span class='num'>14 億美元</span>把百年經銷商買回來直營，短期不只沒辦法貢獻顯著獲利，還會稀釋製造本業毛利率並墊高庫存負擔。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>跨年度併購紀律查核（RPMGlobal）：</strong>2026 年 2 月以 <span class='num'>7.33 億美元</span>淨現金收購澳洲礦業軟體商 RPMGlobal，但標的有形資產（含現金）減負債僅 <span class='num'>0.40 億美元</span>，高達 <span class='num'>5.46 億美元</span>全數掛帳商譽（占收購淨價 <span class='num'>74.5%</span>）、另有 <span class='num'>2 億美元</span>無形資產；且 10-Q 坦承「就算年初就併表，對合併財報也沒有重大影響」。別忘了資源產業部門過去歷史上就已經減損過 <span class='num'>21 億美元</span>商譽。</li>
+<li><strong class='leadin'>收購經銷商 Fabick：</strong>2026 年 10 月 31 日交割，先付現金 <span class='num'>12.4 億美元</span>、保留期後再付約 <span class='num'>1.65 億美元</span>（合計 <span class='num'>14.05 億美元</span>），另抵銷原有貿易與融資應收帳款。原本 CAT 靠獨立經銷商扛庫存與門市成本，收回直營後（參考日本直營經銷商先例）將把低毛利零售營運與存貨風險併回自家帳上。</li>
+</ul>
+<div class='st-source'>出處：CAT_2026-02-13_10-K.pdf p55；CAT_2026-11-04_10-Q.pdf p21～22、p52、p72</div>
+<h3 class='st-subhead'>4. <span class='badge tone-amber'>已知硬傷／已部分反映</span> <span class='num'>781 億</span>創紀錄訂單裡有超過 <span class='num'>326 億</span>要等一年以後，且管理層拒絕揭露雲端大客占比</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>天量訂單聽起來很壯觀，但超過四成要拖到 2028～2030 年才交貨，這段期間只要 AI 客戶延後建廠或砍單，現在收進來的訂金與未來營收都會反轉。</div></div>
+<ul class='main-list detail-block'>
+<li>合約期限超過 1 年的未履約訂單（RPO）達 <span class='num'>494 億美元</span>，但附註明確指出只有約三分之一（約 <span class='num'>165 億美元</span>）會在未來 12 個月完工認列，其餘近 <span class='num'>330 億美元</span>全排在一年以後。</li>
+<li>法說會上富國銀行（Wells Fargo）分析師直接追問「排到 2029、2030 年的發電產能裡，到底有多少是大型雲端巨頭（Hyperscalers）背書？」，執行長明確拒絕分類揭露；加上 11 月傳出德州開發商 OnePWR 把 1.7 吉瓦發電機訂單轉手給 Anthropic，代表長約客戶結構裡確實混有中小型開發商，存在轉手或信用波動風險。</li>
+</ul>
+<div class='st-source'>出處：CAT_2026-11-04_10-Q.pdf p14、p73；Caterpillar (CAT) Q3 2026 Earnings Call Transcript.pdf p14～15</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣</span></h3>
+<h3 class='st-subhead'>1. 年增邊際毛利率仍高達 <span class='num'>38.97%</span>（已入帳硬證據）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>雖然第三季毛利率比第二季微降，但跟去年同期比，每多賣 <span class='num'>1 美元</span>機器與發電設備，扣掉關稅退款後仍能多賺近 39 美分毛利，遠高於去年 <span class='num'>30.2%</span> 的平均水準，證明漲價權與發電高毛利組合確實在發威。</div></div>
+<ul class='main-list detail-block'>
+<li>2026Q3 機器與能源銷售年增 <span class='num'>29.28 億美元</span>，扣掉 <span class='num'>1.28 億美元</span>關稅退款後的真實毛利年增 <span class='num'>11.41 億美元</span>，邊際毛利率達 <span class='num'>38.97%</span>。</li>
+</ul>
+<div class='st-source'>出處：CAT_2026-11-04_10-Q.pdf p3、p13</div>
+<h3 class='st-subhead'>2. Cat Financial 放款資產品質處於 1998 年以來最佳水準</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>外界常擔心高利率會引爆營建客戶倒帳潮，但目前實帳數據顯示客戶還款狀況極佳，沒有系統性信用惡化跡象。</div></div>
+<ul class='main-list detail-block'>
+<li>第三季放款逾期率僅 <span class='num'>1.31%</span>（年減 16 個基點），為 1998 年以來最低；經銷商貸款組合的呆帳（Non-accrual）金額為零，且租約到期後客戶買斷設備的比例高於歷史平均。</li>
+</ul>
+<div class='st-source'>出處：CAT_2026-11-04_10-Q.pdf p45；Caterpillar (CAT) Q3 2026 Earnings Call Transcript.pdf p7</div>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1. 自由現金流（FCF）的雙重水分：</strong>客戶預付款 <span class='num'>40 億</span> ＋ 賣應收給自家金融子公司 <span class='num'>27 億</span>【成長期過渡現象，但具反轉風險】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>製造本業表面上自由現金流很漂亮，但如果把「客戶先付的訂金」拿掉、再看合併報表裡被存貨與應收帳款吃掉的現金，真實造血能力打了不少折扣。</div></div>
+<ul class='main-list detail-block'>
+<li>製造本業（MP&amp;E）前九個月自由現金流 <span class='num'>95.25 億美元</span>中，有 <span class='num'>40.02 億美元</span>（占 <span class='num'>42.0%</span>）來自客戶預付款大增（帳上合約負債總額 9 個月暴增 <span class='num'>86.1%</span> 至 <span class='num'>87.06 億美元</span>，其中 <span class='num'>33.77 億美元</span>藏在長期其他負債裡）；再扣掉股票報酬 <span class='num'>2.27 億美元</span>後，前九個月不含訂金的真實 FCF 僅 <span class='num'>52.96 億美元</span>。</li>
+<li>同時，前九個月存貨大增吃掉 <span class='num'>41.18 億美元</span>、合併應收帳款吃掉 <span class='num'>37.61 億美元</span>（合計吃掉 <span class='num'>78.79 億美元</span>）；製造本業表面上應收只吃 <span class='num'>11.46 億美元</span>，是因為把超過 <span class='num'>27.28 億美元</span>的貿易應收轉賣給自家金融子公司 Cat Financial（合併沖銷欄應收轉列達 <span class='num'>79.42 億美元</span>，比去年底多 <span class='num'>15.62 億美元</span>），靠 Cat Financial 對外發債（前九月淨增借逾 <span class='num'>22.8 億美元</span>、11 月 13 日再發 <span class='num'>10 億美元</span>債，槓桿比已達 <span class='num'>8.01 倍</span>，上限 <span class='num'>10 倍</span>）來墊錢。</li>
+<li>另外，應付帳款裡透過銀行延後付款的「供應商融資計畫（Supplier Finance）」餘額也從 <span class='num'>9.36 億美元</span>升至 <span class='num'>11.90 億美元</span>。</li>
+<li><strong class='leadin'>性質判定：</strong>在發電大單擴產期，先收訂金並拉高存貨備料屬「成長期過渡現象」，不是財務造假；但一旦新訂單放緩、開始交貨沖回訂金，自由現金流會出現明顯回落。</li>
+</ul>
+<div class='st-source'>出處：CAT_2026-11-04_10-Q.pdf p11、p14、p52、p70、p81～83</div>
+<h3 class='st-subhead'>2. 關稅退款已先美化獲利 <span class='num'>0.86 美元</span>，但 <span class='num'>11.95 億</span>應收退款「收現遙遙無期」【一次性帳面順風】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>今年前九個月每股獲利裡有 <span class='num'>0.86 美元</span>是還沒進口袋的關稅退款，現金回收全看美國海關臉色，不能當成常態賺錢能力。</div></div>
+<ul class='main-list detail-block'>
+<li>美國最高法院 2026 年 2 月判 IEEPA 關稅違法後，公司今年已認列 <span class='num'>5.20 億美元</span>退款沖減銷貨成本（Q2 認列 <span class='num'>3.92 億</span>、Q3 認列 <span class='num'>1.28 億</span>，合計貢獻稅後 EPS 約 <span class='num'>0.86 美元</span>），使 Q3 調整後 EPS 從 <span class='num'>6.99 美元</span>墊高到 <span class='num'>7.20 美元</span>才勉強打敗共識。</li>
+<li><strong class='leadin'>但 10-Q 附註明確寫道：</strong>帳上總計 <span class='num'>11.95 億美元</span>的進口溢付應收退款（長期 <span class='num'>10.0 億美元</span> ＋ 流動 <span class='num'>1.95 億美元</span>，去年底原已有 <span class='num'>3.77 億美元</span>）須待美國海關（CBP）逐案審核，回收時點完全不確定，代表這筆獲利目前多數只是「紙上富貴」。</li>
+</ul>
+<div class='st-source'>出處：CAT_2026-11-04_10-Q.pdf p12～13</div>
+<h3 class='st-subhead'>3. 實付現金所得稅低於帳面稅率，遞延稅資產正快速消耗【短期現金流順風消退】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>過去一年公司實際繳給政府的現金稅率不到兩成，比損益表帳面少繳好幾億美元，但這項紅利正隨遞延稅資產縮水而逐步減少。</div></div>
+<ul class='main-list detail-block'>
+<li>2025 年損益表帳面稅費 <span class='num'>27.68 億美元</span>（帳面稅率 <span class='num'>23.98%</span>），但實際現金繳稅僅 <span class='num'>22.06 億美元</span>（現金稅率 <span class='num'>19.11%</span>），相差 <span class='num'>5.62 億美元</span>。</li>
+<li>2026 年前九個月遞延所得稅費用轉為正數 <span class='num'>6.30 億美元</span>（去年同期 <span class='num'>3.00 億美元</span>），帳上非流動遞延所得稅資產從 <span class='num'>28.82 億美元</span>降至 <span class='num'>22.35 億美元</span>，代表未來的現金繳稅率將逐步向帳面 <span class='num'>23%</span> 靠攏。</li>
+</ul>
+<div class='st-source'>出處：CAT_2026-02-13_10-K.pdf p100～102；CAT_2026-11-04_10-Q.pdf p7、p11</div>
+<h3 class='st-subhead'>4. GAAP 與 Non-GAAP 差距不大，但庫藏股回購效率極差【結構性資本配置扣分】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>CAT 的財報調整口徑相對乾淨（不像軟體股愛排除巨額股票報酬），真正的股東價值流失不在會計美化，而在「高價盲目買回庫藏股」。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月股票報酬費用（SBC）僅 <span class='num'>2.27 億美元</span>（占營收 <span class='num'>0.39%</span>），GAAP 稀釋 EPS <span class='num'>20.36 美元</span>與調整後 <span class='num'>20.91 美元</span>差距僅 <span class='num'>2.6%</span>（主要是重整與出售非美業務損失），算相當誠實。</li>
+<li>真正的暗坑是前九個月砸 <span class='num'>77.94 億美元</span>現金（含回購稅），期末流通股數僅淨減少 <span class='num'>769.3 萬股</span>（加計 10 月 ASR 補收 <span class='num'>40 萬股</span>為 <span class='num'>809.3 萬股</span>），每淨消滅 1 股實花 <span class='num'>963.04 美元</span>，相較現價 <span class='num'>574.87 美元</span>等於在高檔多付了 <span class='num'>67.5%</span>。</li>
+</ul>
+<div class='st-source'>出處：CAT_2026-11-04_10-Q.pdf p5、p7、p11、p27～28</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>Claude 的最傷情境（<span class='num'>395 美元</span>、較現價跌 <span class='num'>31.2%</span>）已經涵蓋「2027 年展望踩雷」的風險，但不夠痛的地方在於——它仍假設 2027 年獲利有成長（<span class='num'>27.25 美元</span>）；如果遇到真正的工業景氣循環修正，CAT 歷史上 EPS 很容易回吐兩到三成以上。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史真實景氣反轉對照：</strong></li>
+<li><strong class='leadin'>2012～2016 礦業與大宗商品寒冬：</strong>營收從 <span class='num'>658 億美元</span>腰斬至 <span class='num'>385 億美元</span>（<span class='num'>-41%</span>），EPS 從約 <span class='num'>8.5 美元</span>摔至虧損，股價波段最大跌幅約 <span class='num'>50%</span>。</li>
+<li><strong class='leadin'>2018 貿易戰與去庫存憂慮：</strong>當年獲利創高，但市場預期景氣見頂，股價仍從高點快速回檔 <span class='num'>25%</span>～<span class='num'>30%</span>。</li>
+<li><strong class='leadin'>2020 疫情休克：</strong>營收跌至 <span class='num'>417 億美元</span>、EPS 較 2019 年腰斬，股價數週內急跌 <span class='num'>35%</span>～<span class='num'>40%</span>。</li>
+<li><strong class='leadin'>注意：</strong>CAT 現價 <span class='num'>574.87 美元</span>已經比 2026 年 6 月底收盤高點（<span class='num'>1,064.90 美元</span>）先跌了 <span class='num'>46.0%</span>，因此下方三層情境同時列出「相較現價跌幅」與「從年中高點累計跌幅」，避免過度悲觀：</li>
+<li><strong class='leadin'>第一層【中度反轉】：</strong><span class='num'>412.50 美元</span>（較現價 <span class='num'>-28.2%</span>｜自高點累計 <span class='num'>-61.3%</span>）</li>
+<li><strong class='leadin'>算式：</strong>EPS 下修 <span class='num'>7.9%</span> 至 <span class='num'>27.50 美元</span> × 保守倍數 <span class='num'>15.0 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>1 月底公布 2027 年營收展望僅 <span class='num'>+3%</span>～<span class='num'>+5%</span>（明顯低於共識 <span class='num'>11.4%</span>），營建去庫存拖長、發電擴產節奏不如預期，市場把 AI 溢價徹底拔光。</li>
+<li><strong class='leadin'>第二層【標準循環修正】：</strong><span class='num'>343.00 美元</span>（較現價 <span class='num'>-40.3%</span>｜自高點累計 <span class='num'>-67.8%</span>）</li>
+<li><strong class='leadin'>算式：</strong>EPS 下修 <span class='num'>17.9%</span> 至 <span class='num'>24.50 美元</span> × 景氣修正倍數 <span class='num'>14.0 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>高利率拖累全球非住宅營建與礦業資本支出轉弱，加上 AI 資料中心發電下單進入消化期、訂金停止流入，獲利回吐至 2024～2026 中段水準。</li>
+<li><strong class='leadin'>第三層【戴維斯雙殺（極端尾部風險）】：</strong><span class='num'>234.00 美元</span>（較現價 <span class='num'>-59.3%</span>｜自高點累計 <span class='num'>-78.0%</span>）</li>
+<li><strong class='leadin'>算式：</strong>EPS 砍 <span class='num'>34.7%</span> 至 <span class='num'>19.50 美元</span>（退回 2025 年實際獲利水準）× 歷史低谷 <span class='num'>12.0 倍</span>（大摩統計歷史區間下緣 11～<span class='num'>12 倍</span>）。</li>
+<li><strong class='leadin'>觸發條件：</strong>美國與全球同步陷入實質經濟衰退、大宗商品大跌且 AI 資本支出集體急凍，引發全面砍單與經銷商恐慌拋庫存。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <h3 class='st-subhead'>1. 現在買不買（賠率與倉位態度）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賠率對比：</strong>現價 <span class='num'>574.87 美元</span>，就算 1 月底 2027 展望達標、換季後回到過熱上緣 600～<span class='num'>650 美元</span>，短中期上漲空間僅 <span class='num'>+4.4%</span>～<span class='num'>+13.1%</span>；但萬一 2027 展望低於預期，往中樞（<span class='num'>491 美元</span>）要跌 <span class='num'>-14.6%</span>，往中度反轉（<span class='num'>412.5 美元</span>）要跌 <span class='num'>-28.2%</span>。往上肉太少、往下痛感大，賠率不划算。</li>
+<li><strong class='leadin'>操作態度：</strong>【等正常回檔小試】。現在不急著追買；若原本已有持股（成本夠低），可續抱觀察 1 月底財報，但絕不在現價加碼。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 壓測後的雙軌進場區（嚴守由下往上順序：</strong>恐慌加碼 &lt; 試單 ≤ 中樞 &lt; 過熱賣）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>【可觸及的試單區】：</strong>455～<span class='num'>488 美元</span>（對應現分母 15.2～<span class='num'>16.3 倍</span>、換季後 2027 分母 14.4～<span class='num'>15.5 倍</span>；較現價回檔 <span class='num'>15.1%</span>～<span class='num'>20.9%</span>）</li>
+<li><strong class='leadin'>白話推導：</strong>就在壓測中樞 <span class='num'>491 美元</span>正下方、Claude 合理偏便宜區間上半部。CAT 11 月 20 日才剛跌到 <span class='num'>510.45 美元</span>，只要美股 AI 族群再震盪一次或財報前資金避險，<span class='num'>15%</span> 左右的正常回檔完全買得到。</li>
+<li><strong class='leadin'>倉位與控風險：</strong>進場只放目標倉位的 1/4～1/3，靠下方「早期先跑紅線」嚴格控風險，不硬扛基本面反轉。</li>
+<li><strong class='leadin'>遠距試單防踏空條件（因試單上緣低於現價 <span class='num'>15.1%</span>）：</strong>會差這麼多是因為現價仍比合理中樞貴 <span class='num'>17.1%</span>。如果股價一路強勢不回頭，只要 1 月底 Q4 財報同時滿足「2027 年營收展望 ≥ <span class='num'>+13%</span> 且財報後 2027 全年 EPS 共識上修至 <span class='num'>34 美元</span>以上」（屆時 <span class='num'>16.45 倍</span>中樞會自然上移至 <span class='num'>560 美元</span>附近），就不必死等 <span class='num'>488 美元</span>，可改照上修後的新中樞重新評估試單價。</li>
+<li><strong class='leadin'>【極端恐慌／敢加碼區（撿屍備案，不一定等得到）】：</strong>360～<span class='num'>405 美元</span>（對應現分母 12.1～<span class='num'>13.6 倍</span>；若 EPS 被砍至 <span class='num'>24.5 美元</span>則約 14.7～<span class='num'>16.5 倍</span>；較現價回檔 <span class='num'>29.5%</span>～<span class='num'>37.4%</span>）</li>
+<li><strong class='leadin'>白話推導：</strong>涵蓋 Claude 最傷價（<span class='num'>395 美元</span>）與壓測中度反轉（<span class='num'>412.5 美元</span>）下方，等於提前把「景氣修正＋獲利打折」先算進股價裡。這是大盤系統性崩盤時的加碼備案，不當成首次進場前提。</li>
+</ul>
+<h3 class='st-subhead'>3. 兩種賣出時機</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>【賺錢賣（過熱分批出場區）】：</strong>600～<span class='num'>650 美元</span>（對應現分母 20.1～<span class='num'>21.8 倍</span>、明年 1 月換季後 19.0～<span class='num'>20.6 倍</span>，貼近歷史正常高點與大摩統計區間上緣 <span class='num'>22 倍</span>；較現價 <span class='num'>+4.4%</span>～<span class='num'>+13.1%</span>）。只要股價反彈進此區間且 2027 年共識沒同步大上修，建議分批逢高減碼落袋。</li>
+<li><strong class='leadin'>【認錯／避險賣（早期先跑紅線，按時間順序，中了就減碼或走人，不等跌爛）】：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 【2027 年 1 月下旬｜小松 Q3 財報（估 1/28～1/29）】：</strong>日本同業小松若下修北美營建或全球礦業需求展望，且確認終端機台開工率轉弱，代表 CAT 占 <span class='num'>56%</span> 營收的傳統本業確定轉涼，預先減碼避險。</li>
+<li>2. 【2027 年 1 月底～2 月初｜CAT Q4 財報與 2027 展望（估 1/28～2/4）】：若 2027 年營收成長展望低於 <span class='num'>+6%</span>（低於公司 <span class='num'>6%</span>～<span class='num'>9%</span> 長期下緣），或 Q4 營收低於 <span class='num'>191 億美元</span>、扣關稅退款後的調整後 EPS 低於 <span class='num'>6.46 美元</span>，立刻減碼一半以上。</li>
+<li><strong class='leadin'>3. 【2027 年 2 月初｜新訂單與康明斯財報（估 2/5）】：</strong>若 CAT 第四季粗算接單比（新接訂單 ÷ 機器引擎銷售）跌破 <span class='num'>1.0 倍</span>（代表 <span class='num'>781 億美元</span>訂單餘額開始縮小），或同業康明斯下修資料中心發電展望，代表最核心的 AI 電力成長論點破功，果斷清倉或大幅撤退。</li>
+<li><strong class='leadin'>4. 【2027 年 2 月中旬｜2026 全年 10-K 年報】：</strong>若客戶預付款（合約負債）開始淨流出且不含訂金的製造本業自由現金流大幅萎縮，或 Fabick 併表後大幅拖累毛利率、保固負債增速仍高於營收兩倍，嚴格執行減碼紀律。</li>
+</ul>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_CAT_qa_v2';
+  const TOTAL_QA = 42;
+  const TICKER = 'CAT';
+  const VAL_META = {"current": 574.87, "cheap": 433.13, "mid": 490.89, "hot": 567.91, "label": "過熱區", "note": "中樞採剔除 2025 熱潮年的歷史中位數 16.45 倍；現價僅高過熱線 1.2%，1 月財報後換季分母升至 $31.56 即退回合理偏貴", "scenarios": [{"name": "最傷情境 (14.51x)", "price": "$395.34", "diff": "-31.2%", "tone": "red"}, {"name": "合理中樞 (16.45x)", "price": "$490.89", "diff": "-14.6%", "tone": "blue"}, {"name": "最好情境 (17.95x)", "price": "$567.66", "diff": "-1.3%", "tone": "blue"}, {"name": "華爾街目標中位", "price": "$792.50", "diff": "+37.9%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 574.87, "panic_low": 360, "panic_high": 405, "entry_low": 455, "entry_high": 488, "mid": 490.89, "sell_low": 600, "sell_high": 650};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
