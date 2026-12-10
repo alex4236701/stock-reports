@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>NVDA 投資研究閱讀儀表板｜NVIDIA Corporation</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="NVDA.html" selected>NVDA — NVIDIA Corporation</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">NVDA</span>
+        <span class="co-name">NVIDIA Corporation</span>
+        <span class="badge tone-green" id="hdrZoneBadge">便宜區</span>
+        <span class="co-sub">AI 工廠總包商，掌握資料中心 GPU、網路與 CUDA 生態霸權｜2026-12-10（第 1–4 階段 12/10 同步更新 ＋ 反方壓測）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (11)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (41)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">基準股價（12/09 收盤）</div>
+          <div class="kpi-val">$132.82</div>
+          <div class="kpi-sub">距 10/06 高點 $239.24 回檔 44.5%｜市值約 $3.19 兆</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（FY27 Q3）</div>
+          <div class="kpi-val">$1,158 億</div>
+          <div class="kpi-sub">年增 103%｜資料中心 $1,076 億（+110%，占 92.9%）</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">調整後毛利率（Q3 / Q4 指引）</div>
+          <div class="kpi-val">74.9%</div>
+          <div class="kpi-sub">Q4 財測降至 71%–72% 谷底｜FY28 目標回升至 72%–73%</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">過去四季自由現金流</div>
+          <div class="kpi-val">$1,485.7 億</div>
+          <div class="kpi-sub">占市值 4.66%｜前九月營運資金淨卡 $468 億、應收 $810 億</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">9.10 倍</div>
+          <div class="kpi-sub">分母 EPS $14.59（+73.9%）｜比便宜線 13.50x 低 32.5%</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">表外承諾與擔保總額</div>
+          <div class="kpi-val">$6,680 億</div>
+          <div class="kpi-sub">供應與租約 $5,180 億＋客戶擔保 $1,180 億＋新雲端 $320 億</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$132.82</span>
+            <span class="badge tone-amber" id="valZoneBadge">便宜區</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $132.82</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $196.90</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$246.12</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $295.35</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:2.0%">
+          <div class="pin-tag" id="valCurPinTag">現價 $132.82</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:18.9%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:52.6%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:28.4%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:18.9%">$196.90</div>
+        <div class="ruler-tick mid-tick" style="left:45.3%">▲ 中樞 $246.12</div>
+        <div class="ruler-tick" style="left:71.6%">$295.35</div>
+      </div>
+      <div class='val-note'>中樞採 AMD 與博通每 1% 成長平均倍數（0.2283x）乘輝達 73.9% 成長得 16.87x，因內控與調查不給溢價；65 位分析師目標中位 $230（15.77x）</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">財報最傷情境 (8.60x)</div>
+              <div class="sc-price">$113.68</div>
+              <div class="sc-diff">-14.4%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">便宜線門檻 (13.50x)</div>
+              <div class="sc-price">$196.90</div>
+              <div class="sc-diff">+48.2%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (16.87x)</div>
+              <div class="sc-price">$246.12</div>
+              <div class="sc-diff">+85.3%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">財報最好情境 (18.15x)</div>
+              <div class="sc-price">$283.11</div>
+              <div class="sc-diff">+113.2%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-blue">操作態度</span>
+            <strong class="st-verdict-text">現價可小額分批試單（嚴守紅線；動用目標倉位 1/4–1/3，2 月底關卡過關前不重倉）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-09 收盤 $132.82｜已自 10/06 歷史高點 $239.24 回檔 44.5%（距壓測中樞 +43.1%）</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$90–$105</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$118–$135</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$190.00</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$235–$265+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:26.6%">
+          <div class="pin-tag" id="stCurPinTag">現價 $132.82</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:5.4%"></div>
+          <div class="r-zone r-panic" style="width:7.4%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:6.4%"></div>
+          <div class="r-zone r-cheap" style="width:8.4%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:49.6%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:22.8%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:9.1%">$90–105</div>
+        <div class="ruler-tick green-tick" style="left:23.5%">$118–135</div>
+        <div class="ruler-tick mid-tick" style="left:54.9%">▲ 中樞 $190.00</div>
+        <div class="ruler-tick red-tick" style="left:77.2%">$235+</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$90 – $105</div>
+          <div class="az-sub">6.2–7.2x｜反映中度反轉至標準循環修正的撿屍備案（-21%~-32%）</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">可觸及試單區</div>
+          <div class="az-price mono">$118 – $135</div>
+          <div class="az-sub">8.1–9.3x｜現價已在區間上緣，分批小倉試單合計不逾 1/3 倉</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$190.00</div>
+          <div class="az-sub">13.0x｜下修原中樞 23% 反映治理折價與同業失真（距現價 +43.1%）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$235 – $265</div>
+          <div class="az-sub">16.1–18.2x｜回到前波高點與博通倍數區，治理陰霾散去分批獲利了結</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$105.40</strong>
+          <span class="crash-diff">現價 -20.6%（高點 -55.9%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$89.30</strong>
+          <span class="crash-diff">現價 -32.8%（高點 -62.7%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$64.20</strong>
+          <span class="crash-diff">現價 -51.7%（高點 -73.2%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>季報揭露美國政府安全許可（USG Clearances）遭合規審查，且美國區藏有一家「母公司受出口限制」客戶，正踩 2027-01-10 黑名單子公司新規紅線。</li><li>生態系股權與可轉債總曝險達 <span class='num'>$1,178.9 億</span>，衍生品已先虧 <span class='num'>$8.29 億</span>；<span class='num'>$1,180 億</span>客戶信用擔保求償順位落後其他債權人，且 Groq 與 Poolside 砸 <span class='num'>$236 億</span>買授權挖角零營收、占商譽 <span class='num'>74.5%</span>。</li><li>Q3 在高點均價 <span class='num'>$220.37</span> 狂買 <span class='num'>$220 億</span>庫藏股（單季浮虧 <span class='num'>39.7%</span>），前九月每淨消滅 1 股實花 <span class='num'>$276.39</span>；Q4 財測新增營收邊際毛利率驟降至 <span class='num'>44.0%</span>，須防毛利谷底破防。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>本業爆發力與獲利含金量兼具：FY27 Q3 營收 <span class='num'>$1,158 億</span>（年增 <span class='num'>103%</span>），Vera Rubin 首季放量近 <span class='num'>$200 億</span>，公司將 FY28 營收成長目標從 <span class='num'>70%</span> 上調至約 <span class='num'>75%</span>（約 <span class='num'>$7,414 億</span>）。</li><li>CUDA 軟體生態（逾 750 萬開發者）與網路整櫃優勢穩固，帳面營業利益率達 <span class='num'>66.9%</span> 居同業之冠，且調整後 EPS 已納入股票報酬，獲利口徑比對手更乾淨。</li><li>現價 <span class='num'>9.10 倍</span>遠期本益比已高度定價治理折價：就算明年獲利砍三成三（零成長），現價仍落在便宜線附近；反推市場僅要求未來十年自由現金流年增 <span class='num'>8.28%</span>。</li><li>內部人嚴禁質押股票（無斷頭踩踏風險），帳上客戶預收貨款達 <span class='num'>$285 億</span>，且仍有 <span class='num'>$2,273 億</span>庫藏股買回額度計畫於 FY28 底前用完。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>高層內控重大缺失（四項均出在高層，檢舉專線曾壓案）導致 10-Q 延後申報；SEC、司法部、商務部與多州正調查出口管制與揭露，台灣單一客戶出貨恐遭重大罰款，標普亦將 AA 評等列入負面觀察。</li><li>客製晶片加速瓜分頂尖實驗室增量：博通將 FY27 AI 營收目標調升至 <span class='num'>$1,250 億</span>，Google 對外擴大賣 TPU、傳 Meta 洽談數百億美元租約，輝達成長正由翻倍放緩（Q4 換回 13 週季增約 <span class='num'>4.2%</span>）。</li><li>記憶體漲價壓低短線獲利：Q4 毛利率指引降至 <span class='num'>71%</span>–<span class='num'>72%</span>（新增營收邊際毛利率驟降至 <span class='num'>44.0%</span>），考驗 FY28 能否如期彈回 <span class='num'>72%</span>–<span class='num'>73%</span>。</li><li>營運資金與表外槓桿龐大：前九月營運資金淨卡 <span class='num'>$468 億</span>、應收帳款翻倍至 <span class='num'>$810 億</span>（提供最長一年放帳），加上 <span class='num'>$5,180 億</span>採購租約承諾與 <span class='num'>$1,180 億</span>客戶信用擔保，景氣反轉時彈性受限。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-10</div><div class="tl-event">黃仁勳赴美國眾議院情報委員會機密聽證（不公布逐字稿，觀察後續是否追加傳票或移送司法部）</div></div><div class="tl-item"><div class="tl-date">2027-01-10</div><div class="tl-event">美國商務部「實體清單持股五成以上子公司同受管制」新規暫緩期屆滿生效</div></div><div class="tl-item"><div class="tl-date">2027-01-27～02-04</div><div class="tl-event">微軟、Meta、Alphabet、亞馬遜與 AMD（02-02 估）財報，檢視大客戶資本支出與 TPU 外溢進度</div></div><div class="tl-item"><div class="tl-date">2027-02-17</div><div class="tl-event">美國商務部遠端存取新規（境外機房租晶片給中企需許可）90 天緩衝期到期</div></div><div class="tl-item"><div class="tl-date">2027-02-23（前）</div><div class="tl-event">標普（S&amp;P）對輝達 AA 信用評等列入負面觀察的 90 天期限到期</div></div><div class="tl-item"><div class="tl-date">2027-02-24（估）</div><div class="tl-event">輝達 FY27 Q4 財報與 FY28 Q1 營收／毛利率指引，同步揭曉 10-K 年報內控缺失是否補救完成</div></div><div class="tl-item"><div class="tl-date">2027-03-03</div><div class="tl-event">博通下一季財報（追蹤客製晶片客戶擴張與 AI 營收動能）</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>輝達生意強到誇張，但治理和調查風波還在擴大。第一，最新一季營收 <span class='num'>1,158 億美元</span>、年增 <span class='num'>103%</span>，季報和新聞稿數字一致，好消息。第二，黃仁勳辭職 <span class='num'>10 天</span>又復職，季報承認高層有內控重大缺失，台灣出貨可能被重罰，壞消息。第三，公司簽了 <span class='num'>5,180 億美元</span>採購與租約承諾、替客戶擔保 <span class='num'>1,180 億</span>，景氣一轉就是包袱，壞消息。第四階段不該給滿倍數。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>兩家對手是 AMD（AMD，賣同類通用 AI 晶片）和博通（AVGO，替大客戶做客製 AI 晶片），搶的都是 AI 資料中心的晶片訂單。輝達對 AMD 幾乎全贏，對博通輸多贏少。第一，利潤率三家最高、研發金額是兩家的兩倍半以上，好事。第二，頂尖 AI 實驗室的新增算力越來越多交給客製晶片，壞事。第三，經營團隊風險三家最高，季報又承認高層內控缺失，壞事。第四階段給的倍數（股價是獲利的幾倍）可比 AMD 高，但不該比博通高太多。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>輝達這季生意很強，股價下跌比較可能是市場在怕調查和董事會的可信度。第一，營收 <span class='num'>1,158 億美元</span>，比預期多 <span class='num'>6%</span>，明年成長目標拉到 <span class='num'>75%</span>，好消息。第二，12 月 9 日交給證管會的季報承認高層內控出大漏洞，輝達還可能因一位客戶的台灣出貨被重罰，壞消息。第三，前九個月有 <span class='num'>468 億美元</span>淨卡在應收、存貨等營運項目，壞消息。明年每股盈餘預估上修約 <span class='num'>5%</span>，但風險變大，本益比不該給高。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>輝達現價 <span class='num'>132.82 美元</span>在便宜區，比便宜線低三成三。便宜低於 196.90、合理 196.90 到不到 295.35、過熱 <span class='num'>295.35 美元</span>以上，中樞 <span class='num'>246.12 美元</span>。第一，明年獲利預估沒被砍，AMD 股價又漲，中樞比 11 月版高約 <span class='num'>7%</span>。第二，季報承認內控重大缺失，台灣出貨可能因違反出口管制被重罰，所以不給溢價。第三，博通的客製晶片在搶同一批大客戶的預算，輝達成長在放慢。三區前提：每 <span class='num'>1%</span> 成長只付和對手一樣的倍數，而且獲利照分析師預估兌現。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">1、表外承諾（不在資產負債表上、但已答應…</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">2、新雲端合約承諾 320 億，和最多 …</a><a class="toc-link" href="#s1-sec-9" data-target="s1-sec-9">3、三成撐得住的前提是需求照公司說的長，…</a><a class="toc-link" href="#s1-sec-10" data-target="s1-sec-10">4、季報說，季後到 12 月 7 日又新…</a><a class="toc-link" href="#s1-sec-11" data-target="s1-sec-11">另外查的兩件</a><a class="toc-link" href="#s1-sec-12" data-target="s1-sec-12">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>NVDA 快速看懂　第1階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：NVDA_快速看懂_第1階段_2026-11-26.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-11-26，股價用 2026-11-25 美股收盤 149.30 美元；11-26 感恩節休市。2026-12-10 把寫完後的大事整合進重點卡和各題，股價另補 2026-12-09 收盤 132.82 美元，其他數字照原查詢日）</li><li>財年對照：輝達會計年度從每年 2 月初到隔年 1 月底（例如 2027 會計年度＝2026 年 2 月到 2027 年 1 月）；這次用的最新一季是 2027 會計年度第三季（2026 年 7 月 27 日到 10 月 25 日）。</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>輝達生意強到誇張，但治理和調查風波還在擴大。第一，最新一季營收 <span class='num'>1,158 億美元</span>、年增 <span class='num'>103%</span>，季報和新聞稿數字一致，好消息。第二，黃仁勳辭職 <span class='num'>10 天</span>又復職，季報承認高層有內控重大缺失，台灣出貨可能被重罰，壞消息。第三，公司簽了 <span class='num'>5,180 億美元</span>採購與租約承諾、替客戶擔保 <span class='num'>1,180 億</span>，景氣一轉就是包袱，壞消息。第四階段不該給滿倍數。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>輝達（NVIDIA，代號 NVDA）是黃仁勳 1993 年和夥伴一起創立的公司，1999 年發明 GPU（圖形處理器，一次能同時算很多小題目的晶片），很長一段時間被當成「做遊戲顯示卡的公司」。2006 年它推出 CUDA（讓工程師能用 GPU 寫一般程式的開發工具），等於把顯示卡變成通用計算機；2012 年用它的 GPU 訓練的 AlexNet（一個影像辨識神經網路）贏了影像辨識比賽，AI 熱潮從那裡開始。到 2026 會計年度（到 2026 年 1 月底），資料中心已占營收快九成。現在的輝達比較像「AI 工廠的總包商」：晶片、網路、整櫃機器、軟體一起賣。</p>
+<p class='body-para'>最大的轉折發生在 2026 年 11 月，而且是人的問題，不是生意的問題。紐約時報 10 月 29 日報導，美國官員認為一位和黃仁勳很親近的新加坡資料中心業者 Megaspeed（輝達的客戶之一）的前高管，是中國情報人員，而且可能把輝達晶片轉運到中國。黃仁勳 11 月 8 日向員工承認和這位前高管有婚外情，董事會同日開始獨立調查；11 月 12 日他辭去執行長和董事，財務長 Colette Kress 代理執行長。11 月 22 日董事會又一致決議讓他復職，公司公告說參考了「美國政府高層的意見」，確認他回任沒有國安風險。公司 11 月 23 日宣布他復職的同一天，商務部把 Megaspeed 和東南亞另外六家公司列進出口黑名單（實體清單），賣美國技術給它們要先拿許可、原則上不准。12 月 4 日公司說季報來不及交，12 月 9 日補交，承認高層有內控重大缺失（細節見第 5 題）。</p>
+<p class='body-para'>股價跟著坐雲霄飛車。10 月 6 日收在歷史高點 <span class='num'>239.24 美元</span>，11 月 20 日跌到 <span class='num'>125.53 美元</span>，整整少了快一半。那天單日跌 <span class='num'>14%</span>，因為媒體報導 SEC（美國證券交易委員會）在查輝達的會計和揭露有沒有誤導投資人（公司沒證實），同時整個 AI 股大跌，那斯達克那天跌 <span class='num'>5.2%</span>。11 月 23 日宣布復職，股價單日漲 <span class='num'>31.5%</span>，接下來兩天又跌 <span class='num'>5.9%</span> 和 <span class='num'>3.9%</span>，因為整個晶片股繼續被「AI 花的錢回不回得來」的疑慮賣壓。查詢日 2026 年 11 月 26 日（美股感恩節休市），股價用 11 月 25 日收盤 <span class='num'>149.30 美元</span>，市值約 3.61 兆美元。之後股價從 12 月 2 日到 8 日連跌五個交易日，中間 12 月 4 日收盤後公司說季報來不及交；12 月 9 日收 <span class='num'>132.82 美元</span>，比 11 月 25 日再少 <span class='num'>11%</span>，市值約 3.2 兆美元。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>輝達九成以上的營收來自資料中心，一半以上靠幾家大雲端的資本支出；新雲端和 AI 實驗室長最快，但財力較弱，而且沒有固定收的訂閱收入墊底。</div></div>
+<p class='lead-para'><strong class='leadin'>2026 年第一季起，輝達把營收改成兩大塊：</strong>資料中心、邊緣運算。資料中心再拆成「超大型雲端」（Hyperscale，指 AWS、微軟、Google 這類大型公有雲和 Meta 這類大型網路公司）和 ACI&amp;E（AI 雲、工業與企業，指專做 AI 算力出租的新雲端、各國政府、一般企業）。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>超大型雲端是最大的老客戶：</strong>2027 會計年度第三季（2026 年 7 月底到 10 月 25 日）營收 <span class='num'>601 億美元</span>，占全公司 <span class='num'>51.9%</span>，季增 <span class='num'>23%</span>。代理執行長在法說會說，這些大客戶自己的雲端營收已經連續六季加速，雲端業者手上的未完成訂單達 2.5 兆美元。客戶例子：Google Cloud（Google 的雲端出租服務）已經開賣用 Vera Rubin（輝達最新一代 AI 平台，2026 年 8 月開始量產出貨）組成的 A5X 雲端機器（A5X 是這款機器的型號）。這代表輝達的命脈還是綁在少數幾家大雲端的資本支出上。</li>
+<li><strong class='leadin'>ACI&amp;E 是長最快的新引擎：</strong>第三季營收 <span class='num'>475 億美元</span>，占 <span class='num'>41.0%</span>，年增 <span class='num'>195%</span>，差不多是上一年同季的三倍。成長來自 CoreWeave、Nebius（兩家都是新雲端公司）這類新雲端（專門蓋 AI 機房出租算力的新公司）大量拿到 Vera Rubin，還有頂尖 AI 實驗室開始自己蓋機房。公司說 2027 會計年度頂尖 AI 實驗室大約占資料中心營收 <span class='num'>15%</span>。代表客戶變分散了，但很多新客戶本身的財力比大雲端弱，第 5 題會回來講。</li>
+<li><strong class='leadin'>邊緣運算是落後的那個口袋：</strong>第三季 <span class='num'>82 億美元</span>，只占 <span class='num'>7.1%</span>。它季增 <span class='num'>14%</span>，比資料中心的 <span class='num'>21%</span> 慢。這塊包括遊戲顯示卡、工作站、汽車和機器人晶片。財務長說記憶體和整機漲價壓到一般消費者買電腦。2026 會計年度全年邊緣運算 <span class='num'>222 億美元</span>，占 <span class='num'>10.3%</span>；資料中心 <span class='num'>1,937 億美元</span>，占 <span class='num'>89.7%</span>。這塊再好也撐不起股價，看資料中心就好。</li>
+<li><strong class='leadin'>網路是藏在資料中心裡的第二個金礦：</strong>第三季網路設備營收超過 <span class='num'>210 億美元</span>，約占資料中心兩成。網路指把成千上萬顆 GPU 串成一台大電腦的交換器、網卡和線材。財報沒把網路單獨列一條，這數字是法說會說的。</li>
+<li><strong class='leadin'>沒有按月按年固定收的訂閱收入墊底：</strong>輝達幾乎都是一次賣斷的硬體，軟體授權（NVIDIA AI Enterprise）財報未單獨揭露。公司跟新雲端簽的合約可以分租金收入，但金額沒揭露。所以景氣轉壞時沒有訂閱收入墊底，營收會跟著客戶砍資本支出直接掉。</li>
+<li><strong class='leadin'>地區看起來美國最大，但要小心解讀：</strong>第三季按直接客戶總部所在地分，美國 <span class='num'>729 億美元</span>占 <span class='num'>62.9%</span>，台灣 <span class='num'>303 億</span>占 <span class='num'>26.2%</span>（多半是幫輝達組機櫃的代工廠）。中國含香港 <span class='num'>111 億</span>，占 <span class='num'>9.5%</span>。中國比上一年同季成長 <span class='num'>272%</span>，其中授權出貨的 Hopper（2022 年推出的上上代資料中心 GPU）<span class='num'>24 億美元</span>，其餘公司沒解釋。公司說之後不再出貨 Hopper 到中國，下季指引也不含中國資料中心運算營收。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>輝達只設計、不製造，從晶片包到整座機房，賣的東西變多，但也得替客戶扛電力、土地和資金的風險。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游全靠外包：</strong>輝達自己不蓋工廠，晶圓給台積電和三星做，記憶體跟海力士（韓國 SK 集團的記憶體公司）、美光、三星買，封裝用台積電的 CoWoS（把晶片和記憶體疊在一起的先進封裝），組裝找鴻海、緯創。第三季它又跟封測廠 Amkor、矽品、京元電和載板廠 IBIDEN、欣興等簽約擴產。</li>
+<li><strong class='leadin'>下游是兩層客戶：</strong>直接跟輝達下單的是組裝廠、代工廠和大雲端；真正用晶片的是雲端、AI 實驗室、企業和政府。第三季前三大直接客戶各占營收 <span class='num'>14%</span>、<span class='num'>11%</span>、<span class='num'>11%</span>，公司沒點名。科技媒體 The Information 2026 年 9 月分析，前三大可能包括戴爾、鴻海這類轉賣伺服器的組裝廠，SpaceX（馬斯克的太空公司）、Meta、微軟也可能在前幾名；這是推論，公司沒證實。</li>
+<li><strong class='leadin'>生活比喻是「蓋整座發電廠的統包商」：</strong>以前它像賣引擎的，現在連廠房設計、輸電線、控制系統一起包。最近它推出 DSX POD（貨櫃式 AI 機房產品），把整個 AI 機房做成貨櫃式模組先在工廠組好，公司說能把上線時間從幾個月縮到幾週。統包商的好處是每座廠能收的錢變多；公司說每一 GW（十億瓦，大約一座大型核電機組的發電量）機房能賣的輝達設備，從 Hopper（上上代）世代約 <span class='num'>180 億美元</span>，提高到 Vera Rubin（最新一代）約 <span class='num'>400 億美元</span>。壞處是它得替客戶張羅電力、土地甚至資金，風險也一起扛進來。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>CUDA 軟體生態讓客戶難換，市占仍是第一；但頂尖客戶都在分散到自研晶片，記憶體成本大漲時輝達也只能先吞，定價權沒有毛利率看起來那麼強。</div></div>
+<p class='lead-para'><strong class='leadin'>主要對手：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>AMD 在資料中心 GPU 正面對打：</strong>AMD 的 Instinct（AMD 的資料中心 GPU 產品名）系列和輝達搶同一群雲端和 AI 實驗室。搜尋 2025 年 11 月到 2026 年 11 月的新聞和兩家新聞稿，沒找到合作案。</li>
+<li><strong class='leadin'>博通在客製晶片和網路兩頭夾擊：</strong>博通幫 Google、Meta 等設計 ASIC（客戶自己量身訂做的 AI 晶片），也賣乙太網路交換晶片，和輝達的網路產品打。輝達的 NVLink Fusion 計畫拉了邁威爾、聯發科，沒有博通；同期新聞和兩家新聞稿也沒找到合作案。</li>
+<li><strong class='leadin'>Google 同時是大客戶和對手：</strong>Google 一邊向輝達大買 Vera Rubin，一邊把自己的 TPU（Google 自研的 AI 晶片）租給外部客戶。Anthropic（Claude 的開發商）2025 年 10 月簽下最多 100 萬顆 TPU，2026 年 4 月再加簽好幾 GW（十億瓦）。</li>
+<li><strong class='leadin'>華為只在中國：</strong>10-K 點名華為是 AI 晶片對手，但輝達現在等於退出中國資料中心市場（公司說之後不再出貨 Hopper 到中國，第 1 題的中國營收多半是其他產品），這個戰場暫時不在帳上。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>有數字證據的護城河：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>CUDA 生態是最深的護城河：</strong>10-K 說全球超過 750 萬名開發者用 CUDA（輝達的 GPU 開發工具） 和輝達的軟體工具，全球前 500 大超級電腦有 <span class='num'>78%</span> 用輝達的 GPU 或網路。工程師的程式寫在 CUDA 上，換晶片就要重寫重測，這是轉換成本。</li>
+<li><strong class='leadin'>把對手的客製晶片也拉進自己的機櫃：</strong>NVLink Fusion（讓別家晶片接上輝達高速連線的技術）已拉進邁威爾、聯發科和亞馬遜的晶片團隊，2026 年 3 月還投資邁威爾 <span class='num'>20 億美元</span>。客戶就算改用客製晶片，還是得買輝達的網路、CPU（中央處理器）和機櫃。</li>
+<li><strong class='leadin'>市占第一，但算法不同差很多：</strong>研究機構 Epoch AI 用 2026 年第二季賣出的 AI 算力（換算成 H100 晶片的等量）算，前三名是輝達 <span class='num'>63%</span>、Google <span class='num'>25%</span>、亞馬遜 <span class='num'>5%</span>；IDC（市場研究機構）用營收估 2026 年（網站轉述），前三名是輝達約 <span class='num'>81%</span>、AMD 約 <span class='num'>10%</span>、各大雲端自研晶片合計約 <span class='num'>5%</span>。Google 用算力算排第二，因為 TPU 自用和出租的量大、幾乎不對外賣，營收算法看不到。台灣研調機構 TrendForce 估 2026 年用 ASIC 的 AI 伺服器出貨約占 <span class='num'>27.8%</span>（算伺服器台數，不能和營收市占直接相減）。10-K 和法說會都沒給市占。</li>
+<li><strong class='leadin'>毛利率四季持平在 <span class='num'>75%</span> 左右：</strong>帳面毛利率是營收扣掉生產成本後剩下的比例（第 4 題同一個定義）。2026 會計年度第四季和 2027 會計年度第一季是 <span class='num'>75.0%</span>、<span class='num'>74.9%</span>；第二、三季是 <span class='num'>75.0%</span>、<span class='num'>74.8%</span>。一般晶片公司很難做到。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>公司自己說的護城河，對照事實：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>「需求遠大於供給」要打個問號：</strong>公司說客戶都排隊等貨。但 Anthropic 一邊跟輝達擴大合作，一邊把大量工作搬到 Google TPU 和亞馬遜的 Trainium（亞馬遜自研的 AI 晶片）上。這表示頂尖客戶都在刻意分散供應商，輝達強，但不是唯一選擇。</li>
+<li><strong class='leadin'>能漲價，但漲價沒追上成本：</strong>公司說舊款 Hopper GPU 的出租價在多年合約下重新簽到最多兩倍，B300（上一代 Blackwell 的加強版）出租價比上市時漲超過 <span class='num'>60%</span>；但這是客戶租出去的價格，輝達自己的平均售價沒揭露。帳面毛利率第三季從 <span class='num'>75.0%</span> 降到 <span class='num'>74.8%</span>，公司說是 Rubin 剛開始放量；第四季指引再降到 <span class='num'>71%</span> 到 <span class='num'>72%</span>，因為記憶體大漲，輝達選擇吸收、照舊價履行已接的訂單。公司說第四季是谷底，2028 會計年度（2027 年 2 月起）回到 <span class='num'>72%</span> 到 <span class='num'>73%</span>，仍比之前的 <span class='num'>75%</span> 低。成本暴漲時，輝達也只能先吞下來。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>賺錢能力和現金流都非常強、借款很少；要小心的是應收帳款長得比營收快，以及股票投資會跟著 AI 股一起漲跌。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收三年變八倍：</strong>2023 會計年度營收 <span class='num'>270 億美元</span>，最新一季就比三年前一整年多。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2024 會計年度（2023 年 2 月到 2024 年 1 月）：</strong><span class='num'>609 億美元</span>，年增 <span class='num'>126%</span></li>
+<li><strong class='leadin'>2025 會計年度：</strong><span class='num'>1,305 億</span>，年增 <span class='num'>114%</span></li>
+<li><strong class='leadin'>2026 會計年度：</strong><span class='num'>2,159 億</span>，年增 <span class='num'>65%</span></li>
+<li><strong class='leadin'>2027 會計年度第三季：</strong><span class='num'>1,158 億</span>，年增 <span class='num'>103%</span></li>
+</ul>
+<li><strong class='leadin'>利潤率很高，營業利益率還在升、毛利率往下：</strong>帳面毛利率是營收扣掉生產成本後剩下的比例，帳面營業利益率是再扣掉研發、管銷後的本業獲利率。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2024 會計年度：</strong>帳面毛利率 <span class='num'>72.7%</span>，帳面營業利益率 <span class='num'>54.1%</span></li>
+<li><strong class='leadin'>2025 會計年度：</strong>帳面毛利率 <span class='num'>75.0%</span>，帳面營業利益率 <span class='num'>62.4%</span></li>
+<li><strong class='leadin'>2026 會計年度：</strong>帳面毛利率 <span class='num'>71.1%</span>，帳面營業利益率 <span class='num'>60.4%</span></li>
+<li><strong class='leadin'>2027 會計年度第三季：</strong>帳面毛利率 <span class='num'>74.8%</span>，帳面營業利益率 <span class='num'>66.9%</span></li>
+</ul>
+</ul>
+<p class='lead-para'>2026 會計年度帳面毛利率掉下來，主要是 H20（專為中國降規的晶片）<span class='num'>45 億美元</span>的存貨損失，加上 Blackwell（上一代 GPU）整櫃系統剛上量。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>自由現金流是印鈔機：</strong>自由現金流是營業現金流減掉買設備和無形資產的錢（含專利等無形資產）。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2024 會計年度：</strong><span class='num'>269 億美元</span></li>
+<li><strong class='leadin'>2025 會計年度：</strong><span class='num'>607 億</span></li>
+<li><strong class='leadin'>2026 會計年度：</strong><span class='num'>966 億</span></li>
+<li><strong class='leadin'>2027 會計年度前三季：</strong><span class='num'>1,137 億</span>，其中第三季 <span class='num'>438 億</span></li>
+</ul>
+<li><strong class='leadin'>現金不算多、但借錢很少：</strong>現金加債券型短期投資 <span class='num'>535 億美元</span>，長期借款 <span class='num'>324 億</span>，2027 會計年度前三季新發了約 <span class='num'>249 億</span>的債。另外有上市股票投資 <span class='num'>442 億</span>，其中 <span class='num'>210 億</span>有鎖定期（約定一段時間內不能賣）；13F 持股申報（美國大型投資機構每季要交的持股清單）顯示最大的幾筆是 SpaceX、英特爾、諾基亞、晶片設計軟體公司 Synopsys、CoreWeave。未上市股權投資帳面 <span class='num'>655 億</span>，第三季還提列 <span class='num'>18 億</span>減損。這些投資價值會跟著 AI 股一起漲跌，不能當現金看。</li>
+<li><strong class='leadin'>應收帳款長得比營收快，是地雷候選：</strong>應收帳款從 2026 年 1 月底 <span class='num'>385 億美元</span>增加到 <span class='num'>810 億</span>，多了 <span class='num'>111%</span>；同期單季營收從 <span class='num'>681 億</span>到 <span class='num'>1,158 億</span>，多了 <span class='num'>70%</span>。收款天數從上一季的 <span class='num'>60 天</span>拉長到 <span class='num'>64 天</span>，公司說是 Rubin 剛出貨集中在季末，加上給部分信用好的大客戶比較長的付款期限。</li>
+<li><strong class='leadin'>股東回饋大方：</strong>2026 會計年度花 <span class='num'>401 億美元</span>買回股票、配息 <span class='num'>10 億</span>，合計占自由現金流 <span class='num'>42.5%</span>；2027 會計年度前三季買回 <span class='num'>612 億</span>、配息 <span class='num'>123 億</span>，占自由現金流 <span class='num'>64.6%</span>。2026 年 9 月董事會再加碼 <span class='num'>1,500 億美元</span>買回額度，剩下 <span class='num'>2,273 億</span>，公司打算在 2028 年 1 月底前用完。</li>
+<li><strong class='leadin'>上一輪谷底：</strong>營收撐住，股價沒撐住：上一次景氣下行是 2023 會計年度（2022 年 2 月到 2023 年 1 月），挖礦退潮加上遊戲卡庫存太多，營收 <span class='num'>270 億美元</span>和前一年差不多，帳面毛利率從 <span class='num'>64.9%</span> 掉到 <span class='num'>56.9%</span>。股價從 2021 年 11 月 <span class='num'>346.47 美元</span>跌到 2022 年 10 月 <span class='num'>108.13 美元</span>（2024 年拆股前價格），跌掉約 <span class='num'>69%</span>。這次到 2026 年 12 月 9 日收盤比高點低約 <span class='num'>44%</span>，壞消息一來，跌幅常常比基本面大得多。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>生意的動能還在，但地雷健檢 5 項有 4 項亮燈，最該盯的是調查和台灣出貨審查會不會變成罰款或出貨限制，其次是 <span class='num'>5,180 億美元</span>承諾和 <span class='num'>1,180 億</span>擔保在需求放慢時變成包袱。</div></div>
+<p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<p class='body-para'><strong class='leadin'>3 大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Vera Rubin 史上最快放量：</strong>這個最新一代平台開始量產出貨的第一季（2027 會計年度第三季）就貢獻近 <span class='num'>200 億美元</span>營收，公司把 2028 會計年度（2027 年 2 月到 2028 年 1 月）營收成長目標從 <span class='num'>70%</span> 拉高到約 <span class='num'>75%</span>。</li>
+<li><strong class='leadin'>客戶從大雲端擴散到各國和企業：</strong>主權 AI（各國政府自己蓋的 AI 基礎建設）營收年增超過三倍，公司預期企業營收和 CPU 營收在 2028 會計年度都翻倍。</li>
+<li><strong class='leadin'>大買回撐股價：</strong><span class='num'>2,273 億美元</span>買回額度要在 2028 年 1 月底前用完，公司說扣掉策略用途後多出來的自由現金流全部還給股東。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>3 大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>人和監管的風險還沒結束：</strong>多個政府單位的調查和台灣出貨審查都沒結論，可能再罰款、限制出貨或逼換人（細節見下面地雷健檢第五項）。</li>
+<li><strong class='leadin'>承諾和擔保太大：</strong><span class='num'>5,180 億美元</span>承諾、<span class='num'>1,180 億</span>擔保，加上應收帳款拉長，等於輝達在幫財力較弱的客戶撐場；國會也點名要查這種「投資客戶、客戶再買你晶片」的循環（細節見地雷健檢第四項）。</li>
+<li><strong class='leadin'>成本與景氣夾擊毛利：</strong>記憶體大漲讓下一季帳面毛利率降到 <span class='num'>71%</span> 到 <span class='num'>72%</span>；整個市場正在質疑 AI 花的錢能不能回本，晶片類股指數到 2026 年 11 月 25 日已比 6 月高點跌超過 <span class='num'>43%</span>。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>稀釋沒問題；治理和重大事件有問題，客戶集中、借款與資金部分有問題。最該盯的是調查結果和台灣出貨罰款，下一個檢查點是 2027 年 2 月下旬的年報內控意見。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（沒問題）：</strong>稀釋後股數一年少 <span class='num'>1.2%</span>。股票報酬費用（發給員工的股票算成的費用）第三季 <span class='num'>21 億美元</span>，占營收 <span class='num'>1.8%</span>，比同業低：AMD 第三季約 <span class='num'>3.9%</span>，博通 2026 會計年度第四季約 <span class='num'>5.8%</span>。黃仁勳年薪降為 <span class='num'>1 美元</span>，到 2028 會計年度不領新的股票獎酬（CNN 2026 年 12 月 9 日報導）。沒有可轉債，也沒有市價增發新股。</li>
+<li><strong class='leadin'>控制權與治理（有問題）：</strong>內控重大缺失全出在高層，董事會的獨立調查還沒結束，吃虧的是靠財報和公司說法做判斷的股東。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>股權結構沒問題：</strong>只有一種普通股，沒有創辦人超級投票權。</li>
+<li><strong class='leadin'>內控缺失：</strong>12 月 9 日的季報承認四項內控重大缺失，全在高層。高層沒有帶頭守規矩，也沒照公司規定申報私人關係；這些資訊沒傳到財會主管和揭露委員會（公司內部審對外公告的小組），前面幾次內部檢舉也沒往上報。上一份年報的內控結論和會計師資誠（PwC）的內控意見都不能再依賴；季報說過去的財報數字沒有錯，不用重編。</li>
+<li><strong class='leadin'>調查範圍：</strong>季報寫明，獨立調查也查黃仁勳和員工的關係，以及前全球業務主管（Ajay Puri）和美超微（伺服器組裝廠）前業務主管的關係。紐約時報 11 月報導他和直屬部屬有感情關係，公司沒直接證實，但已在調查範圍內。</li>
+<li><strong class='leadin'>董事會：</strong>董事長 Harvey Jones 從 1993 年就在董事會，獨立性會被追問。</li>
+<li>內部人質押（高層拿自己的股票去借錢）在 10-K 年報和 10-Q 季報都沒寫，查不到；關係人交易（公司和高層、大股東相關的公司做生意）寫在委託書（股東會開會資料），沒讀，未查。</li>
+</ul>
+<li><strong class='leadin'>客戶集中（部分有問題）：</strong>三家直接客戶合占營收 <span class='num'>36%</span>，一家放慢，營收就會明顯缺一塊。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>ACI&amp;E（新雲端、各國政府和企業這群客戶）讓終端客戶變多。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>第三季三家直接客戶各占營收 <span class='num'>14%</span>、<span class='num'>11%</span>、<span class='num'>11%</span>，應收帳款也有兩家各占 <span class='num'>18%</span>、<span class='num'>17%</span>；合約能不能提前取消，財報沒寫。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月下旬的第四季財報和年報客戶占比。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>借款少，但表外承諾和擔保很大，需求一放慢，吃虧的是輝達自己的現金和毛利。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>長期借款 <span class='num'>324 億美元</span>，自由現金流一季 <span class='num'>438 億</span>，借款少、現金流強。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>1、表外承諾（不在資產負債表上、但已答應要付的錢）總共 5,180 億美元，其中採購與產能承諾 3,900 億；2028 會計年度要付 2,220 億，照公司指引自算約占當年營收 7,400 億的三成。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>2、新雲端合約承諾 320 億，和最多 1,180 億的擔保；其中 1,050 億是替 OpenAI（ChatGPT 的開發商）在俄亥俄州、由軟銀旗下 SB Energy（軟銀的能源公司）蓋的機房園區做信用擔保，2029 會計年度（2028 年 2 月起）分期生效。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-9" class="panel-card content-panel">
+              <h2>3、三成撐得住的前提是需求照公司說的長，這已經被挑戰：華爾街日報 12 月 4 日報導 OpenAI 2026 年 11 月營收比內部目標低近兩成；標普 11 月 25 日把輝達的 AA（標普評等裡只比最高的 AAA 低一大級）信用評等列入負面觀察，90 天內可能調降。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-10" class="panel-card content-panel">
+              <h2>4、季報說，季後到 12 月 7 日又新買或承諾 110 億美元股權投資，對象沒點名。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>標普約 2027 年 2 月 23 日前的評等結果，和第四季財報的承諾表。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>重大事件（最近一年，加上還沒結束的舊事）（有問題）：</strong>多個政府單位在查，台灣出貨可能被重罰，吃虧的是股東，罰款之外還可能限制出貨。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>調查：</strong>12 月 9 日的季報寫明，SEC（證管會）、司法部、商務部和多個州政府都在查。最早的是北加州聯邦檢察官 2025 年 12 月發的大陪審團傳票（查 Megaspeed），到 2026 年 12 月約一年；SEC 民事調查 2026 年 11 月 17 日才見報、加州檢察長 11 月 19 日發傳票，都只有三週左右。司法部副部長 12 月 2 日說查的是晶片走私，輝達本身不是調查對象；季報則把司法部列在調查單位裡。</li>
+<li><strong class='leadin'>同類案罰款：</strong>硬碟廠希捷 2023 年 4 月因出貨約 <span class='num'>11 億美元</span>硬碟給華為，被商務部罰 <span class='num'>3 億美元</span>；益華（晶片設計軟體公司）2025 年 7 月因賣產品給中國軍方大學認罪，付約 <span class='num'>1.4 億美元</span>；SEC 2022 年 5 月因挖礦收入揭露不足罰過輝達 <span class='num'>550 萬美元</span>。這三件罰款都不超過 <span class='num'>3 億美元</span>，對輝達一季 <span class='num'>438 億美元</span>的自由現金流不大；但它們違規的出貨金額可能和輝達差很多，輝達案的金額還不知道，只能當參考。真正的風險是出貨限制和經營權。</li>
+<li><strong class='leadin'>台灣出貨審查：</strong>季報說正在審查涉及一位客戶的台灣受管制產品出貨，違規就主動申報，罰款「合理可能、而且可能重大」，但金額估不出來。</li>
+<li><strong class='leadin'>訴訟：</strong>股東集體訴訟和衍生訴訟（股東代表公司告董事和高層）到季報累計 8 件，其中一件告 2026 年 6 月的發債文件沒講清楚營收和給客戶的融資承諾怎麼連在一起。2017 到 2018 年挖礦收入揭露的老集體訴訟已談成和解：2026 年 9 月原則同意，11 月 24 日簽約送法院，等法院核准；扣掉保險後輝達認列 <span class='num'>1.07 億美元</span>費用。</li>
+<li><strong class='leadin'>國會：</strong>黃仁勳 12 月 1 日眾院閉門受詢、12 月 3 日參院銀行委員會公開作證都已結束，議員要求傳喚董事會，沒有結論；12 月 10 日（美東）還要到眾院情報委員會機密聽證。</li>
+<li><strong class='leadin'>併購：</strong>2026 年 9 月簽約收購 Hugging Face（全球最大的開源 AI 模型分享平台），季報寫付現金約 <span class='num'>119 億美元</span>，另給員工最多約 <span class='num'>10 億美元</span>留任股票；付現金不發新股，股東不被稀釋，代價是現金少一塊。預計 2027 年上半年完成，還沒過審：路透 10 月 28 日報導司法部在問對競爭的影響，歐洲民間團體 11 月 24 日要求歐盟和英國調查；查了聯邦貿易委員會提前結束公告和新聞，沒有核准消息。第三季法說會仍說買它是為了做大開源模型生態。2025 年 12 月另花約 <span class='num'>170 億美元</span>取得 AI 推論晶片新創 Groq（Groq 是美國晶片新創公司）的技術授權並挖角團隊；查第三季法說會逐字稿，沒再提 Groq 的進度。</li>
+<li><strong class='leadin'>專利：</strong>美國國際貿易委員會（USITC）2026 年 6 月對專利公司 Xockets 告輝達 GPU 系統的專利案立案（337-TA-1505），記憶體公司 Netlist 的案子也列了輝達，季報都沒列。韓國專利公司 Inference Stack 11 月 13 日在德州聯邦法院告輝達和 AMD，說 A100 到 B200（A100、B200 都是輝達資料中心 GPU 的型號）和 GB200（輝達的整櫃機型，一櫃裝 72 顆 GPU）、GB300（GB200 的加強版）機櫃侵犯它的兩項 AI 晶片專利，沒寫求償金額。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s1-sec-11" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <p class='lead-para'><strong class='leadin'>政府決定（不算進地雷標籤）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>中國出口管制已定案，影響已經算進去：</strong>美國要求先拿許可才能賣 AI 晶片到中國，H20（中國降規晶片）曾讓輝達認列 <span class='num'>45 億美元</span>損失；公司下季指引不含任何中國資料中心運算營收。財務長說明、法說會和季報都沒給中國損失營收的整體估算。12 月 3 日參院銀行委員會的出口管制聽證已結束，沒有新決定；下一個決定點是 2026 年底國防授權法的協商。</li>
+<li><strong class='leadin'>遠端存取新規 11 月 16 日公布、19 日生效：</strong>商務部規定境外機房要先拿許可，才能讓中國公司遠端租用先進晶片，已在服務的有 <span class='num'>90 天</span>緩衝，到期就是下一個關卡；出口到印尼、馬來西亞、新加坡、泰國、巴西也要許可。季報說總部在這五國的直接客戶合計不到營收 <span class='num'>1%</span>，但終端用在當地的出貨不在這個數字裡；公司沒給影響金額。11 月 23 日商務部另把 Megaspeed 和東南亞六家公司列進實體清單。</li>
+<li><strong class='leadin'>新國會的立場偏緊：</strong>11 月 3 日期中選舉，民主黨拿下參眾兩院，2027 年 1 月就任；兩院民主黨領袖都說要查黃仁勳、加嚴出口管制。參院版國防授權法已放入晶片追蹤和禁止出口超強晶片到敏感國家的條文，眾院版沒有，正在 2026 年底協商。川普在媒體上提過讓政府入股輝達，沒有正式提案。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>經營團隊：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>黃仁勳 33 年，接班仍是空白：</strong>黃仁勳從 1993 年創立就當執行長，11 月 12 日辭職、22 日董事會決議復職。11 月 24 日復職後第一次員工大會，他道歉但拒絕提出接班計畫（CNBC 報導）。財務長 Kress 2013 年 9 月上任，代理執行長期間仍兼財務長，復職後回任財務長。公司正在找第一位法遵長，直接向董事會的提名與治理委員會報告。整件事暴露一件事：這家 3 兆美元級的公司幾乎完全靠一個人。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-12" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的理由：</strong>生意本身目前沒有受傷（12 月 9 日季報沒改數字，但台灣出貨的罰款金額還不知道），第三季營收年增 <span class='num'>103%</span>、下一季指引 <span class='num'>1,300 億美元</span>，Vera Rubin（最新平台）放量最快，客戶從大雲端擴散到新雲端、各國政府和企業。CUDA（開發工具）讓客戶不容易換掉它，買回加配息也很大方。黃仁勳回來了，公司說客戶和供應商都表態支持；不過季報承認的內控缺失正好出在高層，這份支持還要看調查結果。</p>
+<p class='body-para'><strong class='leadin'>看空的理由：</strong>這家公司現在的問題不在下一季賺多少，而在三件看不清的事。第一，調查會不會查出違反出口管制或揭露不實，那會牽動罰款、中國以外的市場許可，甚至經營權。第二，它簽下的採購承諾和替客戶做的擔保合計超過六千億美元，好時候是護城河，壞時候是負債。第三，頂尖客戶都在分散到 TPU（Google 的 AI 晶片）和自研晶片，而成本上升時它也只能先吞。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點是：</strong>你相信 AI 資本支出還能再成長兩年，而且治理風波最後只是罰款了事；還是覺得 2027 年就是高峰，那時帳面毛利率、承諾和調查會一起爆。前者看的是營收，後者看的是資產負債表外面那些數字。</p>
+<p class='body-para'>下一步要不要比對手？打「對手比較」，我拿 AMD 和博通逐項跟輝達比；不比對手就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">重點卡</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">三家各像什麼</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">0、挑哪兩家？（戰場在哪）</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">1、產品與技術</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">3、成長</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">4、賺錢能力</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">5、財務體質與研發花多少</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">6、經營團隊與賺的錢怎麼用</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-11" data-target="s2-sec-11">1、Meta 向 Google 和合作夥…</a><a class="toc-link" href="#s2-sec-12" data-target="s2-sec-12">2、OpenAI、Anthropic 的…</a><a class="toc-link" href="#s2-sec-13" data-target="s2-sec-13">3、美國「被列黑名單公司持股五成以上的子…</a><a class="toc-link" href="#s2-sec-14" data-target="s2-sec-14">4、輝達第四季財報（公司還沒公布日期，外…</a><a class="toc-link" href="#s2-sec-15" data-target="s2-sec-15">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>NVDA 快速看懂　第2階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：NVDA_快速看懂_第2階段_2026-11-26.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-26，股價用 2026-11-25 美股收盤：輝達 149.30、AMD 406.03、博通 300.86 美元；11-26 感恩節休市。2026-12-10 把寫完後的大事整合進重點卡和各題，股價另補 2026-12-09 收盤：輝達 132.82、AMD 437.85、博通 316.37 美元；博通數字換成 12-09 公布的第四季，其他數字照原查詢日）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card content-panel">
+              
+              <p class='lead-para'><strong class='leadin'>財年對照（三家都用美國會計準則、美元報帳，不用換匯）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>輝達：</strong>會計年度從每年 2 月初到隔年 1 月底；這次用 2027 會計年度第三季（2026 年 7 月 27 日到 10 月 25 日）。</li>
+<li><strong class='leadin'>AMD：</strong>會計年度就是日曆年；這次用 2026 年第三季（6 月底到 9 月 26 日），比輝達早約一個月。</li>
+<li><strong class='leadin'>博通：</strong>會計年度從每年 11 月初到隔年 10 月底；這次用 2026 會計年度第四季（8 月 3 日到 11 月 1 日），比輝達晚約一週。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>兩家對手是 AMD（AMD，賣同類通用 AI 晶片）和博通（AVGO，替大客戶做客製 AI 晶片），搶的都是 AI 資料中心的晶片訂單。輝達對 AMD 幾乎全贏，對博通輸多贏少。第一，利潤率三家最高、研發金額是兩家的兩倍半以上，好事。第二，頂尖 AI 實驗室的新增算力越來越多交給客製晶片，壞事。第三，經營團隊風險三家最高，季報又承認高層內控缺失，壞事。第四階段給的倍數（股價是獲利的幾倍）可比 AMD 高，但不該比博通高太多。</p>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">輝達（NVDA）像賣整座工廠的總包商</div>
+              <div class="comp-body">晶片、網路、機櫃、軟體一起賣，誰都能買，誰買都能馬上用。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">AMD（AMD）像拿股票換訂單的挑戰者</div>
+              <div class="comp-body">產品追得很近，但要送 OpenAI、Meta 每家各將近一成的股票，才換得到大單。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">博通（AVGO）像替大客戶量身做晶片的裁縫</div>
+              <div class="comp-body">自己不賣通用晶片，幫 Google、Anthropic（Claude 的開發商）、OpenAI（ChatGPT 的開發商）、Meta 照各自的模型做專用晶片，再配上網路晶片。</div>
+            </div>
+            </div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，輝達贏在賺錢能力和口袋深度，輸在經營團隊，也輸在頂尖實驗室的新訂單正被博通分走。</div></div>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>0、挑哪兩家？（戰場在哪）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>只比 AI 資料中心這一個戰場；AMD 代表「同一條路、比你小」的威脅，博通代表「客戶自己做晶片、不買你的」的威脅。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>只有一個戰場：</strong>第一階段第 1 題算過，資料中心占輝達第三季營收 <span class='num'>92.9%</span>，邊緣運算（汽車、機器人等裝置上的 AI）只占 <span class='num'>7.1%</span>。</li>
+<li><strong class='leadin'>AMD 是正面對打的同類對手：</strong>AMD 的資料中心部門賣 Instinct GPU（圖形處理器，AI 運算的主力晶片）和伺服器 CPU（中央處理器），第三季營收 <span class='num'>85 億美元</span>，占 AMD 營收 <span class='num'>63.9%</span>。它賣的和輝達一樣是誰都能買的通用晶片。</li>
+<li><strong class='leadin'>博通是另一條路的對手：</strong>博通做 ASIC（替單一客戶量身設計的專用晶片，博通叫它 XPU），Google 的 TPU（Google 自家 AI 晶片）就是博通幫忙設計製造的。第四季 AI 晶片營收 <span class='num'>223 億美元</span>，占博通營收 <span class='num'>62.9%</span>，其中約 <span class='num'>75%</span> 是 XPU，其餘是網路晶片。</li>
+<li><strong class='leadin'>這次沒比的，各有原因：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Google：</strong>TPU 由博通代工，算在博通這一家裡。但 Google 12 月 1 日說會找更多夥伴對外賣 TPU，目前已有 Oracle 和 Crux AI（黑石集團和 Google 母公司合資的算力出租公司），要盯。</li>
+<li><strong class='leadin'>亞馬遜：</strong>Trainium（亞馬遜自家 AI 晶片）主要放在自己的雲端，計畫 2027 年底才直接賣給外部客戶，還沒有數字可比，要盯。</li>
+<li><strong class='leadin'>華為：</strong>只在中國賣，輝達已退出中國資料中心市場，只當參照。</li>
+</ul>
+<li><strong class='leadin'>兩家都不是合作夥伴：</strong>第一階段已查過，近一年沒有輝達和 AMD、博通的合作案。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>1、產品與技術</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>對 AMD 贏、對博通平手。輝達的技術優勢在「通用」，不在「最便宜」，越大的客戶越有本錢改用客製晶片省錢。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>輝達賣通用平台：</strong>第一階段第 3 題寫過，CUDA（輝達的 GPU 開發工具，工程師寫 AI 程式的主流工具）有超過 750 萬名開發者，客戶買了就能跑各種模型。Vera Rubin（輝達最新一代 AI 平台）8 月起量產。</li>
+<li><strong class='leadin'>AMD 的硬體追到很近，軟體還差一截：</strong></li>
+<ul class='sub-list'>
+<li>MI455X（AMD 最新一代 GPU）第三季開始大量出貨，裝在 Helios（AMD 的整櫃 AI 機器）裡。</li>
+<li>MLPerf（業界統一規則的 AI 效能評測）2026 年 4 月那一輪，MI355X（AMD 上一代 GPU）在 Llama 2 70B（Meta 的開源模型）上，跑到 B200（輝達上一代 GPU）約 <span class='num'>97%</span> 的速度，需要即時回應的互動情境還快 <span class='num'>19%</span>。</li>
+<li>軟體 ROCm（AMD 版的 CUDA）缺少幾個輝達獨有的加速程式庫，寫底層程式的團隊還是覺得 CUDA 好用很多。</li>
+<li>AMD 說 MI455X 比 Vera Rubin 快最多 <span class='num'>30%</span>，這是 AMD 自己測的；輝達也說自己領先，兩邊都沒有第三方對打。</li>
+</ul>
+<li><strong class='leadin'>博通做的晶片在特定工作上更便宜：</strong>研究機構 SemiAnalysis 9 月的第三方測試，Ironwood（第七代 TPU）在一個大型模型上，每花一塊錢得到的效能最多比輝達 B200、B300（Blackwell 世代 GPU）好 <span class='num'>50%</span>。博通執行長說第八代 TPU 8i 效能「相當於甚至超過」Vera Rubin，這是公司說法。</li>
+<li><strong class='leadin'>網路設備輝達領先（這塊 AMD、博通不在同一張排名，只當輝達的加分）：</strong>研調機構 IDC 統計 2026 年第二季資料中心乙太網路交換器（把伺服器串起來的網路設備）營收市占，前三名是輝達 <span class='num'>20.4%</span>、Arista（美國網路設備商）<span class='num'>18.7%</span>、思科 <span class='num'>18.2%</span>。IDC 說輝達的交換器多半跟著 GPU 叢集整套賣出。博通賣的是交換器裡面的晶片，不在這張排名。</li>
+<li><strong class='leadin'>判決：</strong>對 AMD 贏，硬體接近，但輝達的軟體和整套平台還是領先。對博通平手：輝達贏在什麼模型都能跑、客戶買了就用；博通贏在替大客戶的固定工作省錢。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>對 AMD 贏、對博通輸。輝達的客戶最廣，但最會花錢的那幾家正一點一點往客製晶片移，12 月還在擴大，這是輝達最該擔心的事。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>頂尖實驗室三家都買：</strong>頂尖實驗室指做最前沿大模型的公司，像 Anthropic（Claude 的開發商）、OpenAI。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Meta：</strong>2 月 17 日跟輝達簽數百萬顆 GPU（AI 主力晶片），<span class='num'>7 天</span>後跟 AMD 簽 6 GW（十億瓦，衡量機房用電規模）。2 月傳出租用 Google 的 TPU（Google 自家 AI 晶片），4 月已透過 Google 雲端簽了數十億美元的使用合約。彭博 12 月 2 日報導，Meta 接近和 Crux AI（出租 TPU 算力的公司）簽五年的 TPU 租約，另和 Google 雲端談一筆，兩筆各數百億美元，都還沒簽。</li>
+<li><strong class='leadin'>OpenAI：</strong>輝達投資 <span class='num'>300 億美元</span>，並拿到俄亥俄州機房的獨家供貨；AMD 簽 6 GW；博通簽 10 GW 的客製晶片，博通說 OpenAI 第一代自研晶片 2027 年部署 1.3 GW。</li>
+</ul>
+</ul>
+<p class='lead-para'>沒有誰被整個換掉，但每家大客戶都在分散。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>為什麼換：</strong>顧問公司麥肯錫估計，專用晶片在它設計好的那類工作上，能把跑 AI 模型的成本降七到八成，這是業界估算。用量越大的客戶，越值得為自己的模型做一顆晶片。</li>
+<li><strong class='leadin'>客製晶片開始往外擴散：</strong>Google 12 月 1 日說會找更多夥伴對外賣 TPU，Google 雲端說已有近 100 家客戶在用 TPU；亞馬遜 2027 年底要對外賣 Trainium（亞馬遜自家 AI 晶片）。研調機構 TrendForce 12 月 4 日預估，2027 年 Google、亞馬遜、Meta、微軟的自家晶片出貨多 <span class='num'>85%</span>，GPU 約多 <span class='num'>30%</span>，這是預測。</li>
+<li><strong class='leadin'>AMD 是送股票換訂單：</strong>AMD 給 OpenAI 和 Meta 各一份最多 <span class='num'>1.6 億</span>股的認股權證（客戶可以每股 <span class='num'>0.01 美元</span>買 AMD 新股的權利），條件是買滿 6 GW、AMD 股價漲到 <span class='num'>600 美元</span>。兩份合計最多約占 AMD 流通股 <span class='num'>19.5%</span>。這等於 AMD 用打折的方式搶單，還沒認列的權證價值 <span class='num'>45 億美元</span>，之後會分次從 AMD 的營收扣掉，效果等於降價。</li>
+<li><strong class='leadin'>博通搶到頂尖實驗室的新增量：</strong>博通說 Anthropic 2027 年會再部署 5 GW 的 TPU 8i（Google 設計、博通代工製造的第八代 AI 晶片），成為博通最大的 XPU（博通叫客製晶片的名字）客戶。12 月 9 日第四季法說會，博通說今年三家客戶的 XPU 量產，2027 會計年度變四家，並直說在五家頂尖實驗室裡「XPU 正快速從通用 GPU 手上搶市占」。第一階段第 3 題寫過，Anthropic 同時也擴大買輝達，但新增的大單明顯往 TPU 移。</li>
+<li><strong class='leadin'>三家都在借錢給客戶：</strong></li>
+<ul class='sub-list'>
+<li>輝達替客戶擔保最多 <span class='num'>1,180 億美元</span>（第一階段第 5 題）。</li>
+<li>AMD 擔保最多 <span class='num'>85 億美元</span>。</li>
+<li>博通替 Anthropic 的機櫃租約提供兩筆殘值保證（客戶付不出租金時，博通補差額），最多合計約 <span class='num'>720 億美元</span>；第四季法說會說目前實際曝險 <span class='num'>15 億美元</span>，2027 會計年度底會升到約 <span class='num'>500 億美元</span>。合約另讓 Anthropic 在某些條件下，向博通發行最多 <span class='num'>420 億美元</span>的可轉換票據（等於博通借錢給它）。</li>
+</ul>
+<li><strong class='leadin'>客戶集中：</strong>輝達第三季前三大直接客戶（直接下單的組裝廠和雲端公司）合占 <span class='num'>36%</span>。AMD 2025 年沒有任何客戶超過一成。博通前五大終端客戶（晶片最後用在誰家）合占今年前三季營收約一半，全年年報還沒交。三家算法和期間不同，只能粗略比：輝達和博通都靠少數大客戶，AMD 最分散。</li>
+<li><strong class='leadin'>判決：</strong>對 AMD 贏，大客戶不用拿股票就願意買輝達，AMD 卻要送股票。對博通輸，頂尖實驗室這兩年的新增大單，被客製晶片分走一大塊；搜了近一年新聞，沒找到頂尖實驗室從博通晶片改回輝達的報導。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>對 AMD 贏、對博通輸。比成長率，輝達已經不是最快的，博通 12 月 9 日又把明年 AI 目標調高到 <span class='num'>1,250 億美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>輝達大基數還翻倍：</strong>資料中心第三季營收 <span class='num'>1,076 億美元</span>，年增 <span class='num'>110%</span>。全公司下一季營收指引 <span class='num'>1,300 億美元</span>，比去年同季多 <span class='num'>91%</span>；公司說 2028 會計年度營收約成長 <span class='num'>75%</span>。</li>
+<li><strong class='leadin'>AMD 的資料中心也快翻倍，但基數小很多：</strong></li>
+<ul class='sub-list'>
+<li>資料中心（含 GPU 和伺服器 CPU）第三季年增 <span class='num'>97%</span>。</li>
+<li>全公司下一季營收指引約 <span class='num'>170 億美元</span>，年增約 <span class='num'>66%</span>，資料中心約占四分之三。財務長 12 月 1 日重申 2027 年全公司營收成長超過 <span class='num'>80%</span>。</li>
+<li>AMD 一整個資料中心部門，只有輝達資料中心的約 12 分之 1。</li>
+<li>AMD 的伺服器 CPU 第三季營收翻倍。輝達也有自己的 Vera CPU（輝達的中央處理器），但配在整櫃 AI 系統裡賣，營收沒有單獨公布。</li>
+</ul>
+<li><strong class='leadin'>博通長最快：</strong>AI 晶片營收第四季 <span class='num'>223 億美元</span>、年增 <span class='num'>245%</span>，下一季指引 <span class='num'>260 億美元</span>、年增 <span class='num'>209%</span>。2026 會計年度 AI 營收 <span class='num'>580 億美元</span>；12 月 9 日公司把 2027 會計年度 AI 營收目標從約 <span class='num'>1,150 億美元</span>調高到 <span class='num'>1,250 億美元</span>，是今年的約 <span class='num'>2.2 倍</span>。2028 年只說「照之前給的」（之前說 <span class='num'>2,300 億美元</span>），分析師追問也不肯重講數字。公司說需求仍大於供貨。</li>
+<li><strong class='leadin'>判決：</strong>對 AMD 贏，輝達在大十多倍的基數上，這一季資料中心還長得比 AMD 快（<span class='num'>110%</span> 對 <span class='num'>97%</span>）；不過看明年目標，AMD 全公司超過 <span class='num'>80%</span>、輝達約 <span class='num'>75%</span>，AMD 從小基數追得比較快，這一題只是小贏。對博通輸，數字本身不差，只是相對的壞事：博通 AI 營收年增 <span class='num'>245%</span>，是輝達資料中心 <span class='num'>110%</span> 的兩倍多；明年目標翻倍，輝達公司說的明年成長是 <span class='num'>75%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>對 AMD、博通都贏。輝達的定價權還是三家最強，但口徑對齊後對博通只領先約 <span class='num'>8 個百分點</span>，而且下一季輝達毛利率會往下。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>輝達毛利最厚：</strong>帳面毛利率（營收扣掉生產成本後剩下的比例）第三季 <span class='num'>74.8%</span>，帳面營業利益率（再扣掉研發和管銷後的本業獲利率）<span class='num'>66.9%</span>。</li>
+<li><strong class='leadin'>AMD 差一大截：</strong>帳面毛利率 <span class='num'>53.9%</span>，帳面營業利益率 <span class='num'>21.2%</span>。資料中心部門的利潤率 <span class='num'>33.7%</span>，這個數字不含股票獎勵（發給員工的股票算成的費用）和併購攤銷。</li>
+<li><strong class='leadin'>博通很接近輝達：</strong>第四季帳面毛利率 <span class='num'>67.7%</span>（含併購攤銷），帳面營業利益率 <span class='num'>54.8%</span>。半導體部門利潤率約 <span class='num'>61%</span>，也不含股票獎勵和攤銷。</li>
+<li><strong class='leadin'>口徑對齊後：</strong>把輝達的帳面營業利益加回股票獎勵，大約 <span class='num'>68.7%</span>，比較接近兩家部門數字的算法。這樣比，輝達比博通半導體部門高約 <span class='num'>8 個百分點</span>，比 AMD 資料中心高約 <span class='num'>35 個百分點</span>。兩家部門還分攤了一些共用費用，口徑接近、不完全一樣。</li>
+<li><strong class='leadin'>下一季財測：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>輝達：</strong>第一階段寫過，下一季毛利率指引 <span class='num'>71%</span> 到 <span class='num'>72%</span>，比這季的 <span class='num'>74.8%</span> 低。</li>
+<li><strong class='leadin'>博通：</strong>下一季調整後毛利率約 <span class='num'>71%</span>，公司說是客製晶片裡的記憶體越裝越多、拉低毛利；但營收長得比費用快，調整後營業利益率維持約 <span class='num'>66%</span>。</li>
+</ul>
+<li><strong class='leadin'>判決：</strong>對 AMD 贏，帳面上輝達每賣 100 元賺的是 AMD 的三倍，口徑對齊後也約兩倍。對博通贏，但差距不大；下一季兩家毛利率都往下，博通靠控制費用讓調整後營業利益率（扣掉股票獎勵、併購攤銷等一次性項目後的算法）持平。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>對 AMD、博通都贏。要打長期的研發軍備賽，輝達的本錢最雄厚，這是它最實在的護城河。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>輝達口袋最深：</strong>現金和債券投資減掉借款，淨現金約 <span class='num'>211 億美元</span>。博通第四季底是淨負債約 <span class='num'>286 億美元</span>，主要是 2023 年買 VMware（企業雲端軟體公司）留下的債。AMD 淨現金約 <span class='num'>87 億美元</span>。</li>
+<li><strong class='leadin'>研發金額輝達是兩家的兩倍半以上：</strong></li>
+<ul class='sub-list'>
+<li>輝達第三季研發 <span class='num'>74.5 億美元</span>，只占營收 <span class='num'>6.4%</span>。</li>
+<li>AMD <span class='num'>28.0 億</span>、占 <span class='num'>21.0%</span>。</li>
+<li>博通第四季 <span class='num'>29.7 億</span>、占 <span class='num'>8.4%</span>。</li>
+</ul>
+</ul>
+<p class='lead-para'>比例輝達最低，金額卻是 AMD 的 <span class='num'>2.7 倍</span>、博通的 <span class='num'>2.5 倍</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>自由現金流輝達和博通打平：</strong>自由現金流（營業現金流減掉買設備的錢）占營收，輝達 <span class='num'>37.8%</span>、博通第四季 <span class='num'>37.7%</span>（第三季還有 <span class='num'>46.2%</span>），AMD 只有 <span class='num'>4.1%</span>。AMD 這一季在囤 <span class='num'>115 億美元</span>的存貨，準備明年放量。</li>
+<li><strong class='leadin'>股票獎勵和股數輝達最乾淨：</strong>股票獎勵占營收，輝達 <span class='num'>1.8%</span>、AMD <span class='num'>3.9%</span>、博通第四季 <span class='num'>5.8%</span>。稀釋後股數（含員工股票等之後會變成新股的部分）一年，輝達少 <span class='num'>1.2%</span>，AMD 多 <span class='num'>1.2%</span>，博通少 <span class='num'>0.1%</span>；AMD 還有最多 <span class='num'>19.5%</span> 的權證。</li>
+<li><strong class='leadin'>季底到今天沒有新發債或增資：</strong>三家都沒有。輝達最近一次是 2026 年 6 月發 <span class='num'>250 億美元</span>公司債，已算在第三季的借款裡。</li>
+<li><strong class='leadin'>信用評等是輝達的小缺口：</strong>標普 11 月 25 日把輝達的信用評等 AA（只比最高的 AAA 低一大級）列入負面觀察，理由是董事會獨立性和接班，說 <span class='num'>90 天</span>內可能調降一級。</li>
+<li><strong class='leadin'>判決：</strong>對 AMD 贏，淨現金、研發金額、現金流都贏。對博通贏，現金流比例打平，但博通背著淨負債，研發金額只有輝達的四成。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>對 AMD、博通都輸。三家裡只有輝達的最大風險是「人」，12 月的季報又證實問題出在高層，這一題拖低了輝達該拿的倍數。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>輝達靠一個人，接班空白：</strong></li>
+<ul class='sub-list'>
+<li>第一階段第 5 題寫過，黃仁勳創辦 33 年，11 月因私人關係牽涉一家被懷疑把晶片轉運到中國的新加坡客戶而辭職，<span class='num'>10 天</span>後又復職，他拒絕提接班計畫。</li>
+<li>12 月 9 日的季報承認四項內控重大缺失（防止財報出錯、違規的內部管理有重大漏洞），全在高層，例如高層沒照規定申報私人關係；SEC（證管會）、司法部、商務部和多個州都在查。</li>
+<li>季報還說，台灣一位客戶的受管制產品出貨正在審查，被罰「合理可能、而且可能重大」，金額估不出來。</li>
+<li>今年前三季買回 <span class='num'>612 億美元</span>、配息 <span class='num'>123 億</span>。</li>
+</ul>
+<li><strong class='leadin'>AMD 最穩：</strong></li>
+<ul class='sub-list'>
+<li>蘇姿丰 2014 年 10 月當執行長，做了 12 年，兼董事長，執行長本人沒有風波。</li>
+<li><strong class='leadin'>12 月 8 日調整高層：</strong>技術長升總裁，資料中心和繪圖晶片兩位資深主管 2027 年退休；執行長沒變。</li>
+<li><strong class='leadin'>錢主要花在併購和送權證：</strong>2025 年 3 月買下 AI 機櫃設計公司 ZT Systems，約 <span class='num'>44 億美元</span>。2026 年 8 月簽約買 Taalas（推論晶片新創），約 <span class='num'>29 億</span>，其中最多約 <span class='num'>14 億</span>要達標才付。9 月簽約買 World Labs（AI 模型實驗室），約 <span class='num'>82 億</span>全用股票，11 月 16 日完成。12 月 7 日再買一家機器人模擬軟體公司，金額沒公布。</li>
+<li>前三季買回只有 <span class='num'>2.21 億美元</span>。</li>
+</ul>
+<li><strong class='leadin'>博通的執行長綁到 2030 年：</strong>陳福陽 2006 年 3 月起當執行長，做了 20 年；他和蘇姿丰都是後來接手的專業經理人，三家只有輝達是創辦人自己當執行長。董事會去年發給他一份績效股票，把任期延到 2030 會計年度，並說正在做接班規劃。2026 會計年度全年配息 <span class='num'>123.9 億美元</span>、買回 <span class='num'>84.5 億</span>。</li>
+<li><strong class='leadin'>投票權：</strong>三家都只有一種普通股掛牌，沒有創辦人超級投票權；關係人交易在委託書，沒讀，未查。</li>
+<li><strong class='leadin'>判決：</strong>對 AMD 輸，AMD 的執行長穩、董事會沒有風波，輝達的人事風險明顯比較高。對博通也輸，博通至少把執行長任期和接班規劃講清楚，輝達兩樣都沒有。股東回饋輝達最大方，但抵不過人的風險。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏的兩點：</strong>賺錢能力和研發本錢。輝達利潤率最厚，研發金額是兩家的兩倍半以上，口袋最深。</li>
+<li><strong class='leadin'>輸的兩點：</strong>經營團隊風險三家最高，12 月季報又承認高層內控缺失；頂尖實驗室的新訂單和成長速度輸給博通。</li>
+<li><strong class='leadin'>總分：</strong>對 AMD 五勝零平一輸，對博通兩勝一平三輸。總評一句：輝達穩穩甩開同路的 AMD，真正的威脅是走另一條路的博通。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>輝達 強：</strong>CUDA（輝達開發工具）有 750 萬開發者，模型和工具先在 CUDA 上寫。</li>
+<li><strong class='leadin'>AMD 弱：</strong>ROCm（AMD 版 CUDA）還缺幾個程式庫。</li>
+<li><strong class='leadin'>博通 弱：</strong>晶片是各客戶自己的，生態屬於客戶。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>輝達 中：</strong>換掉輝達要重寫程式，但 Meta、OpenAI、Anthropic（Claude 開發商）都在分散，12 月 Meta 還在洽租 Google 的 TPU（AI 晶片），大客戶換得動。</li>
+<li><strong class='leadin'>AMD 弱：</strong>得送股票才讓客戶換過去。</li>
+<li><strong class='leadin'>博通 中：</strong>客戶連續幾代合作，但 Google 第八代 TPU 有一款交給聯發科（台灣晶片設計公司）做。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>輝達 強：</strong>資料中心營收是 AMD 資料中心的約 <span class='num'>12 倍</span>、博通 AI 營收的約 <span class='num'>5 倍</span>。</li>
+<li><strong class='leadin'>AMD 中：</strong>靠伺服器 CPU（中央處理器）撐起部門規模。</li>
+<li><strong class='leadin'>博通 中：</strong>AI 營收長最快，但規模還小一截。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>輝達 強：</strong>平台品牌最響。</li>
+<li><strong class='leadin'>AMD 中：</strong>有 x86（電腦和伺服器 CPU 的主流架構）授權和 EPYC（AMD 伺服器 CPU 品牌）。</li>
+<li><strong class='leadin'>博通 中：</strong>說自己是 AI 網路龍頭，這是公司說法，最多判中。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住比 AMD 高的倍數：</strong>利潤率帳面是 AMD 的三倍、對齊後約兩倍，研發金額 <span class='num'>2.7 倍</span>、沒有權證稀釋，輝達不該比 AMD 便宜。</li>
+<li><strong class='leadin'>跟博通比要打折：</strong>博通 AI 營收成長是輝達的兩倍多，而且搶走頂尖實驗室的增量，輝達的倍數不該比博通高太多。另外博通三成營收是軟體，拿它當倍數對照時要記得，它不是純晶片公司。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>三家都在用擔保、權證或借錢，替財力還不夠的 AI 實驗室撐場。美國科技媒體 The Information 12 月 1 日報導 OpenAI 預估 2026 年燒掉 <span class='num'>450 億美元</span>（原本估 <span class='num'>250 億</span>），Anthropic（Claude 開發商）和 OpenAI 只要一家資金出問題，三家會一起受傷；以公司規模算，AMD 押得最重：財務長說每 GW（十億瓦）帶來上百億美元營收，OpenAI 的 6 GW 加起來超過 AMD 一整年的營收。這不是輝達獨有的風險，卻也分散不掉。AMD 被放空機構 Hunterbrook 點名，指 AMD 的韌體流到美國黑名單上的中國伺服器廠，AMD 否認；這代表出口管制是整個產業的風險，不是輝達獨有。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-11" class="panel-card content-panel">
+              <h2>1、Meta 向 Google 和合作夥伴租 TPU（Google 的 AI 晶片）的兩筆合約簽不簽、多大：彭博說接近完成，沒有日期。</h2>
+              
+            </article>
+            
+            <article id="s2-sec-12" class="panel-card content-panel">
+              <h2>2、OpenAI、Anthropic 的融資與信用：OpenAI 新一輪融資還沒談成，沒有日期。</h2>
+              
+            </article>
+            
+            <article id="s2-sec-13" class="panel-card content-panel">
+              <h2>3、美國「被列黑名單公司持股五成以上的子公司也要管」的出口新規：暫緩到 2027 年 1 月 10 日。</h2>
+              
+            </article>
+            
+            <article id="s2-sec-14" class="panel-card content-panel">
+              <h2>4、輝達第四季財報（公司還沒公布日期，外部估 2027 年 2 月 24 日）和博通下一季財報（2027 年 3 月 3 日）：看頂尖實驗室的訂單和博通客製晶片的客戶數。</h2>
+              
+            </article>
+            
+            <article id="s2-sec-15" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的理由：</strong>輝達對同路的 AMD 幾乎全贏，利潤率帳面三倍、研發金額 <span class='num'>2.7 倍</span>，大客戶不用送股票也願意買。博通雖然長得快，但量產客製晶片的客戶 2027 會計年度才四家，前五大終端客戶就占一半營收，還背著淨負債和最多約 <span class='num'>720 億美元</span>的殘值保證（輝達的擔保更大，最多 <span class='num'>1,180 億</span>），走客製晶片這條路也有自己的風險。</p>
+<p class='body-para'><strong class='leadin'>看空的理由：</strong>最會花錢的頂尖實驗室，新增的算力越來越多交給客製晶片，第三方測試也顯示 Google 的 TPU（AI 晶片）每塊錢效能比輝達好；12 月 Google 開始找夥伴對外賣 TPU，Meta 也在洽租，客製晶片有往少數大客戶以外擴散的跡象。口徑對齊後，輝達對博通的利潤率領先只剩約 <span class='num'>8 個百分點</span>，下一季毛利率還會往下。再加上三家裡只有輝達的最大風險是人。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧是：</strong>客製晶片會不會擴散到少數大客戶以外。博通 12 月 9 日的財報給了一半答案：明年 AI 目標調高、客製晶片量產客戶從三家變四家。下一個答案是 Meta 的 TPU 租約簽不簽，和輝達 2027 年 2 月下旬的第四季財報（公司還沒公布日期）。</p>
+<p class='body-para'>四個階段都做過了，之後有新財報或大事，打「NVDA 重算合理價」我再重算三個價位。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、營收大贏、明年目標拉高，為什麼下一季…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、季報終於交了，內控和罰款風險變大多少…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、賺得多，為什麼現金跟不上營收？</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>NVDA 快速看懂　第3階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：NVDA_快速看懂_第3階段_2026-11-26.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-10，股價用 2026-12-09 美股收盤 132.82 美元）</li><li>財年對照：輝達會計年度從 2 月初到隔年 1 月底；這次用的最新一季是 2027 會計年度第三季，2026 年 7 月 27 日到 10 月 25 日。</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>輝達這季生意很強，股價下跌比較可能是市場在怕調查和董事會的可信度。第一，營收 <span class='num'>1,158 億美元</span>，比預期多 <span class='num'>6%</span>，明年成長目標拉到 <span class='num'>75%</span>，好消息。第二，12 月 9 日交給證管會的季報承認高層內控出大漏洞，輝達還可能因一位客戶的台灣出貨被重罰，壞消息。第三，前九個月有 <span class='num'>468 億美元</span>淨卡在應收、存貨等營運項目，壞消息。明年每股盈餘預估上修約 <span class='num'>5%</span>，但風險變大，本益比不該給高。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>營收、獲利、下一季財測全部贏預期，股價卻從財報前到 12 月 9 日跌了 <span class='num'>15%</span>，同期那斯達克只跌 <span class='num'>1%</span>，市場在怕什麼？比較可能的答案是：市場不懷疑這一季的生意，怕的是兩件還算不出價錢的事：政府調查和可能的罰款，還有董事會說的話還能不能信。帳上另有一個沒人在法說會問的隱憂：錢越收越慢。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>財報當晚先漲、隔天就跑輸：</strong>輝達 2026 年 11 月 17 日美股收盤後公布財報，當天收 <span class='num'>155.46 美元</span>，盤後一度漲 <span class='num'>3%</span> 到 <span class='num'>4%</span>。11 月 18 日收 <span class='num'>150.96 美元</span>，跌 <span class='num'>2.89%</span>。那斯達克綜合指數（以美國科技股為主的大盤指數）同日漲 <span class='num'>0.42%</span>，輝達跑輸 <span class='num'>3.3 個百分點</span>。背景是：執行長黃仁勳 11 月 11 日因違反公司行為準則和利益衝突規定辭職（起因是他和一家客戶前高管的私人關係，第一階段寫過）。路透當天報導把下跌連到接班的不確定性（董事長在法說會上說「不打算讓黃仁勳回任」），也提到估值、中國業務和監管等背景。信評公司穆迪把評等展望（未來一兩年評等往哪個方向調的預告，不是評等本身）從正向降到穩定，是當天美股收盤後才公布，不是當天下跌的原因。</li>
+<li><strong class='leadin'>算到 12 月 9 日的總帳：</strong>輝達收 <span class='num'>132.82 美元</span>，比財報前跌 <span class='num'>14.6%</span>。同期那斯達克跌 <span class='num'>1.1%</span>，費城半導體指數（30 家在美國上市的晶片公司組成的指數）跌 <span class='num'>4.3%</span>。這段期間公司自己的消息有四件：11 月 22 日黃仁勳復職，離董事長說不讓他回任只隔五天；12 月 4 日申報季報要延後；12 月 7 日調整高層薪酬；12 月 9 日交出季報（細節見第 2 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、營收大贏、明年目標拉高，為什麼下一季看起來只長 4%？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>這季營收贏過財測和共識，明年目標也拉高了；但下一季多算一週，扣掉後只比這季多約 <span class='num'>4%</span>，調整後毛利率還要掉到公司說的谷底，成長在放慢。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>這季贏得比平常多：</strong>第三季營收 <span class='num'>1,158 億美元</span>，比去年同季多 <span class='num'>103%</span>。財報前分析師的共識（多位分析師預估的平均）是 <span class='num'>1,091 億</span>，實際多 <span class='num'>6.2%</span>。公司三個月前自己給的財測（公司對下一季的預測）是 <span class='num'>1,080 億</span>上下 <span class='num'>2%</span>，實際比區間上緣還高。調整後每股盈餘 <span class='num'>2.68 美元</span>，比共識 <span class='num'>2.48 美元</span>多 <span class='num'>8.1%</span>。調整後是公司把投資損益、收購攤銷這類雜項排除後算的數字；相對的「帳面」是照會計準則報的數字。輝達從 2027 會計年度起，股票報酬（發給員工的股票算成的費用）照樣算進成本，不再排除，所以調整後的數字比以前貼近真實成本。</li>
+<li><strong class='leadin'>明年目標拉高，分析師跟著上修：</strong>財務長在法說會把 2028 會計年度（2027 年 2 月到 2028 年 1 月）營收成長目標從 <span class='num'>70%</span> 拉到約 <span class='num'>75%</span>，這是 8 月第一次給這個目標後第一次上調。照今年前三季加第四季財測粗算，明年營收約 <span class='num'>7,414 億美元</span>。明年營收共識從財報前約 <span class='num'>6,885 億</span>調到 12 月 10 日約 <span class='num'>7,257 億</span>，還比公司目標低約 <span class='num'>2%</span>。明年每股盈餘共識從約 <span class='num'>15.91 美元</span>調到 <span class='num'>16.65 美元</span>，多 <span class='num'>4.7%</span>。</li>
+<li><strong class='leadin'>下一季的成長多半是多一週：</strong>第四季營收財測 <span class='num'>1,300 億美元</span>上下 <span class='num'>3%</span>，比財報前共識高 <span class='num'>3.9%</span>。但第四季有 14 週，比平常多一週。照週數等比例粗算，換回 13 週約 <span class='num'>1,207 億</span>，只比這季多 <span class='num'>4.2%</span>；財測上下限換算後是多 <span class='num'>1.1%</span> 到 <span class='num'>7.3%</span>。對照之下，第二季和第三季的營收季增是 <span class='num'>18%</span> 和 <span class='num'>20%</span>。另外這季有 <span class='num'>24 億</span>是美國政府許可下賣給中國的 Hopper（2022 年推出的上上代資料中心晶片），公司說已停止出貨，下一季財測不含中國的資料中心運算產品營收。把這 <span class='num'>24 億</span>從這季扣掉再比，下一季換回 13 週約多 <span class='num'>6%</span>，仍比前兩季慢很多。</li>
+<li><strong class='leadin'>毛利率掉到谷底：</strong>毛利率是營收扣掉生產成本後剩下的比例。這季調整後毛利率 <span class='num'>74.9%</span>，第四季財測只有 <span class='num'>71%</span> 到 <span class='num'>72%</span>（帳面和調整後一樣）。財務長 8 月就說過，原因是記憶體零件大漲價；這次又說第四季是谷底，因為還在照舊價格出貨給已經下單的客戶，新價格明年起生效，明年調整後毛利率 <span class='num'>72%</span> 到 <span class='num'>73%</span>，和 8 月說的一樣。照財測中間值粗算，第四季調整後營業利益率（扣掉研發、管銷後的本業獲利率）約 <span class='num'>63%</span>，比這季 <span class='num'>67.2%</span> 低約 <span class='num'>4 個百分點</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、季報終於交了，內控和罰款風險變大多少？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>季報沒有改任何數字，這是好消息；但它白紙黑字寫了高層內控失靈、台灣出貨可能被重罰，還有多個政府單位在查。罰款金額和調查結果都還不知道，這是讓本益比（股價是每股盈餘的幾倍）打折的理由，還不是讓每股盈餘預估變小的理由。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>季報比期限晚五天才交：</strong>11 月 17 日公布的是財報新聞稿，季報（10-Q，正式交給證管會、附完整附註的財報）原本 12 月 4 日到期。公司當天申報要延後，12 月 9 日交出。季報說財報數字沒有錯，過去的財報也不用重編（把已公布的數字改掉重新發布）。</li>
+<li><strong class='leadin'>內控重大缺失出在最上面：</strong>內控重大缺失是公司內部的檢查機制有大漏洞，可能讓財報出錯卻沒被發現。季報列了四項，全部出在高層。第一，高層沒有帶頭守規矩。第二，高層沒有照公司規定申報私人關係。第三，這些關係的資訊沒有傳到財會主管和負責審對外公告的小組。第四，前面幾次內部檢舉沒有往上報。結果是上一份年報（2026 年 1 月底）的內控結論和會計師資誠（PwC）的內控意見，還有年報和 4 月、7 月兩份季報裡「揭露控制有效」的結論，都不能再依賴。揭露控制是確保該公開的資訊能及時往上報、再對外公告的程序。第一階段寫過這件事的來龍去脈，這裡的重點是：它讓接下來每一份財報都要多打一個問號，直到公司證明補好了。</li>
+<li><strong class='leadin'>台灣出貨可能被重罰：</strong>季報說輝達正在審查涉及一位客戶、在台灣交貨的受管制晶片，如果違反美國出口規定會主動申報，被罰的會是輝達。季報沒寫這位客戶是誰。公司寫罰款「合理可能發生，而且可能金額重大」；這是會計用語，意思是不能排除、但還沒到「很可能」。現在估不出金額或範圍，所以帳上一毛都沒提列。</li>
+<li><strong class='leadin'>多個政府單位在查，官司一個月多了 8 件：</strong>季報寫明，SEC（美國證管會）、司法部、商務部和多個州政府都在查，範圍包括 Megaspeed（新加坡的資料中心業者，輝達的客戶）、出口管制、黃仁勳的私人關係和公司揭露。美國官員懷疑 Megaspeed 把晶片轉到中國，商務部 11 月 23 日把它列進實體清單（受美國出口規定管的產品要賣給它都得先拿許可，而且原則上不核准）。最早的是北加州聯邦檢察官 2025 年 12 月發的大陪審團傳票（要求交出 Megaspeed 相關資料），已經約一年。司法部長 Todd Blanche 12 月 2 日說，輝達不是違法賣晶片刑事調查的對象；同一天媒體報導，輝達收到司法部傳票，是以證人身分提供資料。季報則寫司法部在查的事情包含出口管制。兩者不一定衝突：輝達在刑事調查裡是證人，但調查範圍碰到它的客戶和出貨，結果還沒出來；下面的民事官司，輝達則是被告。官司方面，11 月 9 日到 12 月 8 日新增 3 件投資人集體訴訟和 5 件股東代位訴訟（股東代替公司告董事和高層）。其中一件告的是 2026 年 6 月發債的文件，說它沒揭露黃仁勳的私人關係，也沒講清楚營收和輝達替客戶擔保、出資之間的關係（細節見第 3 題）。</li>
+<li><strong class='leadin'>公司的補救動作：</strong>董事會 11 月 17 日成立國安與出口管制委員會；公司 11 月 30 日擴大出口管制檢查。黃仁勳辭職時，未到期的股票獎勵已被沒收，照 11 月 11 日收盤價、績效達最高門檻估約 <span class='num'>1.89 億美元</span>。12 月 7 日薪酬委員會再決定，他到 2028 會計年度結束年薪只領 <span class='num'>1 美元</span>、不參加現金獎金，2027 年 3 月的年度薪酬也不給他新的股票。</li>
+<li><strong class='leadin'>外面怎麼看：</strong>信評公司標普 11 月 25 日把輝達的 AA（標普信用評等裡只比最高的 AAA 低一大級）評等列入負面觀察，<span class='num'>90 天</span>內可能調降。分析師 12 月 7 日、8 日密集調降目標價，有人明講把給輝達的本益比從 <span class='num'>15 倍</span>降到 <span class='num'>12 倍</span>（用 2027 年的獲利算），理由就是內控缺失、季報延後和出口調查。對照之下，現價 <span class='num'>132.82 美元</span>除以明年每股盈餘共識 <span class='num'>16.65 美元</span>，市場現在只給約 <span class='num'>8 倍</span>，已經比 <span class='num'>12 倍</span>還低。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、賺得多，為什麼現金跟不上營收？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>錢越來越卡在客戶還沒付的帳款和囤的料上，前九個月營收翻倍、自由現金流只多 <span class='num'>84%</span>。這不是假帳，但代表輝達先替整條供應鏈和客戶墊了錢，需求一放慢就會變成壓力。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現金成長比營收慢：</strong>自由現金流是營業現金流扣掉買設備和無形資產的錢，再扣這些資產分期付款的本金，也就是公司真正能自由運用的現金。今年前九個月營收比去年同期多 <span class='num'>99%</span>，自由現金流只多 <span class='num'>84%</span>，從 <span class='num'>617 億</span>增加到 <span class='num'>1,137 億</span>。自由現金流占營收的比例從 <span class='num'>41.7%</span> 降到 <span class='num'>38.7%</span>。</li>
+<li><strong class='leadin'>錢卡在三個地方：</strong>營運資金（應收帳款、存貨這些做生意要先墊的錢）前九個月一共吃掉 <span class='num'>468 億美元</span>，去年同期只有 <span class='num'>116 億</span>。</li>
+<ul class='sub-list'>
+<li>應收帳款（客戶已經拿貨、還沒付的錢）多壓 <span class='num'>426 億</span>，去年同期 <span class='num'>103 億</span>。收款天數從上一季 <span class='num'>60 天</span>拉長到 <span class='num'>64 天</span>；公司說原因有兩個：Vera Rubin（最新一代 AI 平台）剛開賣、出貨集中在季末，還有給部分信用好的大客戶比較長的付款期限。季報另寫，兩位直接客戶（直接跟輝達下單的公司，多半是幫它組機櫃的代工廠）分別占應收帳款 <span class='num'>18%</span> 和 <span class='num'>17%</span>。</li>
+<li>存貨多壓 <span class='num'>184 億</span>，其中原料從 1 月底的 <span class='num'>38 億</span>增加到 <span class='num'>158 億</span>。</li>
+<li>預付款等資產多壓 <span class='num'>78 億</span>。</li>
+<li>應付帳款、應計費用等負債增加 <span class='num'>221 億</span>，抵掉一部分，所以三項加起來 <span class='num'>688 億</span>、淨額是 <span class='num'>468 億</span>。</li>
+</ul>
+<li><strong class='leadin'>承諾越堆越高：</strong>供應與產能承諾（答應向供應商買料、包產能的錢）從上一季 <span class='num'>2,790 億美元</span>增加到 <span class='num'>3,900 億</span>，公司說主要是多年期的記憶體採購。替客戶的擔保（客戶付不出錢時輝達要代付）最高 <span class='num'>1,180 億</span>：<span class='num'>1,050 億</span>是 8 月替 OpenAI 租的 SB Energy（軟銀集團旗下的能源公司）俄亥俄機房做的擔保，<span class='num'>95 億</span>是電力與設備，<span class='num'>35 億</span>是新興雲端業者（專門出租 AI 算力的新公司）的土地、電力與機房；到現在還沒付過一毛。財務長在問答裡說，這些擔保要等機房蓋好、可以用才生效，蓋不起來就不算數；她說這個生效條件不是新的、也沒改，只是這次寫清楚。</li>
+<li><strong class='leadin'>沒人問最該問的：</strong>法說會八位分析師提問，沒有人問應收帳款為什麼今年以來翻倍、是哪些客戶拿到延長付款，也沒有人問 <span class='num'>3,900 億</span>供應承諾有多少能取消。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母（第四階段拿來乘本益比的未來十二個月每股盈餘）：</strong>2027 會計年度第四季財測 <span class='num'>1,300 億美元</span>，財報後共識 <span class='num'>1,303 億</span>（12 月 10 日），差 <span class='num'>1%</span> 內；2028 會計年度每股盈餘共識 <span class='num'>16.65 美元</span>（12 月 10 日），比財報前多 <span class='num'>4.7%</span>（第 1 題）。第四階段 12 月 10 日重寫時用的分母是 <span class='num'>14.57 美元</span>（當時共識 16.61），同日依 ChatGPT 檢查換成更新後的共識，分母 14.59，只多 <span class='num'>0.1%</span>。</li>
+<li><strong class='leadin'>中樞（合理價的中間值）往便宜調的候選理由：</strong>內控缺失、台灣出貨罰款和多個政府單位的調查都沒結論，已有分析師因此把本益比從 <span class='num'>15 倍</span>降到 <span class='num'>12 倍</span>（第 2 題）；現金越收越慢、擔保和承諾越堆越高（第 3 題）。</li>
+<li><strong class='leadin'>新增的風險：</strong>台灣出貨罰款金額估不出來，標普 2027 年 2 月下旬前可能調降信評（第 2 題）。</li>
+<li><strong class='leadin'>借款和股數：</strong>流通股數 <span class='num'>240 億</span>股（12 月 7 日，季報封面）；第三季在股價 210 到 <span class='num'>230 美元</span>時買回約 <span class='num'>1 億</span>股、花 <span class='num'>222 億美元</span>；沒有增資，只有員工股票計畫發了約 <span class='num'>2,400 萬股</span>；長期借款 <span class='num'>324 億美元</span>，今年 6 月發債後第三季沒有再借，還掉 <span class='num'>10 億</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>營收：</strong>第四季營收低於 <span class='num'>1,261 億美元</span>（財測下限）就是沒達財測。照週數等比例粗算，財測下限換回 13 週約 <span class='num'>1,171 億</span>，只比這季多 <span class='num'>1%</span>。</li>
+<li><strong class='leadin'>毛利率：</strong>第四季調整後毛利率低於 <span class='num'>71.0%</span>，就是跌破公司自己說的谷底。</li>
+<li><strong class='leadin'>收款天數：</strong>高於這季的 <span class='num'>64 天</span>，代表錢收得更慢（第四季營收變大、應收金額自然會變多，所以看天數不看金額）。</li>
+<li><strong class='leadin'>罰款與內控：</strong>年報若給出台灣出貨罰款的金額或範圍，第四階段算合理價時要把這筆錢扣掉；年報的內控意見仍是重大缺失，代表還沒補好。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>這份財報本身是好的，營收、獲利、財測全部贏，季報也沒改數字；股價從財報前跌 <span class='num'>15%</span>、遠多於那斯達克的 <span class='num'>1%</span>，比較可能是在怕調查、罰款和董事會的可信度；錢收得慢是帳上另一個隱憂。</p>
+<p class='body-para'><strong class='leadin'>看多的人會說：</strong>營收贏共識 <span class='num'>6%</span>，明年成長目標從 <span class='num'>70%</span> 拉到 <span class='num'>75%</span>。分析師把明年每股盈餘調高 <span class='num'>4.7%</span>，輝達已經向供應商把記憶體訂到幾年後，代表它自己看好需求。季報沒有重編，台灣罰款目前只是「可能」，股價已經先跌了一大段。</p>
+<p class='body-para'><strong class='leadin'>看空的人會說：</strong>第四季扣掉多一週只長約 <span class='num'>4%</span>，調整後毛利率掉到 <span class='num'>71%</span> 到 <span class='num'>72%</span> 的谷底；前九個月營收翻倍、自由現金流只多 <span class='num'>84%</span>，<span class='num'>468 億</span>淨卡在應收、存貨等營運項目；高層內控失靈，多個政府單位在查，罰款金額還不知道。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在於：</strong>你相信的是「明年營收 <span class='num'>7,400 億</span>」這個生意，還是「罰款和調查還沒落地、錢越收越慢」這個風險。下一個答案是 2027 年 2 月下旬的第四季財報和年報：調整後毛利率有沒有守住 <span class='num'>71%</span>，收款天數有沒有再拉長超過 <span class='num'>64 天</span>，罰款有沒有金額。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、明年獲利預估要被砍多少，現價才不算便…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>NVDA 快速看懂　第4階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：NVDA_快速看懂_第4階段_2026-11-26.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-10，股價用 2026-12-09 美股收盤：輝達 132.82、AMD 437.85、博通 316.37 美元）</li><li>財年對照：輝達會計年度從 2 月初到隔年 1 月底，最新一季是 2027 會計年度第三季（2026 年 7 月 27 日到 10 月 25 日）；AMD 會計年度同日曆年，最新一季 2026 年 7 到 9 月，比輝達早約一個月結束；博通會計年度從 11 月初到隔年 10 月底，12 月 9 日盤後剛公布到 2026 年 11 月 1 日的第四季。</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>輝達現價 <span class='num'>132.82 美元</span>在便宜區，比便宜線低三成三。便宜低於 196.90、合理 196.90 到不到 295.35、過熱 <span class='num'>295.35 美元</span>以上，中樞 <span class='num'>246.12 美元</span>。第一，明年獲利預估沒被砍，AMD 股價又漲，中樞比 11 月版高約 <span class='num'>7%</span>。第二，季報承認內控重大缺失，台灣出貨可能因違反出口管制被重罰，所以不給溢價。第三，博通的客製晶片在搶同一批大客戶的預算，輝達成長在放慢。三區前提：每 <span class='num'>1%</span> 成長只付和對手一樣的倍數，而且獲利照分析師預估兌現。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>明年獲利預估一毛沒少，股價兩週又跌 <span class='num'>11%</span>，本益比只剩 <span class='num'>9 倍</span>，市場在怕什麼？答案是：它怕的不是下一季生意，而是罰款、出口限制和經營團隊這三件算不出價錢的事。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先講背景：</strong>執行長黃仁勳 11 月因和 Megaspeed（新加坡的資料中心業者，輝達的客戶）前高層的私人關係被董事會調查，11 月 12 日辭職、22 日復職。證管會、司法部、商務部和多個州也在查，範圍包括出口管制和公司揭露。這就是全文說的「調查」。</li>
+<li><strong class='leadin'>最新股價和市值：</strong>2026 年 12 月 9 日美股收盤 <span class='num'>132.82 美元</span>。用 12 月 9 日補交的季報（10-Q，美國上市公司每季交給證管會的財報）封面 <span class='num'>240 億</span>股乘上去，市值約 3.19 兆美元。</li>
+<li><strong class='leadin'>兩週跌 <span class='num'>11%</span>，大盤反而漲：</strong>11 月 25 日收盤 <span class='num'>149.30 美元</span>到 12 月 9 日，輝達跌 <span class='num'>11.0%</span>，那斯達克指數漲 <span class='num'>2.0%</span>。</li>
+<li><strong class='leadin'>12 月 4 日跌 <span class='num'>7.8%</span>：</strong>媒體報導季報會延後交，那斯達克同天跌 <span class='num'>2.4%</span>。當晚公司申報延後，承認內控有重大缺失（公司管帳的把關機制有大漏洞，出在高層沒依規定申報私人關係）。</li>
+<li><strong class='leadin'>12 月 7 日再跌 <span class='num'>5.7%</span>：</strong>延後申報後第一個交易日，花旗、瑞銀等分析師同天調降目標價，晶片股整體也跌約 <span class='num'>4%</span>。</li>
+<li><strong class='leadin'>離高點很遠：</strong>10 月 6 日收盤 <span class='num'>239.24 美元</span>是歷史高點，現在低 <span class='num'>44.5%</span>。</li>
+<li><strong class='leadin'>落在便宜區：</strong>現價比便宜線低 <span class='num'>32.5%</span>。就算明年獲利只有預估的七成五，也還在便宜區。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>132.82 美元</span>在便宜區（三區是便宜、合理、過熱三段價格），要漲 <span class='num'>48.2%</span> 才碰到便宜線，到中樞要漲 <span class='num'>85.3%</span>，到過熱線要漲 <span class='num'>122.4%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>196.90 美元</span>（不到 <span class='num'>13.50 倍</span>）</li>
+<li><strong class='leadin'>合理：</strong>196.90 到不到 <span class='num'>295.35 美元</span>（13.50 到不到 <span class='num'>20.24 倍</span>）；196.90 到不到 <span class='num'>246.12 美元</span>叫「合理偏便宜」，246.12 到不到 <span class='num'>295.35 美元</span>叫「合理偏貴」</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>295.35 美元</span>以上（<span class='num'>20.24 倍</span>以上）</li>
+<li><strong class='leadin'>中樞（合理價中間值）：</strong><span class='num'>246.12 美元</span>（<span class='num'>16.87 倍</span>）</li>
+<li><strong class='leadin'>用哪把尺：</strong>未來十二個月本益比（股價除以未來四季每股獲利，<span class='num'>9 倍</span>代表 9 年回本），因為輝達已經穩定獲利、不是虧損的新公司。期間是 2026 年 11 月到 2027 年 10 月。</li>
+<li><strong class='leadin'>現價 <span class='num'>9.10 倍</span>：</strong>分母（未來十二個月每股盈餘）是 <span class='num'>14.59 美元</span>，比過去四季的 <span class='num'>8.39 美元</span>多 <span class='num'>74%</span>。前兩季是分析師平均預估（叫「共識」），後兩季是用明年全年共識照今年各季比重拆出來的。這裡的「明年」指 2028 會計年度（2027 年 2 月到 2028 年 1 月），「今年」指 2027 會計年度。</li>
+<li><strong class='leadin'>歷史中位數 <span class='num'>36.24 倍</span>，不用：</strong>過去五個年底的同一種倍數中位數 <span class='num'>36.24 倍</span>，照它是 <span class='num'>529 美元</span>。那五年市場在買好幾年的高成長，現在博通只給 <span class='num'>18 倍</span>、AMD 給 <span class='num'>29 倍</span>，這把尺太高。</li>
+<li><strong class='leadin'>中樞怎麼算：</strong>先算「每 <span class='num'>1%</span> 獲利成長付幾倍本益比」，成長是未來四季比過去四季的每股盈餘。AMD 和博通平均是 <span class='num'>0.23 倍</span>，輝達成長 <span class='num'>74%</span>，乘起來是 <span class='num'>16.87 倍</span>。輝達成長比兩家慢，所以倍數也比兩家低。便宜線是只付對手的八成，過熱線是比對手多付兩成，在賭成長不放慢、調查全部過關。</li>
+<li><strong class='leadin'>中樞為什麼比中位數便宜：</strong>只有一個理由讓數字動，就是直接對手的倍數明顯低。內控缺失、台灣出貨罰款、博通客製晶片競爭三件事，只用來決定「不給輝達溢價」，不再各扣一次。不再往下壓，是因為輝達利潤率仍是三家最高，第三季還花 <span class='num'>222 億美元</span>買回股票。</li>
+<li><strong class='leadin'>看盤網站的本益比會失真：</strong>網站用過去四季的帳面獲利（照會計規定算、沒扣一次性項目），裡面含 <span class='num'>255 億美元</span>投資股票的獲利，所以算出 <span class='num'>14 倍</span>。扣掉後用過去四季調整後獲利算是 <span class='num'>15.83 倍</span>。這兩個都是「過去」的倍數，和上面用未來四季算的 <span class='num'>9.10 倍</span>不同。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、明年獲利預估要被砍多少，現價才不算便宜？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>要砍三成三。分母從 <span class='num'>14.59 美元</span>掉到約 <span class='num'>9.84 美元</span>，現價才碰到便宜線，這大約是今年全年的獲利 <span class='num'>9.65 美元</span>，等於未來四季完全不成長。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>不用換分母：</strong>有些公司正處在獲利谷底、之後會回升，這時要改用過去幾年的平均獲利當分母。輝達的分母比過去五年任何一年的實際獲利都高，不是這種情況。</li>
+<li><strong class='leadin'>罰款金額還不知道，出口限制的影響更大：</strong>季報說台灣一位客戶的出貨可能違反美國出口管制，罰款「合理可能、而且可能重大」，但金額估不出。同樣違反出口管制的案子裡，希捷 2023 年被商務部罰 <span class='num'>3 億美元</span>，換到輝達每股約 1 美分；但輝達的案子規模和情節不一定一樣，這只是參考，不能證明罰款會很小。真正會讓價格換區的，是出口許可被收回，或分析師再壓低給輝達的本益比（花旗 12 月 7 日算目標價用的本益比從 <span class='num'>15 倍</span>降到 <span class='num'>12 倍</span>）。</li>
+<li><strong class='leadin'>對手倍數還會動：</strong>博通 12 月 9 日盤後財報的下一季營收財測比預期高，但分析師預估到 12 月 10 日都還沒更新。更新後中樞約落在 239 到 <span class='num'>259 美元</span>，現價仍在便宜區。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價在賭調查不會變成出口限制。只要獲利照預估走，<span class='num'>9 倍</span>很便宜；財報不如預期時再跌約一成四，但丟掉出口許可會跌更多；財報很好時翻倍。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>照中樞 <span class='num'>16.87 倍</span>，現價只需要未來四季每股賺 <span class='num'>7.87 美元</span>，比今年全年預估 <span class='num'>9.65 美元</span>還少 <span class='num'>18%</span>，等於假設獲利會倒退。這是用中樞算；第 2 題的「不成長」是用便宜線算，所以兩個數不同。</li>
+<li><strong class='leadin'>分析師目標價：</strong>65 位分析師的中位數 <span class='num'>230 美元</span>（12 月 10 日），換算 <span class='num'>15.77 倍</span>，比中樞低 <span class='num'>7%</span>，看法和三區差不多。</li>
+<li><strong class='leadin'>財報最傷情境，約 <span class='num'>113.68 美元</span>：</strong>2 月下旬公司給的下一季（2027 年 2 到 4 月）營收預測只有約 <span class='num'>1,300 億美元</span>，比共識 <span class='num'>1,473 億</span>低 <span class='num'>12%</span>，調整後毛利率（扣掉收購攤銷等項目後，營收扣生產成本剩下的比例）預測又沒回到 <span class='num'>72%</span>。分析師會把之後三季一起下修，倍數回到 11 月 20 日的 <span class='num'>8.60 倍</span>。那天媒體報導證管會在查輝達會計，股價單日跌 <span class='num'>14%</span>、收 <span class='num'>125.53 美元</span>。這個價比現價低 <span class='num'>14.4%</span>，仍在新的便宜區。</li>
+<li><strong class='leadin'>財報最好情境，約 <span class='num'>283.11 美元</span>：</strong>同一份預測給到 <span class='num'>1,600 億美元</span>以上，調整後毛利率守在 <span class='num'>72%</span> 到 <span class='num'>73%</span>，調查沒有罰款或換人。之後三季上修約 <span class='num'>9%</span>，倍數回到博通財報前的 <span class='num'>18.15 倍</span>，等於治理疑慮消失後和博通同價。這個價比現價高 <span class='num'>113.2%</span>，在新三區的合理偏貴。</li>
+<li><strong class='leadin'>三個幅度：</strong>漲到中樞 <span class='num'>+85.3%</span>，最好情境 <span class='num'>+113.2%</span>，最傷情境 −<span class='num'>14.4%</span>。最傷情境的價格只照營收預測下修後三季，調整後毛利率沒回 <span class='num'>72%</span> 是觸發條件，沒有另外再扣；丟掉出口許可的話會跌更深，算不出來。</li>
+</ul>
+<p class='lead-para'>這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>12 月 10 日美東下午 2 點（台北 12 月 11 日凌晨 3 點）：</strong>黃仁勳到眾議院情報委員會機密聽證，題目是外國間諜對美國科技公司的威脅；委員會說不公布逐字稿，也不發摘要。</li>
+<li><strong class='leadin'>2027 年 1 月 10 日：</strong>美國商務部實體清單（出口黑名單）上公司的子公司也要管的新規，暫緩期結束、開始適用。</li>
+<li><strong class='leadin'>1 月 27 日到 2 月 4 日：</strong>微軟、Meta、Alphabet（Google 母公司）、亞馬遜財報（估），看大客戶明年的機房支出。</li>
+<li><strong class='leadin'>2 月 2 日左右：</strong>AMD 財報（估）。</li>
+<li><strong class='leadin'>2 月 17 日：</strong>遠端存取新規（境外機房租先進晶片給中國公司要先拿許可，11 月 19 日生效）的 <span class='num'>90 天</span>緩衝到期。</li>
+<li><strong class='leadin'>2 月 23 日左右：</strong>標普 11 月 25 日因董事會監督和接班問題把輝達信用評等 AA（只比最高的 AAA 低一大級）列入觀察，<span class='num'>90 天</span>內決定要不要降一級。</li>
+<li><strong class='leadin'>2 月 24 日左右：</strong>輝達第四季財報（估，公司還沒公告）。下一季營收預測低於約 <span class='num'>1,300 億美元</span>、調整後毛利率預測低於 <span class='num'>72%</span>，就是最傷情境；營收預測 <span class='num'>1,600 億美元</span>以上、調整後毛利率守住，就是最好情境。年報（10-K，去年在 2 月 25 日申報）會寫內控缺失補好了沒有。</li>
+<li><strong class='leadin'>3 月 3 日：</strong>博通下一季財報。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>明年獲利預估一毛沒少，市場在怕什麼？它怕的是罰款、出口限制和經營團隊，這三件到現在都算不出價錢。</p>
+<p class='body-para'><strong class='leadin'>看多的人說：</strong>照中樞算，現價連未來四季獲利比今年少 <span class='num'>18%</span> 都撐得住，分析師卻估未來四季比過去四季長 <span class='num'>74%</span>。對手每 <span class='num'>1%</span> 成長付 <span class='num'>0.23 倍</span>，輝達只付 <span class='num'>0.12 倍</span>。最好情境翻倍，最傷情境跌一成四，賠率站在買方。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>獲利預估是在 AI 支出最熱的時候估的，2023 會計年度（2022 年 2 月到 2023 年 1 月）輝達淨利就曾一年少 <span class='num'>55%</span>。季報承認高層沒依規定申報私人關係、管帳把關有漏洞，台灣出貨的罰款和出口許可都還沒結論，標普 2 月可能降評等。出口許可一出事，分母要砍的就不只兩成五。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>調查會不會變成出口限制。2 月下旬是揭曉點，第四季財報的下一季營收預測、年報的內控意見和標普的評等決定，會在差不多同一週出來。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>NVDA 快速看懂：追蹤清單（共 11 項）</h1>
+        <div class="source-chip">來源：NVDA_快速看懂追蹤清單_2026-11-26.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">客製晶片競爭</span>
+              <h2>1. 客製晶片擴散：博通客製晶片客戶與 Google 對外賣 TPU</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第二階段問答 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>博通 12-09 第四季財報把 2027 會計年度 AI 營收目標從約 <span class='num'>1,150 億</span>調高到 <span class='num'>1,250 億美元</span>，客製晶片量產客戶 2026 會計年度三家、2027 會計年度四家，說在五家頂尖實驗室裡客製晶片正從 GPU 搶市占；Google 12-01 說會找更多夥伴對外賣 TPU（已有 Oracle、Crux AI），彭博 12-02 報導 Meta 接近和 Crux AI、Google 雲端簽兩筆各數百億美元的 TPU 租約（未簽）；亞馬遜計畫 2027 年底對外賣 Trainium。下一個檢查點：Meta 租約、博通 2027-03-03 財報、輝達第四季財報（外部估 2027-02-24）。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>輝達資料中心 GPU 在頂尖 AI 實驗室與大客戶的份額</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（競爭與產品，對應完整研究第二動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">客戶融資信用</span>
+              <h2>2. Anthropic、OpenAI 的融資與信用</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Anthropic 11-19 上市、11-24 跌破 <span class='num'>83 美元</span>上市價；11-24、25 AI 相關公司信用違約交換利差創新高；輝達擔保 <span class='num'>1,180 億</span>（其中 <span class='num'>1,050 億</span>是 OpenAI 俄亥俄機房，大樓完工才生效，第一筆約 2029 會計年度）、新雲端承諾降到 <span class='num'>320 億</span>，尚無違約；12-05 巡查：華爾街日報 12-04 報導 OpenAI 11 月營收比內部目標低近兩成，當天輝達收盤跌 <span class='num'>7.8%</span>。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>輝達表外擔保、大客戶付款能力與應收帳款</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（融資借債，對應完整研究第四動；客戶得失，第一動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">出口管制新規</span>
+              <h2>3. 美國出口新規：黑名單公司持股五成以上的子公司也管</h2>
+            </div>
+            <span class='upd-chip'>更新：Gemini 壓測回饋 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>規則已公告但暫緩到 2027-01-10，到期後是否生效、範圍會不會擴大還不確定；12-05 巡查：金融時報 11-26 報導輝達要求代工伙伴停止出貨伺服器到馬來西亞、新加坡、泰國、印尼，11-30 公司宣布加強出口管制與國安合規；財務長 12-01 說不影響 2028 會計年度營收年增約 <span class='num'>75%</span> 的預測，沒有給影響金額；12-09 的 10-Q 說另一條遠端存取新規 11-19 已生效，巴西、印尼、馬來西亞、新加坡、泰國不論用途都要許可，這五國總部的直接客戶合計不到營收 <span class='num'>1%</span>（終端在當地的出貨不在內）；12-10：兩院協商版國防授權法 12-08 公布，把對中國等國的晶片出口許可寫進法律（最強一級一律拒發、對中國出貨不超過美國的一半、總部或母公司在中國的境外子公司也算），還沒表決，2027-01-03 前要兩院過、總統簽才生效；10-Q 寫美國區有一家母公司受限制的客戶（疑問檔第 14、20 題）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>輝達對東南亞、中東與中國相關客戶的出貨</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（監管，對應完整研究第四動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">調查與國會作證</span>
+              <h2>4. 執行長風波的調查與國會作證</h2>
+            </div>
+            <span class='upd-chip'>更新：Gemini 壓測回饋 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>黃仁勳 11-22 復職；董事會獨立調查、證管會、加州檢察長調查都沒結論（加州檢察長 12-01 說會繼續要文件）；12-05 巡查：司法部對輝達與部分員工發傳票協助晶片走私刑事案（公司說配合），12-02 司法部長 Blanche 說輝達本身沒被調查（媒體報導輝達以證人身分收傳票）；12-01 眾院閉門、12-02 法務長閉門、12-03 參院銀行委員會公開作證 3 小時都已結束，議員要求傳喚董事會；12-02 參議員 Wyden、Warren 去信追問 2026 會計年度起不再單列新加坡營收（2025 會計年度約 <span class='num'>236 億</span>）；川普 12-01 被報導考慮政府入股（還沒向公司提），12-04 表態支持黃仁勳；都還沒有調查結論；12-09 的 10-Q：調查單位寫明 SEC、司法部、商務部與多個州，另揭露北加州聯邦檢察官 2025-12 就發了大陪審團傳票查 Megaspeed；股東集體與衍生訴訟累計 8 件（含 1 件告債券文件沒講清營收和融資承諾的關係）；黃仁勳年薪降為 <span class='num'>1 美元</span>、到 2028 會計年度不領新股票獎酬（CNN 12-09）；12-10：眾院情報委員會機密聽證在美東 12-10 下午 2 點（台北 12-11 凌晨 3 點），委員會說不公布逐字稿或摘要，之後看有沒有追加傳票、移送司法部；10-Q 新寫正在審查美國政府安全許可的申報合規（疑問檔第 41 題）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>經營權、罰款、出口許可與評等</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（管理層與治理，對應完整研究第三動；監管官司，第四動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">併購審查</span>
+              <h2>5. Hugging Face 收購審查</h2>
+            </div>
+            <span class='upd-chip'>更新：第三季 10-Q 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>約 <span class='num'>129 億美元</span>收購未完成，媒體報導司法部 10 月起詢問競爭影響，公司預計 2027 年上半年完成；12-05 巡查：Hugging Face 執行長 12 月初說交易照進度，沒有新審查消息；10-Q 寫現金收購價約 <span class='num'>119 億美元</span>，用手上現金付。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>開源 AI 模型平台、併購付現</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（監管官司，對應完整研究第四動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">內控重大缺失</span>
+              <h2>6. 內控重大缺失的補救與下一份 10-K 內控意見</h2>
+            </div>
+            <span class='upd-chip'>更新：第三季 10-Q 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>第三季 10-Q 已在 12-09 申報（晚 <span class='num'>5 天</span>，2006 年後第一次）。財報沒重編，營收 <span class='num'>1,158.44 億</span>、淨利 <span class='num'>652.87 億</span>和 11-17 新聞稿一樣，擔保 <span class='num'>1,180 億</span>不變。內控重大缺失四項都在高層：上面不守規矩、高層沒申報私人關係、這些資訊沒傳到財會與揭露委員會、內部檢舉沒上報；去年 10-K 內控結論、資誠內控意見、前兩季揭露控制結論都不能再依賴。補救包括任命直接向董事會報告的法遵長，公司說完成時間不確定，還可能找到新缺失。剩餘履約義務 <span class='num'>39 億美元</span>（上一季 <span class='num'>32 億</span>）。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>財報可信度、評等、法遵費用</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（管理層與治理，對應完整研究第三動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">新產品時程</span>
+              <h2>7. 新產品時程（沒數字的長期題材）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-11-26</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>公司說照計畫：Vera Rubin Ultra 2027 年、Feynman 2028 年、DSX POD 2027 年初首批出貨、共同封裝光學交換器量產中、澳洲 2 GW 到 2027 年底。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>資料中心產品線與每 GW 營收</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（競爭與產品，對應完整研究第二動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">毛利與應收</span>
+              <h2>8. 第四季毛利率谷底與收款天數</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-11-26</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>第四季毛利率指引 <span class='num'>71%</span>～<span class='num'>72%</span>，公司說是谷底、明年回到 <span class='num'>72%</span>～<span class='num'>73%</span>；收款天數從 <span class='num'>60 天</span>拉長到 <span class='num'>64 天</span>，應收 <span class='num'>810 億</span>；預計 2027-02 下旬公布。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>記憶體成本、應收帳款與現金流</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（營收、大合約，對應完整研究第一動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">標普信評觀察</span>
+              <h2>9. 標普把信用評等列入負面觀察</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>11-25 標普把輝達 AA 評等列入負面觀察，理由是董事會獨立性與接班，<span class='num'>90 天</span>內（約 2027-02-23 前）可能調降一級，調查或揭露傷到商譽時可能不只一級；穆迪 11-25 說評等不變；12-05 巡查：到 12-05 查不到標普調降（標普評等新聞頁、新聞搜尋），12-04 內控重大缺失公告後兩家都還沒表態。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>借款成本、客戶與擔保對象的信心、治理折價</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（融資借債，對應完整研究第四動；管理層與治理，第三動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">州級機房禁令</span>
+              <h2>10. 德州等州主張暫停新資料中心</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第四階段 2026-11-26</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>11-03 期中選舉，德州州長當選人 Hinojosa 主張立刻暫停新資料中心（富國銀行估德州占全美規劃容量約 <span class='num'>27%</span>），2027 年 1 月就任；還沒有正式法令。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>大雲端與新雲端在美國的機房進度、輝達出貨時程</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（營收與客戶，對應完整研究第一動；監管，第四動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">台灣出貨審查</span>
+              <h2>11. 台灣受管制產品出貨的出口管制審查</h2>
+            </div>
+            <span class='upd-chip'>更新：第三季 10-Q 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>12-09 的 10-Q 說還在審查涉及一位客戶的台灣受管制產品出貨，違規就主動申報；罰款「合理可能、而且可能重大」，金額估不出來。台灣第三季營收 <span class='num'>302.95 億</span>，占 <span class='num'>26.2%</span>（302.95÷1,158.44），但這案只牽涉一位客戶。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>罰款、對台灣代工客戶的出貨限制、出口許可</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（監管官司，對應完整研究第四動）；罰款有金額或出貨受限時要重算</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>NVDA 快速看懂：待查疑問清單（共 41 題）</h1>
+        <div class="source-chip">來源：NVDA_快速看懂疑問_2026-11-26.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 41 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (41)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">會影響結論的 (5)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">業務與客戶 (3)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">併購、投資與官司 (4)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">政府與治理 (4)</button><button class="filter-pill" onclick="filterQA('qag-4', this)">第二階段（對手比較）加的，2026-11-26 (5)</button><button class="filter-pill" onclick="filterQA('qag-5', this)">第三階段（最新一季財報）加的，2026-11-26 (7)</button><button class="filter-pill" onclick="filterQA('qag-6', this)">第四階段（合理價）加的，2026-11-26 (6)</button><button class="filter-pill" onclick="filterQA('qag-7', this)">第三季 10-Q（2026-12-09 申報）加的，2026-12-10 (4)</button><button class="filter-pill" onclick="filterQA('qag-8', this)">第三階段重寫加的，2026-12-10 (2)</button><button class="filter-pill" onclick="filterQA('qag-9', this)">Gemini 壓測加的，2026-12-10 (1)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【會影響結論的】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>1. 執行長風波相關調查的結論與後果：</strong>董事會獨立委員會（Wachtell 律師團）、SEC 民事調查（範圍據報含揭露與會計）、司法部對 Megaspeed 的刑事調查、加州檢察長傳票。要查到：各調查是否結案、有無罰款或認定違反出口管制、有無要求換人。出處：NVIDIA 2026-11-23 新聞稿（8-K 0001045810-26-000090）；WSJ 2026-11-17（investmentnews.com 轉述）；nytimes.com 2026-11-23；zentrix.ai 2026-11-24。 10-Q（2026-12-10 補）：調查單位現為 SEC、司法部、商務部與多個州；另揭露北加州聯邦檢察官 2025-12 已發大陪審團傳票查 Megaspeed，公司說配合；都沒結論。出處：NVDA_2026-12-09_10-Q Note 10、Part II Item 1A。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text">2. 中國含香港營收第三季 <span class='num'>11,050 百萬美元</span>，去年同季 2,973 百萬，年增 <span class='num'>272%</span>；其中授權 Hopper 資料中心只有 2,400 百萬。其餘約 8,650 百萬是什麼（遊戲卡、按客戶總部歸類的其他業務？）要查到 10-Q 第三季的地區與產品說明。出處：Q3 補充財報 Segment Information（2026-11-17）；財務長說明；自算 11,050－2,400＝8,650。第三階段（2026-11-26）補：中國年增 8,077 百萬占全公司年增 58,838 的 <span class='num'>13.7%</span>（自算），法說會八題問答沒人問其餘約 8,650 百萬；Q3 10-Q 到 2026-11-26 還沒申報（data.sec.gov 申報清單），仍待查。 已查（2026-12-10）：10-Q 地區註腳說中國含香港客戶是一家大型 OEM、經銷商和企業，買的是遊戲、網通、車用和授權的運算產品；前五大中國客戶占中國營收 <span class='num'>77%</span>（去年同季 <span class='num'>67%</span>）。沒有再拆金額，約 <span class='num'>86.5 億</span>仍無法逐項對到產品。出處：NVDA_2026-12-09_10-Q Note 13 地區註 4。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3. 表外承諾：</strong>總承諾 <span class='num'>5,180 億美元</span>（2028 會計年度 <span class='num'>2,220 億</span>）、新雲端合約 <span class='num'>320 億</span>、擔保 <span class='num'>1,180 億</span>（SB Energy <span class='num'>1,050 億</span>）。要查到：承諾中可取消比例、若需求放慢的提列損失規則、SB Energy 擔保各期生效金額。出處：Q3 財務長說明 Commitments／Guarantees 段（2026-11-17）。第三階段（2026-11-26）補：供應承諾 50.3 十億（2025-10-26，NVIDIA 2025-11-19 10-Q Note 11）→279 十億（2026-07-26，NVDA_2026-08-26_10-Q）→390 十億（Q3 財務長說明），一年 <span class='num'>7.8 倍</span>（自算 390÷50.3）；新雲端承諾 36 十億（Q2 財務長說明 AI cloud agreements）降到 32 十億、擔保 108.5→118.0 十億（Q2、Q3 財務長說明）。可取消比例法說會沒人問，仍待查。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text">4. 應收帳款 38,466→<span class='num'>81,033 百萬美元</span>（<span class='num'>+110.7%</span>）快過單季營收 68,127→115,844（<span class='num'>+70.0%</span>），收款天數 60→<span class='num'>64 天</span>，原因是延長付款期限給部分投資等級客戶。要查到：延長期限的客戶與金額、第四季收款天數是否回落。出處：Q3 補充財報資產負債表、財務長說明（2026-11-17）；NVDA_2026-05-20_10-Q。第三階段（2026-11-26）補：前九個月應收帳款增加吃掉 42,642 百萬現金（去年同期 10,325），營運資金合計吃掉 46,757 百萬（去年 11,624）（Q3 新聞稿現金流量表；自算合計）。客戶名單仍未揭露，待查。Gemini 壓測（2026-12-10 補）：第三季 10-Q 寫對投資等級客戶的大型機房採購，可給 <span class='num'>90 天</span>到一年的較長付款期限（NVDA_2026-12-09_10-Q PDF 第 18 頁）；金額與客戶仍沒揭露。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5. 毛利率谷底是否成立：</strong>第四季指引 <span class='num'>71%</span>～<span class='num'>72%</span>、2028 會計年度 <span class='num'>72%</span>～<span class='num'>73%</span>（記憶體成本）。要查到第四季實際毛利率與 2028 會計年度第一季指引。出處：Q3 法說會、財務長說明 Outlook（2026-11-17）。第三階段（2026-11-26）補：第四季指引 <span class='num'>71%</span>～<span class='num'>72%</span> 和第二季法說會講的一樣（Q2 法說會「bottom in Q4 in the <span class='num'>71%</span> to <span class='num'>72%</span> range」），FactSet 共識 <span class='num'>72.3%</span>（useluminix.com 2026-11-19）；第四季調整後營業成本自算季增約 <span class='num'>27%</span>（130×(1－<span class='num'>71.5%</span>)÷291.2－1），快過營收 <span class='num'>12%</span>。實際數字要等約 2027-02-24 財報（barchart.com 預估日，公司未公告）。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【業務與客戶】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text">6. 第三季三家直接客戶各占 <span class='num'>14%</span>、<span class='num'>11%</span>、<span class='num'>11%</span>（合計 <span class='num'>36%</span>），應收兩家 <span class='num'>18%</span>、<span class='num'>17%</span>，公司沒點名；頂尖 AI 實驗室約占今年資料中心營收 <span class='num'>15%</span>。要查到：直接客戶身分、合約能否提前取消。出處：Q3 補充財報 Customer Concentration；Q3 法說會。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text">7. 新雲端合約的租金分成收入目前多少、怎麼認列。出處：財務長說明 Additional Commitments 段（金額未揭露）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8. 軟體（NVIDIA AI Enterprise）營收規模：</strong>財報未單獨揭露。出處：10-K Item 1。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【併購、投資與官司】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text">9. Hugging Face 收購約 <span class='num'>129 億美元</span>（含約 <span class='num'>10 億</span>留任股權），預計 2027 年上半年完成，各國審查進度。出處：computing.co.uk、thenewstack.io 引公司申報（2026-09）。 10-Q（2026-12-10 補）：現金收購價約 <span class='num'>119 億美元</span>（另有調整與留任股權），待各國審查，公司打算用手上現金付。出處：NVDA_2026-12-09_10-Q Note 16、MD&amp;A 流動性。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>10. 股權投資：</strong>上市股票 44,219 百萬（<span class='num'>210 億</span>有鎖定期）、未上市 65,528 百萬，第三季減損 1,846 百萬；前三季股權利益 25,474 百萬計入業外。要查到主要持股與減損對象。出處：Q3 補充財報（2026-11-17）；13F 整理（kucoin.com 2026-11）。 10-Q（2026-12-10 補）：第三季減損與未實現損失 1,846 百萬（去年同季 74），期末未上市股票累計減損與未實現損失 <span class='num'>22 億</span>；季後到 12-07 又買或承諾 <span class='num'>110 億美元</span>上市與未上市投資。沒點名減損對象。出處：NVDA_2026-12-09_10-Q Note 6、Note 10。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11. 專利：</strong>USITC 337-TA-1505（Xockets，2026-06-09 立案）、337-TA-1511（Netlist）進度；挖礦老集體訴訟（2026-03-25 准許成立集體）是否和解；Q3 非 GAAP 排除的法律和解費用 <span class='num'>107 百萬美元</span>是哪一案。出處：usitc.gov；NVDA_2026-08-26_10-Q Litigation；Q3 新聞稿對帳表。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text">12. 2026-11-09 股東集體訴訟 Kistenmacher v. NVIDIA（5:26-cv-13448）與衍生訴訟進度。出處：classaction.org。 10-Q（2026-12-10 補）：再加 Lee（11-18）兩件聯邦集體訴訟、Vanegas、Schnipper 聯邦衍生訴訟，Jennis（德拉瓦 12-04）、Arrington（12-04）、Sherrill（12-08）衍生訴訟，與 Lynn 州法院債券訴訟（見第 37 題）；求償金額都未定。出處：NVDA_2026-12-09_10-Q Note 10。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【政府與治理】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text">13. 遠端存取新規（2026-11-16）對東南亞機房客戶與營收的影響金額；公司說研究中。出處：Q3 法說會；nextgov.com 2026-11-16。 10-Q（2026-12-10 補）：新規 11-19 生效，巴西、印尼、馬來西亞、新加坡、泰國不論用途都要許可；這五國總部的直接客戶合計營收不到 <span class='num'>1%</span>，但終端用戶在當地的出貨不在這個數字裡，影響金額公司仍沒給。出處：NVDA_2026-12-09_10-Q Note 13 地區註 5、MD&amp;A。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text">14. 新國會（2027-01 民主黨掌兩院）與年底國防授權法是否納入晶片追蹤、禁止出口條款。出處：rollcall.com 2026-11-23。12-10 補：兩院協商版國防授權法（H.R. 11244）12-08 公布，第 10321 條寫進「賣到中國等關切國家要許可、不准發一般許可、批准前 <span class='num'>15 天</span>送國會、對中國澳門出貨不超過該晶片美國出貨的一半」，最強一級晶片（運算 21,000 以上或記憶體頻寬每秒 6,500 GB 以上）一律拒發，總部或母公司在關切國家的境外子公司也算；另有晶片追蹤（一年內）。還沒表決，要眾院、參院通過、總統簽字，2027-01-03 前沒過就重來；各家報導對「18 個月禁售」有沒有留在條文裡說法不一。要查到：兩院表決與總統簽字、條文最後版本、輝達說會不會影響第四季指引。出處：armedservices.house.gov 2026-12-08；politico.com 2026-12-08；casrai.org、enkitools.com、intelwire.uk 2026-12-09；timewell.jp 2026-12-10。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15. 接班計畫：</strong>黃仁勳 2026-11-24 員工大會拒絕提出；新設法遵長人選。出處：stockanalysis.com 2026-11-25 引 CNBC；2026-11-23 新聞稿。 10-Q（2026-12-10 補）：內控補救計畫寫要任命直接向董事會報告的法遵長，人選與時間未定；CNN 12-09 報導黃仁勳年薪降為 <span class='num'>1 美元</span>、到 2028 會計年度不領新股票獎酬。出處：NVDA_2026-12-09_10-Q Item 4；CNN 2026-12-09。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16. 內部人質押與關係人交易：</strong>10-K、10-Q 沒寫；委託書未讀。Gemini 壓測（2026-12-10）說 2026-05-12 委託書有禁止高層與董事質押、融資買股、避險，並揭露黃仁勳子女任職與基金會向 CoreWeave 買算力；照專案指示沒讀委託書，沒核對、算不確定。要你說「讀委託書」才查。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-4">
+          <h2>【第二階段（對手比較）加的，2026-11-26】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17. 頂尖 AI 實驗室的新增算力有多少交給博通：</strong>博通說 Anthropic 2027 年要 5 GW 的 TPU 8i、OpenAI 2027 年要 1.3 GW，博通 2027 會計年度 AI 營收約 <span class='num'>1,150 億美元</span>、2028 年 <span class='num'>2,300 億</span>。要查到：輝達在 Anthropic、OpenAI、Meta 2027 年新增算力中的份額，以及博通 2026-12-09 財報是否維持 <span class='num'>1,150 億</span>。出處：博通 2026 會計年度第三季法說會（2026-09-02，Hock Tan）；Fierce Network 2026-09-04；財報行事曆.txt（博通 2026-11-09 公告財報日）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18. 三家同時替同一批 AI 實驗室扛擔保：</strong>輝達擔保 <span class='num'>1,180 億美元</span>；AMD 擔保最多 <span class='num'>85 億</span>；博通殘值保證 <span class='num'>290 億</span>＋<span class='num'>430 億</span>＝<span class='num'>720 億</span>，另有最多 <span class='num'>420 億</span>可轉換票據（CRN 與博通新聞稿指 Anthropic）。要查到：各擔保的被擔保方、觸發條件、到期年，以及 Anthropic、OpenAI 融資若卡住，輝達要先認多少損失。出處：Q3 財務長說明 Guarantees 段（2026-11-17）；AMD_2026-11-04_10-Q Note 11 Guarantees；AVGO_2026-09-10_10-Q Note 10 Financial Guarantee 與 Convertible Notes；AVGO_2026-10-27_8-K擔保 Item 2.03；自算 290＋430＝720。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text">19. 新專利案（2026-11-26 已補進第一階段第 5 題，案號 7:26-cv-00454，專利 US 11,003,985、11,068,394，出處 courtlistener.com 起訴書）：Inference Stack 2026-11-13 在德州西區聯邦法院分別告輝達和 AMD。要查到：案號、主張的專利與產品、求償金額，第三季 10-Q 申報後是否列進 Litigation。出處：patentlitigator.com 2026-11-16。另 Netlist 337-TA-1511 被告除輝達外也含博通（usitc.gov 2026-07-15），可和第 11 題一起查。 已查（2026-12-10）：10-Q 訴訟段沒有列 Inference Stack 案，也沒列 Xockets、Netlist；公司只寫一般訴訟預期不重大。出處：NVDA_2026-12-09_10-Q Note 10（全文搜尋無此案名）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text">20. 美國出口新規「被列黑名單公司持股五成以上的子公司也算」暫緩到 2027-01-10：到期後是否生效、會不會擋到輝達東南亞或中東客戶。要查到：商務部 2027-01 前的公告、輝達 10-Q 風險因素是否量化。出處：Federal Register 2026-11-09；stockanalysis.com 2026-11-19。 10-Q（2026-12-10 補）：風險因素沒量化這條規則的影響。出處：NVDA_2026-12-09_10-Q Part II Item 1A。Gemini 壓測（2026-12-10 補）：10-Q 地區營收註 2 寫美國區營收包含一家「總部在美國、母公司受限制」的客戶（不在前五大），金額沒揭露（NVDA_2026-12-09_10-Q PDF 第 38 頁）；新規與第 14 題國防授權法條文都管母公司在關切國家的公司，這家客戶可能受影響。要查到：這家客戶是誰、營收多少。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text">21. AMD 用股票換大單（OpenAI、Meta 各最多 <span class='num'>1.6 億</span>股權證、每股 <span class='num'>0.01 美元</span>，條件是買滿 6 GW 且 AMD 股價到 <span class='num'>600 美元</span>；還沒認列的 <span class='num'>45 億美元</span>會減少營收）：要查到 AMD 第四季起權證實際攤進營收的金額、有沒有第三家客戶拿到類似條件，以及輝達有沒有因此提高對客戶的投資或擔保。出處：AMD 8-K 2025-10-06、2026-02-24；AMD_2026-11-04_10-Q Note 14。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-5">
+          <h2>【第三階段（最新一季財報）加的，2026-11-26】 <span class="count-chip">7 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text">22. Vera Rubin 第三季近 <span class='num'>200 億美元</span>，少於上一季說的約占資料中心 <span class='num'>20%</span>（自算 107.6 十億×<span class='num'>20%</span>＝約 <span class='num'>215 億</span>）。要查到：是出貨延後、價格不同還是口徑不同，第四季 Vera Rubin 營收與占比。出處：Q3 法說會 Kress（2026-11-17）；NVDA_2026-08-26_2027Q2法說會逐字稿（「Vera Rubin accounting for about <span class='num'>20%</span> of data center revenue in Q3」）；Q3 財務長說明 Revenue by Market Platform（資料中心 107.6 十億）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text">23. 原料存貨 3,807 百萬（2026-01-25）到 15,802 百萬（2026-10-25），<span class='num'>4 倍</span>多（自算 15,802÷3,807＝4.2）；前九個月存貨增加吃掉 18,352 百萬現金（去年 9,703）。要查到：是替 Vera Rubin 備料、記憶體搶貨還是需求不如預期，第四季存貨提列有沒有上升（第三季提列 680 百萬）。出處：Q3 補充財報 Supplemental Financial Statement Information 與註 (1)；Q3 新聞稿現金流量表（2026-11-17）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text">24. 董事 Mark Stevens 2026-06-02 至 09-18 經 Third Millennium Trust 賣 6,121,740 股、約 <span class='num'>1,353.7 百萬美元</span>，加權均價 209.70～234.00，Form 4 沒有 10b5-1 註記。要查到：是否有預先申報的交易計畫、賣出原因、之後是否繼續賣。出處：SEC EDGAR NVIDIA Form 4 原檔（data.sec.gov，2026-11-26 讀取）；自算股數×申報價。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text">25. 第四季調整後營業費用指引 <span class='num'>107 億美元</span>，比第三季 8,841 百萬多 <span class='num'>21%</span>（自算 10.7÷8.841－1），公司說是多一週加上交接相關費用。要查到：交接費用是什麼（執行長風波、法遵長、調查律師費？）、金額多少、會不會延續到 2028 會計年度。出處：Q3 新聞稿 Outlook；Q3 法說會（2026-11-17）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text">26. 第三季併購付現 <span class='num'>2,718 百萬美元</span>，買了誰、帶進多少營收都沒揭露（Hugging Face 約 <span class='num'>129 億</span>還沒完成）。要查到：Q3 10-Q 併購附註的對象與金額。出處：Q3 新聞稿現金流量表；財務長說明、補充財報都沒寫（2026-11-17）。 已查（2026-12-10）：第三季主要是 Poolside（2026-08 非獨家授權加僱用員工），總價 <span class='num'>66 億美元</span>，其中 <span class='num'>40 億</span>在 2027-11 前分期付；自算 66－40＝<span class='num'>26 億</span>，接近第三季併購付現 <span class='num'>27.18 億</span>。認列商譽 <span class='num'>53 億</span>、技術無形資產 <span class='num'>12 億</span>（五年攤），不是買公司、沒有帶進營收。出處：NVDA_2026-12-09_10-Q Note 15。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text">27. 買回額度 <span class='num'>2,273 億美元</span>要在 2028 會計年度前用完，平均每季約 <span class='num'>455 億</span>（自算 227.3÷5），第三季實際買回 22,122 百萬。要查到：用完的期限是哪一天、第四季買回金額、營運資金繼續吃現金時買回會不會放慢。出處：Q3 財務長說明；Q3 新聞稿現金流量表（2026-11-17）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text">28. 第三季有效稅率 <span class='num'>17.4%</span>，去年同季 <span class='num'>15.9%</span>（自算 6,026÷37,936），全年指引 <span class='num'>16%</span>～<span class='num'>18%</span>。要查到：稅率上升的原因（地區組合、全球最低稅）與 2028 會計年度稅率。出處：Q3 財務長說明、新聞稿 Outlook 與損益表（2026-11-17）。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-6">
+          <h2>【第四階段（合理價）加的，2026-11-26】 <span class="count-chip">6 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>29. 未來十二個月分母的後兩季只能推估：</strong>BusinessQuant NVDA Estimates 頁到 2026-11-23 仍停在財報前（Q3 26 仍列共識 2.61、沒有實際 2.68），2028 會計年度第二、三季改用 Finabase 年度共識 16.61 照今年季比重分成 3.789、4.575。要查到：BusinessQuant 或其他逐季來源更新後的第二、三季共識，和推估差多少。出處：BusinessQuant（頁面 2026-11-20，讀取 2026-11-23）；Finabase Analysts（2026-11-24）；自算 13.28×2.22÷7.78、13.28×2.68÷7.78。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>30. 輝達為什麼比對手便宜三成五：</strong>未來十二個月本益比輝達 10.24、AMD 26.85、博通 17.25；每 <span class='num'>1%</span> 成長付 0.139、0.211、0.219。要查到：券商或媒體對「治理折價」的量化說法（例如因調查扣多少倍），以及調查有結果後倍數是否回到對手水準。出處：自算（Finabase、BusinessQuant、StockAnalysis 2026-11-20～25）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-31">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-31" onchange="toggleQA('q-31', this.checked)" />
+                <span class="qa-text">31. 標普 2026-11-25 把 AA 評等列入負面觀察，<span class='num'>90 天</span>內可能降一級（約 2027-02-23 前）。要查到：最後是否降評、降評對輝達發債成本與 <span class='num'>1,180 億</span>擔保的影響。出處：StockAnalysis 新聞 2026-11-25、CNBC 2026-11-26、Barron&#x27;s 2026-11-25。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-32">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-32" onchange="toggleQA('q-32', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>32. 反推隱含成長用了兩個假設：</strong>第三季利息費用假設同第二季 227 百萬、第三季營業租賃現金假設 200 百萬（10-Q 未申報）。要查到：第三季 10-Q 的實際數字（影響小，起點約 <span class='num'>1,498 億</span>只差幾億）。出處：NVDA_2026-08-26_10-Q；NVDA_2026-05-20_10-Q。 已查（2026-12-10）：第三季利息費用 399 百萬（假設 227）；營業租賃現金前九個月 731 百萬減上半年 353，自算第三季 378 百萬（假設 200）。兩項合計多約 <span class='num'>3.5 億</span>，起點約 <span class='num'>1,498 億</span>只變不到 <span class='num'>0.3%</span>，結論不變。出處：NVDA_2026-12-09_10-Q Note 7 業外、Note 14 租賃；NVDA_2026-08-26_10-Q。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-33">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-33" onchange="toggleQA('q-33', this.checked)" />
+                <span class="qa-text">33. 德州州長當選人 Hinojosa 主張暫停新資料中心（富國銀行估德州占全美規劃容量約 <span class='num'>27%</span>），2027 年 1 月就任。要查到：是否真的發布暫停令、範圍與期限，輝達大客戶在德州的機房占比與出貨影響金額。出處：invezz.com 2026-11-04；Motley Fool 2026-11-10。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-34">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-34" onchange="toggleQA('q-34', this.checked)" />
+                <span class="qa-text">34. 上市與未上市股票投資合計 <span class='num'>1,178.87 億美元</span>（有價股票 44,219＋未上市 65,528＋其他資產裡鎖定到 2027-12 的上市股票 4,669＋可轉成上市股票的債券 3,471 百萬；12-10 依 Gemini 壓測回饋補後兩項，原寫 <span class='num'>1,097 億</span>），股票部分沒算進企業價值，也沒扣；可轉債 12-10 起也不當現金扣。要查到：其中有多少能變現、鎖定期多久（<span class='num'>210 億</span>有鎖定）、是否大部分是客戶（新雲端、AI 實驗室）的股票，客戶出事時會同時減損。出處：Q3 補充財報、Q3 新聞稿資產負債表（2026-10-25）；第 10 題。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-7">
+          <h2>【第三季 10-Q（2026-12-09 申報）加的，2026-12-10】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-35">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-35" onchange="toggleQA('q-35', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>35. 台灣受管制產品出貨（一位客戶）的出口管制審查：</strong>公司說若違規會主動申報，罰款「合理可能、而且可能重大」，但金額「估不出來」。台灣第三季營收 30,295 百萬、占 <span class='num'>26.2%</span>（自算 30,295÷115,844），但這案只牽涉一位客戶。要查到：客戶是誰、出貨金額、是否自首、罰款金額或範圍，以及會不會限制對該客戶或台灣代工廠出貨。出處：NVDA_2026-12-09_10-Q Note 10 Export Control Compliance、Note 13。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-36">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-36" onchange="toggleQA('q-36', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>36. 內控重大缺失怎麼補、多久補完：</strong>四項缺失都在高層（上面不守規矩、高層沒申報私人關係、資訊沒傳到財會與揭露委員會、檢舉沒上報）；過去財報與本季沒有錯報。補救要等控制運作一段時間並測試後才算完成，公司說時程不確定，還可能找到新缺失。要查到：2027 會計年度 10-K（約 2027-02 下旬）資誠的內控意見是否仍是「無效」、有沒有新缺失、法遵長到任。出處：NVDA_2026-12-09_10-Q Item 4。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-37">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-37" onchange="toggleQA('q-37', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>37. 債券訴訟告「營收和融資承諾綁在一起」：</strong>Lynn v. NVIDIA（加州聖塔克拉拉郡，2026-11-25，Securities Act 第 11 條）告 2026-06 發債文件沒揭露黃仁勳的關係，也沒講清楚營收和給客戶的融資承諾怎麼連在一起；被告含財務長 Kress。要查到：法院是否受理、輝達營收中有多少來自它投資或擔保過的客戶。出處：NVDA_2026-12-09_10-Q Note 10；第 3、18、34 題。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-38">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-38" onchange="toggleQA('q-38', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>38. 季後還在加碼投資客戶：</strong>10-25 到 12-07 新買或承諾 <span class='num'>110 億美元</span>股票投資，前九個月股權利益 25,474 百萬計入業外，第三季減損 1,846 百萬。要查到：<span class='num'>110 億</span>投給誰、是不是同時是買晶片的客戶，第四季減損有沒有擴大。出處：NVDA_2026-12-09_10-Q Note 6、Note 10；第 10、34 題。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-8">
+          <h2>【第三階段重寫加的，2026-12-10】 <span class="count-chip">2 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-39">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-39" onchange="toggleQA('q-39', this.checked)" />
+                <span class="qa-text">39. 收款天數從 <span class='num'>60 天</span>拉長到 <span class='num'>64 天</span>、應收帳款 <span class='num'>810 億美元</span>是今年 1 月底 <span class='num'>385 億</span>的 <span class='num'>2.1 倍</span>（81,033÷38,466），兩位直接客戶各占應收 <span class='num'>18%</span> 和 <span class='num'>17%</span>。要查到：拉長是季末出貨集中，還是客戶（尤其代工廠和新雲端業者）付款變慢；第四季收款天數有沒有超過 <span class='num'>64 天</span>；兩位客戶是誰。10-Q 寫投資等級客戶最長可給一年付款期限（見第 4 題）。出處：Q3 財務長說明（收款天數）；NVDA_2026-12-09_10-Q PDF 第 18 頁（應收帳款集中度）；第 3 題。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-40">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-40" onchange="toggleQA('q-40', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>40. 司法部說法和季報不一致的地方：</strong>司法部長 Blanche 12-02 說輝達沒有因違法賣晶片被調查（同日媒體報導輝達以證人身分收傳票；12-10 依 ChatGPT 檢查改正職稱），季報卻寫司法部在查的事項包含出口管制，另有 2025-12 大陪審團傳票。要查到：輝達在這些調查中是證人、被調查對象還是目標，2027 會計年度 10-K 的寫法有沒有改。出處：NVDA_2026-12-09_10-Q PDF 第 33、92 頁；第三階段第 2 題出處。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-9">
+          <h2>【Gemini 壓測加的，2026-12-10】 <span class="count-chip">1 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-41">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-41" onchange="toggleQA('q-41', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>41. 美國政府安全許可的合規審查：</strong>10-Q 風險因素新寫，國會聽證後輝達正在審查公司與員工持有美國政府安全許可（USG clearances）的現在與過去申報是否合規；不合規可能被調查、失去機密合約資格或許可被暫停撤銷。金額與範圍沒寫。要查到：審查結果、有沒有政府調查或處分、機密合約營收多少。出處：NVDA_2026-12-09_10-Q PDF 第 84 頁（Part II Item 1A）。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">【開頭總評】</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（強調買得到、控得住…</a><a class="toc-link" href="#stress-sec-6" data-target="stress-sec-6">程式驗算註記</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ NVDA（輝達）下單前反方壓力測試報告（務實風控閘門・Gemini 版）</h1>
+          <div class="source-chip">來源：NVDA_反方壓力測試_2026-12-10(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（4 條）</summary>
+          <ul><li>執行日期：2026-12-10（台灣）</li><li>現價基準：132.82 美元（2026-12-09 美股收盤；距 10-06 高點 239.24 美元已回檔 44.5%；與 Claude 12-10 最新版基準價一致，無空窗期偏離）</li><li>對照原檔：NVDA_快速看懂合理價_2026-12-10.txt（ChatGPT 檢查後最新版）、第 1～4 階段檔、疑問與追蹤清單</li><li>原始查核：NVDA_2026-12-09_10-Q.pdf、NVDA_2026-02-25_10-K.pdf、NVDA_2026-05-12_DEF14A.pdf、NVDA_2026-11-17_2027Q3法說會逐字稿.pdf 與財報新聞稿、近期 8-K／NT 10-Q 及博通／AMD 對手財報</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜【開頭總評】</div>
+              <p class='lead-para'><strong class='leadin'>先給原報告公道評分：</strong>Claude 12 月 10 日重寫後的最新版，在數字紀律、時事同步與排除歷史高倍數（不採用 <span class='num'>36.24 倍</span>／<span class='num'>529 美元</span>）上做得相當紮實。但它的合理中樞給到 <span class='num'>16.87 倍</span>（<span class='num'>246.12 美元</span>，甚至高於 65 位華爾街分析師中位數 <span class='num'>230 美元</span>與歷史高點 <span class='num'>239.24 美元</span>）仍明顯偏樂觀，原因有三：第一，對輝達四項高層內控重大缺失、美方多部門調查與台灣出貨罰款「零折價」，只選不給溢價；第二，引用的 AMD（<span class='num'>28.9 倍</span>）與博通（<span class='num'>18.2 倍</span>）同業倍數各自存在低基期與軟體溢價失真；第三，最傷情境只算 <span class='num'>-14.4%</span>（<span class='num'>113.68 美元</span>），完全沒有把毛利率破防與出口限制衝擊算進價格裡。</p>
+<p class='lead-para'>但反過來，壓測也絕不能因為利空多就重複打折、把輝達砍成永遠買不到的崩盤價。股價從 10 月高點 <span class='num'>239.24 美元</span>一路殺到 <span class='num'>132.82 美元</span>，兩個月已經蒸發 <span class='num'>44.5%</span>，現在未來 12 個月預估本益比只剩 <span class='num'>9.10 倍</span>（2028 會計年度預估本益比更僅 <span class='num'>7.98 倍</span>），市場其實已經提前定價了一大段「治理折價」與「明年見頂恐懼」。</p>
+<p class='lead-para'>把中樞務實下調約 <span class='num'>23%</span> 到 <span class='num'>13.0 倍</span>（<span class='num'>190 美元</span>）後，現價 <span class='num'>132.82 美元</span>往上到壓測中樞有 <span class='num'>+43.1%</span> 空間，往下到中度反轉（<span class='num'>105.4 美元</span>）為 <span class='num'>-20.6%</span>、標準循環修正（<span class='num'>89.3 美元</span>）為 <span class='num'>-32.8%</span>，中度賠率約 2.09 比 1，且 1 月中到 2 月底有多道無法量化的政策與調查二元關卡。</p>
+<p class='lead-para'><strong class='leadin'>綜合判斷與操作態度：</strong>現價可小額分批試單（嚴守紅線）。</p>
+<p class='lead-para'>現價已落在可觸及的試單區上緣（118～<span class='num'>135 美元</span>），可以用目標倉位的 1/4～1/3 小額分批試水溫，但 2 月下旬財報、年報內控意見與美方出口新規落地前，絕不重倉押滿，觸碰紅線就果斷減碼退場。</p>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <h3 class='st-subhead'>1. 原報告中樞（<span class='num'>16.87 倍</span>／<span class='num'>246.12 美元</span>）為什麼偏樂觀？</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>同業定錨反查（兩家錨點皆有結構性失真）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>AMD（<span class='num'>28.88 倍</span>、每 <span class='num'>1%</span> 成長付 <span class='num'>0.226 倍</span>）：</strong>屬於低基期反轉（過去四季每股盈餘僅 <span class='num'>6.65 美元</span>、帳面營業利益率僅 <span class='num'>21.2%</span>、自由現金流率僅 <span class='num'>4.1%</span>），且靠發給 OpenAI 與 Meta 合計最多 <span class='num'>19.5%</span> 稀釋認股權證換單，倍數不能直接拿來替年營收邁向 <span class='num'>7,400 億美元</span>的輝達定錨。</li>
+<li><strong class='leadin'>博通（<span class='num'>18.15 倍</span>、每 <span class='num'>1%</span> 成長付 <span class='num'>0.231 倍</span>）：</strong>有三成營收來自高黏著度企業軟體（VMware），AI 晶片營收年增 <span class='num'>245%</span> 遠快於輝達資料中心的 <span class='num'>110%</span>，且沒有執行長辭職復職、高層內控失靈、美方大陪審團傳票或台灣出貨罰款包袱。</li>
+</ul>
+<li><strong class='leadin'>線性成長倍數陷阱（景氣高檔壓縮效應）：</strong></li>
+<ul class='sub-list'>
+<li>原報告把同業平均每 <span class='num'>1%</span> 成長倍數 0.228 直接乘上輝達預估成長 <span class='num'>73.9%</span>，得出 <span class='num'>16.87 倍</span>。但大型硬體股在單年營收衝向 <span class='num'>7,400 億美元</span>時，市場通常會提前擔心資本支出見頂而壓低倍數，不會線性給滿。</li>
+<li><strong class='leadin'>更現實的證據是：</strong>12 月 4 日季報延後與內控缺失公告後，花旗直接把目標本益比從 <span class='num'>15 倍</span>砍到 <span class='num'>12 倍</span>（目標價 <span class='num'>190 美元</span>），瑞銀砍到 <span class='num'>170 美元</span>（約 <span class='num'>11.7 倍</span>），Baird 砍到 <span class='num'>154 美元</span>（約 <span class='num'>10.6 倍</span>），Bernstein 則維持 <span class='num'>200 美元</span>（約 <span class='num'>13.7 倍</span>）。</li>
+</ul>
+</ul>
+<h3 class='st-subhead'>2. 分母（<span class='num'>14.59 美元</span>）暗藏「後半場急加速」假設</h3>
+<ul class='main-list detail-block'>
+<li>第四季（2027 會計年度第四季）財測營收 <span class='num'>1,300 億美元</span>含多出的一週（14 週），換回正常 13 週僅約 <span class='num'>1,207 億美元</span>，對應共識每股盈餘 <span class='num'>2.87 美元</span>換回 13 週也僅約 <span class='num'>2.67 美元</span>。</li>
+<li>但分析師給的 2028 會計年度第一季每股盈餘共識直接跳到 <span class='num'>3.30 美元</span>，比正常化第四季單季猛跳 <span class='num'>23.8%</span>；整年 2028 會計年度營收共識 <span class='num'>7,257 億美元</span>（公司目標約 <span class='num'>7,414 億美元</span>），等於平均每季要賣到 1,814～<span class='num'>1,854 億美元</span>，比第四季正常化基期整整拉高五成以上，同時還假設毛利率如期從 <span class='num'>71.5%</span> 彈回 <span class='num'>72%</span>～<span class='num'>73%</span>。一旦記憶體漲價未止或大客戶機房延後，這個分母很容易從 <span class='num'>14.59 美元</span>被下修。</li>
+</ul>
+<h3 class='st-subhead'>3. 反推隱含成長的嚴格驗算（修正企業價值與起點）</h3>
+<ul class='main-list detail-block'>
+<li>原報告算出的企業價值（3 兆 <span class='num'>1,665 億美元</span>）與自由現金流起點（<span class='num'>1,474 億美元</span>），解出市場只要求未來十年每年成長 <span class='num'>8.11%</span>。</li>
+<li><strong class='leadin'>若用嚴格口徑重算：</strong>把可轉成上市股票的債券（<span class='num'>34.71 億美元</span>，非無風險公債）從類現金剔除，加回營業租約負債（<span class='num'>63.42 億美元</span>）與 Groq、Poolside 尚未付清的併購應付款（<span class='num'>49 億美元</span>），企業價值微升至 3 兆 <span class='num'>1,813 億美元</span>；自由現金流起點再扣除過去四季股票報酬（<span class='num'>76.75 億美元</span>）與前三季未付設備款增量（<span class='num'>16.10 億美元</span>），降至 <span class='num'>1,381 億美元</span>，重解出未來十年隱含年成長為 <span class='num'>9.05%</span>。</li>
+<li><strong class='leadin'>白話意義：</strong>就算用最嚴格的口徑重算，現價 <span class='num'>132.82 美元</span>隱含的長期成長要求仍不到一成，驗證股價確實已經先殺了一大段，並不是高估泡沫。</li>
+</ul>
+<h3 class='st-subhead'>4. 壓測中樞校準與「分母不變、純殺倍數」敏感度</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>校準中樞：</strong>不重複打折，但反映「內控缺失＋政府調查＋高基期見頂折價」，將中樞倍數從原報告 <span class='num'>16.87 倍</span>下修 <span class='num'>23%</span> 至 <span class='num'>13.0 倍</span>（剛好落在花旗 <span class='num'>12 倍</span>與 Bernstein <span class='num'>13.7 倍</span>中間），對應壓測合理中樞為 <span class='num'>189.66 美元</span>（取整 <span class='num'>190 美元</span>）。</li>
+<li>假設分母 <span class='num'>14.59 美元</span>一毛沒被砍，光看市場情緒給不同倍數的股價位置（對照現價 <span class='num'>132.82 美元</span>／高點 <span class='num'>239.24 美元</span>）：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'><span class='num'>15.0 倍</span>：</strong><span class='num'>218.83 美元</span>（較現價 <span class='num'>+64.8%</span>／較高點 <span class='num'>-8.5%</span>）</li>
+<li><strong class='leadin'><span class='num'>13.0 倍</span>（壓測中樞）：</strong><span class='num'>189.66 美元</span>（較現價 <span class='num'>+42.8%</span>／較高點 <span class='num'>-20.7%</span>）</li>
+<li><strong class='leadin'><span class='num'>12.0 倍</span>（花旗最新基準）：</strong><span class='num'>175.07 美元</span>（較現價 <span class='num'>+31.8%</span>／較高點 <span class='num'>-26.8%</span>）</li>
+<li><strong class='leadin'><span class='num'>10.0 倍</span>：</strong><span class='num'>145.89 美元</span>（較現價 <span class='num'>+9.8%</span>／較高點 <span class='num'>-39.0%</span>）</li>
+<li><strong class='leadin'><span class='num'>8.6 倍</span>（11 月 20 日恐慌收盤倍數）：</strong><span class='num'>125.46 美元</span>（較現價 <span class='num'>-5.5%</span>／較高點 <span class='num'>-47.6%</span>）</li>
+<li><strong class='leadin'><span class='num'>8.0 倍</span>（極度悲觀治理折價）：</strong><span class='num'>116.71 美元</span>（較現價 <span class='num'>-12.1%</span>／較高點 <span class='num'>-51.2%</span>）</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1. <span class='badge tone-red'>未爆新地雷</span> 美國政府安全許可（USG Clearances）合規審查＋美國境內「受限母公司客戶」正踩 1 月 10 日新規紅線</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>原報告漏看了季報藏在風險因素與地區註腳裡的兩顆國安暗雷，一旦擦槍走火，傷的不只是罰款，而是美國政府合約與境內大客戶的合法出貨權。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>美國政府安全許可遭國會追查：</strong>季報風險因素首度揭露，輝達與部分員工持有執行美國政府機密合約所需的政府安全許可（USG Clearances），負有強制申報義務；在近期國會聽證後，公司已啟動現行與歷史合規審查，一旦被認定違規，可能遭撤銷安全許可並取消機密政府合約。</li>
+<li><strong class='leadin'>美國營收藏著「受限母公司」客戶：</strong>地區營收註腳 (2) 悄悄寫明，美國區營收包含一家「總部在美國、但母公司受美國出口限制」的非前五大客戶；偏偏美國商務部「黑名單持股五成以上子公司同受管制」新規，暫緩期就在 2027 年 1 月 10 日到期，屆時這塊營收可能立刻面臨斷流。</li>
+<li><strong class='leadin'>中國反壟斷初判威脅近一成營收：</strong>風險因素同時提醒，中國市場監管總局已於 2025 年 9 月 15 日做出初步認定，指輝達配合美國出口管制降規賣晶片、違反當年併購 Mellanox（輝達收購的以色列高速網路公司）的核准承諾；而第三季中國含香港營收仍高達 <span class='num'>110.5 億美元</span>（占全公司 <span class='num'>9.5%</span>，扣除 Hopper <span class='num'>24 億美元</span>後還有 <span class='num'>86.5 億美元</span>沒拆明），若中方祭出網通業務限制或罰款，殺傷力不容小覷。</li>
+</ul>
+<div class='st-source'>出處：NVDA_2026-12-09_10-Q.pdf p38（Note 13 註 2）、p84、p86（Part II Item 1A）。</div>
+<h3 class='st-subhead'>2. <span class='badge tone-red'>未爆新地雷</span> 生態系投資與可轉債曝險實達 <span class='num'>1,179 億美元</span>，衍生品已先虧 <span class='num'>8.3 億</span>，且 <span class='num'>1,180 億</span>擔保求償順位落後其他債權人</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>輝達已經從單純賣晶片變成「拿股東現金與信用替客戶買單的巨型創投兼保證人」，一旦 AI 景氣反轉，營收、投資帳面與表外擔保會同時三殺。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>股權與可轉債真實曝險比原報告多 <span class='num'>81 億美元</span>：</strong>原報告只加總流動上市股 <span class='num'>442.2 億</span>與未上市股 <span class='num'>655.3 億</span>（合計 <span class='num'>1,097.5 億美元</span>）；但附註顯示「其他資產」裡還藏著 <span class='num'>46.69 億美元</span>鎖定期到 2027 年底的上市股票，連「有價債券」裡也有 <span class='num'>34.71 億美元</span>是「可轉換為上市股票的債券」，四項合計高達 <span class='num'>1,178.9 億美元</span>，且 10 月底到 12 月 7 日又再加碼或承諾 <span class='num'>110 億美元</span>。</li>
+<li><strong class='leadin'>前三季四成三自由現金流拿去買股票：</strong>今年前三季淨買入股權證券就砸掉 <span class='num'>486.1 億美元</span>（買進 <span class='num'>581 億</span>、賣出 <span class='num'>94.9 億</span>），加上買回與配息合計流出 <span class='num'>1,343 億美元</span>，超過前三季自由現金流 <span class='num'>1,137 億美元</span>，逼得公司 6 月新發 <span class='num'>249 億美元</span>債券並賣掉 <span class='num'>146 億美元</span>公債補洞。</li>
+<li><strong class='leadin'>第三季已開始出現減損與衍生品虧損：</strong>未上市股權單季減損與未實現損失暴增 <span class='num'>25 倍</span>至 <span class='num'>18.46 億美元</span>（去年同季僅 7,400 萬）；同時公司持有名目本金 <span class='num'>48 億美元</span>的上市公司認股權證（屬於沒有公開報價、靠內部模型估值的第三層級資產）前三季虧損 <span class='num'>6.25 億美元</span>，另有一筆 <span class='num'>10 億美元</span>股權遠期合約虧損 <span class='num'>2.5 億美元</span>，現金流量表已浮現 <span class='num'>8.29 億美元</span>衍生品淨損。</li>
+<li><strong class='leadin'><span class='num'>1,180 億</span>擔保藏著擴增選擇權與「次順位」條款：</strong>替軟銀旗下 SB Energy 與 OpenAI 俄亥俄機房做的 <span class='num'>1,050 億美元</span>信用擔保（涵蓋 4.25 GW），合約另附輝達可再加碼擔保「額外 3.8 GW」的選擇權；且公司把這些擔保歸類為第三層級信用衍生品，帳上目前竟認列為 <span class='num'>4.5 億美元</span>資產、負債「不重大」，卻在風險因素白紙黑字坦承：一旦客戶違約，輝達接管設備或追償的權利「可能落後於其他債權人（subordinated）」。</li>
+</ul>
+<div class='st-source'>出處：NVDA_2026-12-09_10-Q.pdf p10、p15（Note 5）、p18（Note 6）、p22～p23（Note 8）、p25、p27、p29（Note 10）、p82（Part II Item 1A）。</div>
+<h3 class='st-subhead'><strong class='leadin'>3. <span class='badge tone-red'>未爆新地雷</span> 跨年度併購紀律紅旗：</strong>Groq 與 Poolside 砸 <span class='num'>236 億美元</span>「買授權＋挖角」，零營收卻占全公司商譽 <span class='num'>75%</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>輝達近一年用「不買股權、只買非獨家授權加挖走團隊」的繞道方式，悄悄花掉 <span class='num'>236 億美元</span>卻全數掛在資產負債表的商譽與無形資產上，完美避開損益表研發費用與自由現金流，但管理層在最新法說會隻字不提進度。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Groq（<span class='num'>170 億美元</span>）：</strong>2025 年 12 月簽約，不買客戶合約、不買現有產品、不買股權，只買非獨家推論晶片授權與挖人，卻認列高達 <span class='num'>144 億美元</span>商譽與 <span class='num'>25 億美元</span>無形資產（分五年攤銷）；資金拆成 <span class='num'>130 億</span>（投資現金流）＋<span class='num'>29.44 億</span>（今年前三季融資現金流）＋<span class='num'>10 億</span>尚未支付。</li>
+<li><strong class='leadin'>Poolside（<span class='num'>66 億美元</span>）：</strong>2026 年 8 月如法炮製，再簽非獨家授權加挖人，認列 <span class='num'>53 億美元</span>商譽與 <span class='num'>12 億美元</span>無形資產（分五年攤銷），沒有帶進任何營收，其中 <span class='num'>39 億美元</span>還掛在短期與長期負債（2027 年 11 月前付清）。</li>
+<li><strong class='leadin'>跨年度核對結果與後續資金壓力：</strong>兩筆案子合計貢獻 <span class='num'>197 億美元</span>商譽，占輝達總商譽（<span class='num'>264.5 億美元</span>）高達 <span class='num'>74.5%</span>，但翻遍第三季法說會逐字稿，管理層對 Groq 與 Poolside 竟然連一個字都沒提；接下來 2027 年上半年還有 <span class='num'>119 億美元</span>現金（加 <span class='num'>10 億</span>留任股）收購 Hugging Face 等著付錢，這類大額「類研發支出」若整合不如預期，未來將直接面臨巨額商譽減損。</li>
+</ul>
+<div class='st-source'>出處：NVDA_2026-02-25_10-K.pdf p75、p84（Note 2）；NVDA_2026-12-09_10-Q.pdf p6、p14～p15（Note 4）、p20（Note 7）、p41（Note 15、16）；NVDA_2026-11-17_2027Q3法說會逐字稿.pdf 全文。</div>
+<h3 class='st-subhead'>4. <span class='badge tone-amber'>已知硬傷／已部分反映</span> 高層內控失靈是系統性壓案，加上 <span class='num'>6,680 億美元</span>表外承諾與擔保鎖死下行彈性</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>這波治理危機已經部分反映在股價腰斬近半裡，但季報原文揭露內部檢舉專線早就「壓案不報」，加上龐大的長約承諾，代表若景氣轉冷，財務彈性不如表面寬鬆。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>檢舉專線早有前科：</strong>季報 Item 4 明寫，過去員工透過匿名檢舉專線（Speak Up Hotline）舉報前全球業務執行副總裁 Ajay Puri（與美超微前業務主管不當關係）的結果，並未被往上呈報給適當人員，且公司制度根本沒規定高層案件何時必須上報；代表問題不只是黃仁勳個人失言，而是董事會與法遵體系長期失能，且公司自承補救完成時間不確定、還可能查出新缺失。</li>
+<li><strong class='leadin'>法說會閃避兩道核心追問：</strong>瑞銀分析師追問面對博通客製晶片搶市、輝達願意容忍毛利率降到哪裡時，財務長只回「那是之後要想的事」；高盛追問替客戶融資的門檻有沒有收緊，也完全沒給數字標準。</li>
+<li><strong class='leadin'>表外承諾與擔保總額高達 <span class='num'>6,680 億美元</span>：</strong>包含供應與產能承諾 <span class='num'>3,900 億</span>、尚未起租的資料中心長約 <span class='num'>740 億</span>（租期最長 20 年，其中 <span class='num'>630 億</span>落在 2032 年以後）、雲端服務 <span class='num'>280 億</span>、股權投資承諾 <span class='num'>200 億</span>、資本支出承諾 <span class='num'>60 億</span>（五項合計 <span class='num'>5,180 億</span>），再加上新雲端承諾 <span class='num'>320 億</span>與信用擔保 <span class='num'>1,180 億</span>；季報註明供應長約只在「下達正式訂單前」部分可調整，且變更可能產生額外違約成本。</li>
+</ul>
+<div class='st-source'>出處：NVDA_2026-12-09_10-Q.pdf p25、p27（Note 10）、p60～p64（Item 4）；NVDA_2026-11-17_2027Q3法說會逐字稿.pdf p10、p13～p14。</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣（純已驗證硬證據）</span></h3>
+<h3 class='st-subhead'><strong class='leadin'>1. 嚴禁內部人質押＋Non-GAAP 口徑已計入股票報酬：</strong>翻閱 2026 年股東會委託書確認，輝達明文禁止高層與董事拿股票質押借款、開融資帳戶或做避險交易，代表股價大跌 <span class='num'>44.5%</span> 不會引爆大股東斷頭踩踏賣壓；且自今年第一季起，輝達調整後每股盈餘已老實扣除員工股票報酬，第三季帳面（<span class='num'>2.70 美元</span>）與調整後（<span class='num'>2.68 美元</span>）幾乎無落差，獲利含金量比仍排除大額股票報酬的 AMD 與博通更乾淨。</h3>
+<div class='st-source'>出處：NVDA_2026-05-12_DEF14A.pdf p44、p55、p72；NVDA_2026-11-17_2027Q3財報新聞稿.pdf p6、p14～p15。</div>
+<h3 class='st-subhead'><strong class='leadin'>2. 現金繳稅紮實＋<span class='num'>285 億</span>預收貨款與 <span class='num'>127 億</span>投資利益提供緩衝：</strong>年報證實 2026 會計年度實付現金所得稅 <span class='num'>202.9 億美元</span>（實付稅率 <span class='num'>14.3%</span> 貼近帳面 <span class='num'>15.1%</span>，前一年實付稅率 <span class='num'>18.0%</span> 甚至高於帳面 <span class='num'>13.3%</span>），並無靠延稅虛胖現金流；季報另揭露前三季收到並認列的客戶預收貨款（Customer Advances）達 <span class='num'>285 億美元</span>（去年同期 <span class='num'>84 億</span>，暴增 <span class='num'>3.4 倍</span>），且 11 月已有一筆未上市股權透過市場可觀察交易確認 <span class='num'>127 億美元</span>未實現利益、新雲端擔保亦有 <span class='num'>7.12 億美元</span>合作夥伴託管金緩衝。</h3>
+<div class='st-source'>出處：NVDA_2026-02-25_10-K.pdf p75、p100；NVDA_2026-12-09_10-Q.pdf p18（Note 6）、p21（Note 7）、p27（Note 10）。</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'>1. 自由現金流的水分與結構拆解（區分過渡投入 vs 結構警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳面過去四季自由現金流高達 <span class='num'>1,486 億美元</span>，但扣掉員工股票成本、未付設備款與繞道併購的 <span class='num'>191 億</span>現金後，真實可自由支配現金降到約 <span class='num'>1,218 億美元</span>；且客戶放帳最長拉到一年，已出現結構性警訊。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>口徑遞減驗算（過去四季）：</strong>公司口徑自由現金流 <span class='num'>1,485.7 億美元</span>（占營收 <span class='num'>41.1%</span>）→ 扣股票報酬 <span class='num'>76.8 億</span>剩 <span class='num'>1,409.0 億</span>（或扣融資活動中實際替員工代繳的股票稅 <span class='num'>83.8 億</span>剩 <span class='num'>1,402.0 億</span>）→ 扣前三季暴增的「已進帳未付現金設備款」增量 <span class='num'>16.1 億</span>（今年前三季 <span class='num'>24.0 億</span>對去年同期 <span class='num'>7.9 億</span>，原報告漏算）剩 <span class='num'>1,392.9 億</span> → 若再扣掉過去四季繞道付給 Groq（<span class='num'>159.4 億</span>）與 Poolside 等併購現金（<span class='num'>32.0 億</span>），實質剩下 <span class='num'>1,217.6 億美元</span>（占營收 <span class='num'>33.7%</span>）。</li>
+<li><strong class='leadin'>屬於成長期過渡現象的部分：</strong>原料存貨從 1 月底 <span class='num'>38.1 億美元</span>跳增 <span class='num'>4.15 倍</span>至 <span class='num'>158.0 億美元</span>、預付款吃掉 <span class='num'>78.5 億美元</span>現金，主要係替 Vera Rubin 量產與搶鎖記憶體產能，屬於高速成長前的合理先期墊款。</li>
+<li><strong class='leadin'>屬於結構性警訊的部分：</strong>季報附註首度白紙黑字承認，為了幫投資等級大客戶蓋機房，輝達已經開始提供「<span class='num'>90 天</span>到最長一年」的超長付款期限，導致應收帳款 9 個月暴增 <span class='num'>111%</span> 至 <span class='num'>810.3 億美元</span>（兩家直接客戶就占 <span class='num'>35%</span>）；同時營業現金流靠「應付稅款（短期＋長期）大增 <span class='num'>64.1 億美元</span>」與「客戶返利及行銷準備金（Customer Program Accruals）翻倍暴增 <span class='num'>51.6 億</span>至 <span class='num'>104.8 億美元</span>」才暫時撐住，未來一旦繳稅或兌現返利，現金流將面臨回吐。</li>
+</ul>
+<div class='st-source'>出處：NVDA_2026-12-09_10-Q.pdf p10、p18、p20（Note 7）；NVDA_2026-02-25_10-K.pdf p75、p92。</div>
+<h3 class='st-subhead'>2. GAAP 與 Non-GAAP 反轉倒掛＋未來攤銷與未認列股票報酬</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>輝達罕見出現「帳面獲利比調整後還高」的現象，千萬別被看盤網站的 <span class='num'>14 倍</span>帳面本益比騙了，那裡面灌了超過一成的股市紙上富貴。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>帳面獲利灌水：</strong>今年前三季帳面稅前獲利 <span class='num'>2,204.3 億美元</span>裡，有 <span class='num'>254.7 億美元</span>（占比高達 <span class='num'>11.6%</span>）來自股票投資利益（過去四季合計 <span class='num'>309.7 億美元</span>、占稅前 <span class='num'>11.4%</span>）；這導致過去四季帳面本益比僅 <span class='num'>14.20 倍</span>（帳面每股 <span class='num'>9.35 美元</span>），看似比調整後過去四季本益比 <span class='num'>15.83 倍</span>（調整後每股 <span class='num'>8.39 美元</span>）還便宜，其實全是資本市場波動造成的假象。</li>
+<li><strong class='leadin'>本業調整口徑乾淨，但未來隱性費用墊高：</strong>第三季調整後營業利益僅排除 <span class='num'>3.63 億美元</span>（收購攤銷 <span class='num'>2.55 億</span>＋挖礦老案和解 <span class='num'>1.07 億</span>，僅占營收 <span class='num'>0.3%</span>），算是高度乾淨；不過帳上「尚未認列的員工股票報酬」已從年初 <span class='num'>148 億</span>攀升至 <span class='num'>191 億美元</span>（平均 2.6 年攤完），加上 Groq 與 Poolside 帶來的無形資產攤銷明年將跳增至 <span class='num'>10.7 億美元</span>，對未來營業利益會有溫和拖累（屬於成長期常態）。</li>
+</ul>
+<div class='st-source'>出處：NVDA_2026-12-09_10-Q.pdf p4、p13（Note 2）、p14～p15（Note 4）；NVDA_2026-11-17_2027Q3財報新聞稿.pdf p14～p15。</div>
+<h3 class='st-subhead'>3. 稅率結構與 <span class='num'>56 億美元</span>未認列稅務負債暗坑（結構性警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>過去兩年實繳現金稅很老實，沒有延稅假象；但輝達享有的低稅率高度依賴海外出口優惠與以色列減稅，且與各國稅局爭議的準備金兩年內翻漲超過三倍。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>低稅率來源：</strong>2026 會計年度有效稅率 <span class='num'>15.1%</span>（今年第三季已爬升至 <span class='num'>17.4%</span>，因獲利基數變大稀釋了研發抵減與股票報酬稅盾），低於美國法定 <span class='num'>21%</span> 主要靠美國海外銷售減稅（FDDEI，省 <span class='num'>3.0%</span>）、研發抵減（省 <span class='num'>1.4%</span>）與以色列減稅淨效益（省 <span class='num'>1.0%</span>）；美國去年通過的 OBBBA 稅法影響已反映在帳上。</li>
+<li><strong class='leadin'>查稅未爆彈：</strong>帳上「未認列稅務利益（不確定稅務部位準備金，含利息罰款）」從 2024 會計年度的 <span class='num'>16.7 億美元</span>一路暴衝到 2026 年底 <span class='num'>44.2 億</span>（不含 <span class='num'>3.74 億</span>息罰），今年第三季更飆升至 <span class='num'>56.0 億美元</span>（含 <span class='num'>5.72 億</span>息罰）；且美國國稅局（IRS）目前正在實地查核輝達 2023 與 2024 會計年度稅務，同時德國、香港、印度、以色列與台灣稅局也在查核 2014 至 2025 年度。</li>
+</ul>
+<div class='st-source'>出處：NVDA_2026-02-25_10-K.pdf p46、p99～p102（Note 13）；NVDA_2026-12-09_10-Q.pdf p34（Note 11）、p58（MD&amp;A）。</div>
+<h3 class='st-subhead'><strong class='leadin'>4. 庫藏股回購真實效率：</strong>高點追買大賠四成，每淨消滅 1 股實花 <span class='num'>276 美元</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>這是一條極具警示的資本配置暗坑——輝達第三季在歷史天價狂買 <span class='num'>220 億</span>庫藏股，剛買完股價就崩盤，帳面現虧 <span class='num'>87.5 億美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>前三季回購效率重算：</strong>今年前三季共花 <span class='num'>611.7 億美元</span>現金買回 <span class='num'>3.03 億</span>股（帳面成本 <span class='num'>620.6 億</span>、均價 <span class='num'>204.81 美元</span>），另花 <span class='num'>62.4 億美元</span>現金替員工股票代繳稅款（收回 <span class='num'>3,100 萬股</span>），扣除員工購股進帳 <span class='num'>7.95 億</span>，總計淨砸 <span class='num'>666.1 億美元</span>現金；但因為同期發給員工 <span class='num'>9,300 萬股</span>，期末在外流通股數實際僅淨減少 <span class='num'>2.41 億</span>股（從 <span class='num'>243.04 億</span>降至 <span class='num'>240.63 億</span>股）。換算下來，每淨消滅 1 股的真實現金代價高達 <span class='num'>276.39 美元</span>，是今日股價（<span class='num'>132.82 美元</span>）的 <span class='num'>2.08 倍</span>！</li>
+<li><strong class='leadin'>第三季精準買在最高點：</strong>季報明細顯示，輝達在 7 月底到 10 月底（恰好是 10 月 6 日歷史高點 <span class='num'>239.24 美元</span>前後），分別用均價 212.96、219.34、<span class='num'>225.89 美元</span>大買 <span class='num'>9,990 萬股</span>，加權均價高達 <span class='num'>220.37 美元</span>（砸下 <span class='num'>220.1 億美元</span>，不含回購稅），對照現價 <span class='num'>132.82 美元</span>，單季庫藏股已浮虧 <span class='num'>39.7%</span>（蒸發 <span class='num'>87.5 億美元</span>）。這也提醒投資人：別盲信「<span class='num'>2,273 億</span>買回額度撐股價」，高層自己挑的買點未必準。</li>
+</ul>
+<div class='st-source'>出處：NVDA_2026-12-09_10-Q.pdf p8～p10、p94（Part II Item 2）。</div>
+<h3 class='st-subhead'>5. 第三季超標成色與第四季邊際毛利率急摔檢驗</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>第三季獲利超標來自真實本業出貨（非業外灌水），但第四季財測換算出的「新增營收邊際毛利率」驟降到僅剩 <span class='num'>44.0%</span>，顯示記憶體漲價壓力比表面看起來更猛。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第三季本業成色紮實：</strong>第三季營收年增 <span class='num'>588.4 億</span>、帳面毛利年增 <span class='num'>448.3 億</span>，年增邊際毛利率高達 <span class='num'>76.2%</span>；季增邊際毛利率也有 <span class='num'>74.1%</span>，本業獲利無灌水。</li>
+<li><strong class='leadin'>第四季財測邊際毛利率斷崖：</strong>第四季財測營收 <span class='num'>1,300 億美元</span>（較第三季增 <span class='num'>141.6 億</span>），調整後毛利率中值 <span class='num'>71.5%</span> 對應毛利 <span class='num'>929.5 億</span>（較第三季僅增 <span class='num'>62.3 億</span>），換算新增營收的邊際毛利率驟降至 <span class='num'>44.0%</span>！</li>
+<li><strong class='leadin'>誠實區分性質：</strong>這並非新產品 Rubin 單獨只剩 <span class='num'>44%</span> 毛利，而是記憶體成本暴漲同時衝擊整個 <span class='num'>1,300 億美元</span>既有低價訂單（舊價交貨、新價明年才生效），把全公司毛利率一口氣往下拽 <span class='num'>3.4 個百分點</span>。管理層宣稱第四季就是谷底、明年彈回 <span class='num'>72%</span>～<span class='num'>73%</span>，這屬於「暫時性成本錯配」還是「定價權鬆動＋客製晶片逼價」，2 月下旬財報一翻兩瞪眼。</li>
+</ul>
+<div class='st-source'>出處：NVDA_2026-11-17_2027Q3財報新聞稿.pdf p2、p9、p14；NVDA_2026-11-17_2027Q3法說會逐字稿.pdf p10。</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <p class='lead-para'><strong class='leadin'>歷史對照基準：</strong>上一輪真實景氣反轉在 2023 會計年度（2022 年 2 月～2023 年 1 月），當時挖礦退潮疊加庫存過剩，輝達全年營收停滯、帳面毛利率掉 <span class='num'>8 個百分點</span>、淨利腰斬 <span class='num'>55%</span>，股價從 2021 年 11 月高點到 2022 年 10 月谷底暴跌 <span class='num'>68.8%</span>。</p>
+<p class='lead-para'><strong class='leadin'>檢驗原報告最傷情境：</strong>原報告只設在 <span class='num'>113.68 美元</span>（較現價 <span class='num'>-14.4%</span>、較高點累計 <span class='num'>-52.5%</span>），而且自己也承認「價格只照營收少 <span class='num'>11.8%</span> 比例下修，沒額外扣毛利率下滑，也沒算出口許可出事」。這在實戰上過於溫柔——光是一紙不利的出口執法公告或毛利率失守 <span class='num'>71%</span>，輝達單週就能跌掉 <span class='num'>15%</span>。</p>
+<p class='lead-para'>以下用程式重算三層真實壓力情境（同步標示較現價 <span class='num'>132.82 美元</span>與較高點 <span class='num'>239.24 美元</span>累計跌幅）：</p>
+<h3 class='st-subhead'><strong class='leadin'>1. 中度反轉：</strong><span class='num'>105.4 美元</span>（較現價 <span class='num'>-20.6%</span> ｜ 較高點累計 <span class='num'>-55.9%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算法：</strong>未來 12 個月每股盈餘共識下修 <span class='num'>15%</span>（從 <span class='num'>14.59 美元</span>降至 <span class='num'>12.40 美元</span>），倍數壓至 <span class='num'>8.5 倍</span>（略低於 11 月 20 日恐慌收盤的 <span class='num'>8.6 倍</span>）。</li>
+<li><strong class='leadin'>觸發條件：</strong>2028 會計年度第一季營收指引低於 <span class='num'>1,350 億美元</span>（明顯遜於共識 <span class='num'>1,473 億</span>），且記憶體成本壓抑毛利率卡在 <span class='num'>71%</span> 附近沒回 <span class='num'>72%</span>，加上台灣出貨案開出數億美元罰單、標普調降信評一級，讓成長股估值繼續被鎖在個位數倍數。發生機率不低（約三成）。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 標準循環修正：</strong><span class='num'>89.3 美元</span>（較現價 <span class='num'>-32.8%</span> ｜ 較高點累計 <span class='num'>-62.7%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算法：</strong>未來 12 個月每股盈餘下修 <span class='num'>28%</span>（降至 <span class='num'>10.50 美元</span>，約等同未來四季只比今年 <span class='num'>9.65 美元</span>微增 <span class='num'>9%</span>，<span class='num'>74%</span> 高成長夢醒），倍數維持治理與循環壓抑下的 <span class='num'>8.5 倍</span>（若殺至 <span class='num'>8.0 倍</span>則見 <span class='num'>84.0 美元</span>）。</li>
+<li><strong class='leadin'>觸發條件：</strong>四大雲端客戶在 2027 年初財報集體放緩資本支出增速、Meta 簽下數百億美元 Google TPU 長約確認客製晶片外溢，疊加 1 月 10 日子公司新規與 2 月 17 日遠端存取新規實質砍掉東南亞與受限母公司出貨，市場改以「景氣循環見頂」重新定價。累計跌幅 <span class='num'>62.7%</span> 已逼近 2022 年歷史跌幅。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3. 戴維斯雙殺（極端尾部風險）：</strong><span class='num'>64.2 美元</span>（較現價 <span class='num'>-51.7%</span> ｜ 較高點累計 <span class='num'>-73.2%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算法：</strong>未來 12 個月每股盈餘腰斬近半（下修 <span class='num'>45%</span> 至 <span class='num'>8.02 美元</span>，重演 2023 會計年度獲利衰退逾五成），倍數壓至 <span class='num'>8.0 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>美方調查升級為重大出口許可撤銷或強制處分（甚至撤換執行長）、同時中國對 Mellanox 反壟斷祭出實質報復，或 AI 實驗室（如 OpenAI）融資卡關引爆 <span class='num'>3,900 億</span>供應承諾跌價提列與 <span class='num'>1,180 億</span>擔保違約連鎖反應。屬極端小機率尾部事件，但因為表外槓桿龐大，必須心裡有數。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（強調買得到、控得住）</h2>
+              <h3 class='st-subhead'>1. 現在買不買（賠率與倉位態度）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>操作態度：</strong>現價可小額分批試單（嚴守紅線）。</li>
+<li><strong class='leadin'>賠率對照：</strong>現價 <span class='num'>132.82 美元</span>，向上看壓測校準中樞 <span class='num'>190 美元</span>有 <span class='num'>+43.1%</span> 空間（看過熱區 235～<span class='num'>265 美元</span>有 <span class='num'>+76.9%</span>～<span class='num'>+99.5%</span>）；向下看中度反轉 <span class='num'>105.4 美元</span>為 <span class='num'>-20.6%</span>、標準循環修正 <span class='num'>89.3 美元</span>為 <span class='num'>-32.8%</span>。中度賠率約 2.09 比 1，標準賠率約 1.31 比 1。</li>
+<li><strong class='leadin'>倉位節奏：</strong>因為 1 月 10 日至 2 月下旬擠滿政府新規、眾院情報聽證後續、標普降評與年報內控意見等「非財報二元炸彈」，現價雖具賠率吸引力但絕不可一次買滿。建議只先動用目標倉位的 1/4～1/3 分兩三批進場，保留 2/3 以上子彈，等 2 月底紅線全數過關或跌進恐慌加碼區再決定要不要加倉。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 壓測後的雙軌進場區（符合：</strong>恐慌加碼 &lt; 壓測試單 &lt;= 壓測中樞 &lt; 過熱賣）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>可觸及的試單區（正常震盪買得到）：</strong>118～<span class='num'>135 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應壓測分母 <span class='num'>14.59 美元</span>的 8.1～<span class='num'>9.3 倍</span>，剛好包住現價（<span class='num'>132.82 美元</span>）、11 月 20 日恐慌低點（<span class='num'>125.53 美元</span>）以及往下正常震盪約 <span class='num'>11%</span> 的 <span class='num'>8 倍</span>支撐線（<span class='num'>116.7 美元</span>）。</li>
+<li><strong class='leadin'>歷史可達性：</strong>現價已在區間上緣內，不用苦等就能直接分批掛單；建議在 132～<span class='num'>135 美元</span>打第一筆極小倉（約目標倉位 1/8），若聽證或新規雜音造成急殺回測 118～<span class='num'>125 美元</span>再接第二筆（合計不超過目標倉位 1/3），全程靠下方四條早期紅線控風險，絕不硬扛黑天鵝。</li>
+</ul>
+<li><strong class='leadin'>極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>90～<span class='num'>105 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應現行分母僅 6.2～<span class='num'>7.2 倍</span>，等同市場已經提前把「中度反轉（<span class='num'>105.4 美元</span>）到標準循環修正（<span class='num'>89.3 美元</span>）」的獲利下修全部算進去，距高點累計大跌 <span class='num'>56%</span>～<span class='num'>62%</span>，安全邊際極厚。</li>
+<li><strong class='leadin'>操作備註：</strong>這是留給系統性股災或恐慌錯殺的加碼備案，不作為首次進場前提；且只有在「本業需求未崩、未發生出口許可遭撤銷」的前提下才敢動用此區加碼。</li>
+</ul>
+<li><strong class='leadin'>壓測校準中樞：</strong><span class='num'>190 美元</span>（<span class='num'>13.0 倍</span>未來 12 個月預估每股盈餘）</li>
+</ul>
+<h3 class='st-subhead'>3. 兩種賣出時機</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賺錢賣（過熱分批出場區）：</strong>235～<span class='num'>265 美元</span></li>
+<ul class='sub-list'>
+<li>對應未來 12 個月預估每股盈餘 16.1～<span class='num'>18.2 倍</span>，剛好回到前波歷史高點（<span class='num'>239.24 美元</span>）、原報告中樞（<span class='num'>246 美元</span>）與博通財報前倍數區（<span class='num'>18.2 倍</span>）。一旦治理陰霾散去、市場重新把輝達當成無瑕疵印鈔機追價至此區間，應分批獲利了結，不貪戀過去 <span class='num'>30 倍</span>以上的瘋狂年代。</li>
+</ul>
+<li><strong class='leadin'>認錯／避險賣（4 條按時間順序的早期先跑紅線——中紅線先減碼或走人，不等跌爛）：</strong></li>
+<ul class='sub-list'>
+<li>1. 2027 年 1 月 10 日（實體清單子公司新規到期）與 1 月底～2 月初四大雲端財報：若美國商務部如期實施 <span class='num'>50%</span> 子公司新規且重創輝達美國境內受限母公司客戶／東南亞出貨，或微軟、Meta、Google、亞馬遜任兩家下修 2027 年資本支出、Meta 正式簽下數百億美元 Google TPU 長約，先減碼半數試單。</li>
+<li>2. 2027 年 2 月 17 日（遠端存取新規 <span class='num'>90 天</span>緩衝到期）與 2 月 23 日前（標普負面觀察期滿）：若遠端新規落地引發境外新雲端退租潮、台灣出貨審查結果不只是罰款而是「限制或收回對大客戶出口許可」，或標普一次降評超過一級（跌破 AA-），不等財報直接先跑。</li>
+<li>3. 2027 年 2 月 24 日前後（第四季財報與 2028 會計年度第一季財測）：若第四季調整後毛利率跌破 <span class='num'>71.0%</span>、或明年第一季營收指引低於 <span class='num'>1,350 億美元</span>且毛利率指引回不到 <span class='num'>72.0%</span>、或收款天數從 <span class='num'>64 天</span>繼續惡化拉長，代表「毛利谷底＋現金收款」雙雙破防，果斷停損。</li>
+<li><strong class='leadin'>4. 2027 年 2 月底（2027 會計年度 10-K 年報）與隨時監控：</strong>若年報內控重大缺失仍未補救（甚至揪出新漏洞或需重編財報）、美國司法部／證管會正式起訴輝達或逼退執行長、或 OpenAI／新雲端爆出融資違約並觸發 <span class='num'>1,180 億美元</span>擔保條款，無條件全數退場。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-6" class="panel-card content-panel">
+              <h2>程式驗算註記</h2>
+              <p class='lead-para'><strong class='leadin'>已用程式重算，共 24 條，修正 3 處（修正項目：</strong>一、剔除有價債券中 <span class='num'>34.71 億</span>可轉股債券並加回租約與併購應付款，且補計未付設備款增量 <span class='num'>16.1 億</span>，將反推十年隱含成長從 <span class='num'>8.11%</span> 修正為 <span class='num'>9.05%</span>；二、補入長期鎖定上市股 <span class='num'>46.69 億</span>與可轉股債券 <span class='num'>34.71 億</span>，將生態系股權與可轉債總曝險從 <span class='num'>1,097.5 億</span>修正為 <span class='num'>1,178.9 億</span>；三、反映治理／監管折價與同業錨點失真，將合理中樞由 <span class='num'>16.87 倍</span>／<span class='num'>246.12 美元</span>修正為 <span class='num'>13.0 倍</span>／<span class='num'>190 美元</span>，並將原過於溫柔之 <span class='num'>-14.4%</span> 最傷情境修正為三層真實跌幅 <span class='num'>-20.6%</span>／<span class='num'>-32.8%</span>／<span class='num'>-51.7%</span>）。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_NVDA_qa_v2';
+  const TOTAL_QA = 41;
+  const TICKER = 'NVDA';
+  const VAL_META = {"current": 132.82, "cheap": 196.9, "mid": 246.12, "hot": 295.35, "label": "便宜區", "note": "中樞採 AMD 與博通每 1% 成長平均倍數（0.2283x）乘輝達 73.9% 成長得 16.87x，因內控與調查不給溢價；65 位分析師目標中位 $230（15.77x）", "scenarios": [{"name": "財報最傷情境 (8.60x)", "price": "$113.68", "diff": "-14.4%", "tone": "red"}, {"name": "便宜線門檻 (13.50x)", "price": "$196.90", "diff": "+48.2%", "tone": "blue"}, {"name": "合理中樞 (16.87x)", "price": "$246.12", "diff": "+85.3%", "tone": "blue"}, {"name": "財報最好情境 (18.15x)", "price": "$283.11", "diff": "+113.2%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 132.82, "panic_low": 90, "panic_high": 105, "entry_low": 118, "entry_high": 135, "mid": 190, "sell_low": 235, "sell_high": 265};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
