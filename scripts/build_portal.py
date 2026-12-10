@@ -766,14 +766,22 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
         raise FileNotFoundError(f"Missing overview JSON: {ov_path}")
     ov = json.loads(ov_path.read_text(encoding="utf-8"))
 
+    ov_sources = ov.get("source_files") or {}
+    def pick_file(key: str, patterns: list[str]) -> Path | None:
+        if key in ov_sources and ov_sources[key]:
+            candidate = ticker_dir / ov_sources[key]
+            if candidate.exists():
+                return candidate
+        return find_latest_file(ticker_dir, patterns)
+
     files = {
-        "s1": find_latest_file(ticker_dir, [r"第[1一]階段"]),
-        "s2": find_latest_file(ticker_dir, [r"第[2二]階段"]),
-        "s3": find_latest_file(ticker_dir, [r"第[3三]階段"]),
-        "s4": find_latest_file(ticker_dir, [r"第[4四]階段"]),
-        "track": find_latest_file(ticker_dir, [r"追蹤清單"]),
-        "qa": find_latest_file(ticker_dir, [r"疑問"]),
-        "stress": find_latest_file(ticker_dir, [r"壓力測試"]),
+        "s1": pick_file("s1", [r"第[1一]階段"]),
+        "s2": pick_file("s2", [r"第[2二]階段"]),
+        "s3": pick_file("s3", [r"第[3三]階段"]),
+        "s4": pick_file("s4", [r"第[4四]階段"]),
+        "track": pick_file("track", [r"追蹤清單"]),
+        "qa": pick_file("qa", [r"疑問"]),
+        "stress": pick_file("stress", [r"壓力測試"]),
     }
 
     stages = {}

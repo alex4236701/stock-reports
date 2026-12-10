@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>NET 投資研究閱讀儀表板｜Cloudflare, Inc.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="NET.html" selected>NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">NET</span>
+        <span class="co-name">Cloudflare, Inc.</span>
+        <span class="badge tone-red" id="hdrZoneBadge">過熱區</span>
+        <span class="co-sub">網站門口警衛＋邊緣運算開發平台｜2026-12-10（壓測 12-11）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (8)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (38)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">基準股價（12/9 收盤）</div>
+          <div class="kpi-val">$349.60</div>
+          <div class="kpi-sub">比過熱線貴 31.1%｜比中樞貴 54.8%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">$7.825 億</div>
+          <div class="kpi-sub">年增 39%（四年最快）｜超標 6.2%</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">毛利率（帳面 / 調整後）</div>
+          <div class="kpi-val">71.2% / 72.4%</div>
+          <div class="kpi-sub">連年下滑｜外購技術服務成本暴增</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">自由現金流（近四季）</div>
+          <div class="kpi-val">$3.22 億</div>
+          <div class="kpi-sub">扣股票薪水後 -$2.43 億｜Q3 +$8,210 萬</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">美元淨留存率（NRR）</div>
+          <div class="kpi-val">122%</div>
+          <div class="kpi-sub">大客戶 5,006 家創高｜開發者破千萬</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">未來 12 月 EV/Sales</div>
+          <div class="kpi-val">34.13 倍</div>
+          <div class="kpi-sub">預估營收 $36.58 億（+33.9%）｜調整本益比 203 倍</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$349.60</span>
+            <span class="badge tone-amber" id="valZoneBadge">過熱區</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $349.60</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $184.92</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$225.84</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $266.58</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:98.0%">
+          <div class="pin-tag" id="valCurPinTag">現價 $349.60</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:20.4%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:50.1%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:29.5%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:20.4%">$184.92</div>
+        <div class="ruler-tick mid-tick" style="left:45.5%">▲ 中樞 $225.84</div>
+        <div class="ruler-tick" style="left:70.5%">$266.58</div>
+      </div>
+      <div class='val-note'>中樞採 22.01x（非泡沫年每 1% 成長付 0.65x × 預估成長 33.86%）；扣股票薪水後真實本益比逾 4,300 倍</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">戴維斯雙殺 (11.3x)</div>
+              <div class="sc-price">$108.15</div>
+              <div class="sc-diff">-69.1%</div>
+            </div>
+            
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (17.0x)</div>
+              <div class="sc-price">$167.14</div>
+              <div class="sc-diff">-52.2%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (22.01x)</div>
+              <div class="sc-price">$225.84</div>
+              <div class="sc-diff">-35.4%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (25.01x)</div>
+              <div class="sc-price">$264.86</div>
+              <div class="sc-diff">-24.2%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$355.00</div>
+              <div class="sc-diff">+1.5%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-red">操作態度</span>
+            <strong class="st-verdict-text">直接略過（現價嚴重過熱絕不追高；等大幅回檔至合理區再小試，持股者分批鎖利）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 12/9 收盤 $349.60（12/10 盤中 $336.10）｜較 12/4 高點 $384.01 回檔 9%～12.5%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$155–$180</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$200–$225</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$225.84</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$285–$330+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:88.4%">
+          <div class="pin-tag" id="stCurPinTag">現價 $349.60</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:7.7%"></div>
+          <div class="r-zone r-panic" style="width:10.4%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:8.3%"></div>
+          <div class="r-zone r-cheap" style="width:10.4%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:24.9%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:38.4%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:12.9%">$155–180</div>
+        <div class="ruler-tick green-tick" style="left:31.6%">$200–225</div>
+        <div class="ruler-tick red-tick" style="left:61.6%">$285+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:37.1%">▲ 中樞 $225.84</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$155 – $180</div>
+          <div class="az-sub">15.1–17.5x｜撿屍備案，對應成長降速至 25% 與歷史中位數</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">可觸及試單區</div>
+          <div class="az-price mono">$200 – $225</div>
+          <div class="az-sub">19.5–22.0x｜觸及僅進 1/4～1/3 倉位，嚴守早期先跑紅線</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$225.84</div>
+          <div class="az-sub">22.01x｜沿用原報告合理中樞不重複打折（距現價 -35.4%）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$285 – $330</div>
+          <div class="az-sub">27.8–32.2x｜現價已超越賣區上緣，有持股應分批鎖利</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$209.92</strong>
+          <span class="crash-diff">現價 -40.0%（高點 -45.3%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$167.14</strong>
+          <span class="crash-diff">現價 -52.2%（高點 -56.5%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$108.15</strong>
+          <span class="crash-diff">現價 -69.1%（高點 -71.8%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>新增營收邊際毛利率驟降至 <span class='num'>61.9%</span>～<span class='num'>64.2%</span>，且表外未起租與算力機房硬承諾累計膨脹至 <span class='num'>9.24 億美元</span>。</li><li><span class='num'>0%</span> 可轉債套利背後兩年共砸 <span class='num'>$5.43 億</span>買上限買權避險、前九月員工股票代扣稅流出 <span class='num'>$4,865 萬</span>，均隱藏在權益與融資表未扣進 FCF。</li><li>前九月營運資金靠多壓 <span class='num'>$1.68 億</span>應付帳款與應計負債撐出 FCF，加上 <span class='num'>$1.03 億</span>未付設備款，Q4 恐面臨現金流集中吐回。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>Q3 營收 <span class='num'>7.825 億美元</span>（年增 <span class='num'>39%</span> 創四年最快），全年財測今年第三次上調至 <span class='num'>29.635 億</span>；美國市場年增 <span class='num'>44%</span>、經銷夥伴年增 <span class='num'>65%</span>。</li><li>大客戶擴張強勁：年付 <span class='num'>10 萬美元</span>以上大客戶單季淨增 308 家至 5,006 家（占營收 <span class='num'>75%</span>），美元淨留存率（NRR）反彈至 <span class='num'>122%</span>。</li><li>開發者平台 Workers 吸引大量 AI 新創，平台開發者單季從 700 萬衝破 1,000 萬人，新增付費客戶 15.8 萬家創新高。</li><li>網站反向代理市占高達 <span class='num'>86.6%</span>（W3Techs），管理層預期 Q4 帳面（GAAP）有望首度轉盈。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>營收超標主因來自會起伏的「用量收入」，已簽約剩餘履約義務（RPO）僅年增 <span class='num'>34%</span> 慢於營收，且 12 月加密貨幣交易所 Gemini 揚言搬離至 AWS。</li><li>新增營收邊際毛利率驟降至 <span class='num'>61.9%</span>～<span class='num'>64.2%</span>，外購技術服務成本大增，表外未起租與算力機房硬承諾累計達 <span class='num'>9.24 億美元</span>。</li><li>股票報酬占營收逾兩成（近四季 <span class='num'>$5.65 億</span>），扣除後真實自由現金流為 <span class='num'>-$2.43 億</span>，且兩年砸 <span class='num'>$5.43 億</span>買可轉債避險選擇權未扣在 FCF 內。</li><li>估值嚴重透支：現價 34.13x 未來營收，連「最好情境」<span class='num'>$264.86</span> 都比現價低 <span class='num'>24%</span>；創辦人無投票權股改制上訴將於 12/22 開庭。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-22</div><div class="tl-event">德拉瓦州最高法院就創辦人無投票權股改制上訴案開庭辯論</div></div><div class="tl-item"><div class="tl-date">2027-02-09</div><div class="tl-event">2026 Q4 財報與關鍵 2027 全年營收財測公布（估）</div></div><div class="tl-item"><div class="tl-date">2027-02 中</div><div class="tl-event">Palo Alto Networks 財報（驗證資安股有機成長倍數，估）</div></div><div class="tl-item"><div class="tl-date">2027-02 底</div><div class="tl-event">Cloudflare 2026 年度 10-K 年報（檢視 Q4 設備支出與表外承諾）</div></div><div class="tl-item"><div class="tl-date">2027-03-12 前</div><div class="tl-event">Zscaler 季報（CrowdStrike 收購案預計 2027-08～2028-01 完成）</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Cloudflare 現在是「網站門口的警衛＋讓人在門口開店的平台」，成長正在加速，但帳面還在虧，毛利率也一直往下。最重要的三件事：第一，第三季營收年增 <span class='num'>39%</span>，是四年來最快，老客戶去年付 100 元、今年付 122 元，對股價是好事。第二，毛利率兩年從 <span class='num'>76.4%</span> 掉到 <span class='num'>71.2%</span>，新長出來的開發者平台比較不賺，這是要盯的壞消息。第三，創辦人想改股權結構，被法院先擋下，德拉瓦州最高法院 12/22 開庭審上訴；用股票發的薪水又占營收兩成，治理和稀釋要扣分。成長加速會讓之後算合理價（第四階段）時的價格往上，但毛利率下滑和帳面虧損，讓股價對營收的倍數不該給到最高。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Cloudflare（NET）和 Akamai（AKAM）比網站保全，和 Zscaler（ZS）比員工上網資安：對 Akamai 3 勝 1 平 2 輸，對 Zscaler 1 勝 1 平 4 輸。第一，成長 <span class='num'>39%</span> 最快，是好事。第二，賺錢輸兩家、現金流輸 Zscaler，是相對的壞事。第三，Zscaler 11/22 簽約，要被合作夥伴 CrowdStrike 買下，戰場多個更大對手。成長撐得起較高的估值倍數（股價相對營收），但賺錢、治理都輸，12/04 又傳出客戶評估搬走，不能給到最高。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這份第三季財報很強，但賺錢的品質還沒跟上。第一，營收年增 <span class='num'>39%</span>，比公司自己的預測多 <span class='num'>6.2%</span>，是近八季超最多的一次，是好事；但多出來的主要是客戶當季多用的量，已簽約、還沒認列的合約只長 <span class='num'>34%</span>。第二，毛利率掉到 <span class='num'>72.4%</span>，向外買的技術服務漲最快，要盯。第三，用股票發的薪水占營收約兩成，把它當成本扣掉，自由現金流是負的；公司說第四季帳面會轉盈，照財測粗算營業利益只在零附近。這三點讓之後算合理價（第四階段）時，價格不該往最樂觀那頭推。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Cloudflare 現價 <span class='num'>349.60 美元</span>（12/9 收盤）在「過熱」區，比過熱線 <span class='num'>266.58 美元</span>高 <span class='num'>31%</span>。三區：便宜低於 <span class='num'>184.92 美元</span>，合理 184.92 到不到 <span class='num'>266.58 美元</span>（中樞 225.84），過熱 <span class='num'>266.58 美元</span>以上。未來一年營收預估長 <span class='num'>34%</span>，比過去幾年快，把中樞從歷史對應的 <span class='num'>176 美元</span>推到 226；毛利率往下、股票薪水重，所以中樞不再加價。三區的前提是：成長每快 <span class='num'>1%</span>，照它自己過去願意多付的倍數給價。分析師目標價中位數換成未來一年營收的倍數是 <span class='num'>34.66 倍</span>，比中樞高五成多，同業 Palo Alto Networks（大型資安公司）也比它貴；如果市場看法對，三區偏低。粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">1. 斷線：2025-11-18 一個自…</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">2. 日本盜版官司：日本四家出版社告它幫…</a><a class="toc-link" href="#s1-sec-9" data-target="s1-sec-9">3. 義大利罰款：義大利主管機關 202…</a><a class="toc-link" href="#s1-sec-10" data-target="s1-sec-10">另外查的兩件</a><a class="toc-link" href="#s1-sec-11" data-target="s1-sec-11">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>NET 快速看懂　第1階段：快速摸底基本面</h1>
+          <div class="source-chip">來源：NET_快速看懂_第1階段_2026-11-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-22，股價用 2026-11-20 收盤；2026-12-09 補上之後的新消息，最新股價另寫到 2026-12-07 收盤）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Cloudflare 現在是「網站門口的警衛＋讓人在門口開店的平台」，成長正在加速，但帳面還在虧，毛利率也一直往下。最重要的三件事：第一，第三季營收年增 <span class='num'>39%</span>，是四年來最快，老客戶去年付 100 元、今年付 122 元，對股價是好事。第二，毛利率兩年從 <span class='num'>76.4%</span> 掉到 <span class='num'>71.2%</span>，新長出來的開發者平台比較不賺，這是要盯的壞消息。第三，創辦人想改股權結構，被法院先擋下，德拉瓦州最高法院 12/22 開庭審上訴；用股票發的薪水又占營收兩成，治理和稀釋要扣分。成長加速會讓之後算合理價（第四階段）時的價格往上，但毛利率下滑和帳面虧損，讓股價對營收的倍數不該給到最高。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>Cloudflare（代號 NET）是一家幫網站擋攻擊、加速，也讓工程師把程式放在它機房跑的網路公司。2009 年由創辦人 Matthew Prince（現任執行長）、Michelle Zatlyn（現任總裁）和 Lee Holloway（Prince 做 Project Honey Pot 時的夥伴）創立，前身是 Prince 和 Holloway 2004 年做的 Project Honey Pot（抓垃圾郵件的專案）。2010 年在 TechCrunch Disrupt（科技媒體辦的新創發表會）推出時，主打「五分鐘設好、核心服務免費」，所以很長一段時間被當成「免費的 CDN」（內容傳遞網路：先把網站的圖片和網頁放在離使用者近的機房，網頁打開更快）。它就是靠這個免費方案吸引大量網站，再把其中一部分變成付費客戶。</p>
+<p class='body-para'><strong class='leadin'>它像一棟大樓的大門口：</strong>訪客不管是人還是 AI 機器人，要進網站都先經過 Cloudflare。它在門口當警衛擋壞人、幫忙分流加速，現在還把大廳租給住戶開店，也就是讓客戶在它的機房裡跑自己的程式。</p>
+<p class='body-para'>最近最大的轉折有兩個。第一個是成長加速：執行長在法說會說，成長從 2025 年 10 月開始轉快，2026 年 7 月和 10 月又各加速一次，第三季營收年增 <span class='num'>39%</span>。推手是 AI 新創和大企業把程式搬上它的開發者平台 Workers（讓工程師把程式直接放在 Cloudflare 全球機房執行的服務）。第二個是組織大翻修：2026 年 5 月公司說要改成「AI 代理優先」的經營方式（AI 代理是會自己上網幫人查資料、辦事的 AI 程式），公司說裁掉約兩成員工。同一段時間，創辦人推動新的股權結構，10 月卻被德拉瓦州法院先禁止實施；公司上訴，德拉瓦州最高法院 11/06 同意受理，12/22 開庭。</p>
+<p class='body-para'><strong class='leadin'>股價：</strong>2026-11-20（週五）收盤 <span class='num'>274.96 美元</span>，當天跌 <span class='num'>9.5%</span>。那天科技股和 AI 股大賣，前一天資安股又因資安公司 Palo Alto Networks 財報大漲，投資人順勢獲利了結。當時比 10/9 今年收盤最高的 <span class='num'>360.93 美元</span>低 <span class='num'>24%</span>，比一年前（2025-11-21 收 <span class='num'>186.38 美元</span>）高 <span class='num'>48%</span>，市值約 <span class='num'>985 億美元</span>。這一個月股價像雲霄飛車：10/30 跌 <span class='num'>9.5%</span>（大雲端業者資本支出疑慮拖累整群 AI 雲端股），11/5 財報公布前跌 <span class='num'>8.3%</span>（整個市場避險），11/6 財報超預期大漲 <span class='num'>9.9%</span>，11/9 有分析師調高目標價，再漲 <span class='num'>9.3%</span>。10/23 漲 <span class='num'>7.3%</span>、11/18 漲 <span class='num'>5.7%</span>，這兩天查不到明確原因。</p>
+<p class='body-para'><strong class='leadin'>寫完後股價大漲：</strong>11/30 網傳 AI 能破解現在常用的加密方式，12/02 美國國安局等機關發警告（說「沒有立即、廣泛的威脅」），12/03 執行長在社群網站 X 呼籲立刻換成後量子加密（擋得住未來量子電腦破解的加密），公司也把所有服務全面改用後量子加密的時間提前到 2027 年。資安股 11/30、12/03 兩天大漲，NET 兩天各漲 <span class='num'>11.8%</span> 和 <span class='num'>13.2%</span>，和資安同業 Palo Alto Networks、Zscaler、CrowdStrike（三家都是資安公司）漲幅差不多，是整個類股一起漲，不是 Cloudflare 自己的營收消息。12/07 收 <span class='num'>362.30 美元</span>，比 11/20 高 <span class='num'>32%</span>。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>成長靠美國、大客戶和用量收費三股力量一起推，但產品拆分不透明，最熱的開發者平台到底多大，只能相信公司。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>產品線賺多少，財報未單獨揭露：</strong>Cloudflare 把產品分成四塊，但財報只拆地區和銷售管道，四塊各賺多少都沒寫。這點很關鍵：市場最在意開發者平台到底多大，外人只能聽公司描述。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>應用服務：</strong>網站防火牆、擋 DDoS（用海量假流量把網站灌爆的攻擊）、機器人管理和 CDN。</li>
+<li><strong class='leadin'>SASE（把企業員工上網的資安和公司內部網路都搬到雲端的整套服務）：</strong>裡面的零信任產品，意思是員工每次連公司系統都要重新驗身分，不再「進了公司網路就全部信任」。</li>
+<li><strong class='leadin'>開發者平台 Workers：</strong>讓工程師把程式放在它機房跑。</li>
+<li><strong class='leadin'>消費者產品：</strong>例如免費的網址查詢服務 1.1.1.1（把網址換成伺服器位址，比電信業者的快）和手機加密連線軟體 WARP。</li>
+</ul>
+<li><strong class='leadin'>美國是最大的口袋，還在加速：</strong>全公司第三季比上一季多 <span class='num'>12%</span>。美國跑得比海外快，法說會舉的大單也多在美國，例如一個美國聯邦部會簽五年 <span class='num'>1,030 萬美元</span>的 SASE 合約。所以這波成長主要是美國大企業和 AI 公司帶起來的，歐洲相對冷。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>美國：</strong><span class='num'>4.08 億美元</span>，占 <span class='num'>52%</span>，年增 <span class='num'>44%</span>，比上一季多 <span class='num'>15%</span>；2025 全年美國占 <span class='num'>49.5%</span>。</li>
+<li><strong class='leadin'>歐洲中東非洲：</strong><span class='num'>2.02 億美元</span>，占 <span class='num'>26%</span>，年增 <span class='num'>32%</span>，但比上一季只多 <span class='num'>8%</span>，是四個地區裡季增最慢的。</li>
+<li><strong class='leadin'>亞太：</strong><span class='num'>1.12 億美元</span>，占 <span class='num'>14%</span>，年增 <span class='num'>32%</span>。</li>
+<li><strong class='leadin'>其他地區：</strong><span class='num'>0.61 億美元</span>，占 <span class='num'>8%</span>，比上一季多 <span class='num'>10%</span>。</li>
+</ul>
+<li><strong class='leadin'>經銷夥伴是長最快的管道：</strong>透過經銷商、系統整合商賣出去的營收 <span class='num'>2.47 億美元</span>，占 <span class='num'>32%</span>，年增 <span class='num'>65%</span>。公司直接賣的 <span class='num'>5.35 億美元</span>，年增 <span class='num'>30%</span>。經銷占比一年從 <span class='num'>27%</span> 升到 <span class='num'>32%</span>，好處是擴得快，壞處是要分一部分利潤給夥伴。</li>
+<li><strong class='leadin'>幾乎全部是訂閱，但裡面有一塊按用量扣：</strong>公司說訂閱與支援收入占「幾乎全部」營收；不過預付額度合約是照用量扣錢，用多少財報沒拆開。企業客戶合約通常一到三年，多數合約期內不能取消；小客戶多半按月刷卡。大客戶常簽「預付額度合約」（客戶承諾一段期間至少花多少錢，想用哪個產品都從額度裡扣）。第三季超預期，主要來自用量收費：很多客戶額度用得比預期快，只好提早續約，而且續約時簽更大的額度。</li>
+<li><strong class='leadin'>景氣變差時的底，一大半已經寫在合約上：</strong>剩餘履約義務（客戶已經簽約、但還沒交付的服務金額）<span class='num'>28.77 億美元</span>，未來 12 個月內會認列的占 <span class='num'>65%</span>，約 <span class='num'>18.7 億美元</span>。這筆錢等於近四季營收 <span class='num'>27.3 億美元</span>的 <span class='num'>68%</span>，也等於公司預估今年全年營收 <span class='num'>29.6 億美元</span>的 <span class='num'>63%</span>；明年營收還會再長，所以占明年營收的比例會更低。意思是就算景氣變差，明年一大半營收已經寫在合約上；但用量那塊（額度用得快不快）景氣差時會先縮，而這次超預期的來源正是它。</li>
+<li><strong class='leadin'>大客戶越花越多：</strong>一年付超過 <span class='num'>10 萬美元</span>的大客戶有 5,006 家，年增 <span class='num'>25%</span>，貢獻 <span class='num'>75%</span> 營收。金額淨留存率是 <span class='num'>122%</span>（同一批老客戶今年花的錢除以去年花的錢），代表去年付 100 元的客戶，今年付 122 元，比去年同季的 <span class='num'>119%</span> 還高。公司也說第三季單季新增超過 15.8 萬家付費客戶，付費客戶數比一年前多一倍多，新增的主要是開發者（季底總數這次沒在新聞稿寫）。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>它站在「每次上網都會經過」的那一層。越多網站站在它後面，它看到的攻擊和流量越多，產品就越準，這是它最核心的優勢。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游是機房、頻寬和伺服器：</strong>主要成本是在各地租機房、跟網路業者買頻寬、伺服器折舊，以及向第三方買技術服務。它用一般規格的伺服器，靠自己寫的軟體讓每台機器都能跑全部服務。網路遍布 330 多個城市、125 個以上國家，跟 1.3 萬多個網路直接互連。10-K 說，免費客戶帶來的大流量讓它跟電信業者談互連條件時更有籌碼，頻寬成本因此壓得比較低。</li>
+<li><strong class='leadin'>下游從個人站長到美國聯邦部會：</strong>2025 年底約有 33.2 萬家付費客戶，分布在 190 多個國家，沒有任何一家超過營收的 <span class='num'>10%</span>。法說會舉了幾個沒點名的例子：一家快速成長的 AI 公司簽了一年 <span class='num'>1,100 萬美元</span>的 Workers 額度，它的平台上有幾千萬個 AI 生成的 App（應用程式）；一家歐洲媒體換掉用了 17 年的傳統 CDN 業者，簽五年 <span class='num'>810 萬美元</span>，看上的是能分辨 AI 爬蟲的機器人管理。點名的客戶有兩家：Meta 的 AI 助手 Muse 跑在 Cloudflare 上；OpenAI 付錢使用 Cloudflare 的「網頁何時更新」提示，少爬重複的頁面。</li>
+<li><strong class='leadin'>比喻成網路世界的大樓管理中心：</strong>網站是住戶，訪客要先經過大門。Cloudflare 在大門口當警衛擋攻擊，當電梯調度幫忙分流，還把大廳租給住戶開店。最新的生意是向來訪的 AI 機器人收「過路費」，公司叫它第四幕（Act 4；前三幕是網站保全、企業網路資安和開發者平台），也就是幫網站向 AI 公司收取內容使用費的新生意。第三季第一次認列這塊營收，金額沒揭露。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>護城河在規模和網路效應，不在漲價。毛利率能不能在 <span class='num'>70%</span> 附近止跌，是之後最要盯的數字；公司長期目標區間是 <span class='num'>70%</span> 到 <span class='num'>77%</span>，現在已經貼近下緣。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>主要對手照戰場挑：</strong>Akamai（代號 AKAM）在應用服務戰場是最老牌的對手，賣 CDN、網站防火牆和擋 DDoS，最近也在搶 AI 算力生意。Zscaler（代號 ZS）是 SASE 和零信任戰場的龍頭；11/20 彭博報導資安公司 CrowdStrike 正在談收購 Zscaler，11/22 已簽定（全股票，約 <span class='num'>439 億美元</span>，預計 2027-08 到 2028-01 完成），這個戰場會冒出一個更大的平台型對手。AWS（亞馬遜的雲端服務）這類超大雲端（自己蓋大型資料中心的雲端業者，還有微軟、Google）在開發者平台戰場搶算力和儲存。法說會說的「傳統 CDN 業者」「第一代零信任業者」「某大雲端」，Cloudflare 都沒點名是誰。Akamai、Zscaler、AWS 這三家，都查不到和 Cloudflare 有正式合作或一起投標的關係（查了 Akamai、Zscaler 新聞稿、Cloudflare 10-K 和網路搜尋）。</li>
+<li><strong class='leadin'>有數字的護城河一，網站滲透率一年多了一半：</strong>第三方統計網站 W3Techs 統計，2026-11-16 全世界 <span class='num'>29.8%</span> 的網站用 Cloudflare 當反向代理（站在網站前面替它收發流量的服務，CDN 和擋攻擊都算這類）。一年前（2025-10-01）只有 <span class='num'>19.8%</span> 的網站用它，一年多了 <span class='num'>10 個百分點</span>。另一種算法是只看有用這類服務的網站，Cloudflare 占 <span class='num'>86.6%</span>，Akamai 只有 <span class='num'>0.6%</span>。執行長說「7 月以來新增約 <span class='num'>5%</span> 的網站」，和 W3Techs 7/28 的 <span class='num'>24.2%</span> 到 11/16 的 <span class='num'>29.8%</span>（多 <span class='num'>5.6 個百分點</span>）對得上。但要說清楚：這是網站個數，大量免費小網站把數字灌高了。W3Techs 早先一篇分析（全球約四分之一網站用它當 CDN 時寫的）指出，流量最大的前 1,000 個網站裡，在有用 CDN 的網站中 Cloudflare 只占約 <span class='num'>62%</span>，最接近的對手正是 Akamai。大網站這塊，Cloudflare 還沒有壓倒性領先。</li>
+<li><strong class='leadin'>有數字的護城河二，老客戶黏而且加碼：</strong>淨留存率（老客戶花費成長）<span class='num'>122%</span>。大客戶平均一年花的錢，從一年前約 <span class='num'>40.9 萬美元</span>升到約 <span class='num'>46.9 萬美元</span>，代表客戶越用越多產品。</li>
+<li><strong class='leadin'>公司自己說的護城河，同一張網路跑全部產品、成本最低：</strong>公司說每台伺服器都能跑每個服務，開發者平台用 isolates（一種很輕的程式執行方式，很多客戶的程式共用同一套執行環境、彼此隔開，啟動只要幾毫秒），所以比超大雲端便宜。拿一件事實來對：法說會那家 AI 公司說，換到 Workers 後「只付實際用到的運算」，在大雲端得付大量閒置費。這是客戶轉述，沒有第三方比價數字，所以仍算公司自己說的。</li>
+<li><strong class='leadin'>漲價能力，毛利率沒升反降：</strong>帳面毛利率（毛利除以營收，代表每 100 元營收扣掉機房、頻寬這些直接成本後剩多少）最近四季是 <span class='num'>73.6%</span>、<span class='num'>71.2%</span>、<span class='num'>71.8%</span>、<span class='num'>71.2%</span>；兩年前的 2024 年第四季是 <span class='num'>76.4%</span>。從 2025 年第一季起連降五季，2026 年第二季小反彈，第三季又掉回 <span class='num'>71.2%</span>。公司寫得很清楚：第三季成本比去年多 <span class='num'>7,900 萬美元</span>，其中第三方技術服務多 4,300 萬、機房和頻寬多 1,940 萬、伺服器折舊多 1,010 萬。財務長說開發者平台的毛利率本來就比較低，但不太需要業務去跑，賣出去的成本低，所以要看營業利益率才公平。公司沒有揭露單價，所以「能漲價」這件事找不到證據，看到的反而是毛利率在降。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>成長在加速、現金也夠，但「帳面還沒賺錢、股票報酬費用重、毛利率在降」三件事是弱點；跟對手比排第幾，等第二階段比完再定。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收連三年成長近三成，今年再加速：</strong>公司預估 2026 全年 29.63 到 <span class='num'>29.64 億美元</span>，年增 <span class='num'>37%</span>；第四季 8.45 到 <span class='num'>8.46 億美元</span>，年增 <span class='num'>38%</span>，成長只會小幅放慢。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2023 年：</strong><span class='num'>12.97 億美元</span>，年增 <span class='num'>33%</span>。</li>
+<li><strong class='leadin'>2024 年：</strong><span class='num'>16.70 億美元</span>，年增 <span class='num'>29%</span>。</li>
+<li><strong class='leadin'>2025 年：</strong><span class='num'>21.68 億美元</span>，年增 <span class='num'>30%</span>。</li>
+<li><strong class='leadin'>2026 年第三季：</strong><span class='num'>7.83 億美元</span>，年增 <span class='num'>39%</span>。</li>
+</ul>
+<li><strong class='leadin'>帳面還在虧，扣掉一次性後虧損收窄：</strong>帳面數字（照美國會計準則 GAAP 編的法定財報，包含用股票發薪水這類不付現的費用）的營業利益率如下。公司自己算的「調整後」營業利益率第三季是正 <span class='num'>17.5%</span>，兩者差距主要是股票報酬費用，第三季 <span class='num'>1.74 億美元</span>，占營收 <span class='num'>22%</span>。公司預估第四季帳面就會轉為獲利，比 2026 年投資人日說的「最晚 2028 年」早很多；第三季扣掉一次性費用後還差約 <span class='num'>6 個百分點</span>，等第三階段看第四季財報驗證。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2023 到 2025 年：</strong>負 <span class='num'>14.3%</span>、負 <span class='num'>9.3%</span>、負 <span class='num'>9.6%</span>。</li>
+<li><strong class='leadin'>2026 年第三季：</strong>負 <span class='num'>8.7%</span>；扣掉裁員的重組費 <span class='num'>1,100 萬美元</span>和法律準備 <span class='num'>1,070 萬美元</span>後，大約負 <span class='num'>5.9%</span>。</li>
+</ul>
+<li><strong class='leadin'>自由現金流有，但不多：</strong>自由現金流（營業現金流減掉買設備和開發軟體的錢，不含併購）近四季是 <span class='num'>3.22 億美元</span>，占營收 <span class='num'>11.8%</span>；裡面包含付給被裁員工的約 <span class='num'>1.23 億美元</span>遣散現金，扣掉後約 <span class='num'>16%</span>。第三季只有 <span class='num'>8,200 萬美元</span>，占營收 <span class='num'>10%</span>，比去年同季 <span class='num'>13%</span> 低，因為網路設備支出占營收 <span class='num'>15%</span>，花得比較重。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2023 年：</strong><span class='num'>1.19 億美元</span>，占營收 <span class='num'>9%</span>。</li>
+<li><strong class='leadin'>2024 年：</strong><span class='num'>1.67 億美元</span>，占營收 <span class='num'>10%</span>。</li>
+<li><strong class='leadin'>2025 年：</strong><span class='num'>2.61 億美元</span>，占營收 <span class='num'>12%</span>。</li>
+</ul>
+<li><strong class='leadin'>淨現金約 <span class='num'>6.3 億美元</span>：</strong>現金加債券型短期投資共 <span class='num'>51.29 億美元</span>，全是公司債、美國公債這類。借款是可轉債本金 <span class='num'>45 億美元</span>，2030 年到期 <span class='num'>20 億</span>、2031 年到期 <span class='num'>25 億</span>，利率都是 <span class='num'>0%</span>（可轉債是借錢時約定，債主之後可以按固定價格換成股票）。另有 <span class='num'>4 億美元</span>的銀行循環額度沒動用。8 月發了 <span class='num'>25 億</span>新可轉債，還掉 2026 年到期的 <span class='num'>13 億</span>，所以債變多，但到期日往後延了。</li>
+<li><strong class='leadin'>應收帳款正常：</strong>從 2025 年底到 2026 年 9 月底增加 <span class='num'>25%</span>，同期單季營收成長 <span class='num'>27%</span>，收錢速度沒有變差。</li>
+<li><strong class='leadin'>沒有股利、沒有買回：</strong>流通股從 2025 年底 <span class='num'>3.519 億</span>股增加到 9 月底 <span class='num'>3.582 億</span>股，九個月多 <span class='num'>1.8%</span>。賺到的現金全部拿去投資網路和併購。</li>
+<li><strong class='leadin'>壞情況參考，股價跌起來很兇：</strong>Cloudflare 不算景氣循環股，但 2022 年 1 月到 10 月，股價從高點跌了 <span class='num'>69%</span>，同一段期間營收還年增約 <span class='num'>52%</span>。今年 10/9 到 11/20 也跌了 <span class='num'>24%</span>，之後 12 月初又因資安股大漲漲回來。營收不太會崩，會崩的是市場肯給的倍數。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>成長動能是開發者平台、資安需求和向 AI 收費；五項地雷裡四項部分有問題、一項沒問題，最該盯的是改制案上訴（12/22 開庭）和毛利率。</div></div>
+<p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<p class='body-para'><strong class='leadin'>三大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>動能一，開發者平台搭上 AI 代理：</strong>活躍開發者一季從 700 萬人變 1,000 萬人。執行長說幾乎每張預付額度合約都包含 Workers；財務長說第三季調整後營業利益率（不算股票報酬等費用）升高，是因為 Workers 不太需要業務去跑，長得快又省推銷費用。</li>
+<li><strong class='leadin'>動能二，資安需求被漏洞潮推高：</strong>執行長說兩週內出了六個史上最嚴重等級的網路漏洞，AI 讓找漏洞變得更快，連美國中部的小銀行都在找 Cloudflare 保護。零信任產品的勝率和參與的案子都變多了。寫完後，12/03 公司把全面後量子加密提前到 2027 年，這是新的賣點；但能不能變成營收，公司沒有給數字。</li>
+<li><strong class='leadin'>動能三，向 AI 爬蟲收費剛起步：</strong>第四幕第三季第一次認列營收，OpenAI 已經在付錢。執行長說十年後這可能是公司最大的生意，但多久會變成大錢，他自己也說不知道。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>三大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>風險一，毛利率往下、固定成本往上：</strong>開發者平台和 AI 用的第三方算力越多，毛利率越被拉低，公司又剛簽下 <span class='num'>4.61 億美元</span>的長期算力和機房合約。</li>
+<li><strong class='leadin'>風險二，成長靠用量，最先退潮的也是用量：</strong>這季超預期主要來自客戶額度用得快，AI 熱潮降溫時這塊會最先縮。10/30 大雲端資本支出的疑慮讓 AI 雲端股重挫，Cloudflare 盤中跌 <span class='num'>12%</span>，可見市場已經把它當 AI 股在交易。</li>
+<li><strong class='leadin'>風險三，治理與稀釋：</strong>創辦人握有近一半投票權，改制訴訟還沒結果，股票報酬費用又占營收兩成。執行長公開發言也會牽動客戶：12/04 新聞報導，Gemini（加密貨幣交易所）在執行長發出加密警告後，考慮從 Cloudflare 搬到 AWS；Gemini 占營收多少沒揭露，有沒有搬走還沒有消息。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>客戶集中沒問題；稀釋、控制權、借款與資金、重大事件都部分有問題，最該盯控制權那項的改制案上訴。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（部分有問題）：</strong>用股票發薪水的比例偏高，等於每年把股東的餅切一塊給員工，小股東吃虧。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>股數增加慢，第三季加權股數年增 <span class='num'>2.2%</span>。可轉債（可換股票的借款）有兩批，公司都另外買了上限買權（先付一筆錢向銀行買保險，股價在換股價到上限價之間時，換股多出來的股票由銀行補回）：2030 年到期本金 <span class='num'>20 億美元</span>，換股價 <span class='num'>247.67 美元</span>，上限價 <span class='num'>469.73 美元</span>；2031 年到期本金 <span class='num'>25 億美元</span>，換股價 <span class='num'>496.94 美元</span>，上限價 <span class='num'>854.12 美元</span>。11/20 的 <span class='num'>274.96 美元</span>已高過 2030 那批換股價，公司打算本金付現金、超出部分給股票，照當時股價算會多約 <span class='num'>80 萬股</span>；上限買權會把這部分補回，淨稀釋大約是零。2031 年那批現在不會換。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>股票報酬費用（含相關薪資稅）今年前三季占營收 <span class='num'>20.9%</span>；同類公司 Zscaler 上個財年約 <span class='num'>25%</span>、Akamai 2025 年約 <span class='num'>11%</span>，Cloudflare 在這個範圍偏高的一端。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月第四季財報，帳面轉盈後這個比例能不能往下降。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>控制權與關係人交易（部分有問題）：</strong>創辦人想發沒有投票權的新股，又不失去控制權，一般股東的發言權會更小。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>公司禁止董事和高管拿股票去質押借錢；關係人交易只有一件，公司向 Prince 的關係企業租飛機，2025 年付了 <span class='num'>130 萬美元</span>，金額小。沒有策略投資人或特別股持有人。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>A 股一股 1 票、B 股一股 10 票，兩位創辦人合計握有 <span class='num'>48.9%</span> 的投票權，董監加大股東合計 <span class='num'>65.4%</span>。改制案是公司要發沒有投票權的 C 股（每股 A 股拆成一股 A 加一股 C），並讓創辦人把 B 股換成高票數的特別股。股東會 6 月通過了，但有 8 件股東訴訟主張這對小股東不公平，德拉瓦衡平法院（公司登記在德拉瓦州，公司糾紛由這個州專審商業案的法院管，一審）10/16 先下禁制令，在判決前禁止公司實施。德拉瓦州最高法院 11/06 同意受理公司的上訴，股東方答辯 12/09、Cloudflare 回覆 12/16 截止。改制成功的話，創辦人可以賣 C 股換現金，又不失去控制權。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2026-12-22 德拉瓦州最高法院開庭，之後的裁定。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>客戶集中（沒問題）：</strong>沒有單一客戶超過營收 <span class='num'>10%</span>，大客戶有 5,006 家，企業合約多數在合約期內不能取消。</li>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>固定支出越簽越多，用量放慢時會壓毛利率，股東吃虧。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>淨現金約 <span class='num'>6.3 億美元</span>，自由現金流（扣掉設備支出後的現金）是正的，可轉債最早 2030 年才到期。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>2025 年底已簽下不能取消的頻寬、機房等承諾 <span class='num'>2.55 億美元</span>，2026 年要付 <span class='num'>1.02 億</span>。2026 年 10 月又簽了幾份算力和機房合約，未折現總額 <span class='num'>4.61 億美元</span>，期限 3 到 10 年，公司還在評估帳上怎麼記；營業租約負債另有 <span class='num'>2.66 億美元</span>。這是按用量收費的生意，用量如果放慢，這些固定成本不會跟著降。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月的 10-K，看新合約怎麼入帳、2027 年要付多少。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>重大事件（最近一年，加上還沒結束的舊事）（部分有問題）：</strong>大斷線和海外官司會傷名聲和花錢，股東吃虧；併購都小，沒問題。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>併購都是小額，都付現金，不發新股、股東不被稀釋，代價是現金變少：Replicate（AI 模型平台，<span class='num'>5,740 萬美元</span>）、VoidZero（開發工具，<span class='num'>1.64 億美元</span>）、Deno（JavaScript 執行環境，<span class='num'>2,650 萬美元</span>）。寫完後 12/03 又買下替 AI 代理管理密碼的小工具 Varlock，金額沒揭露。沒有待完成的大併購。美國的專利官司近年都被原告撤回，或是公司勝訴；美國國際貿易委員會（USITC，可以禁止侵權產品進口的機關）查不到以 Cloudflare 為被告的案子（查了 USITC 案件查詢）。美國財政部海外資產控制辦公室的制裁自願申報案，2026 年 4 月結案，沒有罰款。裁員兩成：2026 年 5 月宣布，費用最多 <span class='num'>1.65 億美元</span>，其中現金 <span class='num'>1.25 億</span>，9 月底大致完成，員工從 2026 年 3 月底的 5,483 人降到 9 月底的 4,707 人，淨減約 <span class='num'>14%</span>，比兩成少，因為同時還在招人。執行長說年底人數會比裁員前還多，重點是換掉做報表、做統計的職位，多請工程師和業務，不是為了省錢。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>1. 斷線：2025-11-18 一個自動產生的設定檔出錯，讓大部分流量中斷，公司自己說是 2019 年以來最嚴重的一次，那天很多人連不上 X 和 ChatGPT。大家都站在它後面，也代表它一出包就是全網出包。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>2. 日本盜版官司：日本四家出版社告它幫盜版漫畫網站傳送內容，東京地方法院 2025 年 11 月判 Cloudflare 賠約 5 億日圓（法院認定的總損害約 36 億日圓，出版社只先請求一部分），公司上訴中。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-9" class="panel-card content-panel">
+              <h2>3. 義大利罰款：義大利主管機關 2025 年 12 月罰款約 1,420 萬歐元，公司連罰款帶法規一起挑戰。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>日本上訴審和義大利訴訟的判決，日期都還沒公布。</p>
+            </article>
+            
+            <article id="s1-sec-10" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>政府決定（補貼、關稅、管制這類政策對營收的影響），不適用：</strong>政府收入占比沒揭露，看不出到兩成（聯邦部會合約只是幾個大單），財報和法說會也沒有量化任何政府決定的影響。</li>
+<li><strong class='leadin'>經營團隊是老班底，接班計畫查不到：</strong>Prince 從 2009 年創立就當執行長，至今約 17 年；Zatlyn 任總裁，兩人同為董事會共同主席。財務長 Thomas Seifert 2017 年 6 月加入，做了 9 年多。最近一年的異動：法務長 2026 年 4 月換成 Alissa Starzak（內部升任）；營收總裁 Mark Anderson 年底退休，11/2 起由前 Splunk（資安與資料分析軟體公司，已被 Cisco 收購）營收長 Christian Smith 接任。查了 10-K/A 和網路，公開資料查不到執行長的接班計畫。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-11" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>Cloudflare 站在全世界三成網站的大門口，AI 代理越多，經過它的流量就越多；它同時賣保全、賣算力，還準備收過路費。營收已經加速到 <span class='num'>39%</span>，大客戶越花越多，第四季帳面就要轉盈。看空的人說：毛利率兩年掉了 <span class='num'>5 個百分點</span>，這季超預期主要來自會退潮的用量收入，帳面還在虧，用股票發的薪水又重，創辦人還想在不失去控制權的情況下賣股。真正的分歧在一件事：開發者平台到底是「低毛利的算力轉賣」，還是「毛利會回來的新一代雲端」。答案要看接下來兩、三季，毛利率能不能守住 <span class='num'>70%</span>，同時營業利益率繼續往上。想知道它和 Akamai、Zscaler 一項一項比誰強，打「對手比較」；不比對手就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、挑哪兩家、在哪個戰場打</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與投入</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營與錢花在哪</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">【結算：贏在哪兩點、輸在哪兩點】</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">【這對第四階段代表什麼】</a><a class="toc-link" href="#s2-sec-11" data-target="s2-sec-11">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>NET 快速看懂　第2階段：對手比較（Akamai、Zscaler）</h1>
+          <div class="source-chip">來源：NET_快速看懂_第2階段_2026-11-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-22，股價用 2026-11-20 收盤；三家財報：Cloudflare、Akamai 2026 年第三季，Zscaler 2027 財年第一季（2026-11-23 公布，12-03 補進）；2026-12-09 補上到 12/05 的新消息）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Cloudflare（NET）和 Akamai（AKAM）比網站保全，和 Zscaler（ZS）比員工上網資安：對 Akamai 3 勝 1 平 2 輸，對 Zscaler 1 勝 1 平 4 輸。第一，成長 <span class='num'>39%</span> 最快，是好事。第二，賺錢輸兩家、現金流輸 Zscaler，是相對的壞事。第三，Zscaler 11/22 簽約，要被合作夥伴 CrowdStrike 買下，戰場多個更大對手。成長撐得起較高的估值倍數（股價相對營收），但賺錢、治理都輸，12/04 又傳出客戶評估搬走，不能給到最高。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'></div><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>Cloudflare（NET）是「大樓門口的警衛，還把大廳租給住戶開店」：</strong>幫網站擋攻擊、加速，也讓工程師把程式放在它的機房跑。Akamai（AKAM）是「老牌保全公司轉行當房東」：1998 年從麻省理工學院起家，發明了商用 CDN（把網站內容先放到離使用者近的機房，網頁打開更快），現在老本行網站加速在縮，改成蓋機房、把電腦長期出租給 AI 公司。Zscaler（ZS）是「企業員工出門上網的隨身保鑣」：專做零信任（員工每次連公司系統都要重新驗身分），讓員工在哪裡都能安全連上公司系統；它已簽約要被資安公司 CrowdStrike（CRWD）買下。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，Cloudflare 贏在成長快、網站門口的市占壓倒性；輸在賺錢能力、治理，以及在大企業資安還打不過 Zscaler。</div></div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、挑哪兩家、在哪個戰場打</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Akamai 是被 Cloudflare 搶走生意的老大哥，Zscaler 是 Cloudflare 想搶、還沒搶下來的大企業客戶的現任保鑣，而且正被更大的公司買走。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Cloudflare 產品分四塊，先找戰場：</strong>四塊是應用服務、SASE（把員工上網的資安和公司內部網路搬到雲端）、開發者平台 Workers（讓工程師把程式放在它機房跑）和消費者產品。四塊各占營收多少，公司沒揭露。應用服務是起家生意，SASE 是公司力推的第二條路，研究顧問公司 Gartner 2026 年 7 月估計 Cloudflare 有約 4,500 家企業客戶用完整 SASE 平台。所以這次比這兩個戰場。</li>
+<li><strong class='leadin'>Akamai 是應用服務戰場的老對手：</strong>第三季營收 <span class='num'>11.22 億美元</span>，資安占 <span class='num'>55%</span>、網站加速占 <span class='num'>35%</span>，合計九成，賣的就是 Cloudflare 應用服務那一套。另外一成是 CIS（雲端基礎設施服務，就是出租運算力），和 Cloudflare 的開發者平台搶 AI 客戶。它代表「比你大、做得比你久」的威脅。</li>
+<li><strong class='leadin'>Zscaler 是 SASE 戰場的龍頭：</strong>財年第一季（截至 2026 年 10 月，2026-11-23 公布）營收 <span class='num'>9.49 億美元</span>，年增 <span class='num'>20%</span>。年度經常性收入（ARR，客戶一年固定要付的訂閱金額）<span class='num'>38.8 億美元</span>，年增 <span class='num'>21%</span>；7 月底時約 <span class='num'>4%</span> 來自買下的代管資安監控公司 Red Canary，其餘幾乎都是零信任和 SASE。它代表「在大企業根深柢固，又要被更大的平台買下」的威脅。</li>
+<li><strong class='leadin'>比哪一季：</strong>Cloudflare 和 Akamai 都用 2026 年第三季（到 9 月底）；Zscaler 用到 10 月底的財年第一季，晚一個月。三家都照美國會計準則、用美元，不用換算。</li>
+<li><strong class='leadin'>沒比的對手：</strong>亞馬遜 AWS（亞馬遜的雲端服務）等超大雲端的數字沒拆開，不比；Palo Alto Networks（防火牆起家的資安大廠）、Netskope（另一家 SASE 公司）也在 SASE 戰場，但 Zscaler 最純粹；Fastly（同樣做網站加速的公司）營收約只有 Cloudflare 的四分之一，太小。</li>
+<li><strong class='leadin'>合作關係，Zscaler 要被 Cloudflare 的夥伴買下（要盯）：</strong>三家之間沒有正式合作或一起投標（查了三家新聞稿、年報和網路）。但 Cloudflare 和 CrowdStrike（端點資安龍頭，保護筆電和伺服器）至少從 2022 年起就是合作夥伴，2024 年還擴大成透過經銷商一起賣。11/20 彭博報導 CrowdStrike 在談收購 Zscaler，11/22 簽約、11/23 宣布：全股票交易，Zscaler 每 1 股換 1.135 股 CrowdStrike，總價約 <span class='num'>439 億美元</span>（照 11/20 收盤算）。CrowdStrike 說的目的是跨進網路資安這個最大的市場，把裝置和網路的資料合在一起，並把產品賣給約 8,000 家還沒用 CrowdStrike 的 Zscaler 客戶。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Cloudflare 在網站門口已經是老大，但企業資安還在「被看見、被認證」的階段，這是它再長大最要補的課。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Cloudflare 一張網路跑全部產品：</strong>每台伺服器都能跑全部服務。第三方網站技術統計網站 W3Techs 統計，2026-11-16 在有用反向代理（站在網站前面替它收發流量的服務）的網站裡，Cloudflare 占 <span class='num'>86.6%</span>，Akamai 只有 <span class='num'>0.6%</span>。真實例子：日本遊戲攻略網站 GameWith 2025 年 11 月把網站的圖片和檔案從 Akamai 搬到 Cloudflare，自己說主要是為了省錢，搬完還開始用 Workers。</li>
+<li><strong class='leadin'>Akamai 守住高難度大客戶，運算走房東路線：</strong>CDN 顧問網站 CDN World 的分析是，Akamai 在超大型直播、網路很差的地區和複雜的大企業資安上比較強。它的資安營收一季就有 <span class='num'>6.22 億美元</span>，等於 Cloudflare 全公司營收的八成。運算這塊兩家路線不同：Akamai 蓋專用機房、把整批電腦租給客戶好幾年；Cloudflare 的 Workers 是用多少付多少，客戶不用管機器。Akamai 這條路拿到最硬的證據：Anthropic（Claude 的開發公司）9 月承諾七年付它約 <span class='num'>116 億美元</span>，租它的 CPU（一般用途的電腦處理器）算力跑 AI 工作。</li>
+<li><strong class='leadin'>判決對 Akamai，Cloudflare 贏：</strong>主戰場網站保全的市占是壓倒性的，Akamai 網站加速還在衰退；但 Akamai 在 AI 長租算力拿到了 Cloudflare 沒有的大單。</li>
+<li><strong class='leadin'>Zscaler 拿到最權威的評等：</strong>Gartner 魔力象限（Gartner 每年把同類廠商分成領導者、挑戰者、遠見者、利基四格）2026 年 7 月的 SASE 平台和 SSE（SASE 裡只管資安的那一半）兩份報告，Zscaler 都是領導者，SSE 已連續五年。Cloudflare 兩份都是遠見者，意思是方向被看好、執行力還沒被認證；2025 年 SSE 報告它還只是利基，Gartner 當時提醒它資料保護等功能落後、價格對功能偏貴。</li>
+<li><strong class='leadin'>判決對 Zscaler，Cloudflare 輸：</strong>大企業最在意的資安深度，Zscaler 有第三方背書；Cloudflare 的長處是網路大，又和應用服務、Workers 綁在同一個平台。</li>
+<li><strong class='leadin'>後量子加密，Cloudflare 自己喊提前：</strong>12/02 美國國安局等機關說，AI 公司的研究成果會影響現在常用的加密方式（同時說沒有立即、廣泛的威脅），12/03Cloudflare 執行長呼籲立刻換成後量子加密（擋得住未來量子電腦破解的加密），公司把全面改用的時間提前到 2027 年。這是公司自己的新賣點，能不能變成營收沒給數字；那幾天資安股一起大漲，Zscaler 也漲，不是 Cloudflare 獨有的利多。</li>
+<li><strong class='leadin'>專利與官司，雙向查：</strong>兩家對手的年報、季報裡搜不到 Cloudflare，Cloudflare 的季報也沒點名兩家，網路上搜了也查不到三家互告。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Cloudflare 搶客戶最快，但長約最短。景氣好是優點，客戶縮減用量或搬走時，它的營收會最先感覺到。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Cloudflare 搶單有紀錄，但被換掉的業者沒具名：</strong>第三季法說會，Cloudflare 說一家歐洲媒體換掉用了 17 年的「傳統 CDN（網站加速）業者」，簽五年 <span class='num'>810 萬美元</span>；一家數位銀行換掉「第一代零信任（每次連線都驗身分）業者」，因為員工嫌太慢乾脆關掉不用。這些業者都沒點名，不能直接說是 Akamai 或 Zscaler。能確定的是 Cloudflare 2023 年就推出名叫「Descaler」（擺脫 Zscaler 的意思）的計畫，專門協助 Zscaler 的客戶搬家。</li>
+<li><strong class='leadin'>Cloudflare 也有客戶說要走：</strong>12/04 新聞報導，加密貨幣交易所 Gemini 在 Cloudflare 執行長發出加密警告後，開始評估從 Cloudflare 搬到亞馬遜的 CloudFront（亞馬遜的網站加速服務）。搬去的不是這次比的兩家。Gemini 占營收多少沒揭露，有沒有搬走、什麼時候搬，都還沒有消息。</li>
+<li><strong class='leadin'>老客戶加碼，Cloudflare 最快：</strong>淨留存率（同一批老客戶今年花的錢除以去年）Cloudflare <span class='num'>122%</span>，Zscaler 2026 財年每一季都是 <span class='num'>115%</span>（2027 財年第一季沒揭露，因收購案取消法說會），Akamai 沒揭露。去年付 100 元的客戶，今年在 Cloudflare 付 122 元、在 Zscaler 付 115 元。</li>
+<li><strong class='leadin'>長約綁客戶，Cloudflare 最短：</strong>剩餘履約義務（客戶已簽約、還沒交付的金額）Cloudflare <span class='num'>28.8 億美元</span>，Zscaler <span class='num'>72.9 億</span>（2026-10-31），Akamai <span class='num'>199 億</span>。Akamai 多半是 Anthropic 這類七年算力大約；Zscaler 合約一到五年，大多不能中途取消；Cloudflare 企業合約多半一到三年，還有很多按月付費的小客戶。</li>
+<li><strong class='leadin'>大企業家底，Zscaler 最深：</strong>Zscaler 約有 1.1 萬家客戶，包括四成以上的富比士全球 2000 大企業，一年付超過 <span class='num'>100 萬美元</span>的有 785 家。例子：一家全球 2000 大的金融業客戶，把 Zscaler 的私有應用存取擴大到 12 萬名員工，一年付的錢多了將近五成。</li>
+<li><strong class='leadin'>客戶集中：</strong>三家最近一個年度都沒有客戶超過營收一成，但 Akamai 自己在風險段寫，業績會越來越靠 Anthropic 這一家。</li>
+<li><strong class='leadin'>判決對 Akamai，平手：</strong>Cloudflare 贏在網站保全一單一單把客戶搶過來、老客戶加碼快；Akamai 贏在用七年長約綁住 AI 大客戶，代價是押在少數客戶身上。</li>
+<li><strong class='leadin'>判決對 Zscaler，平手：</strong>Cloudflare 贏在客戶多、加碼快，Gartner 估的 SASE 平台客戶是 4,500 家對 1,000 家（只算用完整 SASE 平台的，不是全部客戶）；Zscaler 贏在大企業滲透深，簽下的合約金額是 Cloudflare 的 <span class='num'>2.5 倍</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>成長是 Cloudflare 唯一對兩家都贏的一項，也是市場給它高價的主因，所以每一季的成長率都會被放大檢視。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Cloudflare 全面加速：</strong>第三季營收年增 <span class='num'>39%</span>，公司預估 2026 全年年增 <span class='num'>37%</span>。各戰場各長多快，公司沒揭露。</li>
+<li><strong class='leadin'>Akamai 老本行幾乎不長：</strong>第三季全公司年增 <span class='num'>6%</span>。和 Cloudflare 重疊的資安加網站加速合計只長 <span class='num'>4%</span>，其中資安長 <span class='num'>9%</span>、網站加速衰退 <span class='num'>3%</span>。出租算力 CIS 年增 <span class='num'>34%</span>，但只占一成。它是唯一已給 2027 年目標的：靠 Anthropic 等大約，2027 年營收要長 <span class='num'>17%</span> 到 <span class='num'>22%</span>（扣掉匯率），2028 年超過 <span class='num'>70 億美元</span>。</li>
+<li><strong class='leadin'>Zscaler 穩但在放慢：</strong>2026 財年營收年增 <span class='num'>25%</span>，扣掉 Red Canary 是 <span class='num'>20%</span>；2027 財年第一季營收年增 <span class='num'>20%</span>。淨新增 ARR（這一季多出來的年度訂閱金額）<span class='num'>1.11 億美元</span>，比去年同季少約四成；但去年同季的淨新增裡有 <span class='num'>0.98 億</span>是買 Red Canary 帶進來的，公司說扣掉後淨新增 ARR 年增 <span class='num'>22%</span>。公司因收購案撤回財測（原目標年增 <span class='num'>16.6%</span> 到 <span class='num'>17.5%</span>），Yahoo（雅虎財經網站）整理的分析師共識 2027 財年年增 <span class='num'>17.7%</span>（2026-12-03 讀取）。下一季（2027 財年第二季，約 2027-03）還會不會照常公布，公司沒說。</li>
+<li><strong class='leadin'>Cloudflare 還沒給 2027 年目標：</strong>下一個檢查點是 2027 年 2 月的第四季財報（估計 2/9，照去年同期）。</li>
+<li><strong class='leadin'>判決對兩家都贏：</strong>就算 Akamai 2027 年目標做到最高的 <span class='num'>22%</span>，也比 Cloudflare 現在的 <span class='num'>39%</span> 慢；而且它的加速靠少數幾張算力大約，不是老本行回春。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Cloudflare 是三家裡最不賺錢的；公司說第四季帳面就轉盈，做不做得到，會影響市場肯不肯繼續等它。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率（營收扣掉機房、頻寬等直接成本後剩幾成）：</strong>帳面上 Zscaler <span class='num'>77.1%</span>（財年第一季）、Cloudflare <span class='num'>71.2%</span>、Akamai <span class='num'>55.0%</span>。Akamai 一年前是 <span class='num'>59.3%</span>，掉得比 Cloudflare（一年前 <span class='num'>74.0%</span>）還兇，因為出租算力要先付機房、電力和設備錢，營收卻還沒進來。</li>
+<li><strong class='leadin'>帳面營業利益率（照美國會計準則算，含用股票發的薪水）：</strong>Akamai 正 <span class='num'>9.7%</span>，Zscaler 負 <span class='num'>3.5%</span>（財年第一季，營業虧損 <span class='num'>3,320 萬美元</span>），Cloudflare 負 <span class='num'>8.7%</span>。Akamai 一年前 <span class='num'>15.7%</span>，往下；Zscaler 一年前負 <span class='num'>4.6%</span>，往上；Cloudflare 公司說第四季帳面就轉盈。</li>
+<li><strong class='leadin'>調整後營業利益率：</strong>三家都扣掉股票報酬和併購攤銷，口徑大致可比。Akamai <span class='num'>25.5%</span>，Zscaler <span class='num'>24.3%</span>，Cloudflare <span class='num'>17.5%</span>。Akamai 說 Anthropic 這類大約全部上線後，調整後營業利益率約 <span class='num'>30%</span>，這是公司說法，2027 年初還要先付機房錢，利潤率會先被壓。</li>
+<li><strong class='leadin'>判決對兩家都輸：</strong>對 Akamai 是毛利率贏、真正的利潤輸，Akamai 每季帳面賺 <span class='num'>1 億</span>多美元，Cloudflare 還在虧；對 Zscaler 是三個數字全輸。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與投入</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Cloudflare 的錢夠用，不怕景氣變差；但同樣的營收，能留下的現金只有 Zscaler 的一半。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現金與借款，Cloudflare 比 Akamai 穩：</strong>Cloudflare 現金加短期投資 <span class='num'>51.3 億美元</span>，可轉債（債主之後可照固定價格換成股票的借款）本金 <span class='num'>45 億</span>，淨現金約 <span class='num'>6.3 億</span>。Zscaler 現金 <span class='num'>38.9 億</span>（2026-10-31）、可轉債 <span class='num'>17.0 億</span>，淨現金約 <span class='num'>21.9 億</span>。Akamai 現金 <span class='num'>42.4 億</span>、可轉債帳面 <span class='num'>75.7 億</span>，淨負債約 <span class='num'>33 億</span>；11 月又發了 <span class='num'>22 億美元</span>新可轉債，同時請銀行把貸款合約的借款上限放寬，最高到 <span class='num'>6.25 倍</span>（借款除以一年的本業現金獲利，也就是稅息折舊攤銷前獲利），這個放寬到 2028 年 3 月為止。</li>
+<li><strong class='leadin'>自由現金流占營收，Zscaler 最好：</strong>Zscaler 2026 財年 <span class='num'>23%</span>（財年第一季 <span class='num'>44%</span>，客戶集中這季收款，是一年中最高的一季，不拿來和別家全年比），Cloudflare 近四季約 <span class='num'>12%</span>，Akamai 第三季單季是負 <span class='num'>15%</span>（單季，只看方向）。Akamai 預估第四季設備支出 <span class='num'>24.5 億</span>到 <span class='num'>26.5 億美元</span>，其中約 <span class='num'>17 億</span>是為 Anthropic 大約買記憶體等零件，現金流會更負。</li>
+<li><strong class='leadin'>研發：</strong>第三季 Cloudflare <span class='num'>1.68 億美元</span>，占營收 <span class='num'>21.5%</span>；Zscaler <span class='num'>2.64 億</span>（財年第一季），占 <span class='num'>27.8%</span>，金額是 Cloudflare 的 <span class='num'>1.6 倍</span>；Akamai <span class='num'>1.41 億</span>，占 <span class='num'>12.6%</span>，金額比 Cloudflare 還少。</li>
+<li><strong class='leadin'>股票報酬（用股票發的薪水）占營收：</strong>Zscaler <span class='num'>25.1%</span>（財年第一季）、Cloudflare <span class='num'>22.2%</span>，都含公司幫員工付的薪資稅；Akamai <span class='num'>11.8%</span>，不含薪資稅。</li>
+<li><strong class='leadin'>股數一年變化：</strong>Cloudflare 加權股數多 <span class='num'>2.2%</span>，Zscaler 多 <span class='num'>2.9%</span>（財年第一季），Akamai 幾乎沒變，前九個月還花 <span class='num'>6.16 億美元</span>買回 <span class='num'>500 萬股</span>。但 Akamai 給了 Anthropic 認股權證（約定價格買股票的權利），全部行使最多多出 <span class='num'>774 萬股</span>，約占現有股數 <span class='num'>5.4%</span>。</li>
+<li><strong class='leadin'>季底到今天的發債、增資：</strong>Akamai 11 月發新可轉債（上面那筆）；Cloudflare 到 12/05 查美國證管會申報，只有董事賣股的申報，沒有發債或增資。</li>
+<li><strong class='leadin'>判決對 Akamai，Cloudflare 贏：</strong>Cloudflare 有淨現金、現金流是正的，Akamai 正在借錢蓋機房；Akamai 只贏在股票報酬低、股數不增加。</li>
+<li><strong class='leadin'>判決對 Zscaler，Cloudflare 輸：</strong>Zscaler 自由現金流占營收是 Cloudflare 的兩倍、淨現金三倍多；Cloudflare 只在股票報酬和稀釋上略好。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營與錢花在哪</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>治理是 Cloudflare 三家裡最弱的一項，市場給它高倍數時，這一塊一直要打折。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Cloudflare 創辦人掌舵、治理有爭議：</strong>執行長 Matthew Prince 2009 年創立至今約 17 年。兩位創辦人靠一股十票的 B 股握有 <span class='num'>48.9%</span> 投票權；他們推動的股權改制（另發沒有投票權的 C 股、給創辦人特別股，細節見第一階段）10 月被德拉瓦衡平法院先下禁制令（判決前先禁止實施），11 月公司已請德拉瓦最高法院讓改制恢復，最高法院 12/22 開庭。錢花在擴建網路和小型併購，不買回、不發股利。</li>
+<li><strong class='leadin'>Akamai 共同創辦人當家、錢花得最兇：</strong>執行長 Tom Leighton 1998 年共同創辦公司，2013 年 1 月接任執行長，近 14 年；查了 Akamai 官網高層簡介和網路搜尋（2026-11-22），沒有公開的接班人選。只有一種普通股，一股一票。錢以前花在買回，今年轉成借錢蓋算力機房，7 月還花 <span class='num'>1.93 億美元</span>現金買下瀏覽器資安公司 LayerX。</li>
+<li><strong class='leadin'>Zscaler 創辦人當家、公司已簽約被賣：</strong>創辦人 Jay Chaudhry 2007 年創辦，至今仍是執行長兼董事長，自己和關係人持股約 <span class='num'>16.5%</span>，一股一票。2026 年 9 月宣布裁員約 <span class='num'>3%</span>，10 月營收長換人。錢主要花在併購，例如 2025 年 8 月用 <span class='num'>6.51 億美元</span>買 Red Canary。2026-11-22 和 CrowdStrike 簽約，全股票、總價約 <span class='num'>439 億美元</span>（Chaudhry 與信託已簽投票支持協議）；公司預計在 2027-08 到 2028-01 之間完成，要等股東投票和反壟斷審查，中途解約要付 <span class='num'>14 億美元</span>。</li>
+<li><strong class='leadin'>委託書（股東會開會資料）沒讀：</strong>三家的投票權與持股取自年報和季報。</li>
+<li><strong class='leadin'>判決對兩家都輸：</strong>三家都是創辦人當家，但 Akamai 和 Zscaler 都一股一票，Cloudflare 創辦人握有近一半投票權，還在打官司要改制。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>【結算：贏在哪兩點、輸在哪兩點】</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>贏的兩點：</strong>成長（<span class='num'>39%</span> 對 <span class='num'>6%</span> 和 <span class='num'>20%</span>），以及網站保全主戰場的市占（<span class='num'>86.6%</span> 對 Akamai 的 <span class='num'>0.6%</span>）。</li>
+<li><strong class='leadin'>輸的兩點：</strong>賺錢能力（帳面還在虧，兩家都賺錢或接近打平），以及治理（創辦人握近一半投票權，改制官司未了）。</li>
+<li><strong class='leadin'>總分：</strong>對 Akamai 3 勝 1 平 2 輸（產品、成長、財務贏，客戶平，賺錢、經營輸）；對 Zscaler 1 勝 1 平 4 輸（成長贏，客戶平，產品、賺錢、財務、經營輸）。</li>
+<li><strong class='leadin'>總評：</strong>Cloudflare 已經把 Akamai 擠出網站門口，但要在大企業資安打贏 Zscaler 還有一段路。它現在贏的是「長得最快」，還不是「做得最好」。</li>
+<li><strong class='leadin'>護城河：</strong>三家各判強、中、弱，證據來自前面六題和第一階段第 3 題。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong>資安這行的說法是「看的流量越多，認得的攻擊越多，擋得越準」，三家都沒有第三方數字。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Cloudflare 中：</strong>有反向代理的網站裡占 <span class='num'>86.6%</span>，看到的流量最多；「因此擋得更準」是公司說法，所以最多判中。</li>
+<li><strong class='leadin'>Akamai 弱：</strong>網站保全市占只剩 <span class='num'>0.6%</span>，網站加速還在衰退，客戶被搶走（第 1 題 GameWith）。</li>
+<li><strong class='leadin'>Zscaler 中：</strong>四成以上全球 2000 大企業在用；「資料越多越準」同樣是公司說法。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Cloudflare 中：</strong>老客戶加碼最快（淨留存率 <span class='num'>122%</span>），但合約多半一到三年、很多按月付費，Gemini 正在評估搬走。</li>
+<li><strong class='leadin'>Akamai 中：</strong>網站客戶一直被搶走，但 Anthropic 簽了七年約，剩餘履約義務 <span class='num'>199 億美元</span>。</li>
+<li><strong class='leadin'>Zscaler 強：</strong>合約一到五年大多不能中途取消，剩餘履約義務是 Cloudflare 的 <span class='num'>2.5 倍</span>，大企業滲透最深。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Cloudflare 中：</strong>網路最大、每台伺服器跑全部服務，但毛利率連降、營業利益率三家最低，量大還沒變成成本低。</li>
+<li><strong class='leadin'>Akamai 中：</strong>營收最大，但毛利率 <span class='num'>55.0%</span> 最低，要借錢蓋機房。</li>
+<li><strong class='leadin'>Zscaler 強：</strong>毛利率 <span class='num'>77.1%</span>、自由現金流占營收都是三家最高；完成收購後還能靠母公司 CrowdStrike 的規模。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Cloudflare 中：</strong>在網站和開發者之間品牌最響，但 Gartner 兩份企業資安報告都只是遠見者。</li>
+<li><strong class='leadin'>Akamai 中：</strong>發明商用 CDN 的老牌子，顧問評為大型直播和複雜大企業資安比較強（第三方意見，不是評測）。</li>
+<li><strong class='leadin'>Zscaler 強：</strong>Gartner SSE 連續五年領導者，SASE 平台也是領導者。</li>
+</ul>
+</ul>
+<p class='body-para'>護城河比下來，Cloudflare 對 Akamai 不輸，對 Zscaler 四類都沒贏；只能當支持理由，不能單獨讓第四階段的合理價中間值往上調。</p>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>【這對第四階段代表什麼】</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住高倍數的是成長：</strong>對兩家都贏，第四階段給比兩家高的倍數有根據。但 12/04 新聞報導客戶 Gemini 在評估搬走，加上 Cloudflare 的合約最短，這個根據要建立在「客戶不大量流失」上，有大客戶確定搬走時要重看。</li>
+<li><strong class='leadin'>該打折的是賺錢、現金流和治理：</strong>三項都輸，護城河對 Zscaler 四類也都沒贏，高倍數只能建立在「成長能維持」上，不能給到最滿。</li>
+<li><strong class='leadin'>對手倍數要小心用：</strong>Akamai 的倍數被老本行衰退和蓋機房的重支出壓低，只能當下限參照。Zscaler 從 11/20 盤後傳出收購消息、11/22 簽約之後，股價跟著 CrowdStrike 股價和收購條件走（每 1 股換 1.135 股），不是市場單獨替它定的價；第四階段用 Zscaler 倍數的每一句都要同句寫明這點，並另拿一家沒被收購的 SASE 公司對照（例如 Palo Alto Networks）。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險有兩個：</strong>一是 Cloudflare 的合作夥伴 CrowdStrike 買下 Zscaler 後，會變成 SASE 戰場最大對手的老闆，一起賣的經銷合作會不會變，三家都還沒說，戰場也多一個更大的平台。二是 Akamai 用七年長約接走 AI 公司的算力需求，AI 公司的算力預算，有一部分已經用長約綁給 Akamai，Cloudflare 開發者平台能搶的少了一塊。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Cloudflare 第四季財報（估 2027-02-09）：</strong>帳面有沒有轉盈、2027 年成長目標給多少、有沒有提到 Gemini 等大客戶流失。</li>
+<li><strong class='leadin'>Akamai 第四季財報（估 2027-02-18）：</strong>Anthropic 算力大約上線進度，2027 年 <span class='num'>17%</span> 到 <span class='num'>22%</span> 的目標有沒有變。</li>
+<li><strong class='leadin'>CrowdStrike 收購 Zscaler：</strong>Zscaler 股東投票和反壟斷審查（日期還沒公布，預計 2027-08 到 2028-01 完成），以及 Cloudflare 和 CrowdStrike 的合作有沒有變。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-11" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>Cloudflare 已經在網站門口把老大哥 Akamai 擠到只剩零頭，現在拿同一張網路去賣企業資安和 AI 算力；成長 <span class='num'>39%</span> 三家最快；Zscaler 被 CrowdStrike 買下後的整合期間，它的客戶可能鬆動，正好給 Cloudflare 搶單的機會。看空的人說：Cloudflare 三家裡最不賺錢、治理最弱，現金流也只有 Zscaler 的一半；企業資安這塊研究顧問 Gartner 還不認它是領導者；AI 算力大單被 Akamai 用七年長約先綁走，自己的長約最短，還有客戶說要搬走。真正的分歧在一件事：Cloudflare 的成長是「平台越大越強」的長期優勢，還是「AI 熱潮下用量暴衝」的短期紅利。第一個會給答案的是 2027 年 2 月 Cloudflare 第四季財報（估 2/9），看帳面有沒有轉盈、2027 年成長目標給多少；第二個是 Akamai 第四季財報（估 2/18）和 CrowdStrike 收購 Zscaler 的審查進度。想看 Cloudflare 自己最新一季拆開來怎麼樣，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、超標 6% 是近八季最多，有多少是會…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、毛利率一路往下，成本漲在哪？</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、第四季帳面轉盈，是本業賺錢還是靠利息…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>NET 快速看懂　第3階段：最新一季財報（2026 年第三季）</h1>
+          <div class="source-chip">來源：NET_快速看懂_第3階段_2026-11-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-09，股價用 2026-12-08 收盤；財報 2026-11-05 美股收盤後公布）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這份第三季財報很強，但賺錢的品質還沒跟上。第一，營收年增 <span class='num'>39%</span>，比公司自己的預測多 <span class='num'>6.2%</span>，是近八季超最多的一次，是好事；但多出來的主要是客戶當季多用的量，已簽約、還沒認列的合約只長 <span class='num'>34%</span>。第二，毛利率掉到 <span class='num'>72.4%</span>，向外買的技術服務漲最快，要盯。第三，用股票發的薪水占營收約兩成，把它當成本扣掉，自由現金流是負的；公司說第四季帳面會轉盈，照財測粗算營業利益只在零附近。這三點讓之後算合理價（第四階段）時，價格不該往最樂觀那頭推。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'><strong class='leadin'>先丟一個問題：</strong>財報公布後一個多月，Cloudflare 股價漲了 <span class='num'>54%</span>，同期大盤還小跌，這全是財報的功勞嗎？答案是只有一部分：財報隔天股價贏大盤約 <span class='num'>10 個百分點</span>；之後漲最多的兩天，剛好碰上 11 月底到 12 月初資安股整群大漲。產業消息占了多少漲幅，算不出來。</p>
+<p class='body-para'>這次看的是 Cloudflare（代號 NET，幫網站擋攻擊、加速，也出租機房讓工程師跑程式的網路公司）2026 年第三季（7 到 9 月），11 月 5 日美股收盤後公布。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>財報當天先被大盤拖下去：</strong>11/5 財報還沒公布，Cloudflare 就跌了 <span class='num'>8.3%</span>，收 <span class='num'>244.51 美元</span>；標普 500 指數（美國五百家大公司的股價指數）同一天跌 <span class='num'>4.4%</span>（第一階段寫過）。</li>
+<li><strong class='leadin'>財報隔天贏大盤：</strong>11/6 收盤漲 <span class='num'>9.9%</span>，到 <span class='num'>268.75 美元</span>；同一天標普只漲 <span class='num'>0.3%</span>。開盤一度漲 <span class='num'>17.4%</span>，收盤吐掉快一半，代表有人趁高先賣。</li>
+<li><strong class='leadin'>算總帳到 12/8：</strong>收盤 <span class='num'>376.00 美元</span>，比財報前漲 <span class='num'>53.8%</span>。同期標普跌 <span class='num'>1.3%</span>，軟體股基金 IGV（追蹤美國軟體公司股價的基金）漲 <span class='num'>3.7%</span>。</li>
+<li><strong class='leadin'>漲最多的兩天不是財報：</strong>11/30 和 12/3 各漲 <span class='num'>11.8%</span> 和 <span class='num'>13.2%</span>。第一階段寫過，11/30 網路上傳出 AI 找到破解現有加密的方法，12/2 美國國安局等機關證實有新發現、但說沒有立即威脅，資安股整群大漲。12/3 那天 Cloudflare 執行長也發了警告（下面），但 Palo Alto Networks（美國大型資安公司）等同業也一起漲。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>財報後公司的新消息（11/5 到 12/9）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>發債增資：</strong>查了美國證管會（SEC）的申報，財報後沒有發債、增資或重大合約的申報；只有內部人在事先登記的計畫內賣股（附錄）。</li>
+<li><strong class='leadin'>公司新消息：</strong>12/8 公司宣布和 AI 雲端公司 Nebius 合作，把 Cloudflare 的服務賣給用 Nebius 雲端的客戶，沒揭露金額；當天股價漲 <span class='num'>3.8%</span>，標普漲 <span class='num'>0.5%</span>。</li>
+<li><strong class='leadin'>執行長的加密警告：</strong>12/3 執行長在社群網站 X 說公司收到簡報，呼籲企業立刻改用後量子加密（擋得住未來量子電腦和新破解方法的新加密方式）。公司把自己全部服務改用後量子加密的期限，從 2029 年提前到 2027 年底，升級對客戶免費。</li>
+<li><strong class='leadin'>客戶公開說要評估搬走：</strong>比特幣這類加密貨幣靠的正是這種加密。12/4 Gemini（美國的加密貨幣交易所）共同創辦人在 X 批評執行長這次的警告，說執行長「判斷力很差」，正在評估搬到亞馬遜的網站加速服務，也承認搬家要花很多工程功夫。到 12/9 沒有搬走的消息，Gemini 付多少錢也沒揭露。</li>
+<li><strong class='leadin'>執行長再被批評：</strong>12/8 執行長又說攻擊比特幣的加密可能不需要量子電腦，被問是不是放空加密貨幣，他否認，說加密貨幣業有不少公司是 Cloudflare 的客戶。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、超標 6% 是近八季最多，有多少是會起伏的用量？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>需求看得到，大客戶和老客戶全面加速；但這季多出來的錢主要來自客戶當季多用的量，已簽約的合約長得比營收慢。下一季要再超這麼多，得看用量撐不撐得住。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收大超標：</strong>第三季營收 <span class='num'>7.825 億美元</span>，年增 <span class='num'>39%</span>，是近四年最快。比公司三個月前自己給的預測（財測）中間值多 <span class='num'>6.2%</span>，財報前分析師的共識預估（多數分析師預估的平均）也差不多。</li>
+<li><strong class='leadin'>獲利也超標：</strong>調整後每股盈餘 <span class='num'>0.38 美元</span>，比財測和共識的 <span class='num'>0.34 美元</span>多 <span class='num'>12%</span>。調整後是公司扣掉股票發的薪水、裁員費等項目自己算的獲利；帳面是照美國會計準則編的法定財報，帳面每股還虧 <span class='num'>0.10 美元</span>（第 3 題拆）。</li>
+<li><strong class='leadin'>全年財測今年第三次上調：</strong>全年營收財測中間值從 2 月的 <span class='num'>27.9 億美元</span>，一路調到 <span class='num'>29.635 億</span>。</li>
+<li><strong class='leadin'>超標幅度是八季來最大：</strong>最近八季，營收平均比自己的財測中間值多 <span class='num'>3.5%</span>，最多就是這季的 <span class='num'>6.2%</span>。公司習慣保守預測，但這季超得特別多。</li>
+<li><strong class='leadin'>多出來的主要是用量：</strong>財務長在法說會（公布財報後公司和分析師開的電話會議）說，超標主要來自「變動收入」，也就是照客戶實際用量收的錢。</li>
+<ul class='sub-list'>
+<li>很多客戶把預付額度合約（先承諾一年至少花多少錢，額度內各種產品都能用）提早用完，只好提早續約，而且簽更大的額度。</li>
+<li>財務長說這分散在很多客戶，不是一兩家撐起來的，也說這會影響第四季財測怎麼給。用量收入占營收多少，公司沒揭露。</li>
+</ul>
+<li><strong class='leadin'>已簽約的合約長得比營收慢：</strong>剩餘履約義務（客戶已簽約、還沒變成營收的合約總額）<span class='num'>28.77 億美元</span>，年增 <span class='num'>34%</span>，比營收的 <span class='num'>39%</span> 慢。其中一年內會認列的部分，年增從上一季的 <span class='num'>35%</span> 加快到 <span class='num'>37%</span>。客戶提早續約、簽更大的額度，會讓合約金額變大；但總額只長 <span class='num'>34%</span>，比營收慢。這和財務長說「超標主要來自用量」對得上，但用量收入占多少，從這兩個數字算不出來。</li>
+<li><strong class='leadin'>客戶面全面加速：</strong></li>
+<ul class='sub-list'>
+<li>大客戶（當季營收乘以 4 換算成一年，超過 <span class='num'>10 萬美元</span>）5,006 家，一年多 997 家，單季和單年新增都是史上最多。</li>
+<li>金額淨留存率（同一批老客戶今年付的錢除以去年付的錢）<span class='num'>122%</span>，去年同季 <span class='num'>119%</span>；意思是去年付 100 元的那批客戶，今年合起來付 122 元，少買和流失的客戶也算在裡面。</li>
+<li>在平台上的開發者一季從 700 萬人變 1,000 萬人；這季新增付費客戶 15.8 萬家，幾乎是上一季創下紀錄的兩倍。</li>
+</ul>
+<li><strong class='leadin'>問答沒答清楚的兩件：</strong>一位分析師問 Workers（讓工程師把程式放在 Cloudflare 全球機房執行的開發者平台）的成長有多少來自 AI，執行長講開發者人數，和他自己的助理用 Cloudflare 做第一個應用程式、「可能每月付 <span class='num'>5 美元</span>左右」的例子，沒給比例。另一位問新簽的大客戶有幾成包含 Workers，執行長說不揭露，只說幾乎每張預付額度合約都有它。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、毛利率一路往下，成本漲在哪？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>成本漲得比營收快，最大一塊是向外面買的技術服務。公司說開發者平台毛利率本來就低一點、但推銷成本低，這季營業利益率確實是近八季最高；不過毛利率什麼時候止跌，還沒看到證據。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率連掉：</strong>毛利率是毛利除以營收，代表每賣 100 元、扣掉機房和頻寬這些直接成本後剩多少。調整後毛利率從去年同季的 <span class='num'>75.3%</span> 掉到 <span class='num'>72.4%</span>，最近四季幾乎一路往下。帳面毛利率兩年前同季（2024 年第三季）是 <span class='num'>77.7%</span>，這季 <span class='num'>71.2%</span>，少了 <span class='num'>6.5 個百分點</span>。</li>
+<li><strong class='leadin'>成本漲最快的是外購技術服務：</strong>調整後營業成本年增 <span class='num'>55%</span>，比營收快。公司交給證管會的季報（10-Q）寫，帳面營業成本一年多了 <span class='num'>7,900 萬美元</span>：</li>
+<ul class='sub-list'>
+<li>向其他公司買的技術服務多 4,300 萬，占一半以上；</li>
+<li>機房和頻寬多 1,940 萬；</li>
+<li>伺服器折舊多 1,010 萬。</li>
+</ul>
+</ul>
+<p class='lead-para'>買的是什麼（例如是不是向別家租運算力）、向誰買，公司沒說，外面無從得知。時間點和 Workers（開發者平台）用量暴增在同一段期間，但兩者有沒有關係，公司沒講。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>有一小部分只是搬帳：</strong>免費用戶的機房頻寬費，有一部分從行銷費用改算進營業成本，這只壓低毛利率，不影響營業利益。</li>
+<li><strong class='leadin'>目標早就放寬：</strong>2026 年 6 月投資人日（公司對投資人說明長期計畫的大會），長期毛利率目標的下限從 <span class='num'>75%</span> 放寬到 <span class='num'>70%</span>。法說會說 <span class='num'>72.4%</span>「在長期區間內」，是用放寬後的區間講的。</li>
+<li><strong class='leadin'>公司的說法：</strong>財務長說 Workers 毛利率低一點，但不太需要業務去跑，所以要看營業利益率。這季調整後營業利益率（營業利益除以營收）從去年同季 <span class='num'>15.3%</span> 升到 <span class='num'>17.5%</span>，是近八季最高。他也說毛利率還有往上的空間，但沒給數字和時間。</li>
+<li><strong class='leadin'>第四季設備支出可能變重：</strong>公司維持全年網路設備支出占營收 <span class='num'>14%</span> 到 <span class='num'>15%</span>。現金流量表的全部設備購置，前九個月只占營收 <span class='num'>11%</span>。用這個數字近似、照全年目標倒算，第四季約要花到營收的兩成以上。兩個口徑不完全一樣，這只是粗估（附錄有算法）。</li>
+<li><strong class='leadin'>固定成本變多：</strong>10 月新簽一批運算和機房合約，未來要付 <span class='num'>4.611 億美元</span>、期限 3 到 10 年（第一階段寫過）。用量放慢時，這些成本不會跟著降。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、第四季帳面轉盈，是本業賺錢還是靠利息？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>調整後利潤成長看得到，但用股票發的薪水仍占營收約兩成。照公司財測粗算，第四季帳面營業利益大約在零附近，帳面淨利轉正要靠存款利息；把股票薪水當成本，現金流也還是負的。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>股票報酬占營收兩成：</strong>股票報酬是用公司股票發給員工的薪水，不付現金，但會稀釋股東持股。這季 <span class='num'>1.741 億美元</span>（含相關薪資稅），年增 <span class='num'>45%</span>，占營收 <span class='num'>22.2%</span>。另有 825 萬算在裁員重組費裡，兩筆合計 <span class='num'>1.824 億</span>、占營收 <span class='num'>23.3%</span>。下面的年增率都不含裁員那筆，因為那是一次性的。</li>
+<li><strong class='leadin'>扣掉一次補認其實比營收慢：</strong>一批綁財務目標的績效股票，這季判定會達標，一次補認了 <span class='num'>1,960 萬美元</span>；剩下沒認的很少，約 0.3 年內認完。扣掉後是 <span class='num'>1.545 億</span>，年增約 <span class='num'>29%</span>，比營收慢，占營收從去年同季 <span class='num'>21.3%</span> 降到 <span class='num'>19.7%</span>。</li>
+<li><strong class='leadin'>之後每季約一億：</strong>9 月底已發、還沒攤完的股票薪水 <span class='num'>11.2 億美元</span>，平均 2.9 年攤完，平均每季約 9,700 萬；另有績效選擇權 <span class='num'>1.04 億</span>、平均 2.4 年，合起來每季約 <span class='num'>1.08 億</span>。季報沒給各季金額，之後新發的股票還會再加上去。</li>
+<li><strong class='leadin'>帳面還在虧：</strong>調整後營業利益 <span class='num'>1.371 億美元</span>，帳面卻是營業虧損 6,790 萬，差距大部分是股票報酬。</li>
+<li><strong class='leadin'>兩筆一次性費用：</strong>裁員重組費 1,100 萬；法律準備及和解（替官司先提列的錢，加上已談妥的和解金，公司沒拆開）1,070 萬，沒寫是哪個案子。</li>
+<li><strong class='leadin'>扣掉一次性，帳面虧損在縮小：</strong>帳面營業利益率這季負 <span class='num'>8.7%</span>，看起來比去年同季的負 <span class='num'>6.7%</span> 差。但去年同季沒有這類一次性費用；這季扣掉裁員費、法律準備及和解、績效股票補認後約負 <span class='num'>3.4%</span>，比去年好。</li>
+<li><strong class='leadin'>第四季帳面轉盈的說法：</strong>財務長說第四季會達到帳面獲利，比 6 月投資人日說的「最晚 2028 年」早很多，但沒說是營業利益還是淨利。</li>
+<li><strong class='leadin'>照財測粗算只在零附近：</strong>第四季調整後營業利益財測中間值 <span class='num'>1.565 億美元</span>，減掉扣補認後的股票報酬 <span class='num'>1.545 億</span>和收購攤銷 920 萬（都照第三季不變），帳面營業利益約負 700 萬。這是我的粗算，公司沒給帳面財測。</li>
+<li><strong class='leadin'>淨利轉正靠利息：</strong>帳上現金和短期投資 <span class='num'>51.29 億</span>，這季利息收入 4,536 萬。第三季帳面淨虧 3,410 萬，是營業虧損 6,790 萬加利息後，再扣稅和其他支出。第四季營業虧損如果縮到 700 萬左右，加上利息、扣掉稅，帳面淨利照粗算可以轉正。</li>
+<li><strong class='leadin'>自由現金流在長：</strong>自由現金流是營業賺進的現金，扣掉買設備和自己開發軟體的錢。這季 <span class='num'>8,210 萬美元</span>、占營收 <span class='num'>10%</span>；前九個月比去年同期多 <span class='num'>38%</span>。</li>
+<li><strong class='leadin'>扣掉股票薪水是負的：</strong>把股票報酬當成本扣掉，前九個月自由現金流是負 <span class='num'>2.192 億美元</span>，比去年同期的負 <span class='num'>1.667 億</span>缺口更大。</li>
+<li><strong class='leadin'>問答沒給數字：</strong>公司 5 月宣布裁掉約兩成員工（第一階段寫過）。一位分析師問裁員半年後營運有什麼改變，執行長舉了一個用 AI 自動整理投資人資料的例子，沒給省下多少錢。他說年底員工會比裁員前多，因為是把人力換到做產品和賣東西的職位。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母（第四階段估值用的明年營收和獲利）：</strong>2027 年營收共識財報後約 <span class='num'>39.2 億美元</span>（12/8），比今年財測多約三成二，財報前版本在固定查的兩個共識網站都查不到；2027 年調整後每股盈餘共識，從財報前約 <span class='num'>1.68 美元</span>升到 1.86（附錄第 4 題）。</li>
+<li><strong class='leadin'>合理價中間值（中樞）往便宜調的候選理由：</strong>超標靠用量、已簽約的合約比營收慢（第 1 題）；毛利率連掉（第 2 題）；扣掉股票薪水還沒賺錢（第 3 題）。往貴調的理由：成長加速、老客戶越花越多（第 1 題）。</li>
+<li><strong class='leadin'>新增的風險：</strong>執行長在社群網站的加密警告，讓客戶 Gemini 公開批評、說要評估搬走（開頭段）。金額沒揭露，但說明執行長的發言會牽動客戶。</li>
+<li><strong class='leadin'>現金、借款和股數：</strong>財報後沒有發債、增資或買回。10/22 流通股約 <span class='num'>3.584 億</span>股（季報封面）；9 月底現金和短期投資 <span class='num'>51.29 億美元</span>，可轉債（債主之後可換成股票的借款）本金 <span class='num'>45 億</span>。</li>
+<li><strong class='leadin'>股價變很多：</strong>12/8 收盤 <span class='num'>376 美元</span>，比 11/22 第四階段算的過熱線（高過它就算太貴的價格）<span class='num'>267 美元</span>高四成；漲最多的兩天碰上 11 月底到 12 月初資安股整群大漲（開頭段）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <p class='lead-para'><strong class='leadin'>2026 年第四季（10 到 12 月），預計 2027 年 2 月公布：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收：</strong>低於 <span class='num'>8.45 億美元</span>，就是沒達公司財測的下限。財測中間值 <span class='num'>8.455 億</span>，照過去八季平均超標 <span class='num'>3.53%</span> 算約 <span class='num'>8.753 億</span>；高過它，代表超標習慣還在。是不是用量撐的，要看財務長怎麼說。</li>
+<li><strong class='leadin'>毛利率：</strong>調整後毛利率低於 <span class='num'>70%</span>，就是跌破公司長期區間的下限；高於第三季的 <span class='num'>72.4%</span>，才算止跌。</li>
+<li><strong class='leadin'>已簽約的合約：</strong>剩餘履約義務照去年第四季的 <span class='num'>24.958 億美元</span>算，要到 <span class='num'>34.34 億</span>以上，年增才追得上財測的營收年增 <span class='num'>37.6%</span>。</li>
+<li><strong class='leadin'>帳面獲利：</strong>帳面營業利益和帳面淨利都看。兩個都小於零，就是公司說的「第四季帳面獲利」沒做到；營業虧損、淨利卻大於零時，再看當季利息、其他業外項目和稅，才知道轉盈靠什麼（第三季業外淨收入 4,063 萬，主要是利息）。</li>
+<li><strong class='leadin'>2027 年財測：</strong>公司給的全年營收財測中間值，低於財報後共識 <span class='num'>39.2 億美元</span>，就是公司比分析師保守。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>財報本身是好的，隔天股價贏大盤約 <span class='num'>10 個百分點</span>；之後漲到 <span class='num'>376 美元</span>，漲最多的兩天碰上資安股整群大漲，產業消息占多少算不出來。看多的人會說：營收加速到 <span class='num'>39%</span>，全年財測今年第三次上調，大客戶、老客戶、開發者人數都創紀錄，第四季帳面還要轉盈。看空的人會說：調整後毛利率一年從 <span class='num'>75.3%</span> 掉到 <span class='num'>72.4%</span>；超標靠會起伏的用量，已簽約的合約年增 <span class='num'>34%</span>，比營收慢；股票薪水占營收約兩成，當成本扣掉後自由現金流是負的；執行長的發言又讓客戶公開說要評估搬走。真正的分歧在一件事：Workers（開發者平台）帶來的用量收入，是越用越黏、毛利率會回來的新生意，還是 AI 熱潮下轉手賣運算力的薄利生意。下一個檢查點是 2027 年 2 月的第四季財報和 2027 年財測。第四階段 11/22 做過，股價已經變很多，要更新的話打「NET 重算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、資安股整群變貴，是新行情還是熱潮？</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>NET 快速看懂　第4階段：快速看懂合理價格（便宜、合理、過熱三個價位）</h1>
+          <div class="source-chip">來源：NET_快速看懂_第4階段_2026-11-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-10，股價用 2026-12-09 收盤 349.60 美元；最新一季 2026 年第三季，2026-11-05 公布）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Cloudflare 現價 <span class='num'>349.60 美元</span>（12/9 收盤）在「過熱」區，比過熱線 <span class='num'>266.58 美元</span>高 <span class='num'>31%</span>。三區：便宜低於 <span class='num'>184.92 美元</span>，合理 184.92 到不到 <span class='num'>266.58 美元</span>（中樞 225.84），過熱 <span class='num'>266.58 美元</span>以上。未來一年營收預估長 <span class='num'>34%</span>，比過去幾年快，把中樞從歷史對應的 <span class='num'>176 美元</span>推到 226；毛利率往下、股票薪水重，所以中樞不再加價。三區的前提是：成長每快 <span class='num'>1%</span>，照它自己過去願意多付的倍數給價。分析師目標價中位數換成未來一年營收的倍數是 <span class='num'>34.66 倍</span>，比中樞高五成多，同業 Palo Alto Networks（大型資安公司）也比它貴；如果市場看法對，三區偏低。粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'><strong class='leadin'>和 11/22 寫的第一版比，三個價位幾乎沒動：</strong>中樞從 226.1 到 <span class='num'>225.84 美元</span>，過熱線從 267.0 到 <span class='num'>266.58 美元</span>。現價卻從剛跨過過熱線，變成高過熱線三成。先丟一個問題：分析師目標價中位數 <span class='num'>355 美元</span>，和現價差不多；照 Cloudflare（幫網站擋攻擊、加速的網路公司）自己過去給過的倍數，合理只值 <span class='num'>226 美元</span>。差的這一截，是市場從此願意對資安股長期付更高的倍數，還是一陣熱潮？</p>
+<p class='body-para'>現價用 2026 年 12 月 9 日（週三）收盤 <span class='num'>349.60 美元</span>。12 月 10 日美股開盤前寫稿，盤前報價約 <span class='num'>352 美元</span>。市值約 <span class='num'>1,253 億美元</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>兩週漲了 <span class='num'>23%</span>，靠加密警告帶動的兩天：</strong>11/30 漲 <span class='num'>11.8%</span>、12/3 漲 <span class='num'>13.2%</span>。網路上傳出 AI 找到破解現有加密的方法，美國國安局等機關呼籲加快換新加密，資安股整群大漲；12/3 Cloudflare 執行長也發警告。12/4 收 <span class='num'>384.01 美元</span>，是一年來最高收盤。</li>
+<li><strong class='leadin'>創新高後回吐的一天：</strong>12/7 跌 <span class='num'>5.7%</span>，同天標普 500 指數（美國五百家大公司的股價指數）跌 <span class='num'>1.0%</span>。軟體股基金 IGV 同天跌 <span class='num'>2.1%</span>。公司新聞稿和美國證管會申報都沒有壞消息。</li>
+<li><strong class='leadin'>被駭謠言的一天：</strong>12/9 跌 <span class='num'>7.0%</span>，加密貨幣圈在社群網站 X 上傳 Cloudflare 被駭，公司說完全沒根據、服務正常；標普幾乎沒動。</li>
+<li><strong class='leadin'>客戶說要搬走：</strong>加密貨幣交易所 Gemini 的共同創辦人 12/8 說，他們兄弟的投資公司網站已從 Cloudflare 搬到亞馬遜的雲端，Gemini 也要搬。</li>
+<li><strong class='leadin'>離高點的距離：</strong>比 12/4 最高收盤低 <span class='num'>9%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價比過熱線 <span class='num'>266.58 美元</span>高 <span class='num'>31%</span>，比中樞 <span class='num'>225.84 美元</span>高 <span class='num'>55%</span>；回到中樞要跌 <span class='num'>35%</span>，回到便宜線要跌 <span class='num'>47%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>184.92 美元</span>（不到 <span class='num'>18 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong>184.92 到不到 <span class='num'>225.84 美元</span>（18 到不到 <span class='num'>22.01 倍</span>）</li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>225.84 美元</span>（<span class='num'>22.01 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong>225.84 到不到 <span class='num'>266.58 美元</span>（22.01 到不到 <span class='num'>26 倍</span>）</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>266.58 美元</span>以上（<span class='num'>26 倍</span>以上）</li>
+<li><strong class='leadin'>用營收當尺：</strong>帳面還在虧，不能用本益比（股價除以每股一年賺多少）。改用企業價值營收比：企業價值是買下整家公司要付的錢，等於市值加借款、扣現金；再除以分析師預估的未來一年營收（一年賣東西收到的錢）。</li>
+<li><strong class='leadin'>現在是 <span class='num'>34.13 倍</span>：</strong>第四季還沒公布，所以未來一年從 2026 年 10 月算到 2027 年 9 月，營收預估約 <span class='num'>36.6 億美元</span>。前兩季用分析師的單季預估，後兩季照今年各季比例從 2027 全年預估拆出。等於要付 34 年的營收。</li>
+<li><strong class='leadin'>自己的歷史 <span class='num'>17.15 倍</span>：</strong>2022 到 2025 年四個年底的中位數，對應約 <span class='num'>176 美元</span>；2021 年泡沫年 <span class='num'>46.85 倍</span>不算。</li>
+<li><strong class='leadin'>兩條線怎麼來：</strong>便宜線 <span class='num'>18 倍</span>，比 2023、2024 年底市場預期只長兩成多時的 <span class='num'>17 倍</span>高一點；過熱線 <span class='num'>26 倍</span>，比 2025 年底的 <span class='num'>25.01 倍</span>高一點。</li>
+<li><strong class='leadin'>中樞為什麼比歷史貴：</strong>未來一年預估長 <span class='num'>33.86%</span>，比 2023 到 2025 年底預期的 <span class='num'>26%</span> 到 <span class='num'>27%</span> 快。過去四個年底，成長每快 <span class='num'>1%</span>，市場多付的倍數中位數是 <span class='num'>0.6499 倍</span>；乘 33.86，得 <span class='num'>22.01 倍</span>。</li>
+<li><strong class='leadin'>中樞為什麼不再加價：</strong>調整後毛利率（每賣 100 元扣掉機房、頻寬等直接成本剩多少）往下、股票薪水重，所以不給到 2025 年底那種更高的倍數；這兩件事只用來決定不加價，不再從中樞扣一次。這是我的判斷。</li>
+<li><strong class='leadin'>扣掉股票薪水再看：</strong>股票薪水是用公司股票發的薪水，近四季占營收約兩成。當成本扣掉，未來一年每股只剩約 <span class='num'>0.08 美元</span>，幾乎沒賺錢，本益比四千多倍。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、資安股整群變貴，是新行情還是熱潮？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三區照 Cloudflare 自己的歷史給；拿同業比，結論差很多，這是最大的變數。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Palo Alto 比 Cloudflare 還貴：</strong>Palo Alto Networks（大型資安公司）賣防火牆，也賣保護員工連上網路和公司系統的服務，後面這塊和 Cloudflare 正面競爭。它成長每 <span class='num'>1%</span> 付 <span class='num'>1.15 倍</span>；Cloudflare 是 <span class='num'>34.13 倍</span>除以 33.86，等於 <span class='num'>1.01 倍</span>。照 Palo Alto 的價錢，Cloudflare 值約 <span class='num'>400 美元</span>。</li>
+<li><strong class='leadin'>Palo Alto 的成長有一部分是買來的：</strong>它 2026 年 2 月買下 CyberArk（管理誰能登入哪些系統的資安公司）。過去一年只算到 CyberArk 約 8.7 個月的營收，未來一年算滿一整年，成長看起來比較快，所以只當對照，不推三個價位。</li>
+<li><strong class='leadin'>Zscaler 被收購綁住：</strong>Zscaler（保護員工上網的資安龍頭）已簽約被資安公司 CrowdStrike 收購，每 1 股 Zscaler 換 1.135 股 CrowdStrike，股價跟著 CrowdStrike 走。照它成長每 <span class='num'>1%</span> 付 <span class='num'>0.63 倍</span>算，Cloudflare 約 <span class='num'>218 美元</span>，在合理區。</li>
+<li><strong class='leadin'>Akamai 只能當下限：</strong>Akamai（老牌網站加速和保全公司）成長每 <span class='num'>1%</span> 只付 <span class='num'>0.28 倍</span>，照它算 Cloudflare 只值約 <span class='num'>98 美元</span>。它的成長多來自出租算力給 AI 公司 Anthropic，老本行在縮，市場不給高價，所以只當最低的參考。</li>
+<li><strong class='leadin'>最能改變現價落在哪一區的一件：</strong>如果資安股的高倍數是新常態，三區偏低；如果是 11 月底到 12 月初加密警告帶起的熱潮，現價會往中樞靠。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>倍數回到中樞 <span class='num'>22.01 倍</span>時，未來一年營收要有 <span class='num'>56.7 億美元</span>，比預估多 <span class='num'>55%</span>，才撐得住今天的股價。營收預估不變的話，倍數就得守在現在的 <span class='num'>34 倍</span>左右。</li>
+<li><strong class='leadin'>分析師的假設：</strong>目標價中位數 <span class='num'>355 美元</span>，換成 2027 全年營收的倍數是 <span class='num'>32.29 倍</span>（換成未來一年營收是 <span class='num'>34.66 倍</span>，分母不同）。等於假設一年後市場還給和今天 <span class='num'>34.13 倍</span>差不多的倍數。</li>
+<li><strong class='leadin'>最傷情境：</strong>2027 年 2 月財報時，公司第一次給 2027 全年營收財測（公司自己給的預測，通常是一個範圍，看中間值）。中間值低於 <span class='num'>37.04 億美元</span>，也就是只比今年長 <span class='num'>25%</span>，未來一年營收預估會從 <span class='num'>36.6 億</span>降到約 <span class='num'>35.0 億</span>。倍數照 2023、2024 年底的 <span class='num'>17 倍</span>算，股價約 <span class='num'>167 美元</span>，跌 <span class='num'>52%</span>。</li>
+<li><strong class='leadin'>最好情境：</strong>財測中間值高於 <span class='num'>40.96 億美元</span>，比現在的預估多 <span class='num'>4.3%</span>，這是過去五年第一次財測比分析師預估高最多的那次幅度。未來一年營收預估升到約 <span class='num'>37.8 億</span>，倍數照 2025 年底的 <span class='num'>25.01 倍</span>算，股價約 <span class='num'>265 美元</span>，還是比現價低 <span class='num'>24%</span>。</li>
+<li><strong class='leadin'>三個幅度：</strong>回到中樞跌 <span class='num'>35%</span>，最好情境跌 <span class='num'>24%</span>，最傷情境跌 <span class='num'>52%</span>。連最好情境都比現價低。過去五個年底（2021 到 2025 年），只有 2021 年泡沫那個年底比 <span class='num'>34 倍</span>貴；年中有沒有到過，我沒逐日算。現價等於假設這個倍數守得住。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>12 月 22 日：</strong>德拉瓦最高法院開庭。股東告公司讓創辦人發無投票權股和特別股、保住控制權的改制案，這是上訴；會影響之後發股稀釋和治理。</li>
+<li><strong class='leadin'>2027 年 2 月 9 日前後（估）：</strong>Cloudflare 第四季財報和 2027 年財測。全年營收財測中間值低於 <span class='num'>37.04 億美元</span>是最傷情境，高於 <span class='num'>40.96 億美元</span>是最好情境。</li>
+<li><strong class='leadin'>2027 年 3 月 12 日前：</strong>Zscaler（保護員工上網的資安龍頭）依法要交下一季季報；收購案公司預計 2027 年 8 月到 2028 年 1 月完成。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>分析師看 <span class='num'>355 美元</span>，照自己的歷史算 <span class='num'>226 美元</span>，兩邊用的營收預估差不多，差在願意付幾倍。看多的人說：未來一年營收預估長 <span class='num'>34%</span>，比過去幾年都快；同業 Palo Alto（大型資安公司）成長每 <span class='num'>1%</span> 付 <span class='num'>1.15 倍</span>，比 Cloudflare 還貴，代表資安股的行情整群墊高了。看空的人說：過去五個年底，只有 2021 年泡沫那個年底比現在的 <span class='num'>34.13 倍</span>貴；扣掉股票薪水幾乎沒賺錢；調整後毛利率一年從 <span class='num'>75.3%</span> 掉到 <span class='num'>72.4%</span>（今年第二季曾小回升）；兩週漲 <span class='num'>23%</span> 碰上加密警告，客戶 Gemini 還說要搬走。真正的分歧只有一個：資安股的高倍數是新常態，還是 AI 破解加密的警告帶起的熱潮。2027 年 2 月 9 日前後的財報給第一個答案：2027 年營收財測中間值落在 <span class='num'>37.04 億</span>到 <span class='num'>40.96 億美元</span>的哪裡。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>NET 快速看懂：追蹤清單（共 8 項）</h1>
+        <div class="source-chip">來源：NET_快速看懂追蹤清單_2026-11-22.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">併購競爭</span>
+              <h2>1. CrowdStrike 收購 Zscaler</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-11-22 簽定案（SEC 8-K 2026-11-23）：全股票交易，每 1 股 Zscaler 換 1.135 股 CrowdStrike，約 <span class='num'>439 億美元</span>；解約費 <span class='num'>14 億美元</span>；Zscaler 預計 2027-08 到 2028-01 完成（Zscaler 10-Q 2026-12-02），反壟斷審查未完可延到 2028-02-23；Zscaler 同日提前公布 2027 財年第一季（營收 <span class='num'>9.493 億美元</span>、年增 <span class='num'>20%</span>、ARR 年增 <span class='num'>21%</span>），取消法說會、撤回財測；12/02 收盤 Zscaler 264.94、CrowdStrike 239.25（換算 271.5，價差 <span class='num'>2.4%</span>）；12/04 收盤 Zscaler 296.94、CrowdStrike 267.31（換算 303.4，價差 <span class='num'>2.2%</span>）；成交要 Zscaler 過半股數同意，創辦人與家族信託約 <span class='num'>34%</span> 已簽支持協議（8-K 附件 10.1 投票支持協議，比例據報導）；Zscaler 11/30 員工問答（SEC 425，12/01）說完成前期間會延續到 2027 年；12/05 前沒查到反壟斷第二次要求或股東會日期</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>SASE 戰場競爭、Cloudflare 與 CrowdStrike 的整合與一起賣的經銷合作；Zscaler 股價從此綁著 CrowdStrike 股價，不再適合當對手倍數</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；競爭與產品（第二動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">AI 算力對手</span>
+              <h2>2. Akamai 的 Anthropic 算力大約上線</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-09 簽七年約 <span class='num'>116 億美元</span>，2026 年 CIS 多年承諾超過 <span class='num'>140 億</span>；Akamai 說 2027 年 CIS 營收 11 至 <span class='num'>13 億</span>、第四季設備支出 24.45 至 <span class='num'>26.45 億</span></div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>開發者平台與 AI 算力戰場，Cloudflare Workers 想吃的 AI 大單</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；競爭與產品（第二動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">公司治理</span>
+              <h2>3. 改制案上訴（無投票權 C 股、創辦人 Series FF 特別股）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>德拉瓦最高法院 2026-11-06 同意受理中間上訴，2026-12-22 開庭辯論；Cloudflare 11/19 已交上訴書狀，股東方答辯 12/09、Cloudflare 回覆 12/16 截止（最高法院 11/06 命令）；衡平法院 10/16 的禁制令還在，12/05 前沒有裁定</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>創辦人控制權、未來發股與稀釋、治理</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；管理層與治理（第三動）、監管官司（第四動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">表外長約</span>
+              <h2>4. 10 月新簽算力與機房長約</h2>
+            </div>
+            <span class='upd-chip'>更新：Gemini 壓測回饋 2026-12-11</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 年 10 月簽，未折現總額 <span class='num'>4.611 億美元</span>、3 至 10 年，對方與會計處理未揭露（10-Q Note 8）；另有尚未起租、沒入帳的營業租約 <span class='num'>2.078 億</span>，2026-10 到 2028-02 起租（10-Q Note 6）；數字細節見疑問檔第 4 題</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>毛利率、第四季與 2027 年設備支出和現金流</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；營收、大合約（第一動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">高層交接</span>
+              <h2>5. 營收總裁交接</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Mark Anderson 年底退休，原 Cisco 旗下 Splunk 營收長 Christian Smith 接任 President of Revenue</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>大客戶銷售、經銷夥伴通路</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；管理層與治理（第三動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">新商業模式</span>
+              <h2>6. 第四幕：向 AI 爬蟲與代理收內容費</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 年第三季第一次認列營收，金額沒揭露；執行長說不知道確切要多久變成大錢</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>新營收來源、AI 相關業務</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；競爭與產品（第二動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">後量子／客戶風險</span>
+              <h2>7. AI 破解加密警告與 Cloudflare 後量子提前</h2>
+            </div>
+            <span class='upd-chip'>更新：Gemini 壓測回饋 2026-12-11</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>11/30 網傳 AI 實驗室破解 RSA、12/02 美國國安局等三機關說 AI 公司發現會影響現用加密（「沒有立即、廣泛威脅」），12/03 執行長在 X 呼籲立刻換後量子加密、公司把全面後量子提前到 2027 年；資安股 11/30、12/03 兩天大漲，NET 各 <span class='num'>+11.8%</span>、<span class='num'>+13.2%</span>，和 Palo Alto、Zscaler、CrowdStrike 同幅；加密貨幣交易所 Gemini 12/04 說開始評估從 Cloudflare 搬到亞馬遜 CloudFront，12/08 共同創辦人說自家投資公司網站已搬到 AWS、Gemini 接著要搬（Gate News 2026-12-10 引 X 貼文，金額沒揭露）；12/09 加密貨幣圈流傳 Cloudflare 被駭謠言，NET 單日 −<span class='num'>7.02%</span>，公司在 Barclays 研討會說沒被入侵（TIKR 2026-12-09）；後量子計畫叫 Project Quantum Leap，公司說所有後量子升級都免費、不另收費（Cloudflare 部落格 2026-12-03），所以短期可能不會直接變成訂閱營收，反而先多花內部人力</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>資安支出預期、後量子產品需求；執行長發言引發的客戶與名聲風險</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；競爭與產品（第二動）、管理層與治理（第三動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">法律訴訟</span>
+              <h2>8. 日本出版社告 Cloudflare 侵權案</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-11</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>日本法院判 Cloudflare 賠約 <span class='num'>5 億</span>日圓，認定總損害約 <span class='num'>36 億</span>日圓；判決日 10-Q 寫 2025 年 10 月、媒體寫 2025-11-19（10-Q 2026-11-05 法律訴訟段）；二審進度、出版社是否追加請求都還沒查到</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>替盜版網站提供服務的法律責任、其他國家類似訴訟</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>監管官司（第四動）</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>NET 快速看懂：待查疑問清單（共 38 題）</h1>
+        <div class="source-chip">來源：NET_快速看懂疑問_2026-11-22.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 38 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (38)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">甲 (5)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">乙 (12)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">丙 (6)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">已結 (15)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【甲】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text">2. 帳面毛利率四季 <span class='num'>73.6%</span>（2025Q4）、<span class='num'>71.2%</span>、<span class='num'>71.8%</span>、<span class='num'>71.2%</span>（2026Q3），2024Q4 是 <span class='num'>76.4%</span>。出處：各季財報新聞稿，自算（營收−營收成本）÷營收。調整後毛利率 2025Q3 <span class='num'>75.3%</span>、2025Q4 <span class='num'>74.9%</span>、2026 年第一到三季 <span class='num'>72.8%</span>、<span class='num'>73.1%</span>、<span class='num'>72.4%</span>（出處：2026Q3 補充資料第 8 頁）。第三季成本年增 7,900 萬，其中第三方技術服務 +4,300 萬（出處：10-Q 2026-11-05 Item 2）。待查：第三方技術服務是向誰買、是不是 AI 推論算力、會不會隨自建算力下降；調整後毛利率是否在 <span class='num'>70%</span> 附近止跌（長期目標 <span class='num'>70%</span> 至 <span class='num'>77%</span>，出處：法說會 2026-11-05）。第四季調整後毛利率 <span class='num'>72.4%</span> 以上才算止跌，低於 <span class='num'>70%</span> 是警訊。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>6. 股票報酬費用（含相關雇主薪資稅）占營收：</strong>2025 全年 <span class='num'>22.6%</span>、2026 前三季 <span class='num'>20.9%</span>、第三季 <span class='num'>22.2%</span>（出處：各季新聞稿調節表，自算）。扣掉一次補認 1,960 萬後第三季 <span class='num'>1.545 億</span>、年增約 <span class='num'>29%</span>，比營收 <span class='num'>39%</span> 慢（出處：2026Q3 補充資料調節表、10-Q 2026-11-05 Note 10；自算 154.503÷119.699−1）。調整表的 <span class='num'>1.741 億</span>不含算在重組費裡的股票報酬 825 萬，合計 <span class='num'>1.824 億</span>、占營收 <span class='num'>23.3%</span>（2026-12-09 ChatGPT 檢查補）。未來十二個月調整後每股盈餘約 <span class='num'>1.7221 美元</span>，減第三季扣補認後年化股票報酬每股 1.6414，剩約 0.08（出處：第四階段 2026-12-10；自算 154.5×4÷376.5）。股票報酬的現金代價：前九月員工股票代扣稅付現 4,864.5 萬（去年同期 3,218.3 萬），列在融資現金流，自由現金流沒扣（出處：10-Q 2026-11-05 現金流量表；2026-12-11 Gemini 壓測回饋補）。待查：第四季股票報酬是否回到 <span class='num'>1.5 億</span>左右、帳面轉盈後占營收比例有沒有下降、2027 年公司有沒有給股票報酬占營收或稀釋率目標。（原第 31、34 題併入本題，2026-12-11）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text">25. 剩餘履約義務年增 <span class='num'>34%</span>，比上一季 <span class='num'>38%</span> 和營收 <span class='num'>39%</span> 慢；cRPO 年增 <span class='num'>37%</span>、上一季 <span class='num'>35%</span>（出處：補充資料、法說會 2026-11-05、2026-08-06 逐字稿）。剩餘履約義務 Cloudflare <span class='num'>28.768 億</span>、Zscaler <span class='num'>73.654 億</span>、Akamai <span class='num'>199 億</span>（出處：NET 10-Q 2026-11-05、ZS 10-K 2026-09-03、AKAM 10-Q 2026-11-06；自算 Zscaler÷Cloudflare＝<span class='num'>2.56 倍</span>）。待查：長約變慢是平均年期縮短還是新簽約變少，合約平均年期與按月付費營收占比；公司不揭露新簽約金額，查到簽約金額或平均年期才算解決。第四季剩餘履約義務低於 <span class='num'>34.34 億</span>（年增追不上 2026 全年營收財測年增）是警訊（出處：第四階段合理價檔第四節）。（原第 21 題併入本題，2026-12-11）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>30. 2027 年全年營收財測（預計 2027-02-09 前後第四季財報給）：</strong>過去五年第一次給的全年財測對當時共識在 −<span class='num'>0.2%</span> 到 <span class='num'>+4.3%</span>（自算，出處見第四階段 TXT 附 4）。2027 共識 <span class='num'>39.27081 億</span>（出處：StockAnalysis 引 S&amp;P，2026-12-10）。中間值低於 <span class='num'>37.04375 億</span>是最傷情境、高於 <span class='num'>40.9595 億</span>是最好情境（自算 2,963.5×1.25；3,927.081×1.043）。查到公司給的數字才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>36. 資安股整群墊高：</strong>Palo Alto Networks 企業價值÷未來四季營收 <span class='num'>24.3838 倍</span>、營收成長 <span class='num'>21.1592%</span>、每 <span class='num'>1%</span> 1.1524，比 NET 1.0080 貴（出處：StockAnalysis PANW 2026-12-10、SEC companyfacts PANW 10-Q 2026-10-31；自算）。但成長含 CyberArk（2026-02-11 併入）。待查：PANW 有機成長（扣 CyberArk 前一年同期營收），和 CrowdStrike、Fortinet 同口徑每 <span class='num'>1%</span> 倍數；查到三家中位數，看它是否仍高於 NET 才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【乙】 <span class="count-chip">12 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text">1. 四塊產品（應用服務、SASE、開發者平台、消費者產品）各自營收與毛利率都沒揭露。最要查開發者平台（Workers）營收規模、年增率與毛利率。出處：10-Q 2026-11-05 Note 3 只拆地區與管道。查到公司或投資人日揭露的產品營收或占比才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text">3. 用量收費（預付額度合約超用、按月付費）占營收多少沒揭露；第三季超預期主要來自用量（出處：法說會 2026-11-05 財務長）。查到用量收入占比或敏感度才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text">4. 2026 年 10 月新簽算力與機房合約，未折現總額 <span class='num'>4.611 億美元</span>、3 至 10 年，會計處理評估中（出處：10-Q 2026-11-05 Note 8）。另有尚未起租、沒入帳的營業租約未折現 <span class='num'>2.078 億</span>，2026-10 到 2028-02 起租、平均 4.2 年（出處：10-Q 2026-11-05 Note 6；2026-12-11 Gemini 壓測回饋補）。2025 年底不可取消採購承諾 <span class='num'>2.552 億</span>（其中 2026 年 <span class='num'>1.019 億</span>，出處：10-K 2026-02-26 Note 8 表），10-Q 說到 9 月底沒有重大變動。待查：10 月新約對方是誰、每年付多少、是否記成租賃、對毛利率的影響；2026 年底 10-K 的採購承諾表。事件見追蹤清單第 4 件。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text">7. 2030 可轉債換股價 247.67、上限買權到 469.73；2031 年債換股價約 496.94、上限 854.12（出處：10-Q 2026-11-05 Note 7）。上限價以下換股多出的股票大致被上限買權抵銷，所以合理價不另加股數。上限買權付現：2026 前九月買 2031 年債的上限買權 <span class='num'>2.595 億</span>；2025 前九月買 <span class='num'>2.834 億</span>、同期結清 2026 年債上限買權收回 <span class='num'>3.096 億</span>（出處：10-Q 2026-11-05 現金流量表融資段；2026-12-11 Gemini 壓測回饋補，Gemini 寫兩年流出 <span class='num'>5.429 億</span>沒扣 2025 年收回的 <span class='num'>3.096 億</span>）。待查：公司是否已選定本金付現、超出給股；上限買權實際抵銷多少股。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text">9. 第三季付費客戶實數沒給，公司只說新增超過 15.8 萬家、一年多一倍多（出處：法說會 2026-11-05）；2025 年底 332,466 家（出處：10-K 2026-02-26）。查到季末實數才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>10. 第四幕（向 AI 公司收內容費）第三季第一次認列，金額沒揭露（出處：</strong>法說會 2026-11-05）。查到金額或占比才算解決。事件見追蹤清單第 6 件。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text">14. 員工數 2026-03-31 5,483 人、2026-09-30 4,707 人（出處：2026Q3 補充資料）；執行長說年底人數會比裁員前多（出處：法說會 2026-11-05）。查到年底實數與新增是哪些職位才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text">19. Cloudflare SASE（Cloudflare One）營收、ARR、成長率都沒揭露；Gartner 估計 Cloudflare 約 4,500 家、Zscaler 約 1,000 家活躍 SASE 平台企業客戶（出處：Gartner Magic Quadrant for SASE Platforms 2026-07-28）。查到公司揭露 SASE 營收或占比才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22. 第四季「帳面獲利」是營業利益還是淨利沒講清楚（出處：</strong>法說會 2026-11-05 財務長）。自算第四季帳面營業利益約 156.5−154.5−9.2≈−7.2 百萬，在零附近（調整後營業利益指引中間值減第三季扣補認後的股票報酬與攤銷，假設第四季不變）；利息收入每季約 4,500 萬，大多來自可轉債借來的現金。查到第四季實際帳面營業利益與淨利才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23. 應付帳款 <span class='num'>1.270 億</span>→<span class='num'>2.217 億</span>（出處：</strong>2026Q3 補充資料資產負債表），第三季營運資金裡應付帳款比去年同季多貢獻 6,350 萬現金（自算 59.444−（−4.082））。前九月應付帳款增加 6,064.9 萬、應計負債增加 <span class='num'>1.06929 億</span>，合計貢獻營業現金流 <span class='num'>1.67578 億</span>；期末還沒付現的設備款 <span class='num'>1.03255 億</span>，去年同期 4,159.8 萬（出處：10-Q 2026-11-05 現金流量表與補充揭露；自算 60.649＋106.929、103.255−41.598＝61.657；2026-12-11 Gemini 壓測回饋補）。設備款晚付可能讓第四季付現集中、自由現金流吐回，還沒驗證。查到第四季營業現金流裡應付帳款變動、2026 年底未付設備款才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>26. 法說會分析師沒問、公司沒說的：</strong>Workers 成長有多少來自 AI、大單有幾成含 Workers（執行長說不揭露）、裁員省下多少錢（出處：法說會 2026-11-05 問答）。查到任一占比才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>27. 第四季設備支出：</strong>照全年目標倒推約 1.78 至 <span class='num'>2.08 億美元</span>（出處：法說會 2026-11-05 全年設備支出占營收比例，自算），占第四季營收兩成以上。反推隱含成長現在不適用：近四季營業現金流 681.670 減資本支出（含自建軟體與應付設備款增加）421.345、扣稅後利息收入 112.562、加回資遣 123.0，起點只有 270.806 百萬，占不含租約企業價值 <span class='num'>0.22%</span>（自算；出處：SEC companyfacts NET、10-Q 2026-11-05 現金流量表）。待查：第四季實際設備支出、2027 年設備支出指引；起點超過企業價值 <span class='num'>1%</span> 才能反推。（原第 38 題併入本題，2026-12-11）</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【丙】 <span class="count-chip">6 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11. 第三季法律準備 <span class='num'>1,070 萬美元</span>，對應哪個案子沒寫（出處：</strong>10-Q 2026-11-05 損益與法律訴訟段）。10-Q 與法說會都沒寫，公司大概不揭露。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text">13. 前 1,000 大網站占比只找到 W3Techs 舊文（Cloudflare 約 <span class='num'>62%</span>，出處：https://w3techs.com/blog/entry/25_percent_of_all_websites_now_use_cloudflare_as_cdn ，日期較早）。不是公司揭露的數字，不主動查。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15. 執行長接班計畫：</strong>10-K/A 2026-04-29 與網路都查不到，公司大概不揭露。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text">18. 第三季法說會「17 年的傳統 CDN 業者」「第一代零信任業者」沒點名（出處：法說會 2026-11-05）。公司大概不點名，也不會給勝率。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>28. 未來十二個月分母的 2027 第二、三季逐季共識：</strong>固定來源只有全年；2026-12-10 用 StockAnalysis S&amp;P 季共識 2026Q4 846.873、2027Q1 863.546 百萬，Q2、Q3 照 2026 各季比重從 2027 全年 3,927.081 拆（916.988、1,030.880），分母 3,658.287，和 11/22 的 3,663.9 差 <span class='num'>0.15%</span>（出處：第四階段 2026-12-10）。Finabase 被安全驗證擋、BusinessQuant 沒更新。不是公司數字，不主動查。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text">29. 歷年年底企業價值營收比（2021 46.9、2022 11.3、2023 16.8、2024 17.4、2025 <span class='num'>25.0 倍</span>）的分母，用的是隔年 2 月初財報前媒體引述的共識（891、1,312、1,650、2,097、<span class='num'>2,740 百萬美元</span>；出處：Motley Fool 2022-02-11、Software Stack Investing 2023-02-24、SiliconANGLE 2024-02-08、Investing.com 2025-02-06、CNBC 2026-02-11），企業價值用 StockAnalysis（S&amp;P）年底數字。每年 12/31 當天的共識快照查不到，不是公司數字，不主動查。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【已結】 <span class="count-chip">15 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5. 改制案上訴：</strong>移追蹤清單第 3 件（2026-12-11）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8. 內部人賣股：</strong>已查：第三階段 2026-11-22 用 SEC Form 4 核對 59 份、2026-12-11 ChatGPT 檢查複核 56 份（交易日區間不同），全在 10b5-1 計畫內，沒有計畫外賣出與市場買進（出處：SEC Form 4，自算）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12. 日本出版社案：</strong>移追蹤清單第 8 件（2026-12-11）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16. 股價 2026-10-23 <span class='num'>+7.3%</span>、2026-11-18 <span class='num'>+5.7%</span>：</strong>11/18 是財務長在 RBC 研討會說「沒有一個指標沒超標」、同業同漲（出處：Benzinga 2026-11-18、Trefis 2026-11-19）；10/23 查不到，已是舊行情，不再查（2026-12-11）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17. CrowdStrike 收購 Zscaler：</strong>移追蹤清單第 1 件（2026-12-11）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20. Akamai 與 Anthropic 算力約：</strong>移追蹤清單第 2 件（2026-12-11）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21. 合約平均年期與按月付費占比：</strong>併入第 25 題（2026-12-11）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-31">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-31" onchange="toggleQA('q-31', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>24. 績效股票一次補認 1,960 萬：</strong>已查：剩下沒認的不重大，約 0.3 年內認完（出處：10-Q 2026-11-05 Note 10，2026-12-09 ChatGPT 檢查）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-32">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-32" onchange="toggleQA('q-32', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>31. 扣股票報酬的真實獲利：</strong>併入第 6 題（2026-12-11）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-33">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-33" onchange="toggleQA('q-33', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>32. Akamai 2026-11-12 新可轉債淨募資：</strong>已查：約 <span class='num'>24.597 億美元</span>（出處：Akamai 新聞稿 2026-11-12，2026-12-11 ChatGPT 檢查）；第四階段改用帳面口徑，企業價值不變。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-34">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-34" onchange="toggleQA('q-34', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>33. Gemini 評估搬走：</strong>移追蹤清單第 7 件（2026-12-11）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-35">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-35" onchange="toggleQA('q-35', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>34. 股票報酬年增比營收慢：</strong>併入第 6 題（2026-12-11）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-36">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-36" onchange="toggleQA('q-36', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>35. 財報後股價漲過第四階段過熱線：</strong>已查：第四階段 2026-12-10 整篇重寫，12/9 收盤 349.60，三區 184.92／225.84／266.58，比過熱線高 <span class='num'>31.14%</span>（出處：NET_快速看懂合理價_2026-12-10.txt）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-37">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-37" onchange="toggleQA('q-37', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>37. Gemini 搬家與被駭謠言：</strong>移追蹤清單第 7 件（2026-12-11）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-38">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-38" onchange="toggleQA('q-38', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>38. 反推隱含成長不適用：</strong>併入第 27 題（2026-12-11）。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">開頭總評</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ NET（Cloudflare）下單前反方壓力測試（務實風控閘門）</h1>
+          <div class="source-chip">來源：NET_反方壓力測試_2026-12-11(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（3 條）</summary>
+          <ul><li>測試日期：2026-12-11（台灣時間）</li><li>股價對照：原報告基準 349.60 美元（2026-12-09 收盤）｜最新盤中 336.10 美元（2026-12-10 盤中，距基準 −3.9%，距 12/4 收盤高點 384.01 美元累計 −12.5%）</li><li>最新財報：2026 年第三季（截至 2026-09-30，2026-11-05 公布）</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜開頭總評</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告嚴格度評量：</strong>Claude 2026-12-10 版合理價報告整體已經相當嚴格且算式乾淨。它正確剔除了 2021 年 <span class='num'>46.85 倍</span>泡沫年，改用 2022～2025 年每 <span class='num'>1%</span> 成長付的倍數中位數（<span class='num'>0.6499 倍</span>）乘以未來 12 個月預估成長 <span class='num'>33.86%</span>，算出合理中樞 <span class='num'>22.01 倍</span>（<span class='num'>225.84 美元</span>）、便宜線 <span class='num'>18 倍</span>（<span class='num'>184.92 美元</span>）、過熱線 <span class='num'>26 倍</span>（<span class='num'>266.58 美元</span>）。本次壓測直接沿用原中樞 <span class='num'>22.01 倍</span>（約 <span class='num'>226 美元</span>），不再重複打折。</li>
+<li><strong class='leadin'>原報告唯一偏軟之處：</strong>原報告對「同業 Palo Alto Networks（大型資安公司）更貴，會不會代表資安股整群重估」留了問號，且還沒深挖 10-Q 附註裡的三大實質暗坑——新增營收的邊際毛利率驟降至 <span class='num'>61.9%</span>～<span class='num'>64.2%</span>、表外與未起租固定承諾悄悄膨脹到 <span class='num'>9.24 億美元</span>、以及「<span class='num'>0%</span> 可轉債套利」背後藏在權益表裡高達 <span class='num'>5.43 億美元</span>的現金避險成本。</li>
+<li><strong class='leadin'>利空與題材消化現況：</strong>11/30～12/3 因網傳 AI 加速破解加密與美國政府警告，資安股急噴，NET 兩週漲 <span class='num'>23%</span> 衝上 <span class='num'>384 美元</span>；但聯網查證 Cloudflare 的後量子加密採「免費內建、不直接收費」策略，短期只當獲客導流、不會立刻拉高財報分母。近期雖因假被駭謠言與交易所 Gemini 揚言搬家從高點回檔約 <span class='num'>9%</span>～<span class='num'>12.5%</span>，但現價 <span class='num'>349.60 美元</span>（盤中 <span class='num'>336 美元</span>）仍在 <span class='num'>34.1 倍</span>未來營收（盤中 <span class='num'>32.8 倍</span>），離基本面中樞 <span class='num'>226 美元</span>仍貴超過五成，泡沫根本還沒擠完。</li>
+<li><strong class='leadin'>操作態度：</strong>【直接略過（現價絕不追高；等大幅回檔至合理區再小試）】。基本面確實正在加速（Q3 營收年增 <span class='num'>39%</span>、大客戶創紀錄），但現價賠率極差——連原報告「最好情境」都比現價低 <span class='num'>24%</span>，而中度反轉就要跌 <span class='num'>40%</span>。手上有部位者現價已超過過熱賣區，應分批鎖利；空手者絕不在 330～<span class='num'>350 美元</span>接刀，耐心等股價吐回基本面區間再出手。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原中樞檢驗（沿用不重複打折）：</strong></li>
+<li>原報告以未來 12 個月營收（2026Q4～2027Q3）<span class='num'>36.58 億美元</span>為分母，企業價值（市值 <span class='num'>1,252.9 億</span>＋借款與租約 <span class='num'>47.1 億</span>－現金與有價證券 <span class='num'>51.3 億</span>＝<span class='num'>1,248.7 億美元</span>）對應現價 <span class='num'>349.60 美元</span>高達 <span class='num'>34.13 倍</span>（12/10 盤中 <span class='num'>336.10 美元</span>為 <span class='num'>32.81 倍</span>）。</li>
+<li>過去四個非泡沫年底（2022～2025），市場對 NET 每 <span class='num'>1%</span> 預期成長願付的倍數中位數是 <span class='num'>0.6499 倍</span>，乘上未來一年預估成長 <span class='num'>33.86%</span>，得出中樞 <span class='num'>22.01 倍</span>（<span class='num'>225.84 美元</span>）。這個中樞既給了成長加速的肯定，又沒混入 2021 年 <span class='num'>46.85 倍</span>泡沫，定錨非常合理，壓測直接沿用 <span class='num'>22.01 倍</span>（約 <span class='num'>226 美元</span>），不額外亂砍。</li>
+<li><strong class='leadin'>同業定錨反查（戳破「資安股整群變貴」迷思）：</strong></li>
+<li>原報告提到同業 Palo Alto Networks（PANW）每 <span class='num'>1%</span> 成長付 <span class='num'>1.15 倍</span>，換算過來 NET 值 <span class='num'>400 美元</span>。但實查 PANW 本身就已嚴重過熱（壓測基本面中樞僅約 <span class='num'>220 美元</span>，現價 <span class='num'>456 美元</span>溢價翻倍），且它剛併購 CyberArk 導致營收成長基期被墊高、又砸 <span class='num'>30 億美元</span>蓋 AI 機房下修自由現金流承諾。拿一檔自己也在吹泡泡、口徑又扭曲的同業當尺，等於「拿泡沫照泡沫」，絕不可因此幫 NET 拉高中樞。</li>
+<li>另看已簽約被 CrowdStrike 收購的 Zscaler（每 <span class='num'>1%</span> 成長 <span class='num'>0.63 倍</span>），換算過來 NET 正好值 <span class='num'>218 美元</span>，與我們沿用的 <span class='num'>226 美元</span>高度一致。</li>
+<li>純殺倍數試算（假設未來一年營收 <span class='num'>36.58 億美元</span>完全沒被下修，光靠市場降溫殺倍數）：</li>
+<li><strong class='leadin'>殺回過熱線 <span class='num'>26.0 倍</span>：</strong>股價 <span class='num'>266.57 美元</span>（較 349.60 跌 <span class='num'>23.7%</span>；較 12/4 高點 384.01 累計跌 <span class='num'>30.6%</span>）。</li>
+<li><strong class='leadin'>殺回 2025 年底高點 <span class='num'>25.0 倍</span>：</strong>股價 <span class='num'>256.42 美元</span>（較現價跌 <span class='num'>26.7%</span>；較高點跌 <span class='num'>33.2%</span>）。</li>
+<li><strong class='leadin'>殺回壓測中樞 <span class='num'>22.0 倍</span>：</strong>股價 <span class='num'>225.84 美元</span>（較現價跌 <span class='num'>35.4%</span>；較高點跌 <span class='num'>41.2%</span>）。</li>
+<li><strong class='leadin'>殺回合理偏便宜 <span class='num'>20.0 倍</span>：</strong>股價 <span class='num'>205.33 美元</span>（較現價跌 <span class='num'>41.3%</span>；較高點跌 <span class='num'>46.5%</span>）。</li>
+<li><strong class='leadin'>殺回便宜線 <span class='num'>18.0 倍</span>：</strong>股價 <span class='num'>184.91 美元</span>（較現價跌 <span class='num'>47.1%</span>；較高點跌 <span class='num'>51.8%</span>）。</li>
+<li><strong class='leadin'>殺回歷史中位數 <span class='num'>17.15 倍</span>：</strong>股價 <span class='num'>176.20 美元</span>（較現價跌 <span class='num'>49.6%</span>；較高點跌 <span class='num'>54.1%</span>）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1.<span class='badge tone-red'>未爆新地雷</span> 新增營收邊際毛利率驟降至 <span class='num'>61.9%</span>～<span class='num'>64.2%</span>，第三方算力成吃利怪獸，表外再鎖 <span class='num'>9.24 億美元</span>硬承諾</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司表面營收加速到 <span class='num'>39%</span>，但新賺進來的每一塊錢毛利比舊生意薄了十幾個百分點，還悄悄簽下超過 <span class='num'>9 億美元</span>的表外機房與算力長約，一旦 AI 用量降溫，固定成本會立刻反咬獲利。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>用程式拆算「新增營收的邊際毛利率（新增毛利 ÷ 新增營收）」：</strong>2026 年第三季帳面（GAAP）邊際毛利率只剩 <span class='num'>64.2%</span>（去年同期整體毛利率 <span class='num'>74.0%</span>）；前九個月更只有 <span class='num'>61.9%</span>（去年同期 <span class='num'>74.9%</span>，整整少了 <span class='num'>13 個百分點</span>）。即便看公司美化後的調整毛利率，前九個月邊際毛利也掉到 <span class='num'>63.4%</span>。</li>
+<li><strong class='leadin'>成本暴衝元兇：</strong>Q3 營收成本年增 <span class='num'>7,900 萬美元</span>（<span class='num'>+54%</span>），其中超過一半（<span class='num'>+4,300 萬美元</span>，占 <span class='num'>54.5%</span>）來自「第三方技術服務」；前九個月這項成本暴增 <span class='num'>1.04 億美元</span>（占成本增額 <span class='num'>48.3%</span>）。管理層在 10-Q 與法說會始終沒有交代這筆錢是付給誰、是不是高價外租 AI 繪圖晶片（GPU）算力。</li>
+<li><strong class='leadin'>表外固定承諾大幅膨脹：</strong>資產負債表上已經認列的營業租約未折現付款是 <span class='num'>2.93 億美元</span>；但藏在附註裡還沒進資產負債表的硬承諾還有三筆——尚未起租的營業租約 <span class='num'>2.078 億美元</span>（2026 年 10 月起陸續起租）、既有不可取消頻寬與機房採購承諾 <span class='num'>2.552 億美元</span>、加上 2026 年 10 月剛簽下 3～10 年算力與機房長約 <span class='num'>4.611 億美元</span>。表外硬承諾合計高達 <span class='num'>9.24 億美元</span>（加計表內共 <span class='num'>12.17 億美元</span>）。</li>
+</ul>
+<div class='st-source'>出處：NET_2026-11-05_10-Q.pdf p9、p23、p28、p49；NET_2026-02-26_10K.pdf p178。</div>
+<h3 class='st-subhead'><strong class='leadin'>2.<span class='badge tone-red'>未爆新地雷</span> 「<span class='num'>0%</span> 可轉債套利」的隱形代價：</strong>兩年砸掉 <span class='num'>5.43 億美元</span>現金買避險選擇權，卻全從損益表與 FCF 消失</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>市場以為公司靠發「零利率可轉債」白借 <span class='num'>45 億美元</span>再存美債每季穩賺 4,500 萬利息，其實背後真金白銀砸了 <span class='num'>5.43 億美元</span>買避險合約，只是會計規則把這筆巨額成本藏進股東權益表，讓獲利與自由現金流看起來比實際漂亮得多。</div></div>
+<ul class='main-list detail-block'>
+<li>2025 年 6 月發行 <span class='num'>20 億</span>（2030 到期）、2026 年 8 月發行 <span class='num'>25 億</span>（2031 到期）<span class='num'>0%</span> 可轉債，本金合計 <span class='num'>45 億美元</span>。</li>
+<li>為了避免未來股價大漲時債權人換股嚴重稀釋股東，公司同步向金融機構買入「上限買權（Capped Calls，一種設定股價上限的選擇權避險合約）」，兩次共砸掉 <span class='num'>5.429 億美元</span>現金（<span class='num'>2.834 億</span>＋<span class='num'>2.595 億</span>），占借錢本金 <span class='num'>12.1%</span>，攤成五年相當於每年約 <span class='num'>2.4%</span> 的預付隱性利息。</li>
+<li>這 <span class='num'>5.43 億</span>現金流出只沖減資本公積，完全不扣損益表、也不扣自由現金流；相反地，借來的錢拿去買美債與貨幣基金，Q3 貢獻 <span class='num'>4,536 萬美元</span>利息收入（前九月 <span class='num'>1.255 億美元</span>），占公司調整後（Non-GAAP）稅前獲利高達 <span class='num'>25.1%</span>（Q3）與 <span class='num'>29.0%</span>（前九月）。一旦未來進入降息循環或資金拿去擴建與還債，獲利支柱會立刻縮水四分之一以上。</li>
+</ul>
+<div class='st-source'>出處：NET_2026-11-05_10-Q.pdf p9、p15、p23-25；NET_2026-11-05_財報新聞稿.pdf p9。</div>
+<h3 class='st-subhead'><strong class='leadin'>3.<span class='badge tone-amber'>已知硬傷／已部分反映</span> 裁員 <span class='num'>20%</span> 卻同時狂招人與高價小併購：</strong><span class='num'>1.62 億</span>重組費與 VoidZero 留任股被包裝成「一次性」，真實營業虧損反擴大逾倍</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司把 <span class='num'>1.62 億</span>裁員重組費全數從調整獲利裡踢掉，讓營益率看起來大躍進，但執行長親口說年底總人數會比裁員前更多，這本質上是 AI 時代的常態人力換血，不是結構性省錢。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年 5 月宣布裁員 <span class='num'>20%</span>，前九個月認列重組費 <span class='num'>1.617 億美元</span>（其中 <span class='num'>1.23 億</span>現金資遣、<span class='num'>3,610 萬股</span>票報酬），在調整後財報全數當成「一次性」剔除；結果看真實帳面（GAAP），前九個月營業虧損反而從去年同期的 −<span class='num'>1.58 億美元</span>擴大逾一倍至 −<span class='num'>3.36 億美元</span>（Q3 單季亦從 −3,746 萬擴大至 −6,793 萬）。</li>
+<li><strong class='leadin'>跨年度併購紀律查核：</strong>2026 年 6 月收購開發工具商 VoidZero，帳面買價 <span class='num'>1.642 億美元</span>（9,870 萬發股＋6,550 萬現金），其中 <span class='num'>87%</span>（<span class='num'>1.43 億美元</span>）全是商譽，且附註揭露還另簽高達 <span class='num'>1.064 億美元</span>的「留任股票獎勵」（分 3.9 年認列費用），等於真實總代價高達 <span class='num'>2.706 億美元</span>，財報卻白紙黑字稱「對合併財報無重大影響」而不揭露任何營收貢獻。近兩年連買 Kivera（2,800 萬）、Replicate（5,740 萬）、VoidZero（含留任 <span class='num'>2.71 億</span>）、10 月再花 2,650 萬現金買 Deno Land、12 月又買 Varlock，九個月商譽暴增 <span class='num'>66%</span> 至 <span class='num'>3.76 億美元</span>，無形資產攤銷與留任股票費用持續墊高。</li>
+</ul>
+<div class='st-source'>出處：NET_2026-11-05_10-Q.pdf p8、p9、p33-36；NET_2026-11-05_逐字稿官方版.pdf p19。</div>
+<h3 class='st-subhead'>4.<span class='badge tone-amber'>已知硬傷／已部分反映</span> 後量子加密題材「免費不直接收費」＋ 12/22 德拉瓦最高法院改制上訴開庭</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>12 月初點燃股價兩週大漲 <span class='num'>23%</span> 的後量子加密熱潮，公司策略是免費內建當導流漏斗，短期不會直接多收訂閱費；反而是提前兩年遷移先墊高成本，且兩週後創辦人保控制權的改制官司即將開庭。</div></div>
+<ul class='main-list detail-block'>
+<li>聯網核對 Cloudflare 2026 年 12 月「Project Quantum Leap」公開政策：後量子加密對客戶維持免費內建，公司刻意不直接單獨收費，而是當成品牌光環吸引焦慮企業把流量搬進來，再交叉銷售付費零信任產品。這種間接導流需要數季發酵，絕無法支撐股價兩週內直接暴漲 <span class='num'>23%</span> 衝到 <span class='num'>34 倍</span>營收。</li>
+<li><strong class='leadin'>治理風險近在眼前：</strong>公司推動發行無投票權 C 股與創辦人特別股（Series FF）以鎖死控制權，10 月遭德拉瓦衡平法院發禁制令擋下，德拉瓦最高法院將於 2026 年 12 月 22 日開庭辯論上訴。加上兩位共同創辦人近半年透過預設賣股計畫合計套現逾 <span class='num'>3 億美元</span>，高估值下任何治理利空都容易引發獲利了結。</li>
+</ul>
+<div class='st-source'>出處：NET_2026-11-05_10-Q.pdf p30、p59；2026-12 公開新聞與原報告追蹤清單。</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣</span></h3>
+<h3 class='st-subhead'><strong class='leadin'>1. 高階大客戶擴張已實質落袋，不是口頭畫餅：</strong>Q3 單季淨新增 308 家年付 <span class='num'>10 萬美元</span>以上大客戶（創歷史新高），總數達約 5,000 家、占營收 <span class='num'>75%</span>；且 2026 前三季新增的「年付 <span class='num'>500 萬美元</span>以上超大客戶」家數，幾乎等於去年底全部累計總數，帶動美元淨留存率（NRR）連兩季反彈至 <span class='num'>122%</span>（近四年高點）。（出處：NET_2026-11-05_逐字稿官方版.pdf p7）</h3>
+<h3 class='st-subhead'><strong class='leadin'>2. 調整後稅率沒有靠海外低稅率灌水：</strong>因帳面仍虧損，前九月實付現金所得稅僅 <span class='num'>656 萬美元</span>、帳面稅費 <span class='num'>1,034 萬美元</span>；但公司調整後（Non-GAAP）損益表已主動按約 <span class='num'>20.2%</span> 設算扣除了 <span class='num'>8,758 萬美元</span>所得稅（Q3 扣除 <span class='num'>3,695 萬美元</span>），沒有用低現金稅率來虛灌調整後每股盈餘。（出處：NET_2026-11-05_10-Q.pdf p15、p32-33；NET_2026-11-05_財報新聞稿.pdf p9）</h3>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1. 自由現金流（FCF）的雙重水分：</strong>扣掉股票薪水後深度轉負，且今年靠「欠廠商錢」暫時墊高（屬結構性警訊＋部分成長擴張期墊款）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳面近四季自由現金流 <span class='num'>3.22 億美元</span>看似健康，但其實一半靠延後付廠商帳款撐出，一旦把發給員工的股票薪水當真成本扣掉，公司近四季反而是倒貼 <span class='num'>2.43 億美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>扣股票報酬（SBC）實算：</strong>近四季公司口徑 FCF 為 <span class='num'>3.22 億美元</span>，但同期股票報酬高達 <span class='num'>5.65 億美元</span>（占營收 <span class='num'>20.7%</span>），相減後真實自由現金流為 −<span class='num'>2.43 億美元</span>（2026 前九月為 <span class='num'>2.23 億</span> − <span class='num'>4.42 億</span>＝−<span class='num'>2.19 億美元</span>）。</li>
+<li><strong class='leadin'>營運資金灌水實算：</strong>2026 前九月營業現金流 <span class='num'>4.91 億美元</span>，其中光是「應付帳款（+6,065 萬）」與「應計費用及其他流動負債（<span class='num'>+1.069 億</span>）」兩項還沒付出去的帳款就灌入了 <span class='num'>1.676 億美元</span>（去年同期僅 +1,328 萬，今年多灌了 <span class='num'>1.543 億美元</span>）。同時附註揭露「已買但還沒付現的設備帳款」高達 <span class='num'>1.033 億美元</span>（去年同期 4,160 萬，多壓了 6,166 萬未付），加上管理層指引第四季網路設備支出將集中衝高，第四季現金流極可能出現明顯吐回（部分屬成長擴張期的正常設備排程，但不可把前九月 FCF 直接年化高估）。</li>
+<li><strong class='leadin'>藏在融資現金流的實質薪資現金流出：</strong>前九月公司替員工結算限制股（RSU/PSU）代扣繳稅款流出 <span class='num'>4,865 萬美元</span>現金（去年同期 3,218 萬），會計上列在融資活動不扣 FCF，實質就是拿現金幫員工發股票薪水。若同時扣掉這筆代扣稅與多壓的 6,166 萬未付設備款，前九月現金流直接腰斬至 <span class='num'>1.12 億美元</span>。</li>
+</ul>
+<div class='st-source'>出處：NET_2026-11-05_10-Q.pdf p15；NET_2026-11-05_財報新聞稿.pdf p10。</div>
+<h3 class='st-subhead'>2. Non-GAAP 排除項目多屬常態成本，真實本益比超過四千倍（屬結構性警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>把股票薪水、連環併購攤銷、常態換血重組費全踢掉才算出來的 <span class='num'>203 倍</span>調整本益比，已經夠貴了；只要把股票薪水加回去，幾乎沒賺錢。</div></div>
+<ul class='main-list detail-block'>
+<li>前九月 Non-GAAP 淨利 <span class='num'>3.45 億美元</span>，帳面（GAAP）卻淨虧 −<span class='num'>2.27 億美元</span>，落差高達 <span class='num'>5.72 億美元</span>。其中最大兩塊是股票報酬（含雇主薪資稅）<span class='num'>4.42 億美元</span>與裁員重組費 <span class='num'>1.62 億美元</span>，再加收購無形資產攤銷 2,387 萬、法律準備金 1,167 萬。</li>
+<li>未認列股票報酬餘額高達 <span class='num'>12.26 億美元</span>（RSU/PSU <span class='num'>11.22 億</span>＋績效選擇權 <span class='num'>1.04 億</span>），未來 2.4～2.9 年還會源源不絕進損益表。沿用原報告驗算：未來四季調整後 EPS <span class='num'>1.7221 美元</span>扣掉扣補認後的年化股票報酬每股 <span class='num'>1.6414 美元</span>，只剩 <span class='num'>0.0807 美元</span>，對應現價本益比約 <span class='num'>4,332 倍</span>。</li>
+</ul>
+<div class='st-source'>出處：NET_2026-11-05_10-Q.pdf p30-31；NET_2026-11-05_財報新聞稿.pdf p8-9。</div>
+<h3 class='st-subhead'>3. 庫藏股回購為零、持續淨稀釋（屬結構性警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司近兩年一毛錢庫藏股都沒買，股數靠發員工股與併購發股持續膨脹。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>公開市場回購金額：</strong><span class='num'>0 美元</span>。基本加權平均股數從去年 Q3 的 <span class='num'>3.493 億</span>股增至今年 Q3 的 <span class='num'>3.571 億</span>股（年增 <span class='num'>+2.24%</span>），加上可轉債與員工股權後的調整稀釋股數更達 <span class='num'>3.765 億</span>股。雖然 2026 年 8 月到期的舊可轉債靠上限買權收回 <span class='num'>140 萬股</span>，仍淨發出 <span class='num'>80 萬股</span>（220 萬－140 萬），加上 VoidZero 併購發股與員工領股，股東權益持續被稀釋。</li>
+</ul>
+<div class='st-source'>出處：NET_2026-11-05_10-Q.pdf p26、p33；NET_2026-11-05_財報新聞稿.pdf p9。</div>
+<h3 class='st-subhead'>4. 實付現金稅 vs 帳面稅率（已於反向平衡說明，無灌水）</h3>
+<ul class='main-list detail-block'>
+<li>前九月實付現金所得稅 <span class='num'>656 萬美元</span>、GAAP 帳面稅費 <span class='num'>1,034 萬美元</span>（美英兩國因累計虧損提列全額評價備抵，實際只繳海外獲利稅），但 Non-GAAP 已主動設算 <span class='num'>20.2%</span> 稅率（<span class='num'>8,758 萬美元</span>），並無低稅率灌水問題。</li>
+</ul>
+<div class='st-source'>出處：NET_2026-11-05_10-Q.pdf p15、p32-33；NET_2026-11-05_財報新聞稿.pdf p9。</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史真實回檔對照：</strong>NET 上一輪殺估值（2021 年 11 月高點 <span class='num'>217.25 美元</span> → 2022 年底／2023 年低點 <span class='num'>37.37 美元</span>）累計暴跌 −<span class='num'>82.8%</span>（當時營收其實照樣高成長 <span class='num'>48.6%</span>，光是利率上升＋倍數從 <span class='num'>46.9 倍</span>殺回 <span class='num'>11.3 倍</span>就跌掉八成）；2023 年 4 月僅下修全年財測一次，單日就暴跌逾 <span class='num'>20%</span>。</li>
+<li><strong class='leadin'>原報告最傷情境檢驗：</strong>原報告設「2027 全年財測降速到 <span class='num'>25%</span>（<span class='num'>37.04 億</span>）＋倍數回 <span class='num'>17 倍</span> → 股價 <span class='num'>167.14 美元</span>（−<span class='num'>52.2%</span>）」，這對「標準循環修正」來說已經相當真實夠痛，但還未涵蓋「AI 用量退潮＋殺回 2022 熊市低谷 <span class='num'>11.3 倍</span>」的極端尾部風險。</li>
+</ul>
+<p class='lead-para'>以下用程式算出三層真實壓力情境（均以 12/9 收盤 <span class='num'>349.60 美元</span>為基準，並標註自 12/4 高點 <span class='num'>384.01 美元</span>的累計跌幅）：</p>
+<h3 class='st-subhead'><strong class='leadin'>1. 中度反轉：</strong><span class='num'>209.92 美元</span>（較現價 −<span class='num'>40.0%</span>｜自高點累計 −<span class='num'>45.3%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設與觸發條件：</strong>後量子加密熱潮退燒，2027 年 2 月財報給出的 2027 全年營收財測為年增 <span class='num'>28%</span>（約 <span class='num'>37.93 億美元</span>，略低於市場共識 <span class='num'>39.27 億</span>約 <span class='num'>3.4%</span>），未來 12 個月營收小修至 <span class='num'>35.63 億美元</span>，倍數從過熱的 <span class='num'>34.1 倍</span>回落至壓測中樞略下方的 <span class='num'>21.0 倍</span>。這在軟體股財報「沒超標太多」時非常容易發生。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 標準循環修正：</strong><span class='num'>167.14 美元</span>（較現價 −<span class='num'>52.2%</span>｜自高點累計 −<span class='num'>56.5%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設與觸發條件：</strong>AI 代理用量動能放緩、且第三方技術服務成本拖累毛利率逼近或跌破 <span class='num'>70%</span>，2027 全年營收財測降速至 <span class='num'>25%</span>（<span class='num'>37.04 億美元</span>，未來 12 個月營收修至 <span class='num'>34.99 億美元</span>），市場將倍數殺回 2023～2024 年底歷史中位數 <span class='num'>17.0 倍</span>（與原報告最傷情境一致）。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3. 戴維斯雙殺（尾部風險）：</strong><span class='num'>108.15 美元</span>（較現價 −<span class='num'>69.1%</span>｜自高點累計 −<span class='num'>71.8%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設與觸發條件：</strong>美國總經轉弱或 AI 資本支出退潮，按用量收費的營收率先急縮，2027 年成長掉回 <span class='num'>20%</span>（<span class='num'>35.56 億美元</span>，未來 12 個月營收修至 <span class='num'>33.93 億美元</span>），疊加利率居高不下，倍數重演 2022 年底熊市低谷 <span class='num'>11.3 倍</span>。此為極端情境，但考量 NET 歷史曾跌過 <span class='num'>83%</span>，絕不可當成不可能。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>現在買不買（賠率與倉位態度）：</strong>【直接略過（絕不追高）】</li>
+<li><strong class='leadin'>把上漲空間與下跌空間擺在一起看：</strong>華爾街目標價中位數 <span class='num'>355 美元</span>（僅比 349.60 高 <span class='num'>+1.5%</span>），就算給到最樂觀分析師高標 <span class='num'>430 美元</span>也只剩 <span class='num'>+23%</span>；反觀往下光是中度反轉就要跌 −<span class='num'>40%</span>（到 <span class='num'>210 美元</span>），標準修正跌 −<span class='num'>52%</span>（到 <span class='num'>167 美元</span>）。這是典型的「賺不到兩成、隨時賠四五成」的極差賠率。</li>
+<li><strong class='leadin'>建議節奏：</strong>空手者現價完全不動手；手上有低成本部位者，現價已遠高於過熱賣區，建議趁 <span class='num'>330 美元</span>以上分批落袋至少一半，剩下用紅線嚴守。</li>
+<li><strong class='leadin'>壓測後的雙軌進場區（嚴守：</strong>恐慌加碼 &lt; 壓測試單 ≤ 壓測中樞 &lt; 過熱賣）：</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1. 可觸及的試單區（基本面合理回歸區）：</strong>200～<span class='num'>225 美元</span>（對應 19.5～<span class='num'>22.0 倍</span>未來營收，緊貼壓測中樞 <span class='num'>225.84 美元</span>下緣）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>推導與歷史可達性：</strong>比現價 <span class='num'>349.60 美元</span>低 <span class='num'>35.6%</span>～<span class='num'>42.8%</span>，落差主因並非壓測過度悲觀，而是現價本身已比合理中樞溢價 <span class='num'>55%</span>（光是 11/30～12/3 兩週就因免費後量子題材急噴 <span class='num'>23%</span>）。歷史上 NET 就在 11 月初財報前才交易在 <span class='num'>244 美元</span>附近，過去一年最低更曾見 <span class='num'>158.83 美元</span>；一旦 2 月財報不夠驚豔或大盤回檔，中度反轉價位（<span class='num'>210 美元</span>）正落在此區。</li>
+<li><strong class='leadin'>進場紀律：</strong>觸及此區才進場「目標倉位的 1/4～1/3」，絕不一次滿倉，且嚴守下方早期先跑紅線。</li>
+<li><strong class='leadin'>遠距試單防踏空條件：</strong>若股價強勢不回頭，等待的明確出口在 2027 年 2 月 9 日前後的 Q4 財報——只要 2027 全年營收財測中間值高於 <span class='num'>41.0 億美元</span>（年增逾 <span class='num'>38%</span>，大幅擊敗共識 <span class='num'>39.27 億</span>）且調整毛利率止跌守在 <span class='num'>72.4%</span> 以上，屆時分母自動滾動為 2027 全年營收，<span class='num'>22 倍</span>合理中樞將自然上移至 253～<span class='num'>260 美元</span>，才同步上修試單區，不盲目乾等也不提前追高。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>2. 極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>155～<span class='num'>180 美元</span>（對應 15.1～<span class='num'>17.5 倍</span>未來營收）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>推導：</strong>對應標準循環修正價位 <span class='num'>167 美元</span>與 2023～2024 年底歷史中位數 <span class='num'>17.15 倍</span>（<span class='num'>176 美元</span>），也接近過去一年低點 <span class='num'>158.83 美元</span>。這區已提前把成長降速至 <span class='num'>25%</span> 與倍數折價算進去，是撿便宜的加碼備案，不當成首次建倉前提。</li>
+<li><strong class='leadin'>兩種賣出時機：</strong></li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1. 賺錢賣（過熱分批出場區）：</strong>285～<span class='num'>330 美元</span>（對應 27.8～<span class='num'>32.2 倍</span>未來營收，高於 <span class='num'>26 倍</span>過熱線 <span class='num'>266.6 美元</span>）</p>
+<ul class='main-list detail-block'>
+<li>現價 <span class='num'>349.60 美元</span>（盤中 <span class='num'>336 美元</span>）已超過過熱賣區上緣，屬於市場情緒最亢奮的區段，有持股者應分批減碼鎖住獲利。</li>
+</ul>
+<p class='lead-para'>2. 認錯／避險賣（早期先跑紅線，按時間排序；中紅線就先減碼或走人，不等股價跌爛）：</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>紅線一（2026-12-22 德拉瓦最高法院開庭後）：</strong>若最高法院推翻禁制令放行「無投票權 C 股＋創辦人特別股」改制案，且隨後出現創辦人加大賣股或大額發股併購公告，治理折價將長期壓抑倍數，先減碼一半。</li>
+<li><strong class='leadin'>紅線二（2027-02-09 前後 Q4 財報：</strong>營收與財測）：Q4 實際營收低於 <span class='num'>8.45 億美元</span>財測下限，或 2027 全年營收財測中間值低於 <span class='num'>37.04 億美元</span>（年增掉回 <span class='num'>25%</span> 以下），代表 AI 加速故事破功，立刻停損退場。</li>
+<li><strong class='leadin'>紅線三（2027-02-09 前後 Q4 財報：</strong>毛利與訂單）：調整後毛利率跌破 <span class='num'>70.0%</span>（擊穿公司長期下限，確認第三方算力吃光利潤），或剩餘履約義務（RPO）低於 <span class='num'>34.34 億美元</span>（年增追不上營收，長約動能熄火），不等股價崩盤直接減碼。</li>
+<li><strong class='leadin'>紅線四（2027 年 2 月底 10-K 年報）：</strong>Q4 單季設備支出衝破 <span class='num'>2.2 億美元</span>導致 FCF 大幅吐回，或表外算力與租賃承諾突破 <span class='num'>11 億美元</span>卻未同步上修 2027 營收指引，代表進入重資產燒錢期，果斷撤退。</li>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_NET_qa_v2';
+  const TOTAL_QA = 38;
+  const TICKER = 'NET';
+  const VAL_META = {"current": 349.6, "cheap": 184.92, "mid": 225.84, "hot": 266.58, "label": "過熱區", "note": "中樞採 22.01x（非泡沫年每 1% 成長付 0.65x × 預估成長 33.86%）；扣股票薪水後真實本益比逾 4,300 倍", "scenarios": [{"name": "戴維斯雙殺 (11.3x)", "price": "$108.15", "diff": "-69.1%", "tone": "red"}, {"name": "最傷情境 (17.0x)", "price": "$167.14", "diff": "-52.2%", "tone": "red"}, {"name": "合理中樞 (22.01x)", "price": "$225.84", "diff": "-35.4%", "tone": "blue"}, {"name": "最好情境 (25.01x)", "price": "$264.86", "diff": "-24.2%", "tone": "green"}, {"name": "華爾街目標中位", "price": "$355.00", "diff": "+1.5%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 349.6, "panic_low": 155, "panic_high": 180, "entry_low": 200, "entry_high": 225, "mid": 225.84, "sell_low": 285, "sell_high": 330};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
