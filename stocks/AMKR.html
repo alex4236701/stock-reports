@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>AMKR 投資研究閱讀儀表板｜Amkor Technology, Inc.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMKR.html" selected>AMKR — Amkor Technology, Inc.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">AMKR</span>
+        <span class="co-name">Amkor Technology, Inc.</span>
+        <span class="badge tone-blue" id="hdrZoneBadge">合理偏便宜</span>
+        <span class="co-sub">全球第二大委外封測廠（從手機轉型 AI 先進封裝與美國建廠）｜2026-12-10</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (7)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (23)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">基準股價（12/09 收盤）</div>
+          <div class="kpi-val">$32.03</div>
+          <div class="kpi-sub">較高點 $96.68 回檔 66.9%｜比中樞低 7.2%</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">$19.91 億</div>
+          <div class="kpi-sub">年增 0.2%｜運算 +37%、車用 +37%、通訊 -28%</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">Q3 帳面毛利率 / 營益率</div>
+          <div class="kpi-val">18.3% / 11.3%</div>
+          <div class="kpi-sub">連兩季回升，但 2027 新廠將先拖累營益率 1–2%</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">前 9 月自由現金流</div>
+          <div class="kpi-val">-$3.69 億</div>
+          <div class="kpi-sub">Q4 資本支出還有約 $12.6 億，2027 蓋廠逾 $20 億</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">11.99 倍</div>
+          <div class="kpi-sub">分母 EPS $2.67（年增 +7.7%），中樞 12.92 倍</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">客戶預付款（合約負債）</div>
+          <div class="kpi-val">$5.48 億</div>
+          <div class="kpi-sub">季增 39%｜Nvidia 兩筆合計 $28 億預計 2027 年收</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$32.03</span>
+            <span class="badge tone-amber" id="valZoneBadge">合理偏便宜</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $32.03</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $29.39</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$34.51</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $40.08</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:34.2%">
+          <div class="pin-tag" id="valCurPinTag">現價 $32.03</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:22.8%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:46.1%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:31.1%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:22.8%">$29.39</div>
+        <div class="ruler-tick mid-tick" style="left:44.9%">▲ 中樞 $34.51</div>
+        <div class="ruler-tick" style="left:68.9%">$40.08</div>
+      </div>
+      <div class='val-note'>中樞採不含 2025 AI 熱潮年的四年中位數 12.92 倍（非 5 年 15.77 倍）；若獲利打七五折，現價即落入過熱區</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (10.1–11x)</div>
+              <div class="sc-price">$24.85–27.17</div>
+              <div class="sc-diff">-15.2%~-22.4%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">便宜線 (11.0x)</div>
+              <div class="sc-price">$29.39</div>
+              <div class="sc-diff">-8.2%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (12.92x)</div>
+              <div class="sc-price">$34.51</div>
+              <div class="sc-diff">+7.7%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (15.77x)</div>
+              <div class="sc-price">$43.06</div>
+              <div class="sc-diff">+34.4%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$66.50</div>
+              <div class="sc-diff">+107.6%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（不追現價；持股先按兵不動）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-09 收盤 $32.03｜已自高點 $96.68 回檔 66.9%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$22–$25</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$28–$30</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$33.40</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$40–$44+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:46.4%">
+          <div class="pin-tag" id="stCurPinTag">現價 $32.03</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:9.7%"></div>
+          <div class="r-zone r-panic" style="width:11.0%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:11.0%"></div>
+          <div class="r-zone r-cheap" style="width:7.3%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:36.7%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:24.3%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:15.2%">$22–25</div>
+        <div class="ruler-tick green-tick" style="left:35.3%">$28–30</div>
+        <div class="ruler-tick mid-tick" style="left:51.5%">▲ 中樞 $33.40</div>
+        <div class="ruler-tick red-tick" style="left:75.7%">$40+</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$22.00 – $25.00</div>
+          <div class="az-sub">8.2–9.4x｜撿屍備案（1.14–1.29x PB），不一定等得到</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$28.00 – $30.00</div>
+          <div class="az-sub">10.5–11.2x｜貼近便宜線與 52 週低點，分批小試 1/4–1/3 倉</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$33.40</div>
+          <div class="az-sub">12.5x｜較原中樞微調 -3.2%（反映稅率回升、新廠折舊與費用）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$40.00 – $44.00</div>
+          <div class="az-sub">15.0–16.5x｜逼近 5 年中位數 $42.13，除非成長追上日月光否則減碼</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$24.68</strong>
+          <span class="crash-diff">現價 -22.9%（高點 -74.5%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$19.80</strong>
+          <span class="crash-diff">現價 -38.2%（高點 -79.5%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$14.63</strong>
+          <span class="crash-diff">現價 -54.3%（高點 -84.9%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>應付資本支出翻倍至 <span class='num'>$4.96 億</span>、在建工程暴增 <span class='num'>181%</span> 至 <span class='num'>$7.03 億</span>待轉折舊，2027–2028 折舊海嘯將考驗毛利率。</li><li>全球最低稅負（Pillar Two）吃光新加坡減稅紅利，應付所得稅暴增 <span class='num'>216%</span> 至 <span class='num'>$1.04 億</span>，2027 正常稅率恐跳升至 <span class='num'>19%</span>–<span class='num'>22%</span>。</li><li><span class='num'>90%</span> 營收收美元、<span class='num'>40%</span> 成本付亞幣，外幣升值 <span class='num'>10%</span> 即蒸發 <span class='num'>25.1%</span> 營業利益；且 <span class='num'>26.88 億</span>表外採購承諾中有 <span class='num'>26.35 億</span>須於 12 個月內支付。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>運算業務（資料中心與電腦晶片封裝）Q3 年增 <span class='num'>37%</span>、Q4 估年增逾 <span class='num'>50%</span>，公司預估 2027 年成長不輸 2026 年的三成多。</li><li>唯一在美國大量蓋先進封裝廠的封測廠：Nvidia 約定亞利桑那 <span class='num'>15 億</span>與韓國 <span class='num'>13 億</span>（合計 <span class='num'>28 億</span>）預付款預計 2027 年入帳，財務長稱 2027 年擴廠靠手上資金與預付款就夠。</li><li>毛利率回升至 <span class='num'>18.3%</span>、營業利益率 <span class='num'>11.3%</span>，且財報採純 GAAP 口徑、員工股票報酬僅占營收 <span class='num'>0.37%</span>，獲利含金量與槓桿在產品轉向運算後顯現。</li><li>股價已自 6 月高點 <span class='num'>$96.68</span> 回檔 <span class='num'>66.9%</span>，現價 <span class='num'>11.99 倍</span>預估本益比位於合理偏便宜區，分析師目標價中位數 <span class='num'>$66.50</span> 比現價高逾一倍。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>未來一年 EPS 預估僅年增 <span class='num'>7.7%</span>，遠低於龍頭日月光（<span class='num'>+80.8%</span>）；且亞利桑那新廠 2027 年起將先拉低營業利益率 1～<span class='num'>2 個百分點</span>，2028 年才改善。</li><li>進入長達數年的蓋廠燒錢期：2026 前九月自由現金流 <span class='num'>-$3.69 億</span>，Q4 資本支出仍有約 <span class='num'>$12.6 億</span>，2027 年光蓋廠逾 <span class='num'>$20 億</span>，高峰落在 2028–2029 年。</li><li>通訊業務（手機）年減 <span class='num'>28%</span>、蘋果一家占營收約三成，加上 2027 Q1 淡季若照 2026 年大掉 <span class='num'>52%</span>，股價可能下探 <span class='num'>$24.85</span>–<span class='num'>$27.17</span>。</li><li>美國 <span class='num'>35%</span> 半導體投資抵減延長法案 S.5809 仍卡在參議院財政委員會，若未在 2027-01-03 本屆國會結束前通過，亞利桑那二期自籌成本壓力將上升。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-31</div><div class="tl-event">美國 35% 投資抵減開工期限；2027-01-03 本屆國會結束（盯 S.5809 延長案）</div></div><div class="tl-item"><div class="tl-date">2027-01-14</div><div class="tl-event">台積電 Q4 財報（合作夥伴兼上游，估）</div></div><div class="tl-item"><div class="tl-date">2027-02-04</div><div class="tl-event">日月光 Q4 財報（觀察封測毛利率與 2027 資本支出，估）</div></div><div class="tl-item"><div class="tl-date">2027-02-08</div><div class="tl-event">Amkor Q4 財報與 2027 Q1 財測（最關鍵：Q1 EPS 中間值是否守住 $0.44，估）</div></div><div class="tl-item"><div class="tl-date">2027-02-24</div><div class="tl-event">Nvidia 財報（觀察 AI 晶片需求變化，估）</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>AMKR 正從「蘋果的手機封裝廠」轉成「AI 晶片的封裝廠」，方向對，但現在正是最燒錢的時候。好消息是毛利率連兩季回升到 <span class='num'>18.3%</span>，Nvidia 等客戶還先付錢訂產能。壞消息是今年前九個月自由現金流是負 <span class='num'>3.7 億美元</span>，亞利桑那新廠要到 2029 年左右才打平。蘋果一家又占三成營收，手機業務一年少了 <span class='num'>28%</span>。這些讓第四階段不該照 AI 熱潮時的倍數給價。</p>
+<p class='body-para'><strong class='leadin'>全貌一：</strong>營收從哪裡來（單位：億美元）</p>
+<p class='body-para'>用途｜2026 年第三季營收｜占比｜年增｜2025 全年占比</p>
+<p class='body-para'>通訊（主要是手機）｜約 7.4｜<span class='num'>37%</span>｜<span class='num'>－28%</span>｜<span class='num'>46%</span></p>
+<p class='body-para'>運算（AI 與資料中心）｜約 5.2｜<span class='num'>26%</span>｜＋<span class='num'>37%</span>｜<span class='num'>20%</span></p>
+<p class='body-para'>車用與工業｜約 4.4｜<span class='num'>22%</span>｜＋<span class='num'>37%</span>｜<span class='num'>19%</span></p>
+<p class='body-para'>消費電子｜約 3.0｜<span class='num'>15%</span>｜約＋<span class='num'>7.5%</span>｜<span class='num'>15%</span></p>
+<p class='body-para'>合計｜19.91｜<span class='num'>100%</span>｜＋<span class='num'>0.2%</span>｜<span class='num'>100%</span></p>
+<p class='body-para'><strong class='leadin'>全貌二：</strong>2026 年的大事</p>
+<p class='body-para'>日期｜事件｜對股價</p>
+<p class='body-para'>1/1｜Kevin Engel 接任執行長｜照接班計畫交棒</p>
+<p class='body-para'>2/12｜金家賣 <span class='num'>1,000 萬股</span>，每股 <span class='num'>48.75 美元</span>｜—</p>
+<p class='body-para'><strong class='leadin'>5/21｜投資人日：</strong>2030 年營收目標 <span class='num'>110 億</span>以上｜AI 想像開始</p>
+<p class='body-para'>6/16｜和台積電簽十年合作｜6 月中股價最高 <span class='num'>96.68 美元</span></p>
+<p class='body-para'>7/23｜Nvidia 預付 <span class='num'>15 億美元</span>擴美國產能｜盤後漲 <span class='num'>17%</span></p>
+<p class='body-para'>7/27｜第三季營收指引低於預期｜隔天盤中最多跌約 <span class='num'>23%</span></p>
+<p class='body-para'>10/21｜Nvidia 韓國合約 <span class='num'>13 億</span>，合計 <span class='num'>30 億</span>｜—</p>
+<p class='body-para'>10/26｜第三季營收 <span class='num'>19.9 億</span>，低於預期｜—</p>
+<p class='body-para'>11/5｜和 AI 半導體股一起跌｜盤中最低 <span class='num'>30.36 美元</span></p>
+<p class='body-para'>11/19｜最新股價｜<span class='num'>34.57 美元</span>，比高點少 <span class='num'>64%</span></p>
+<p class='body-para'>先懂這幾個詞（後面不再解釋）</p>
+<p class='body-para'>詞｜白話</p>
+<p class='body-para'>封裝測試（封測）｜把晶圓切成一顆顆晶片、包上外殼接好腳，再測試合格出貨</p>
+<p class='body-para'>OSAT｜專門替晶片公司做封測的代工廠，Amkor 就是一家</p>
+<p class='body-para'>晶圓｜還沒切開、上面有幾百顆晶片的圓形矽片</p>
+<p class='body-para'>先進封裝｜把晶片做得更密、更薄，或把好幾顆晶片包在一起的新技術</p>
+<p class='body-para'>主流封裝（打線）｜用細金屬線把晶片接到外框的老技術</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這次拿日月光（ASX）和長電科技（600584，上海 A 股）跟 Amkor 比，三家搶手機和 AI 晶片的封裝單。結果是對長電 4 勝 1 平 1 輸、對日月光 0 勝 2 平 4 輸。好消息是 Amkor 借款和燒錢最少，美國廠有大客戶長約。壞消息是日月光封測一年長四成、毛利率 <span class='num'>30.6%</span>，Amkor 只長 <span class='num'>0.2%</span>、<span class='num'>18.3%</span>；2026 年 12 月初 Amkor 還說新產能會先壓低 2027 年毛利率。這些讓第四階段不該給 Amkor 比日月光高的倍數。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這一季沒改變「方向對、還在燒錢」的看法。第一，毛利率跳到 <span class='num'>18.3%</span>，一部分是低毛利的手機模組變少墊高的；公司 4 月就說、12 月重申，亞利桑那新廠 2027 年會拖累營業利益率 1 到 <span class='num'>2 個百分點</span>。第二，第四季每股盈餘財測中間值 <span class='num'>0.70 美元</span>，比財報前預估低約 <span class='num'>9%</span>。第三，第四季資本支出（蓋廠加買機器）還有約 <span class='num'>12.6 億美元</span>，財務長說到 2027 年資金沒問題，之後還沒說死。第四階段不該拿第三季獲利乘四，倍數不宜給高。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>Amkor 現價 <span class='num'>32.03 美元</span>在「合理偏便宜」區：</strong>低於 <span class='num'>29.39 美元</span>便宜、29.39 到不到 <span class='num'>40.08 美元</span>合理（中樞 34.51）、<span class='num'>40.08 美元</span>起過熱。把價格往上推的是亞利桑那美國廠、客戶先付錢訂產能，以及借款和現金差不多、財務長說 2027 年擴廠不用另外籌錢；往下壓的是未來一年獲利只比過去一年多約 <span class='num'>8%</span>，加上新廠 2027 年會先拉低利潤率。三區的前提，是照封測這種景氣循環股自己的歷史倍數，而且不算 2025 年 AI 熱潮那一年。分析師目標價中位數除以未來一年每股盈餘約 <span class='num'>24.9 倍</span>，比中樞高九成；如果市場的看法對，這三區偏低。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">重點卡</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">2.5D 封裝｜把運算晶片和記憶體並排放…</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">4、財務體質好不好？（近期趨勢與同行對比…</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">5、未來看點與地雷？（3 大動能與 3 …</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>AMKR 快速看懂　第1階段：快速摸底基本面 5 大核心問題（導讀版）</h1>
+          <div class="source-chip">來源：AMKR_快速看懂_第1階段_2026-11-20_導讀版.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-20，股價用 2026-11-19 美東下午 4 點收盤時報價 34.57 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card content-panel">
+              
+              <p class='lead-para'>內容、數字、結論同 AMKR_快速看懂_第1階段_2026-11-20.txt，只改寫法</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>AMKR 正從「蘋果的手機封裝廠」轉成「AI 晶片的封裝廠」，方向對，但現在正是最燒錢的時候。好消息是毛利率連兩季回升到 <span class='num'>18.3%</span>，Nvidia 等客戶還先付錢訂產能。壞消息是今年前九個月自由現金流是負 <span class='num'>3.7 億美元</span>，亞利桑那新廠要到 2029 年左右才打平。蘋果一家又占三成營收，手機業務一年少了 <span class='num'>28%</span>。這些讓第四階段不該照 AI 熱潮時的倍數給價。</p>
+<p class='body-para'><strong class='leadin'>全貌一：</strong>營收從哪裡來（單位：億美元）</p>
+<p class='body-para'>用途｜2026 年第三季營收｜占比｜年增｜2025 全年占比</p>
+<p class='body-para'>通訊（主要是手機）｜約 7.4｜<span class='num'>37%</span>｜<span class='num'>－28%</span>｜<span class='num'>46%</span></p>
+<p class='body-para'>運算（AI 與資料中心）｜約 5.2｜<span class='num'>26%</span>｜＋<span class='num'>37%</span>｜<span class='num'>20%</span></p>
+<p class='body-para'>車用與工業｜約 4.4｜<span class='num'>22%</span>｜＋<span class='num'>37%</span>｜<span class='num'>19%</span></p>
+<p class='body-para'>消費電子｜約 3.0｜<span class='num'>15%</span>｜約＋<span class='num'>7.5%</span>｜<span class='num'>15%</span></p>
+<p class='body-para'>合計｜19.91｜<span class='num'>100%</span>｜＋<span class='num'>0.2%</span>｜<span class='num'>100%</span></p>
+<p class='body-para'><strong class='leadin'>全貌二：</strong>2026 年的大事</p>
+<p class='body-para'>日期｜事件｜對股價</p>
+<p class='body-para'>1/1｜Kevin Engel 接任執行長｜照接班計畫交棒</p>
+<p class='body-para'>2/12｜金家賣 <span class='num'>1,000 萬股</span>，每股 <span class='num'>48.75 美元</span>｜—</p>
+<p class='body-para'><strong class='leadin'>5/21｜投資人日：</strong>2030 年營收目標 <span class='num'>110 億</span>以上｜AI 想像開始</p>
+<p class='body-para'>6/16｜和台積電簽十年合作｜6 月中股價最高 <span class='num'>96.68 美元</span></p>
+<p class='body-para'>7/23｜Nvidia 預付 <span class='num'>15 億美元</span>擴美國產能｜盤後漲 <span class='num'>17%</span></p>
+<p class='body-para'>7/27｜第三季營收指引低於預期｜隔天盤中最多跌約 <span class='num'>23%</span></p>
+<p class='body-para'>10/21｜Nvidia 韓國合約 <span class='num'>13 億</span>，合計 <span class='num'>30 億</span>｜—</p>
+<p class='body-para'>10/26｜第三季營收 <span class='num'>19.9 億</span>，低於預期｜—</p>
+<p class='body-para'>11/5｜和 AI 半導體股一起跌｜盤中最低 <span class='num'>30.36 美元</span></p>
+<p class='body-para'>11/19｜最新股價｜<span class='num'>34.57 美元</span>，比高點少 <span class='num'>64%</span></p>
+<p class='body-para'>先懂這幾個詞（後面不再解釋）</p>
+<p class='body-para'>詞｜白話</p>
+<p class='body-para'>封裝測試（封測）｜把晶圓切成一顆顆晶片、包上外殼接好腳，再測試合格出貨</p>
+<p class='body-para'>OSAT｜專門替晶片公司做封測的代工廠，Amkor 就是一家</p>
+<p class='body-para'>晶圓｜還沒切開、上面有幾百顆晶片的圓形矽片</p>
+<p class='body-para'>先進封裝｜把晶片做得更密、更薄，或把好幾顆晶片包在一起的新技術</p>
+<p class='body-para'>主流封裝（打線）｜用細金屬線把晶片接到外框的老技術</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>2.5D 封裝｜把運算晶片和記憶體並排放在一片矽「中介層」上，AI 晶片用</h2>
+              <p class='lead-para'>毛利率｜營收扣掉直接生產成本後剩下的比例</p>
+<p class='body-para'>營業利益率｜再扣掉研發、管理、銷售費用後剩下的比例</p>
+<p class='body-para'>自由現金流｜營業賺進的現金，減掉蓋廠買機器的錢（資本支出）</p>
+<p class='body-para'>產能使用率｜工廠機器有多少時間在跑</p>
+<p class='body-para'>預付款｜客戶先付錢訂產能，之後用服務抵</p>
+<p class='body-para'>表外承諾｜沒列在負債裡、但已經答應要付的錢</p>
+<p class='body-para'>一句話看懂</p>
+<p class='body-para'>Amkor Technology（代號 AMKR）的根在韓國。1968 年金向洙創立亞南產業，從三台打線機起家，是韓國第一家做半導體的公司。兒子 James Kim 在美國開了 Amkor 負責接單，名字就是 America 加 Korea。1998 年上市，2000 年前後買下亞南的韓國工廠。</p>
+<p class='body-para'>它是全球第二大的 OSAT，像幫晶片穿衣服、接電線、做體檢的工廠。</p>
+<p class='body-para'>過去市場把它當成「蘋果的手機封裝廠」，蘋果一家占 2025 年營收 <span class='num'>29.8%</span>。</p>
+<p class='body-para'><strong class='leadin'>2026 年是最大轉折：</strong>市場先把它當 AI 股，股價從 3 月底到 6 月中漲一倍多；之後兩次財報不如預期，又在半年內跌回來（見上面大事表）。帶這輪轉型的是新執行長 Kevin Engel，押注 AI 先進封裝和美國亞利桑那新廠。</p>
+<p class='body-para'>查詢日 2026-11-20（台北），股價 <span class='num'>34.57 美元</span>（11/19 美東下午 4 點收盤時的報價），市值約 <span class='num'>86 億美元</span>。</p>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>按技術分，先進封裝是大本營：</strong>占第三季營收 <span class='num'>82%</span>，但今年原地踏步，因為裡面最大的手機模組在縮。主流封裝規模小，今年長得比較快。封裝和測試各賺多少，財報未單獨揭露。</li>
+<li><strong class='leadin'>通訊（手機）是唯一掉隊的大口袋：</strong>第三季通訊營收年減 <span class='num'>28%</span>。公司說原因有三個：手機用的 SiP（把好幾顆晶片包成一個小模組）產線從韓國搬到越南、記憶體缺貨拖累手機出貨、客戶生產節奏改變。第四季還會再少將近一成。</li>
+<li><strong class='leadin'>運算（AI 與資料中心）是長最快的引擎：</strong>第三季年增 <span class='num'>37%</span>，創紀錄；公司說第四季會年增超過 <span class='num'>50%</span>，2027 年成長也不會比今年慢。動力是兩種先進封裝。一種是 HDFO（線路做得更密的扇出封裝）做的 CPU，一個旗艦專案正在放量，第三季又多了一家大型雲端公司的專案。另一種是 2.5D 封裝，第四季開始兩個新專案。公司沒點名客戶，但新聞稿寫明它替 Nvidia 封裝資料中心處理器。</li>
+<li><strong class='leadin'>車用與工業是穩穩回來的第二引擎：</strong>第三季年增 <span class='num'>37%</span>，也創紀錄。</li>
+<li><strong class='leadin'>錢從美國來，工廠在亞洲：</strong>2025 年約 <span class='num'>66%</span> 營收來自總部在美國的客戶，工廠資產卻大多在韓國和越南，美國廠還在蓋。</li>
+<li><strong class='leadin'>這題的結論：</strong>第三季總營收只比去年同季多 <span class='num'>0.2%</span>，AI 和車用多賺的，剛好被手機少掉的吃光。股價接下來要看 AI 能不能大到蓋過手機。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>它在中間的分裝廠位置：</strong>上游是台積電、三星這些晶圓廠，還要買載板（晶片底下的多層線路板）等材料，材料成本就占營收一半。下游是蘋果、高通、Nvidia、AMD 這些晶片公司。</li>
+<li><strong class='leadin'>用便當比喻：</strong>晶圓廠像中央廚房煮好一大鍋菜，Amkor 是把菜分裝成便當、蓋好蓋子、抽檢再送出去的分裝廠。AI 晶片像豪華多格便當，主菜（運算晶片）和配菜（記憶體）要緊緊排在同一盒。Nvidia 執行長黃仁勳 10 月說，現在的瓶頸是產能，分裝就是卡點之一。</li>
+<li><strong class='leadin'>兩頭都被大咖夾：</strong>材料一半是轉手的錢，客戶又集中，前十大客戶占第三季營收 <span class='num'>66%</span>。台積電是上游和夥伴，也自己做最高階的 AI 封裝 CoWoS。所以它像大型加工廠：量多時賺得到錢，但很難自己決定價格。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>對手是誰：</strong>最大對手是全球最大封測廠日月光（含矽品），三個大戰場都正面打；第二家是中國最大的長電科技，主要搶手機和主流封裝。台積電在 2.5D 封裝是對手，但同時是夥伴和上游，封裝又不是它的主業，所以算參照。2024 年封測營收 Amkor 排第二（<span class='num'>63.2 億美元</span>）。</li>
+<li><strong class='leadin'>有數字證據的護城河是在美國有廠、客戶搶產能：</strong>前因是美國要晶片在美國做完，但台積電亞利桑那廠做出的晶圓，原本還得送回亞洲封裝。所以蘋果 2023 年說要當它亞利桑那廠的大客戶，台積電今年 6 月簽十年合作，Nvidia 接著預付錢。客戶願意先付錢，是產能搶手最硬的證據：帳上客戶預付款從去年底到第三季增加到 <span class='num'>5.48 億</span>。要注意蘋果 10 月改口成「最早的客戶之一」，不再說是最大。</li>
+<li><strong class='leadin'>公司自己說的護城河是技術和一條龍：</strong>從晶圓凸塊（在晶圓上長出接點）、封裝到測試一次包辦。今年多拿到大型雲端公司的 CPU 專案，代表技術有被採用；但最高階的 AI 封裝主力仍在台積電，研究機構 IDC 估台積電先進封裝一年約 <span class='num'>120 億美元</span>，是 Amkor 的兩倍多。</li>
+<li><strong class='leadin'>漲價能力只看得到把成本轉給客戶：</strong>最近四季毛利率從 <span class='num'>14.2%</span> 的淡季低點連升兩季，到 <span class='num'>18.3%</span>。主因是工廠變滿，不是漲價；公司沒揭露平均單價，「能漲價」對不起來。</li>
+<li><strong class='leadin'>這題的結論：</strong>它的護城河是「在美國有地、有廠、有客戶先付錢」，不是「想漲就漲」。毛利率比日月光封測低一大截，議價力還在最大對手之下。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢與同行對比）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>營收三年走平，今年才長：</strong>2023、2024 年連續衰退，2025 年年增 <span class='num'>6.2%</span>，今年前九個月年增 <span class='num'>15.6%</span>，但第三季只剩 <span class='num'>0.2%</span>。</li>
+<li><strong class='leadin'>利潤率卡了三年，今年才跳上來：</strong>營業利益率 2023 到 2025 年都在 <span class='num'>7%</span> 左右，今年第三季升到 <span class='num'>11.3%</span>，原因是工廠變滿、產品往運算偏。2025 年還含一筆一次性收入（2017 年收購葡萄牙 Nanium 連帶的破產款項，淨收約 <span class='num'>0.32 億</span>），扣掉後今年的改善更明顯。</li>
+<li><strong class='leadin'>自由現金流從正轉負，這是最大的變化：</strong>2023 到 2025 年自由現金流一年比一年少，今年前九個月變成負 <span class='num'>3.69 億</span>。原因是蓋廠：今年資本支出約 <span class='num'>25 億</span>，2027 年再升，2028 到 2029 年才是高峰。</li>
+<li><strong class='leadin'>現金和借款差不多打平：</strong>淨借款只有約 <span class='num'>1.2 億美元</span>，借款是一年現金獲利的 <span class='num'>1.7 倍</span>，還有 <span class='num'>10 億</span>銀行額度沒動。</li>
+<li><strong class='leadin'>應收帳款長得比營收快，列為地雷候選：</strong>從去年底多 <span class='num'>11.5%</span>，比營收成長快一倍；收款天數拉長約 <span class='num'>4 天</span>，還不算嚴重，下一季再看。存貨也在增加，公司沒說原因。</li>
+<li><strong class='leadin'>和對手比，Amkor 在中段：</strong>同一季日月光封測毛利率 <span class='num'>30.6%</span>，Amkor <span class='num'>18.3%</span>；今年前九個月長電和 Amkor 都在 <span class='num'>16%</span> 左右。領先長電一點，落後日月光一大截。Amkor 只有一個部門，沒辦法再拆。</li>
+<li><strong class='leadin'>股利照發，但不是靠自由現金流：</strong>2025 年股利占自由現金流 <span class='num'>43%</span>；今年自由現金流是負的，股利和買回等於用現金和預付款在發，流通股也沒減少。11/18 季配息只調高 <span class='num'>1%</span>。</li>
+<li><strong class='leadin'>上一輪谷底可以當壞情況參考：</strong>2009 年營收掉 <span class='num'>18%</span>，股價從 2007 年高點跌掉約九成。這次股價跌掉六成多，營收卻還在長，代表是市場收回 AI 想像，不是生意崩盤；但景氣真轉壞，毛利率掉回 <span class='num'>14%</span> 左右有前例。</li>
+<li><strong class='leadin'>這題的結論：</strong>獲利在變好，現金流在變差。第四階段要特別看賺到的錢什麼時候變回現金。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>動能一，AI 運算是主引擎：</strong>Nvidia 要和它在韓國把中介層晶圓產能到 2028 年底增加 <span class='num'>300%</span> 以上，這是營收能不能蓋過手機的關鍵。</li>
+<li><strong class='leadin'>動能二，客戶先出錢蓋廠：</strong>未來 12 個月預計收約 <span class='num'>19 億</span>預付款，等於客戶先借錢給它蓋廠；管理層說到 2027 年都不用再借錢。</li>
+<li><strong class='leadin'>動能三，公司的長期目標：</strong>2030 年營收 <span class='num'>110 億</span>以上、毛利率 <span class='num'>22%</span> 以上；亞利桑那第一期 2027 年底蓋好，大約 2029 年打平。這些是公司目標，不是保證。</li>
+<li><strong class='leadin'>風險一，燒錢期很長：</strong>2027 年光亞利桑那、韓國、越南的工程就超過 <span class='num'>20 億</span>，工廠一不滿，折舊（廠房機器成本分年攤）就壓毛利率。</li>
+<li><strong class='leadin'>風險二，手機和蘋果拖累：</strong>蘋果占三成營收，客戶又通常不承諾長期採購量。</li>
+<li><strong class='leadin'>風險三，期待落空的循環：</strong>今年兩次財報不如預期，股價都大跌，分析師也把 2027 年每股盈餘預估降到 <span class='num'>2.59 美元</span>。</li>
+<li><strong class='leadin'>稀釋（沒問題）：</strong>流通股一年只多 <span class='num'>0.3%</span>。可轉債（之後可換成股票的債）換股價 <span class='num'>106.37 美元</span>，遠高於現價，照現價不會多出股票。</li>
+<li><strong class='leadin'>控制權與關係人交易（部分有問題）：</strong>只有一種普通股，但金家持有約 <span class='num'>49.5%</span>，說了算。要盯的是質押：照 4 月底申報，金家拿 <span class='num'>1,671 萬股</span>抵押向摩根大通借錢，股價再跌一半可能被要求補擔保或賣股。關係人交易財報沒單獨揭露，委託書照你的交代沒讀，查不到。</li>
+<li><strong class='leadin'>客戶集中（有問題）：</strong>前十大客戶占 2025 年營收 <span class='num'>72%</span>，蘋果一家的訂單變化就能讓營收差一大截。</li>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>借款最早的較大筆 2028 年才到期，這半邊沒問題。要盯表外承諾：12 個月內要付的採購承諾約 <span class='num'>26 億</span>，比帳上現金還多，得靠營業現金流和預付款補；下一個檢查點是 2027 年 2 月的年報。</li>
+<li><strong class='leadin'>最近一年重大事件（沒問題）：</strong>查不到股東集體訴訟，美國國際貿易委員會（審進口品侵害專利的機關）只有 2013 年就結束的舊案。</li>
+<li><strong class='leadin'>政府決定一，美國晶片補助：</strong>CHIPS 法案（美國補貼本土蓋晶片廠的法律）補助已定案，最高 <span class='num'>4.07 億</span>，要達到里程碑才撥，還沒收到；下一個撥款日查不到。</li>
+<li><strong class='leadin'>政府決定二，<span class='num'>35%</span> 投資抵減：</strong>法律已定案，但原則上要 2026 年底前開工；亞利桑那第二期 2027 年下半年才動工，能不能適用要看國會延長，還沒通過。公司沒算影響，查不到。</li>
+<li><strong class='leadin'>政府決定三，半導體關稅：</strong>232 條款（美國以國安為由課關稅的法條）對部分先進晶片課 <span class='num'>25%</span>，資料中心豁免；更廣的第二階段還在討論。對 Amkor 的影響查不到。</li>
+<li><strong class='leadin'>國會換黨：</strong>民主黨在 11/3 期中選舉拿下參眾兩院，說要撤掉部分關稅，但總統可以否決，專家預期多半是聽證施壓；已簽好的晶片補助預期照約撥款，監督變嚴。</li>
+<li><strong class='leadin'>經營團隊，新執行長上任不到一年：</strong>Kevin Engel 原本是營運長，2004 年就進公司，照接班計畫在 2026 年 1 月接棒；財務長最近一年沒換。新執行長之後的接班安排查不到。</li>
+<li><strong class='leadin'>內部人只賣不買：</strong>最近 12 個月沒有內部人在公開市場買股；11 月執行長和財務長各賣 1,000 股，都是事先排好的賣股計畫，金額很小，看不出看壞。</li>
+</ul>
+<p class='lead-para'>看多看空，差在哪</p>
+<p class='body-para'><strong class='leadin'>看多的人看到：</strong>AI 運算一年長三成以上，Nvidia、蘋果、台積電都綁在它的美國廠，客戶還先付錢；毛利率回到 <span class='num'>18%</span>，股價從高點跌掉 <span class='num'>64%</span>，AI 想像已經收回一大半。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到：</strong>未來三年都在蓋廠燒錢，現金流要等亞利桑那 2029 年打平；手機老本行在縮、蘋果占三成；毛利率比日月光低一大截；金家抵押的股票，在股價下跌時可能變成賣壓。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點只有一個：</strong>AI 運算能不能在 2027 到 2028 年大到蓋過手機下滑，同時讓工廠夠滿，把毛利率推到 <span class='num'>20%</span> 以上。做到了，現在的折舊和預付款是在替 2028 年後的獲利鋪路；做不到，它就是一家花更多錢、賺差不多錢的加工廠。</p>
+<p class='body-para'>想看它和日月光、長電逐項比，打「對手比較」；不比對手就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、挑哪兩家、在哪個戰場</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與投入</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營與錢花在哪</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>AMKR 快速看懂　第2階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：AMKR_快速看懂_第2階段_2026-11-20.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-20；本階段比的是財報與公司說法，不用股價。第一階段股價用 2026-11-19 美東下午 4 點收盤報價 34.57 美元；2026-12-09 照最新規則修正格式，並補 2026-11-19 到 2026-12-07 的大事（清單見檔案紀錄），新查的資料查到 2026-12-08，其他數字沒重查）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這次拿日月光（ASX）和長電科技（600584，上海 A 股）跟 Amkor 比，三家搶手機和 AI 晶片的封裝單。結果是對長電 4 勝 1 平 1 輸、對日月光 0 勝 2 平 4 輸。好消息是 Amkor 借款和燒錢最少，美國廠有大客戶長約。壞消息是日月光封測一年長四成、毛利率 <span class='num'>30.6%</span>，Amkor 只長 <span class='num'>0.2%</span>、<span class='num'>18.3%</span>；2026 年 12 月初 Amkor 還說新產能會先壓低 2027 年毛利率。這些讓第四階段不該給 Amkor 比日月光高的倍數。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">Amkor（美股 AMKR）像「美國籍的第二大分裝廠」</div>
+              <div class="comp-body">老客戶是手機，正把廚房改成做 AI 用的豪華多格便當，而且是三家裡唯一在美國蓋大量生產先進封裝工廠的。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">日月光投控（台股 3711、美股 ASX）像「全球最大的連鎖分裝廠」</div>
+              <div class="comp-body">旗下有日月光半導體和矽品兩家封測廠，下面說的矽品都是日月光的一部分。它廚房最大、豪華便當已經賣得最多，客戶還排隊等位子。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">長電科技（上海 A 股 600584，沒在美國上市）像「中國最大的分裝廠」</div>
+              <div class="comp-body">國營的華潤當大股東，靠 AI 和車用訂單追上來，但做的多半還是一般便當。</div>
+            </div>
+            </div><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>三家都是封測廠（委外封裝測試廠：</strong>晶片公司把做好的晶圓（還沒切開的圓形矽片）交給它，切成一顆顆晶片、包外殼、接腳、測試再出貨）。延續第一階段的便當比喻：</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>排名是研究機構 TrendForce 統計的 2024 年封測營收：</strong>日月光 <span class='num'>185.4 億美元</span>第一、Amkor <span class='num'>63.2 億</span>第二、長電 <span class='num'>50.0 億</span>第三。日月光第一是因為它併了矽品、客戶最多，三個戰場都做得最大。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，Amkor 贏在「在美國有廠、客戶先付錢、借款最少」，輸在「營收幾乎沒長、毛利率比日月光低 <span class='num'>12.3 個百分點</span>、研發和蓋廠的錢只有日月光的六分之一到四分之一」。</div></div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、挑哪兩家、在哪個戰場</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>日月光三個戰場都正面打，代表「比你大、技術跑在前面」；長電在手機和運算打，代表「有國家撐腰的追兵」。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先找戰場：</strong>Amkor 2026 年第三季營收按用途分，通訊（手機）<span class='num'>37%</span>、運算（AI 與資料中心）<span class='num'>26%</span>、車用與工業 <span class='num'>22%</span>，三塊都超過兩成；消費 <span class='num'>15%</span>。最大戰場還是手機，長最快、公司說是重點的是運算。</li>
+<li><strong class='leadin'>日月光在三個戰場都正面打：</strong>它的封測事業（ATM，日月光把封裝、測試和材料合稱 ATM）2026 年第三季營收 <span class='num'>47.4 億美元</span>。其中通訊 <span class='num'>38%</span>、運算 <span class='num'>34%</span>、車用消費與其他 <span class='num'>28%</span>，三塊都和 Amkor 重疊。封測占日月光全公司營收 <span class='num'>62%</span>、營業利益 <span class='num'>91%</span>，是它的主業。這次只拿封測事業比，旗下的電子代工（EMS，替品牌組裝電子模組）不算。</li>
+<li><strong class='leadin'>長電在手機和運算兩個戰場打：</strong>2025 年營收通訊占 <span class='num'>36.4%</span>、消費 <span class='num'>23.6%</span>、運算 <span class='num'>21.3%</span>；2026 年前九個月運算升到 <span class='num'>30.9%</span>。大股東是國營的華潤，2025 年營收 <span class='num'>79%</span> 來自中國以外。</li>
+<li><strong class='leadin'>這次沒比的對手：</strong>台積電在 AI 封裝是最大玩家，但同時是 Amkor 的上游和夥伴，封裝也不是它的主業，只當參照。力成是 Amkor 年報點名的對手，但主做記憶體封裝，和 Amkor 重疊小。兩家近期都沒有併購這類大動作。</li>
+<li><strong class='leadin'>口徑：</strong>三家財年都是一到十二月，比的都是 2026 年第三季，沒有時間差。日月光用台灣版國際會計準則（IFRS，多數國家用的會計規則），長電用中國會計準則，Amkor 用美國會計準則，利潤率只能大致比。</li>
+<li><strong class='leadin'>換匯：</strong>日月光換美元用它自己揭露的第三季平均匯率，<span class='num'>1 美元</span>兌 31.96 新台幣。長電沒揭露平均匯率，改用歐洲央行參考匯率算的第三季平均，約 <span class='num'>1 美元</span>兌 6.74 人民幣。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Amkor 夠格接 AI 單，但最先進的那幾樣日月光都先做到、AI 封裝產能也比它多六成到一倍多，所以不能用技術領先者的倍數估 Amkor。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先懂三個名詞：</strong>LEAP 是日月光對最先進封裝與測試的統稱，主要是 AI 晶片用的封裝和高階測試。Amkor 說的「先進封裝」範圍大很多，連手機用的 SiP（系統級封裝，把好幾顆晶片和零件包成小模組）都算，兩邊的「先進」不能直接比。CoWoS 是台積電把 AI 晶片和記憶體並排包在一起的技術；日月光說的「全製程」，是這類封裝從頭到尾自己做，不靠台積電做前段（先把晶片和記憶體接到一片矽上的那一步）。</li>
+<li><strong class='leadin'>日月光 LEAP 的目標：</strong>2026 年營收目標從 <span class='num'>37 億</span>上調到 <span class='num'>40 億美元</span>以上，2027 年要再翻倍到約 <span class='num'>80 億</span>（2026-12-03 法說會重申）。</li>
+<li><strong class='leadin'>日月光全製程和 CPO：</strong>全製程 2026 年約 <span class='num'>3 億美元</span>，2027 年超過 <span class='num'>10 億</span>。CPO（共同封裝光學，把光通訊零件和晶片包在一起，省電、傳得快）2026 年第四季已量產，2027 年營收超過 <span class='num'>5 億</span>。2026-12-01 它說 CPO 客戶已超過三家，不只 Nvidia。</li>
+<li><strong class='leadin'>日月光的 AI 封裝產能多六成到一倍多：</strong>兩份第三方預估說法不同，都照寫。2026 年 7 月中國媒體估，2027 年底類 CoWoS（跟 CoWoS 同類的封裝）每月能做的 12 吋晶圓片數，日月光和矽品合計 5 萬片、Amkor 3 萬片。2026-11-23 台灣科技媒體 Digitimes 估日月光約 4.5 萬片、Amkor 約 2 萬片，是 <span class='num'>2.25 倍</span>。公司都沒證實。</li>
+<li><strong class='leadin'>日月光還在加蓋測試廠：</strong>2026-11-19 它在高雄仁武再投資 <span class='num'>2,489 億</span>新台幣蓋高階測試新廠。加上先前的另一塊基地，兩塊合計 <span class='num'>3,663.5 億</span>，2028 到 2029 年分期完成。</li>
+<li><strong class='leadin'>Amkor 強在處理器用的高密度扇出：</strong>HDFO（高密度扇出封裝，把晶片之間的線路做得更密），替一位沒點名的旗艦客戶做的 CPU（中央處理器，電腦的大腦）專案正在拉高產量，2026 年第三季又多一家大型雲端公司的專案。2.5D（運算晶片和記憶體並排放在一片矽上）第四季才開始兩個新專案。媒體報導，AMD 下一代伺服器 CPU 的這類封裝，主要交給日月光、矽品和 Amkor，三家都有份。</li>
+<li><strong class='leadin'>Amkor 的 CPO 還沒公布營收：</strong>2026-10-29 Nvidia 管 CPO 製造的主管到它韓國光州新廠動土典禮，但 Amkor 沒公布任何 CPO 量產或營收。</li>
+<li><strong class='leadin'>長電在追，CPO 剛開始交貨：</strong>把好幾顆小晶片接在一起的封裝平台 XDFOI 已量產，跟 Amkor 的 HDFO 是同一類東西。2026-12-03 它說新的光電封裝平台已分好幾批把光引擎（CPO 裡把電訊號轉成光訊號的零件）交給三家客戶，但還是小批量，不是大量生產。3D 封裝產線已備好，公司自己說短期對業績的貢獻不確定。</li>
+<li><strong class='leadin'>專利官司雙向查過：</strong>日月光年報、長電年報和半年報都沒寫和 Amkor 的官司。美國國際貿易委員會（USITC，審理進口品侵權的機關）只有 Amkor 2003 年告 Carsem（馬來西亞的封測廠）的舊案，早已結束。</li>
+<li><strong class='leadin'>判決：</strong>對日月光輸，日月光的 LEAP 規模、全製程和 CPO 都先一步，AI 封裝產能也多六成到一倍多。對長電贏，Amkor 已拿到 Nvidia、大型雲端公司的 AI 專案，長電的光引擎還在小批量。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Amkor 綁得住大客戶，但「Nvidia 只能靠它」的想像要收回，每一代新晶片日月光都會來搶。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Amkor 用「預付款加美國廠」綁客戶：</strong>Nvidia 在亞利桑那和韓國的兩份多年合約合計超過 <span class='num'>30 億美元</span>，含預付款（客戶先付、之後用服務抵的錢）。台積電 2026 年 6 月和它簽十年合作，蘋果 2023 年 11 月說要當亞利桑那廠的第一個客戶。公司預計未來 12 個月收到約 <span class='num'>19 億美元</span>預付款。</li>
+<li><strong class='leadin'>日月光在美國只有測試廠：</strong>兩座在營運，另規劃兩座，客戶要求的亞利桑那投資還在評估（2026 年 6 月營運長說法）。</li>
+<li><strong class='leadin'>日月光的 AI 客戶更多：</strong>2026 年 8 月媒體報導 Google 為 TPU（Google 自己設計的 AI 晶片）追加訂單，英特爾也擴大委外給日月光。2026 年 7 月台灣媒體引供應鏈說法，AMD 拿不到足夠的台積電產能，把一半訂單轉給日月光、矽品和 Amkor，公司沒證實，到 2026-12-08 也沒看到三家或 AMD 證實。</li>
+<li><strong class='leadin'>Nvidia 也出錢給日月光：</strong>2026-11-17 Nvidia 宣布出資數十億美元替矽品擴產，到 2029 年中增加專供 Nvidia 的產能。Nvidia 這樣做，是因為台積電 CoWoS（台積電的 AI 晶片封裝）產能不夠，要多找一家能做後段的廠。Amkor「Nvidia 出錢擴產」這張牌不再獨家。2026-12-01 Nvidia 宣布擴大美國製造，Amkor 有列名，但只重提亞利桑那廠，沒有新合約或金額。</li>
+<li><strong class='leadin'>手機戰場是 Amkor 自己讓出位置：</strong>2026 年第三季 Amkor 通訊營收比 2025 年同季少 <span class='num'>28%</span>，日月光封測的通訊營收換成美元多 <span class='num'>19%</span>。Amkor 給了三個原因：SiP（手機用的小模組封裝）從韓國搬到越南、記憶體缺貨拖累手機出貨、客戶的生產節奏改變；搬廠是為了騰出韓國廠給 AI。查了 Amkor 2026 年第三季 10-Q 和法說會、日月光法說會和台灣財經媒體，都沒看到客戶轉單給日月光的報導，所以不能說是丟單；但這段時間，對手確實在長。</li>
+<li><strong class='leadin'>客戶集中差不多：</strong>Amkor 2026 年第三季前十大客戶占 <span class='num'>66%</span>，2025 年蘋果一家占 <span class='num'>29.8%</span>。日月光封測前十大占 <span class='num'>63%</span>、前五大 <span class='num'>46%</span>，有一家超過一成，沒點名。長電 2025 年前五大占 <span class='num'>48.8%</span>，沒揭露預付款或長約，靠「原物料漲價就跟客戶調價」的機制。</li>
+<li><strong class='leadin'>判決：</strong>對日月光平手，Amkor 贏在美國廠和寫得清楚的預付款，日月光贏在 AI 客戶更多、Nvidia 也開始出錢給它。對長電贏，Amkor 有長約和預付款，長電沒有揭露，長電年報還把「海外訂單流失」列為風險。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>這是 Amkor 最難看的一題，同一波 AI 浪潮裡，兩家對手都長得比它快；2027 年 2 月初三家第四季財報會再驗一次。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Amkor 幾乎沒長：</strong>2026 年第三季營收 <span class='num'>19.91 億美元</span>，年增 <span class='num'>0.2%</span>。運算年增 <span class='num'>37%</span>，通訊少 <span class='num'>28%</span>。第四季營收公司預估 19 到 <span class='num'>20 億</span>，中值比第三季少約 <span class='num'>2%</span>；公司說第四季運算會年增超過 <span class='num'>50%</span>。</li>
+<li><strong class='leadin'>日月光封測一年長四成：</strong>2026 年第三季 <span class='num'>47.4 億美元</span>，換成美元年增約 <span class='num'>41%</span>；用新台幣算是 <span class='num'>51%</span>，新台幣這一年貶值，換成美元增幅變小。運算換成美元年增約 <span class='num'>91%</span>，通訊多 <span class='num'>19%</span>。第四季封測營收要再季增 <span class='num'>11%</span> 到 <span class='num'>13%</span>。</li>
+<li><strong class='leadin'>長電穩穩長一成多：</strong>2026 年第三季營收 <span class='num'>114.25 億人民幣</span>，年增 <span class='num'>13.5%</span>；前九個月運算年增 <span class='num'>54%</span>、車用 <span class='num'>30%</span>。人民幣 2026 年 1 到 9 月升值約 <span class='num'>4%</span>，換成美元增幅還更高。長電沒給營收預估。</li>
+<li><strong class='leadin'>對手長最快的光通訊封裝，Amkor 沒公布：</strong>日月光 2027 年 CPO（把光通訊零件和晶片包在一起）要超過 <span class='num'>5 億美元</span>，長電也開始交光引擎；Amkor 在這個市場有沒有賣、占多少，沒公布。</li>
+<li><strong class='leadin'>2027 年的目標：</strong>Amkor 說 2027 年運算成長和 2026 年的三成多差不多或更高，2028 年營收目標 <span class='num'>90 億美元</span>。日月光說 2027 年 LEAP（日月光最先進的封裝與測試）翻倍，一般封測 2026 年長兩成多、2027 年也差不多。長電只說 2027 年資本支出（蓋廠買機器的錢）維持高位，還沒給營收目標，要等 2027 年 4 月年報。</li>
+<li><strong class='leadin'>判決：</strong>對兩家都輸。日月光的運算長九成、長電長五成，Amkor 只長三成多，加上手機退步，整體幾乎零成長。下一個檢查點是日月光約 2027-02-04、Amkor 約 2027-02-08 公布第四季。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Amkor 的賺錢能力介於兩家中間、離日月光更遠，而且 2027 年差距可能再拉大，所以倍數不能比日月光高。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率差一大截：</strong>毛利率是營收扣掉直接生產成本後剩下的比例。2026 年第三季 Amkor <span class='num'>18.3%</span>、日月光封測 <span class='num'>30.6%</span>、長電 <span class='num'>17.5%</span>。</li>
+<li><strong class='leadin'>一年前三家毛利率：</strong>2025 年第三季 Amkor <span class='num'>14.3%</span>、日月光封測 <span class='num'>22.6%</span>、長電 <span class='num'>14.3%</span>。一年下來日月光多了 <span class='num'>8.0 個百分點</span>，Amkor 多 4.0 個，長電多 3.2 個。</li>
+<li><strong class='leadin'>營業利益率也一樣：</strong>營業利益率是再扣掉研發、管理和銷售費用後剩下的比例。Amkor <span class='num'>11.3%</span>、日月光封測 <span class='num'>20.0%</span>、長電約 <span class='num'>7.4%</span>。長電的營業利潤含政府補助和投資收益，口徑比另兩家寬一點。</li>
+<li><strong class='leadin'>差在哪：</strong>日月光說產能全滿、定價環境「非常友善」，第四季封測毛利率還要再升 1 到 <span class='num'>2 個百分點</span>。Amkor 第四季毛利率預估 <span class='num'>18%</span> 到 <span class='num'>19%</span>，差不多持平。日月光已經在 AI 高價產品上漲價，Amkor 的回升主要還是靠工廠變滿。</li>
+<li><strong class='leadin'>2027 年兩家說法相反：</strong>2026 年 12 月初的投資人會議上，媒體報導 Amkor 說新蓋的先進封裝產能會從 2027 年起壓低毛利率一段時間（會議原文網頁打不開，照媒體轉述）。日月光則說 <span class='num'>30%</span> 是封測毛利率的新起點，2027 年每季往上；2026-11-27 花旗報告也這樣寫。</li>
+<li><strong class='leadin'>判決：</strong>對日月光輸，第三季毛利率從 <span class='num'>18.3%</span> 對 <span class='num'>30.6%</span>，差 <span class='num'>12.3 個百分點</span>，而且 2027 年還可能拉開。對長電贏，毛利率 <span class='num'>18.3%</span> 對 <span class='num'>17.5%</span>，高 <span class='num'>0.8 個百分點</span>；營業利益率 <span class='num'>11.3%</span> 對 <span class='num'>7.4%</span>，高約 <span class='num'>4 個百分點</span>，但長電追得很快。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與投入</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Amkor 的帳最乾淨，但花得少，這也是它長得慢的原因之一。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Amkor 借款最少：</strong>現金加短期投資 <span class='num'>23.8 億美元</span>，借款 <span class='num'>25.0 億</span>，淨負債（借款減現金）只有約 <span class='num'>1.2 億</span>，接近零。日月光淨負債是股東權益的 <span class='num'>0.66 倍</span>，三個月前才 <span class='num'>0.47 倍</span>。長電約 <span class='num'>0.28 倍</span>。</li>
+<li><strong class='leadin'>三家都在燒錢，Amkor 燒得最少：</strong>自由現金流是營業賺進的現金，減掉蓋廠買機器的錢。2026 年前九個月 Amkor 負 <span class='num'>3.7 億美元</span>，占營收負 <span class='num'>6.6%</span>。日月光全公司負 <span class='num'>36.6 億美元</span>，占負 <span class='num'>19%</span>。長電負 <span class='num'>45.9 億人民幣</span>，占負 <span class='num'>14.8%</span>。</li>
+<li><strong class='leadin'>日月光投入的錢多好幾倍：</strong>2026 年資本支出 Amkor 約 <span class='num'>25 億美元</span>，日月光 <span class='num'>115 億</span>，是 <span class='num'>4.6 倍</span>，日月光說 2027 年還要更多。長電 2026 年的固定資產投資計畫 <span class='num'>173 億人民幣</span>，約 <span class='num'>25 億美元</span>，和 Amkor 差不多，但營收只有 Amkor 的八成左右。</li>
+<li><strong class='leadin'>Amkor 研發比率三家最低：</strong>2026 年前九個月研發占營收 <span class='num'>2.2%</span>，金額 <span class='num'>1.21 億美元</span>。日月光封測 <span class='num'>6.5%</span>，約 <span class='num'>8 億美元</span>，是 <span class='num'>6.6 倍</span>；長電 <span class='num'>5.2%</span>，約 <span class='num'>2.3 億美元</span>，是 <span class='num'>1.9 倍</span>。</li>
+<li><strong class='leadin'>Amkor 研發可能少算：</strong>Amkor 有沒有把部分工程費用算進生產成本，10-Q 和法說會都沒拆，查不到。</li>
+<li><strong class='leadin'>長電要發新股：</strong>最多募 <span class='num'>65 億人民幣</span>、<span class='num'>1.28 億</span>股，約占現有股數 <span class='num'>7.1%</span>。2026-12-07 上交所已受理申請，其中 <span class='num'>46 億</span>投四個先進封裝案，大股東華潤這邊認購這次募資金額的 <span class='num'>22.53%</span>，跟它現有持股比例一樣；還要上交所審核、證監會同意註冊，日期未定。</li>
+<li><strong class='leadin'>Amkor 和日月光沒發債或增資：</strong>查了 SEC 申報，2026 年 9 月底到 2026-12-08，Amkor 沒有發債或增資的申報，日月光的 6-K 也沒有。</li>
+<li><strong class='leadin'>股票獎勵與股數：</strong>Amkor 股票獎勵（發給員工的股票，算成本）占營收 <span class='num'>0.37%</span>，稀釋股數（把員工股票等可能變成股票的都算進去的總股數）一年多 <span class='num'>0.5%</span>，股東被分薄的很少。日月光 2025 年股票獎勵占營收 <span class='num'>0.38%</span>，稀釋股數一年多 <span class='num'>2.6%</span>。</li>
+<li><strong class='leadin'>判決：</strong>對日月光平手，Amkor 贏在借款少、燒錢少，日月光贏在研發和產能的投入多好幾倍。對長電贏，Amkor 不用發新股、借款也少，雖然研發金額只有長電的一半。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營與錢花在哪</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Amkor 的新執行長還要用 2027 年的成績證明自己；日月光老闆年紀大，但說到做到。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Amkor 換了新執行長：</strong>Kevin Engel（原本是 Amkor 的營運長）2026 年 1 月上任，不到一年。創辦家族金家持股約 <span class='num'>49.5%</span>，其中一部分股票拿去質押借錢，股價大跌時可能被迫賣。錢主要花在蓋廠，2026 年前九個月股利加買回約 <span class='num'>0.9 億美元</span>。2026 年第二、三季兩次財報，營收或預估都不如市場預期。</li>
+<li><strong class='leadin'>日月光是老創辦人帶隊：</strong>張虔生 81 歲，仍是董事長兼最高經營主管，弟弟張洪本 79 歲是副董事長兼總經理，兩人在公司 42 年；張虔生持股 <span class='num'>21.35%</span>。</li>
+<li><strong class='leadin'>日月光的接班：</strong>張虔生的女兒 2025 年 6 月進董事會。查了日月光 2025 年 20-F 和台灣財經媒體，沒寫正式接班計畫，查不到。</li>
+<li><strong class='leadin'>日月光錢花得兇：</strong>2026 年已發 <span class='num'>290 億</span>新台幣股利，約 <span class='num'>9 億美元</span>，還在找現成廠房買。2026 年三次上調資本支出，也上調 LEAP（最先進封測）目標，封測毛利率比原定提早一季突破 <span class='num'>30%</span>。</li>
+<li><strong class='leadin'>長電是國營資本控股：</strong>華潤透過磐石潤企（華潤旗下的投資公司）持股 <span class='num'>22.53%</span>，國家集成電路產業投資基金持 <span class='num'>2%</span>。執行長鄭力 2019 年上任，曾任恩智浦（荷蘭的車用晶片大廠）大中華區總裁；董事長 2025 年 9 月換成華潤集團總會計師周響華。錢花在擴產，上海臨港新先進封測廠總投資 <span class='num'>78 億人民幣</span>；期中股利總共 <span class='num'>0.89 億人民幣</span>。</li>
+<li><strong class='leadin'>判決：</strong>對日月光輸，日月光老闆年紀大、接班不明，但經營團隊說到做到，出手也比 Amkor 大。對長電平手，長電有國家資本撐腰、資金不缺，但經營受國營體制和中美關係牽動；Amkor 家族控股穩定，卻有質押風險。投票權與關係人交易要看委託書（股東會前公司寄給股東的文件），照專案的規定沒讀。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏的第一點，美國廠加預付款：</strong>Nvidia 在亞利桑那和韓國兩份合約合計超過 <span class='num'>30 億美元</span>、含預付款，台積電簽了十年合作，蘋果說要當亞利桑那廠第一個客戶。在美國大量生產先進封裝，是兩家對手都沒有的。</li>
+<li><strong class='leadin'>贏的第二點，帳最乾淨：</strong>現金 <span class='num'>23.8 億</span>、借款 <span class='num'>25.0 億</span>，差不多打平；燒錢占營收負 <span class='num'>6.6%</span>，三家最少，不用發新股。</li>
+<li><strong class='leadin'>輸的第一點，成長：</strong>2026 年第三季日月光封測年增約 <span class='num'>41%</span>、長電 <span class='num'>13.5%</span>，Amkor 只有 <span class='num'>0.2%</span>。</li>
+<li><strong class='leadin'>輸的第二點，賺錢能力和投入：</strong>毛利率 <span class='num'>18.3%</span> 對日月光 <span class='num'>30.6%</span>；資本支出 <span class='num'>25 億</span>對 <span class='num'>115 億美元</span>。研發 <span class='num'>1.21 億</span>對約 <span class='num'>8 億美元</span>。</li>
+<li><strong class='leadin'>總分：</strong>對日月光 0 勝 2 平 4 輸，對長電 4 勝 1 平 1 輸。總評：Amkor 是封測業穩穩的第二名，卻正被第一名越拉越遠；它最特別的價值是「在美國」。</li>
+<li><strong class='leadin'>護城河：</strong>三家四類各判強、中、弱。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong>封測是代工，客戶多不會讓別的客戶更離不開，這行不太靠這個。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Amkor 弱：</strong>前面六題沒有這類證據。</li>
+<li><strong class='leadin'>日月光 弱：</strong>前面六題沒有這類證據。</li>
+<li><strong class='leadin'>長電 弱：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Amkor 中：</strong>Nvidia 用多年合約和預付款綁住，台積電簽十年合作；但 AMD 的訂單據報也分給三家，客戶會分單。</li>
+<li><strong class='leadin'>日月光 中：</strong>Nvidia 出錢擴產、光通訊封裝（CPO）客戶超過三家，客戶投了錢就不容易走；但公司沒揭露長約金額。</li>
+<li><strong class='leadin'>長電 弱：</strong>沒揭露長約或預付款，年報自己把海外訂單流失列為風險。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Amkor 中：</strong>全球第二，但 2026 年第三季營收 <span class='num'>19.91 億</span>只有日月光封測 <span class='num'>47.4 億</span>的五分之二，資本支出是它的四分之一。</li>
+<li><strong class='leadin'>日月光 強：</strong>全球第一，資本支出 <span class='num'>115 億美元</span>，封測毛利率 <span class='num'>30.6%</span> 三家最高。</li>
+<li><strong class='leadin'>長電 中：</strong>全球第三，資本支出和 Amkor 差不多，毛利率 <span class='num'>17.5%</span> 最低。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Amkor 中：</strong>唯一在美國蓋大量生產先進封裝的工廠，吃到美國要晶片在美國做完的政策；三家互相沒有專利官司，看不出誰的專利更硬。</li>
+<li><strong class='leadin'>日月光 中：</strong>全製程和光通訊封裝都先量產，是技術證據，不是專利或執照。</li>
+<li><strong class='leadin'>長電 中：</strong>有國家資本撐腰，資金和中國客戶有優勢；但 <span class='num'>79%</span> 營收來自中國以外，中美關係一緊張就可能受影響。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住倍數的面向：</strong>帳最乾淨、不用增資，加上美國廠的長約，這兩點讓 Amkor 不該被當成要靠國家撐腰的長電那樣打折。護城河裡轉換成本和無形資產（美國廠）是它最站得住的兩類。</li>
+<li><strong class='leadin'>該打折的面向：</strong>成長和毛利率都輸日月光一大截，規模優勢也輸，第四階段給的倍數不該比日月光高；日月光是比倍數最主要的尺。長電是中國 A 股（在上海掛牌、用人民幣交易），市場給的倍數和美股差很多，只當參照。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>2026-11-17 Nvidia 出錢替矽品擴產，Amkor 在 Nvidia 那裡不再是唯一拿到資金的封測廠。2026 年 12 月初又有媒體報導 Amkor 說新產能會壓低 2027 年毛利率。這兩件讓第四階段的中樞（三個價格中間那一個）不該往上調。</li>
+<li><strong class='leadin'>第四階段之後的倍數差距：</strong>2026-12-04 每週巡查時，Amkor 預估本益比約 <span class='num'>12.5 倍</span>、日月光約 <span class='num'>18.1 倍</span>。Amkor 只有日月光的 0.69，比第四階段時的 0.79 差距拉大。原因是日月光股價漲、Amkor 跌，兩家獲利預估都沒變，所以這裡只說方向，不重算。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>接下來要盯的事：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li>日月光第四季封測毛利率有沒有升到 <span class='num'>31.6%</span> 到 <span class='num'>32.6%</span>，約 2027-02-04 揭曉。</li>
+<li>Amkor 第四季運算有沒有年增五成以上、通訊有沒有止跌、2027 年毛利率怎麼說，約 2027-02-08 揭曉。</li>
+<li>Nvidia 和矽品的擴產合約有沒有變大，或 Nvidia 再找 Amkor 加碼，沒有固定日期，每週巡查看。</li>
+<li><strong class='leadin'>長電 <span class='num'>65 億人民幣</span>增資：</strong>上交所審核和證監會註冊，日期未定。</li>
+<li><span class='num'>35%</span> 投資抵減（在美國蓋廠的投資可以抵 <span class='num'>35%</span> 的稅）延長五年的參議院法案 S.5809：現行法律要 2026-12-31 前開工才能抵，Amkor 亞利桑那第二期預計 2027 年下半年才動工，所以要看國會有沒有延長；只有 Amkor 在美國蓋大廠，延長對它最有利。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到：</strong>Amkor 正在蓋美國第一座大量生產先進封裝的封測廠，Nvidia 兩份合約合計超過 <span class='num'>30 億美元</span>，台積電、蘋果也是亞利桑那廠的夥伴。AI 封裝供不應求，第二名也吃得飽。它的帳是三家最乾淨的，現金 <span class='num'>23.8 億</span>對借款 <span class='num'>25.0 億</span>，不用增資。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到：</strong>同一波 AI 需求，2026 年第三季日月光封測年增約 <span class='num'>41%</span>、毛利率 <span class='num'>30.6%</span> 還在升。Amkor 只長 <span class='num'>0.2%</span>、毛利率 <span class='num'>18.3%</span>，2027 年毛利率還可能先被新產能壓低。Nvidia 開始同時出錢給矽品，客戶不會只押一家。日月光的資本支出是它的 <span class='num'>4.6 倍</span>、研發是 <span class='num'>6.6 倍</span>，差距可能越拉越大：日月光說 2027 年支出還要更多，Amkor 沒說會追上。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧：</strong>Amkor 落後是「搬廠和手機缺料造成的暫時落後」，還是「規模和投入不夠的結構性落後」。答案在 2027 年 2 月初：Amkor 第四季運算有沒有如它所說年增五成以上、通訊有沒有止跌，以及日月光封測毛利率有沒有升到 <span class='num'>32%</span> 左右。</p>
+<p class='body-para'>想再看一次最新一季財報怎麼拆，可以打「問第三階段」；要用新數字重算三個價格，打「AMKR 重算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、毛利率跳到 18.3%，有多少是手機…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、財報只差一點，為什麼第四季財測讓分析…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、蓋廠的錢從哪來：客戶預付款撐得住嗎？</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>AMKR 快速看懂　第3階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：AMKR_快速看懂_第3階段_2026-12-09.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-09，股價用 2026-12-08 美東收盤 31.57 美元（BusinessQuant、StockAnalysis））</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這一季沒改變「方向對、還在燒錢」的看法。第一，毛利率跳到 <span class='num'>18.3%</span>，一部分是低毛利的手機模組變少墊高的；公司 4 月就說、12 月重申，亞利桑那新廠 2027 年會拖累營業利益率 1 到 <span class='num'>2 個百分點</span>。第二，第四季每股盈餘財測中間值 <span class='num'>0.70 美元</span>，比財報前預估低約 <span class='num'>9%</span>。第三，第四季資本支出（蓋廠加買機器）還有約 <span class='num'>12.6 億美元</span>，財務長說到 2027 年資金沒問題，之後還沒說死。第四階段不該拿第三季獲利乘四，倍數不宜給高。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>營收一年沒長，毛利率卻從 <span class='num'>14.3%</span> 跳到 <span class='num'>18.3%</span>、每股盈餘從 <span class='num'>0.51 美元</span>變 <span class='num'>0.76 美元</span>，這是 Amkor（總部在美國的最大晶片封裝測試廠）真的變會賺，還是手機單變少讓帳面剛好變好看？答案是兩者都有：資料中心和車用的單確實變多，但毛利率的跳幅有一部分是手機模組變少墊高的，公司沒拆各占多少。</p>
+<p class='body-para'>這份是 2026 年第三季（7 到 9 月）財報，10/26 美東時間收盤後公布。財報後第一天 10/27，股價漲 <span class='num'>8.50%</span>；同一天費半（費城半導體指數，美國晶片股的大盤）漲 <span class='num'>3.60%</span>、那斯達克漲 <span class='num'>1.18%</span>，Amkor 比費半多漲約 <span class='num'>4.9 個百分點</span>，市場第一天接受這份財報。</p>
+<p class='body-para'>從財報前 10/26 收盤 <span class='num'>36.81 美元</span>算到 12/8 收盤 <span class='num'>31.57 美元</span>，Amkor 跌 <span class='num'>14.2%</span>；同期費半跌 <span class='num'>19.4%</span>、那斯達克跌 <span class='num'>8.2%</span>。這段期間 Amkor 沒有發重大事件公告，跌得比晶片股少、比大盤多。公司的新說法來自兩場投資人會議：12/1 重申 2027 年利潤率、說明 Nvidia 預付款，12/9 講亞利桑那的投資抵稅和補助（第 1、3 題）。</p>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、毛利率跳到 18.3%，有多少是手機單變少墊出來的？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>毛利金額確實變多，但毛利率跳 <span class='num'>4 個百分點</span>，有一部分是低毛利的手機模組變少墊高的，公司沒拆各占多少；加上亞利桑那新廠 2027 年會先拖累利潤率，<span class='num'>18.3%</span> 不能當成之後的常態。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Amkor（封測廠）賺的是加工費：</strong>它幫晶片做封裝和測試（把晶片包成能裝上電路板的成品，再檢查好壞）。毛利率是營收扣掉直接生產成本後剩下的比例，這季每收 100 元留下 18.3 元，2025 年第三季只有 14.3 元。</li>
+<li><strong class='leadin'>資料中心和車用是兩個引擎：</strong>下面金額是照各市場占營收的比例估的。運算（資料中心、伺服器、筆電）營收約 <span class='num'>5.18 億美元</span>，一年多約 <span class='num'>1.40 億</span>、年增 <span class='num'>37%</span>；公司說主要是資料中心在長，一個旗艦 CPU（電腦的中央處理器）專案用 HDFO（高密度扇出封裝，把幾顆晶片之間的線路做得更密）產量拉高。車用與工業約 <span class='num'>4.38 億</span>，也年增 <span class='num'>37%</span>，靠自動駕駛輔助和車上電腦。消費電子約 <span class='num'>2.99 億</span>，多約 <span class='num'>0.20 億</span>。</li>
+<li><strong class='leadin'>手機把成長吃掉了：</strong>通訊（手機、平板）照占比估約 <span class='num'>7.37 億</span>，一年少約 <span class='num'>2.77 億</span>，10-Q（交給美國證管會的季報）寫年減 <span class='num'>28%</span>。主因是 SiP（系統級封裝，把好幾顆晶片和零件包成一個手機小模組）產線從韓國搬到越南、新線還在試產。媒體普遍說 SiP 主要用在蘋果手機，公司沒點名。四塊加起來，總營收一年只多 <span class='num'>0.2%</span>。</li>
+<li><strong class='leadin'>毛利率跳升的機制是材料變少：</strong>SiP 要先買很多零件包進去，零件錢也算進營收（公司沒揭露零件加價多少），Amkor 真正賺的加工費占比低。這季材料成本占營收從 <span class='num'>57.5%</span> 降到 <span class='num'>50.7%</span>，10-Q 寫的毛利率上升主因就是「材料含量比較低的產品，賣的比例變高」。少做手機模組，少掉的多半是代買零件的錢；毛利金額一年多了 <span class='num'>0.79 億</span>，公司說運算、車用這類加值高的業務在長，但沒拆各市場貢獻多少毛利。</li>
+<li><strong class='leadin'>SiP 量回升時反過來：</strong>執行長 12/1 說搬到越南大致完成，但手機量近期只會溫和成長，沒說客戶會回流；財務長說 SiP 產線利用率改善會有些幫助。照上面的機制推，SiP 量回升時毛利金額會增加，毛利率百分比可能被往下拉一點。</li>
+<li><strong class='leadin'>工廠成本漲得比營收快：</strong>毛利裡要扣的人工年增 <span class='num'>10.6%</span>、折舊（廠房機器的成本分年攤）年增 <span class='num'>15.3%</span>，營收只多 <span class='num'>0.2%</span>。毛利率還能升，是因為材料占營收的比例降得更多。</li>
+<li><strong class='leadin'>2027 年利潤率會先被新廠拉低：</strong>財務長 4/27 第一季法說會就說，亞利桑那第一期蓋好後開始認列折舊等開辦成本，2028 年投產前還要招人訓練，會讓營業利益率（再扣掉研發、管理和銷售費用後剩下的比例）從 2027 年起少約 1 到 <span class='num'>2 個百分點</span>，2028 年改善。10/26 法說會她說 2027 年折舊會再增加，對利潤率的影響「還太早說」。12/1 在 UBS（瑞銀，投資銀行）辦的投資人會議，她重申 1 到 <span class='num'>2 個百分點</span>。她也說運算比例變高會讓 2027 年整體毛利率仍擴張，但新廠做滿前達不到目標；亞利桑那第一期做滿後目標毛利率 <span class='num'>30%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、財報只差一點，為什麼第四季財測讓分析師砍預估？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>第三季營收比分析師預估少約 <span class='num'>1%</span>、每股盈餘少 <span class='num'>3.4%</span>，預估往下修，最可能的原因是第四季財測：每股盈餘中間值 <span class='num'>0.70 美元</span>，比財報前預估低約 <span class='num'>9%</span>，主要是稅率回升和手機、消費電子淡季。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第三季差一點點：</strong>營收 <span class='num'>19.91 億美元</span>，比分析師財報前的平均預估（共識）約 <span class='num'>20.1 億</span>少約 <span class='num'>1%</span>。每股盈餘（每一股分到的淨利）<span class='num'>0.76 美元</span>，比共識少 <span class='num'>3.4%</span>。兩個數字都還在公司自己給的預測（財測）區間內。</li>
+<li><strong class='leadin'>毛利率是今年第一次低於財測下限：</strong><span class='num'>18.3%</span> 低於財測 <span class='num'>18.5%</span> 到 <span class='num'>19.5%</span>，第一、二季都比財測好。財務長說匯率和 7 月日本熊本廠地震合計拖累約 <span class='num'>0.6 個百分點</span>；熊本廠第三季內已恢復全面生產，匯率的不利影響第四季還在。</li>
+<li><strong class='leadin'>第四季財測偏低：</strong>營收 19 到 <span class='num'>20 億</span>，中間值比第三季少 <span class='num'>2.0%</span>；毛利率 <span class='num'>18%</span> 到 <span class='num'>19%</span>，中間值 <span class='num'>18.5%</span>，比第三季略高；每股盈餘 0.65 到 <span class='num'>0.75 美元</span>。</li>
+<li><strong class='leadin'>營收差不多、毛利率還高，每股盈餘卻變少，主要是稅：</strong>有效稅率（損益表上的所得稅費用占稅前獲利的比例）前九個月只有 <span class='num'>15.1%</span>，因為今年稍早有一次性的稅務利益。公司說全年會在「十幾 % 裡偏高的那段」。用財測中間值的營收、毛利率和營業費用算出稅前獲利，再對財測淨利，第四季稅率約 <span class='num'>23.6%</span>，比第三季的 <span class='num'>17.05%</span> 高約 <span class='num'>6.6 個百分點</span>，每股盈餘少約 6 美分。照財測中間值，第四季營業利益約 <span class='num'>2.21 億</span>，比第三季 <span class='num'>2.25 億</span>只少約 <span class='num'>0.04 億</span>，所以每股盈餘變少大部分是稅，本業只小降；第三季的 0.76 不能直接乘四。</li>
+<li><strong class='leadin'>手機和消費電子第四季還在縮：</strong>公司說通訊第四季季減近一成，蘋果和安卓陣營的手機都減；消費電子季減約 <span class='num'>15%</span>，公司說記憶體等零件缺貨，讓高階手機和穿戴裝置做得少。運算則季增一成出頭、年增超過 <span class='num'>50%</span>；公司說 2026 全年運算成長超過三成，2027 年差不多或更高。</li>
+<li><strong class='leadin'>分析師跟著往下修：</strong>第四季每股盈餘共識從財報前約 <span class='num'>0.77 美元</span>降到 0.72，已經貼近財測中間值。2026 全年從 2.56 降到 2.50。2027 全年從 2.81 降到 2.78。這是約 10/9 和 12/8 兩個時點相比，財報在中間，只看得出這段期間降了，不能確定全在財報後、也不能全算在第四季財測頭上。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、蓋廠的錢從哪來：客戶預付款撐得住嗎？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>錢還在往外流，但蓋廠的錢有一大塊是客戶預付的；財務長說到 2027 年資金都沒問題，2028 年以後要不要借還沒說死，這是第四階段要放進去的風險，不是眼前的危機。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>自由現金流還是負的：</strong>自由現金流是營業賺進的現金扣掉蓋廠買機器的錢（資本支出）。照公司的算法（再加回賣固定資產收到的錢和政府補助），2026 年前九個月負 <span class='num'>3.19 億美元</span>，2025 年同期只有負 <span class='num'>0.13 億</span>；第三季單季負 <span class='num'>0.49 億</span>，2025 年第三季負 <span class='num'>0.76 億</span>。</li>
+<li><strong class='leadin'>第四季會更難看：</strong>全年資本支出改成約 <span class='num'>25 億</span>，扣掉前九個月的 <span class='num'>12.37 億</span>，第四季資本支出（蓋廠加買機器，公司沒拆蓋廠單獨多少）還有約 <span class='num'>12.6 億</span>，是第三季 <span class='num'>5.48 億</span>的兩倍多。全年財測從 25 到 <span class='num'>30 億</span>縮到約 <span class='num'>25 億</span>，公司說是亞利桑那工程款付款時間延後，亞利桑那第一期仍預計 2027 年底蓋好。</li>
+<li><strong class='leadin'>客戶預付款是關鍵：</strong>合約負債（客戶先付、Amkor 還沒交貨的錢，這裡主要是預付款）9 月底 <span class='num'>5.476 億</span>，比 6 月底多 <span class='num'>39%</span>；這是餘額變化，不是當季實收多少（7 月實收 <span class='num'>1 億</span>）。10-Q 說未來 12 個月預計再收約 <span class='num'>19 億</span>預付款，10 月（財報前）又和一位客戶簽了 2027 年收約 <span class='num'>13 億</span>。12/1 財務長說 Nvidia 有兩筆：亞利桑那 <span class='num'>15 億</span>在 2027 年收，合約 5 到 10 年，Amkor 交貨時 Nvidia 用這筆錢抵加工費；韓國 <span class='num'>13 億</span>就是 10/21 公布的那筆，抵扣年期沒說。12/9 執行長說，這類預付款是幫公司抵銷蓋廠支出，合約也保留產能給客戶，多年下來的營收遠大於預付金額；亞利桑那的投資抵稅（支出的 <span class='num'>35%</span>）加政府補助 <span class='num'>4 億</span>，合計約 <span class='num'>40 億</span>。<span class='num'>19 億</span>裡包不包含 Nvidia 亞利桑那那筆，公司沒拆。</li>
+<li><strong class='leadin'>2027 年要的錢更多：</strong>公司說 2027 年光在亞利桑那、韓國、越南蓋廠就超過 <span class='num'>20 億</span>，機器另計，正式數字 2 月的第四季法說會才給。財務長說亞利桑那的花費 2028、2029 年最高，資本支出到那時都會偏高。</li>
+<li><strong class='leadin'>要不要再借錢：</strong>法說會被問到這題，財務長說到 2027 年資產負債表都沒問題，預付款甚至可能讓 2028 年也不用借，但 2028 年以後要不要借「還太早說」。</li>
+<li><strong class='leadin'>手上的錢：</strong>9 月底現金加短期投資 <span class='num'>23.76 億</span>，其中 <span class='num'>13.57 億</span>在海外子公司（調回美國主要靠子公司還公司內部借款，直接分紅可能要繳外國稅）；另有 <span class='num'>10 億</span>沒動用的循環信用額度（銀行答應隨時可借的額度）。借款約 <span class='num'>25 億</span>，其中 <span class='num'>11.5 億</span>是 2026 年 5 月發的零利率可轉債（到期前可換成股票的債），發債時訂的換股價約 <span class='num'>106.37 美元</span>，是現價三倍多，暫時不會稀釋。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗算用的獲利（第四階段算價格用的未來一年每股盈餘）：</strong>第四季（2026 會計年度＝日曆年）財測中間值營收 <span class='num'>19.5 億</span>、每股盈餘 <span class='num'>0.70 美元</span>；財報後第四季共識 0.72、2027 年 2.78（12/8）。財報前分別約 0.77、2.81（第 2 題）。怎麼算照第四階段第 1 題。</li>
+<li><strong class='leadin'>合理價中間值往便宜調的候選理由：</strong><span class='num'>18.3%</span> 毛利率有一部分是手機模組變少墊高的，2027 年亞利桑那還會拖累營業利益率 1 到 <span class='num'>2 個百分點</span>（第 1 題）。</li>
+<li><strong class='leadin'>風險：</strong>資本支出要高到 2029 年左右，2028 年以後要不要借錢公司沒說死（第 3 題）。</li>
+<li><strong class='leadin'>現金、借款和股數：</strong>流通股 <span class='num'>2.478 億</span>股（2026-10-20）；9 月底現金加短期投資 <span class='num'>23.76 億</span>、借款約 <span class='num'>25 億</span>；可轉債換股價 <span class='num'>106.37 美元</span>；財報後沒有新發債或增資（第 3 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>營收：</strong>2026 年第四季低於 <span class='num'>19 億</span>就是沒達財測下限；財報後共識兩個資料來源分別是 <span class='num'>19.6 億</span>和 <span class='num'>20.0 億</span>，照較低的算，低於 <span class='num'>19.6 億</span>就是比分析師預估差。</li>
+<li><strong class='leadin'>毛利率：</strong>低於 <span class='num'>18.0%</span> 就是連兩季低於財測下限；照財測中間值算，高於 <span class='num'>18.5%</span> 才算比公司預期好。</li>
+<li><strong class='leadin'>每股盈餘：</strong>低於 <span class='num'>0.65 美元</span>就是低於財測下限；財報後共識 0.72。</li>
+<li><strong class='leadin'>運算營收：</strong>照第三季約 <span class='num'>5.18 億</span>、季增一成算，第四季要約 <span class='num'>5.69 億</span>以上，才算做到公司說的季增一成出頭。</li>
+<li><strong class='leadin'>2027 年資本支出財測：</strong>照公司說的蓋廠超過 <span class='num'>20 億</span>再加機器算，財測如果超過 2026 年的約 <span class='num'>25 億</span>，代表 2027 年花的錢比 2026 年多。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>這季獲利變好，兩種原因都有。毛利金額一年多 <span class='num'>0.79 億</span>，公司說運算、車用這類加值高的業務在長；毛利率從 <span class='num'>14.3%</span> 跳到 <span class='num'>18.3%</span>，有一部分是低毛利的手機模組變少墊高的。財報第一天股價比費半多漲約 <span class='num'>4.9 個百分點</span>；從第一天收盤 <span class='num'>39.94 美元</span>算到 12/8，跌了 <span class='num'>21.0%</span>，跟著晶片股一起跌。</p>
+<p class='body-para'><strong class='leadin'>看多的人會說：</strong>運算第四季年增超過五成、2027 年成長和 2026 年的三成多差不多或更高；合約負債（主要是客戶預付款）餘額一季多 <span class='num'>39%</span>，Nvidia 兩筆合計 <span class='num'>28 億</span>；手機模組搬到越南已大致完成，產線利用率會改善。</p>
+<p class='body-para'><strong class='leadin'>看空的人會說：</strong>營收、每股盈餘都比分析師預估差一點，毛利率低於公司自己的財測下限，第四季每股盈餘財測又比預期低約 <span class='num'>9%</span>；人工和折舊漲得比營收快，2027 年亞利桑那還要拖累營業利益率 1 到 <span class='num'>2 個百分點</span>；第四季資本支出還有約 <span class='num'>12.6 億</span>，資本支出要高到 2029 年左右。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在於：</strong><span class='num'>18.3%</span> 的毛利率是資料中心生意帶來的新起點，還是手機模組變少墊高的暫時數字；而且就算毛利率守住，2027 年新廠也會先拉低營業利益率。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、Amkor 真的該比日月光便宜這麼多…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>AMKR 快速看懂　第4階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：AMKR_快速看懂_第4階段_2026-12-10.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-10，股價用 2026-12-09 美東收盤 32.03 美元（BusinessQuant、StockAnalysis））</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>Amkor 現價 <span class='num'>32.03 美元</span>在「合理偏便宜」區：</strong>低於 <span class='num'>29.39 美元</span>便宜、29.39 到不到 <span class='num'>40.08 美元</span>合理（中樞 34.51）、<span class='num'>40.08 美元</span>起過熱。把價格往上推的是亞利桑那美國廠、客戶先付錢訂產能，以及借款和現金差不多、財務長說 2027 年擴廠不用另外籌錢；往下壓的是未來一年獲利只比過去一年多約 <span class='num'>8%</span>，加上新廠 2027 年會先拉低利潤率。三區的前提，是照封測這種景氣循環股自己的歷史倍數，而且不算 2025 年 AI 熱潮那一年。分析師目標價中位數除以未來一年每股盈餘約 <span class='num'>24.9 倍</span>，比中樞高九成；如果市場的看法對，這三區偏低。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>股價兩週原地不動、本益比只剩 <span class='num'>12 倍</span>，分析師的目標價卻是現價的兩倍，是市場太悲觀，還是 Amkor 本來就只值這個價？</p>
+<p class='body-para'>Amkor（代號 AMKR）是全球第二大封測廠，封測就是替晶片做封裝和測試的委外工廠。2026-12-09 美東收盤 <span class='num'>32.03 美元</span>，用公司最新公布的約 <span class='num'>2.48 億</span>股算，市值約 <span class='num'>79 億美元</span>。</p>
+<p class='body-para'>11/25 收 <span class='num'>32.02 美元</span>，兩週後幾乎原地；同期費半（費城半導體指數，美國晶片股的大盤）漲 <span class='num'>5.2%</span>，Amkor 落後。中間大漲大跌好幾天，下面是漲跌超過 <span class='num'>5%</span> 的四天，都是跟著 AI 晶片股走，其他幾天的上漲把跌幅補回來：</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>2026-11-27 漲 <span class='num'>7.21%</span>：</strong>感恩節後投資人回頭買跌深的 AI 晶片股，費半漲 <span class='num'>4.69%</span>。</li>
+<li><strong class='leadin'>2026-12-02 跌 <span class='num'>6.17%</span>：</strong>晶片公司 Marvell（邁威爾）的營收財測高於分析師平均、但沒達到最樂觀的期待，AI 類股回檔，費半跌 <span class='num'>2.59%</span>。Amkor 多跌的部分，查了 SEC 申報、公司新聞稿和 Reuters，沒有公司自己的消息。</li>
+<li><strong class='leadin'>2026-12-04 跌 <span class='num'>8.08%</span>：</strong>報導說 OpenAI 營收落後內部目標，又傳 Nvidia（輝達，Amkor 的大客戶）季報要延後交，費半跌 <span class='num'>6.40%</span>。</li>
+<li><strong class='leadin'>2026-12-07 跌 <span class='num'>5.04%</span>：</strong>Nvidia 在 12/4 美東收盤後申報，說公司防止帳目出錯的內部控制有重大缺失，這天是公布後第一個交易日；Micron（美光）又被券商降評，費半跌 <span class='num'>3.96%</span>。</li>
+</ul>
+</ul>
+<p class='body-para'>現價比 2026-06-16 的一年高點 <span class='num'>96.68 美元</span>低 <span class='num'>66.9%</span>，落在第 1 題的合理偏便宜區。封測獲利起伏大，如果未來一年獲利只有分析師預估的七成五，三個價位會一起往下移，股價不動也會變成在過熱區。</p>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>32.03 美元</span>在合理偏便宜區。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>離三條線：</strong>比便宜線高 <span class='num'>9.0%</span>、比合理中樞低 <span class='num'>7.2%</span>、比過熱線低 <span class='num'>20.1%</span>。</li>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>29.39 美元</span>（不到 <span class='num'>11 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong>29.39 到不到 <span class='num'>34.51 美元</span>（<span class='num'>11 倍</span>到不到 <span class='num'>12.92 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong>34.51 到不到 <span class='num'>40.08 美元</span>（<span class='num'>12.92 倍</span>到不到 <span class='num'>15 倍</span>）</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>40.08 美元</span>以上（<span class='num'>15 倍</span>以上）</li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>34.51 美元</span>（<span class='num'>12.92 倍</span>）</li>
+<li><strong class='leadin'>主尺用預估本益比：</strong>本益比是股價除以每股一年賺多少，代表用今天的價格買，要幾年的獲利才回本。Amkor 已經穩定賺錢，所以用它量。</li>
+<li><strong class='leadin'>分母是未來一年每股盈餘 <span class='num'>2.67 美元</span>：</strong>每股盈餘是每一股分到的淨利。未來一年指 2026 年第四季到 2027 年第三季，四季都是分析師預估的平均（叫共識），不是自己拆的。現在是 <span class='num'>11.99 倍</span>。</li>
+<li><strong class='leadin'>跟自己的歷史比：</strong>2021 到 2025 年每年年底的預估本益比，中位數是 <span class='num'>15.77 倍</span>，照它算是 <span class='num'>42.13 美元</span>。</li>
+<li><strong class='leadin'>中樞為什麼比中位數便宜：</strong>2025 年底的 <span class='num'>25.31 倍</span>，是預估獲利沒增加、股價一年漲五成多撐出來的，我判斷是 AI 熱潮，拿掉後剩下四年的中位數是 <span class='num'>12.92 倍</span>。用較低的，是因為分母已接近 2021、2022 年的獲利高峰，那時市場只給 9 到 <span class='num'>10 倍</span>；不再壓到 9 到 <span class='num'>10 倍</span>的理由在下一條。</li>
+<li><strong class='leadin'>為什麼不再往下壓：</strong>Amkor 借款和現金差不多，財務長 2026-12-01 說 2027 年擴廠靠手上資金和預計收到的客戶預付款就夠，又是唯一在美國大量蓋先進封裝廠的封測廠，客戶還先付錢訂產能。</li>
+<li><strong class='leadin'>便宜線和過熱線：</strong>便宜線 <span class='num'>11 倍</span>，接近 2021、2022 年景氣高段的倍數；過熱線 <span class='num'>15 倍</span>，接近五年中位數，到這裡等於在賭 Amkor 的成長追上日月光。</li>
+<li><strong class='leadin'>這是粗估，不是買點：</strong>三個價格只用來判斷現在貴不貴。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、Amkor 真的該比日月光便宜這麼多嗎？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三區是用「Amkor 只該拿景氣循環股的低倍數」這個判斷定的；日月光的倍數比它高近五成，但未來一年獲利成長幅度約是它的十倍，這個差距目前說得通。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>兩家倍數：</strong>日月光是全球最大封測廠，旗下的封測廠矽品，在替 AI 晶片做封裝這塊和 Amkor 正面搶單。日月光的預估本益比 <span class='num'>17.54 倍</span>，Amkor 只有它的 0.68。</li>
+<li><strong class='leadin'>成長差很多：</strong>未來一年每股盈餘比過去一年，Amkor 多 <span class='num'>7.7%</span>、日月光多 <span class='num'>80.8%</span>。換成「每 <span class='num'>1%</span> 成長付幾倍」，Amkor 是 <span class='num'>1.55 倍</span>、日月光 <span class='num'>0.22 倍</span>，Amkor 其實比較貴。</li>
+<li><strong class='leadin'>不是景氣谷底：</strong>規則是獲利掉到谷底的公司，改用過去幾年的平常獲利當分母，免得低估。Amkor 分母 <span class='num'>2.67 美元</span>比 2021 到 2025 年每股盈餘的中位數 <span class='num'>1.50 美元</span>高很多，不是谷底，所以不改；獲利偏高的風險用上面的七五折看。</li>
+<li><strong class='leadin'>最能改變區位的一件事：</strong>2027 年 Amkor 能不能長得像日月光。能的話，倍數該往日月光的 <span class='num'>17 倍</span>靠，中樞會往上移。現在的證據偏反面：公司 2026-12-01 在投資人會議重申，亞利桑那新廠 2027 年會讓營業利益率（帳面）少 1 到 <span class='num'>2 個百分點</span>，2028 年才改善。營業利益率是營收扣掉生產成本和各種費用後剩下的比例；帳面是照會計準則算、不另外排除一次性項目的數字。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價只要求分析師的預估最多下修 <span class='num'>7%</span>；下跌的劇本是 2027 年第一季淡季照往年大掉，上漲的劇本是淡季不再大掉、倍數回到歷史中位數。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>照中樞 <span class='num'>12.92 倍</span>，現價 <span class='num'>32.03 美元</span>要站得住，分母至少要 <span class='num'>2.48 美元</span>。也就是分析師的預估最多只能再下修 <span class='num'>7.2%</span>。</li>
+<li><strong class='leadin'>目標價等於賭倍數回高檔：</strong>分析師目標價中位數 <span class='num'>66.5 美元</span>，是一年後的價格。除以再下一年（2027 年第四季到 2028 年第三季）的預估 <span class='num'>3.13 美元</span>是 <span class='num'>21.25 倍</span>，比五年中位數高三成多。除以現在的分母則是 <span class='num'>24.89 倍</span>。</li>
+<li><strong class='leadin'>最傷情境：</strong>公司 2027 年 2 月會給第一季每股盈餘的預測區間，中間值低於 <span class='num'>0.44 美元</span>就算，比分析師現在估的 0.54 低約兩成。2026 年第一季比前一季少了 <span class='num'>52%</span>；第四季公司預測中間值 <span class='num'>0.70 美元</span>照這樣掉，2027 年第一季約 <span class='num'>0.34 美元</span>，分母降到 <span class='num'>2.47 美元</span>。市場再把倍數壓回 10 到 <span class='num'>11 倍</span>，股價約 25 到 <span class='num'>27 美元</span>。</li>
+<li><strong class='leadin'>最好情境：</strong>第一季預測中間值高於 <span class='num'>0.60 美元</span>。蘋果是 Amkor 手機封裝的大客戶，Amkor 第一季常是淡季；公司 10/26 法說會說，蘋果改了新機發表節奏，2027 年上下半年的旺季會和往年不同。分母升到 <span class='num'>2.73 美元</span>，倍數回到五年中位數 <span class='num'>15.77 倍</span>，股價約 <span class='num'>43 美元</span>，進到過熱區。</li>
+<li><strong class='leadin'>三個幅度：</strong>漲回中樞 <span class='num'>7.7%</span>；最好情境漲 <span class='num'>34%</span>；最傷情境跌 <span class='num'>15%</span> 到 <span class='num'>22%</span>。</li>
+<li><strong class='leadin'>政府抵稅先不算進價位：</strong><span class='num'>35%</span> 投資抵減是在美國蓋晶片廠，投資金額的 <span class='num'>35%</span> 可以拿來抵稅，要在 2026 年底前開工才適用。延長的參議院法案 S.5809 在 2026-11-19 提出，還在委員會；公司會議和分析師彙總頁都沒看到延長對每股盈餘的估算，所以三區不加減。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2026-12-31：</strong><span class='num'>35%</span> 投資抵減的開工期限。2027-01-03 這屆國會結束，延長抵減的參議院法案 S.5809 沒通過就要重新提出。</li>
+<li><strong class='leadin'>2027-01-14（估）：</strong>台積電第四季財報，它是 Amkor 的合作夥伴兼上游，只當參照。</li>
+<li><strong class='leadin'>2027-02-04（估）：</strong>日月光第四季財報，看它的封測毛利率（帳面）和 2027 年資本支出。</li>
+<li><strong class='leadin'>2027-02-08（估）：</strong>Amkor 第四季財報和 2027 年第一季預測。第一季每股盈餘預測中間值低於 <span class='num'>0.44 美元</span>就是最傷情境，高於 <span class='num'>0.60 美元</span>就是最好情境。</li>
+<li><strong class='leadin'>2027-02-24（估）：</strong>Nvidia 財報，看 AI 晶片需求有沒有變。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong><span class='num'>12 倍</span>看起來便宜，是拿去跟 2025 年 AI 熱潮的 <span class='num'>25 倍</span>比；改跟封測獲利高段的 9 到 <span class='num'>10 倍</span>、日月光的 <span class='num'>17.5 倍</span>比，<span class='num'>32 美元</span>是「合理偏便宜」，不是撿到寶，也不是市場錯殺。</p>
+<p class='body-para'><strong class='leadin'>看多的人說：</strong>運算業務（資料中心和電腦晶片的封裝）2027 年成長不輸 2026 年；Nvidia 為亞利桑那廠和韓國廠約定的兩筆預付款合計 <span class='num'>28 億美元</span>，預計 2027 年收到；分析師目標價中位數比現價高一倍。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>未來一年獲利只比過去一年多 <span class='num'>7.7%</span>，日月光多 <span class='num'>80.8%</span>；新廠 2027 年會先拉低營業利益率（帳面）；第一季如果照 2026 年大掉，股價約 25 到 <span class='num'>27 美元</span>。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>2027 年第一季能不能打破「第一季大掉」的老規律，答案在 2027-02-08 左右的第四季財報。快速看懂的四個階段到這裡做完了；之後有新財報或大事，在專案對話打「AMKR 重算合理價」就會重算。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>AMKR 快速看懂：追蹤清單（共 7 項）</h1>
+        <div class="source-chip">來源：AMKR_快速看懂追蹤清單_2026-11-20.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">大客戶與競爭</span>
+              <h2>1. Nvidia 和矽品的多年擴產合約</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-20</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-11-17 Nvidia 宣布以數十億美元資金支持矽品在台灣擴產，到 2029 年中增加專供 Nvidia 的先進封裝產能；Amkor 的 Nvidia 合約合計近 <span class='num'>30 億美元</span></div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Amkor 在 Nvidia 的 2.5D 與先進封裝份額、預付款</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；客戶得失對應第一動，競爭對應第二動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">對手擴產壓力</span>
+              <h2>2. 日月光 2027 年 LEAP 翻倍與資本支出加碼</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-20</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 年 LEAP 目標上調到 <span class='num'>40 億美元</span>以上、2027 年翻倍；2026 年資本支出上調到 <span class='num'>115 億美元</span>，2027 年還要更高；第四季封測毛利率指引 <span class='num'>31.6%</span> 到 <span class='num'>32.6%</span></div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>AI 先進封裝產能競賽、Amkor 的毛利率與成長差距</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；競爭與產品對應第二動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">陸廠增資搶單</span>
+              <h2>3. 長電 65 億人民幣增資與擴產</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-20</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>擬發不超過 <span class='num'>1.2788 億</span>股、募不超過 <span class='num'>65 億人民幣</span>，已獲國資批准，還要股東會、上交所、證監會核准；2026 年固定資產投資計畫 <span class='num'>173.1 億人民幣</span></div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>手機、主流封裝與運算封裝的價格與搶單</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；競爭與產品對應第二動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">資本支出與預付</span>
+              <h2>4. 2027 年資本支出跳升與預付款入帳</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段重寫 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 年資本支出改為約 <span class='num'>25 億</span>（第四季資本支出約 <span class='num'>12.6 億</span>，含蓋廠和機器）；2027 年光蓋廠就超過 <span class='num'>20 億</span>，正式數字 2027 年 2 月給；未來 12 個月預計收預付款約 <span class='num'>19 億</span>，10 月另簽 2027 年收約 <span class='num'>13 億</span>；財務長說 2028 年以後要不要再借錢「還太早說」；2026-12-01 UBS 會議財務長說 Nvidia 兩筆是亞利桑那 <span class='num'>15 億</span>（2027 年收，5 到 10 年抵加工費）、韓國 <span class='num'>13 億</span>，亞利桑那 2027 年起拖累營業利益率 1 到 <span class='num'>2 個百分點</span>、2028 年改善，資本支出 2028–2029 年最高；2026-12-09 Nasdaq 會議執行長說亞利桑那投資抵稅加補助合計約 <span class='num'>40 億</span></div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>自由現金流、借款、亞利桑那廠與韓國越南擴產</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；融資借債對應第四動，大合約對應第一動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">先進封裝產能</span>
+              <h2>5. 扇出橋接（fan-out bridge）新封裝放量</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-11-28</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>公司說時程不變，2027 年底到 2028 年放量；沒給營收或客戶數字。2026-11-23 Digitimes 預估：伺服器處理器訂單從台積電 CoWoS 溢出，Amkor 與日月光（含矽品）類 CoWoS 封裝合計需求 2027 年是今年 <span class='num'>5.5 倍</span>，但 2027 年底月產能日月光約 4.5 萬片、Amkor 約 2 萬片，日月光 2027 年超越 Amkor（第三方預估，不是公司說法）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>運算（AI 與資料中心）封裝成長、HDFO 產能</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；競爭與產品對應第二動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">手機與蘋果節奏</span>
+              <h2>6. SiP 搬到越南與蘋果新機發表節奏</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-20</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>第三季通訊營收年減 <span class='num'>28%</span>，10-Q 說主因是 SiP 從韓國搬越南、新線試產；第四季通訊指引季減高個位數；公司說蘋果改變發表節奏，2027 年手機上下半年旺季會和以前不同</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>通訊營收、毛利率（SiP 回來時毛利率百分比可能被拉低）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；營收與客戶對應第一動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">美國抵稅法案</span>
+              <h2>7. 35% 半導體投資抵減延長與 2026 年底開工期限</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第四階段重寫 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>現行法律原則上要 2026-12-31 前開工才適用 <span class='num'>35%</span> 抵減；延長五年的 S.5809 在 2026-11-19 提出、送參議院財政委員會，到 2026-12-10 沒有新動作（congress.gov）；產業協會 SEMI（2026-11-30）、SIA（2026-12-03 信、12/4 公布）寫信催國會延長；亞利桑那第二期預計 2027 年下半年動工；這屆國會 2027-01-03 結束，沒通過要重提</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>亞利桑那第二期的實際投資成本、現金與稅</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；監管與政策對應第四動</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>AMKR 快速看懂：待查疑問清單（共 23 題）</h1>
+        <div class="source-chip">來源：AMKR_快速看懂疑問_2026-11-20.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 23 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (23)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">一、會影響結論的 (4)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">二、稀釋與股東權益 (2)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">三、業務與客戶 (3)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">四、對手比較（第二階段 2026-11-20 加） (4)</button><button class="filter-pill" onclick="filterQA('qag-4', this)">五、最新一季財報（第三階段 2026-11-20 加） (5)</button><button class="filter-pill" onclick="filterQA('qag-5', this)">六、合理價需要的數字（第四階段 2026-11-20 加） (5)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【一、會影響結論的】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>1. 自由現金流什麼時候轉正：</strong>前九個月自由現金流 <span class='num'>－3.685 億美元</span>（自算：營業現金流 <span class='num'>8.683 億</span>－資本支出 <span class='num'>12.368 億</span>；出處：第三季 10-Q 現金流量表，2026-10-27）；2026 年資本支出約 <span class='num'>25 億</span>、2027 年再升、2028 到 2029 年亞利桑那高峰（出處：第三季法說會 2026-10-26）。要查：2027、2028 年資本支出指引與預付款入帳時間表，算出每年自由現金流（含預付款與不含預付款各一次）。解決條件：公司給 2027 年資本支出數字，或 2027 年 2 月第四季法說會說明。補（2026-12-10 ChatGPT 檢查）：照公司口徑（再加回賣固定資產與補助），前九個月是 −<span class='num'>3.191 億</span>（2025 年同期 −<span class='num'>0.132 億</span>），最近四季合計約 <span class='num'>+0.02 億</span>、接近打平（出處：第三季 10-Q PDF 第 34 頁、2025 年 10-K PDF 第 49 頁；自算）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>2. 預付款 <span class='num'>19 億</span>和 Nvidia <span class='num'>30 億</span>怎麼對：</strong>未來 12 個月預計收約 <span class='num'>19 億</span>、其中 <span class='num'>2 億</span>需備用信用狀；2026 年 10 月另簽 2027 年收約 <span class='num'>13 億</span>（出處：第三季 10-Q 流動性段）；公司說和 Nvidia 合約合計 <span class='num'>30 億</span>，已公布兩筆 <span class='num'>15 億</span>＋<span class='num'>13 億</span>＝<span class='num'>28 億</span>，差 <span class='num'>2 億</span>沒說明（出處：Amkor 新聞稿 2026-07-23、2026-10-21；自算）。要查：<span class='num'>19 億</span>裡含不含 Nvidia 亞利桑那 <span class='num'>15 億</span>；預付款怎麼抵服務費、會不會壓低之後的單價或毛利率；合約有沒有違約或退款條款。解決條件：10-K 附註寫明。（第三階段補：第三季合約負債 <span class='num'>3.930 億</span> → <span class='num'>5.476 億</span>，季增 <span class='num'>39%</span>，年比 <span class='num'>0.831 億</span>的 <span class='num'>6.6 倍</span>，出處：第三季 10-Q 附註，自算；10 月新簽的 2027 年約 <span class='num'>13 億</span>和 Nvidia 10/21 韓國合約時間金額吻合，公司未點名；2025 年起 12 家客戶簽預付款，出處：第三季法說會 2026-10-26。仍未解決 <span class='num'>19 億</span>的組成。） 補（2026-12-09 第三階段重寫）：財務長 2026-12-01 在 UBS 會議說 Nvidia 兩筆預付款是亞利桑那 <span class='num'>15 億</span>（2027 年收）和韓國 <span class='num'>13 億</span>，5 到 10 年用加工費抵回；10-Q 的 <span class='num'>19 億</span>含不含亞利桑那那筆沒拆（出處：StockAnalysis UBS 會議逐字稿，讀取 2026-12-09）。更正（2026-12-10 ChatGPT 檢查）：5 到 10 年是講亞利桑那 <span class='num'>15 億</span>那筆，韓國 <span class='num'>13 億</span>的抵扣年期沒說；12/9 Nasdaq 會議執行長說預付款是幫公司抵銷蓋廠支出、合約保留產能給客戶（出處：StockAnalysis Nasdaq 倫敦會議逐字稿，讀取 2026-12-10）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3. 毛利率回升是靠使用率還是單價：</strong>四季帳面毛利率 <span class='num'>16.7%</span>、<span class='num'>14.2%</span>、<span class='num'>16.8%</span>、<span class='num'>18.3%</span>（自算，見全文第 3 題出處）；公司沒揭露平均單價。要查：使用率數字、各產品毛利率或單價的任何揭露。解決條件：法說會或 10-K 給使用率或價格說明。（第三階段補：10-Q MD&amp;A 寫毛利率上升主因是「材料含量較低的產品組合」；材料占營收從 <span class='num'>57.5%</span> 降到 <span class='num'>50.7%</span>，自算 1,009.3÷1,990.6、1,142.2÷1,987.0，出處：第三季 10-Q 營業成本明細。使用率與單價仍未揭露，見第 14 題。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>4. <span class='num'>35%</span> 投資抵減對亞利桑那第二期適不適用：</strong>原則上 2026-12-31 前開工才適用（出處：Seoul Economic Daily 引 KOTRA 2026-11-05）；第二期 2027 年下半年動工（出處：第三季法說會）；帳上已認列應收 <span class='num'>1.635 億</span>（出處：第三季 10-Q 附註 1）。要查：國會有沒有延長、公司有沒有估第二期抵減金額。解決條件：法案通過或公司說明。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【二、稀釋與股東權益】 <span class="count-chip">2 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5. 金家質押：</strong>Kim Capital Partners – KCP, LLC 向 JPMorgan 借款額度最高 <span class='num'>2.5 億美元</span>、質押 16,710,668 股、最晚 2028-05-01 到期（出處：Schedule 13D/A 2026-04-30）；照 <span class='num'>34.57 美元</span>值 <span class='num'>5.78 億</span>（自算）。要查：實際借了多少、追繳擔保的股價門檻、4 月後有沒有新的 13D/A。解決條件：最新 13D/A 或委託書。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>6. 關係人交易：</strong>2025 年 10-K、第三季 10-Q 沒有單獨揭露；委託書（DEF14A）使用者交代不讀。要查：做完整研究且使用者同意讀委託書時，查和金家相關企業的交易。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【三、業務與客戶】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7. 通訊年減 <span class='num'>28%</span> 是搬廠暫時性還是丟單：</strong>公司說原因是 SiP 從韓國搬越南、記憶體缺貨、客戶生產節奏（出處：第三季法說會）。要查：2027 年通訊（蘋果）展望、越南廠產能何時到位、蘋果占比 2026 全年數字。解決條件：2026 年 10-K 客戶集中附註（2027 年 2 月）。（第二階段補：同一季日月光封測通訊營收換美元年增約 <span class='num'>18.7%</span>，自算 151,485×<span class='num'>38%</span>÷31.96＝<span class='num'>18.01 億</span> vs 100,289×<span class='num'>45%</span>÷29.74＝<span class='num'>15.17 億</span>，出處：日月光第三季 6-K 2026-10-29；查不到客戶轉單給日月光的報導，仍未解決。）（第三階段補：10-Q MD&amp;A 寫通訊下滑主因是 SiP 從韓國移轉到越南的時間差與試產；第四季通訊指引季減高個位數，iOS 與 Android 都減，出處：第三季法說會 2026-10-26。仍未解決，等 2027 年 2 月。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8. 應收帳款與存貨：</strong>應收帳款 <span class='num'>13.548 億</span> → <span class='num'>15.110 億</span>（＋<span class='num'>11.5%</span>），單季營收 <span class='num'>18.881 億</span> → <span class='num'>19.906 億</span>（＋<span class='num'>5.4%</span>）；存貨 <span class='num'>4.378 億</span> → <span class='num'>6.038 億</span>（出處：第三季 10-Q；自算）。要查：哪個客戶付款變慢、存貨增加是不是為新專案備料。解決條件：第四季 10-K 數字回落或公司說明。（第三階段補：法說會 7 位分析師沒人問存貨與應收帳款增加；前九個月現金流量表存貨 <span class='num'>－1.660 億</span>、應收 <span class='num'>－1.562 億</span>，出處：第三季 10-Q。仍未解決。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>9. 台積電自做 CoWoS 和 Amkor 2.5D 的分工：</strong>IDC 估台積電先進封裝約 <span class='num'>120 億美元</span>（網路查詢 2026-11-19）。要查：Amkor 在 Nvidia 2.5D 的份額、台積電外包給 Amkor 的量。（第二階段補：產業媒體估類 CoWoS 月產能 2026 年底到 2027 年底，日月光與矽品 3 萬→5 萬片、Amkor 2 萬→3 萬片，出處：36 氪轉載半導體行業觀察 2026-07-13，第三方估計；Nvidia 2026-11-17 宣布出資數十億美元替矽品擴產，出處：Nvidia 新聞稿。Amkor 在 Nvidia 的份額仍查不到。）</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【四、對手比較（第二階段 2026-11-20 加）】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>10. Nvidia 同時出錢給矽品，Amkor 的份額會不會被分走：</strong>Nvidia 和 Amkor 多年合約合計近 <span class='num'>30 億美元</span>（含預付款）；Nvidia 另以數十億美元資金支持矽品在台灣擴產、到 2029 年中增加專供產能（出處：Nvidia 新聞稿 2026-11-17）。要查：矽品這筆的金額、Amkor 和矽品各接 Nvidia 哪幾代、哪段製程。解決條件：日月光或 Nvidia 揭露金額，或 Amkor 2027 年 2 月法說會說明。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11. Amkor 研發比率為什麼三家最低：</strong>前九個月研發占營收 Amkor <span class='num'>2.2%</span>（<span class='num'>1.214 億美元</span>）、日月光封測 <span class='num'>6.5%</span>（<span class='num'>252.56 億</span>新台幣，約 <span class='num'>7.97 億美元</span>）、長電 <span class='num'>5.2%</span>（<span class='num'>15.96 億人民幣</span>）（出處：AMKR 第三季財報新聞稿 2026-10-26；日月光第三季 6-K 2026-10-29；長電第三季報 2026-10-22；自算）。要查：Amkor 有沒有把工程或開發費用放在營業成本、三家研發定義差異。解決條件：10-K 研發附註或法說會說明。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12. 日月光毛利率差距會不會再拉大：</strong>第三季封測毛利率日月光 <span class='num'>30.6%</span>、Amkor <span class='num'>18.3%</span>；日月光第四季指引再升 1 到 <span class='num'>2 個百分點</span>，Amkor 指引 <span class='num'>18%</span> 到 <span class='num'>19%</span>（出處：兩家第三季法說會 2026-10-29、2026-10-26）。要查：Amkor 先進產品單價、使用率；日月光 2027 年 LEAP 占比。解決條件：兩家 2027 年 2 月第四季財報。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>13. 長電增資與擴產對主流封裝價格的影響：</strong>長電擬向特定對象發行不超過 <span class='num'>1.2788 億</span>股、募不超過 <span class='num'>65 億人民幣</span>（約占股本 <span class='num'>7.1%</span>，自算 1.2788÷17.894），2026 年固定資產投資計畫 <span class='num'>173.1 億人民幣</span>（出處：長電第三季報 2026-10-22；證券日報 2026-10-28）。要查：審核進度、新增產能是不是會搶 Amkor 的手機與主流封裝單。解決條件：股東會、上交所、證監會核准公告。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-4">
+          <h2>【五、最新一季財報（第三階段 2026-11-20 加）】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>14. 毛利率上升有多少來自 SiP 材料比例下降：</strong>第三季毛利率 <span class='num'>18.3%</span> vs <span class='num'>14.3%</span>；材料成本 <span class='num'>10.093 億</span> vs <span class='num'>11.422 億</span>，占營收 <span class='num'>50.7%</span> vs <span class='num'>57.5%</span>；通訊營收估計 <span class='num'>7.37 億</span> vs <span class='num'>10.13 億</span>（自算：占比 <span class='num'>37%</span>×<span class='num'>19.906 億</span>、<span class='num'>51%</span>×<span class='num'>19.870 億</span>；出處：第三季 10-Q 營業成本明細與營收拆分 2026-10-27）。要查：SiP 營收和毛利金額、加工費（不含材料）毛利率的變化。解決條件：公司揭露產品別毛利率，或 2027 年 SiP 回量時毛利率是否掉回 <span class='num'>18%</span> 以下（第四季財報 2027 年 2 月）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15. 第四季現金資本支出約 <span class='num'>12.6 億</span>和預付款入帳時間：</strong>全年資本支出約 <span class='num'>25 億</span>（出處：第三季法說會 2026-10-26），前九個月已付 <span class='num'>12.368 億</span>（出處：第三季 10-Q 現金流量表），第四季自算 25－12.368＝<span class='num'>12.63 億</span>；未來 12 個月預計收預付款約 <span class='num'>19 億</span>（出處：第三季 10-Q 流動性段）。要查：第四季實際資本支出、預付款第四季入帳多少、年底現金。解決條件：第四季財報與 2026 年 10-K（2027 年 2 月）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16. 第四季稅率約 <span class='num'>23%</span> 到 <span class='num'>24%</span> 與 2027 年正常稅率：</strong>前九個月 7,989 萬÷<span class='num'>5.296 億</span>＝<span class='num'>15.1%</span>（出處：第三季財報新聞稿 EX-99.1，自算）；第四季指引淨利 1.60–<span class='num'>1.85 億</span>、毛利率 <span class='num'>18%</span>–<span class='num'>19%</span>、營業費用約 <span class='num'>1.40 億</span>，倒算稅率約 <span class='num'>23.7%</span>（自算：稅前 <span class='num'>19.5 億</span>×<span class='num'>18.5%</span><span class='num'>－1.40 億</span>＋<span class='num'>0.05 億</span>≈<span class='num'>2.26 億</span>，稅≈2.26－1.725＝<span class='num'>0.535 億</span>）；全年「百分之十幾的高段」（出處：第三季法說會財務長）。要查：今年稍早一次性稅務利益是什麼、金額多少，2027 年正常稅率。解決條件：10-K 所得稅附註或 2027 年 2 月法說會。　補（2026-12-10 Gemini 壓測回饋，已對 10-K）：2025 年帳面稅率 <span class='num'>15.4%</span>，其中美國外國稅額抵減的備抵迴轉 1,280 萬與葡萄牙備抵變動合計壓低 <span class='num'>5.1 個百分點</span>（−2.9、−2.2）；新加坡 2025 年起實施全球最低稅（QDMTT）多課 1,320 萬（<span class='num'>3.0 個百分點</span>），新加坡減稅好處從 2024 年 3,320 萬（每股 0.13）降到 2025 年 310 萬（每股 0.01），減稅條件 2028 年底到期（出處：2025 年 10-K PDF 第 78–79 頁）。2025 年實付所得稅 7,572 萬，對稅前約 <span class='num'>4.446 億</span>是 <span class='num'>17.0%</span>（自算：7,572 ÷ 44,462；稅前 = 9,337 萬 ÷ <span class='num'>21%</span>）。應付所得稅 9 月底 <span class='num'>1.039 億</span>，比 2025 年底 3,285 萬多 <span class='num'>216%</span>（10-Q PDF 第 19 頁應計費用表）。仍未解：2026 年稍早的一次性稅務利益是什麼；2027 年正常稅率公司沒給，Gemini 估 <span class='num'>19%</span>–<span class='num'>22%</span> 是推估。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17. 運算第三季季增 <span class='num'>25%</span> 和上一季說的約 <span class='num'>30%</span>：</strong>運算季增 <span class='num'>25%</span>、分析師指出上一季講約 <span class='num'>30%</span>（出處：第三季法說會 Morgan Stanley 提問 2026-10-26）；第二季法說會逐字稿 PDF 是圖片檔，原話讀不到。要查：第二季原話是「全年運算年增約 <span class='num'>30%</span>」還是「下半年季增約 <span class='num'>30%</span>」。解決條件：找到第二季法說會文字版逐字稿或使用者提供文字檔。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21. 亞利桑那 2027 年拖累營業利益率 1 到 <span class='num'>2 個百分點</span>從哪來：</strong>財務長 2026-12-01 說拖累從 2027 年開始、2028 年改善，第一期目標毛利率 <span class='num'>30%</span>（出處：StockAnalysis UBS 會議逐字稿，讀取 2026-12-09）；但第一期 2027 年底才完工、2028 年才有少量營收（同出處）。要查：2027 年第四季法說會的 2027 年財測有沒有拆開辦前成本、折舊、人工，和 2027 年毛利率是否照公司說的仍擴張；查到才算解決。　結案（2026-12-10 ChatGPT 檢查）：財務長 2026-04-27 第一季法說會已說明來源，第一期蓋好後開始認列折舊等開辦成本、2028 年投產前招人訓練，先記在營業費用、認證後轉進營業成本（出處：Amkor 第一季法說會逐字稿 PDF 第 5 頁，2026-04-27）。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-5">
+          <h2>【六、合理價需要的數字（第四階段 2026-11-20 加）】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18. 2027 年每股盈餘共識兩派差一成：</strong>Yahoo、S&amp;P、GNG 都是 2.78（9 位，最低 2.25、最高 3.80），Zacks 2.49（3 位，<span class='num'>30 天</span>前 2.72）（出處：Yahoo Finance Analysis 頁 2026-11-19、StockAnalysis Forecast 頁 2026-11-09 更新、GNG Research 2026-11-18、Zacks Detailed Estimates 2026-11-14；自算 2.49÷2.78－1＝<span class='num'>－10.4%</span>）。要查：兩派各假設 2027 年營收（Zacks <span class='num'>84.2 億</span>、Yahoo <span class='num'>85.9 億</span>）、毛利率與稅率各多少，差在哪一項。解決條件：2027 年 2 月第四季財報與第一季指引公布後，兩派是否收斂。　補（2026-12-10 第四階段重寫）：固定來源已收斂，2027 年 GNG 2.78（9 家，2.25–3.80，2026-12-09）、Finabase 與 Yahoo 2.76、StockAnalysis 2.76、Kaplio 2.75（7 家），差不到一成；Zacks 不在固定來源，沒重查。GNG 2027 年趨勢 2.78／2.78／2.81／2.81／2.82（現在、7、30、60、<span class='num'>90 天</span>前）。　補（2026-12-10 ChatGPT 檢查）：Zacks 2026-12-09 文章寫 2026 年第四季 0.71、2027 年 2.59，過去 <span class='num'>30 天</span>持平（Zacks「Amkor Technology (AMKR) Is a Trending Stock」2026-12-09）；比 GNG 2.78 低 <span class='num'>6.8%</span>（自算 2.59 ÷ 2.78 − 1），Zacks 不在本股固定來源，主算不用。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19. 2027 年第一季淡季會不會照往年大掉：</strong>共識第一季每股 0.54、營收 <span class='num'>19.0 億</span>，比第四季共識 0.72、<span class='num'>19.6 億</span>只少 <span class='num'>25%</span>、<span class='num'>3%</span>（出處：Yahoo Finance 2026-11-19；自算）；今年第一季比去年第四季每股 0.69→0.33、營收 <span class='num'>18.9 億</span>→<span class='num'>16.8 億</span>，少 <span class='num'>52%</span>、<span class='num'>11%</span>（出處：各季新聞稿、BusinessQuant 實際值；自算）。要查：蘋果發表節奏改變（第三季法說會說 2027 年手機旺淡季會和以前不同）具體是哪幾季、SiP 越南線何時量產。解決條件：2027 年 2 月第一季指引。　補（2026-12-10 第四階段重寫）：Finabase 下一季 0.54125（8 家，0.31–0.77，12/7 快取版），GNG 0.54（2026-12-09）；第四階段把最傷門檻定在第一季財測中間值低於 0.44、最好高於 0.60（自算：0.54125 × 0.8 = 0.4330 往上取到分；我的判斷）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20. <span class='num'>35%</span> 投資抵減延長能抵多少：</strong>在美國蓋半導體廠的投資抵減 <span class='num'>35%</span>，帳上應收 <span class='num'>1.635 億</span>，原則上 2026 年底前開工才適用，亞利桑那第二期 2027 年下半年才動工（出處：第三季 10-Q 附註 1、第三季法說會）。要查：第二期預計投資額、若延長能抵多少、若不延長少拿多少。解決條件：國會表決結果與公司在 10-K 或法說會的說法。　補（2026-12-10 第四階段重寫）：S.5809 2026-11-19 提出，到 12/10 還在財政委員會（congress.gov All Actions）；2026-12-09 Nasdaq 倫敦會議執行長說亞利桑那第一期抵稅加 <span class='num'>4 億</span>補助約 <span class='num'>40 億</span>，屬現行法律，延長能多抵多少仍沒人算（StockAnalysis 逐字稿，讀取 2026-12-10）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22. 應付資本支出暴增，第四季現金流出會更大：</strong>9 月底應付資本支出 <span class='num'>4.961 億</span>，2025 年底 <span class='num'>2.435 億</span>，多 <span class='num'>103.7%</span>（自算：4.96129 ÷ 2.43543 − 1；出處：第三季 10-Q PDF 第 6 頁資產負債表）；前九個月資本支出付現 <span class='num'>12.368 億</span>，另有 <span class='num'>4.785 億</span>已入帳還沒付（10-Q 現金流量表補充揭露）。要查：第四季財報的資本支出付現金額和應付資本支出餘額，確認現金是不是比第三季說的再少。解決條件：2027 年 2 月第四季財報。出處：Gemini 壓測回饋 2026-12-10，已對 10-Q。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23. 匯率敏感度：</strong>10-Q 說外幣對美元都升值 <span class='num'>10%</span> 時，前九個月營業利益少約 <span class='num'>1.32 億</span>，等於前九個月營業利益 <span class='num'>5.249 億</span>的 <span class='num'>25.1%</span>（自算：1.32 ÷ 5.24852；出處：第三季 10-Q PDF 第 34 頁市場風險段、第三季新聞稿損益表）。約九成營收是美元，成本多在亞洲貨幣（韓元、台幣等）。要查：每季財報時韓元、台幣對美元升貶多少，和毛利率變化對不對得上。解決條件：持續追蹤，不會一次解決。出處：Gemini 壓測回饋 2026-12-10，已對 10-Q。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">【開頭總評】</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">【一、估值假設與中樞倍數校準】</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">【二、原始財報與法說會裡被輕描淡寫的壞消…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">【三、分母與口徑暗坑】</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">【四、原本的最傷情境夠不夠痛？三層真實跌…</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">【五、下單前行動價位卡（強調買得到、控得…</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ AMKR（Amkor Technology）下單前反方壓力測試報告（Gemini 務實風控版）</h1>
+          <div class="source-chip">來源：AMKR_反方壓力測試_2026-12-10(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）｜驗算聲明：已用程式重算，共 31 條，修正 3 處。</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（4 條）</summary>
+          <ul><li>壓測日期：2026-12-10</li><li>基準股價：32.03 美元（2026-12-09 美東收盤；與 Claude 2026-12-10 報告基準價一致，無空窗期偏離）</li><li>52 週高點：96.68 美元（2026-06-16，現價已自高點大幅回檔 66.9%）</li><li>市值與淨值：市值約 79.37 億美元（2.478 億股）；每股帳面淨值約 19.37 美元（現價約 1.65 倍股價淨值比）</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜【開頭總評】</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告嚴格度評斷：</strong>Claude 2026-12-10 重寫的合理價報告已經相當嚴格且自律。它剔除了 2025 年 AI 熱潮的 <span class='num'>25.31 倍</span>高本益比，直接拿封測景氣循環股的四年中位數 <span class='num'>12.915 倍</span>（<span class='num'>34.51 美元</span>）當中樞，也沒盲從華爾街 <span class='num'>66.5 美元</span>目標價。</li>
+<li><strong class='leadin'>市場已消化的利空：</strong>股價從 6 月高點 <span class='num'>96.68 美元</span>重摔 <span class='num'>66.9%</span> 到 <span class='num'>32.03 美元</span>，已把「2026 年兩次財報不如預期」、「AI 封裝產能規模落後日月光」、「長達數年的蓋廠燒錢期」等舊利空消化大半，壓測不對這些已知缺點重複砍刀。</li>
+<li><strong class='leadin'>原報告偏溫柔與漏看之處：</strong>直翻原始 10-Q 與 10-K 後，發現三個市場容易低估的隱憂：（1）外幣升值 <span class='num'>10%</span> 會直接吃掉四分之一營業利益的匯率脆弱性；（2）全球最低稅負（Pillar Two）已把新加坡減稅紅利吃乾抹淨，且帳上應付所得稅暴增 <span class='num'>216%</span> 等著補繳現金；（3）帳上「還沒付錢的廠房設備帳單（應付資本支出）」暴增 <span class='num'>103.7%</span> 到 <span class='num'>4.96 億美元</span>、在建工程暴增 <span class='num'>181%</span> 到 <span class='num'>7.03 億美元</span>待轉折舊。此外，原報告的最傷情境只讓分母小跌 <span class='num'>7.5%</span>，對封測業高固定成本的歷史跌幅設得偏溫柔。</li>
+<li><strong class='leadin'>操作態度：</strong>【等正常回檔小試】</li>
+</ul>
+<p class='lead-para'>現價 <span class='num'>32.03 美元</span>雖在壓測中樞（<span class='num'>33.40 美元</span>）下方，但離中樞僅剩 <span class='num'>4.3%</span> 空間；2027 年 2 月初第四季財報與第一季淡季財測一旦失手，短線很容易再回測 25～<span class='num'>28 美元</span>。現價賠率不夠甜，不急著追買，耐心等正常震盪拉回 28.0～<span class='num'>30.0 美元</span>（接近 52 週低點 <span class='num'>29.20 美元</span>附近）再分批小倉試單，並嚴守早期紅線。</p>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>【一、估值假設與中樞倍數校準】</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告倍數檢視：</strong>原報告採未來 12 個月預估每股盈餘 <span class='num'>2.67145 美元</span>（2026 Q4 至 2027 Q3 分析師共識），並以 2021～2024 年四年中位數 <span class='num'>12.915 倍</span>定為合理中樞（<span class='num'>34.51 美元</span>），便宜線 <span class='num'>11 倍</span>（<span class='num'>29.39 美元</span>），過熱線 <span class='num'>15 倍</span>（<span class='num'>40.08 美元</span>）。這套邏輯沒有混入景氣狂潮年，大方向合理。</li>
+<li><strong class='leadin'>同業定錨反查：</strong>原報告引用全球最大封測廠日月光（ASX）約 <span class='num'>17.54 倍</span>預估本益比做對照（Amkor <span class='num'>11.99 倍</span>約為其 <span class='num'>0.68 倍</span>）。查核日月光 2026 年 12 月最新現況，股價約 32～<span class='num'>33 美元</span>，並未因踩雷或一次性雜音扭曲倍數，而是受惠 AI 高階封裝（LEAP）與共同封裝光學（CPO）正式量產，未來一年獲利預估大增約 <span class='num'>81%</span>。相較之下 Amkor 未來一年獲利預估僅增 <span class='num'>7.7%</span>，同業定錨完全有效、沒有失真。</li>
+<li><strong class='leadin'>壓測校準中樞：</strong>不為黑臉而大砍，但考量到（1）2027 年實質有效稅率因新加坡減稅紅利縮水與一次性稅益退場將回升至 <span class='num'>19%</span>～<span class='num'>22%</span>；（2）亞利桑那新廠 2027 年將先拖累營業利益率 1～<span class='num'>2 個百分點</span>；（3）在建工程暴增 <span class='num'>181%</span> 即將陸續轉入折舊，我們將壓測中樞微調至 <span class='num'>12.5 倍</span>（對應 <span class='num'>33.40 美元</span>，僅比原報告 <span class='num'>34.51 美元</span>微調 <span class='num'>-3.2%</span>）。</li>
+<li>單純殺倍數試算（假設分母 <span class='num'>2.67145 美元</span>還沒被分析師下修，單純市場不買單殺評價）：</li>
+<li><strong class='leadin'>殺回便宜線 <span class='num'>11.0 倍</span>：</strong><span class='num'>29.39 美元</span>（較現價 <span class='num'>-8.3%</span>）</li>
+<li><strong class='leadin'>殺回 2021 年獲利高段 <span class='num'>10.06 倍</span>：</strong><span class='num'>26.87 美元</span>（較現價 <span class='num'>-16.1%</span>）</li>
+<li><strong class='leadin'>殺回 2022 年升息低谷 <span class='num'>8.83 倍</span>：</strong><span class='num'>23.59 美元</span>（較現價 <span class='num'>-26.4%</span>）</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>【二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）】</h2>
+              <h3 class='st-subhead'>1. <span class='badge tone-red'>未爆新地雷</span> 應付資本支出翻倍至 <span class='num'>4.96 億</span>、在建工程暴增 <span class='num'>181%</span>，第四季現金流出與未來折舊壓力遠比損益表看到的重</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司已經簽下去、買進來但還沒掏現金付帳的設備與廠房帳單高達近 <span class='num'>5 億美元</span>，加上逾 <span class='num'>7 億美元</span>蓋到一半的工程還沒開始提折舊，接下來不只現金流更痛，獲利也會被折舊追著跑。</div></div>
+<ul class='main-list detail-block'>
+<li>前 9 個月現金流量表雖只付了 <span class='num'>12.37 億美元</span>資本支出，但資產負債表上「應付資本支出（還沒付錢的廠房設備帳單）」從去年底的 <span class='num'>2.44 億</span>暴增 <span class='num'>103.7%</span> 到 <span class='num'>4.96 億美元</span>。</li>
+<li>把這筆已發生未付款的差額加回去，前 9 個月實質發生的資本支出已達 <span class='num'>14.89 億美元</span>，遠高於現金帳面數字。</li>
+<li>同時，帳上「在建工程（還沒完工、所以還沒開始扣折舊的廠房設備）」從去年底的 <span class='num'>2.50 億</span>暴增 <span class='num'>181.1%</span> 到 <span class='num'>7.03 億美元</span>，亞利桑那廠還把 <span class='num'>850 萬美元</span>利息資本化（先藏進資產、不當費用扣）。</li>
+<li>這代表 2027～2028 年一旦完工驗收，折舊費用會像海嘯一樣壓進成本裡；如果屆時 AI 以外的手機產能沒填滿，毛利率會立刻承壓。</li>
+</ul>
+<div class='st-source'>出處：AMKR_2026-10-27_10-Q.pdf p6、p9、p18、p30</div>
+<h3 class='st-subhead'>2. <span class='badge tone-red'>未爆新地雷</span> 全球最低稅負（Pillar Two）正式吃光新加坡稅務紅利，帳上應付所得稅暴增 <span class='num'>216%</span> 待補繳</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>以前 Amkor 靠新加坡與韓國減稅壓低稅率的甜頭已經正式結束，未來不只獲利要多吐稅金，前期沒繳出去的現金稅也會在後面追討。</div></div>
+<ul class='main-list detail-block'>
+<li>2025 年新加坡配合全球最低稅負制（Pillar Two，規定跨國大企業在各國實質稅率至少 <span class='num'>15%</span>）開徵國內最低補足稅（QDMTT），單一項目就讓 Amkor 多繳 <span class='num'>1,320 萬美元</span>稅金（拉高稅率 <span class='num'>3.0 個百分點</span>）。</li>
+<li>這導致 Amkor 靠海外減稅省下的利益，從 2024 年的 <span class='num'>3,320 萬美元</span>（貢獻每股盈餘 <span class='num'>0.13 美元</span>）崩跌九成到 2025 年只剩 <span class='num'>310 萬美元</span>（僅剩 <span class='num'>0.01 美元</span>）；而且韓國部分減稅 2025 年已到期，新加坡剩餘優惠也將於 2028 年底歸零。</li>
+<li>更值得注意的是，2026 年前 9 個月帳面稅率只有 <span class='num'>15.1%</span>，但資產負債表上的「應付所得稅」從去年底的 <span class='num'>3,285 萬美元</span>暴增 <span class='num'>216.3%</span> 到 <span class='num'>1.039 億美元</span>，顯示大量稅金還沒實際掏現金繳出。</li>
+<li>除了第四季隱含稅率將跳升至約 <span class='num'>23.6%</span> 之外，2027 年正常化稅率一旦站上 <span class='num'>19%</span>～<span class='num'>22%</span>，就會直接吃掉約 <span class='num'>5%</span>～<span class='num'>8%</span> 的每股盈餘。</li>
+</ul>
+<div class='st-source'>出處：AMKR_2026-02-20_10-K.pdf p78、p79；AMKR_2026-10-27_10-Q.pdf p19、p30</div>
+<h3 class='st-subhead'>3. <span class='badge tone-red'>未爆新地雷</span> 營收九成收美元、四成成本付亞幣，外幣只要升值 <span class='num'>10%</span> 就直接蒸發四分之一營業利益</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>Amkor 的獲利對美元走弱極度脆弱，只要韓元、日圓、台幣等亞洲貨幣反彈，辛苦拉升的毛利率很快就會被匯率吃掉。</div></div>
+<ul class='main-list detail-block'>
+<li>Amkor 有高達 <span class='num'>90%</span> 的營收以美元計價，但生產基地全在亞洲，高達 <span class='num'>40%</span> 的成本與費用（主要是人工與當地製造費用）是用韓元、日圓、台幣與越盾等亞洲貨幣支付。</li>
+<li><strong class='leadin'>10-Q 市場風險敏感度試算白紙黑字寫明：</strong>若所有外幣對美元升值 <span class='num'>10%</span>，光是 2026 年前 9 個月的營業利益就會直接蒸發 <span class='num'>1.32 億美元</span>，相當於砍掉全公司營業利益（<span class='num'>5.25 億美元</span>）的 <span class='num'>25.1%</span>。</li>
+<li>再加上外幣資產負債重估損失 <span class='num'>2,100 萬美元</span>，合計稅前獲利將直接縮水 <span class='num'>1.53 億美元</span>（占稅前獲利 <span class='num'>28.9%</span>）。</li>
+<li>第三季毛利率跌破財測下限（<span class='num'>18.3%</span> 低於下限 <span class='num'>18.5%</span>），匯率逆風就是主因之一，且財務長在法說會明言第四季匯率逆風仍未結束。</li>
+</ul>
+<div class='st-source'>出處：AMKR_2026-10-27_10-Q.pdf p34；Amkor (AMKR) Q3 2026 Earnings Call Transcript.pdf p6、p7</div>
+<h3 class='st-subhead'>4. <span class='badge tone-amber'>已知硬傷／已部分反映</span> 客戶預付款綁了 <span class='num'>2 億美元</span>銀行擔保＋表外採購承諾 <span class='num'>26.88 億</span>＋母公司債務結構次順位</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>客戶先付錢不是白送的，公司得拿銀行額度當擔保、並扛下 12 個月內要付 <span class='num'>26.35 億美元</span>的硬性採購承諾；萬一 AI 需求遞延，流動性壓力會比帳面現金看起來緊得多。</div></div>
+<ul class='main-list detail-block'>
+<li>帳上現金加短期投資雖有 <span class='num'>23.76 億美元</span>，但其中 <span class='num'>13.57 億</span>（<span class='num'>57.1%</span>）鎖在海外子公司（直接分紅匯回美國要扣外國預扣稅與州稅），美國本土可用現金約 <span class='num'>10.20 億美元</span>；另外還有 <span class='num'>2.02 億美元</span>屬於不能隨便動用的「受限現金」（比去年底暴增 <span class='num'>197.6%</span>）。</li>
+<li>公司雖有 <span class='num'>5.48 億</span>合約負債（客戶預付款），但截至 9 月底已開立 <span class='num'>2.0 億美元</span>備用信用狀（SBLC，意思是銀行幫 Amkor 作保，若未如期履約客戶可直接領回錢），未來 12 個月預計收的 <span class='num'>19 億</span>預付款中還有 <span class='num'>2.0 億</span>也要開備用信用狀。</li>
+<li>此外，表外不可取消的採購承諾達 <span class='num'>26.88 億美元</span>（其中 <span class='num'>26.35 億</span>要在 12 個月內支付；另附註 15 揭露建廠工程剩餘承諾 <span class='num'>19.51 億</span>，多數應已包含在前述採購承諾的資本支出項內，不重複加總）。</li>
+<li>債務結構上，已有 <span class='num'>8.46 億美元</span>借款拿子公司廠房設備與股權（<span class='num'>6.00 億美元</span>）做抵押，韓國政府 <span class='num'>1.1 億美元</span>現金補助案也拿不動產做還款抵押，母公司債務（含 <span class='num'>11.5 億</span>可轉債）清償順位全排在子公司債權人之後。</li>
+</ul>
+<div class='st-source'>出處：AMKR_2026-10-27_10-Q.pdf p6、p10、p21、p25、p31、p32</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣</span></h3>
+<h3 class='st-subhead'><strong class='leadin'>1. 沒靠大賣應收帳款粉飾現金流：</strong>非追索權應收帳款出售（Factoring，把客戶帳單打折賣給銀行提前換現金）金額從去年前 9 個月的 <span class='num'>8,870 萬美元</span>大幅縮減 <span class='num'>65.7%</span> 至 2026 年前 9 個月的 <span class='num'>3,040 萬美元</span>，證實管理層沒有在燒錢期透過賣帳單來灌水營業現金流。</h3>
+<div class='st-source'>出處：AMKR_2026-10-27_10-Q.pdf p18、p31</div>
+<h3 class='st-subhead'><strong class='leadin'>2. 財報採純 GAAP 口徑且前 9 個月邊際毛利率高達 <span class='num'>39.5%</span>：</strong>Amkor 不報灌水的 Non-GAAP 調整後每股盈餘，股權激勵（SBC）占營收僅 <span class='num'>0.37%</span> 且已全數扣除；2026 年前 9 個月營收增加 <span class='num'>7.53 億美元</span>、毛利大增 <span class='num'>2.97 億美元</span>，換算新增營收的邊際毛利率高達 <span class='num'>39.5%</span>，證明高附加價值運算與車用起量後的獲利槓桿真實存在。</h3>
+<div class='st-source'>出處：AMKR_2026-10-27_10-Q.pdf p4、p7、p8</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>【三、分母與口徑暗坑】</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1. 自由現金流（FCF）的雙重水分：</strong>扣掉客戶預付款與延繳稅金後，本業實質現金流更緊（屬擴張期過渡，但須嚴防轉為結構性失血）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳面營業現金流看起來翻倍到 <span class='num'>8.68 億</span>，但其中逾兩成是「客戶先墊錢」和「欠稅務局還沒繳」撐出來的，扣掉後本業自由現金流缺口將近 <span class='num'>6 億美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>公司口徑前 9 個月自由現金流為 <span class='num'>-3.19 億美元</span>（加回了賣廠房與補助 <span class='num'>4,939 萬美元</span>）；標準口徑（營業現金流 <span class='num'>8.68 億</span>減資本支出 <span class='num'>12.37 億</span>）為 <span class='num'>-3.68 億美元</span>；再扣掉股權激勵 <span class='num'>2,057 萬美元</span>為 <span class='num'>-3.89 億美元</span>。</li>
+<li>若進一步把前 9 個月「合約負債（預付款）淨增 <span class='num'>1.57 億美元</span>」與「應付所得稅淨增 <span class='num'>7,104 萬美元</span>」這兩項暫時性墊高現金的項目扣除，核心本業營業現金流僅約 <span class='num'>6.41 億美元</span>，扣完資本支出後實質本業自由現金流為 <span class='num'>-5.96 億美元</span>。</li>
+<li><strong class='leadin'>誠實定性：</strong>這屬於亞利桑那與韓國大擴廠期的正常先期投入，不是本業虧損流血；但因為第四季資本支出預計暴衝至約 <span class='num'>12.6 億美元</span>（前三季平均的三倍），2027 年預付款若稍有延遲，帳上現金消耗速度會非常驚人。</li>
+</ul>
+<div class='st-source'>出處：AMKR_2026-10-27_10-Q.pdf p9、p10、p19、p34</div>
+<h3 class='st-subhead'><strong class='leadin'>2. 高檔回購庫藏股與可轉債避險成本：</strong>花 3,233 萬買在 47.68 元高點、股數反增，外加 7,764 萬發債現金成本（屬資本配置警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>一邊負自由現金流借錢蓋廠，一邊在 <span class='num'>47.68 美元</span>高點花錢買回股票，結果買完之後總股數不但沒變少還變多，資本配置紀律欠佳。</div></div>
+<ul class='main-list detail-block'>
+<li>第三季公司花 <span class='num'>3,233 萬美元</span>買回 <span class='num'>67.8 萬股</span>，換算平均回購價高達 <span class='num'>47.68 美元</span>，比現價 <span class='num'>32.03 美元</span>貴了整整 <span class='num'>48.9%</span>。</li>
+<li>同一時間，2026 年前 9 個月因員工股權計畫新發行 <span class='num'>130.4 萬股</span>（扣除稅務扣繳收回 <span class='num'>12.5 萬股</span>與回購 <span class='num'>67.8 萬股</span>），期末流通股數反而從 <span class='num'>2.473 億</span>股淨增加到 <span class='num'>2.478 億</span>股（<span class='num'>+50.1 萬股</span>），等於花 <span class='num'>3,233 萬美元</span>卻「一股都沒淨消滅」。</li>
+<li>另外，2026 年 5 月發行 <span class='num'>11.5 億美元</span>零利率可轉債（換股價 <span class='num'>106.37 美元</span>），帳面看似零利息很便宜，但公司當場掏出 <span class='num'>5,635 萬美元</span>買上限買權（Capped Call，一種防止股價大漲時股權被稀釋的選擇權避險，上限 <span class='num'>139.50 美元</span>）加上 <span class='num'>2,129 萬美元</span>發債手續費，合計 <span class='num'>7,764 萬美元</span>（占募資額 <span class='num'>6.75%</span>）前期現金流出；如今股價跌回 <span class='num'>32 美元</span>，這筆 <span class='num'>5,635 萬美元</span>的避險成本幾乎形同沉沒。</li>
+</ul>
+<div class='st-source'>出處：AMKR_2026-10-27_10-Q.pdf p6、p7、p9、p20</div>
+<h3 class='st-subhead'>3. 存貨暴增 <span class='num'>37.9%</span> 與未開票應收達 <span class='num'>3.30 億</span>，且法說會無人追問（屬成長期備料與製程拉長現象，須追蹤是否轉呆滯）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>存貨增加速度遠超過營收，其中一部分是 300 道工序的 AI 封裝拉長在製品時間，但手機產線也在搬廠，若下季沒跟著出貨消化就會變成庫存包袱。</div></div>
+<ul class='main-list detail-block'>
+<li>截至 9 月底，存貨從去年底 <span class='num'>4.38 億美元</span>跳升至 <span class='num'>6.04 億美元</span>（<span class='num'>+37.9%</span>），總應收帳款升至 <span class='num'>15.11 億美元</span>（<span class='num'>+11.5%</span>），其中已認列營收但還沒開帳單的「未開票應收帳款（Unbilled receivables）」升至 <span class='num'>3.30 億美元</span>（<span class='num'>+12.2%</span>）。</li>
+<li>執行長在第三季法說會 Q&amp;A 坦承，高密度扇出封裝（HDFO）超過 300 道工序，產線在製品（WIP）填滿速度比預期慢，導致運算季增 <span class='num'>25%</span> 低於先前說的約 <span class='num'>30%</span>。這合理解釋了部分存貨墊高，但全場 7 位分析師沒人追問存貨暴增細節，年底 10-K 必須核對是否伴隨跌價損失。</li>
+</ul>
+<div class='st-source'>出處：AMKR_2026-10-27_10-Q.pdf p6、p10；Amkor (AMKR) Q3 2026 Earnings Call Transcript.pdf p9</div>
+<h3 class='st-subhead'>4. 實付現金稅率高於帳面稅率，且應收政府抵減與補助先沖減資產（屬結構性稅率上行警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>過去兩年帳面稅率只有 <span class='num'>15%</span> 上下是靠一次性會計迴轉撐出來的，實際繳給政府的現金稅率本來就比較高；政府 <span class='num'>35%</span> 投資抵減也還沒真的入袋。</div></div>
+<ul class='main-list detail-block'>
+<li>2025 年損益表帳面稅率僅 <span class='num'>15.4%</span>（稅費 <span class='num'>6,850 萬美元</span>），主要是靠一次性迴轉遞延所得稅備抵評價（葡萄牙 982 萬＋美國海外稅額抵減 1,280 萬，合計壓低稅率 <span class='num'>5.1 個百分點</span>）；同年實付現金所得稅高達 <span class='num'>7,572 萬美元</span>（實付現金稅率 <span class='num'>17.0%</span>）。</li>
+<li>帳上已認列「應收 <span class='num'>35%</span> 投資抵減」<span class='num'>1.64 億美元</span>與「應收政府補助」<span class='num'>6,215 萬美元</span>（合計 <span class='num'>2.26 億美元</span>，先沖減了廠房帳面價值），但美國 CHIPS 法案 <span class='num'>4.07 億</span>補助至今一毛錢還沒拿到，且 <span class='num'>35%</span> 投資抵減延長法案 S.5809 仍卡在國會，若年底開工大限未延長，亞利桑那第二期（2027 年下半年動工）將面臨無法抵稅的成本缺口。</li>
+</ul>
+<div class='st-source'>出處：AMKR_2026-02-20_10-K.pdf p78、p79；AMKR_2026-10-27_10-Q.pdf p10、p11、p31</div>
+<h3 class='st-subhead'><strong class='leadin'>5. 企業價值（EV）口徑校正：</strong>納入融資租賃後，真實淨負債並非近乎零</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>把融資租賃負債算進去後，Amkor 的總債務其實達 <span class='num'>26.57 億美元</span>（面額口徑），並非毫無負債壓力。</div></div>
+<ul class='main-list detail-block'>
+<li>原報告以借款帳面值 <span class='num'>24.67 億</span>減去現金與短期投資 <span class='num'>23.76 億</span>，得出淨負債 <span class='num'>0.91 億</span>、EV <span class='num'>80.28 億美元</span>；但 10-Q 另有短期融資租賃負債 <span class='num'>4,384 萬美元</span>與長期融資租賃負債 <span class='num'>1.177 億美元</span>（合計 <span class='num'>1.62 億美元</span>）。</li>
+<li>若以借款面額 <span class='num'>24.96 億</span>加上融資租賃 <span class='num'>1.62 億</span>，真實總債務達 <span class='num'>26.57 億美元</span>，真實淨負債約 <span class='num'>2.81 億美元</span>（EV 約 <span class='num'>82.19 億美元</span>，與 StockAnalysis 同口徑的 <span class='num'>82.73 億美元</span>高度接近）。</li>
+</ul>
+<div class='st-source'>出處：AMKR_2026-10-27_10-Q.pdf p6、p10、p19</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>【四、原本的最傷情境夠不夠痛？三層真實跌幅】</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史景氣反轉對照：</strong>原報告最傷情境只假設 2027 Q1 掉到 <span class='num'>0.34 美元</span>、其他三季不動（分母僅下修 <span class='num'>7.5%</span> 到 <span class='num'>2.47 美元</span>），算出 24.85～<span class='num'>27.17 美元</span>（<span class='num'>-15.2%</span> 到 <span class='num'>-22.4%</span>）。但回看 Amkor 上一輪真實景氣反轉（2022 → 2023）：營收雖只衰退 <span class='num'>8.3%</span>，但因折舊與人工固定成本沉重，毛利率從 <span class='num'>18.8%</span> 摔到 <span class='num'>14.5%</span>，每股盈餘直接腰斬 <span class='num'>53.1%</span>（從 3.11 摔到 <span class='num'>1.46 美元</span>）。可見一旦景氣或利用率轉弱，原報告只砍 <span class='num'>7.5%</span> 分母確實偏溫柔。</li>
+<li>以下以現價 <span class='num'>32.03 美元</span>為基準，同步標註「從 52 週高點 <span class='num'>96.68 美元</span>累計跌幅」，用程式算出三層真實壓力情境：</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>1. 中度反轉：</strong><span class='num'>24.68 美元</span>（較現價 <span class='num'>-22.9%</span>，較高點累計 <span class='num'>-74.5%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設條件：</strong>2027 Q1 淡季不如預期，加上全年有效稅率回升至約 <span class='num'>20%</span> 與亞利桑那開辦費用拖累，未來 12 個月每股盈餘下修 <span class='num'>12%</span> 至 <span class='num'>2.35 美元</span>；市場倍數殺回景氣高段折價區 <span class='num'>10.5 倍</span>。</li>
+<li><strong class='leadin'>觸發機率：</strong>中高。只要 2027 年 2 月初 Q1 財測低於 <span class='num'>0.44 美元</span>或 2027 年毛利率受匯率與越南 SiP 拖累，就可能觸發。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 標準循環修正：</strong><span class='num'>19.80 美元</span>（較現價 <span class='num'>-38.2%</span>，較高點累計 <span class='num'>-79.5%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設條件：</strong>手機與消費電子持續疲弱、AI 運算成長低於公司喊的 <span class='num'>30%</span>，加上在建工程轉折舊與亞洲貨幣升值，毛利率掉回 <span class='num'>15.5%</span>～<span class='num'>16%</span>，未來 12 個月每股盈餘下修 <span class='num'>22%</span> 至 <span class='num'>2.08 美元</span>；倍數殺回 2021～2022 年均值 <span class='num'>9.5 倍</span>（逼近每股淨值 <span class='num'>19.37 美元</span>）。</li>
+<li><strong class='leadin'>觸發機率：</strong>中。若 AI 伺服器溢出訂單多被日月光搶走、同時蘋果新機節奏拖累通訊，這是最真實的標準修正位。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3. 戴維斯雙殺（極端尾部風險）：</strong><span class='num'>14.63 美元</span>（較現價 <span class='num'>-54.3%</span>，較高點累計 <span class='num'>-84.9%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設條件：</strong>全球 AI 資本支出降溫引發半導體全面庫存修正（類似 2023 年），未來 12 個月每股盈餘大砍 <span class='num'>38%</span> 至 <span class='num'>1.66 美元</span>；同時股價重挫逼近金家質押（<span class='num'>1,671 萬股</span>借 <span class='num'>2.5 億美元</span>）心理警戒線引發籌碼恐慌，倍數殺回 2022 年低谷 <span class='num'>8.83 倍</span>（對應 <span class='num'>0.76 倍</span>股價淨值比）。</li>
+<li><strong class='leadin'>觸發機率：</strong>低。屬於系統性崩盤或 AI 泡沫破裂時的極端尾部情境，但必須納入部位上限考量。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>【五、下單前行動價位卡（強調買得到、控得住）】</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>現在買不買（賠率與操作態度）：</strong>【等正常回檔小試】</li>
+</ul>
+<p class='lead-para'>現價 <span class='num'>32.03 美元</span>往上到壓測中樞 <span class='num'>33.40 美元</span>僅 <span class='num'>+4.3%</span>、到過熱賣區下緣 <span class='num'>40.00 美元</span>為 <span class='num'>+24.9%</span>；但往下到中度反轉 <span class='num'>24.68 美元</span>有 <span class='num'>-22.9%</span> 空間、標準修正 <span class='num'>19.80 美元</span>有 <span class='num'>-38.2%</span> 空間。</p>
+<p class='lead-para'>雖然股價已從高點摔掉 <span class='num'>66.9%</span> 不算貴，但 2027 年 2 月初第四季財報與第一季淡季財測即將攤牌，短線往上空間被新廠折舊與稅率壓住，往下卻有淡季與匯率考驗。現階段不追價（若原本已有持股，先按兵不動、不急著加碼），等正常震盪拉回試單區再出手。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>壓測後的雙軌進場區（嚴守由下往上：</strong>恐慌加碼 &lt; 壓測試單 &lt;= 壓測中樞 &lt; 過熱賣）：</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1. 可觸及的試單區（正常震盪買得到）：</strong>28.00 ～ <span class='num'>30.00 美元</span></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>推導與位置：</strong>對應校準分母 <span class='num'>2.67145 美元</span>的 10.5 ～ <span class='num'>11.2 倍</span>，正好落在原報告便宜線（<span class='num'>29.39 美元</span>）與 52 週低點（<span class='num'>29.20 美元</span>）一帶。</li>
+<li><strong class='leadin'>歷史可達性：</strong>離現價 <span class='num'>32.03 美元</span>僅低 <span class='num'>6.3%</span> ～ <span class='num'>12.6%</span>。AMKR 單日經常震盪 <span class='num'>5%</span>～<span class='num'>8%</span>，過去一個月內盤中就曾逼近 <span class='num'>30.36 美元</span>，屬於正常回檔非常容易碰到的區間。</li>
+<li><strong class='leadin'>建議節奏：</strong>分批小試目標倉位的 1/4 ～ 1/3，絕不一次打滿；進場後嚴守下方早期紅線，中紅線就減碼或撤退。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>2. 極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>22.00 ～ <span class='num'>25.00 美元</span></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>推導與位置：</strong>對應中度反轉（<span class='num'>24.68 美元</span>）向下延伸至 8.2 ～ <span class='num'>9.4 倍</span>（約 1.14 ～ <span class='num'>1.29 倍</span>股價淨值比），已提前把 2027 淡季失速、稅率跳升與折舊壓力全算進去，屬於市場恐慌錯殺才看得到的撿屍加碼區，不當成首次進場前提。</li>
+<li><strong class='leadin'>壓測校準中樞：</strong><span class='num'>33.40 美元</span>（<span class='num'>12.5 倍</span>，較原報告 <span class='num'>34.51 美元</span>微調 <span class='num'>-3.2%</span>）。</li>
+<li><strong class='leadin'>兩種賣出時機：</strong></li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1. 賺錢賣（過熱分批出場區）：</strong>40.00 ～ <span class='num'>44.00 美元</span></p>
+<ul class='main-list detail-block'>
+<li>對應 15.0 ～ <span class='num'>16.5 倍</span>（逼近五年中位數 <span class='num'>15.77 倍</span>＝<span class='num'>42.13 美元</span>與原報告過熱線 <span class='num'>40.08 美元</span>）。除非 2027 年 Amkor 獲利成長率證實能追上日月光，否則到此區間建議分批獲利了結。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>2. 認錯／避險賣（早期先跑紅線，按時間排序，中線就減碼或撤退）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>紅線 1（2026-12-31 ～ 2027-01-03 國會大限）：</strong>美國 <span class='num'>35%</span> 半導體投資抵減延長法案 S.5809 未通過且國會休會，且公司隨後未確認亞利桑那第二期可適用現行抵稅，代表美國廠實際自籌成本將大增。</li>
+<li>紅線 2（2027-02-04 日月光財報 ＋ 2027-02-08 AMKR 第四季財報）：AMKR 給出的 2027 Q1 每股盈餘財測中間值低於 <span class='num'>0.44 美元</span>（跌破淡季防線），或 Q4 毛利率連兩季低於財測下限（低於 <span class='num'>18.0%</span>），或運算營收未達季增一成（低於 <span class='num'>5.69 億美元</span>）且同時日月光持續上修 AI 封裝展望。</li>
+<li><strong class='leadin'>紅線 3（2027-02-08 2027 年財測與資本支出）：</strong>2027 年亞利桑那新廠對營業利益率拖累擴大至超過 <span class='num'>2 個百分點</span>，或 2027 年資本支出財測遠超預付款進度、迫使管理層改口需要新增舉債或增資。</li>
+<li><strong class='leadin'>紅線 4（2027 年 2 月下旬 10-K 申報與隨時籌碼線）：</strong>年底存貨續增超過 <span class='num'>6.5 億美元</span>且伴隨存貨跌價損失、預付款入帳落後導致可用現金明顯縮水，或股價跌破 <span class='num'>25 美元</span>時出現金家質押（<span class='num'>1,671 萬股</span>）相關的 13D 修正減持申報。</li>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_AMKR_qa_v2';
+  const TOTAL_QA = 23;
+  const TICKER = 'AMKR';
+  const VAL_META = {"current": 32.03, "cheap": 29.39, "mid": 34.51, "hot": 40.08, "label": "合理偏便宜", "note": "中樞採不含 2025 AI 熱潮年的四年中位數 12.92 倍（非 5 年 15.77 倍）；若獲利打七五折，現價即落入過熱區", "scenarios": [{"name": "最傷情境 (10.1–11x)", "price": "$24.85–27.17", "diff": "-15.2%~-22.4%", "tone": "red"}, {"name": "便宜線 (11.0x)", "price": "$29.39", "diff": "-8.2%", "tone": "blue"}, {"name": "合理中樞 (12.92x)", "price": "$34.51", "diff": "+7.7%", "tone": "blue"}, {"name": "最好情境 (15.77x)", "price": "$43.06", "diff": "+34.4%", "tone": "green"}, {"name": "華爾街目標中位", "price": "$66.50", "diff": "+107.6%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 32.03, "panic_low": 22, "panic_high": 25, "entry_low": 28, "entry_high": 30, "mid": 33.4, "sell_low": 40, "sell_high": 44};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
