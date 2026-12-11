@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>APP 投資研究閱讀儀表板｜AppLovin Corporation</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="AEHR.html" >AEHR — Aehr Test Systems</option><option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="APP.html" selected>APP — AppLovin Corporation</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" >SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">APP</span>
+        <span class="co-name">AppLovin Corporation</span>
+        <span class="badge tone-blue" id="hdrZoneBadge">合理偏便宜</span>
+        <span class="co-sub">手機遊戲與電商 AI 廣告引擎龍頭（MAX 拍賣場＋Axon 演算法）｜2026-12-10（含 12-12 壓測）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (6)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (35)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">基準股價（12/9 收盤）</div>
+          <div class="kpi-val">$437.00</div>
+          <div class="kpi-sub">離 52 週高點 $738.01 差 40.8%｜距中樞 +10.8%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">$21.85 億</div>
+          <div class="kpi-sub">年增 55.5%｜超預測上限約 $1 億</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">毛利率 / 營業利益率</div>
+          <div class="kpi-val">89.0% / 78.2%</div>
+          <div class="kpi-sub">每 100 元營收留 78 元營業利益（Q3）</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">自由現金流（2026 前三季）</div>
+          <div class="kpi-val">$35.69 億</div>
+          <div class="kpi-sub">占營收 60.0%｜實付現金稅暴增至 $9.26 億</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">22.77 倍</div>
+          <div class="kpi-sub">分母共識 EPS $19.19（年增預估約 28%）</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">實質淨借款</div>
+          <div class="kpi-val">$3.76 億</div>
+          <div class="kpi-sub">現金 $31.74 億對債券 $35.5 億（2029 年起到期）</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$437.00</span>
+            <span class="badge tone-amber" id="valZoneBadge">合理偏便宜</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $437.00</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $411.62</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$484.26</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $556.90</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:31.1%">
+          <div class="pin-tag" id="valCurPinTag">現價 $437.00</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:23.2%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:45.5%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:31.4%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:23.2%">$411.62</div>
+        <div class="ruler-tick mid-tick" style="left:45.9%">▲ 中樞 $484.26</div>
+        <div class="ruler-tick" style="left:68.6%">$556.90</div>
+      </div>
+      <div class='val-note'>中樞採 Meta 每 1% 營收成長價錢換算的 25.23 倍（分析師目標價僅隱含約 19.18 倍）；若獲利打七五折，現價即落入過熱區</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (14–18x)</div>
+              <div class="sc-price">$240 – $309</div>
+              <div class="sc-diff">-29%~-45%</div>
+            </div>
+            
+            <div class="sc-item tone-amber">
+              <div class="sc-name">目標價換算 (19.18x)</div>
+              <div class="sc-price">$368.11</div>
+              <div class="sc-diff">-15.8%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (25.23x)</div>
+              <div class="sc-price">$484.26</div>
+              <div class="sc-diff">+10.8%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (25.2–28.4x)</div>
+              <div class="sc-price">$533 – $600</div>
+              <div class="sc-diff">+22%~+37%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（現價已略高於校準中樞且短線急彈 65%，不追高）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-11 收盤 $448.53（原報告 12/9 $437.00）｜距 52 週高點 $738.01 仍回檔 39.2%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$280–$320</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$365–$405</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$441.40</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$530–$580+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:54.9%">
+          <div class="pin-tag" id="stCurPinTag">現價 $448.53</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:9.1%"></div>
+          <div class="r-zone r-panic" style="width:10.9%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:12.2%"></div>
+          <div class="r-zone r-cheap" style="width:10.9%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:33.9%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:23.0%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:14.5%">$280–320</div>
+        <div class="ruler-tick green-tick" style="left:37.6%">$365–405</div>
+        <div class="ruler-tick mid-tick" style="left:52.9%">▲ 中樞 $441.40</div>
+        <div class="ruler-tick red-tick" style="left:77.0%">$530+</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$280 – $320</div>
+          <div class="az-sub">對應中度反轉 $310.9｜崩盤撿屍備案（-29%~-38%）</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$365 – $405</div>
+          <div class="az-sub">19.0–21.1x｜投入 1/4~1/3 倉，對齊華爾街隱含 19.2x 錨點</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$441.40</div>
+          <div class="az-sub">23.0x｜較原中樞微調 -8.9%（扣演算法與治理官司折價）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$530 – $580</div>
+          <div class="az-sub">27.6–30.2x｜涵蓋原過熱線 $556.9 與小摩目標價 $525 上方</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$310.90</strong>
+          <span class="crash-diff">現價 -30.7%（高點 -57.9%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$236.00</strong>
+          <span class="crash-diff">現價 -47.4%（高點 -68.0%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$161.20</strong>
+          <span class="crash-diff">現價 -64.1%（高點 -78.2%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>實付現金所得稅前三季暴增 <span class='num'>4.5 倍</span>至 <span class='num'>$9.26 億</span>，新加坡租稅優惠被全球最低稅負侵蝕且將於 2028 年 6 月到期。</li><li>2025 年高點授予 <span class='num'>$4.1 億</span>市值門檻績效股（<span class='num'>3,000 億</span>～1 兆美元），即使未達標也無法回沖，鎖死未來研發股酬費用。</li><li>Q3 帳面 EPS <span class='num'>$4.30</span> 含私募基金未實現增值（稅後約 <span class='num'>$0.116</span>），占超預期幅度 <span class='num'>44.5%</span>；前九月安裝總量年減 <span class='num'>7%</span> 全靠漲價硬撐。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>新一代 Axon AI 模型僅部分上線，Q3 營收即超預測上限約 <span class='num'>1 億美元</span>（<span class='num'>$21.85 億</span>，年增 <span class='num'>55.5%</span>），資料中心邊際算力成本每多 1 元營收僅增約 5 分錢。</li><li>獲利與現金流遠勝同業：Q3 營業利益率 <span class='num'>78.2%</span>（Unity <span class='num'>16.2%</span>、Liftoff <span class='num'>43.7%</span>），在 iPhone 手遊廣告第三方排名第一且分數高出第二名 Unity <span class='num'>82%</span>。</li><li>電商自助平台 AppLovin Ads 於 6 月底全面開放後，Q3 消費類廣告主花費年增三位數、季增兩位數；分析師估電商目前僅占營收約一成，長期空間仍大。</li><li>輕資產高現金轉化（前三季把八成自由現金流用於買回庫藏股，流通股數年減 <span class='num'>2.1%</span>），且帳上現金 <span class='num'>$31.74 億</span>無受限、2029 年底前無到期債務。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>公司不拆遊戲與電商營收、不給抽成比例與關鍵指標；放空機構 Culper 12/8 指控約 <span class='num'>65%</span> 電商追蹤碼網站可疑，且 Q1 電商將進入傳統淡季。</li><li>成長 <span class='num'>100%</span> 靠單一演算法漲價硬撐：2026 前九個月安裝總量其實年減 <span class='num'>7%</span>，全靠每次安裝淨收入年增 <span class='num'>68%</span> 撐起，且合約隨時可取消、受制蘋果與 Google 規則。</li><li>多線官司未爆彈：聖地牙哥郡兒童廣告案（要求禁制令與罰款）、荷蘭隱私訴訟、兩件證券集體訴訟與 Unity 仲裁均未判決，且 10-Q 尚未提列任何損失準備。</li><li>公司治理對小股東不友善：大股東握約 <span class='num'>67%</span> 投票權（B 股一票抵 20 票），未開股東會即強行將註冊地遷往對董事保護較寬的內華達州，並放棄陪審團。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-13</div><div class="tl-event">註冊地遷往內華達州最早生效日（待公司確認）</div></div><div class="tl-item"><div class="tl-date">2027-01-28</div><div class="tl-event">Meta 第四季財報（觀察 iPhone 廣告競價壓力，估）</div></div><div class="tl-item"><div class="tl-date">2027-02-11</div><div class="tl-event">AppLovin 與 Unity 第四季財報（關鍵看 Q1 指引，估）</div></div><div class="tl-item"><div class="tl-date">2027-03-05</div><div class="tl-event">Liftoff 第四季財報（估）</div></div><div class="tl-item"><div class="tl-date">待法院裁定</div><div class="tl-event">Brownback 證券集體訴訟駁回動議書面裁定</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>AppLovin 是手機遊戲買廣告最離不開的 AI 廣告機器，很會賺錢，但營收幾乎全押在一套演算法上。好消息是最新一季營收年增 <span class='num'>55.5%</span>，每 100 元營收留下 78 元營業利益。壞消息一是大股東握約三分之二投票權，沒開股東會就決定把公司搬到內華達州。壞消息二是兒童廣告、證券詐欺等官司結果未定。之後算合理價時，可以給它高成長公司的本益比（股價是每股盈餘的幾倍），但要替治理和官司打折。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>AppLovin（APP）這次和 Unity（U）、Liftoff（LFTO）比，兩家都跟它搶同一塊生意：手機 app 的廣告主花錢買新用戶下載和付費。逐項比大多是贏：對 Unity 四勝一平一輸，對 Liftoff 五勝一平。好消息是第三方排名它在 iPhone 手遊廣告第一；每 100 元營收它留 78 元營業利益，Unity 只留 16 元。壞消息是相對的：AppLovin 最近一季營收年增 <span class='num'>55.5%</span>，本身不差，但 Unity 扣掉已關掉和賣掉的業務後，廣告營收長了 <span class='num'>90%</span>；兩家還在打仲裁。第四階段給 AppLovin 的倍數不該比 Unity 低，但 Unity 在追，也不該再往上加碼。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這一季讓我對 AppLovin 的看法變好一點，但 12 月多了一個疑點。好消息是營收比自己的預測上限多 <span class='num'>1 億美元</span>，主要靠遊戲廣告。要注意的是第四季預測只比第三季多 <span class='num'>8%</span> 到 <span class='num'>10%</span>，去年同期多 <span class='num'>18%</span>。12 月 8 日放空機構 Culper（賭股價下跌的機構）說，裝它電商追蹤碼的網站約六成五可疑，但沒算出占多少營收，公司也不拆電商營收，兩邊都驗不了。算合理價時可用財報後調高的獲利預估，但不該因一季好就給太高的本益比。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>AppLovin 重算後落在合理偏便宜：</strong>12 月 9 日收盤 <span class='num'>437.00 美元</span>，是未來一年預估獲利的 <span class='num'>22.77 倍</span>。三區是便宜低於 <span class='num'>411.62 美元</span>、合理 411.62 到不到 556.90（中樞 484.26）、過熱 556.90 以上，比 11 月 30 日那版各低 52 到 <span class='num'>70 美元</span>，主要是換了定中樞的方法。推高價格的是 2027 年獲利預估還長約 <span class='num'>28%</span>；壓低的是電商新客戶被放空機構質疑、第一季電商會變淡。三區的前提是中樞照 Meta 每 <span class='num'>1%</span> 營收成長付的價錢，給 <span class='num'>25.23 倍</span>。這是粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>APP 快速看懂　第1階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：APP_快速看懂_第1階段_2026-11-30.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-30，股價用 11/27 收盤 399.21 美元；11/30 盤前零星成交約 406 美元。2026-12-09 只更新 Criteo 和搬到內華達州的進度，其他沒重查）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>AppLovin 是手機遊戲買廣告最離不開的 AI 廣告機器，很會賺錢，但營收幾乎全押在一套演算法上。好消息是最新一季營收年增 <span class='num'>55.5%</span>，每 100 元營收留下 78 元營業利益。壞消息一是大股東握約三分之二投票權，沒開股東會就決定把公司搬到內華達州。壞消息二是兒童廣告、證券詐欺等官司結果未定。之後算合理價時，可以給它高成長公司的本益比（股價是每股盈餘的幾倍），但要替治理和官司打折。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>AppLovin（代號 APP）是創辦人 Adam Foroughi 等人在矽谷創立的手機廣告公司（2011 年 7 月登記，官網寫 2012 年創立），靠幫 app 找使用者起家。2018 年起它陸續買下或投資十多個遊戲工作室，包括 2020 年 5 月花 <span class='num'>3.29 億美元</span>買下遊戲公司 Machine Zone，它的代表作是Game of War（一款戰爭策略手遊）。其中 <span class='num'>2.87 億美元</span>是付給 Machine Zone 債主的現金，其餘多是認股權證（日後能用約定價格買股票的權利）。目的不是當遊戲公司，而是用自家遊戲的資料訓練廣告模型。2021 年 4 月以每股 <span class='num'>80 美元</span>上市。上市前一年（2020 年），營收 <span class='num'>51%</span> 來自玩家在自家遊戲裡付費，<span class='num'>49%</span> 來自廣告軟體，所以當時它被看成半個遊戲公司。</p>
+<p class='body-para'>它像一個大型拍賣場的主人，同時還派出全場最會估價的買家。拍賣場叫 MAX，遊戲開發商把廣告位放上來，各家廣告網路即時出價；最會估價的買家叫 Axon，是它自己的 AI 推薦引擎。</p>
+<p class='body-para'>第一個大轉折在 2023 年。公司推出重寫的 Axon 2.0，廣告主花錢的回收變好，預算一路加碼，營收（公司賣東西收到的錢）和利潤率一起跳上去。第二個轉折是 2025 年 6 月，它把十個遊戲工作室賣給 Tripledot，拿約 <span class='num'>4 億美元</span>現金加 Tripledot 約 <span class='num'>20%</span> 股權，從此只做廣告。同年 9 月 22 日它被選進 S&amp;P 500（美國五百家大公司組成的股價指數）。</p>
+<p class='body-para'>2026 年股價坐了雲霄飛車。1 月 20 日，放空研究機構 CapitalWatch 發報告，指控股東 Hao Tang（報告稱他是大股東；他不在創辦人那群握投票權的股東名單裡）透過 AppLovin 替東南亞詐騙集團洗錢，股價三個交易日跌約 <span class='num'>15%</span>。公司否認並寄存證信函要求撤回，CapitalWatch 2 月初道歉撤回洗錢指控，2 月 9 日股價漲近 <span class='num'>15%</span>，這件事算告一段落。2 月 12 日第四季財報其實超出預期，股價卻一天跌 <span class='num'>19.7%</span>，因為市場擔心 Google 的 AI 造遊戲工具會讓遊戲變多變便宜，也擔心 Meta、Google 搶客戶。8 月 6 日第二季營收沒達到公司自己預測區間的中間值，股價再跌 <span class='num'>19.66%</span>。執行長說是自家模型改善晚到季底之後，後來形容「是我們自己失誤」。10 月 30 日收盤 <span class='num'>228.50 美元</span>，比一年內最高收盤 <span class='num'>733.60 美元</span>少了約 <span class='num'>69%</span>。11 月 4 日公布第三季，營收比公司預測的上緣多出約 <span class='num'>1 億美元</span>，11 月 5 日股價大漲 <span class='num'>31.04%</span>。</p>
+<p class='body-para'>查詢日 2026 年 11 月 30 日（台北晚上 9 點），最新收盤是 11 月 27 日的 <span class='num'>399.21 美元</span>；11 月 30 日美股開盤前零星成交約 <span class='num'>406 美元</span>，成交量很少，開盤後可能差很多。今年以來股價仍跌 <span class='num'>40.75%</span>。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>營收很會長，但結構很單純，等於一套演算法加上廣告主能隨時抽走的預算。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>幾乎全部營收來自 Axon 一台機器：</strong>年報（10-K，每年交給美國證管會的完整財報）說，營收「幾乎全部」來自 Axon（它的 AI 廣告引擎）廣告管理平台。AppLovin 只把自己留下的那份算營收，付給放廣告的遊戲開發商的錢不算。廣告主先設定想要的投報率（每花 1 元廣告要回收多少），Axon 再去別人的遊戲裡找最可能下載並付費的人，廣告通常是關卡之間的全螢幕影片。最新一季（2026 年第三季）營收 <span class='num'>21.85 億美元</span>，年增 <span class='num'>55.5%</span>，季增 <span class='num'>13.6%</span>；2025 全年 <span class='num'>54.81 億美元</span>。</li>
+<li><strong class='leadin'>漲價比衝量多：</strong>第三季營收的成長，主要是每次安裝的淨收入年增 <span class='num'>55%</span>，安裝次數只多 <span class='num'>2%</span>。換成日常的說法，去年 AppLovin 每帶來一次下載收 100 元（扣掉付給遊戲開發商的錢之後自己留下的），今年收 155 元。兩個數字相乘約 <span class='num'>58%</span>，比營收年增 <span class='num'>55.5%</span> 高一點，季報沒說明差在哪。執行長的解釋是，Axon 找來的玩家更值錢，廣告主在同樣的投報率目標下願意出更高價。真實客戶例子是買走它遊戲部門的 Tripledot，前三季在 AppLovin 上買廣告付了 <span class='num'>4,470 萬美元</span>。</li>
+<li><strong class='leadin'>遊戲是主力，電商剛起步，占比都沒揭露：</strong>財報只有一個部門，遊戲和電商品牌（公司叫 consumer）各占多少「財報未單獨揭露」。管理層說第三季遊戲營收年增近 <span class='num'>50%</span>，電商品牌廣告主的花費年增三位數、季增兩位數。摩根大通分析師估 2026 全年營收約 <span class='num'>83 億美元</span>，其中電商品牌只有 <span class='num'>8.44 億美元</span>，約一成，這是分析師估計，公司沒證實。</li>
+<li><strong class='leadin'>美國和海外各一半，美國年增較快，海外季增較快：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>美國：</strong>第三季營收 <span class='num'>10.98 億美元</span>，占 <span class='num'>50.3%</span>，年增 <span class='num'>59.6%</span>，季增 <span class='num'>11.0%</span>。</li>
+<li><strong class='leadin'>其他地區：</strong><span class='num'>10.87 億美元</span>，年增 <span class='num'>51.5%</span>，季增卻有 <span class='num'>16.3%</span>。</li>
+<li>執行長在法說會說，新裝上它追蹤程式（電商網站埋的、記錄誰看了廣告後下單的小程式）的電商網站多來自亞太；公司沒有說明海外這季長得較快的原因。</li>
+</ul>
+<li><strong class='leadin'>幾乎沒有固定、會重複進帳的收入：</strong>公司寫明幾乎所有客戶合約都能隨時取消，另外三塊小生意的金額都沒揭露：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>MAX（它的廣告拍賣平台）：</strong>向在裡面出價的廣告網路照成交金額抽成。</li>
+<li><strong class='leadin'>Adjust（幫廣告主算哪則廣告帶來使用者的分析工具）：</strong>收年費訂閱。</li>
+<li><strong class='leadin'>Wurl（連網電視的串流發行與廣告平台）：</strong>也有收入。</li>
+</ul>
+</ul>
+<p class='lead-para'>景氣變差時，沒有長約或大塊訂閱可以撐住營收。</p>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>AppLovin 夾在雲端機房、遊戲開發商和想買玩家的廣告主中間，自己開拍賣場又自己下場出價，整條路都受蘋果和 Google 的規則管。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游是雲端機房和遊戲開發商：</strong>營收成本主要是資料中心費用。第三季營收成本 <span class='num'>2.41 億美元</span>，其中資料中心費用 <span class='num'>1.95 億美元</span>，大多付給外部雲端業者。另一個上游是願意在遊戲裡放廣告的開發商，它們用 MAX（它的廣告拍賣平台）把廣告位拍賣出去。</li>
+<li><strong class='leadin'>下游是想買玩家的廣告主：</strong>主要是手機遊戲公司，現在加上電商和品牌。執行長的原話是每家手機遊戲公司「大概都已經在用」，電商客戶卻還很少。</li>
+<li><strong class='leadin'>整條路都踩在蘋果和 Google 的地盤：</strong>遊戲要經過蘋果的 App Store（蘋果的 app 商店）和 Google Play（Google 的 app 商店）才能下載，兩家改規則就會影響廣告追蹤。公司在 10-Q（每季交給美國證管會的季報）把「幾乎只在手機 app 生態」列為集中風險。</li>
+<li><strong class='leadin'>Google 自己也賣 app 廣告：</strong>廣告追蹤公司 AppsFlyer 2026 年的排名（2025 年 4 月到 2026 年 6 月、近 2.5 萬個 app 的 <span class='num'>272 億</span>次安裝，綜合帶來的安裝量和廣告主加碼速度排名，不是營收市占）：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Android（Google 的手機作業系統）手遊：</strong>第一 Google，第二 AppLovin，第三 Meta。Google 的分數是第二名的兩倍多，AppsFlyer 沒寫原因。</li>
+<li><strong class='leadin'>iPhone 手遊：</strong>第一 AppLovin，第二 Unity，第三 Mintegral（另一家手遊廣告平台）。AppLovin 的分數比第二名高 <span class='num'>82%</span>，AppsFlyer 引公司說法，歸功於 Axon 2.0 不靠蘋果給每支 iPhone 的廣告識別碼也能投準。</li>
+<li>蘋果只在 App Store 搜尋結果賣廣告，在 iPhone 手遊排第 4，不在別人的遊戲裡插廣告，所以它對 AppLovin 的影響主要是訂規則，不是搶生意。</li>
+</ul>
+</ul>
+<p class='lead-para'><strong class='leadin'>比喻回到拍賣場：</strong>AppLovin 既當拍賣場主人，又派自己的買家下場。好處是看得到最多成交資料，壞處是賣家和其他買家都在提防它，它和 Unity 的糾紛就是這樣來的（細節見第 5 題地雷第五項）。</p>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>定價權有數字撐著，但它建在「演算法要一直贏」上，不是建在合約或專利上。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>主要對手四家，有的同時是夥伴：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Unity（代號 U）：</strong>在手機遊戲買玩家的廣告上和它正面打，同時又是夥伴，Unity 的廣告系統也在 MAX（它的廣告拍賣平台）裡出價。原因是很多遊戲開發商用 MAX 管自己的廣告位，每次要播廣告都由 MAX 即時問各家廣告網路出多少、價高者得；Unity 要替它的廣告主買到這些遊戲的廣告位，就得進 MAX 排隊出價，像賣家都把貨放在同一個拍賣場，買家再不喜歡場主也得進場。Unity 在季報寫，它廣告事業大部分營收是透過 MAX 成交的，它是照 2021 年和 AppLovin 簽的出價協議接進 MAX，失去這個管道會重大傷害它的生意。所以 Unity 越強，就越是在 AppLovin 自家拍賣場裡跟 Axon 搶錢。路透 11 月 5 日報導，私募基金 Silver Lake 和沙烏地主權基金 PIF 洽談以約 <span class='num'>250 億美元</span>收購 Unity，Unity 沒證實。</li>
+<li><strong class='leadin'>Liftoff（代號 LFTO）：</strong>app 效果廣告公司，上市說明書直接點名 AppLovin 是對手。</li>
+<li><strong class='leadin'>Meta 和 Google：</strong>搶的是 app 下載和電商廣告預算，但年報也說它們是 AppLovin 的夥伴和客戶。</li>
+</ul>
+</ul>
+<p class='lead-para'>四家的營收和利潤留到第二階段比。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>有數字證據的護城河是定價：</strong>帳面毛利率（營收扣掉直接成本後剩下的比例，照會計規定算、沒調整過）最近四季沒有連續下滑：</li>
+<ul class='sub-list'>
+<li>2025 年第四季 <span class='num'>88.9%</span></li>
+<li>2026 年第一季 <span class='num'>88.9%</span></li>
+<li>2026 年第二季 <span class='num'>88.3%</span></li>
+<li>2026 年第三季 <span class='num'>89.0%</span></li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>漲價看得到：</strong>每次安裝的淨收入年增 <span class='num'>55%</span>，公司把它歸功於廣告效果變好，廣告主照樣加碼。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>公司自己說的護城河是「不是零和」：</strong>執行長說對手變好不會擠壓 AppLovin，第二季沒達標是自己模型的問題，不是被搶。拿一件事實來對：Unity 的廣告系統 Vector（Unity 的新一代廣告投放系統）第三季年增 <span class='num'>126%</span>，同一季 AppLovin 遊戲仍年增近 <span class='num'>50%</span>，兩家同時在長，說法目前站得住。另一件事實是 2022 年初它以約 <span class='num'>10.5 億美元</span>買下 Twitter（社群網站，現名 X）旗下的 MoPub（另一個廣告拍賣平台），執行長說 <span class='num'>90 天</span>內就把 MoPub 關掉、客戶全搬進 MAX，MAX 因此變成今天的規模。</li>
+<li><strong class='leadin'>市占沒有第三方數字：</strong>查了年報、10-Q 和媒體，找不到第三方算的整體市占。報導聖地牙哥郡官司的廣告業媒體 PPC Land 說，它的程式套件（嵌在 app 裡的現成程式）裝在 <span class='num'>73%</span> 的熱門靠廣告賺錢手遊裡，這不是中立的市占統計。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>財務體質很強，利潤率一路往上，賺的錢大多變成現金，借款和現金差不多打平。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收兩年變三倍（這些都是扣掉已出售遊戲業務後的數字）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2023 年：</strong><span class='num'>18.42 億美元</span>，沒有同口徑的前一年可比，不算年增。</li>
+<li><strong class='leadin'>2024 年：</strong><span class='num'>32.24 億美元</span>，年增 <span class='num'>75.1%</span>。</li>
+<li><strong class='leadin'>2025 年：</strong><span class='num'>54.81 億美元</span>，年增 <span class='num'>70.0%</span>。</li>
+<li>最新一季年增 <span class='num'>55.5%</span>，速度在放慢，但基數已大很多。</li>
+</ul>
+<li><strong class='leadin'>利潤率一路往上，沒有哪一年變差：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2023 年：</strong>帳面毛利率 <span class='num'>80.6%</span>，帳面營業利益率（營收扣掉所有營運費用後剩下的比例）<span class='num'>41.9%</span>。</li>
+<li><strong class='leadin'>2024 年：</strong>帳面毛利率 <span class='num'>83.9%</span>，帳面營業利益率 <span class='num'>59.3%</span>。</li>
+<li><strong class='leadin'>2025 年：</strong>帳面毛利率 <span class='num'>87.9%</span>，帳面營業利益率 <span class='num'>75.8%</span>。</li>
+<li><strong class='leadin'>最新一季：</strong>帳面營業利益率 <span class='num'>78.2%</span>。</li>
+</ul>
+<li><strong class='leadin'>錢都變成現金：</strong>自由現金流（營業現金流減購買設備，不含無形資產）如下，這三年的現金流量表含 2025 年上半年還在的遊戲業務：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2023 年：</strong><span class='num'>10.57 億美元</span>。</li>
+<li><strong class='leadin'>2024 年：</strong><span class='num'>20.94 億美元</span>。</li>
+<li><strong class='leadin'>2025 年：</strong><span class='num'>39.71 億美元</span>，每 100 元營收大約變出 72 元現金。這個比例的現金含上半年還在的遊戲業務，營收卻不含，所以會略為高估。</li>
+<li><strong class='leadin'>2026 前三季：</strong><span class='num'>35.80 億美元</span>。</li>
+</ul>
+<li><strong class='leadin'>現金和借款差不多打平：</strong>9 月底現金 <span class='num'>31.74 億美元</span>，沒有債券型短期投資。股票型投資另有私募基金 <span class='num'>2.22 億美元</span>和 Tripledot（買走它遊戲部門的公司）股權 <span class='num'>2.98 億美元</span>，都沒有公開市場可以隨時賣。借款是 <span class='num'>35.5 億美元</span>無擔保債券，最早 2029 年 12 月到期，另有 <span class='num'>10 億美元</span>信用額度沒動用。</li>
+<li><strong class='leadin'>應收帳款沒有比營收長得快：</strong>應收帳款（客戶已經用了、還沒付的錢）從去年底 <span class='num'>18.19 億美元</span>增加到 <span class='num'>23.89 億美元</span>，多 <span class='num'>31.3%</span>。同期單季營收從 <span class='num'>16.58 億美元</span>增加到 <span class='num'>21.85 億美元</span>，多 <span class='num'>31.8%</span>。兩者同步，不列地雷。</li>
+<li><strong class='leadin'>大部分現金拿去買回股票：</strong>公司不發股利。2025 年買回加上替員工代扣稅花了 <span class='num'>25.84 億美元</span>，占當年自由現金流 <span class='num'>65.1%</span>；2026 前三季花 <span class='num'>28.67 億美元</span>，占 <span class='num'>80.1%</span>。流通股從去年底 <span class='num'>3.383 億</span>股減到 9 月底 <span class='num'>3.313 億</span>股，少 <span class='num'>2.1%</span>。</li>
+<li><strong class='leadin'>還有借錢的空間：</strong>公司說長期想把淨借款維持在調整後 EBITDA 的約 <span class='num'>1 倍</span>。調整後 EBITDA 是公司自己算的獲利數字，把利息、稅、折舊和股票薪酬加回去。現在淨借款不到 <span class='num'>0.1 倍</span>，照這個目標，之後還有空間借更多錢買回或併購。</li>
+<li><strong class='leadin'>不是景氣循環股，但有季節性：</strong>本研究不把它當景氣循環股，不寫上一輪谷底。財務長說第四季是電商和遊戲的旺季，第一季比較淡。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>最大的看點是新一代模型和電商平台，地雷集中在「治理」和「官司」兩格，不是財務。</div></div>
+<p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<p class='body-para'><strong class='leadin'>三大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>新模型才部分上線：</strong>執行長說第三季只「部分」換上新一代 Axon（AI 廣告引擎）模型，遊戲就重新加速；新模型對資料少的新廣告主、小廣告主最有幫助，正好是電商客戶。公司給第四季營收 <span class='num'>23.65 億</span>到 <span class='num'>23.95 億美元</span>，說是年增 <span class='num'>43%</span> 到 <span class='num'>44%</span>。照去年第四季營收自己算，是 <span class='num'>42.6%</span> 到 <span class='num'>44.5%</span>。</li>
+<li><strong class='leadin'>電商自助平台剛開門：</strong>2026 年 6 月底，它把自助下單平台 AppLovin Ads 開放給所有廣告主。第二季電商廣告主花費比 2025 年第四季旺季還高 <span class='num'>28%</span>，第三季再年增三位數。執行長說長期整家公司的營收每年可成長約 <span class='num'>30%</span>，比現在的 <span class='num'>55%</span> 慢很多。</li>
+<li><strong class='leadin'>現金多到可以邊買回邊併購：</strong>路透社 11 月 17 日引述兩位消息人士說，AppLovin 是洽談收購法國廣告公司 Criteo 的買家之一，可能年底前宣布，但不保證。Criteo 幫品牌和零售商在網站上投放廣告，市值約 <span class='num'>10 億美元</span>，不到 AppLovin 的百分之一。到 12 月 9 日兩家都沒證實，AppLovin 在 SEC（美國證管會）也沒有相關申報。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>三大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li>第一，聖地牙哥郡要求禁制令，法院如果准了，它就得改廣告審核或收集資料的做法，Axon（AI 廣告引擎）能用的資料會變少。</li>
+<li><strong class='leadin'>第二，治理：</strong>大股東說了算，又搬到對大股東比較寬的州。</li>
+<li><strong class='leadin'>第三，營收太依賴一套演算法：</strong>8 月模型改善晚到季底之後，第二季沒達到自己預測的中間值，股價一天跌 <span class='num'>19.66%</span>。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>稀釋和財務沒問題；控制權和官司有問題，最該盯的是聖地牙哥郡會不會拿到禁制令。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（沒問題）：</strong>流通股九個月少 <span class='num'>2.1%</span>，第三季加權平均股數年減 <span class='num'>1.4%</span>。股票報酬費用（用股票付給員工的薪水，照會計規定算成費用）第三季 <span class='num'>8,417 萬美元</span>，占營收 <span class='num'>3.9%</span>，比同季 Unity 的 <span class='num'>10.3%</span>、Meta 的 <span class='num'>11.4%</span> 低。金額是去年同季的 <span class='num'>2.5 倍</span>，10-Q（季報）說是研發人員的股票薪酬變多。沒有可轉債。</li>
+<li><strong class='leadin'>控制權與關係人交易（有問題）：</strong>大股東一票抵二十票，小股東很難制衡，吃虧的是只握一般股的投資人。</li>
+<ul class='sub-list'>
+<li>AppLovin 的 B 股（創辦人持有的高投票權股）每股 20 票，A 股 1 票。創辦人兼執行長 Foroughi 一人握 <span class='num'>61.6%</span> 投票權，加上前總裁兼財務長 Herald Chen 等人的投票協議，合計約 <span class='num'>67%</span>。</li>
+<li>10 月 29 日，這些大股東用書面同意，不開股東會就通過把公司從德拉瓦州搬到內華達州，最早 12 月 13 日生效。董事會的理由是內華達法律把董事責任寫成條文，比較可預測；代價是股東以後告董事，要到內華達法院打，而且章程放棄陪審團。</li>
+<li>董事 Eduardo Vivas 簽了先拿錢、2027 年 5 月才交股的賣股合約，把 <span class='num'>55 萬股</span>押給買方當擔保。等於他已先把這批股票賣掉，影響不大，但代表董事在減持。</li>
+<li>關係人交易只有它持股 <span class='num'>20%</span> 的 Tripledot（買走它遊戲部門的公司），前三季向它收 <span class='num'>4,470 萬美元</span>廣告費，占營收不到 <span class='num'>1%</span>。</li>
+<li>好的一面是 2026 年 4 月起改由獨立董事 Craig Billings 當董事長。</li>
+</ul>
+<li><strong class='leadin'>客戶集中（部分有問題）：</strong>沒有大客戶，但合約隨時能取消，平台規則握在蘋果和 Google 手上。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>2023 到 2025 年沒有任何客戶占營收或應收帳款一成以上。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>合約幾乎都能隨時取消，而且業務幾乎全靠蘋果和 Google 的手機平台規則。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月的 2026 年報，看客戶占比附註和平台規則風險有沒有新寫法。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>錢很夠，但有一筆不能少付的雲端合約。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>公司賺錢，現金 <span class='num'>31.74 億美元</span>，最早還債是 2029 年。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>不能取消的承諾。去年底不能取消的採購承諾有 <span class='num'>7.03 億美元</span>，2026 年要付 <span class='num'>3.99 億</span>、2027 年 <span class='num'>3.04 億</span>。季報說這類承諾主要來自一份雲端合約：2024 年 8 月改約成三年至少花 <span class='num'>13 億美元</span>，到 9 月底已付 <span class='num'>11 億</span>。金額比一季十幾億的現金流小，但用量放慢時也不能少付。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月的 2026 年報承諾附註，看新簽的雲端合約有沒有讓承諾變大。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>重大事件（最近一年，加上還沒結束的舊事）（有問題）：</strong>官司很多，最重的是聖地牙哥郡要求禁制令，輸了要改收資料和投放的做法。</li>
+<ul class='sub-list'>
+<li>聖地牙哥郡 10 月 5 日代表加州人民提告，說兒童遊戲出現成人廣告、它收集兒童資料、還用強迫或假點擊向廣告主收錢，求償每件違規最高 <span class='num'>2,500 美元</span>，並要求禁制令（法院命令停止某種做法）。</li>
+<li>荷蘭隱私團體 2026 年 5 月提集體訴訟，國際特赦組織荷蘭分會支持。</li>
+<li><strong class='leadin'>證券集體訴訟（股東說公司說法誤導、害他們買貴而集體求償）有兩件：</strong>2025 年 3 月起提的那件，指控 2024 年 11 月到 2025 年 3 月的說法，公司請法院駁回，2026 年 2 月雙方書狀交完，還沒裁定；2026 年 9 月 16 日新的一件，指控公司在模型改善速度和廣告生成工具時程上說法誤導。</li>
+<li>另有股東代位訴訟（股東替公司告董事）、專利公司 AlmondNet 在德拉瓦聯邦法院提的專利案。</li>
+<li>AppLovin 自己對 Unity 提仲裁（雙方合約約定的私下審判），說 Unity 的程式套件偷收它的廣告資料。法院 10 月 1 日駁回 AppLovin 要的暫時禁制令，Unity 反告它不公平競爭。</li>
+<li>查了美國國際貿易委員會（USITC，管進口侵權的機關）的案件公告，沒有 AppLovin 的案子。</li>
+<li>1 月的洗錢指控已由發報告的 CapitalWatch 撤回，沒有任何主管機關指控公司。SEC（美國證管會）也問過它：2 月 20 日路透引彭博報導 SEC 的調查還在進行，股價隨後跌約 <span class='num'>10%</span>。公司 8 月說那是請它自願提供資料的詢問，SEC 已結束、不建議採取行動。</li>
+<li>10-Q 的法律程序一節只列證券和代位訴訟，聖地牙哥郡、荷蘭、Unity 仲裁和專利案都沒寫，也沒有為官司提列損失。</li>
+</ul>
+</ul>
+<p class='body-para'>另外查的兩件</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>政府決定：</strong>營收不是由政府付錢或訂價，公司財報和法說會也沒量化任何政府決定的影響，這題不適用。政府提告放在上面的重大事件。</li>
+<li><strong class='leadin'>經營團隊：</strong>Foroughi 是共同創辦人，2011 年 12 月起當執行長，快 15 年。財務長 Matt Stumpf 2024 年 1 月上任，原本是公司財務副總。2026 年高管異動不少：技術長 Basil Shikin 7 月 1 日卸任，改由產品與工程長 Giovanni Ge 接；法務長 Victoria Valenzuela 8 月 1 日退休，由副法務長 Corina Cacovean 接。委託書只寫提名委員會負責「監督高管接班規劃」；查了委託書公司治理段、年報、4 月的 8-K 和網路新聞，查不到具體的執行長接班安排。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>新一代 Axon（AI 廣告引擎）模型才部分上線，遊戲已經重新加速；電商平台剛開門，客戶還很少；每 100 元營收變出約 72 元現金，股數一直減少；股價還比高點低四成多。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>營收幾乎全靠一套演算法和隨時可取消的預算，2026 年已經兩次一天跌兩成（2 月是怕 Google 的 AI 工具和搶客戶，8 月是一季沒達到自己的預測）；兒童廣告和證券官司結果未定；大股東握三分之二投票權，又把公司搬到內華達州，小股東很難制衡。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧是：</strong>Axon 的優勢能不能從遊戲複製到電商，而且在官司壓力下不用改掉收集資料和投放的做法。下一步可以打「對手比較」，把 AppLovin 和 Unity、Liftoff 逐項比；不比對手就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、為什麼挑這兩家？</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術：誰的 AI 廣告比較準？</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單：誰比較綁得住客戶？</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長：誰長得快？</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力：每 100 元營收留下多少…</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與研發花多少：誰的底子厚？</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營團隊與賺的錢怎麼用：誰在替股東打…</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>APP 快速看懂　第2階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：APP_快速看懂_第2階段_2026-11-30.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-30，股價用 11/27 收盤：AppLovin 399.21、Unity 50.30、Liftoff 26.14 美元；11/30 盤前 AppLovin 約 403.71 美元。2026-12-09 補了 Liftoff 大股東賣股完成，股價沒有更新）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>AppLovin（APP）這次和 Unity（U）、Liftoff（LFTO）比，兩家都跟它搶同一塊生意：手機 app 的廣告主花錢買新用戶下載和付費。逐項比大多是贏：對 Unity 四勝一平一輸，對 Liftoff 五勝一平。好消息是第三方排名它在 iPhone 手遊廣告第一；每 100 元營收它留 78 元營業利益，Unity 只留 16 元。壞消息是相對的：AppLovin 最近一季營收年增 <span class='num'>55.5%</span>，本身不差，但 Unity 扣掉已關掉和賣掉的業務後，廣告營收長了 <span class='num'>90%</span>；兩家還在打仲裁。第四階段給 AppLovin 的倍數不該比 Unity 低，但 Unity 在追，也不該再往上加碼。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'></div><div class='takeaway'><span class='tk-icon'>◆</span><div>AppLovin（APP）像大拍賣場的老闆，同時派出全場最會估價的買家。拍賣場叫 MAX（它的廣告拍賣平台），自家買家是 Axon（它的 AI 廣告引擎）。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>Unity（U）像賣「蓋房子工具」起家的公司：</strong>很多手機遊戲是用它的遊戲引擎（做遊戲用的開發軟體）做出來的。現在它想靠 AI 廣告系統 Vector 把廣告生意做大，但它的廣告大多要到 AppLovin 的拍賣場裡出價。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div>Liftoff（LFTO）像一家專做 app 廣告的獨立平台。它是 2021 年由 Liftoff 和 Vungle（另一家手機廣告公司）合併而成，私募基金黑石（Blackstone）是最大股東，2026 年 6 月才上市。它的廣告主裡，遊戲不到一半。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，AppLovin 贏在演算法排名和賺錢能力，輸在 Unity 的廣告長得比較快。</div></div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、為什麼挑這兩家？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>只比「app 效果廣告」這一個戰場；Unity 代表「手上有遊戲開發者，又做出新 AI 廣告」，Liftoff 代表「往非遊戲 app 擴張的獨立平台」。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>只有一個戰場：</strong>第一階段查到 AppLovin（手機廣告公司）營收幾乎全部來自 Axon（AI 廣告引擎）平台，它的廣告主有遊戲也有電商，但營收沒拆開。所以只比「app 效果廣告」（廣告主照下載、付費這類成果付錢的廣告）。</li>
+<li>Unity 是老牌、也是夥伴的對手（Unity 的廣告大多在 AppLovin 的拍賣場成交，細節見第 1 題）：Grow（Unity 的廣告事業）第三季營收 <span class='num'>4.57 億美元</span>，占全公司 <span class='num'>73.5%</span>。Unity 年報點名 AppLovin 是對手。它代表的威脅是「手上有遊戲開發者，又做出新 AI 廣告」。</li>
+<li><strong class='leadin'>Liftoff 是純做廣告的對手：</strong>營收約 <span class='num'>100%</span> 來自 Cortex（它的 AI 廣告模型）投放的廣告，上市說明書點名 AppLovin、Unity、Moloco 是對手。它代表的威脅是「往非遊戲 app 擴張」的獨立平台。</li>
+<li><strong class='leadin'>這次沒比的：</strong>Google 和 Meta 也是對手（Android 手遊廣告 Google 排第一；非遊戲 app 兩家都排在三家前面），但財報不拆 app 廣告的數字，沒辦法照數字比。Moloco（美國手機廣告公司）沒上市，查了美國證管會的上市公司清單也沒有它，所以沒有財報可比。Mintegral（中國手遊廣告網路）的母公司在香港上市，不在美國申報。Criteo（法國廣告公司）是傳聞中 AppLovin 想買的對象，不是 app 廣告對手。</li>
+<li><strong class='leadin'>期間和算法：</strong>三家都用 2026 年第三季，都照美國會計準則、用美元，沒有時間差。三家的廣告營收都只算付給賣廣告位的 app 開發者之後自己留下的那份，算法相同，才能直接比。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術：誰的 AI 廣告比較準？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>第三方資料支持 Axon 現在最準，但 Unity 在 iPhone 手遊已經坐上第二名，AppLovin 是「領先」，不是「沒有對手」。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>三家拚同一種 AI：</strong>Axon、Vector、Cortex 都是機器學習模型（用大量資料自己學會預測的程式），預測誰看了廣告會下載、會付費，再替廣告主出價。Axon 2.0 是 2023 年推出；Liftoff 2023 年底到 2025 年初才換成 Cortex；Vector 在 Unity 2025 年報裡還叫「新模型」。</li>
+<li><strong class='leadin'>第三方排名 AppLovin 第一：</strong>AppsFlyer 是替廣告主算「哪則廣告帶來安裝」的第三方公司。它 11 月公布的排名，用 2025 年 4 月到 2026 年 6 月、近 2.5 萬個 app 的 <span class='num'>272 億</span>次安裝，比的是帶來的安裝量和廣告主加碼速度，不是營收市占。iPhone 手遊前三名是 AppLovin、Unity、Mintegral（中國手遊廣告網路），AppLovin 的分數比第二名 Unity 高 <span class='num'>82%</span>，Liftoff 排第 12。AppsFlyer 引 AppLovin 的說法，把第一歸功於 Axon 2.0 不靠蘋果的廣告識別碼也能投準（蘋果 2021 年起要用戶點同意才給這組追蹤碼，多數人不給）。另外，Unity 承諾花 <span class='num'>1 億美元</span>買 AppsFlyer 的股份（第 6 題），但這份排名照樣把 AppLovin 排第一、分數高 <span class='num'>82%</span>。</li>
+<li><strong class='leadin'>Android 手遊也領先兩家：</strong>前三名是 Google、AppLovin、Meta，Google 的分數是第二名的兩倍多，AppsFlyer 沒寫原因；Unity 第六，Liftoff 第 13。非遊戲 app 三家都排在 Meta 和 Google 後面。</li>
+<li><strong class='leadin'>差在有沒有自己的拍賣場：</strong>Unity 在 10-Q（季報）寫明，它廣告事業大部分營收是透過 AppLovin 的 MAX（廣告拍賣平台）成交的。</li>
+<li><strong class='leadin'>沒有專利官司：</strong>查了 Unity 和 Liftoff 的年報、季報法律段、Liftoff 11 月 30 日的大股東賣股登記文件，也上網搜過，三家之間沒有專利案。只有 AppLovin 9 月對 Unity 提的仲裁（合約約定的私下審判），說 Unity 的程式偷收它的資料，這是資料糾紛；Unity 則反告 AppLovin 不公平競爭（第一階段已寫）。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對 Unity 贏，排名第一、分數高 <span class='num'>82%</span>；對 Liftoff 贏，排名差十名以上。</p>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單：誰比較綁得住客戶？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>AppLovin 綁住客戶靠的不是合約，而是 MAX；兩家的仲裁（私下審判）也是在 MAX 上起的，AppLovin 說 Unity 的程式在它的平台上偷收資料。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>三家都沒有長約，也沒有大客戶：</strong>AppLovin（手機廣告公司）合約幾乎都能隨時取消，Liftoff 說客戶「通常沒有長期承諾」。三家都沒有客戶占營收一成以上。</li>
+<li><strong class='leadin'>Unity 反過來要靠 AppLovin：</strong>Unity 在 10-Q（季報）寫，它能進 MAX（AppLovin 的拍賣平台）是靠和 AppLovin 簽的出價協議，協議被終止就進不去，也很難找到條件相當的替代。這是 AppLovin 手上的籌碼。但也代表 Unity 越強，就在 AppLovin 自家拍賣場跟 Axon（AppLovin 的 AI 引擎）搶越多錢。</li>
+<li><strong class='leadin'>搶單傳聞沒證實：</strong>第三季法說會上，瑞銀（UBS）分析師說有廣告主怕電商客戶湧入抬高出價，先把部分預算移給對手。執行長回說，分析師引的這類廣告主說法只涵蓋一小部分客戶。我查了法說會、三家財報和新聞，都沒有具體的丟單事件。</li>
+<li><strong class='leadin'>Liftoff 的客戶最分散：</strong>一年付它超過 <span class='num'>10 萬美元</span>的客戶從 362 家增加到 396 家；第三季美國只占它營收 <span class='num'>41.6%</span>。前九個月的成長有 <span class='num'>71%</span> 來自老客戶加碼。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對 Unity 贏，Unity 的廣告大半要經過 AppLovin 的拍賣場；對 Liftoff 平手，AppLovin 贏在握有拍賣場，Liftoff 贏在客戶不集中在遊戲。</p>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長：誰長得快？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>AppLovin 不怕 Liftoff，但 Unity 正從小基數快速追上，2027 年 2 月要看 Unity 的策略性廣告營收能不能再翻倍。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>AppLovin 長得最大塊：</strong>第三季營收 <span class='num'>21.85 億美元</span>，年增 <span class='num'>55.5%</span>。它這季比上一季多出 <span class='num'>2.61 億美元</span>，比 Liftoff 整季營收 <span class='num'>2.38 億美元</span>還多。</li>
+<li><strong class='leadin'>Unity 的廣告長得比較快：</strong>扣掉已關掉的 ironSource（Unity 旗下的舊廣告網路）和已賣掉的發行業務（Supersonic，替別人發行手機遊戲），Unity「策略性」廣告營收第三季約 <span class='num'>4.32 億美元</span>，年增 <span class='num'>90%</span>。其中 Vector（Unity 的 AI 廣告系統）年增 <span class='num'>126%</span>。</li>
+<li><strong class='leadin'>第四季 Unity 預測更快：</strong>Unity 預測第四季策略性廣告營收年增 <span class='num'>105%</span> 到 <span class='num'>107%</span>。AppLovin 預測第四季營收 <span class='num'>23.65 億</span>到 <span class='num'>23.95 億美元</span>，年增 <span class='num'>43%</span> 到 <span class='num'>44%</span>。</li>
+<li><strong class='leadin'>Liftoff 穩但慢：</strong>第三季營收 <span class='num'>2.38 億美元</span>，年增 <span class='num'>32.3%</span>。它預測第四季營收比去年同季多約 <span class='num'>26%</span> 到 <span class='num'>28%</span>。</li>
+<li><strong class='leadin'>明年還沒人給數字：</strong>三家都還沒給 2027 年預測，AppLovin 只說長期每年約 <span class='num'>30%</span>。下一個檢查點是 2027 年 2 月中的第四季財報，Liftoff 估 3 月上旬。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對 Unity 輸，Unity 廣告的成長率高 <span class='num'>34.5 個百分點</span>，雖然一年多出來的營收金額 AppLovin 仍是它的 <span class='num'>3.8 倍</span>；對 Liftoff 贏，成長率高 <span class='num'>23 個百分點</span>，營收還是 Liftoff 的 <span class='num'>9 倍</span>多。</p>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力：每 100 元營收留下多少？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>同樣收 100 元營收，AppLovin 留下的營業利益約是 Unity 全公司的 <span class='num'>4.8 倍</span>（Unity 沒拆廣告單獨的利潤）、Liftoff 的 <span class='num'>1.8 倍</span>，這是規模和演算法效率一起堆出來的。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率（營收扣掉直接成本後剩下的比例）：</strong>AppLovin 第三季 <span class='num'>89.0%</span>。Unity 全公司 <span class='num'>81.9%</span>，含遊戲工具。Liftoff 的成本不含折舊攤提，扣完剩 <span class='num'>87.9%</span>，算法比較寬，只能當參考。</li>
+<li><strong class='leadin'>營業利益率（扣掉所有營運費用後剩下的比例）：</strong>AppLovin <span class='num'>78.2%</span>、Liftoff <span class='num'>43.7%</span>、Unity <span class='num'>16.2%</span>。Unity 第三季是上市以來第一次帳面賺錢。</li>
+<li><strong class='leadin'>調整後 EBITDA（公司自己算、把股票薪酬和折舊加回去的獲利）利潤率：</strong>AppLovin <span class='num'>84%</span>、Liftoff <span class='num'>61%</span>、Unity <span class='num'>41%</span>。三家定義類似但不完全一樣。Unity 年報寫明只有一個部門，所以沒有廣告單獨的利潤率可比。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對兩家都贏，帳面和調整後都高一大截。</p>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少：誰的底子厚？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>AppLovin 不用像 Unity 花四成營收做研發、拿一成營收發股票，就能保住第一名，體質差距很大。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>AppLovin 借款和現金差不多：</strong>淨借款約 <span class='num'>3.8 億美元</span>（第一階段）。</li>
+<li><strong class='leadin'>Unity 手上淨現金：</strong>現金 <span class='num'>26.46 億美元</span>，減掉可轉債（之後能換成股票的債）帳面 <span class='num'>22.38 億</span>，淨現金約 <span class='num'>4.1 億</span>。</li>
+<li><strong class='leadin'>Liftoff 借最多：</strong>淨借款約 <span class='num'>10.2 億美元</span>，約是它 2026 年調整後 EBITDA（公司自算獲利）預測的 <span class='num'>1.9 倍</span>。</li>
+<li><strong class='leadin'>自由現金流（營業現金流扣掉買設備）占營收，前九個月：</strong>AppLovin <span class='num'>60.2%</span>、Liftoff <span class='num'>32.7%</span>、Unity <span class='num'>29.1%</span>。</li>
+<li><strong class='leadin'>研發比例差很多：</strong>第三季 Unity 研發約 <span class='num'>2.51 億美元</span>，占營收 <span class='num'>40.4%</span>。AppLovin 約 <span class='num'>1.02 億</span>，占 <span class='num'>4.7%</span>；Liftoff 約 <span class='num'>0.26 億</span>，占 <span class='num'>10.8%</span>。Unity 的研發包含遊戲引擎，季報說增加的主要是 Vector 的雲端主機費。</li>
+<li><strong class='leadin'>股票薪酬（用股票付的薪水）占營收：</strong>AppLovin <span class='num'>3.9%</span>、Liftoff <span class='num'>5.7%</span>、Unity <span class='num'>10.1%</span>。</li>
+<li><strong class='leadin'>股數一年：</strong>AppLovin 少 <span class='num'>1.4%</span>，Unity 多 <span class='num'>4.1%</span>，Liftoff 因為上市發新股多 <span class='num'>37.8%</span>。</li>
+<li><strong class='leadin'>季底到今天（12 月 9 日）：</strong>三家都沒有發債或發新股。Liftoff 12 月是大股東賣舊股，公司自己還花 <span class='num'>2,000 萬美元</span>買回，細節見第 6 題。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對兩家都贏，現金流最強，也是唯一股數在減少的。</p>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用：誰在替股東打算？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>AppLovin 最會賺錢也最會回饋股東，但治理對小股東最不友善，第一階段已經把這點列為缺點。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>AppLovin 是創辦人說了算：</strong>創辦人兼執行長 Foroughi 做了快 15 年，握 <span class='num'>61.6%</span> 投票權，前九個月把自由現金流的 <span class='num'>80.1%</span> 拿去買回股票和替員工代扣稅（發股票給員工時，公司扣下一部分股票、改用現金替員工繳稅，等於少發新股；第一階段）。缺點是小股東很難制衡。</li>
+<li><strong class='leadin'>Unity 是專業經理人在收縮：</strong>執行長 Matt Bromberg 2024 年 5 月上任，之前是遊戲公司 EA 的高管；年報的董事和高管名單裡沒有創辦人。它不買回股票，2026 年關掉 ironSource、賣掉發行業務，還承諾花 <span class='num'>1 億美元</span>買廣告追蹤公司 AppsFlyer 的股份。</li>
+<li><strong class='leadin'>Unity 有收購傳聞：</strong>路透 11 月 5 日引述兩位消息人士說，私募基金 Silver Lake 和沙烏地主權基金 PIF 洽談以約 <span class='num'>250 億美元</span>收購 Unity。Silver Lake 已持股約 <span class='num'>8%</span>、有董事席次。Unity 高管只說傳聞很常見，沒有證實。</li>
+<li><strong class='leadin'>Liftoff 是私募基金控股：</strong>執行長 Jeremy Bondy 2022 年 5 月上任，兩位創辦人 2025 年 12 月退出董事會。上市拿到的 <span class='num'>4.72 億美元</span>，<span class='num'>4.09 億</span>拿去還債。黑石 11 月 30 日申報賣股，12 月 1 日以每股 <span class='num'>23.50 美元</span>定價，承銷商把可加買的 <span class='num'>105 萬股</span>也買走，12 月 7 日交割，一共賣 <span class='num'>805 萬股</span>，錢都歸黑石。Liftoff 同時花 <span class='num'>2,000 萬美元</span>向黑石買回約 <span class='num'>89.6 萬股</span>。黑石的投票權從 <span class='num'>49.5%</span> 降到約 <span class='num'>44.5%</span>，仍是最大股東（12 月 9 日補）。</li>
+<li><strong class='leadin'>Liftoff 的財報流程有缺失：</strong>它有一項內部控制「重大缺失」還沒改完，意思是支援編財報的電腦系統控管沒設計好。</li>
+<li><strong class='leadin'>投票權：</strong>三家只有 AppLovin 有高投票權股，Unity 和 Liftoff 都只有一種普通股。Unity 的委託書這次沒讀，只讀年報和季報。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對 Unity 平手，AppLovin 贏在創辦人主導、把現金還給股東，輸在小股東權益比較弱；對 Liftoff 贏，Liftoff 債多、有內控缺失、大股東在出脫。</p>
+<p class='body-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏的兩點：</strong>演算法的第三方排名第一；同樣的營收，留下的營業利益是對手的 1.8 到 <span class='num'>4.8 倍</span>。</li>
+<li><strong class='leadin'>輸的兩點：</strong>判輸的只有一題，Unity 的廣告成長率高 <span class='num'>34.5 個百分點</span>，而且 Unity 的廣告大多就在 AppLovin 的 MAX（拍賣平台）裡成交。另一個相對弱點在第 2 題（判平手）：Liftoff 的客戶比較分散到非遊戲，AppLovin 的電商營收，分析師估計只占約一成（第一階段）。</li>
+<li><strong class='leadin'>總分：</strong>對 Unity 四勝一平一輸，對 Liftoff 五勝一平零輸。AppLovin（手機廣告公司）是三家最強的，但最接近的 Unity 正在加速。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'>網路效應（用的人越多越好用）</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>AppLovin 強：</strong>MAX 是 Unity 大部分廣告成交的地方，Axon 在 iPhone 手遊排名第一。</li>
+<li><strong class='leadin'>Unity 中：</strong>Android、iPhone 手遊排名都在前六，但廣告大多要在別人的拍賣場成交。</li>
+<li><strong class='leadin'>Liftoff 弱：</strong>兩種手機的手遊排名都在十名以後。</li>
+</ul>
+</ul>
+<p class='body-para'>轉換成本（客戶換掉它有多麻煩）</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>AppLovin 中：</strong>合約能隨時取消，但 Unity 自己說離開 MAX 很難找到條件相當的替代。</li>
+<li><strong class='leadin'>Unity 中：</strong>遊戲引擎換掉要重寫遊戲，但那是工具生意，不是廣告。</li>
+<li><strong class='leadin'>Liftoff 弱：</strong>它自己說客戶通常沒有長期承諾。</li>
+</ul>
+</ul>
+<p class='body-para'>規模優勢（量大、成本就低）</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>AppLovin 強：</strong>營收是 Unity 廣告事業（Grow）的 <span class='num'>4.8 倍</span>、Liftoff 的 <span class='num'>9 倍</span>多。</li>
+<li><strong class='leadin'>Unity 中：</strong>廣告事業 Grow 一季 <span class='num'>4.57 億美元</span>，三家排第二。</li>
+<li><strong class='leadin'>Liftoff 弱：</strong>規模最小，又背最多債。</li>
+</ul>
+</ul>
+<p class='body-para'>無形資產（品牌、專利、執照）</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>AppLovin：</strong>前面六題沒有這類證據。</li>
+<li><strong class='leadin'>Unity 中：</strong>公司自己說超過一半的手遊用它的引擎，只有公司說法。</li>
+<li><strong class='leadin'>Liftoff：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住高倍數的：</strong>演算法排名、利潤率、現金流三題大勝，網路效應和規模優勢是強，AppLovin（手機廣告公司）的倍數不該比 Unity 低。</li>
+<li><strong class='leadin'>該打折的：</strong>成長率輸 Unity，而且 Unity 的廣告大多就在 MAX（AppLovin 的拍賣平台）裡成交。仲裁（私下審判）是兩面刃：AppLovin 贏了可以限制 Unity 收資料；Unity 反告不公平競爭，如果最後 MAX 被要求對所有出價者更中立，Axon（AI 引擎）在自家拍賣場的優勢會變小。</li>
+<li><strong class='leadin'>現在三家的價位（11 月 27 日收盤）：</strong>用企業價值（市值加借款減現金）除以公司給的第四季調整後 EBITDA（公司自算獲利）預測中點乘 4。AppLovin 約 <span class='num'>1,326 億美元</span>、<span class='num'>16.5 倍</span>；Unity 約 <span class='num'>219 億</span>、<span class='num'>18.7 倍</span>；Liftoff 約 <span class='num'>54 億</span>、<span class='num'>9.0 倍</span>。Unity 這個倍數是收購傳聞出來之後的股價算的，股價裡含收購預期，拿它來比 AppLovin 時要記得這一點。Liftoff 債多、排名低、剛上市，只當對照，第四階段主要拿 Unity 比。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>AppLovin 對 Unity 的仲裁和 Unity 反告：</strong>看誰贏、MAX 的出價規則要不要改。仲裁不公開，沒有固定揭曉日，下一個檢查點是 2027 年 2 月兩家年報的法律程序段。</li>
+<li>Silver Lake（私募基金）和 PIF（沙烏地主權基金）洽談收購 Unity：看有沒有正式宣布。路透 11 月 5 日報導後，到 12 月 9 日沒有新消息，沒有揭曉日。</li>
+<li><strong class='leadin'>Unity 的廣告能不能繼續翻倍：</strong>2027 年 2 月中 Unity 第四季財報，策略性廣告營收要到公司預測的 <span class='num'>5.15 億</span>到 <span class='num'>5.20 億美元</span>。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>六題拿下大部分，第三方排名第一，營業利益率是對手的 1.8 到 <span class='num'>4.8 倍</span>。Unity 的廣告大半要在 AppLovin（手機廣告公司）的拍賣場成交，Liftoff 排名落後十名以上。用第四季獲利年化來算，倍數還比 Unity 低。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>Unity 的 Vector（AI 廣告系統）一年長一倍多，就在 MAX（AppLovin 的拍賣平台）裡和 Axon 搶同一批廣告位，兩家還在打仲裁（私下審判）。如果收購談成，Unity 背後會換成財力更大的 Silver Lake 和 PIF。AppLovin 的領先靠演算法，沒有專利或長約保護。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧是：</strong>Unity 的追趕是在把整塊餅做大，還是在分 AppLovin 的餅。答案在 2027 年 2 月中兩家的第四季財報：Unity 策略性廣告營收有沒有到 <span class='num'>5.15 億美元</span>以上，AppLovin 營收有沒有超過 <span class='num'>23.95 億美元</span>的預測上緣。下一步可以打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、新模型只上線一部分，營收就比預測上限…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、第四季的預測，是公司保守，還是成長在…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、放空機構說電商新客戶多是可疑網店，這…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>APP 快速看懂　第3階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：APP_快速看懂_第3階段_2026-12-09.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-09，股價用 12/9 美東上午 9:50 盤中約 432.92 美元；前一交易日 12/8 收盤 433.38 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這一季讓我對 AppLovin 的看法變好一點，但 12 月多了一個疑點。好消息是營收比自己的預測上限多 <span class='num'>1 億美元</span>，主要靠遊戲廣告。要注意的是第四季預測只比第三季多 <span class='num'>8%</span> 到 <span class='num'>10%</span>，去年同期多 <span class='num'>18%</span>。12 月 8 日放空機構 Culper（賭股價下跌的機構）說，裝它電商追蹤碼的網站約六成五可疑，但沒算出占多少營收，公司也不拆電商營收，兩邊都驗不了。算合理價時可用財報後調高的獲利預估，但不該因一季好就給太高的本益比。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>財報後股價到 12 月 9 日漲了近六成，同期大盤卻跌 <span class='num'>5%</span>，市場到底相信了什麼？看起來是相信「第二季沒達標只是新模型晚到，不是生意變差」：財報後兩天，至少十二家分析師調高目標價（分析師估一年後的合理股價）。</p>
+<p class='body-para'>AppLovin（做手機 app 廣告的公司）在 2026 年 11 月 4 日美股收盤後，公布第三季（7 到 9 月）財報。11 月 5 日股價漲 <span class='num'>31.04%</span>，收 <span class='num'>356.10 美元</span>。同一天 S&amp;P 500（美國五百家大公司組成的股價指數）跌 <span class='num'>4.36%</span>，AppLovin 這天比大盤多漲約 <span class='num'>35 個百分點</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>總帳：</strong>從財報前收盤 <span class='num'>271.75 美元</span>，到 12 月 9 日美東上午 9:50 的 <span class='num'>432.92 美元</span>，股價漲 <span class='num'>59.3%</span>。同一時間 S&amp;P 500 跌 <span class='num'>5.4%</span>，美國軟體股基金 IGV（一次買進一籃子軟體股的基金）跌 <span class='num'>1.2%</span>。</li>
+<li><strong class='leadin'>期間公司自己的消息：</strong>在 SEC（美國證管會）只申報了把公司註冊地搬到內華達州的通知文件，和高管持股變動，沒有借錢、發新股或改預測。</li>
+<li><strong class='leadin'>期間外面的消息：</strong>11 月 17 日路透報導，AppLovin 在洽談收購 Criteo（幫品牌和零售商在網站上投放廣告的法國公司）。12 月 8 日放空機構 Culper 發報告（細節見第 3 題）。同一天又有分析師首次發報告，建議買進。</li>
+<li><strong class='leadin'>12 月 8 日那天：</strong>股價漲 <span class='num'>11.4%</span>，大盤只漲 <span class='num'>0.5%</span>。媒體說漲是因為分析師建議買進；放空報告出來時，股價曾從當天高點回落約 <span class='num'>5%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、新模型只上線一部分，營收就比預測上限多 1 億美元，這次超標靠的是什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>大部分靠本業，比上一季多出的錢主要來自遊戲廣告。業外的帳面增值會算進淨利和每股盈餘，但不在公司自己算的獲利裡；照全季稅率估算扣掉後，每股盈餘仍比市場預估高。這一季讓第二季的失誤看起來是時機問題，但新模型什麼時候全面上線，公司不承諾。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第二季出了什麼事：</strong>2026 年第二季營收沒達到公司自己預測的中間值，那時新一代模型晚到。</li>
+<li><strong class='leadin'>超標的帳：</strong>營收是 AppLovin 扣掉付給 app 開發商（做手機應用程式的公司）的廣告位費用後，自己留下的錢。這季 <span class='num'>21.85 億美元</span>，比公司上一季給的預測上限 <span class='num'>20.85 億</span>多約 <span class='num'>1 億</span>。它也比財報前的分析師共識（各家分析師預估的平均）<span class='num'>20.8 億</span>高約 <span class='num'>5%</span>。</li>
+<li><strong class='leadin'>主要靠每次賺更多，安裝只多一點：</strong>營收比去年同季多 <span class='num'>7.80 億美元</span>。10-Q（每季交給美國證管會的季報）說，主要是 AppLovin Ads（它替廣告主投廣告的服務）每帶來一次安裝，淨收入多 <span class='num'>55%</span>，安裝次數只多 <span class='num'>2%</span>。兩者相乘約 <span class='num'>58%</span>，比全公司營收年增 <span class='num'>55.5%</span> 高一點，10-Q 沒拆差在哪。</li>
+<li><strong class='leadin'>遊戲是最大的一塊：</strong>執行長說遊戲廣告年增約 <span class='num'>50%</span>，比全公司 <span class='num'>55.5%</span> 慢，照這兩個數字推，遊戲以外的電商等消費類廣告長得更快。財務長在法說會說，消費類廣告主花的錢年增超過一倍；這是廣告主的花費，不是 AppLovin 入帳的營收。公司不拆兩塊的營收。改比上一季，有分析師估多出的營收約八成五來自遊戲，公司沒證實。</li>
+<li><strong class='leadin'>為什麼一季翻身：</strong>執行長說這季把新一代模型「部分」換上 Axon，沒說換了多少比例。Axon 是它替廣告主出價、挑廣告的 AI 引擎。分析師問什麼時候全面上線，他說沒辦法承諾。12 月 8 日的投資人會議上，他說上一季已把其中一個模型換到新架構，2027 年的主要重點是把新架構推到整套系統，「不是幾週，也不是幾個月」，沒有完成日期。</li>
+<li><strong class='leadin'>業外增值算進每股盈餘：</strong>每股盈餘（公司淨利除以股數）<span class='num'>4.30 美元</span>，比共識 <span class='num'>4.04 美元</span>高 <span class='num'>0.26 美元</span>。照全季稅率估算，<span class='num'>4.30 美元</span>裡約 <span class='num'>0.12 美元</span>（扣稅後）來自私募基金帳面增值，也就是公司投資的基金漲價、還沒賣，稅前 <span class='num'>4,690 萬美元</span>。這筆約占超出共識那 <span class='num'>0.26 美元</span>的一半；扣掉後每股盈餘約 4.18，仍比共識高約 0.14；公司沒公布這筆的稅，共識有沒有排除這類增值也不確定。第二季也有一筆 3,130 萬，每季金額不同。</li>
+<li><strong class='leadin'>成本沒跟著衝：</strong>資料中心費用是租伺服器、跑 AI 模型的成本。從第二季到第三季，每多 1 元營收，資料中心只多花約 5 分錢，比財務長 8 月說的約 1 毛還少。</li>
+<li><strong class='leadin'>問答沒說清楚的：</strong>廣告位是拍賣的，廣告主要出價搶。有分析師說，有廣告主怕出價變貴，先把部分預算移給對手；執行長說這類調查樣本太小，沒給數字。問到抽成比例（AppLovin 從廣告主花的錢裡留下幾成），他說公司不談。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、第四季的預測，是公司保守，還是成長在放慢？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>第四季預測比財報前市場想的高，但季增（比上一季多幾成）只有 <span class='num'>8%</span> 到 <span class='num'>10%</span>，去年同期是 <span class='num'>18%</span>。年增率（比去年同季多幾成）也從第三季的 <span class='num'>55.5%</span> 降到預測的 <span class='num'>43%</span> 到 <span class='num'>44%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>數字本身：</strong>第四季營收預測 <span class='num'>23.65 億</span>到 <span class='num'>23.95 億美元</span>。財報前分析師共識只有 <span class='num'>22.5 億</span>，財報後已拉到約 <span class='num'>24.0 億</span>，比預測上限還高一點。</li>
+<li><strong class='leadin'>照過去超標幅度算：</strong>最近 8 季，實際營收平均比預測中間值多約 <span class='num'>5%</span>，只有 2026 年第二季沒達到中間值。照這個幅度算，第四季營收約 <span class='num'>25 億美元</span>。這只是照過去推，不是公司給的數字。</li>
+<li><strong class='leadin'>電商讓淡旺季變大：</strong>執行長在法說會說，同一個電商廣告主通常第四季花很多、第一季花得少，所以以後第四季會更旺、第一季比較難成長，但新客戶還在一直加入。</li>
+<li><strong class='leadin'>遊戲剛好反過來：</strong>12 月 8 日的投資人會議上，財務長說遊戲公司反而常在第一季加碼買廣告，業界有人把第一季叫「第五季」。年底購物季電商搶廣告位，遊戲廣告主買得比較貴。因為兩邊的淡旺季錯開，他建議看年增，不要只看季增。執行長說兩邊「離互搶預算還很遠」。</li>
+<li><strong class='leadin'>問答沒說清楚的：</strong>有分析師請公司多給一些指標，讓外面判斷成長撐多久。執行長說業務還不夠穩定，給不了。公司也沒給 2027 年第一季的預測。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、放空機構說電商新客戶多是可疑網店，這會動到哪裡？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>它不會改這一季已公布的數字，但會讓電商這條成長線更難估。報告數的是網站，沒算出這些網店占多少營收，公司又不拆電商營收，外面兩邊都驗不了。算合理價時要把它當成風險，不能當成已證實的事。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Culper 報告說什麼：</strong>Culper Research 是放空機構，先賭股價下跌、跌了才賺錢。12 月 8 日它發 27 頁報告，說已經放空 AppLovin。它查了 11 月 27 日裝有 AppLovin 電商追蹤碼的 21,727 個網站。追蹤碼裝在網店網頁上，回報誰看了廣告後下單。報告把其中約 <span class='num'>65%</span>（14,062 個）歸為空殼、詐騙、看起來不可信或沒在營運的網店，並估計 6 月以來還在用的追蹤碼淨增加的部分，約 <span class='num'>79%</span> 來自這類網站。</li>
+<li><strong class='leadin'>追蹤碼暴增，剛好在自助平台開放後：</strong>2026 年 6 月底，AppLovin 把自助下單平台 AppLovin Ads 開放給所有廣告主。報告估計，每月新裝的追蹤碼從 6 月的 641 個增加到 11 月的 5,377 個。報告也估計，同一段時間美國品牌每月淨增加（新加入減掉拿掉追蹤碼的）從 213 個降到 60 個，用來說明正規品牌加入變少。</li>
+<li><strong class='leadin'>報告沒證明的：</strong>報告沒估這些網店替 AppLovin 帶來多少營收，也沒證明公司知情。這些數字也還沒有第三方驗證過。</li>
+<li><strong class='leadin'>公司怎麼說：</strong>11 月 4 日法說會，就有分析師問電商新客戶的成長是不是大多來自亞太。執行長說，亞太賣家常為了在 AppLovin 投廣告另開新網站，一家可能開很多個，所以不要只看追蹤碼數量。12 月 8 日同一天的投資人會議上，他說客戶成長「看得到加快」，但這句不是在回答放空報告。到 12 月 9 日，公司沒在 SEC 或公司新聞稿正式回應；媒體說法不一，有的說公司駁斥報告誤導、不實，有的說公司沒回應。</li>
+<li><strong class='leadin'>這不是第一次：</strong>Culper 在 2025 年 2 月和 6 月都發過 AppLovin 的放空報告。2026 年 1 月，另一家放空機構 CapitalWatch 指控股東 Hao Tang 透過 AppLovin 洗錢，2 月撤回對他個人的指控並道歉，但說對公司複雜財務結構的看法不變。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母：</strong>第四階段算合理價用本益比，分母是每股盈餘預估。2027 年每股盈餘共識 <span class='num'>20.78 美元</span>（12 月 8 日），比財報前（約 10 月 9 日）的 <span class='num'>20.00 美元</span>多 <span class='num'>3.9%</span>；營收共識 <span class='num'>104.8 億美元</span>（第 1、2 題）。</li>
+<li><strong class='leadin'>別放大業外增值：</strong>第三季每股盈餘裡約 <span class='num'>0.12 美元</span>是私募基金帳面增值，每季金額不同，不能乘以四當全年（第 1 題）。</li>
+<li><strong class='leadin'>合理價中心點往哪調：</strong>往貴調的理由是第二季失誤已修好、本業超標（第 1 題）。往便宜調的理由是新模型時程不承諾、公司不給指標、第一季會變淡（第 1、2 題），加上電商客戶品質被質疑、外面驗不了（第 3 題）。</li>
+<li><strong class='leadin'>股數與買回：</strong>10 月 31 日流通股數 <span class='num'>3.31 億</span>股。第三季稀釋股數（把員工股票等算進去的股數）一年少約 <span class='num'>2%</span>，買回額度還有 <span class='num'>36 億美元</span>。股票獎勵（用股票付給員工的薪水）每季約 <span class='num'>8,450 萬美元</span>，是去年同季的 <span class='num'>2.5 倍</span>。Criteo 如果成交，要看付現金還是發股票。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>第四季營收：</strong>低於公司預測下限 <span class='num'>23.65 億美元</span>，就是沒達到自己的預測；照預測中間值算是 <span class='num'>23.80 億</span>，超過上限 <span class='num'>23.95 億</span>是最好的情況。</li>
+<li><strong class='leadin'>2027 年第一季預測：</strong>照第四階段（11 月 30 日算合理價時）的對照，公司給的第一季營收預測中間值如果低於第四季實際，代表電商淡季的影響比市場想的大；現在第一季營收共識 <span class='num'>24.1 億</span>，還比第四季共識 <span class='num'>24.0 億</span>高。</li>
+<li><strong class='leadin'>第四季調整後 EBITDA 利潤率：</strong>調整後 EBITDA 是公司自己算的獲利（把利息、稅、折舊和股票薪酬加回去），利潤率是它除以營收。這是公司自己定義的口徑，已排除「交易相關費用及其他」等項目。低於 <span class='num'>83.9%</span>（最近四季最低），代表照這個口徑成本漲得比營收快；照預測中間值算，<span class='num'>20.10 億</span>除以 <span class='num'>23.80 億</span>是 <span class='num'>84.5%</span>。</li>
+<li><strong class='leadin'>股票獎勵：</strong>照第四階段的對照，占營收 <span class='num'>5%</span> 以上，算合理價就要另算把股票獎勵當成本扣掉後的本益比；第三季是 <span class='num'>3.9%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>市場相信的是「第二季只是新模型晚到」，所以財報後股價漲了 <span class='num'>59.3%</span>，同期大盤跌 <span class='num'>5.4%</span>。</p>
+<p class='body-para'><strong class='leadin'>看多的人說：</strong>新模型才上線一部分，營收就比預測上限多 <span class='num'>1 億美元</span>；每多 1 元營收，資料中心費用只多花約 5 分錢；2026 年營收共識約 <span class='num'>83.4 億</span>，2027 年共識 <span class='num'>104.8 億</span>只要求成長約 <span class='num'>26%</span>，比執行長在法說會說的長期每年約 <span class='num'>30%</span> 保守。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>第四季預測只比第三季多 <span class='num'>8%</span> 到 <span class='num'>10%</span>，去年同期是 <span class='num'>18%</span>，電商廣告第一季又會變淡；成長靠下一次改版，時程不給、指標不給；電商新客戶的品質被放空機構質疑，公司又不拆電商營收。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在於：</strong>這次加速是新模型長期效果的開始，還是改版後跳一次、之後不再加速，再加上一批還驗不了品質的電商新客戶。下一個檢查點是 2027 年 2 月的第四季財報（公司還沒公布日期）。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、真正的分歧：該照 Meta 的價錢，…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>APP 快速看懂　重算合理價：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：APP_快速看懂_重算合理價_2026-12-10.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-10（台北），股價用 12/9 美東收盤 437.00 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>AppLovin 重算後落在合理偏便宜：</strong>12 月 9 日收盤 <span class='num'>437.00 美元</span>，是未來一年預估獲利的 <span class='num'>22.77 倍</span>。三區是便宜低於 <span class='num'>411.62 美元</span>、合理 411.62 到不到 556.90（中樞 484.26）、過熱 556.90 以上，比 11 月 30 日那版各低 52 到 <span class='num'>70 美元</span>，主要是換了定中樞的方法。推高價格的是 2027 年獲利預估還長約 <span class='num'>28%</span>；壓低的是電商新客戶被放空機構質疑、第一季電商會變淡。三區的前提是中樞照 Meta 每 <span class='num'>1%</span> 營收成長付的價錢，給 <span class='num'>25.23 倍</span>。這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'><strong class='leadin'>這次重算換區了：</strong>現價從便宜區移到合理區裡偏便宜的那一半。三個價位都往下調：</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>便宜線：</strong>463.24 降到 <span class='num'>411.62 美元</span>，少 51.62</li>
+<li><strong class='leadin'>合理中樞：</strong>544.99 降到 <span class='num'>484.26 美元</span>，少 60.73</li>
+<li><strong class='leadin'>過熱線：</strong>626.74 降到 <span class='num'>556.90 美元</span>，少 69.84</li>
+</ul>
+</ul>
+<p class='body-para'>股價只比上次多 <span class='num'>7%</span>，三個價位卻降了一成多，是公司變差了，還是上次的尺量錯了？答案主要是尺。上次的中樞用 2023 年底的倍數，但那年市場估的下一年獲利，只有後來實際的三成，倍數被墊高了；這次改用市場今天付給對手的價錢。</p>
+<p class='body-para'>12 月 9 日美東收盤，AppLovin（做手機 app 廣告的公司）股價 <span class='num'>437.00 美元</span>。市值（股價乘上全部股數）約 <span class='num'>1,447.9 億美元</span>。</p>
+<p class='body-para'>最近兩週，股價從 11 月 25 日收盤 <span class='num'>378.95 美元</span>走到 437.00，多 <span class='num'>15.3%</span>；同期追蹤 S&amp;P 500（美國五百家大公司的股價指數）的基金 SPY 只多 <span class='num'>1.1%</span>。中間有三天漲跌超過 <span class='num'>5%</span>：</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>11 月 27 日漲 <span class='num'>5.35%</span>：</strong>同一天 S&amp;P 500 漲 <span class='num'>1.60%</span>。感恩節後只交易半天，前一週跌很兇的 AI 和科技股一起反彈；12/10 搜尋新聞查不到 AppLovin 自己的消息，看起來是跟著大盤漲、漲得更多。</li>
+<li><strong class='leadin'>12 月 3 日跌 <span class='num'>5.10%</span>：</strong>同一天 S&amp;P 500 只漲 <span class='num'>0.06%</span>。媒體說原因有三個：Salesforce（企業軟體公司）的財測不如預期，拖累軟體股；大漲後有人獲利了結；報導說黑色星期五期間，Meta 在 iPhone 廣告位的出價是 10 月的約 <span class='num'>2.5 倍</span>，搶 AppLovin 的地盤。</li>
+<li><strong class='leadin'>12 月 8 日漲 <span class='num'>11.40%</span>：</strong>同一天 S&amp;P 500 只漲 <span class='num'>0.48%</span>。媒體說漲是因為 Stifel（美國券商）當天首次發報告、建議買進；同一天放空機構 Culper 發報告，說裝它電商追蹤碼的網站約六成五可疑（第三階段寫過），股價曾從當天高點回落約 <span class='num'>5%</span>。</li>
+</ul>
+<p class='body-para'>現價離一年內最高價 <span class='num'>738.01 美元</span>還少 <span class='num'>40.8%</span>。用下面第 1 題的三區看，現價在合理偏便宜，比便宜線高 <span class='num'>6.2%</span>。</p>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>437.00 美元</span>在合理偏便宜，比便宜線高 <span class='num'>6.2%</span>。要再漲 <span class='num'>10.8%</span> 才到中樞，漲 <span class='num'>27.4%</span> 才到過熱線。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>411.62 美元</span>（不到 <span class='num'>21.45 倍</span>）</li>
+<li><strong class='leadin'>合理：</strong>411.62 到不到 <span class='num'>556.90 美元</span>（21.45 到不到 <span class='num'>29.02 倍</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>合理偏便宜：</strong>411.62 到不到 <span class='num'>484.26 美元</span></li>
+<li><strong class='leadin'>合理偏貴：</strong>484.26 到不到 <span class='num'>556.90 美元</span></li>
+</ul>
+<li><strong class='leadin'>過熱：</strong><span class='num'>556.90 美元</span>以上（<span class='num'>29.02 倍</span>以上）</li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>484.26 美元</span>（<span class='num'>25.23 倍</span>）</li>
+<li><strong class='leadin'>用預估本益比量：</strong>預估本益比（股價除以每股一年預估賺多少，代表用今天的價格買，要幾年獲利才回本）。AppLovin 已經穩定賺錢，所以用它。</li>
+<li><strong class='leadin'>現價是 <span class='num'>22.77 倍</span>：</strong>分母（每股一年賺多少）用分析師對 2026 年第四季到 2027 年第三季這四季的預估平均，叫「共識」，合計 <span class='num'>19.19 美元</span>。</li>
+<li><strong class='leadin'>歷年中位數用不了：</strong>它 2021 到 2025 年年底同一種倍數的中位數是 <span class='num'>50.39 倍</span>，照算是 <span class='num'>966.98 美元</span>；拿掉兩個熱潮年是 <span class='num'>41.87 倍</span>，約 <span class='num'>803 美元</span>。</li>
+<li><strong class='leadin'>中樞比中位數便宜很多：</strong>那五年沒有一年算得上正常。2021 年剛上市、獲利很薄，2022 年虧損，2024、2025 年是熱潮。上次拿 2023 年的 <span class='num'>28.37 倍</span>當中樞，但 2023 年底市場估 2024 年每股只賺約 <span class='num'>1.40 美元</span>，實際賺 <span class='num'>4.53 美元</span>，等於分母被估得太低，倍數看起來比較貴。這和上次拿掉 2022 年的理由一樣，所以這次也不用它。</li>
+<li><strong class='leadin'>改用市場今天的兩個價錢夾範圍：</strong>照 Meta（Facebook、Instagram 的母公司，在電商廣告和 AppLovin 搶預算）每 <span class='num'>1%</span> 營收成長付的價錢，AppLovin 該值 <span class='num'>25.23 倍</span>；分析師目標價（分析師估一年後的合理股價）換算的倍數是 <span class='num'>19.18 倍</span>。中樞取上緣 <span class='num'>25.23 倍</span>，因為那是市場今天付給直接對手的價錢；<span class='num'>19.18 倍</span>是分析師預測一年後倍數會再往下掉，不是今天的成交價。取上緣是我的判斷。另有投資研究網站 12 月 1 日寫，它近五年的未來一年預估本益比平均約 <span class='num'>25 倍</span>，和中樞差不多。</li>
+<li><strong class='leadin'>便宜和過熱線照中樞上下一成五：</strong>中樞往下打八五折、往上加一成五。</li>
+<li><strong class='leadin'>股票獎勵不用另算：</strong>股票獎勵（用股票付給員工的薪水）只占營收 <span class='num'>3.9%</span>，不到 <span class='num'>5%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、真正的分歧：該照 Meta 的價錢，還是分析師的目標價？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三區結論全靠「給幾倍」這一個判斷。倍數從 <span class='num'>19 倍</span>到 <span class='num'>28 倍</span>，現價可以從過熱區一路變成便宜區。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>照 Meta 的價錢（本文主算）：</strong>中樞 <span class='num'>25.23 倍</span>、<span class='num'>484.26 美元</span>，現價在合理偏便宜。</li>
+<li><strong class='leadin'>照分析師目標價換算：</strong>中樞 <span class='num'>19.18 倍</span>、約 <span class='num'>368 美元</span>。過熱線約 <span class='num'>423 美元</span>，現價已經在過熱區。<span class='num'>19.18 倍</span>是我拿目標價中位數除以一年後四季的共識自己換算的；各家分析師實際用多少獲利、給幾倍沒有公布，只能說目標價隱含的倍數大約這麼低。</li>
+<li><strong class='leadin'>照上次用的 2023 年底倍數：</strong>中樞 <span class='num'>28.37 倍</span>、約 <span class='num'>544 美元</span>，便宜線約 <span class='num'>463 美元</span>，現價在便宜區。</li>
+<li><strong class='leadin'>哪個會先動：</strong>2 月第四季財報給的 2027 年第一季營收預測。預測夠強，Meta 的價錢站得住；預測低於第四季實際，我判斷市場的價錢會往分析師的 <span class='num'>19 倍</span>靠。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價要的條件不高，但跌起來很深。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>如果一年後倍數停在中樞 <span class='num'>25.23 倍</span>，現價只需要未來一年每股賺 <span class='num'>17.32 美元</span>。這只比 2026 年全年共識 16.29 多 <span class='num'>6.3%</span>。</li>
+<li><strong class='leadin'>目標價的假設：</strong>分析師目標價中位數 <span class='num'>469 美元</span>（12 月 7 日），除以一年後那四季（2027 年第四季到 2028 年第三季）的每股預估 <span class='num'>24.45 美元</span>，是 <span class='num'>19.18 倍</span>，等於假設一年後倍數比現在的 <span class='num'>22.77 倍</span>還低。</li>
+<li><strong class='leadin'>最傷情境：</strong>2 月公司給的 2027 年第一季營收預測中間值，如果低於第四季實際，代表電商淡季比想的深。分母會往分析師最低的估計靠，降到 <span class='num'>17.17 美元</span>，少 <span class='num'>10.5%</span>；倍數回到 14 到 <span class='num'>18 倍</span>，大約是財報前和財報隔天用 2027 年全年獲利算的倍數。股價約 240 到 <span class='num'>309 美元</span>，跌幅 <span class='num'>29%</span> 到 <span class='num'>45%</span>。</li>
+<li><strong class='leadin'>最好情境：</strong>第四季營收超過公司預測上限 <span class='num'>23.95 億美元</span>，第一季預測中間值也不低於共識 <span class='num'>24.1 億</span>、不低於第四季實際。分母往最高的估計靠，升到 <span class='num'>21.14 美元</span>，多 <span class='num'>10.2%</span>；倍數 25.23 到 <span class='num'>28.37 倍</span>，上限是它歷年年底最低的那一年。股價約 533 到 <span class='num'>600 美元</span>，漲幅 <span class='num'>22%</span> 到 <span class='num'>37%</span>。</li>
+<li><strong class='leadin'>三個幅度：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>回到中樞：</strong><span class='num'>+10.8%</span></li>
+<li><strong class='leadin'>最好情境：</strong><span class='num'>+22%</span> 到 <span class='num'>+37%</span></li>
+<li><strong class='leadin'>最傷情境：</strong>−<span class='num'>29%</span> 到 −<span class='num'>45%</span></li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>12 月 13 日起：</strong>公司註冊地從德拉瓦州改到內華達州，最早這天生效（總部不動，公司沒給確定日期）。</li>
+<li><strong class='leadin'>日期未定：</strong>Brownback 案（股東集體告公司說法誤導的證券集體訴訟），11 月 23 日已開庭辯論要不要駁回，法官收下待書面裁定，到 12 月 9 日還沒裁定。</li>
+<li><strong class='leadin'>2027 年 1 月 28 日左右：</strong>Meta 第四季財報（估計），看它搶廣告多兇。</li>
+<li><strong class='leadin'>2 月 9 日到 11 日左右：</strong>AppLovin 第四季財報，公司還沒公布日期。最傷門檻是 2027 年第一季營收預測中間值低於第四季實際；最好門檻是第四季營收超過 <span class='num'>23.95 億美元</span>、第一季預測中間值不低於 <span class='num'>24.1 億</span>也不低於第四季實際。同一週 Unity（手遊引擎公司，也是廣告對手）估 2 月 11 日公布。</li>
+<li><strong class='leadin'>3 月上旬：</strong>Liftoff（手機效果廣告公司）第四季財報，估 3 月 5 日。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>價位降一成多，不是公司變差，是上次的尺偏貴；換成市場今天付給 Meta 的價錢，現價 <span class='num'>437.00 美元</span>落在合理偏便宜。</p>
+<p class='body-para'><strong class='leadin'>看多的人說：</strong>2027 年每股盈餘預估還長約 <span class='num'>28%</span>，現價只要未來一年每股賺 <span class='num'>17.32 美元</span>，比 2026 年多 <span class='num'>6.3%</span> 就站得住；用同樣的成長算，市場付給 AppLovin 的價錢比 Meta 還便宜約一成。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>分析師目標價只換算到一年後約 <span class='num'>19 倍</span>，照這個看現價已經過熱；電商新客戶被放空機構質疑、公司不拆電商營收，第一季又是電商淡季。如果未來一年獲利只有共識的七成五，現價也會落在過熱區。最傷情境跌 <span class='num'>29%</span> 到 <span class='num'>45%</span>，比最好情境的漲幅大。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>市場要照對手 Meta 的價錢給它，還是照分析師假設的一年後約 <span class='num'>19 倍</span>。2 月第四季財報給的第一季營收預測，會給第一個答案。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>APP 快速看懂：追蹤清單（共 6 項）</h1>
+        <div class="source-chip">來源：APP_快速看懂追蹤清單_2026-11-30.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">同業仲裁</span>
+              <h2>1. AppLovin 對 Unity 的仲裁與 Unity 反告</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-30</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>AppLovin 9/27 提 JAMS 仲裁說 Unity 程式偷收資料，法院 10/1 駁回暫時禁制令，Unity 反告不公平競爭；Unity 大部分廣告營收經 MAX 成交</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>MAX 拍賣平台、Axon 資料、和 Unity 的出價協議</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第二動（競爭）與第四動（官司）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">同業併購</span>
+              <h2>2. Silver Lake 與 PIF 洽談收購 Unity</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-30</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>路透 11/5 報導約 <span class='num'>250 億美元</span>洽談，Unity 沒證實，到 11/29 沒有新消息</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>最大對手 Unity 的股東與資金來源</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第二動（競爭）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">併購傳聞</span>
+              <h2>3. AppLovin 洽談收購 Criteo</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-30</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>路透 11/17 報導 AppLovin 是洽談買家之一，Criteo 市值約 <span class='num'>10 億美元</span>，到 11/29 雙方都沒證實，條件未定</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>現金、可能的發債或發股、電商廣告業務</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第四動（融資借債）與第一動（業務）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">證券訴訟</span>
+              <h2>4. 證券集體訴訟（Brownback 案、Talbot 案）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂重算合理價 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Brownback 案公司請法院駁回，11/23 開庭辯論、法官收下待書面裁定（11/25 登錄），到 12/9 沒有裁定；Talbot 案（指控 2026 年模型改善說法誤導）11/17 六份聲請當主要原告，11/30 有人撤回、11/30 與 12/4 有不反對聲明，法院還沒指定</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>可能的和解金或賠償現金、管理層說法的可信度</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第四動（官司）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">監管禁制令</span>
+              <h2>5. 聖地牙哥郡兒童廣告案</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-30</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-10-05 郡政府代表加州人民提告，求禁制令和每件違規最高 <span class='num'>2,500 美元</span>；到 11/28 沒有判決或和解，10-Q 法律程序一節沒列</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Axon 能用的資料、廣告審核做法、可能的罰款</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第四動（官司）與第一動（業務）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">放空質疑</span>
+              <h2>6. Culper Research 放空報告（電商追蹤碼網站品質）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂重算合理價 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-12-08 發 27 頁報告並放空，說 11/27 裝 Axon 電商追蹤碼的 21,727 個網站約 <span class='num'>65%</span> 是空殼、詐騙、不可信或沒營運，6 月以來新增追蹤碼約 <span class='num'>79%</span> 來自這類；沒估營收、未經第三方驗證。到 12/9 公司沒在 SEC 或新聞稿正式回應，媒體說法不一；12/8 當天股價仍漲 <span class='num'>11.4%</span></div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>電商廣告成長品質、公司不拆電商營收、廣告主流失或監管風險</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（中樞往便宜調的候選理由）；第四季財報看公司有沒有揭露電商廣告主數或營收</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>APP 快速看懂：待查疑問清單（共 35 題）</h1>
+        <div class="source-chip">來源：APP_快速看懂疑問_2026-11-30.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 35 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (35)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">業務與客戶 (3)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">官司與監管 (6)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">控制權與治理 (2)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">資金、併購與稀釋 (4)</button><button class="filter-pill" onclick="filterQA('qag-4', this)">對手比較（第二階段 2026-11-30 加） (5)</button><button class="filter-pill" onclick="filterQA('qag-5', this)">最新一季財報（第三階段 2026-11-30 加） (5)</button><button class="filter-pill" onclick="filterQA('qag-6', this)">合理價（第四階段 2026-11-30 加） (4)</button><button class="filter-pill" onclick="filterQA('qag-7', this)">第三階段重寫（2026-12-09 加） (2)</button><button class="filter-pill" onclick="filterQA('qag-8', this)">重算合理價（2026-12-10 加） (3)</button><button class="filter-pill" onclick="filterQA('qag-9', this)">Gemini 壓測（2026-12-12 加） (1)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【業務與客戶】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text">1. 遊戲和電商品牌（consumer）各占營收多少？公司不揭露，只說第三季遊戲年增近 <span class='num'>50%</span>、電商廣告主花費年增三位數（出處：AppLovin (APP) Q3 2026 Earnings Call Transcript.pdf PDF 第 5、6 頁，2026-11-04）。摩根大通估 2026 營收 <span class='num'>83 億美元</span>、電商品牌 <span class='num'>8.44 億美元</span>（出處：Benzinga 2026-11-18，https://www.benzinga.com/analyst-stock-ratings/analyst-color/26/11/63403898/applovin-criteo-deal-would-fit-consumer-strategy-analyst-says；自算：8.44÷83＝<span class='num'>10.2%</span>）。查到公司揭露或多家券商估計一致才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>2. 第三季海外營收季增 <span class='num'>16.3%</span>、美國只 <span class='num'>11.0%</span>，原因？（出處：</strong>APP_2026-11-04_10-Q.pdf PDF 第 20 頁、APP_2026-08-05_10-Q.pdf PDF 第 20 頁；自算：1,086,752÷934,060－1＝<span class='num'>16.3%</span>，1,098,063÷989,626－1＝<span class='num'>11.0%</span>，千美元）。執行長只說新電商網站追蹤碼多來自亞太（Q3 逐字稿 PDF 第 17 到 18 頁）。管理層或 10-K 說明地區成長原因才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3. MAX、Adjust、Wurl 各自營收沒揭露（出處：</strong>APP_2026-02-19_10-K.pdf PDF 第 58 頁營收來源段）。查到金額或占比才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【官司與監管】 <span class="count-chip">6 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text">4. 聖地牙哥郡代表加州人民 2026-10-05 提告（兒童遊戲成人廣告、收集兒童資料、強迫或假點擊；每件違規最高 <span class='num'>2,500 美元</span>、禁制令），10-Q 法律程序沒列（出處：PPC Land 2026-10-06，https://ppc.land/san-diego-county-sues-applovin-over-adult-ads-shown-to-children；APP_2026-11-04_10-Q.pdf PDF 第 40 頁）。查到法院排程、禁制令裁定、和解金額或公司在 10-K 揭露才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text">5. Brownback 證券集體訴訟駁回動議 2026 年 2 月書狀完成、還沒裁定（出處：APP_2026-11-04_10-Q.pdf PDF 第 40 頁）。裁定出來才算解決。 重算合理價補（2026-12-10）：11/23 開庭辯論、法官收下待書面裁定（出處：CourtListener 案卷第 99 號 11/25 登錄，https://www.courtlistener.com/docket/69781362/brownback-v-applovin-corporation/?order_by=desc）；到 12/9 搜尋新聞與 govinfo 沒有裁定。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text">6. Talbot 證券集體訴訟（2026-09-16 起訴，期間 2026-02-12 到 08-05，指控模型改善速度與廣告生成工具時程說法誤導）（出處：同上 PDF 第 40 頁）。首席原告指定、修正起訴書或駁回才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text">7. AppLovin 對 Unity 的 JAMS 仲裁（法院 2026-10-01 駁回暫時禁制令，Unity 反訴不公平競爭）會不會影響 Unity 在 MAX 出價（出處：Unity 2026 第三季 10-Q 法律程序段，https://www.sec.gov/Archives/edgar/data/1810806/000181080626000055/unity-20260930.htm）。仲裁結果或合約變動才算解決。第二階段補：Unity 10-Q 寫它 Grow 事業大部分營收透過 MAX 成交，靠出價協議（HBA）接入，協議終止就進不去（出處：U_2026-11-05_10-Q.pdf PDF 第 37 頁，2026-11-05）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text">8. 荷蘭 The Privacy Collective 集體訴訟（2026 年 5 月，國際特赦荷蘭分會支持）求償金額與進度（出處：Jurist 2026-05-22，https://www.jurist.org/news/2026/05/netherlands-privacy-advocates-sue-applovin-over-alleged-unlawful-tracking-and-data-trading-practices）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text">9. AlmondNet 專利案（德拉瓦聯邦地院 1:25-cv-01473，2025-12-05 起訴）請求內容與進度（出處：Docket Nexus，https://docketnexus.com/party/applovin-corporation，2026-11-30 讀）。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【控制權與治理】 <span class="count-chip">2 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>10. 搬到內華達州最早約 2026-12-13 生效（出處：</strong>DEF 14C 2026-11-23，https://www.sec.gov/Archives/edgar/data/1751008/000175100826000079/app-20261123xdef14c.htm；自算：11/23＋<span class='num'>20 天</span>）。查到實際生效日、新章程對控制股東交易的規定才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11. 執行長接班：</strong>委託書只寫提名委員會監督高管接班規劃（出處：APP_2026-04-21_DEF14A.pdf PDF 第 27 頁）。查到具體安排才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【資金、併購與稀釋】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text">12. 公司說長期淨借款約 <span class='num'>1 倍</span>調整後 EBITDA，現在不到 <span class='num'>0.1 倍</span>（出處：Q3 逐字稿 PDF 第 6 頁）。會不會發新債、多少、用來買回還是併購。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>13. Criteo 收購傳聞（出處：</strong>路透 2026-11-17，https://live.euronext.com/en/financial-news/exclusive-applovin-among-firms-talks-acquire-criteo-sources-say；到 11/27 雙方都沒證實：Minted 2026-11-27，https://www.mntd.fr/criteo-la-brique-qui-manque-a-applovin-pour-sortir-des-applis/）。宣布或破局、價格、付現或付股、審批進度才算解決。第三階段補：到 11/29 仍沒有任何一方證實、條件未定（出處：stock-world.de 2026-11-29 引述路透，https://www.stock-world.de/applovin-aktie-criteo-poker/）；執行長在 Q3 法說會說會考慮用併購拿資料和客戶關係（出處：AppLovin (APP) Q3 2026 Earnings Call Transcript.pdf PDF 第 18 頁）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text">14. 股票報酬費用第三季 84,165 千美元，去年同季 33,767 千美元（出處：APP_2026-11-04_10-Q.pdf PDF 第 23 頁附註 8；自算：84,165÷33,767＝<span class='num'>2.5 倍</span>）。10-Q 只說研發人員股票薪酬增加（PDF 第 35 頁）。查到是哪批獎酬、之後每季大約多少才算解決。第三階段補：2026 年三季分別 83,469、85,783、84,165 千美元，跳升從第一季就開始，不是第三季才有（出處：APP_2026-08-05_10-Q.pdf PDF 第 26 頁附註 11、APP_2026-11-04_10-Q.pdf PDF 第 23 頁附註 8；自算第一季＝169,252－85,783）；10-Q 寫前三季沒有重大新授予（APP_2026-11-04_10-Q.pdf PDF 第 23 頁），10/29 起有新授予，見第 22 題。Gemini 壓測補（2026-12-12，已核原文）：結案（可能原因）。2025 年 10 月授予關鍵非高管工程師 920,526 股績效股，市值達 <span class='num'>3,000 億美元</span>起、最高 1 兆美元才歸屬，7 年績效期，授予日公允價值 <span class='num'>4.105 億美元</span>（APP_2026-02-19_10-K.pdf PDF 第 73、107 頁）；這種看市值的績效股照推算的服務期攤費用，達不達標都要認列（同檔 PDF 第 93 頁會計政策）。2026 前三季研發股票報酬 204,400 千，去年同期 60,593 千（APP_2026-11-04_10-Q.pdf PDF 第 23 頁；自算 204,400÷60,593－1＝<span class='num'>237%</span>），時間和這批授予對得上，但 10-Q 沒寫是這批造成，所以寫「可能」。之後每季：去年底全部獎酬未認列 <span class='num'>4.89 億</span>、平均 1.95 年攤完（10-K PDF 第 108 頁），約每季 6,269 萬（自算 489.0÷1.95÷4，含所有獎酬、不只這批，10/29 起的新授予另見第 22 題）。Gemini 說授予時股價 <span class='num'>620.62 美元</span>，10-K 沒寫，沒核到。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15. 9/30 不可取消承諾總額沒更新：</strong>去年底 <span class='num'>7.03 億美元</span>（2026 年 398,524 千、2027 年 304,322 千），10-Q 只寫雲端三年至少 <span class='num'>13 億</span>、已付 <span class='num'>11 億</span>（出處：APP_2026-02-19_10-K.pdf PDF 第 99 頁；APP_2026-11-04_10-Q.pdf PDF 第 21 頁）。2026 年 10-K 承諾附註才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-4">
+          <h2>【對手比較（第二階段 2026-11-30 加）】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text">16. MAX 從 Unity、Liftoff 等廣告網路的出價抽多少？Unity 說它 Grow 大部分營收經 MAX 成交（出處：U_2026-11-05_10-Q.pdf PDF 第 37 頁），AppLovin 不揭露 MAX 營收（出處：APP_2026-02-19_10-K.pdf PDF 第 58 頁營收來源段只有說明、沒有金額）。查到 MAX 營收或抽成比例才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text">17. Unity 策略性廣告營收第三季 431,502 千美元、年增 <span class='num'>90%</span>，Vector 年增 <span class='num'>126%</span>；第四季預測 515 到 <span class='num'>520 百萬美元</span>、年增 <span class='num'>105%</span> 到 <span class='num'>107%</span>（出處：Unity_2026 Q3財報新聞稿.pdf PDF 第 1 頁，2026-11-05）。同期 AppLovin 年增 <span class='num'>55.5%</span>（自算：2,184,815÷1,405,045－1，APP_2026-11-04_10-Q.pdf PDF 第 10 頁）。Unity 的成長有多少是在 MAX 裡從 AppLovin 手上拿走的、有多少是整體市場變大？查到第三方市占變化或 AppLovin 遊戲廣告營收拆分才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text">18. Silver Lake 與 PIF 洽談收購 Unity，約 <span class='num'>250 億美元</span>（出處：Reuters 2026-11-05，https://www.reuters.com/world/silver-lake-pif-have-held-recent-talks-buy-gaming-software-provider-unity-2026-11-05）。Unity 沒證實（出處：GameDeveloper 2026-11-16）。宣布、破局或條件才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19. 法說會上瑞銀分析師說有廣告主把部分預算移給對手（出處：</strong>AppLovin (APP) Q3 2026 Earnings Call Transcript.pdf PDF 第 10 頁，2026-11-04）。查到具體客戶或第三方預算移轉數字才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text">20. AppsFlyer 2026 排名 iOS 手遊 AppLovin 第 1、Unity 第 2（綜合分數高 <span class='num'>82%</span>）、Liftoff 第 12；Android 手遊 AppLovin 第 2、Unity 第 6、Liftoff 第 13（出處：https://www.appsflyer.com/blog/measurement-analytics/best-mobile-ad-networks/，2026-11-09，資料 2025-04 到 2026-06）。下一版排名 Unity 和 AppLovin 差距是否縮小。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-5">
+          <h2>【最新一季財報（第三階段 2026-11-30 加）】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text">21. 第三季「交易相關費用及其他」（Transaction-related expense and other）15,477 千美元，2026 第一季 －49、第二季 59，2025 年各季 4,583、5,097、6,565、11,334（出處：APP_2026-11-04_Financial-Update.pdf PDF 第 7 頁調整後 EBITDA 對照表）。新聞稿、10-Q、法說會都沒說是哪筆交易。查到內容（例如是否和 Criteo 洽談或其他併購有關）才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text">22. 10/29 授予高管限制股合計 296,354 股（Foroughi 128,055、Stumpf 54,880、Ge 91,467、Cacovean 21,952），Ge 另有 182,224 股看市值的績效股、期限 2032-10-30（出處：SEC Form 4 案號 0001848395-26-000015、0002003065-26-000008、0002133947-26-000008、0002133938-26-000006，2026-11-02 申報）；照 10/29 收盤 <span class='num'>254.91 美元</span>，限制股約 <span class='num'>75.5 百萬美元</span>、績效股約 <span class='num'>46.5 百萬美元</span>（自算）。全體員工 10 月授予多少、2027 年股票報酬預估多少，要等 2026 年 10-K 股票報酬附註才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23. 第四季營收預測季增 <span class='num'>8%</span> 到 <span class='num'>10%</span>（出處：</strong>AppLovin (APP) Q3 2026 Earnings Call Transcript.pdf PDF 第 7 頁），去年第四季季增 <span class='num'>18.0%</span>（自算 1,657,944÷1,405,045－1，APP_2026-11-04_Financial-Update.pdf PDF 第 7 頁）。差距是預測保守、電商季節性還是遊戲放慢？2027 年 2 月第四季財報實際季增出來才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text">24. 執行長 Foroughi 2026-06-10 到 06-12 賣出 104,166 股、約 <span class='num'>51.07 百萬美元</span>，Form 4 沒勾 10b5-1（出處：SEC Form 4 案號 0001848395-26-000010、-000011、-000012；自算金額）；這段時間落在 Talbot 證券集體訴訟的指控期間（2026-02-12 到 08-05，見第 6 題）。查到賣股原因或訴訟是否引用才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>25. 法說會沒給的數字：</strong>新模型全面上線時程、模型自我學習帶來的成長（分析師說過去每年約 <span class='num'>3%</span> 到 <span class='num'>5%</span>）、抽成比例（take rate）（出處：AppLovin (APP) Q3 2026 Earnings Call Transcript.pdf PDF 第 7、18 到 20 頁）。之後財報或投資人日給出時程或數字才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-6">
+          <h2>【合理價（第四階段 2026-11-30 加）】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>26. 歷年年底預估本益比只查到 2021 到 2025 五年：</strong>57.55、41.87、28.37、58.54、<span class='num'>50.39 倍</span>（出處：StockAnalysis APP Ratios 頁 Forward PE 列，https://stockanalysis.com/stocks/app/financials/ratios/，頁面 Last updated 2026-11-04，2026-11-30 讀）。2021、2022 年獲利很薄或虧損（淨利 35.45M、－192.75M，出處：StockAnalysis APP Forecast 頁），2024、2025 年是熱潮，只剩 2023 年 <span class='num'>28.37 倍</span>當中樞。這把尺樣本太少。另外 StockAnalysis 的倍數是 S&amp;P 調整後每股盈餘，本文分母是 Finabase／BusinessQuant 的共識（AppLovin 只公布帳面每股盈餘）；現在兩者算出 <span class='num'>20.63 倍</span>對 <span class='num'>21.2 倍</span>（自算 407.93÷19.21），差約 <span class='num'>3%</span>。查到寫明 AppLovin 多年平均預估本益比的券商或報導，或同一口徑更多年份，才算解決。 重算合理價補（2026-12-10）：2023 年底倍數的分母也被低估，年底收盤 39.85÷28.37＝隱含 2024 年每股約 1.40，實際 4.53（出處：StockAnalysis Ratios 頁 Last Close Price；APP_2026-02-19_10-K.pdf PDF 第 79 頁；自算 4.53÷1.40＝<span class='num'>3.2 倍</span>），所以重算不再單獨用 2023 當中樞，改用目標價÷一年後四季（<span class='num'>19.18 倍</span>）和 Meta 每 <span class='num'>1%</span> 營收成長價錢（<span class='num'>25.23 倍</span>）夾範圍。TIKR 2026-12-01 寫近五年未來十二個月預估本益比平均約 <span class='num'>25 倍</span>（https://www.tikr.com/blog/applovin-is-still-down-45-from-its-december-high-is-it-time-to-sell-or-load-up），但它也含上市初期的高倍數。查到同口徑、用當時預估算的完整月度倍數歷史才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>27. 利息收入金額沒揭露：</strong>10-Q 只寫前三季利息收入增加 <span class='num'>51.3 百萬美元</span>（出處：APP_2026-11-04_10-Q.pdf PDF 第 36 頁）。反推隱含成長的起點用其他收益淨額扣私募基金增值與匯兌估，前三季約 87.9 百萬、全年約 117.2 百萬（自算：(191.071－97.5－5.685)×4÷3，出處：APP_2026-11-04_業績新聞稿.pdf PDF 第 5、8 頁）。2026 年 10-K 列出利息收入金額才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>28. 10 月有沒有買回：</strong>10-Q 封面 2026-10-31 股數 331,322 千股，和 9/30 一樣（出處：APP_2026-11-04_10-Q.pdf PDF 第 3 頁、APP_2026-11-04_業績新聞稿.pdf PDF 第 4 頁）；10 月董事會加碼買回額度到 <span class='num'>36 億美元</span>（出處：同 10-Q 附註 13）。第四季財報公布第四季買回股數與金額才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text">29. Unity、Liftoff 的共識每股盈餘是調整後口徑（Unity 2026 第三季 BusinessQuant 列實際 0.25，帳面營業利益只 100,647 千美元；出處：https://businessquant.com/stocks/u/estimates/ 2026-11-30、Unity_2026 Q3財報新聞稿.pdf PDF 第 4 到 5 頁），和 AppLovin 的帳面每股盈餘對不上，所以第四階段只用企業價值÷第四季 EBITDA 預測乘四比（AppLovin 16.9、Unity 19.0、Liftoff <span class='num'>8.7 倍</span>，自算見第四階段出處）。查到兩家帳面每股盈餘共識，或三家同口徑的 EBITDA 共識，才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-7">
+          <h2>【第三階段重寫（2026-12-09 加）】 <span class="count-chip">2 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text">30. Culper 放空報告說電商追蹤碼網站約 <span class='num'>65%</span> 可疑，但沒估營收，公司又不拆電商營收：可疑網店貢獻多少營收、公司有沒有正式回應（出處：PPC Land 2026-12-08 https://ppc.land/culper-bets-against-applovin-citing-14-062-shell-and-scam-stores/；Investing.com 2026-12-08 https://investing.com/news/stock-market-news/applovin-shares-volatile-after-culper-research-short-report-5074411；SEC 申報清單 12/9 讀，12/8 後沒有新申報）。查到公司揭露電商廣告主數、營收或對報告的正式說明才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-31">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-31" onchange="toggleQA('q-31', this.checked)" />
+                <span class="qa-text">31. 每次安裝淨收入年增 <span class='num'>55%</span> 乘安裝次數年增 <span class='num'>2%</span> 約 <span class='num'>58%</span>，比全公司營收年增 <span class='num'>55.5%</span> 高（出處：APP_2026-11-04_10-Q.pdf PDF 第 34 頁；自算 1.55×1.02－1＝<span class='num'>58.1%</span>）：10-Q 這兩個數字是不是只算 AppLovin Ads、差額從哪來。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-8">
+          <h2>【重算合理價（2026-12-10 加）】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-32">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-32" onchange="toggleQA('q-32', this.checked)" />
+                <span class="qa-text">32. Meta 在 iPhone 非 IDFA 廣告位出價約是 10 月的 <span class='num'>2.5 倍</span>（黑色星期五期間），12/3 被列為 AppLovin 當天跌 <span class='num'>5.10%</span> 的原因之一（出處：Investing.com 2026-12-03，https://www.investing.com/news/stock-market-news/why-is-applovin-stock-sliding-today-93CH-5065267，報導寫由 AI 協助生成、編輯審過；原始資料來源報導沒寫）。查到原始資料提供者、或 AppLovin／Meta 第四季財報談到 iPhone 廣告出價競爭才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-33">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-33" onchange="toggleQA('q-33', this.checked)" />
+                <span class="qa-text">33. Meta 每股盈餘近四季含一次性項目（2026 第三季 <span class='num'>98.9 億美元</span>一次性費用、每股少 3.57；出處：Meta_2026 Q3財報新聞稿.pdf PDF 第 1 頁），重算時每 <span class='num'>1%</span> 成長改用營收（Meta <span class='num'>23.35%</span>、AppLovin <span class='num'>28.40%</span>，自算見 APP_快速看懂_重算合理價_2026-12-10.txt 出處附 2）。Meta 董事會宣布修改章程 2027-01-19 生效後發一股 C 股股利，效果等同一拆二（出處：同新聞稿 PDF 第 2 頁）；之後 Meta 每股盈餘共識會減半，下次比倍數要確認拆前拆後同口徑。Meta 第四季財報後一次性項目滾出近四季，才能改回每股盈餘成長。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-34">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-34" onchange="toggleQA('q-34', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>34. 兩個市場價錢差很多：</strong>分析師目標價中位數 469（S&amp;P 彙總，StockAnalysis Forecast 頁 2026-12-07 更新）÷一年後四季每股預估 24.45（BusinessQuant 2027 第四季到 2028 第三季，6.05＋6.30＋5.99＋6.11）＝<span class='num'>19.18 倍</span>；Meta 每 <span class='num'>1%</span> 營收成長付的倍數乘 AppLovin 營收成長＝<span class='num'>25.23 倍</span>（自算見 APP_快速看懂_重算合理價_2026-12-10.txt 出處附 2）。<span class='num'>19.18 倍</span>是兩個不同彙總相除的自算隱含倍數，各家分析師實際用的獲利和倍數沒公布，理由沒有逐家查。第四季財報後目標價彙總和一年後四季預估怎麼變，才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-9">
+          <h2>【Gemini 壓測（2026-12-12 加）】 <span class="count-chip">1 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-35">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-35" onchange="toggleQA('q-35', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>35. 現金稅比帳面稅多、新加坡優惠 2028 年 6 月到期：</strong>2025 年實付現金稅 194,843 千（聯邦 0、新加坡 177,972 千），新加坡優惠稅率省稅約 <span class='num'>2.721 億美元</span>、每股 0.80（已被全球最低稅負 Pillar Two 吃掉 8,270 萬），優惠預計 2028 年 6 月到期、公司可選擇申請延長（APP_2026-02-19_10-K.pdf PDF 第 110、111 頁）。2026 前三季實付現金稅 926,151 千，帳面稅 769,815 千（APP_2026-11-04_10-Q.pdf PDF 第 16、10 頁；自算 926,151－769,815＝156,336 千，多付約 <span class='num'>1.56 億</span>），會壓低自由現金流。Gemini 說自由現金流轉化率從 <span class='num'>72%</span> 降到 <span class='num'>60%</span>，沒寫分子分母，核不到。2026 年 10-K 寫明有效稅率、現金稅，和新加坡優惠是否延長，才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">【開頭總評】</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（強調買得到、控得住…</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ APP（AppLovin）下單前反方壓力測試報告（務實風控閘門）</h1>
+          <div class="source-chip">來源：APP_反方壓力測試_2026-12-12(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（4 條）</summary>
+          <ul><li>測試日期：2026-12-12（台北）</li><li>對照原稿：APP_快速看懂合理價_2026-12-10.txt、APP_快速看懂_重算合理價_2026-12-10.txt、第 1～3 階段報告</li><li>股價基準：原報告 2026-12-09 收盤 437.00 美元 ｜ 最新 2026-12-11 收盤約 448.53 美元（偏離 +2.6%，未逾 10%）</li><li>最新動態：2026-12-11 美國大型投行摩根大通（JPMorgan）將評等由中立調升至加碼、目標價由 400 大幅調升至 525 美元，帶動股價從 438.37 美元續彈至 448.53 美元（距 11/4 財報前低點 271.75 美元已反彈 65.1%，距 52 週高點 738.01 美元仍回檔 39.2%）。</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜【開頭總評】</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告嚴格度評鑑：</strong>偏嚴格、但最後臨門一腳略偏樂觀。</li>
+</ul>
+<p class='lead-para'>Claude 在 12/10 重算時非常誠實，主動把 11/30 偏貴的舊中樞（<span class='num'>544.99 美元</span>）砍掉一成多，也剔除了 2024～2025 年狂潮倍數與分母被低估的 2023 年倍數，改用 Meta（臉書與 IG 母公司）的成長倍數當錨點，這點值得肯定、絕不重複狠砍。</p>
+<p class='lead-para'>但原報告在「分析師目標價隱含的 <span class='num'>19.18 倍</span>」與「Meta 成長換算的 <span class='num'>25.23 倍</span>」之間直接取上緣 <span class='num'>25.23 倍</span>（<span class='num'>484.26 美元</span>），沒有替 AppLovin 的「單一黑盒演算法＋無長約＋內華達州搬家治理減分＋官司與電商放空爭議」留下折價空間。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>市場已消化與未消化的風險：</strong></li>
+</ul>
+<p class='lead-para'>股價自 52 週高點 <span class='num'>738.01 美元</span>已回檔近四成，市場已經定價了不少「成長放慢」與「2026 年第二季財報失誤」的舊利空；</p>
+<p class='lead-para'>但 2026 年前三季實付現金所得稅暴增 <span class='num'>4.5 倍</span>、新加坡租稅優惠面臨全球最低稅負（Pillar Two）侵蝕與 2028 年到期、以及 2025 年 10 月高檔授予的 <span class='num'>4.1 億美元</span>市值績效股鎖死未來研發股票薪酬費用，這幾顆暗雷市場還沒完全算進估值裡。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賠率與操作態度：</strong>【等正常回檔小試】</li>
+</ul>
+<p class='lead-para'>壓測校準中樞為 <span class='num'>23.0 倍</span>（<span class='num'>441.4 美元</span>）。最新收盤 <span class='num'>448.53 美元</span>已略高於校準中樞 <span class='num'>1.6%</span>，且短線自 11 月初大漲 <span class='num'>65%</span> 後，往上到過熱賣點（530～<span class='num'>580 美元</span>）空間約 <span class='num'>+18%</span>～<span class='num'>+29%</span>，往下到中度反轉（<span class='num'>310.9 美元</span>）卻有 <span class='num'>-30.7%</span> 跌幅，現在追高賠率不划算。建議耐心等正常震盪回到 365～<span class='num'>405 美元</span>（較現價回檔約 <span class='num'>10%</span>～<span class='num'>19%</span>）再分批小試，嚴守早期紅線。</p>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <ul class='main-list detail-block'>
+<li>同業定錨反查（為什麼不能直接無腦抄 Meta 的 <span class='num'>25.23 倍</span>，也不該無腦殺到 <span class='num'>19 倍</span>）：</li>
+</ul>
+<p class='lead-para'>原報告拿 Meta 當錨點（<span class='num'>20.74 倍</span> ÷ <span class='num'>23.35%</span> 營收成長 × AppLovin <span class='num'>28.40%</span> 營收成長 ＝ <span class='num'>25.23 倍</span>）。</p>
+<p class='lead-para'><strong class='leadin'>我們反查 Meta 近期現況發現：</strong>Meta 2026 年因大舉砸 1,350～<span class='num'>1,450 億美元</span>建 AI 機房，第三季單季自由現金流自 2012 年上市以來首度轉負（<span class='num'>－21.2 億美元</span>），外加認列 <span class='num'>98.9 億美元</span>青少年訴訟和解金，市場才把 Meta 壓到 <span class='num'>20.7 倍</span>。換句話說，Meta 這個錨點本身已經包含「重資產燒錢」的折價，並不算泡沫錨點。</p>
+<p class='lead-para'>但反過來看，Meta 擁有數十億日活用戶的社群護城河，而 AppLovin 沒有自家流量池、沒有長約、營收幾乎全押單一演算法黑盒，又背負多起官司與內華達州搬家治理減分，不應直接拿 Meta 成長換算的上緣 <span class='num'>25.23 倍</span>當合理中樞。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>壓測校準中樞：</strong><span class='num'>23.0 倍</span> × 未來 12 個月每股盈餘共識 <span class='num'>19.19 美元</span> ＝ <span class='num'>441.4 美元</span>。</li>
+</ul>
+<p class='lead-para'>這個倍數相當於把 Meta 成長基準（<span class='num'>25.23 倍</span>）小打 91 折（扣約 <span class='num'>9%</span> 單一黑盒演算法與治理官司折價），同時高於分析師目標價隱含的 <span class='num'>19.18 倍</span>與 Meta 現價 <span class='num'>20.74 倍</span>，反映它極致輕資產（調整後 EBITDA 利潤率 <span class='num'>84%</span>、幾乎零資本支出）的硬體質，避免過度悲觀重複打折。</p>
+<ul class='main-list detail-block'>
+<li>純殺倍數壓力測試（假設未來 12 個月每股盈餘 <span class='num'>19.19 美元</span>完全沒被砍，光是市場不買單殺倍數）：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>殺到 <span class='num'>20.0 倍</span>（接近分析師一年後隱含倍數）：</strong><span class='num'>383.8 美元</span>（較 448.53 跌 <span class='num'>14.4%</span>，較 437.00 跌 <span class='num'>12.2%</span>）</li>
+<li><strong class='leadin'>殺到 <span class='num'>18.0 倍</span>（接近 Q3 財報隔天盤中市場給的倍數）：</strong><span class='num'>345.4 美元</span>（較 448.53 跌 <span class='num'>23.0%</span>，較 437.00 跌 <span class='num'>21.0%</span>）</li>
+<li><strong class='leadin'>殺到 <span class='num'>15.0 倍</span>（接近 11 月財報前市場恐慌倍數）：</strong><span class='num'>287.9 美元</span>（較 448.53 跌 <span class='num'>35.8%</span>，較 437.00 跌 <span class='num'>34.1%</span>）</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1. <span class='badge tone-red'>未爆新地雷</span> 過去的「超低稅率紅利」正在退場，實付現金稅暴增 <span class='num'>4.5 倍</span>，新加坡租稅優惠還將於 2028 年到期</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>過去兩年公司賺 100 元幾乎只繳不到 5 元現金稅，這套好日子結束了，未來每年要多掏好幾億美元真金白銀給稅務局，直接壓縮自由現金流轉化率。</div></div>
+<ul class='main-list detail-block'>
+<li>2025 全年帳面有效稅率只有 <span class='num'>13.1%</span>，實付現金所得稅更只有 <span class='num'>1.95 億美元</span>（現金稅率僅 <span class='num'>4.9%</span>，美國聯邦現金稅居然是 <span class='num'>0 美元</span>）。</li>
+<li><strong class='leadin'>這靠兩大紅利撐起來：</strong>一是員工低價行使股票選擇權帶來的超額抵稅（2025 年省稅 <span class='num'>1.33 億美元</span>、2024 年省 <span class='num'>1.46 億美元</span>）；二是新加坡租稅優惠（2025 年單獨省稅 <span class='num'>2.72 億美元</span>、每股 <span class='num'>0.80 美元</span>）。</li>
+<li>但 2025 年新加坡省稅已被全球最低稅負制（Pillar Two，各國聯手對跨國企業課徵至少 <span class='num'>15%</span> 最低稅負的規定）吃掉 <span class='num'>8,270 萬美元</span>，且新加坡優惠將於 2028 年 6 月到期。</li>
+<li>到了 2026 年前三季，隨股票抵稅紅利消退，帳面稅率已跳升至 <span class='num'>16.5%</span>（第三季單季 <span class='num'>17.5%</span>），實付現金稅更暴衝至 <span class='num'>9.26 億美元</span>（比去年同期 <span class='num'>1.67 億</span>暴增 <span class='num'>453.6%</span>，也比同期帳面稅費多付 <span class='num'>1.56 億</span>現金）。</li>
+<li>若未來有效稅率從 <span class='num'>17.5%</span> 往美國法定 <span class='num'>21%</span> 靠攏，未來 12 個月淨利將直接少掉 <span class='num'>4.3%</span>（每股盈餘少約 <span class='num'>0.82 美元</span>）。</li>
+</ul>
+<div class='st-source'>出處：APP_2026-02-19_10-K.pdf p110、p111；APP_2026-11-04_10-Q.pdf p16、p36</div>
+<h3 class='st-subhead'>2. <span class='badge tone-red'>未爆新地雷</span> 2026 年前九個月「安裝總量其實年減 <span class='num'>7%</span>」，高成長 <span class='num'>100%</span> 靠漲價硬撐</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>看似 <span class='num'>56%</span> 的高速營收成長，其實客流量（安裝次數）沒變大反而在縮水，全靠演算法把每次安裝抽成拉高 <span class='num'>68%</span> 撐起來，一旦單價見頂，成長會瞬間煞車。</div></div>
+<ul class='main-list detail-block'>
+<li>原報告多聚焦第三季安裝次數年增 <span class='num'>2%</span>、每次安裝淨收入年增 <span class='num'>55%</span>，但翻開季報前九個月累計數據，安裝總量其實是年減 <span class='num'>7%</span>，全靠每次安裝淨收入暴增 <span class='num'>68%</span> 抵銷。</li>
+<li>執行長在法說會坦承「幾乎所有手機遊戲公司都已經在用了」，代表遊戲業務已經沒有新客戶紅利，全靠演算法不斷把每千次曝光（CPM）和轉換率往上榨。</li>
+<li>如果電商新客戶拓展不如預期，或競爭對手（如 Unity 的 Vector 與 Meta）在拍賣場搶走高價廣告位，單純靠漲價撐起 <span class='num'>50%</span> 以上成長的容錯率極低。</li>
+</ul>
+<div class='st-source'>出處：APP_2026-11-04_10-Q.pdf p34；AppLovin (APP) Q3 2026 Earnings Call Transcript.pdf p17</div>
+<h3 class='st-subhead'>3. <span class='badge tone-red'>未爆新地雷</span> 2025 年高點亂發 <span class='num'>4.1 億美元</span>「天價市值績效股」，不管股價有沒有漲回去，股東都要吞下數億美元會計費用</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>這直接解開了原報告「為什麼 2026 年研發股票薪酬暴衝 <span class='num'>2.5 倍</span>」的謎團——公司在 <span class='num'>620 美元</span>高點發了大批市值門檻 <span class='num'>3,000 億</span>起跳的績效股，現在市值只剩一半，費用卻一毛都不能退。</div></div>
+<ul class='main-list detail-block'>
+<li>2025 年 10 月，公司在股價 <span class='num'>620.62 美元</span>的高檔區，發給非高管核心工程師 <span class='num'>92.1 萬股</span>「市價條件績效股（PSU）」，要市值連 30 個交易日站上 <span class='num'>3,000 億美元</span>（最高到 1 兆美元）才拿得到，授予日公允價值高達 <span class='num'>4.105 億美元</span>。</li>
+<li>照美國會計準則，這類綁定市值的獎酬不管最後有沒有達標、員工一張都沒拿到，公司都必須在服務期內把費用全數認列完，絕不能回沖。</li>
+<li>這導致 2025 年底未認列股票薪酬餘額高達 <span class='num'>4.89 億美元</span>（平均只剩 1.95 年攤完），2026 前三季研發股票薪酬從去年同期的 6,059 萬暴衝至 <span class='num'>2.04 億美元</span>（暴增 <span class='num'>237%</span>）。</li>
+<li>2026 年 10 月底公司又新發給執行長與技術長等高管約 <span class='num'>1.22 億美元</span>限制股與市值績效股，2027 年股票薪酬仍會維持高檔，壓抑帳面獲利。</li>
+</ul>
+<div class='st-source'>出處：APP_2026-02-19_10-K.pdf p107、p108；APP_2026-11-04_10-Q.pdf p23、p35</div>
+<h3 class='st-subhead'>4. <span class='badge tone-amber'>已知硬傷／已部分反映</span> 電商黑箱＋亞太免洗網站爭議＋多線官司未爆彈</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司拒絕拆分遊戲與電商營收、不給抽成比例，讓放空機構與官司隨時能製造單日重挫一到兩成的驚嚇。</div></div>
+<ul class='main-list detail-block'>
+<li>執行長在第三季法說會親口承認，亞太電商賣家經常為了在 AppLovin 投廣告，一家就開一堆全新的單品網站，這與放空機構 Culper Research（先借券放空再發報告的機構）12 月 8 日指控「<span class='num'>65%</span> 追蹤碼網站可疑」的結構高度重疊。</li>
+<li>雖然放空報告沒算出這些網站占多少營收，但因為公司死守「單一部門、不拆電商營收、不給關鍵指標」的黑箱原則，投資人根本無從驗證電商成長的含金量。</li>
+<li>同時，聖地牙哥郡代表加州人民提告的兒童廣告案（要求禁制令與每件最高 <span class='num'>2,500 美元</span>罰款）、荷蘭隱私集體訴訟、Unity 反告不公平競爭，全數未列入 10-Q 法律程序一節且零提列損失準備；加上大股東握 <span class='num'>67%</span> 投票權強行把註冊地搬到對董事保護更寬鬆的內華達州，小股東毫無制衡力。</li>
+</ul>
+<div class='st-source'>出處：AppLovin (APP) Q3 2026 Earnings Call Transcript.pdf p15～18、p20；APP_2026-11-04_10-Q.pdf p21、p40</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣</span></h3>
+<h3 class='st-subhead'>1. 新增營收的「邊際毛利率」高達 <span class='num'>91.6%</span>～<span class='num'>94.3%</span>，幾乎是印鈔機等級的規模經濟</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>很多 AI 軟體公司營收越大、雲端算力越燒錢、毛利越薄，但 AppLovin 剛好相反，多賺 100 元營收竟然有超過 91 元直接掉進毛利裡。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年第三季營收比去年同季多出 <span class='num'>7.80 億美元</span>，毛利多出 <span class='num'>7.14 億美元</span>，年增邊際毛利率高達 <span class='num'>91.55%</span>（全季帳面毛利率從 <span class='num'>87.56%</span> 升至 <span class='num'>88.98%</span>）。</li>
+<li>若比上一季（第二季），營收多出 <span class='num'>2.61 億美元</span>，毛利多出 <span class='num'>2.46 億美元</span>，季增邊際毛利率更衝到 <span class='num'>94.27%</span>，資料中心費用只多花約 <span class='num'>1,365 萬美元</span>（每多 1 元營收只多花 5 分錢算力費）。</li>
+</ul>
+<div class='st-source'>出處：APP_2026-11-04_10-Q.pdf p10、p26；APP_2026-08-05_10-Q.pdf p10</div>
+<h3 class='st-subhead'>2. 現金全數無受限、海外資金匯回無重大稅負，且 2029 年前零到期債</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳上 <span class='num'>31.74 億美元</span>現金是真正能動用的活錢，短期完全沒有資金鏈或再融資壓力。</div></div>
+<ul class='main-list detail-block'>
+<li>年報明確揭露帳上現金皆為無受限現金，新加坡等海外子公司盈餘若未來匯回美國，相關美國稅負並不重大；<span class='num'>35.5 億美元</span>無擔保債券最早到 2029 年 12 月才到期（利率 <span class='num'>5.1%</span>～<span class='num'>5.95%</span> 固定利率），另有 <span class='num'>10 億美元</span>未動用循環信貸額度。</li>
+</ul>
+<div class='st-source'>出處：APP_2026-02-19_10-K.pdf p69、p103、p112；APP_2026-11-04_10-Q.pdf p8、p37</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'>1. 自由現金流（FCF）轉化率從 <span class='num'>72%</span> 滑落至 <span class='num'>60%</span>，扣股票薪酬後實際殖利率約 <span class='num'>3.1%</span>（混合：營運資金墊款屬成長期正常現象，現金稅追上屬結構性常態）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司依然非常會生現金，但別拿 2025 年 <span class='num'>72%</span> 的極端轉換率去外推未來，扣掉真實繳稅與股票薪酬後，現在買進的真實現金殖利率約 <span class='num'>3.1%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 前三季公司口徑自由現金流為 <span class='num'>35.69 億美元</span>（營業現金流 <span class='num'>35.89 億</span>減買設備 932 萬與融資租賃本金 1,145 萬），占營收 <span class='num'>60.0%</span>；比去年同期多 <span class='num'>35.0%</span>，明顯落後營收年增 <span class='num'>55.7%</span> 與持續營運淨利年增 <span class='num'>67.8%</span>。</li>
+<li><strong class='leadin'>兩大落差來源須誠實區分：</strong></li>
+</ul>
+<p class='lead-para'><strong class='leadin'>(a) 成長期正常墊款：</strong>營運資金淨流出 <span class='num'>5.84 億美元</span>（主要是應收帳款大增 <span class='num'>5.71 億</span>，但與營收季增同步，屬高成長期正常現象，不是壞帳）。</p>
+<p class='lead-para'><strong class='leadin'>(b) 結構性現金稅追上：</strong>實付現金所得稅暴增至 <span class='num'>9.26 億美元</span>（去年同期僅 <span class='num'>1.67 億</span>），未來不再享有免繳聯邦現金稅的紅利。</p>
+<ul class='main-list detail-block'>
+<li>近 12 個月自由現金流 <span class='num'>48.78 億美元</span>，扣掉近 12 個月股票薪酬 <span class='num'>3.34 億美元</span>後，真實自由現金流為 <span class='num'>45.44 億美元</span>；對照 12/11 市值 <span class='num'>1,486.1 億美元</span>，真實自由現金流殖利率為 <span class='num'>3.06%</span>（企業價值 ÷ 扣股酬自由現金流 ＝ <span class='num'>32.8 倍</span>）。</li>
+</ul>
+<div class='st-source'>出處：APP_2026-11-04_10-Q.pdf p16、p23、p31、p37</div>
+<h3 class='st-subhead'>2. 帳面每股盈餘（GAAP EPS）含極度波動的「私募基金未實現帳面增值」（屬非經常性雜音）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>AppLovin 不公布調整後每股盈餘，帳面每股盈餘直接吃進私募基金的紙上漲跌，第三季超出華爾街預期的金額有將近一半靠它撐出來。</div></div>
+<ul class='main-list detail-block'>
+<li>公司持有 <span class='num'>2.22 億美元</span>私募股權基金（鎖定期 7～10 年、不可隨時贖回），2026 年第三季認列 <span class='num'>4,690 萬美元</span>未實現帳面增值（占稅前獲利 <span class='num'>2.7%</span>，稅後約每股 <span class='num'>0.116 美元</span>），占第三季 EPS <span class='num'>4.30 美元</span>超出共識 <span class='num'>4.04 美元</span>（＋<span class='num'>0.26 美元</span>）的 <span class='num'>44.5%</span>。</li>
+<li>2026 前三季累計認列 <span class='num'>9,750 萬美元</span>未實現增值（稅後每股約 <span class='num'>0.242 美元</span>），但 2025 前三季同類非上市股權投資其實是未實現虧損 <span class='num'>4,270 萬美元</span>，一來一回差了 <span class='num'>1.40 億美元</span>。估未來獲利時必須把這塊紙上富貴扣掉。</li>
+</ul>
+<div class='st-source'>出處：APP_2026-11-04_10-Q.pdf p20、p36</div>
+<h3 class='st-subhead'><strong class='leadin'>3. 庫藏股回購真實效率：</strong>每淨消滅 1 股花費 <span class='num'>426.6 美元</span>（表現中規中矩，不算浪費）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司把八成自由現金流拿去買回自家股票，確實把流通股數壓低了 <span class='num'>2.1%</span>，但 7 月在高點追買拉高了均價，整體成本略低於現價。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 前三季共動用 <span class='num'>28.11 億</span>現金買回庫藏股，外加 9 月底已買回尚未交割入應計負債的 <span class='num'>1.15 億美元</span>（合計約 <span class='num'>29.27 億</span>，買回註銷 <span class='num'>732.9 萬股</span>），再加上替員工代扣稅 <span class='num'>5,582 萬美元</span>，合計消耗 <span class='num'>29.82 億美元</span>。</li>
+<li>同期期末流通股數從 <span class='num'>3.3831 億</span>股降至 <span class='num'>3.3132 億</span>股，淨減少 <span class='num'>699.1 萬股</span>（少 <span class='num'>2.07%</span>）。</li>
+<li>換算每淨消滅 1 股的真實總代價為 <span class='num'>426.61 美元</span>（若僅算已付現金加代扣稅則為 <span class='num'>410.10 美元</span>）。細看第三季月度買回紀錄，7 月在 <span class='num'>442.75 美元</span>偏高價位買了 <span class='num'>67.4 萬股</span>，但 8～9 月股價暴跌時在 311～<span class='num'>317 美元</span>大買 <span class='num'>338 萬股</span>，低檔抄底紀律值得加分。</li>
+</ul>
+<div class='st-source'>出處：APP_2026-11-04_10-Q.pdf p8、p16、p22、p88</div>
+<h3 class='st-subhead'>4. 關聯方 Tripledot 廣告收入在第三季驟降（需持續追蹤，非結構性大雷）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>買走它遊戲部門的英國手遊公司 Tripledot（AppLovin 持股 <span class='num'>20%</span>，帳面價值 <span class='num'>2.98 億美元</span>）前三季貢獻了 <span class='num'>4,470 萬美元</span>廣告營收，但第三季單季驟降至僅 <span class='num'>180 萬美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>這代表前兩季合計貢獻了 <span class='num'>4,290 萬美元</span>，第三季幾乎歸零（反映其作為廣告主花費扣掉作為發行商分潤後的淨額大幅收斂）。雖然占總營收不到 <span class='num'>1%</span>，但投資人應留意 2025 年出售遊戲業務所換來的 <span class='num'>2.98 億美元</span>股權投資後續表現。</li>
+</ul>
+<div class='st-source'>出處：APP_2026-11-04_10-Q.pdf p8、p26</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史慘痛對照（這檔股票的波動基因極端劇烈）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>上一輪景氣反轉（2022 年）：</strong>營收停滯（僅年增 <span class='num'>0.9%</span>）、轉虧 <span class='num'>1.93 億美元</span>，股價從高點崩跌 <span class='num'>89%</span>。</li>
+<li><strong class='leadin'>本輪 2026 年真實回檔：</strong>即便基本面還在高速成長，光靠「AI 擔憂＋放空報告＋Q2 營收差 <span class='num'>0.3%</span> 沒達標」，股價就從 52 週高點 <span class='num'>738.01 美元</span>一路殺到 10 月底低點 <span class='num'>225.19 美元</span>，累計最大回檔高達 <span class='num'>－69.5%</span>！</li>
+</ul>
+<li><strong class='leadin'>原報告最傷情境檢驗：</strong></li>
+</ul>
+<p class='lead-para'>原報告設最傷情境為 240.38～<span class='num'>309.06 美元</span>（較 437 跌 <span class='num'>29%</span>～<span class='num'>45%</span>），這大約對應我們下面的「中度反轉到標準循環修正」，對一般業績放緩已算有痛感，但還未涵蓋「禁制令／監管重擊＋演算法紅利見頂」的尾部戴維斯雙殺。</p>
+<ul class='main-list detail-block'>
+<li>Python 驗算三層壓力情境（以最新收盤 <span class='num'>448.53 美元</span>與原基準 <span class='num'>437.00 美元</span>同步對照）：</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1. 中度反轉：</strong><span class='num'>310.9 美元</span>（較 448.53 跌 <span class='num'>30.7%</span> ｜ 較 437.00 跌 <span class='num'>28.9%</span> ｜ 距 52 週高點累計跌 <span class='num'>57.9%</span>）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>推導：</strong>未來 12 個月 EPS 下修 <span class='num'>10%</span> 至 <span class='num'>17.27 美元</span>（接近分析師最低共識 17.17）× 倍數殺回 <span class='num'>18.0 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>2 月公布 2027 第一季營收指引低於第四季實際（電商淡季比預期深），或 Unity／Meta 搶單導致遊戲成長放慢。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>2. 標準循環修正：</strong><span class='num'>236.0 美元</span>（較 448.53 跌 <span class='num'>47.4%</span> ｜ 較 437.00 跌 <span class='num'>46.0%</span> ｜ 距 52 週高點累計跌 <span class='num'>68.0%</span>）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>推導：</strong>EPS 下修 <span class='num'>18%</span> 至 <span class='num'>15.74 美元</span> × 倍數殺回 <span class='num'>15.0 倍</span>（接近 11 月初財報前恐慌倍數與 10 月低點 <span class='num'>225.19 美元</span>）。</li>
+<li><strong class='leadin'>觸發條件：</strong>新模型全面上線再度延遲、電商放空爭議引發廣告主縮手或客戶流失，2027 年營收成長從近三成驟降至 <span class='num'>15%</span> 左右。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>3. 戴維斯雙殺（極端尾部風險）：</strong><span class='num'>161.2 美元</span>（較 448.53 跌 <span class='num'>64.1%</span> ｜ 較 437.00 跌 <span class='num'>63.1%</span> ｜ 距 52 週高點累計跌 <span class='num'>78.2%</span>）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>推導：</strong>EPS 重砍 <span class='num'>30%</span> 至 <span class='num'>13.43 美元</span> × 倍數殺回歷史極端低谷 <span class='num'>12.0 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>聖地牙哥郡法院核發禁制令迫改資料追蹤做法、蘋果／Google 收緊隱私或拍賣規則、疊加景氣衰退廣告主全面砍預算。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（強調買得到、控得住）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>現在買不買（賠率與倉位態度）：</strong>【等正常回檔小試】</li>
+</ul>
+<p class='lead-para'>現價 <span class='num'>448.53 美元</span>（12/11 摩根大通升評後收盤）已微幅高於壓測校準中樞 <span class='num'>441.4 美元</span>，且一個月內急彈 <span class='num'>65%</span>。向上到過熱賣點空間 <span class='num'>+18%</span>～<span class='num'>+29%</span>，向下到中度反轉跌 <span class='num'>-30.7%</span>，短線追高賠率不對稱。建議不追價，等正常震盪回檔至試單區再進場，嚴守「小倉位＋早期紅線」紀律。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>壓測後的雙軌進場區（嚴守由下往上順序：</strong>恐慌加碼 280～320 ＜ 壓測試單 365～405 ≦ 壓測中樞 441.4 ＜ 過熱賣 530～580）：</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1. 可觸及的試單區（正常震盪買得到）：</strong>365 ～ <span class='num'>405 美元</span></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>白話推導：</strong>對應未來 12 個月 EPS <span class='num'>19.19 美元</span>的 <span class='num'>19.0 倍</span> ～ <span class='num'>21.1 倍</span>。下緣 <span class='num'>365 美元</span>正好對齊華爾街目標價隱含的 <span class='num'>19.2 倍</span>保守錨點，上緣 <span class='num'>405 美元</span>落在原報告便宜線（<span class='num'>411.6 美元</span>）下方。</li>
+<li><strong class='leadin'>歷史可達性：</strong>較最新收盤 <span class='num'>448.53 美元</span>回檔約 <span class='num'>9.7%</span> ～ <span class='num'>18.6%</span>。這檔股票光是最近兩週就有三個交易日單日波動超過 <span class='num'>5%</span>，12 月 7 日才剛收在 <span class='num'>389.04 美元</span>，正常大盤拉回或雜音回測完全買得到。</li>
+<li><strong class='leadin'>建議節奏：</strong>先買目標倉位的 1/4 ～ 1/3，靠下方早期紅線控風險，不一次壓滿。</li>
+<li><strong class='leadin'>防踏空條件：</strong>若股價一路強勢不回頭，等 2 月第四季財報揭曉——只要 2027 第一季營收指引明確站上 <span class='num'>24.1 億美元</span>（且不低於第四季實際）並帶動 2027 全年 EPS 共識上修至 <span class='num'>22 美元</span>以上，壓測中樞將自然上移至 <span class='num'>500 美元</span>以上，屆時再依新分母重新定錨進場。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>2. 極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>280 ～ <span class='num'>320 美元</span></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>白話推導：</strong>對應「中度反轉情境 <span class='num'>310.9 美元</span>」至「EPS 下修至 <span class='num'>17.2 美元</span>的 16.3～<span class='num'>18.6 倍</span>」，已提前把一季業績放緩與殺倍數算進去。明確定位為崩盤加碼區，絕不當成首次進場前提。</li>
+<li><strong class='leadin'>兩種賣出時機：</strong></li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1. 賺錢賣（過熱分批出場區）：</strong>530 ～ <span class='num'>580 美元</span></p>
+<ul class='main-list detail-block'>
+<li>對應未來 12 個月 EPS <span class='num'>19.19 美元</span>的 <span class='num'>27.6 倍</span> ～ <span class='num'>30.2 倍</span>（涵蓋原報告過熱線 <span class='num'>556.9 美元</span>與摩根大通最新目標價 <span class='num'>525 美元</span>上方），股價漲進此區代表市場再度給出高情緒溢價，建議分批獲利了結或減碼一半。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>2. 認錯／避險賣（早期先跑紅線，中紅線就先減碼或走人，不等股價跌爛）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>紅線一（2027 年 1 月底 Meta Q4 財報／隨時）：</strong>Meta 證實在 iPhone 廣告位大幅搶市或壓低投報率，同時媒體傳出大型正規電商廣告主因放空報告縮減 AppLovin 預算。</li>
+<li><strong class='leadin'>紅線二（2027 年 2 月 9～11 日 Q4 財報）：</strong>第四季實際營收低於公司預測下緣 <span class='num'>23.65 億美元</span>，或 2027 年第一季營收指引中間值低於第四季實際（代表電商淡季比預期深、成長動能急凍）。</li>
+<li><strong class='leadin'>紅線三（2027 年 2 月 Q4 財報與 10-K）：</strong>調整後 EBITDA 利潤率跌破 <span class='num'>83.9%</span>（四季低點）、股票薪酬占營收突破 <span class='num'>5.0%</span>，或 2026 全年自由現金流轉換率跌破 <span class='num'>58%</span>（代表現金稅與成本壓力超出預期）。</li>
+<li><strong class='leadin'>紅線四（隨時／法院裁定日）：</strong>聖地牙哥郡兒童廣告案法院核發初步禁制令迫使公司修改資料追蹤機制，或 Brownback 證券集體訴訟駁回動議遭法院否決（進入實質證據開示程序），或與 Unity 仲裁敗訴導致 MAX 失去出價優勢。</li>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_APP_qa_v2';
+  const TOTAL_QA = 35;
+  const TICKER = 'APP';
+  const VAL_META = {"current": 437.0, "cheap": 411.62, "mid": 484.26, "hot": 556.9, "label": "合理偏便宜", "note": "中樞採 Meta 每 1% 營收成長價錢換算的 25.23 倍（分析師目標價僅隱含約 19.18 倍）；若獲利打七五折，現價即落入過熱區", "scenarios": [{"name": "最傷情境 (14–18x)", "price": "$240 – $309", "diff": "-29%~-45%", "tone": "red"}, {"name": "目標價換算 (19.18x)", "price": "$368.11", "diff": "-15.8%", "tone": "amber"}, {"name": "合理中樞 (25.23x)", "price": "$484.26", "diff": "+10.8%", "tone": "blue"}, {"name": "最好情境 (25.2–28.4x)", "price": "$533 – $600", "diff": "+22%~+37%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 448.53, "panic_low": 280, "panic_high": 320, "entry_low": 365, "entry_high": 405, "mid": 441.4, "sell_low": 530, "sell_high": 580};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
