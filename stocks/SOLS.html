@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>SOLS 投資研究閱讀儀表板｜Solstice Advanced Materials</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" selected>SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">SOLS</span>
+        <span class="co-name">Solstice Advanced Materials</span>
+        <span class="badge tone-amber" id="hdrZoneBadge">合理偏貴</span>
+        <span class="co-sub">從 Honeywell 分拆的專利冷媒與全美唯一鈾轉化廠｜2026-12-12（壓測＋重算合理價）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (15)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (36)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">基準股價（12/11 收盤）</div>
+          <div class="kpi-val">$69.79</div>
+          <div class="kpi-sub">距高點 $88.60 差 21.2%｜離過熱線僅 0.7%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">$10.46 億</div>
+          <div class="kpi-sub">年增 7.9%｜冷媒占 41.4%・電子材料 +31%</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">帳面毛利率（2026 Q3）</div>
+          <div class="kpi-val">33.0%</div>
+          <div class="kpi-sub">連三季回升｜前三季邊際毛利率僅 14.0%</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">前三季自由現金流</div>
+          <div class="kpi-val">$3.68 億</div>
+          <div class="kpi-sub">剔除過橋費與晚付帳款後常態約 $1.78 億</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">淨負債／淨槓桿（9/30）</div>
+          <div class="kpi-val">$12.54 億 / 1.3x</div>
+          <div class="kpi-sub">借款約 $19.68 億（半數為浮動利率）</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">21.34 倍</div>
+          <div class="kpi-sub">分母調整後 EPS $3.27（比原物料類股貴 30%）</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$69.79</span>
+            <span class="badge tone-amber" id="valZoneBadge">合理偏貴</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $69.79</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $52.32</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$60.98</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $70.30</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:67.1%">
+          <div class="pin-tag" id="valCurPinTag">現價 $69.79</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:23.5%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:44.8%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:31.7%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:23.5%">$52.32</div>
+        <div class="ruler-tick mid-tick" style="left:45.1%">▲ 中樞 $60.98</div>
+        <div class="ruler-tick" style="left:68.3%">$70.30</div>
+      </div>
+      <div class='val-note'>中樞採唯一年底倍數 18.65 倍（近原物料十年平均 17.8 倍）；現價 21.34 倍已貼近過熱線，往下一倍以上空間是往上的三倍</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">戴維斯雙殺 (12.5x)</div>
+              <div class="sc-price">$31.25</div>
+              <div class="sc-diff">-55.2%</div>
+            </div>
+            
+            <div class="sc-item tone-red">
+              <div class="sc-name">標準循環修正 (14.5x)</div>
+              <div class="sc-price">$42.05</div>
+              <div class="sc-diff">-39.7%</div>
+            </div>
+            
+            <div class="sc-item tone-red">
+              <div class="sc-name">中度反轉 / 最傷 (16.0x)</div>
+              <div class="sc-price">$49.16</div>
+              <div class="sc-diff">-29.6%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (18.65x)</div>
+              <div class="sc-price">$60.98</div>
+              <div class="sc-diff">-12.6%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (21.3–22.6x)</div>
+              <div class="sc-price">$72.15–76.45</div>
+              <div class="sc-diff">+3.4%~+9.5%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$76.00</div>
+              <div class="sc-diff">+8.9%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（絕不追高，現價已貼近過熱線，靜待 $56.0–$60.5 區間）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-11 收盤 $69.79｜已自 6/30 高點 $88.60 回檔 21.23%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$45–$50</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$56–$60.5</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$60.98</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$70.5–$76+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:73.7%">
+          <div class="pin-tag" id="stCurPinTag">現價 $69.79</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:13.2%"></div>
+          <div class="r-zone r-panic" style="width:12.2%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:14.6%"></div>
+          <div class="r-zone r-cheap" style="width:11.0%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:24.4%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:24.6%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:19.3%">$45–50</div>
+        <div class="ruler-tick green-tick" style="left:45.5%">$56–60.5</div>
+        <div class="ruler-tick red-tick" style="left:75.4%">$70.5+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:52.2%">▲ 中樞 $60.98</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$45.0 – $50.0</div>
+          <div class="az-sub">14.5–16.0x｜對應中度反轉至標準修正，撿屍備案</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$56.0 – $60.5</div>
+          <div class="az-sub">17.1–18.5x｜回檔 13%–20% 買得到，投入 1/4~1/3 倉</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$60.98</div>
+          <div class="az-sub">18.65x｜沿用重算中樞，不重複打折（距現價 -12.6%）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$70.5 – $76.0</div>
+          <div class="az-sub">21.5–22.6x｜緊貼現價，達目標中位分批鎖利（+1%~+9%）</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$49.12</strong>
+          <span class="crash-diff">現價 -29.6%（高點 -44.6%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$42.05</strong>
+          <span class="crash-diff">現價 -39.7%（高點 -52.5%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$31.25</strong>
+          <span class="crash-diff">現價 -55.2%（高點 -64.7%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li><span class='num'>68%</span> 現金（<span class='num'>$3.63 億</span>）鎖在海外且匯回需繳稅，美國本土可用現金僅約 <span class='num'>$1.66 億</span>，硬推 <span class='num'>$15 億</span>庫藏股恐迫使動用浮動利率循環貸款。</li><li>最大部門 RAS 前三季營收增 <span class='num'>10%</span>、EBITDA 反減 <span class='num'>2.3%</span>（邊際毛利率僅 <span class='num'>10.1%</span>），加上獨立後總部費用大增 <span class='num'>21.2%</span>，全公司 EBITDA 不升反降。</li><li>前三季表定 FCF <span class='num'>$3.68 億</span>含 <span class='num'>$3,400 萬</span>藏於融資流的併購過橋費與 <span class='num'>$1.26 億</span>營運資金灌水，常態 FCF 僅約 <span class='num'>$1.78 億</span>，Q4~Q1 恐面臨帳款吐回。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>冷媒配額與專利雙護城河：握有美國 2027 年舊冷媒生產配額 <span class='num'>47.4%</span>（遠超對手 Chemours 的 <span class='num'>20.9%</span>），R-1234yf 製程專利獲歐洲專利局維持。</li><li>全美唯一鈾轉化廠長約滿手：伊利諾州 Metropolis 廠訂單達 <span class='num'>$26 億</span>、排到 2039 年；2028 年起美國全面禁俄鈾，換新約價格可望往市價靠攏。</li><li>AI 電子材料高速成長：濺鍍靶材做多少賣多少，Q3 電子材料營收年增 <span class='num'>31%</span> 創新高，投資逾 <span class='num'>$2 億</span>擴產一倍（2028 年放量）。</li><li>實質減股與股東施壓：買回額度加碼至 <span class='num'>$15 億</span>，截至 12/2 已花 <span class='num'>$2.85 億</span>使股數實減 <span class='num'>2.80%</span>；SBC 僅占營收 <span class='num'>0.5%</span> 且不加回灌水，Starboard 進場督促砍成本。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>主力部門獲利倒退與總部膨脹：占營收約七成的 RAS 部門前三季營收增 <span class='num'>10%</span>、EBITDA 反減 <span class='num'>2.3%</span>（邊際毛利率僅 <span class='num'>10.1%</span>），未分攤總部費用年增 <span class='num'>21.2%</span>。</li><li>現金流水分與海外現金牆：前三季表定 FCF <span class='num'>$3.68 億</span>，剔除過橋貸款費與延後付帳款後常態僅 <span class='num'>$1.78 億</span>；且 <span class='num'>68%</span> 現金鎖在海外，美國境內僅約 <span class='num'>$1.66 億</span>支應 <span class='num'>$15 億</span>庫藏股。</li><li>浮動利率借款與合資暗坑：<span class='num'>$20 億</span>借款中近半數（<span class='num'>$9.98 億</span>）為浮動利率，聯準會升息直接吃獲利；核能合資 ConverDyn 實為淨負債 <span class='num'>$5,400 萬</span>且年底有 <span class='num'>$1.96 億</span>借鈾到期。</li><li>賠率嚴重不對稱：現價 <span class='num'>$69.79</span> 離過熱線 <span class='num'>$70.30</span> 僅差 <span class='num'>0.7%</span>，向上至目標價中位 <span class='num'>$76</span> 僅 <span class='num'>+8.9%</span>，向下回中樞 <span class='num'>-12.6%</span>、遇標準循環修正恐回撤近 <span class='num'>40%</span>。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-31</div><div class="tl-event">ConverDyn 借給 General Atomics 關係企業的 $1.96 億鈾到期</div></div><div class="tl-item"><div class="tl-date">2027-01-03</div><div class="tl-event">美國民主黨掌控的新國會就任（觀察 AIM 法案與州級冷媒規範）</div></div><div class="tl-item"><div class="tl-date">2027-02-10</div><div class="tl-event">SOLS Q4 財報與 2027 全年財測（關鍵分水嶺，估）；JX 同日公布</div></div><div class="tl-item"><div class="tl-date">2027-02-12</div><div class="tl-event">Cameco 財報與 Port Hope 轉化廠 20 年執照到期（估）</div></div><div class="tl-item"><div class="tl-date">2027-02-18</div><div class="tl-event">Chemours 財報（驗證住宅冷媒 R-454B 維修需求與價格戰，估）</div></div><div class="tl-item"><div class="tl-date">2027 Q1 底</div><div class="tl-event">原本 $5 億美元買回額度預計大致執行完畢</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>SOLS 是底子不錯、但還在證明自己的分拆新公司。好的一面有兩件：冷媒拿到美國 2027 年將近一半的舊型冷媒生產配額，新型冷媒又有專利；核燃料加工是全美唯一一座工廠，訂單排到 2039 年。壞的一面是冷媒利潤率還沒回到分拆前，7 月宣布又撤回的 <span class='num'>145 億美元</span>併購，也讓市場懷疑管理層怎麼花錢。要求改革的大股東 Starboard 已經進場，是好是壞還要看。第四階段的倍數可以給中上，但冷媒利潤率回升前不該給太高。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>SOLS 打 Chemours 幾乎全勝，打 Cameco 多半平手。好消息是同樣賣新冷媒，SOLS 前三季冷媒營收長 <span class='num'>13.2%</span>，Chemours 的 Opteon 卻少 <span class='num'>8.1%</span>。壞消息是 Chemours 的經銷商還壓著去年多進的貨，冷氣維修用的冷媒這股逆風，SOLS 也躲不掉。核能方面，Cameco 規模更大、能打包賣，團隊也比較穩。第四階段可以給比 Chemours 高的倍數，但不該再往上加。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>第三季營收和獲利都超過預期，股價當天卻跌 <span class='num'>6.5%</span>，因為第四季每股盈餘財測比市場預估低一成多。三件事：第四季比第三季少賺約四分之一，粗算六成是要補分給合資夥伴的錢；本業稅前獲利和 2025 年同季差不多，多賺的被分拆借款的利息吃掉；買回總額度 2026 年 12 月 3 日加到 <span class='num'>15 億美元</span>，現金流變好，但前三季有約 9,700 萬靠還沒付的費用。算合理價時，本益比不該往上加。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>SOLS 現價 <span class='num'>69.79 美元</span>還在「合理偏貴」，只比過熱線 <span class='num'>70.30 美元</span>低 <span class='num'>0.7%</span>。<span class='num'>52.32 美元</span>以下算便宜，合理中樞（合理價的中心點）<span class='num'>60.98 美元</span>，三個價位和 2026 年 11 月 24 日那版幾乎一樣，因為分析師的年度獲利預估和那版一樣。這 <span class='num'>18 天</span>變貴全是股價漲的：股價多 <span class='num'>8.3%</span>，同期標普 500 指數跌 <span class='num'>2.4%</span>。這段期間的好消息是買回額度加到 <span class='num'>15 億美元</span>、加快核燃料濃縮廠審照的法律簽署（沒有報導把漲幅和法律連起來）；壓住價格的是本業稅前獲利和 2025 年同季差不多。三區前提：中樞用 SOLS 唯一一個年底倍數 <span class='num'>18.65 倍</span>，和原物料類股十年平均 <span class='num'>17.8 倍</span>相近。這是粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>SOLS 快速看懂　第1階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：SOLS_快速看懂_第1階段_2026-11-24.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-24，股價用 2026-11-23 美東下午約 2:31 盤中價 64.91 美元，Fiscal.ai；前一交易日 11/20 收盤 60.55 美元。盤中價和收盤可能差很多）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>SOLS 是底子不錯、但還在證明自己的分拆新公司。好的一面有兩件：冷媒拿到美國 2027 年將近一半的舊型冷媒生產配額，新型冷媒又有專利；核燃料加工是全美唯一一座工廠，訂單排到 2039 年。壞的一面是冷媒利潤率還沒回到分拆前，7 月宣布又撤回的 <span class='num'>145 億美元</span>併購，也讓市場懷疑管理層怎麼花錢。要求改革的大股東 Starboard 已經進場，是好是壞還要看。第四階段的倍數可以給中上，但冷媒利潤率回升前不該給太高。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>Solstice Advanced Materials（代號 SOLS）原本是 Honeywell（美國工業集團）的「先進材料」部門，2025 年 10 月 30 日分拆上市（母公司把一個部門切出去變成獨立公司，原股東直接拿到新公司股票）。Honeywell 股東每 4 股換到 1 股 SOLS。在 Honeywell 裡，它被當成賣冷媒（冷氣裡負責吸熱、放熱的化學氣體，是這家公司最大的產品）和化學品的老部門；分拆後它把自己定位成搭上核能、資料中心和 AI 的材料公司。</p>
+<p class='body-para'>它像一家開了兩種店的化工老店。主店賣冷氣和汽車冷氣用的「專利配方冷媒」；分店是全美唯一的「鈾碾米廠」：電力公司把鈾礦粉送來，它加工成下一步要用的氣體，收加工費。</p>
+<p class='body-para'>分拆後最大的轉折在 2026 年夏天。7 月 6 日公司宣布要用現金加股票，買下電子化學品公司 Element Solutions，含債約 <span class='num'>145 億美元</span>，想把電子業務從一成多拉到約三成五。市場不買單，股價當天跌超過 <span class='num'>15%</span>，之後又再跌約 <span class='num'>17%</span>。8 月 27 日雙方同意取消，沒有付分手費，隔天股價反彈約 <span class='num'>15%</span> 到 <span class='num'>17%</span>。10 月 20 日，避險基金 Starboard Value（激進投資人：買進股票後公開要求公司改革的基金）公開說已經是前十大股東，股價兩天漲約 <span class='num'>7%</span>；10/22 又跌 <span class='num'>8%</span>，研究機構 Weiss 說是市場把這波消息帶來的漲幅吐回去。第三季財報（11/4）前後的漲跌，留到第三階段。</p>
+<p class='body-para'><strong class='leadin'>股價：</strong>2026/11/23 美東下午約 2:31 盤中 <span class='num'>64.91 美元</span>，比 11/20 收盤 <span class='num'>60.55 美元</span>漲約 <span class='num'>7.2%</span>；11/20 當天則跌了 <span class='num'>6.2%</span>。這兩天的原因，查了 Business Insider、Fiscal.ai、StockAnalysis 新聞頁、Trefis 和彭博報導，都沒找到公司新聞或分析師報告，查不到。市值約 <span class='num'>102 億美元</span>，過去一年最高收盤是 6/30 的 <span class='num'>88.48 美元</span>。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <p class='lead-para'><strong class='leadin'>公司分兩個部門：</strong>冷媒與應用方案（簡稱 RAS），2026 年第三季占營收 <span class='num'>69.4%</span>；電子與特用材料（簡稱 ESM），占 <span class='num'>30.6%</span>。第三季營收（公司賣東西收進來的錢）<span class='num'>10.46 億美元</span>，年增 <span class='num'>8%</span>。底下拆成七塊，由大到小：</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最大的金雞母是冷媒：</strong>第三季 <span class='num'>4.33 億</span>，占 <span class='num'>41.4%</span>，年增 <span class='num'>8%</span>；2025 全年 <span class='num'>15.11 億</span>，占 <span class='num'>38.9%</span>。主力是 HFO（新一代冷媒，排到大氣後很快分解，幾乎不造成暖化，是 Solstice 冷媒的主力）。它和 Chemours（美國化工公司，冷媒對手）的前身 DuPont（杜邦，老牌化工公司）共同開發的 R-1234yf（汽車冷氣用的新型冷媒），是歐美新車冷氣的標準冷媒，公司說受管制市場賣的新車幾乎都要用這類低暖化冷媒。季減 <span class='num'>8.5%</span>，因為第二季是冷氣旺季。公司說第三季汽車和資料中心需求強，住宅冷氣偏弱；2026 年資料中心散熱用的冷媒約 <span class='num'>1 億美元</span>。</li>
+<li><strong class='leadin'>冷媒裡有兩層生意，公司沒拆金額：</strong>一層是新冷氣、新車出廠時灌的；另一層是舊機維修時補充的，賣給經銷商和維修師傅。後者是會重複收的那塊：HFO 新機裝得越多，之後幾年補充用量越多。公司 2 月說，維修補充的需求會在 2026 年慢慢變多。Starboard（要求改革的大股東）估計冷媒營收裡，固定式冷氣約一半、汽車約 <span class='num'>45%</span>、資料中心不到 <span class='num'>5%</span>，這是 Starboard 的估算，公司沒揭露。</li>
+<li><strong class='leadin'>跟著房市走的老本行：</strong>建築與中間化學品（隔熱泡棉用的發泡劑和含氟化學原料）第三季 <span class='num'>1.67 億</span>，占 <span class='num'>16.0%</span>，年減 <span class='num'>5%</span>、季減 <span class='num'>7.2%</span>，是七塊裡唯一年減的；2025 全年 <span class='num'>7.19 億</span>，占 <span class='num'>18.5%</span>。公司說營建相關市場還是弱。</li>
+<li><strong class='leadin'>跑最快的引擎是電子材料：</strong>第三季 <span class='num'>1.35 億</span>，占 <span class='num'>12.9%</span>，年增 <span class='num'>31%</span>、季增 <span class='num'>13.4%</span>，創新高；2025 全年 <span class='num'>4.09 億</span>，占 <span class='num'>10.5%</span>。主力是濺鍍靶材（晶片製造時，用來把一層極薄金屬鍍到晶圓上的金屬塊），還有晶片散熱材料。公司說華盛頓州 Spokane（斯波坎市）廠的靶材產能不夠，做多少賣多少。</li>
+<li><strong class='leadin'>實驗室的固定訂單：</strong>研究與性能化學品 <span class='num'>1.31 億</span>，占 <span class='num'>12.5%</span>，年增 <span class='num'>4%</span>、季減 <span class='num'>3%</span>；2025 全年 <span class='num'>5.00 億</span>，占 <span class='num'>12.9%</span>。品牌包括 Fluka（實驗室化學試劑的老品牌）和 Hydranal（實驗室測水分用的試劑）。</li>
+<li><strong class='leadin'>最會跳的是核能：</strong>第三季 <span class='num'>0.66 億</span>，占 <span class='num'>6.3%</span>，年增 <span class='num'>4%</span>；季減 <span class='num'>47%</span>，因為第二季出貨多達 <span class='num'>1.25 億</span>。這季還被「客戶歸還借用的鈾」少算了約 3,000 萬營收，公司 2 月就預告過。2025 全年 <span class='num'>3.56 億</span>，占 <span class='num'>9.2%</span>，比 2024 年少 9,000 萬。公司說是銷量少了 <span class='num'>1.12 億</span>，因為 2024 年有三筆不會重來的大單。核能營收按季出貨時間跳動，單季季增率參考價值不大。</li>
+<li><strong class='leadin'>醫療包裝去完庫存回來了：</strong>醫療包裝（藥丸泡殼用的防潮膜，品牌 Aclar）第三季 <span class='num'>0.61 億</span>，占 <span class='num'>5.8%</span>，年增 <span class='num'>24%</span>、季減 <span class='num'>16%</span>。年增是 2025 年下半年客戶消化完庫存後回來的；2025 全年 <span class='num'>2.04 億</span>，占 <span class='num'>5.2%</span>。</li>
+<li><strong class='leadin'>最小的一塊是安全與國防：</strong>Spectra（公司的纖維品牌）超強纖維，用在防彈裝備。第三季 <span class='num'>0.54 億</span>，占 <span class='num'>5.2%</span>，年增 <span class='num'>3%</span>、季增 <span class='num'>25.6%</span>；2025 全年 <span class='num'>1.87 億</span>，占 <span class='num'>4.8%</span>。</li>
+<li><strong class='leadin'>地區：</strong>2025 年美國占 <span class='num'>57.5%</span>，歐洲中東非洲占 <span class='num'>23.7%</span>，其他地區占 <span class='num'>18.8%</span>。</li>
+<li><strong class='leadin'>海外長得快要打個折：</strong>其他地區營收年增 <span class='num'>21.9%</span>，美國卻年減 <span class='num'>2.2%</span>。但 10-K 的地區是照從哪個國家出貨分，不是照客戶在哪；美國出貨裡的出口從 <span class='num'>7.20 億</span>減到 <span class='num'>5.44 億</span>。所以其他地區長得快，可能有一部分只是改從海外工廠出貨，不一定是海外客戶變多。公司沒說原因。</li>
+<li><strong class='leadin'>重複收的底：</strong>核能是長約加工費。到 2026 年 9 月底，全公司已簽未交的合約總額 <span class='num'>33 億美元</span>，<span class='num'>29%</span> 在一年內交貨。景氣變差時，核能長約和冷媒維修補充最撐得住，建築化學品最先掉。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這代表：</strong>冷媒是一切的根本，占四成營收，利潤率也最高；電子是故事，但只占一成多，股價不能只靠 AI 撐。</div></div>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>上游是礦和原料：</strong>冷媒裡的氟來自螢石（含氟的礦石）。公司簽了不能取消的原料採購，總額 <span class='num'>17.9 億美元</span>。核能那塊不買鈾，電力公司把自己的鈾礦粉送進伊利諾州 Metropolis 廠，公司加工成六氟化鈾（UF6，鈾要先變成這種氣體才能送去濃縮做核燃料），按每公斤鈾收加工費。</li>
+<li><strong class='leadin'>下游是做冷氣、車子和晶片的人：</strong>冷媒賣給冷氣和汽車廠，也賣給經銷商和維修師傅；靶材賣給晶片廠；六氟化鈾送去濃縮廠，最後到電力公司和小型核反應爐的開發商。公司說全球有 3,000 多家客戶、分布 120 國。</li>
+<li><strong class='leadin'>比喻是「醬料大廠兼碾米廠」：</strong>冷媒像有專利的獨門醬料，餐廳（冷氣、汽車廠）設計好菜單就很難換醬；核能像碾米廠，米是客人的，它只賺加工費，但全美只有這一家。</li>
+<li><strong class='leadin'>一般人碰得到的例子：</strong>你家新車冷氣裡的冷媒，很可能就是 1234yf（汽車冷氣的標準冷媒）。另一個例子：彭博 11/11 報導，芝商所（CME）想推實體交割的鈾期貨，正和 ConverDyn（Solstice 和美國國防核能公司 General Atomics 各持一半的核能轉化公司，由 Solstice 合併入帳）談保管協議，由 Solstice 在 Metropolis 廠管理鈾庫存，各方都不評論。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這代表：</strong>它站在「換不掉的中間位置」，下游要換供應商得重新測試、重新認證，這是議價力的來源。</div></div>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <p class='lead-para'><strong class='leadin'>對手（細節留第二階段）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>冷媒戰場的 Chemours：</strong>賣 Opteon 冷媒，是最大戰場的頭號對手；1234yf（汽車冷氣標準冷媒）是兩家前身共同開發、各自銷售的，打專利官司時常站同一邊，也算盟友。</li>
+<li><strong class='leadin'>冷媒戰場的 Arkema（法國化工公司）和 Orbia：</strong>10-K 點名的對手；Arkema 從 2025 年 5 月起透過和 Honeywell 的商業安排賣 HFO（新一代冷媒）混合冷媒，同時是夥伴。</li>
+<li><strong class='leadin'>核能戰場的 Cameco：</strong>加拿大的鈾公司，Port Hope（加拿大安大略省小鎮）轉化廠搶同一批北美電力公司。</li>
+<li><strong class='leadin'>電子材料戰場的 JX Advanced Metals：</strong>日本東京上市的濺鍍靶材（晶片鍍膜用的金屬塊）大廠，搶同一批晶片廠客戶；規模和市占留第二階段比。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>有數字證據的護城河：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Solstice 手握近一半的舊冷媒配額：</strong>美國環保署（EPA）依《AIM 法案》（AIM 是美國減少舊冷媒生產的法律）（2020 年通過、分階段減少 HFC 生產的法律）發 2027 年生產配額，Solstice 拿到已發總量的 <span class='num'>47.4%</span>，Chemours 拿到約兩成。HFC（上一代冷媒，暖化效果是二氧化碳的上千倍）越減產，配額越值錢，客戶也越快換成 HFO。</li>
+<li><strong class='leadin'>Solstice 的專利有法院撐腰：</strong>公司說 1234yf 的成分專利到 2030 年代、製程專利到 2030 年代中期。歐洲專利局 2026 年 2 月維持它的 1234yf 製程專利；10 月德國冷凍展上，法院應 Solstice 申請，對 5 家參展商發了臨時禁令。</li>
+<li><strong class='leadin'>Solstice 有全美唯一轉化廠：</strong>世界核能協會的資料，2024 年 Metropolis（伊利諾州的鈾轉化廠）有效產能 7,000 噸鈾，約占全球 <span class='num'>11%</span>；公司說扣掉俄羅斯和中國，約占全球供應三成。核能未交訂單從 2025 年底 <span class='num'>22 億</span>增加到 <span class='num'>26 億</span>，合約最長到 2039 年。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>公司自己說的護城河：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>技術領先：</strong>公司說有約 5,700 項專利，近五年推出的新產品占 2025 年營收一半。電子靶材的市占公司沒揭露，查了 10-K、法說會和產業報告引用的排名都查不到。</li>
+<li><strong class='leadin'>對一次，核能的定價權打了折：</strong>公司說新簽的核能合約價格一年比一年高。但 Starboard（要求改革的大股東）說公司現有合約均價約每公斤鈾 <span class='num'>30 美元</span>，市場價約 <span class='num'>56 美元</span>；這是 Starboard 的估算。Cameco 說轉化價格從 2021 年以來漲了約 <span class='num'>3 倍</span>。前因是 Metropolis 2017 年停工到 2023 年年中，重啟時簽了長約鎖住客戶。所以價格漲了，Solstice 要等舊約到期換新約才吃得到。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>漲價能力看帳面毛利率（營收扣掉直接生產成本後剩幾成）：</strong>2025 年第四季 <span class='num'>26.1%</span>，2026 年第一到第三季 <span class='num'>31.9%</span>、<span class='num'>32.2%</span>、<span class='num'>33.0%</span>，連續三季回升。第四季那次大跌，公司說是分拆的過渡成本、工廠停機和進口冷媒的組合比較差。單價公司沒揭露；2025 年第四季營收成長裡，漲價貢獻約 <span class='num'>4%</span>。路透第三季財報報導也說，柴油和硫磺漲價，靠調高售價抵掉了。但冷媒與應用方案部門的調整後利潤率（公司排除一次性項目後算的利潤率）第三季 <span class='num'>34.5%</span>，還低於 2024 年全年的 <span class='num'>38.9%</span>：能漲價，但換代成本吃掉一部分。</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這代表：</strong>冷媒和核能的護城河有數字撐，電子材料是追趕者。第四階段給倍數時，可以給高於一般化工股，但不能用壟斷級的倍數。</div></div>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>營收慢慢爬，今年加速：</strong>2023 到 2025 年營收 <span class='num'>36.49 億</span>、<span class='num'>37.70 億</span>、<span class='num'>38.86 億</span>，年增 <span class='num'>3.3%</span>、<span class='num'>3.1%</span>。扣掉 2024 年那三筆核能大單，2025 年年增約 <span class='num'>6%</span>（公司說法）。2026 年前三季 <span class='num'>31.85 億</span>，年增 <span class='num'>9.9%</span>，公司把全年營收指引第二次上調到 <span class='num'>41.95 億</span>到 <span class='num'>42.20 億</span>。</li>
+<li><strong class='leadin'>毛利率連兩年往下，今年回穩：</strong>帳面毛利率 2023 到 2025 年 <span class='num'>35.2%</span>、<span class='num'>34.6%</span>、<span class='num'>32.2%</span>，2026 年第三季 <span class='num'>33.0%</span>。</li>
+<li><strong class='leadin'>營業利益率被分拆和冷媒換代壓低：</strong>帳面營業利益率（營收扣掉生產成本和營運費用後剩幾成）2023 到 2025 年 <span class='num'>22.6%</span>、<span class='num'>21.4%</span>、<span class='num'>15.8%</span>；2025 年扣掉交易費用 <span class='num'>1.17 億</span>後是 <span class='num'>18.8%</span>。2026 年第三季 <span class='num'>15.7%</span>，扣掉交易費用是 <span class='num'>18.6%</span>。拉低的是冷媒與應用方案部門：它的調整後利潤率從 <span class='num'>39.5%</span>、<span class='num'>38.9%</span> 掉到 <span class='num'>35.2%</span>，原因是冷媒換代的產品組合和醫療包裝客戶去庫存；電子與特用材料一直在 <span class='num'>19%</span> 上下，沒有拖累。另一個原因是獨立後要自己付總部費用，管銷費用從 <span class='num'>3.78 億</span>增加到 <span class='num'>4.21 億</span>。</li>
+<li><strong class='leadin'>第三季的一次性費用：</strong>帳面每股盈餘（公司賺的錢平均分到每一股是多少）<span class='num'>0.50 美元</span>，調整後（排除一次性項目）<span class='num'>0.80 美元</span>。差距主要是 Element（7 月宣布又取消的併購對象）併購的兩筆費用：過橋貸款（併購完成前先借來墊付的短期大額貸款）手續費 3,400 萬，算在利息裡；顧問費 2,300 萬，算在交易費用裡。合計 5,700 萬，約占營收 <span class='num'>5.4 個百分點</span>，稅前約每股 <span class='num'>0.36 美元</span>。這筆錢沒換到任何東西，因為併購取消了。</li>
+<li>自由現金流（本業收進的現金，也就是營業現金流，扣掉蓋廠、買設備的資本支出後剩下的錢；不含買專利等無形資產）2025 年掉到谷底：2023 到 2025 年 <span class='num'>4.61 億</span>、<span class='num'>5.46 億</span>、<span class='num'>1.19 億</span>。2025 年營業現金流只剩 <span class='num'>4.55 億</span>，同年所得稅費用 <span class='num'>3.62 億</span>、比前一年多 <span class='num'>1.70 億</span>，公司說主要是分拆衍生的稅。2026 年前三季回到 <span class='num'>3.68 億</span>，但全年資本支出指引 <span class='num'>4.2 億</span>到 <span class='num'>4.4 億</span>，比 2025 年更多。</li>
+<li><strong class='leadin'>借款不輕但不急：</strong>2026 年 9 月底現金 <span class='num'>7.14 億</span>，借款 <span class='num'>19.68 億</span>，主要兩筆分別在 2032、2033 年到期。淨借款 <span class='num'>12.54 億</span>，公司算的淨槓桿（淨借款除以近一年調整後 EBITDA，EBITDA 是扣利息、稅、折舊攤銷前的獲利）是 <span class='num'>1.3 倍</span>，還有 <span class='num'>10 億</span>循環信用額度（銀行先答應、要用時才借的額度）沒用。</li>
+<li><strong class='leadin'>應收帳款沒問題，但有一筆「借出的鈾」：</strong>應收帳款（貨已經交、錢還沒收到的帳）從 2025 年底 <span class='num'>6.45 億</span>增加到 <span class='num'>6.67 億</span>，只多 <span class='num'>3.4%</span>，比營收年增 <span class='num'>9.9%</span> 慢。另外有 <span class='num'>3.31 億</span>的「產品借貸應收」，是借給別人、之後要用鈾還的帳，其中 <span class='num'>1.96 億</span>是借給合資夥伴 General Atomics（美國國防與核能公司）的關係企業，到 2026 年底到期。</li>
+<li><strong class='leadin'>股東回饋才剛開始，接下來會變大：</strong>2025 年沒有買回也沒有股利。2026 年前三季買回（公司拿現金在市場買回自己的股票，市場上的股數就變少）<span class='num'>1.00 億</span>、股利 <span class='num'>0.36 億</span>，合計占同期自由現金流 <span class='num'>37%</span>，流通股從 <span class='num'>1.587 億</span>股減到 <span class='num'>1.572 億</span>股，少 <span class='num'>1.0%</span>。公司說原本 <span class='num'>5 億</span>買回額度要在 2027 年第一季底前做完。12 月 3 日董事會再加 <span class='num'>10 億</span>，總額度變 <span class='num'>15 億</span>（2026-12-03 公司新聞稿），到那時已用掉約 <span class='num'>2.85 億</span>，還剩約 <span class='num'>12 億</span>，比前三季自由現金流多很多，要動用現金；公司沒說加碼的 <span class='num'>10 億</span>要多久做完。</li>
+<li><strong class='leadin'>上一輪谷底：</strong>獨立上市才一年多，沒有完整的景氣循環股價可看。業務的谷底是核能：Metropolis（鈾轉化廠）2017 年停工到 2023 年年中，五年多沒生產，那幾年 Honeywell 年報沒單獨揭露這塊營收和毛利，查不到掉多少。電子材料在 2024 年晶片低迷時年減 <span class='num'>6.4%</span>。股價方面，6/30 最高收盤 <span class='num'>88.48 美元</span>到 11/18，半年跌了 <span class='num'>22.2%</span>。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這代表：</strong>本業賺錢能力沒壞，2025 年的難看數字大多是分拆造成的；但資本支出和買回同時加大，接下來兩季現金會明顯變少。</div></div>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <p class='lead-para'><strong class='leadin'>先查五項地雷：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（沒問題）：</strong>流通股從 2025 年 10 月底分拆到 2026 年 9 月底少 <span class='num'>1.0%</span>（分拆還不滿一年），股票報酬費用（發給員工的股票，換算成費用）前三季 1,700 萬，只占營收 <span class='num'>0.5%</span>，沒有可轉債（之後可以換成股票的公司債）。</li>
+<li><strong class='leadin'>控制權與關係人（部分有問題）：</strong>只有一種普通股，沒有超級投票權，這一半沒問題。要盯的是和合資夥伴 General Atomics 的往來：ConverDyn（各持一半的核能合資）借給對方關係企業 <span class='num'>1.96 億</span>的鈾，也欠對方 7,500 萬。前三季對關係人銷售 8,200 萬。分拆時和 Honeywell 簽的稅務協議，限制公司分拆後一段期間內做某些交易。內部人質押要看委託書，照規定沒讀，未查。下一個檢查點是 2027 年 2 月的年報，看關係人往來金額有沒有變大。</li>
+<li><strong class='leadin'>客戶集中（部分有問題）：</strong>沒有單一客戶超過一成，前十大客戶合計不到兩成，平均合作約十年，集中度這一半沒問題。要盯的是合約能不能提前解約：10-K 和第三季 10-Q 都沒寫，查不到。10-K 只說冷媒和建築化學品賣給原廠的合約多半 1 到 5 年，有固定價格和成本轉嫁條款，部分合約訂了最低採購量。下一個檢查點是 2027 年 2 月的年報。</li>
+<li><strong class='leadin'>借款與承諾（部分有問題）：</strong>借款最早 2032 年才到期，淨槓桿（淨借款是一年獲利的幾倍）<span class='num'>1.3 倍</span>不高，這一半沒問題。要盯的是表外承諾：不能取消的採購 <span class='num'>17.9 億</span>，2026 年要付 <span class='num'>6.96 億</span>、2027 到 2028 年共 <span class='num'>8.48 億</span>；另有供應鏈融資（讓供應商先向銀行拿貨款，公司之後再付給銀行）9,800 萬、替中國中化合資公司的借款作保。公司和美國能源部（DOE）的擴產分攤協議，延誤時要付違約金。冷媒需求放慢時，這些固定採購會壓毛利。下一個檢查點是 2027 年 2 月的年報。</li>
+<li><strong class='leadin'>重大事件（部分有問題）：</strong>已經落幕的是 Element（電子化學品公司）併購，取消時沒付分手費，但前三季花了約 6,100 萬費用。Metropolis（鈾轉化廠）的輻射財產集體訴訟（很多受影響的人合成一案告公司）和市郡訴訟，2026 年 9 月原則上談成全面和解，還在等法院核准，能源部會補一部分訴訟費。查了美國國際貿易委員會（USITC，處理專利侵權禁止進口的機關）的案件和新聞，沒有告 Solstice 的案子，只有對中國進口的 R-32（冷氣常用的另一種冷媒）和 HFC（舊一代冷媒）混合冷媒課反傾銷稅（對低價傾銷的進口貨加收的關稅），反而保護它。法院方面查到的是 Solstice 主動告別人侵權。這幾件已落幕或對公司有利，這一半沒問題。要盯的是還沒落幕的 Metropolis 和解等法院核准，以及 Starboard（要求改革的大股東），公司說會檢討、會和它溝通。下一個檢查點是法院核准和解的日期，和 2027 年 2 月第四季財報時公司對 Starboard 的回應。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>三大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>動能一是核燃料轉化變搶手貨：</strong>美國 2024 年立法禁止進口俄羅斯鈾，豁免到 2027 年底，2028 年起全面禁止。Metropolis 2026 年產量預計約 1 萬噸以上，2027 年底前小改造還能多 1,000 到 2,000 噸。大擴廠要三個條件：約八成產能有客戶承諾、能源部支持、報酬率夠，公司說已簽了幾份有條件的合約。舊長約到期換新約，價格會往市價靠。</li>
+<li><strong class='leadin'>動能二是 AI 和資料中心：</strong>公司說資料中心和 AI 相關營收約占 2026 年營收 <span class='num'>6%</span>，年增超過 <span class='num'>50%</span>。Spokane 靶材（晶片鍍膜用的金屬塊）廠投資超過 <span class='num'>2 億美元</span>要擴一倍，2027 年開始多出一點產量，大部分在 2028 年。</li>
+<li><strong class='leadin'>動能三是買回加上大股東施壓：</strong>12 月 3 日買回總額度加到 <span class='num'>15 億</span>，還剩約 <span class='num'>12 億</span>（2026-12-03）。Starboard 要公司專心冷媒和核能，砍約 <span class='num'>1 億美元</span>成本；它說公司的企業價值（市值加上淨借款，等於買下整家公司要付的錢）只有 2027 年預估 EBITDA（扣利息稅折舊前獲利）的約 <span class='num'>9.3 倍</span>，便宜到不合理。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>三大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>風險一是冷媒利潤率回不去：</strong>住宅冷氣換新冷媒（R-454B）的需求被房市和經銷商去庫存拖累，公司說 2027 年才會正常。Chemours（冷媒對手）2026 年 8 月 5 日股價跌 <span class='num'>18.6%</span>，之後被股東集體告，指它誇大了 Opteon（Chemours 的新冷媒品牌）維修補充的需求；這說明整個產業的維修補充需求可能沒有原本想的快。</li>
+<li><strong class='leadin'>風險二是管理層怎麼花錢的信用：</strong>宣布 <span class='num'>145 億</span>併購、一個多月後又取消，股價來回大跌大漲。執行長事後說沒有「改變公司的大併購」，只做小型收購。但第四季指引低於市場預期，市場還在觀察。</li>
+<li><strong class='leadin'>風險三是核能只有一座廠：</strong>Metropolis 曾停工五年多，又有訴訟還沒走完；擴產要客戶和政府一起點頭。合約價格還低於市價時，鈾價再漲，Solstice 也要等換約才吃得到。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>政府決定（不算地雷）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>HFC（舊一代冷媒）減產時程（已定案）：</strong>《AIM 法案》（美國減 HFC 的法律）下一次大降是 2029 年，生產量降到基準的 <span class='num'>30%</span>。2027 年配額已在 10/6 公布，請願截止日是 12/7；2029 年配額規則還要另外提案。對公司營收的影響，10-K 和法說會都沒量化，查不到。</li>
+<li><strong class='leadin'>新冷媒時程放寬（已定案）：</strong>環保署 2026 年 5 月放寬部分換代期限，例如超市冷凍延到 2032 年，舊型住宅冷氣也還能安裝。這讓部分 HFO（新一代冷媒）需求往後延；影響多少，查了 10-K、第三季 10-Q 和法說會都沒量化，查不到。</li>
+<li><strong class='leadin'>俄羅斯鈾進口禁令（已定案）：</strong>豁免 2027 年底結束；影響多少，查了 10-K、第三季 10-Q 和法說會都沒單獨算，查不到；未交訂單 <span class='num'>26 億</span>是最接近的指標。</li>
+<li><strong class='leadin'>國會換黨：</strong>2026 年 11 月 3 日期中選舉，民主黨拿下參眾兩院，2027 年 1 月 3 日就任。民主黨領袖對《AIM 法案》的正式表態，查了 ACHR News、美國核能學會和國會紀錄都查不到；冷氣承包商公會說，選舉結果讓 HFC 減產時程「確定不會改」，風險反而變成民主黨執政的州自己訂更嚴的規定，逼業者直接跳到丙烷這類易燃冷媒，對 HFO 不利。核能方面兩黨都支持：眾議院 11 月剛通過 6 個兩黨核能法案，其中一個加速濃縮廠審照的法案由民主黨議員共同提出。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>經營團隊：</strong>執行長 David Sewell，57 歲，2025 年 3 月接 Honeywell 先進材料部門，分拆後續任；之前當過紙包裝大廠 WestRock 執行長、Sherwin-Williams（美國油漆大廠）營運長。財務長 Tina Pierce 2025 年 5 月上任，在 Honeywell 待了 25 年以上。查了公司新聞稿和財經新聞，最近一年沒有高管離職。接班計畫要看委託書，照規定沒讀，未查；查了公司新聞稿和財經新聞，也沒提到。內部人過去 12 個月沒有在市場上自己買賣，只有配股時賣一部分繳稅，例如財務長 7 月賣約 <span class='num'>25 萬美元</span>。</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這代表：</strong>沒有致命地雷，最大的不確定是「錢怎麼花」和「冷媒利潤率哪時回來」。</div></div>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>冷媒有配額和專利兩道牆，核能是全美唯一、合約排到 2039 年，換約後價格只會更好；分拆的一次性成本退掉後，利潤率會回到以前，加上 <span class='num'>15 億</span>買回額度（12/3 加碼）和 Starboard（要求改革的大股東）施壓，股價有重新評價的空間。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>冷媒利潤率連兩年往下，住宅冷氣和維修補充都比預期慢；管理層剛證明過會想做昂貴的大併購；核能只有一座老廠，大擴廠還沒拍板；資本支出和買回同時加大，現金會變少。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點是：</strong>冷媒與應用方案部門的利潤率，能不能在 2027 年回到 2024 年的 <span class='num'>38.9%</span> 附近。回得去，現價偏便宜；回不去，它就只是一家成長 <span class='num'>3%</span> 到 <span class='num'>6%</span> 的化工股。</p>
+<p class='body-para'>想看它和 Chemours、Cameco 這些對手誰比較強，打「對手比較」；不比對手，就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、戰場在哪？為什麼挑這兩家</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與投入</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營與錢花在哪</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>SOLS 快速看懂　第2階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：SOLS_快速看懂_第2階段_2026-11-24.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-24，股價用 2026-11-23 收盤：SOLS 64.42、Chemours 11.06、Cameco 61.53 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>SOLS 打 Chemours 幾乎全勝，打 Cameco 多半平手。好消息是同樣賣新冷媒，SOLS 前三季冷媒營收長 <span class='num'>13.2%</span>，Chemours 的 Opteon 卻少 <span class='num'>8.1%</span>。壞消息是 Chemours 的經銷商還壓著去年多進的貨，冷氣維修用的冷媒這股逆風，SOLS 也躲不掉。核能方面，Cameco 規模更大、能打包賣，團隊也比較穩。第四階段可以給比 Chemours 高的倍數，但不該再往上加。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">SOLS 像手握最多配額的冷媒老店</div>
+              <div class="comp-body">第一階段講過，它拿到美國 2027 年 HFC 生產配額的 <span class='num'>47.4%</span>。HFC 是上一代冷媒，暖化效果很強，美國用配額逐年減產。後面還開了全美唯一的鈾碾米廠 Metropolis（伊利諾州的鈾轉化廠）。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">Chemours 像同一份配方的雙胞胎，但背著債和官司</div>
+              <div class="comp-body">Chemours（美國化工公司）的前身杜邦，和 SOLS 的前身 Honeywell 一起開發了 1234yf（歐美新車冷氣的標準冷媒），兩家到現在還一起打專利官司。但它淨槓桿 <span class='num'>4.3 倍</span>，還要賠 PFAS 污染。PFAS 俗稱永久化學物質，是很難分解的含氟化學品，Chemours 因工廠污染地下水被州政府求償。市值只剩約 <span class='num'>16.6 億美元</span>。11 月 11 日到 20 日股價跌了約兩成，20 日單日跌 <span class='num'>7.8%</span>；這幾天有律師事務所招攬股東集體訴訟，分析師也調降獲利預估和評等。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">Cameco 像自己挖礦、自己碾米的一條龍大廠</div>
+              <div class="comp-body">Cameco（加拿大的鈾礦公司）在安大略省的 Port Hope（Cameco 的轉化廠）做鈾轉化，還持有核電廠設計與燃料公司 Westinghouse <span class='num'>49%</span>。鈾轉化是把鈾礦粉加工成 UF6 氣體，下一步才能濃縮成核電燃料。市值約 <span class='num'>268 億美元</span>，是 SOLS 的 <span class='num'>2.6 倍</span>。</div>
+            </div>
+            </div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，SOLS 贏在成長和賺錢，輸在規模和經營團隊的紀錄。</div></div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、戰場在哪？為什麼挑這兩家</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>兩家對手各對上 SOLS 一道護城河，Chemours 對冷媒，Cameco 對核能。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>冷媒是最大戰場，挑 Chemours：</strong>SOLS 冷媒第三季占營收 <span class='num'>41.4%</span>（第一階段）。Chemours 賣冷媒的部門叫 TSS（溫度與特殊解決方案部門），主力是 Opteon（Chemours 的新冷媒品牌）和 Freon（Chemours 的舊冷媒品牌），前三季占它營收 <span class='num'>37.0%</span>，是主業之一。Solstice（SOLS 的公司名）年報點名的冷媒對手有 Arkema（法國化工公司）、Chemours、Daikin（日本冷氣大廠）和 Orbia（墨西哥化工集團）；Chemours 的年報也點名 Solstice。研究機構 QYResearch 估，2024 年 1234yf 前兩大廠 Honeywell 和 Chemours 合占約 <span class='num'>99%</span> 營收。它代表「同一配方、搶同一群客戶」的威脅。</li>
+<li><strong class='leadin'>核燃料轉化是公司說的重點，挑 Cameco：</strong>SOLS 核能 2025 年只占營收 <span class='num'>9.2%</span>，但公司列為重點，合約排到 2039 年。Cameco 的燃料服務部門（含轉化和燃料原料）2025 年占它營收 <span class='num'>16.1%</span>。SOLS 年報沒點名 Cameco，但 Cameco 簡報把自己、Orano（法國核燃料公司）、ConverDyn 等列為西方的轉化廠。ConverDyn 是 SOLS 和 General Atomics（美國國防與核能公司）合資、負責賣 Metropolis 產能的公司。Cameco 代表「比你大、能打包賣」的威脅。</li>
+<li><strong class='leadin'>這次沒比的：</strong>JX Advanced Metals（日本濺鍍靶材大廠）搶電子材料，但這塊只占 SOLS 營收 <span class='num'>12.9%</span>，之後要比再補。Arkema、Orbia、Daikin 也是冷媒對手，但一個戰場只挑一家。</li>
+<li><strong class='leadin'>期間和會計準則：</strong>三家第三季都是 2026 年 7 到 9 月，沒有時間差。SOLS 和 Chemours 用美國會計準則；Cameco 用國際會計準則（IFRS，多數美國以外國家用的會計規則），金額是加幣；換美元用它第三季平均匯率 <span class='num'>1 美元</span>兌 1.40 加幣。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>冷媒和轉化都只有少數幾家在賣，SOLS 沒被誰甩開，也沒甩開誰；它靠的是配額和產能，不是獨門技術。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>SOLS 靠配額和專利：</strong>第一階段講過，它拿 2027 年 HFC（上一代冷媒）配額 <span class='num'>47.4%</span>，1234yf 製程專利 2026 年 2 月被歐洲專利局維持。</li>
+<li><strong class='leadin'>Chemours 賣的幾乎是同一批東西：</strong>1234yf 兩家共同開發、各自生產，2017 年歐盟審過兩家的生產合作。HFC 配額 Chemours 拿到 <span class='num'>20.9%</span>，不到 SOLS 一半。Chemours 第三季推出資料中心液冷品牌 Faizeon，讓液體在晶片上沸騰把熱帶走；公司說 2027 年起有機會用上，沒給營收數字。</li>
+<li><strong class='leadin'>Chemours 和 SOLS 打官司站同一邊：</strong>查了 Chemours 第三季 10-Q 和年報，唯一提到 Honeywell 的是一件 PFAS（難分解的含氟化學品）污染官司，兩家都是被告。2026 年 10 月德國冷凍展，SOLS 對 5 家參展商、Chemours 對 4 家申請到臨時禁令，也就是法院先叫對方停賣。不過兩家過去在歐洲專利局，也對彼此的專利提過異議。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決，對 Chemours 平手：</strong>SOLS 贏在配額多一倍多；Chemours 贏在液冷品牌先推出。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Cameco 的轉化產量和 Metropolis 差不多：</strong>Cameco 說自己占全球 UF6（鈾轉化後的氣體）轉化產能約 <span class='num'>18%</span>。Port Hope 2025 年做了 1,120 萬公斤鈾，創紀錄；Metropolis 2026 年預計約 1 萬噸以上，兩家差不多。產業顧問 UxC（核燃料市場研究機構）估，2026 年西方 UF6 需求約 4,700 萬公斤鈾，產量只有約 3,200 萬，兩家都在賣缺貨的東西。</li>
+<li><strong class='leadin'>Cameco 的執照要換了：</strong>Port Hope 執照 2027 年 2 月到期，20 年換照聽證 11 月 3 到 5 日已開完。查了 Cameco 年報、第三季財報和美國國際貿易委員會（USITC，處理專利侵權、禁止進口的機關）案件，沒提到 Solstice、Honeywell 或 Metropolis，也沒有互告。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>判決，對 Cameco 平手：</strong>Cameco 贏在產能大、能一條龍；SOLS 贏在美國能源部願意分攤它的擴產費用（第一階段）。</p>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>SOLS 沒有被大客戶綁住的問題；冷氣維修通路的庫存是整個產業的事，Chemours 中得最重。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>SOLS 沒有大客戶：</strong>第一階段講過，沒有單一客戶超過營收一成，前十大合計不到兩成。</li>
+<li><strong class='leadin'>Chemours 的經銷商吃太飽：</strong>Chemours 約有 2,400 個客戶，也沒有單一客戶超過一成。差在通路：2025 年美國家用冷氣換新冷媒時，它的經銷商一口氣進了很多貨，之後就少進。結果第三季 Opteon 營收少 <span class='num'>22%</span>，TSS 銷量少 <span class='num'>9%</span>，價格也小降。8 月 4 日它把全年調整後 EBITDA 指引從 8 到 <span class='num'>9 億</span>，砍到 7.75 到 <span class='num'>8 億</span>。調整後 EBITDA 是扣利息、稅、折舊攤銷，再排除一次性項目的獲利。它說約 6,500 萬的維修補充營收，原本該落在 2026 年。隔天股價跌 <span class='num'>18.63%</span>，之後被股東集體訴訟（很多股東合成一案告公司）。</li>
+<li><strong class='leadin'>搶單事件查不到：</strong>查了兩家年報、季報、法說會和新聞，沒找到誰搶走誰大客戶的報導。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決，對 Chemours 贏：</strong>客戶一樣分散，但 SOLS 第三季冷媒營收還長 <span class='num'>8%</span>。第一階段說 SOLS 家用冷氣也在去庫存，只是沒拖到冷媒衰退。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Cameco 用長約和打包綁客戶：</strong>Cameco 轉化最大兩家客戶 2025 年約占這塊營收 <span class='num'>27%</span>，前五大占已簽 UF6 合約量 <span class='num'>53%</span>。SOLS 核能的客戶集中度公司沒揭露。Cameco 的長約價格照簽約時定，每年依通膨調，這點和 SOLS 一樣：市價漲了，都要等舊約到期才吃得到。它還能把鈾礦、轉化和燃料一起賣，年報說三個部門有重疊的客戶。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>判決，對 Cameco 平手：</strong>SOLS 贏在整家公司客戶分散；Cameco 贏在能打包賣。</p>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>成長是 SOLS 最清楚的優勢；但 Opteon 倒退是警訊，SOLS 冷媒能不能繼續長，要看第四季。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>SOLS 冷媒和核能都在長：</strong>前三季冷媒營收 <span class='num'>12.95 億</span>，年增 <span class='num'>13.2%</span>；核能 <span class='num'>2.97 億</span>，年增 <span class='num'>21%</span>；整家公司年增 <span class='num'>9.9%</span>（第一階段）。2027 年指引還沒給，下一個檢查點是 2027 年 2 月的第四季財報。</li>
+<li><strong class='leadin'>Chemours 新冷媒倒退、舊冷媒撐場：</strong>TSS 前三季營收 <span class='num'>16.69 億</span>，年增 <span class='num'>2.9%</span>。新冷媒 Opteon 年減 <span class='num'>8.1%</span>，靠舊冷媒 Freon 年增 <span class='num'>30.8%</span> 撐住；它說主要是汽車維修用的 Freon 漲價。整家公司前三季營收只長 <span class='num'>0.8%</span>。2027 年還沒給指引，它說冷氣維修需求要到 2027 年第一季底才看得清。</li>
+<li><strong class='leadin'>Cameco 轉化今年小退：</strong>燃料服務前三季營收 <span class='num'>3.81 億</span>加幣，年減 <span class='num'>2%</span>。產量少 <span class='num'>7%</span>，原因是工廠非計畫停機。整家公司前三季營收 <span class='num'>22.78 億</span>加幣，和去年持平。2027 年指引還沒給。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決，對兩家都贏：</strong>SOLS 是三家裡唯一在冷媒和轉化都兩位數成長的。</p>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>同一戰場，SOLS 的冷媒比 Chemours 賺，第三季差距還拉大。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>同一戰場的部門比，SOLS 較賺：</strong>SOLS 冷媒與應用方案部門（RAS，除了冷媒還含建築化學品、醫療包裝和核能）前三季調整後 EBITDA 利潤率 <span class='num'>33.8%</span>，Chemours TSS 是 <span class='num'>32.3%</span>。兩個都是排除一次性項目的部門數字，口徑接近，但 SOLS 這個部門多了核能。第三季差距拉大：SOLS <span class='num'>34.5%</span>，Chemours <span class='num'>27%</span>，比去年少 <span class='num'>8 個百分點</span>。</li>
+<li><strong class='leadin'>整家公司的帳面數字：</strong>前三季帳面毛利率（營收扣掉直接生產成本後剩幾成）SOLS <span class='num'>32.4%</span>、Cameco <span class='num'>27.0%</span>、Chemours <span class='num'>16.2%</span>。帳面營業利益率（再扣營運費用後剩幾成）SOLS <span class='num'>16.4%</span>、Cameco <span class='num'>13.8%</span>、Chemours 只有 <span class='num'>0.9%</span>。SOLS 的數字含 Element（7 月宣布又取消的併購對象）的交易費用，加回是 <span class='num'>18.8%</span>。Chemours 這個數字還含 <span class='num'>1.5 億</span>的 PFAS 保險理賠，扣掉約 −<span class='num'>2.4%</span>，是虧損。</li>
+<li><strong class='leadin'>Cameco 的轉化很賺，SOLS 沒拆開：</strong>Cameco 燃料服務 2025 年調整後 EBITDA 利潤率 <span class='num'>39%</span>，前三季被停機拖到 <span class='num'>31%</span>。SOLS 核能的利潤率公司沒揭露，它和冷媒放在同一個部門裡。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決，對 Chemours 贏：</strong>部門和整家都比較賺。對 Cameco 平手：SOLS 整家比較賺；轉化這一塊只有 Cameco 揭露，沒辦法比。</p>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與投入</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>SOLS 的財務比 Chemours 健康得多。Chemours 的錢要先顧還債和 PFAS 賠償，能拿來搶市場的現金有限。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>SOLS 借款不重：</strong>第一階段講過，淨槓桿 <span class='num'>1.3 倍</span>，也就是淨借款是一年調整後 EBITDA 的 <span class='num'>1.3 倍</span>。前三季自由現金流（營業現金流扣掉資本支出）<span class='num'>3.68 億</span>，占營收 <span class='num'>11.6%</span>。</li>
+<li><strong class='leadin'>Chemours 背著重債：</strong>9 月底淨借款約 <span class='num'>32 億</span>，淨槓桿 <span class='num'>4.3 倍</span>，股東權益只剩 <span class='num'>1.56 億</span>。前三季自由現金流 <span class='num'>1.19 億</span>，占營收 <span class='num'>2.6%</span>。北卡羅萊納州的 PFAS 和解金總額 <span class='num'>4.55 億</span>，分 15 年付，Chemours 付一半。11 月 9 日州環保局又說它的清理計畫有缺失。</li>
+<li><strong class='leadin'>Cameco 幾乎沒淨借款：</strong>9 月底淨借款只有 <span class='num'>1.37 億</span>加幣，還有 <span class='num'>10 億</span>加幣信用額度沒用。但前三季自由現金流是負的 <span class='num'>2.09 億</span>，占營收 −<span class='num'>9.2%</span>，因為稅繳得多、營運資金增加；2025 全年是正的，占 <span class='num'>30.9%</span>。11 月 5 日它開了 <span class='num'>10 億美元</span>的隨時增發額度（ATM，公司可以在市場上分批賣新股），用完股數約多 <span class='num'>3.7%</span>。</li>
+<li><strong class='leadin'>研發和股票獎勵：</strong>前三季研發 SOLS 8,300 萬，占營收 <span class='num'>2.6%</span>；Chemours 7,700 萬，占 <span class='num'>1.7%</span>，金額差不多。Cameco 約 <span class='num'>2,600 萬美元</span>，占 <span class='num'>1.6%</span>，SOLS 是它的約 <span class='num'>3 倍</span>。股票獎勵三家都只占營收 <span class='num'>0.4%</span> 到 <span class='num'>0.5%</span>。股數方面，SOLS 分拆以來少 <span class='num'>1.0%</span>，Chemours 一年多 <span class='num'>0.4%</span>，Cameco 持平。</li>
+</ul>
+<p class='lead-para'>判決，對 Chemours 贏。對 Cameco 平手：Cameco 贏在幾乎沒借款；SOLS 贏在今年自由現金流是正的，也沒有增發新股的額度。</p>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營與錢花在哪</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>SOLS 管理層要用買回和成本控制，補回併購風波丟掉的信用；12 月把買回額度加到 <span class='num'>15 億</span>，是第一步，但團隊紀錄仍短，還沒追上 Cameco。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>SOLS 團隊還新：</strong>第一階段講過，執行長 David Sewell 2025 年 3 月接手；7 月宣布 <span class='num'>145 億</span>併購，8 月又取消；買回額度 12 月 3 日從 <span class='num'>5 億</span>加碼到 <span class='num'>15 億</span>，不設期限，到 12 月 2 日已買約 <span class='num'>2.85 億</span>（2026-12-09 整合）。</li>
+<li><strong class='leadin'>Chemours 剛從醜聞裡爬出來：</strong>2024 年前執行長因操弄現金流數字被停職，現任執行長 Denise Dignam 2024 年 3 月正式接任，之後有美國證管會傳票和股東集體訴訟（很多股東合成一案告公司）。股利從每季 <span class='num'>0.25 美元</span>砍到 <span class='num'>0.0875 美元</span>，約砍 <span class='num'>65%</span>。</li>
+<li><strong class='leadin'>Cameco 是老將帶隊：</strong>執行長 Tim Gitzel 2011 年 7 月上任，做了 15 年；財務長 2027 年 1 月 1 日交棒給 Leah Hipperson（Cameco 現任高層，接任財務長）。錢花在擴大一條龍：2023 年起持有 Westinghouse（核電廠設計與燃料公司）<span class='num'>49%</span>，2026 年 7 月又買進 Cigar Lake（Cameco 經營的加拿大鈾礦）的股份。加拿大法律限制外國股東合計投票權最多 <span class='num'>25%</span>，激進投資人很難像 Starboard（要求 SOLS 改革的大股東）那樣施壓。投票權細節要看委託書，照規定沒讀。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決，對 Chemours 贏：</strong>SOLS 的錯是宣布又取消一筆併購，沒付分手費；Chemours 是前執行長操弄數字，還砍了股利。對 Cameco 輸：Cameco 執行長做了 15 年，交棒也排好了；SOLS 團隊上任不到兩年，就先出了一次大併購風波。</p>
+<p class='body-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>總分：</strong>對 Chemours 5 勝 1 平 0 輸；對 Cameco 1 勝 4 平 1 輸。</li>
+<li><strong class='leadin'>贏的兩點：</strong>一是成長，冷媒和核能都比對手長得快。二是冷媒的賺錢能力和財務，部門利潤率比 Chemours 高，淨槓桿只有 Chemours 的三成。</li>
+<li><strong class='leadin'>輸的兩點：</strong>一是經營團隊的紀錄，Cameco 的團隊穩，SOLS 剛經歷併購風波。二是規模和打包能力，Cameco 能把鈾礦、轉化和燃料一起賣，淨借款也幾乎沒有。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>總評：</strong>冷媒戰場，SOLS 是比較強的那一家；核能戰場，它是跟得上大廠的小兄弟。</p>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住比 Chemours 高的倍數：</strong>SOLS 的成長、利潤率和借款都比 Chemours 好，第四階段不能拿 Chemours 的低倍數往下壓。Chemours 前三季還是虧損，本益比（股價是每股盈餘的幾倍）沒意義，只當對照。</li>
+<li><strong class='leadin'>Cameco 的倍數只當參照：</strong>燃料服務只占 Cameco 營收約一成六，它的倍數主要反映鈾礦。股價離 52 週高點跌了約 <span class='num'>55%</span>，執行長說是投資人在重新檢討 AI 和核能題材，基本面沒變。第四階段不拿它推三個價格。</li>
+<li><strong class='leadin'>該打折的：</strong>Chemours 的通路問題說明，冷氣維修用的冷媒需求比原本想的慢，它第三季還小降價。這是第一階段風險一的延伸，不是新地雷；但冷媒利潤率要等 2027 年第一季底才看得清，第四階段給冷媒的倍數不該往上加。</li>
+<li><strong class='leadin'>轉化的好消息：</strong>Cameco 說，西方會不會重新接受俄羅斯的濃縮服務還不明朗，轉化廠都不會冒險擴產，轉化價格會維持強勢。少了新產能，SOLS 舊約到期時比較容易換到好價格。9 月底 UF6 長約價每公斤鈾 <span class='num'>54 美元</span>，這對第四階段是加分。</li>
+<li><strong class='leadin'>地雷標籤不用改：</strong>查了兩家年報、季報和 USITC，沒有和 SOLS 互告的官司。第一階段的客戶集中、重大事件維持「部分有問題」，其他照舊。</li>
+<li><strong class='leadin'>追蹤清單加三件：</strong>Chemours 冷媒通路去庫存（2027 年第一季底看得清）；Port Hope 轉化廠換照（執照 2027 年 2 月到期）；西方轉化缺口和擴產。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>最大戰場的頭號對手 Chemours 在退步，Opteon 營收衰退、利潤率下滑、債又重，SOLS 卻還在長，也更賺。核能那邊，連 Cameco 都說政策沒明朗前不擴產，轉化會一直缺貨，SOLS 換新約時能漲價。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>Chemours 的問題可能是整個產業的預告。家用冷氣維修用的冷媒需求變慢，Chemours 已經小降價，SOLS 早晚也會碰到。核能方面，Cameco 規模更大、能打包賣，SOLS 只有一座曾經停工五年多的廠。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點是：</strong>Chemours 的冷媒衰退，是它自己的經銷商進太多貨，還是整個維修市場變冷。答案在 2027 年 2 月左右兩家的第四季財報，和 Chemours 說的 2027 年第一季底。</p>
+<p class='body-para'>想看 SOLS 最新一季財報怎麼拆，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、第四季比第三季少賺四分之一，是本業變…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、營收多 7,700 萬，為什麼本業稅…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、買回總額度加到 15 億美元，錢從哪…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>SOLS 快速看懂　第3階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：SOLS_快速看懂_第3階段_2026-11-24.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-12，股價用 2026-12-11 美東下午約 2:50 盤中價 69.35 美元；前一天 12/10 收盤 67.43 美元。盤中價和收盤可能差很多）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>第三季營收和獲利都超過預期，股價當天卻跌 <span class='num'>6.5%</span>，因為第四季每股盈餘財測比市場預估低一成多。三件事：第四季比第三季少賺約四分之一，粗算六成是要補分給合資夥伴的錢；本業稅前獲利和 2025 年同季差不多，多賺的被分拆借款的利息吃掉；買回總額度 2026 年 12 月 3 日加到 <span class='num'>15 億美元</span>，現金流變好，但前三季有約 9,700 萬靠還沒付的費用。算合理價時，本益比不該往上加。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>第三季營收超過公司自己給的上限、全年財測又調高（2026 年第二次），為什麼財報當天股價反而跌 <span class='num'>6.5%</span>？因為公司給的第四季每股盈餘財測只有 0.57 到 <span class='num'>0.62 美元</span>，比財報前（<span class='num'>60 天</span>前的數字，約 2026 年 10 月 12 日）分析師預估的平均 <span class='num'>0.71 美元</span>低一成多，市場把「這季很好」看成「下一季會差」。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>財報當天跑輸大盤：</strong>第三季（2026 年 7 到 9 月）財報在 11 月 4 日美股開盤前公布。當天 SOLS 跌 <span class='num'>6.5%</span>，收 <span class='num'>57.70 美元</span>；同一天標普 500 指數漲 <span class='num'>1.6%</span>，SOLS 跑輸 <span class='num'>8.1 個百分點</span>。</li>
+<li><strong class='leadin'>之後全補回來：</strong>從財報前一天收盤 <span class='num'>61.74 美元</span>到 12 月 11 日盤中 <span class='num'>69.35 美元</span>，SOLS 漲 <span class='num'>12.3%</span>；同期標普 500 指數跌 <span class='num'>6.3%</span>，XLB（追蹤標普 500 原物料類股的基金）跌 <span class='num'>4.7%</span>。</li>
+<li><strong class='leadin'>期間的公司消息：</strong>2026 年 12 月 3 日董事會把買回總額度加到 <span class='num'>15 億美元</span>（細節見第 3 題）；12 月 2 日 SOLS 的鈾轉化合資公司和微型核反應爐公司 Antares 簽供鈾協議，沒公布金額。這段漲幅公司沒說原因。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、第四季比第三季少賺四分之一，是本業變差了嗎？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>大部分不是。粗算約六成是第三季少分給合資夥伴、第四季要補回去；約三成五才是本業小降，其餘是股數和四捨五入。這是照財務長的數字自己拆的，公司沒這樣講。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>掉多少：</strong>調整後每股盈餘（排除一次性費用後，每一股分到的獲利；SOLS 這個數字沒把員工股票薪酬加回去）第三季 <span class='num'>0.80 美元</span>。第四季財測中值 <span class='num'>0.595 美元</span>，少 <span class='num'>26%</span>。</li>
+<li><strong class='leadin'>全年加起來沒變：</strong>財報前分析師估的全年約 2.91 到 <span class='num'>2.94 美元</span>，公司新給的全年財測中值 <span class='num'>2.925 美元</span>落在中間，差別只在哪一季多。</li>
+<li><strong class='leadin'>合資公司是什麼：</strong>ConverDyn（賣鈾轉化服務的合資公司）由 SOLS 和美國國防核能公司 General Atomics 各持一半，賣的是 Metropolis（伊利諾州的鈾轉化廠，把鈾礦精製成六氟化鈾、再送去濃縮成核燃料，全美唯一）的產品。</li>
+<li><strong class='leadin'>為什麼併進帳：</strong>SOLS 是 ConverDyn 主要的受益者（10-Q 的說法），所以 SOLS 把 ConverDyn 整家併進帳，再把 General Atomics 那一半的獲利扣掉，叫少數股東權益。</li>
+<li><strong class='leadin'>合資夥伴的錢換季：</strong>少數股東權益第三季只有 <span class='num'>800 萬美元</span>（第二季 1,500 萬），前三季合計 4,300 萬。</li>
+<li><strong class='leadin'>第四季要補：</strong>財務長說全年約 7,000 萬，照算第四季約 2,700 萬，比第三季多 1,900 萬，照約 <span class='num'>1.55 億</span>股粗算每股少約 <span class='num'>0.12 美元</span>。</li>
+<li><strong class='leadin'>其餘是本業小降：</strong>第四季調整後 EBITDA（扣利息、稅、折舊攤銷前，再排除一次性項目的獲利）財測中值比第三季少 1,400 萬。照 <span class='num'>22%</span> 稅率粗算，每股少約 <span class='num'>0.07 美元</span>。</li>
+<li><strong class='leadin'>問答沒答到：</strong>分析師問第三季少數股東權益大減是不是因為還貨。財務長只說全年是增加；執行長說還貨的價格大概比較低、已差不多還完。兩人都沒直接回答第三季為什麼少，也沒人問第四季為什麼少四分之一。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、營收多 7,700 萬，為什麼本業稅前獲利沒跟著長？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>銷量和漲價都有，但分拆時借的約 <span class='num'>20 億美元</span>，利息加上擴廠多的折舊，把多賺的吃光，粗算本業稅前獲利和 2025 年同季差不多。這筆債是 2025 年第四季借的，2026 年第四季起比較基期也有利息，拖累會淡掉。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>誰多賺、誰掉隊（各業務營收和 2025 年同季比）：</strong></li>
+<ul class='sub-list'>
+<li>冷媒多 3,300 萬，年增 <span class='num'>8%</span>，季報（10-Q）說靠資料中心散熱和汽車冷氣；R-454B（住宅冷氣換代後的新冷媒）因房市冷、經銷商去庫存，還在逆風。</li>
+<li>電子材料多 3,200 萬，年增 <span class='num'>31%</span>，記憶體和 AI 用的濺鍍靶材（晶片製造時鍍金屬薄膜用的金屬塊）和散熱材料賣得好。管理層說靶材廠做多少賣多少，正投資超過 <span class='num'>2 億美元</span>擴產一倍，大部分新產能 2028 年才出來。</li>
+<li>醫療包裝（藥丸泡殼用的防潮膜）多 1,200 萬，客戶消化完庫存回來補貨。</li>
+<li>建築與中間化學品（隔熱泡棉用的發泡劑和含氟原料）少 800 萬，是唯一年減的。</li>
+<li>核能多 300 萬，另兩塊（研究與性能化學品、安全與國防）合計多 600 萬。</li>
+</ul>
+<li><strong class='leadin'>量價都有：</strong>營收年增 <span class='num'>7.9%</span>，其中銷量貢獻 <span class='num'>6.0 個百分點</span>、漲價 <span class='num'>2.3 個百分點</span>；匯率扣 <span class='num'>0.4 個百分點</span>。</li>
+<li><strong class='leadin'>核能被還貨拖住：</strong>公司說這季有約 3,000 萬是「產品借貸歸還」，之前借出去的鈾產品被還回來、不算新銷售，營收少算這麼多（誰借誰沒細說）。執行長說歸還已差不多做完。</li>
+<li><strong class='leadin'>本業稅前獲利持平（粗算）：</strong>調整後 EBITDA（扣利息稅折舊前、排除一次性的獲利）<span class='num'>2.65 億</span>，比 2025 年同季多 3,000 萬。它有把員工股票薪酬加回去，所以扣回來：再扣折舊攤銷、利息（不含一次性費用）和員工股票薪酬，這季約 <span class='num'>1.75 億</span>，2025 年同季也約 <span class='num'>1.75 億</span>。</li>
+<li><strong class='leadin'>吃掉的是利息和折舊：</strong>利息多 2,400 萬，因為 2025 年同季還在 Honeywell（SOLS 的前母公司）底下，幾乎不用付利息；折舊多 800 萬，因為擴廠。研發也年增 <span class='num'>13%</span>，公司要把它從占營收約 <span class='num'>2.6%</span> 拉到約 <span class='num'>3%</span>。</li>
+<li><strong class='leadin'>一次性項目：</strong>這季稅前 6,400 萬，主要是併購 Element Solutions（電子化學品公司，2026 年 8 月取消），付掉的過橋貸款（併購完成前先借來墊付的短期貸款）費用 3,400 萬和顧問費 2,300 萬。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、買回總額度加到 15 億美元，錢從哪來？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現金流比 2025 年同期好很多，但前三季有約 9,700 萬靠還沒付的費用。買回還剩約 <span class='num'>12.15 億</span>，是近四季自由現金流 <span class='num'>4.46 億</span>的 <span class='num'>2.7 倍</span>，做得快就要動用手上現金。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現金流好很多：</strong>自由現金流（營業現金流扣掉資本支出）第三季 <span class='num'>1.20 億</span>，2025 年同季是負 <span class='num'>1.31 億</span>；前三季 <span class='num'>3.68 億</span>，2025 年同期只有 4,100 萬。</li>
+<li><strong class='leadin'>有一塊靠還沒付的費用：</strong>現金流量表裡，應計費用（已經發生、還沒付錢的費用）增加，等於費用還沒付出去，會讓現金流變好；「其他資產」增加則是現金被卡住，公司沒說是什麼。</li>
+<li><strong class='leadin'>兩塊相抵的結果：</strong>第三季應計費用多 <span class='num'>1.64 億</span>、其他資產吃掉 <span class='num'>1.30 億</span>，淨幫現金流約 3,400 萬。前三季應計費用多 <span class='num'>2.01 億</span>、其他資產吃掉 <span class='num'>1.04 億</span>，淨幫約 9,700 萬，約占前三季自由現金流的 <span class='num'>26%</span>。</li>
+<li><strong class='leadin'>公司說法：</strong>10-Q 說前三季現金流變好，靠存貨減少和付款時間；之後吐回多少沒說，也沒分析師問。</li>
+<li><strong class='leadin'>買回加碼：</strong>8 月給的 <span class='num'>5 億</span>額度，第三季做了 <span class='num'>1 億</span>。12 月 3 日董事會再加 <span class='num'>10 億</span>，總額 <span class='num'>15 億</span>、不設期限，說用手上現金和營運賺的錢支應。到 12 月 2 日已買約 <span class='num'>2.85 億</span>；原本的 <span class='num'>5 億</span>仍預計 2027 年第一季底前大致做完。</li>
+<li><strong class='leadin'>股數已經少了：</strong>流通股 12 月 2 日是 <span class='num'>1.543 億</span>股，比 9 月底的 <span class='num'>1.572 億</span>股少 <span class='num'>1.85%</span>。</li>
+<li><strong class='leadin'>錢夠不夠：</strong>9 月底現金 <span class='num'>7.14 億</span>，到 12 月 2 日又買回約 <span class='num'>1.85 億</span>；另有 <span class='num'>10 億</span>循環信用額度（銀行先答應、要用時才借的錢）沒動用。加碼的 <span class='num'>10 億</span>要多久做完，公司沒說。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>算合理價用的每股盈餘：</strong>第四季財報後共識（分析師預估的平均）<span class='num'>0.62 美元</span>（12/11），在財測上限。2027 年共識 <span class='num'>3.36 美元</span>（12/10），和財報前（約 10 月 11 日）的 <span class='num'>3.37 美元</span>幾乎一樣（附錄）。</li>
+<li><strong class='leadin'>合理價中間值不往上調：</strong>本業稅前獲利和 2025 年同季差不多，利息拖累第四季起才淡掉，還不是給更高本益比的理由（第 2 題）。</li>
+<li><strong class='leadin'>風險：</strong>前三季自由現金流約四分之一靠還沒付的費用，用自由現金流算報酬率要打折（第 3 題）。</li>
+<li><strong class='leadin'>最新現金、借款和股數：</strong>9 月底現金 <span class='num'>7.14 億</span>、借款 <span class='num'>19.68 億</span>；12 月 2 日流通股 <span class='num'>1.543 億</span>股、剩餘買回額度約 <span class='num'>12.15 億</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>第四季調整後每股盈餘：</strong>低於 <span class='num'>0.57 美元</span>，就是沒達到財測下限；<span class='num'>0.62 美元</span>以上，才追上財報後共識。</li>
+<li><strong class='leadin'>2027 年每股盈餘財測：</strong>中值低於 <span class='num'>3.11 美元</span>，等於只比 2026 年財測中值多約 <span class='num'>6%</span>，是 11 月 24 日算合理價時設想的最差情況；中值 <span class='num'>3.30 美元</span>以上，和共識 <span class='num'>3.36 美元</span>差不到 <span class='num'>2%</span>，才算大致符合。</li>
+<li><strong class='leadin'>第四季少數股東權益：</strong>明顯超過約 2,700 萬，代表分給合資夥伴的比財務長講的多。</li>
+<li><strong class='leadin'>全年自由現金流：</strong>低於前三季的 <span class='num'>3.68 億</span>，代表第四季是負的，還沒付的費用開始吐回。</li>
+<li><strong class='leadin'>冷媒：</strong>第四季冷媒營收比 2025 年同季少，或公司把 R-454B（住宅冷氣的新冷媒）恢復正常的時間延到 2027 年以後。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>財報當天跌，是因為第四季財測偏低；但全年加起來和市場原本估的差不多，粗算大部分是分給合資夥伴的錢換了季度。之後到 12 月 11 日，股價比大盤多漲約 <span class='num'>18.7 個百分點</span>。</p>
+<p class='body-para'><strong class='leadin'>看多的人說：</strong>營收超過自己給的上限，全年財測 2026 年調高兩次；電子材料年增 <span class='num'>31%</span>，靶材廠做多少賣多少；利息拖累第四季起淡掉；買回加碼，股數已少 <span class='num'>1.85%</span>。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>拿掉一次性項目，本業稅前獲利和 2025 年同季差不多。公司給的第四季營收財測只比 2025 年同季多 <span class='num'>2%</span> 到 <span class='num'>5%</span>，住宅冷媒還在逆風。前三季自由現金流有約 9,700 萬靠還沒付的費用。管理層對少數股東權益、冷媒部門正常利潤率、鈾轉化廠小幅擴產改造的成本，都沒給數字。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在於：</strong>2027 年冷媒恢復和電子材料擴產帶來的獲利，能不能跑贏利息、折舊和研發。答案要看 2027 年 2 月左右的第四季財報和 2027 年財測，公司還沒公布日期。合理價 2026 年 11 月 24 日已經算過；想用新股價和新股數重算，打「SOLS 重算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、市場是在付更高的倍數，還是在等更好的…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>SOLS 快速看懂　重算合理價：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：SOLS_快速看懂_重算合理價_2026-12-12.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-12，股價用 2026-12-11 美股收盤 69.79 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>SOLS 現價 <span class='num'>69.79 美元</span>還在「合理偏貴」，只比過熱線 <span class='num'>70.30 美元</span>低 <span class='num'>0.7%</span>。<span class='num'>52.32 美元</span>以下算便宜，合理中樞（合理價的中心點）<span class='num'>60.98 美元</span>，三個價位和 2026 年 11 月 24 日那版幾乎一樣，因為分析師的年度獲利預估和那版一樣。這 <span class='num'>18 天</span>變貴全是股價漲的：股價多 <span class='num'>8.3%</span>，同期標普 500 指數跌 <span class='num'>2.4%</span>。這段期間的好消息是買回額度加到 <span class='num'>15 億美元</span>、加快核燃料濃縮廠審照的法律簽署（沒有報導把漲幅和法律連起來）；壓住價格的是本業稅前獲利和 2025 年同季差不多。三區前提：中樞用 SOLS 唯一一個年底倍數 <span class='num'>18.65 倍</span>，和原物料類股十年平均 <span class='num'>17.8 倍</span>相近。這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>和 11 月 24 日那版比，沒有換區，還是合理偏貴。便宜線從 52.31 變 <span class='num'>52.32 美元</span>，只差在改成進位到分；中樞（合理價的中心點）<span class='num'>60.98 美元</span>、過熱線 <span class='num'>70.30 美元</span>都沒變。那問題就來了：分析師的年度獲利預估從 11 月 24 日到現在沒動，股價卻漲了 <span class='num'>8%</span>，市場是看到什麼新東西，還是只是在追價？</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最新股價和市值：</strong>12 月 11 日收盤 <span class='num'>69.79 美元</span>。公司 12 月 3 日公告的 12 月 2 日流通股 <span class='num'>1.543 億</span>股（買回後比 10 月少 <span class='num'>1.85%</span>），乘起來市值約 <span class='num'>107.7 億美元</span>。</li>
+<li><strong class='leadin'>最近兩週一路漲、中間一天大跌：</strong>從 11 月 27 日 <span class='num'>63.99 美元</span>漲到 <span class='num'>69.79 美元</span>，多 <span class='num'>9.1%</span>。</li>
+<li><strong class='leadin'>12 月 10 日跌 <span class='num'>5.9%</span> 是跟著大盤：</strong>前一天美國聯準會（美國的央行）升息，當天公布的 11 月通膨是 <span class='num'>3.7%</span>。同一天一家 AI 資料中心因為融資沒到位暫停施工，標普 500 指數跌 <span class='num'>2.9%</span>，原物料類股跌 <span class='num'>3.9%</span>。</li>
+<li><strong class='leadin'>12 月 11 日漲回 <span class='num'>3.5%</span>：</strong>查了公司新聞頁和網路新聞，這天沒有公司消息。</li>
+<li><strong class='leadin'>離高點還有兩成：</strong>現價比 2026 年 6 月 30 日收盤高點 <span class='num'>88.60 美元</span>低 <span class='num'>21%</span>。</li>
+<li><strong class='leadin'>現價落在合理偏貴：</strong>比中樞 <span class='num'>60.98 美元</span>高 <span class='num'>14.4%</span>。離過熱線 <span class='num'>70.30 美元</span>只剩 <span class='num'>0.7%</span>。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這代表：</strong>便宜的部分早被吃光，現在的價格已經在合理區的最上緣。</div></div>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>69.79 美元</span>在合理偏貴，比中樞貴 <span class='num'>14.4%</span>，比便宜線高 <span class='num'>33.4%</span>。離過熱線還差 <span class='num'>0.7%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>52.32 美元</span>（不到 <span class='num'>16 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong>52.32 到不到 <span class='num'>60.98 美元</span>（16 到不到 <span class='num'>18.65 倍</span>）</li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>60.98 美元</span>（<span class='num'>18.65 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong>60.98 到不到 <span class='num'>70.30 美元</span>（18.65 到不到 <span class='num'>21.5 倍</span>）</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>70.30 美元</span>以上（<span class='num'>21.5 倍</span>以上）</li>
+<li><strong class='leadin'>用哪把尺：</strong>未來十二個月預估本益比。本益比是股價除以每股一年賺多少，代表用今天的價格買，要幾年的獲利才回本。SOLS 分拆後每季的調整後獲利都是正的，所以用它。</li>
+<li><strong class='leadin'>現在幾倍：</strong>現價是 <span class='num'>21.34 倍</span>。分母是 2026 年第四季到 2027 年第三季的每股盈餘（排除一次性費用後的調整後數字）<span class='num'>3.27 美元</span>；前兩季是分析師平均預估（共識），後兩季是用 2027 年全年共識 <span class='num'>3.36 美元</span>自己拆的。</li>
+<li><strong class='leadin'>中位數幾倍：</strong>SOLS 2025 年 10 月才從 Honeywell（SOLS 的前母公司）分拆上市，只有 2025 年底一個年底倍數 <span class='num'>18.65 倍</span>，中位數就是它，中樞就定在這裡。</li>
+<li><strong class='leadin'>便宜和過熱線怎麼來：</strong>便宜線 <span class='num'>16 倍</span>是原物料類股（化工、金屬、包裝公司）十年平均 <span class='num'>17.8 倍</span>打九折；過熱線 <span class='num'>21.5 倍</span>比中樞貴一成五。</li>
+<li><strong class='leadin'>中樞為什麼不往上加：</strong>要比歷史貴，得有明年成長或利潤率比過去好的數字。第三階段算過，第三季本業稅前獲利和 2025 年同季差不多，多賺的被分拆借款的利息吃掉，所以不加。</li>
+<li><strong class='leadin'>中樞為什麼不往下壓：</strong><span class='num'>18.65 倍</span>和原物料類股十年平均 <span class='num'>17.8 倍</span>只差 <span class='num'>5%</span>；明年獲利預估長 <span class='num'>14.7%</span>，也沒有放慢到要打折。</li>
+<li><strong class='leadin'>這是粗估，不是買點：</strong>三個價格只說明用什麼倍數會是多少錢。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、市場是在付更高的倍數，還是在等更好的獲利？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>撐住「合理偏貴」這個結論的，是 2027 年獲利共識（分析師平均預估）<span class='num'>3.36 美元</span>站得住；只要公司 2 月給的 2027 年財測（公司自己給的全年預估）比它低一點，現價就會跨進過熱區。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>分母一變就換區：</strong>如果 2027 年每股盈餘財測中值低於約 <span class='num'>3.33 美元</span>，只比共識低不到 <span class='num'>1%</span>，未來四季的分母（四季每股盈餘預估加總）會降到 <span class='num'>3.25 美元</span>以下。</li>
+<li><strong class='leadin'>跨線的價位：</strong>分母 <span class='num'>3.25 美元</span>時，過熱線降到 <span class='num'>69.79 美元</span>，現價就落在過熱區。2 月財報後，分母會換成 2027 年全年，那時是 2027 年預估低於 <span class='num'>3.25 美元</span>才跨線。</li>
+<li><strong class='leadin'>倍數已經比同類高：</strong>SOLS 現在 <span class='num'>21.34 倍</span>。FactSet（美國金融資料公司）12 月 11 日報告寫，原物料類股（化工、金屬、包裝公司）現在只有 <span class='num'>16.4 倍</span>，SOLS 貴三成。前幾階段講過的冷媒配額和專利、美國唯一的核燃料轉化廠，都不是這個月才有的事。</li>
+<li><strong class='leadin'>沒有谷底回升或高峰年的問題：</strong>分拆前沒有獨立的每股盈餘，算不出近五年中位數，這組不做。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現在買，是在賭市場一直願意付 <span class='num'>21 倍</span>；賭輸的代價大約是股價少三成，賭贏的空間大約一成。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>用中樞（合理價中心）<span class='num'>18.65 倍</span>，現價要求 2027 年每股賺約 <span class='num'>3.96 美元</span>，比 2026 年財測（公司自己給的預估）中值多 <span class='num'>35%</span>。分析師現在只估 <span class='num'>3.36 美元</span>。</li>
+<li><strong class='leadin'>目標價換成倍數：</strong>分析師目標價中位數 <span class='num'>76 美元</span>，換成 2027 年預估本益比是 <span class='num'>22.62 倍</span>，比中樞高 <span class='num'>21%</span>。等於假設一年後市場還肯付比原物料類股（化工、金屬、包裝）十年平均貴兩成多的價錢。</li>
+<li><strong class='leadin'>最傷情境的門檻：</strong>2 月公布的 2027 年每股盈餘財測中值只有 <span class='num'>3.11 美元</span>左右，只比 2026 年多約 <span class='num'>6%</span>，分母降到 <span class='num'>3.07 美元</span>。</li>
+<li><strong class='leadin'>最傷情境的股價：</strong>倍數往便宜線 <span class='num'>16 倍</span>到原物料類股現在的 <span class='num'>16.4 倍</span>靠，股價約 49 到 <span class='num'>50 美元</span>，跌約 <span class='num'>28%</span> 到 <span class='num'>30%</span>。</li>
+<li><strong class='leadin'>最好情境的門檻：</strong>2027 年財測中值 <span class='num'>3.50 美元</span>以上，比共識多 <span class='num'>4%</span>，分母升到 <span class='num'>3.38 美元</span>。</li>
+<li><strong class='leadin'>最好情境的股價：</strong>市場維持現在的 <span class='num'>21.34 倍</span>到分析師目標價換算的 <span class='num'>22.62 倍</span>，股價約 72 到 <span class='num'>76 美元</span>，漲約 <span class='num'>3%</span> 到 <span class='num'>10%</span>。</li>
+<li><strong class='leadin'>三個幅度：</strong>跌回中樞約 −<span class='num'>12.6%</span>；最好情境最多約 <span class='num'>+9.5%</span>；最傷情境最多約 −<span class='num'>29.6%</span>。往下的空間是往上的三倍。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這代表：</strong>現價已經先算進一個「2027 年順利」的劇本，下一次財報只要不夠好，倍數和分母會一起往下。</div></div>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2026 年 12 月 31 日：</strong>SOLS 的鈾轉化合資公司借給 General Atomics（美國核能與國防公司）關係企業的約 <span class='num'>1.96 億美元</span>鈾到期，看有沒有還。</li>
+<li><strong class='leadin'>2027 年 1 月 3 日：</strong>民主黨掌控的新國會就任，看對冷媒減產法律和核能政策的態度。</li>
+<li><strong class='leadin'>2027 年 2 月 10 日左右（公司還沒公布日期）：</strong>SOLS 第四季財報和 2027 年財測。最傷門檻：2027 年每股盈餘財測中值 <span class='num'>3.11 美元</span>以下；最好門檻：<span class='num'>3.50 美元</span>以上。JX（日本靶材對手）同一天左右公布。</li>
+<li><strong class='leadin'>2027 年 2 月 12 日左右：</strong>Cameco（加拿大鈾礦公司）財報；它的 Port Hope（Cameco 在加拿大的轉化廠）執照 2 月到期。</li>
+<li><strong class='leadin'>2027 年 2 月 18 日左右：</strong>Chemours（冷媒頭號對手）財報，看冷氣維修冷媒需求有沒有回來。</li>
+<li><strong class='leadin'>2027 年第一季底：</strong>原本 <span class='num'>5 億美元</span>的買回大致做完。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>11 月 24 日以來分析師年度預估沒動、三個價位沒動，股價卻漲了 <span class='num'>8%</span>，市場付的是更高的倍數，不是看到更高的獲利。</p>
+<p class='body-para'><strong class='leadin'>看多的人說：</strong>買回加到 <span class='num'>15 億美元</span>，流通股已少 <span class='num'>1.85%</span>；加快濃縮廠審照的法律 12 月 3 日已簽署；分析師目標價中位數 <span class='num'>76 美元</span>還比現價高 <span class='num'>8.9%</span>。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong><span class='num'>21.34 倍</span>已經比原物料類股（化工、金屬、包裝）<span class='num'>16.4 倍</span>貴三成，第三季本業稅前獲利卻和 2025 年同季差不多；現價離過熱線只差 <span class='num'>0.7%</span>，往下的空間是往上的三倍。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>2 月的 2027 年財測（公司自己給的預估），能不能撐住 <span class='num'>3.36 美元</span>的預估。<span class='num'>3.50 美元</span>以上，現價站得住；照現在的算法，低於約 <span class='num'>3.33 美元</span>，現價就進過熱區；<span class='num'>3.11 美元</span>附近，照最傷情境算約 49 到 <span class='num'>50 美元</span>。答案在 2027 年 2 月 10 日左右揭曉。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>SOLS 快速看懂：追蹤清單（共 15 項）</h1>
+        <div class="source-chip">來源：SOLS_快速看懂追蹤清單_2026-11-24.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">冷媒去庫存</span>
+              <h2>1. Chemours 冷媒通路去庫存</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-11-24</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Chemours 經銷商 2025 年多進的貨還沒消化完，Chemours 說冷氣維修需求 2027 年第一季底才看得清；SOLS 執行長在第三季法說會說 R-454B 去庫存 2026 年做完、2027 年恢復正常，第四季財報再講清楚</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>SOLS 冷媒（維修補充需求、冷媒價格、冷媒與應用方案部門利潤率）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第二動（競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">對手換照</span>
+              <h2>2. Port Hope 轉化廠換照</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-24</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Cameco Port Hope 執照 2027 年 2 月到期，20 年換照聽證 2026/11/3～11/5 已開完，等加拿大核能管制機關決定</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>北美核燃料轉化供給、SOLS 核能（Metropolis）換約價格</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第二動（競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">核燃料缺口</span>
+              <h2>3. 西方核燃料轉化缺口與擴產</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-24</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>UxC 估 2026 年西方轉化需求約 4,700 萬公斤鈾、產量約 3,200 萬；Cameco 說西方會不會重新接受俄羅斯濃縮服務明朗前，轉化廠不擴產；9 月底 UF6 長約價每公斤鈾 <span class='num'>54 美元</span></div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>SOLS 核能換約價格、Metropolis 擴廠決定</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動（營收、大合約）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">產能擴建</span>
+              <h2>4. Metropolis 小改造與大擴廠</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-11-24</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 年產量會超過 1 萬噸，2027 年底前小改造可再多 1,000 到 2,000 噸，成本沒說；大擴廠要約八成產能有客戶承諾、能源部支持、報酬率夠，執行長說客戶承諾還沒到八成</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>SOLS 核能（Metropolis 產能、資本支出、核能營收）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動（營收、大合約）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">AI 靶材擴產</span>
+              <h2>5. Spokane 靶材廠擴產</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-11-24</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Spokane 做多少賣多少，擴廠大部分 2028 年完成；第二期擴廠還在初步討論</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>SOLS 電子材料（濺鍍靶材產能、資本支出）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動（營收、大合約）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">庫藏股</span>
+              <h2>6. 5 億買回與下一輪</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>12/3 董事會加碼 <span class='num'>10 億</span>、總額度 <span class='num'>15 億</span>（不設期限，用現金與營運現金）；到 12/2 已買約 <span class='num'>2.85 億</span>、剩 <span class='num'>12.15 億</span>；股數 12/2 為 <span class='num'>1.543 億</span>（10-Q 封面 <span class='num'>1.572 億</span>，−<span class='num'>1.85%</span>，未達 <span class='num'>3%</span>）；原 <span class='num'>5 億</span>仍預計 2027 年第一季底前做完</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>SOLS 現金、借款、股數</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第四動（融資借債）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">政府新單</span>
+              <h2>7. 美國國家核子安全管理局（NNSA）徵求 UF6</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-11-24</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>NNSA 公開徵求 UF6 來源，2030 年代最快需要 1,500 噸；公司說小改造多出的產能可以供應，沒有合約或價格</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>SOLS 核能（Metropolis 新客戶、換約價格）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動（營收、大合約）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">新品開發</span>
+              <h2>8. 新一代非 PFAS 發泡劑</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-11-24</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026/11/9 宣布新一代不屬於 PFAS 的發泡劑，2027 年初送樣，沒有營收數字</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>SOLS 建築與中間化學品（發泡劑）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第二動（競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">AI 液冷</span>
+              <h2>9. 資料中心冷卻液</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-11-24</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>雙相直接晶片冷卻液和浸沒式冷卻液在推，公司說資料中心與 AI 相關約占 2026 年營收 <span class='num'>6%</span>，冷卻液本身沒有營收數字</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>SOLS 冷媒與應用方案（資料中心散熱）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第二動（競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">核能法案</span>
+              <h2>10. 國會核能法案</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第四階段 2026-11-24；疑問檔整理 2026-12-12（併入疑問第 35 題：2026/11/9 眾議院通過當天 SOLS 漲 9.74%、標普 500 漲 2.35%，查了公司新聞頁、EDGAR、StockAnalysis 新聞，沒有報導把兩者連起來）；重算合理價 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>加快濃縮廠審照的 American Enrichment Deployment Act 併入 BAAJA 許可改革法，參議院 11/19、眾議院 12/1 通過，12/3 總統簽署（Public Law 119-155），已定案；Nuclear REFUEL Act 等其他眾議院法案沒併入，還在參議院；SOLS 12/1 漲 <span class='num'>4.71%</span>、12/3 漲 <span class='num'>3.54%</span>，沒有報導把漲幅和法案連起來</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>SOLS 核能（Metropolis 鈾轉化需求、擴廠時程）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第四動（監管）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">冷媒配額／法規</span>
+              <h2>11. 2027 年舊冷媒配額請願與國會換黨</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第四階段 2026-11-24；疑問檔整理 2026-12-12（併入疑問第 16、17 題）；重算合理價 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>環保署 2027 年 HFC 生產配額 2026/10/6 公布，請願 12/7 截止；民主黨 2027/1/3 掌控參眾兩院，國會領袖對 AIM 法案的正式表態還查不到，州層級規定可能更嚴；民主黨三權全拿的 22 個州會不會訂更嚴的暖化潛勢上限或改推丙烷（ACHR News 2026/11/20）；環保署 2029 年配額規則提案時間未定；12/7 請願截止後的結果到 12/11 查環保署 HFC 配額頁和網路新聞都沒有公布；環保署 12/9 公布運輸冷凍機組免冷媒漏氣維修規定（2027/1/8 生效）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>SOLS 冷媒（配額價值、HFO 換代速度）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第四動（監管）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">激進股東</span>
+              <h2>12. Starboard 要求改革</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-12（疑問第 14 題）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>要求改革的大股東 Starboard 2026/10 公開簡報，要公司砍約 <span class='num'>1 億</span>成本；EDGAR 6 月以來只有 7/30、10/30 兩份 13G/A，沒有 13D（2026/12/11 查）；是否要董事席次、公司怎麼回應還沒消息</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>SOLS 成本、董事會、資本配置</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第四動（公司治理）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">訴訟和解</span>
+              <h2>13. Metropolis 訴訟和解</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-12（疑問第 15 題）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 年 9 月原則上和解，等法院核准；到 2026/12/11 查網路新聞沒看到核准，金額與能源部補多少未公布</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>SOLS 核能（Metropolis 法律費用、能源部補償）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第四動（官司）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">鈾期貨合作</span>
+              <h2>14. CME 實體鈾期貨保管協議</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-12（疑問第 18 題）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>彭博 2026/11/11 報導 CME 要推實體鈾期貨、找轉化廠當保管地點，各方不評論；有沒有簽成還沒消息</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>SOLS 核能（Metropolis 庫存與服務收入）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動（營收、大合約）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">小型核反應爐</span>
+              <h2>15. ConverDyn 與 Antares 供鈾協議</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段問答串 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026/12/2 微型核反應爐公司 Antares 宣布和 ConverDyn 簽天然鈾加轉化服務協議，夠 20 多座反應爐用，沒公布金額與年限（Antares 新聞稿 Business Wire 2026/12/2）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>SOLS 核能（新客戶、未交訂單）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動（營收、大合約）</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>SOLS 快速看懂：待查疑問清單（共 36 題）</h1>
+        <div class="source-chip">來源：SOLS_快速看懂疑問_2026-11-24.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 36 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (36)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">待查項目 (26)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">已結 (10)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【待查項目】 <span class="count-chip">26 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>32、2027 年每股盈餘財測和共識差多少：</strong>現在 2027 年共識 3.36（區間 2.93～3.77，10 位；出處：Finabase 2026/11/22、GNG 2026/11/23），財報前 3.42（出處：GNG EPS Trend <span class='num'>30 天</span>前）。第三季營收年增 <span class='num'>8%</span>、本業稅前獲利持平（出處：SOLS 快速看懂第 3 階段第 2 題算式）。要查：約 2027/2/10 第四季財報給的 2027 年調整後每股盈餘財測，以及利息、折舊、研發的 2027 年假設。查到財測中值與三項費用假設才算解決。 2026-12-12 補：2027 年共識 3.36（10 位，2.93～3.77），EPS Trend <span class='num'>60 天</span>前（約 10/11）3.37、<span class='num'>30 天</span>前（約 11/10）3.42（出處：GNG 2026/12/10 頁面）。 2026-12-12 Gemini 壓測：建議另看 2027 年零成長（2.90×<span class='num'>14.5 倍</span>＝42.05）；2027 年共識最低一家 2.93，接近零成長（出處：GNG 2026/12/10）。<span class='num'>14.5 倍</span>沒附出處，低於便宜線倍數 16 和原物料類股現值 16.4，沒放進最傷情境；財報出來若中值接近 2.93 再照這組算。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>26、應計費用會不會吐回：</strong>前三季應計及其他負債增加 <span class='num'>2.01 億</span>、第三季單季 <span class='num'>1.64 億</span>，撐起前三季自由現金流 <span class='num'>3.68 億</span>（去年同期 <span class='num'>0.41 億</span>）的一大塊（出處：第三季 10-Q 現金流量表）。法說會沒人問、公司沒說是哪幾筆（查了第三季 10-Q 附註、新聞稿、法說會逐字稿）。要查第四季和 2027 年第一季營運資金是否反轉、10-K 應計負債明細。 2026-12-12 第三階段重寫補：同一期間「其他資產」吃掉現金，前三季 −<span class='num'>1.04 億</span>、第三季 −<span class='num'>1.30 億</span>（出處：第三季 10-Q 現金流量表 p.9；第二季 10-Q p.9 上半年 +2,600 萬；自算 −104－26＝−130），所以應計費用扣掉其他資產後，前三季淨幫現金流約 9,700 萬（自算 201－104＝97），約占前三季自由現金流 <span class='num'>26%</span>（自算 97÷368）；第三季淨幫約 3,400 萬（自算 164－130）。其他資產是什麼公司沒說。 2026-12-12 Gemini 回饋補：①未付資本支出 2025 年底 <span class='num'>1.11 億</span>、2026/9/30 <span class='num'>0.73 億</span>（出處：10-K 資本支出表註 1；第三季 10-Q 資本支出表註 1），少了 3,800 萬，代表今年付現資本支出比實際發生多，壓低（不是撐高）自由現金流，也不在營業現金流的應計負債裡；②供應鏈融資（銀行先付供應商、公司晚付）掛在應付帳款，2025 年底 9,800 萬、9/30 <span class='num'>1.27 億</span>（出處：第三季 10-Q「Supply Chain Financing」段），多 2,900 萬，暫時撐高營業現金流；③Element 併購過橋貸款費 3,400 萬在融資現金流付，前三季自由現金流 <span class='num'>3.68 億</span>沒扣（出處：第三季 10-Q 現金流量表）。三項合起來仍解釋不了應計負債 <span class='num'>2.01 億</span>的大部分。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>27、少數股東權益（合資夥伴分走的獲利）的季節性與借鈾歸還價格：</strong>第一到三季 2,000 萬、1,500 萬、800 萬，財務長說全年約 7,000 萬，第四季就是約 2,700 萬、每股約 <span class='num'>0.12 美元</span>（出處：第三季新聞稿、法說會）。Mizuho 問是不是客戶歸還借用的鈾價格較低造成，執行長說還貨價格不公開、「大概是比較低的價格」，財務長只說全年是增加。要查第四季實際數字、2027 年正常水準和 10-K 對產品借貸歸還的說明。 2026-12-12 補：問答原話是 Mizuho John Roberts 問、財務長 Tina Pierce 答「we have seen an increase there」，「guiding towards <span class='num'>$70</span> million for the year」（出處：第三季逐字稿 p.14～15）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>31、本業稅前獲利為什麼沒長：</strong>自算調整後 EBITDA 扣折舊、攤銷、利息等，今年第三季和去年同季都約 <span class='num'>1.75 億</span>（出處：第三季新聞稿與 10-Q，算式見第三階段出處第 2 題）；去年同季還在 Honeywell 底下，利息和折舊口徑不同。要查 2027 年利息和折舊財測，判斷是一次墊高還是會繼續漲。 2026-12-12 Gemini 回饋補：借款裡定期貸款 <span class='num'>9.98 億</span>是浮動利率，9/30 利率 <span class='num'>5.57%</span>（出處：第三季 10-Q「Senior Credit Facilities」段；加碼幅度 10-Q 沒寫）；利率每升 <span class='num'>0.25 個百分點</span>，一年利息約多 250 萬（自算 998×<span class='num'>0.25%</span>），約占 2027 年共識每股 3.36 的 <span class='num'>0.4%</span>（自算 2.5×0.79÷154.3÷3.36）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>2、冷媒與應用方案部門利潤率會不會回升：</strong>2024 年 <span class='num'>38.9%</span>、2025 年 <span class='num'>35.2%</span>、2026 第三季 <span class='num'>34.5%</span>（出處：10-K 部門附註；第三季新聞稿；自算 1,058÷2,721＝<span class='num'>38.9%</span>）。要查：公司對 HFO 換代完成後利潤率的說法、2027 年指引。查到公司給的目標或 2027 年實際數字才算解決。 2026-12-12 併入第 29 題：Barclays 問冷媒部門正常利潤率，管理層只說會改善、沒給數字（出處：第三季逐字稿 p.11～12）；第三季冷媒與應用方案部門 <span class='num'>34.5%</span>，年減 <span class='num'>0.82 個百分點</span>、季增 <span class='num'>1.6 個百分點</span>（出處：第三季新聞稿 p.2～3）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>1、核能合約的實際均價和換約時程：</strong>Starboard 估公司現有 UF6 轉化合約約每公斤鈾 <span class='num'>30 美元</span>、市價約 <span class='num'>56 美元</span>（出處：Starboard 簡報報導 2026/10/20）；公司只說新合約逐年漲價（出處：2025 年第四季法說會 2026/2/11）。要查：公司實際平均單價或各年到期合約占比、未交訂單 <span class='num'>26 億</span>（出處：第三季新聞稿 2026/11/4）裡哪年換約。查到每年有多少量換到新價才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>9、<span class='num'>4 億</span>買回的錢從哪來：</strong>9 月底現金 <span class='num'>7.14 億</span>、前三季自由現金流 <span class='num'>3.68 億</span>、全年資本支出 4.2～<span class='num'>4.4 億</span>（出處：第三季新聞稿）。要查 2027 年第一季實際完成量與現金餘額。 2026-12-12 補：2026/12/3 董事會加碼 <span class='num'>10 億</span>，總額度 <span class='num'>15 億</span>、不設期限，用手上現金與營運現金；到 12/2 已買約 <span class='num'>2.85 億</span>、剩約 <span class='num'>12.15 億</span>；12/2 流通股 <span class='num'>1.543 億</span>（出處：2026/12/3 8-K p.1～2、p.4）。剩餘額度約是近四季自由現金流 <span class='num'>4.46 億</span>的 <span class='num'>2.7 倍</span>（自算：2025 年第四季 455－336－(289－248)＝78，加前三季 368＝446；1,215÷446）。要查 2027 年第一季實際完成量、現金餘額、有沒有借錢買回。 2026-12-12 Gemini 回饋補：2025 年底現金 <span class='num'>5.34 億</span>裡 <span class='num'>3.63 億</span>在海外子公司（約 <span class='num'>68%</span>，自算 363÷534），10-K 也對全部海外未匯回盈餘認列 5,600 萬遞延稅負債（出處：10-K「Cash and Cash Equivalents Held by Foreign Subsidiaries」段、所得稅附註）；美國本土能直接拿來買回的現金比帳面少。9/30 海外現金 10-Q 沒寫。要查 2026 年 10-K 海外現金與有沒有匯回。<div class='qa-note'>【乙】值得知道</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3、冷媒「新機灌注」和「維修補充」各多少：</strong>公司沒揭露（查了 10-K、第三季 10-Q、法說會）；Starboard 估固定式約 <span class='num'>50%</span>、汽車約 <span class='num'>45%</span>、資料中心不到 <span class='num'>5%</span>（出處：Starboard 簡報報導 2026/10/20）。查到公司揭露或可靠第三方估計才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>4、Metropolis 大擴廠：</strong>三條件（約八成產能客戶承諾、DOE 支持、報酬率）進度與資本支出金額（出處：第三季法說會 2026/11/4）；DOE 分攤協議延誤違約金條款（出處：10-K）。查到拍板與金額才算解決。 事件進度見追蹤清單第 4 件。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5、電子材料靶材市占與 Spokane 擴廠：</strong>公司沒揭露市占（查了 10-K、法說會、Frost &amp; Sullivan 引用）；JX 約 <span class='num'>64%</span>～<span class='num'>65%</span>（出處：JX 2026 年度資料，Fuji Keizai 2023 基準）；Spokane 投資超過 <span class='num'>2 億</span>、2027 年開始增量、多數 2028 年（出處：第三季法說會）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7、2025 年第四季帳面毛利率 <span class='num'>26.1%</span>（自算：</strong>(987－729)÷987，729＝全年 2,636－前三季 1,907）：公司說是過渡成本、停機與產能閒置、進口冷媒組合（出處：2025 年第四季簡報 2026/2/11）。要查各項金額，以及 2026 年第四季會不會重演（第四季調整後每股盈餘指引 0.57～0.62，市場預期 0.72；出處：第三季新聞稿、TheFly 2026/11/4）。 2026-12-12 補：第四季每股盈餘財報後共識 0.62（8 位，出處：Yahoo Finance 2026/12/11），財報前約 0.71（Yahoo EPS Trend <span class='num'>60 天</span>前，約 10/12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8、核能 2025 年營收少 9,000 萬（自算：</strong>446－356）但 10-K 說銷量少 <span class='num'>1.12 億</span>：差額是價格或其他（出處：10-K MD&amp;A）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text">10、ConverDyn 借給 General Atomics 關係企業的鈾 <span class='num'>1.96 億</span>，2026/12/31 到期（出處：第三季 10-Q 附註）；ConverDyn 欠 General Atomics 7,500 萬、基本利率＋<span class='num'>2%</span>（出處：10-K）；前三季關係人銷售 8,200 萬（出處：第三季 10-Q）。查歸還情形與關係人銷售對象。 2026-12-12 補：10-Q 說 ConverDyn 向客戶借貨再借給 General Atomics 關係企業、收固定年費，借期到 2026/12/31（出處：第三季 10-Q p.12）；第三季另有約 3,000 萬營收因「先前講過的產品借貸歸還」少算（出處：第三季新聞稿 p.2）。要查 2026 年底到期後是否還清、10-K 說明。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text">12、不可取消採購承諾 <span class='num'>17.92 億</span>的內容（2026 年 <span class='num'>6.96 億</span>、2027～2028 年 <span class='num'>8.48 億</span>，出處：10-K 承諾附註）；供應鏈融資 9,800 萬；中化合資借款擔保金額。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21、地區成長是真的海外需求，還是改從海外出貨：</strong>2025 年其他地區 <span class='num'>7.30 億</span>、年增 <span class='num'>21.9%</span>（自算 730÷599－1），美國 <span class='num'>22.34 億</span>、年減 <span class='num'>2.2%</span>（自算 2,234÷2,285－1）；地區照出貨國家分，美國出口 2025 年 <span class='num'>5.44 億</span>、2024 年 <span class='num'>7.20 億</span>（出處：10-K 營收附註）。查到按客戶所在地的營收或公司說法才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22、冷氣維修用冷媒變慢，是 Chemours 自己通路塞貨，還是整個產業：</strong>Chemours Opteon 第三季 287 百萬、去年同季 368（自算 287÷368－1＝−<span class='num'>22%</span>），前三季 938 對 1,021（自算 −<span class='num'>8.1%</span>），原因是 2025 年家用冷氣換代時經銷商初次鋪貨（出處：Chemours 第三季新聞稿 2026/11/2、第三季 10-Q 2026/11/5）；SOLS 冷媒前三季 1,295 對 1,144（自算 <span class='num'>+13.2%</span>，出處：SOLS 第三季新聞稿 2026/11/4）。Chemours 說冷氣維修需求 2027 年第一季底才看得清（出處：Chemours 第三季法說會 2026/11/3）。要查 SOLS 冷媒裡維修補充的金額或變化、兩家 2026 年第四季冷媒數字。查到 SOLS 維修補充的趨勢或公司說法才算解決。 事件面見追蹤清單第 1 件。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23、Chemours 第三季 TSS 價格小降（出處：</strong>Chemours 第三季新聞稿「a <span class='num'>9%</span> decrease in volumes and a slight decrease in price」）：是不是冷媒價格戰的開始。要查 SOLS 冷媒第四季價格貢獻、Chemours 第四季 TSS 價格變化。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>28、全年每股盈餘財測減前三季對不上 <span class='num'>0.02 美元</span>：</strong>全年 2.90～2.95 減前三季 2.31，第四季應是 0.59～0.64，公司給 0.57～0.62（出處：第三季新聞稿），公司沒解釋，法說會也沒人問，原因查不到。第四季財報時對一次。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>30、Metropolis 小改造的花費：</strong>只說「花費有限」，Vertical Research 問成本沒得到數字（出處：第三季法說會）。要查 2027 年資本支出財測裡有沒有拆出來。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>33、自己的歷年預估本益比只有一年：</strong>S&amp;P 年底 Forward PE 只有 2025 年底 18.65（股價 48.43；出處：StockAnalysis SOLS Ratios 頁 2026/11/24 讀），2022～2024 年欄為空（分拆前）。對照用 FactSet 原物料類股十年平均 17.8、五年平均 18.0（出處：FactSet Earnings Insight 2026/11/13 第 34 頁）。2026 年底有第二筆後要補；查到兩個以上年底數字才算解決。 2026-12-12 重算查：StockAnalysis Ratios 頁仍只有 2025 年底 18.65（收盤欄改列 48.37），2022～2024 年空白（出處：StockAnalysis SOLS Ratios 2026/12/11）；FactSet 原物料類股現在 16.4、五年 18.0、十年 17.8（出處：FactSet Earnings Insight 2026/12/11 p.32）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>34、未來十二個月分母裡 2027 年第二、三季沒有可用的單季共識：</strong>Finabase 只給到 2027 年第一季（0.72475，4 位），BusinessQuant 第四季 0.65 比公司財測中值 0.595 高 <span class='num'>9.2%</span>，照規則不進分母（出處：Finabase 2026/11/22、BusinessQuant 2026/11/19）。第二、三季用 2027 年全年 3.36 扣第一季後照 2026 年各季比重分（自算：Q2 1.008、Q3 0.917，算式見第 4 階段出處第 1 題）。查到有 3 位以上分析師的單季共識才算解決。 2026-12-12 重算查：Finabase（12/5 快照）、GNG（12/10）仍只到 2027Q1；BusinessQuant 第四季 0.65 仍超過財測中值 <span class='num'>5%</span> 以上，照舊拆季（自算：Q2 1.0082301、Q3 0.9165728，見重算合理價出處附 1）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>36、2027 年 EBITDA 共識 <span class='num'>11.67 億</span>只有一個來源：</strong>出處 Business Insider（Markets Insider）SOLS 預估表 2026/11/23；Starboard 10/16 用 <span class='num'>9.3 倍</span>反推（企業價值約 <span class='num'>110 億</span>）。查到第二個來源或公司 2027 年 EBITDA 財測才算解決。 2026-12-12 重算查：Business Insider 頁面只剩股價、沒有預估表，固定來源都沒有 EBITDA 共識，沿用 11/23 的 1,167 百萬（出處：Markets Insider 2026/12/11 讀）。<div class='qa-note'>【丙】公司大概不會揭露，不主動查</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text">11、稅務協議（Tax Matters Agreement）限制哪些交易、到哪天（出處：10-K）。會影響被併購或大量發股的可能。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>13、內部人質押、接班計畫、薪酬指標：</strong>委託書照規定沒讀，未查。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20、客戶合約能不能提前解約：</strong>10-K 和第三季 10-Q 都沒寫（2026/11/24 查 sec.gov）；10-K 只說冷媒和建築化學品的原廠合約多為 1～5 年、固定價格加成本轉嫁、部分有最低採購量（出處：10-K 業務段）。查到主要合約的解約條款或最低採購量金額才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>24、SOLS 核能利潤率：</strong>公司沒揭露，核能併在 RAS 部門（查了 SOLS 10-K 部門附註、第三季 10-Q、第三季新聞稿）；對照 Cameco 燃料服務調整後 EBITDA 利潤率 2025 年 <span class='num'>39%</span>、2026 前三季 <span class='num'>31%</span>（出處：Cameco 2025 年 MD&amp;A 2026/3/19、第三季 MD&amp;A 2026/10/30）。查到 SOLS 揭露或法說會說法才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【已結】 <span class="count-chip">10 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>6、2025 年資本支出口徑：</strong>10-K 現金流量表 <span class='num'>3.36 億</span>，法說會說 <span class='num'>4.08 億</span>（出處：10-K；2025 年第四季法說會 Earnings Labs 摘要 2026/2/11）。查清差在哪（Honeywell 代付、應付帳款）才算解決；影響 2025 年自由現金流 <span class='num'>1.19 億</span>（自算：455－336）。 2026-12-12 Gemini 回饋解：10-K 寫 2025 年「發生」的資本支出 <span class='num'>4.08 億</span>，現金流量表 <span class='num'>3.36 億</span>是「付現」；差 7,200 萬是年底還沒付的資本支出，年底未付 <span class='num'>1.11 億</span>、前一年底 <span class='num'>0.39 億</span>（出處：10-K 流動性段與資本支出表註 1；自算 408－336＝72＝111－39）。照發生數算 2025 年自由現金流只有 4,700 萬（自算 455－408）。已解。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>14、Starboard 的下一步：</strong>是否要董事席次、公司回應、砍 <span class='num'>1 億</span>成本是否被採納（出處：2026/10/20 報導）。（2026-12-12 整理：事件類，移追蹤清單第 12 件）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15、Metropolis 訴訟全面和解：</strong>金額、法院核准日、DOE 補多少（出處：第三季 10-Q，2026 年 9 月原則上和解）。（2026-12-12 整理：事件類，移追蹤清單第 13 件）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16、州政府冷媒規定：</strong>民主黨 22 個州三權全拿後，是否有州訂更嚴的 GWP 上限或推丙烷（出處：ACHR News 2026/11/20）；民主黨國會領袖對 AIM 法案的正式表態（查了 ACHR News、美國核能學會、國會紀錄，查不到）。（2026-12-12 整理：事件類，併進追蹤清單第 11 件）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-31">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-31" onchange="toggleQA('q-31', this.checked)" />
+                <span class="qa-text">17、EPA 2029 年 HFC 配額規則提案時間；2027 年配額請願 12/7 截止後有無變動（出處：聯邦公報 2026/10/6）。（2026-12-12 整理：事件類，併進追蹤清單第 11 件）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-32">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-32" onchange="toggleQA('q-32', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18、CME 實體鈾期貨保管協議是否簽成（出處：</strong>彭博 2026/11/11，各方不評論）。（2026-12-12 整理：事件類，移追蹤清單第 14 件）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-33">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-33" onchange="toggleQA('q-33', this.checked)" />
+                <span class="qa-text">19、2026/11/20 跌 <span class='num'>6.2%</span>、11/23 盤中漲約 <span class='num'>7.2%</span> 的原因（查了 Business Insider、Fiscal.ai、StockAnalysis 新聞頁、Trefis、彭博，查不到；自算 64.91÷60.55－1＝<span class='num'>7.2%</span>）。第三階段補：兩天都是大盤，11/20 標普 500 跌 <span class='num'>3.70%</span>（AI 股拋售）、11/23 漲 <span class='num'>4.73%</span>（Nvidia 黃仁勳回任），SOLS 沒有公司消息（出處：CNBC、WSJ 2026/11/20、11/23；SOLS 快速看懂第 3 階段出處）。（2026-12-12 整理：第三階段已查到是大盤，移已結）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-34">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-34" onchange="toggleQA('q-34', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>25、西方轉化供需與擴產：</strong>UxC 估 2026 年西方 UF6 需求約 4,700 萬公斤鈾、產量約 3,200 萬（出處：Cameco 投資人簡報 2026/11/4）；Cameco 說政策不明前轉化廠不會擴產（出處：Cameco 第三季法說會 2026/10/30）；Port Hope 換照聽證 2026/11/3～11/5、執照 2027 年 2 月到期（出處：Cameco 第三季 MD&amp;A）。要查換照結果、Orano 或其他轉化廠擴產消息。（2026-12-12 整理：事件類，併進追蹤清單第 2、3 件）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-35">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-35" onchange="toggleQA('q-35', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>29、冷媒部門正常利潤率：</strong>Barclays 問，管理層只說會改善、沒給數字（出處：第三季法說會）；第三季冷媒與應用方案部門利潤率年減 <span class='num'>0.82 個百分點</span>，部分因研發（出處：第三季 10-Q MD&amp;A）。要查第四季法說會或 2027 年投資人說明。（2026-12-12 整理：併入第 2 題）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-36">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-36" onchange="toggleQA('q-36', this.checked)" />
+                <span class="qa-text">35、2026/11/9 SOLS 漲 <span class='num'>9.74%</span> 和眾議院同日通過 4 個核能法案（含 American Enrichment Deployment Act）有沒有關：同日標普 500 <span class='num'>+2.35%</span>、Cameco <span class='num'>+5.71%</span>（出處：Yahoo Finance 圖表資料；Pillsbury 2026/11/17；眾議院能源與商業委員會 2026/11/9）。查了公司新聞頁、SEC EDGAR、StockAnalysis 新聞、Business Insider、上述兩份法案整理，都沒提到 SOLS（出處：第 3、4 階段出處）。查到報導或券商說法把兩者連起來，或參議院表決時股價反應，才算解決。（2026-12-12 整理：事件類，併進追蹤清單第 10 件）</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">開頭總評</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（強調買得到、控得住…</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ SOLS（Solstice Advanced Materials）反方壓力測試報告（務實風控閘門）</h1>
+          <div class="source-chip">來源：SOLS_反方壓力測試_2026-12-12(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（4 條）</summary>
+          <ul><li>測試日期：2026-12-12</li><li>基準股價：69.79 美元（2026-12-11 美股收盤；與 Claude 2026-12-12 重算合理價檔一致，無空窗期偏離）</li><li>52 週高點：88.60 美元（2026-06-30 收盤，現價距高點回檔 21.23%）</li><li>對照原檔：SOLS_快速看懂合理價_2026-12-12.txt、SOLS_快速看懂_重算合理價_2026-12-12.txt、SOLS_快速看懂_第1至4階段_2026-11-24.txt</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜開頭總評</div>
+              <p class='lead-para'><strong class='leadin'>原報告嚴格度評核：</strong>偏務實、中樞合理，不需重複打折。</p>
+<ul class='main-list detail-block'>
+<li>Claude 2026-12-12 重算版把合理中樞定在 <span class='num'>18.65 倍</span>（對應合理中樞 <span class='num'>60.98 美元</span>），緊貼標普原物料類股十年平均 <span class='num'>17.8 倍</span>，既沒有拿純核能股 Cameco 的 <span class='num'>38.9 倍</span>幫它亂加分，也沒拿虧損高槓桿的 Chemours <span class='num'>6.4 倍</span>把它打入地獄，中樞校準很穩健，本次壓測直接沿用 <span class='num'>18.65 倍</span>中樞。</li>
+<li><strong class='leadin'>原報告真正偏溫柔的地方有兩處：</strong>一是還沒把「最大部門前三季營收漲 <span class='num'>10%</span>、獲利卻倒退」以及「<span class='num'>68%</span> 現金鎖在海外子公司、<span class='num'>15 億</span>買回恐撞上美國境內現金牆」的實質暗坑算進去；二是原本的最傷情境只抓 2027 年獲利微增 <span class='num'>6%</span>（股價跌 <span class='num'>29.6%</span>），沒把景氣修正或冷媒利潤率停滯的標準修正（跌近四成）擺上桌。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>目前股價位階與賠率判斷：</strong></p>
+<ul class='main-list detail-block'>
+<li>雖然 SOLS 距 6 月底高點 <span class='num'>88.60 美元</span>已回檔 <span class='num'>21.2%</span>，但 11 月 24 日以來在分析師年度獲利預估完全沒上修的情況下，股價硬漲 <span class='num'>8.3%</span> 到 <span class='num'>69.79 美元</span>（標普 500 同期跌 <span class='num'>2.4%</span>），市場幾乎把「2027 年順利復甦」和「<span class='num'>15 億</span>庫藏股」的樂觀劇本提前定價完畢。</li>
+<li>現價 <span class='num'>69.79 美元</span>對應 <span class='num'>21.34 倍</span>未來十二個月本益比，只比過熱線 <span class='num'>70.30 美元</span>低 <span class='num'>0.7%</span>，往上到華爾街目標價中位數 <span class='num'>76 美元</span>僅剩約 <span class='num'>8.9%</span> 空間，往下光是回到合理中樞就要跌 <span class='num'>12.6%</span>，遇到標準修正則可能回撤近 <span class='num'>40%</span>，賠率嚴重不划算。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>操作態度：</strong>【等正常回檔小試】</p>
+<ul class='main-list detail-block'>
+<li>現在絕不追高，把鬧鐘設在 56.0～<span class='num'>60.5 美元</span>（正常震盪回檔 <span class='num'>13%</span>～<span class='num'>20%</span> 買得到，11 月初與 11 月下旬都剛碰過這個區間），到了再用目標倉位 1/4～1/3 試單並嚴守早期紅線。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1. 中樞倍數校準：</strong>沿用 <span class='num'>18.65 倍</span>（合理中樞 <span class='num'>60.98 美元</span>）</h3>
+<ul class='main-list detail-block'>
+<li>原報告分母（未來四季調整後每股盈餘）<span class='num'>3.2696 美元</span>，來自 2026 年第四季共識 <span class='num'>0.62 美元</span>、2027 年第一季共識 <span class='num'>0.725 美元</span>，以及 2027 年全年共識 <span class='num'>3.36 美元</span>拆季。</li>
+<li><strong class='leadin'>這個分母暗藏一個「2027 年加速」假設：</strong>2027 年全年 <span class='num'>3.36 美元</span>要比 2026 年財測中值 <span class='num'>2.925 美元</span>多賺 <span class='num'>14.9%</span>，前提是住宅冷媒 R-454B 去庫存準時結束、冷媒部門利潤率回升，且擴廠折舊與利息不再吃光營收成長。</li>
+<li>不過，中樞倍數 <span class='num'>18.65 倍</span>本身已經足夠克制（僅比標普原物料類股十年平均 <span class='num'>17.8 倍</span>溢價 <span class='num'>4.8%</span>，遠低於華爾街目標價隱含的 <span class='num'>22.62 倍</span>），因此壓測直接沿用 <span class='num'>18.65 倍</span>中樞，不為了演黑臉再砍倍數。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 同業定錨反查：</strong>避免拿失真錨點硬鎖死</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Chemours（代號 CC，冷媒頭號對手，2027 年本益比 <span class='num'>6.4 倍</span>）：</strong>前三季帳面虧損、淨槓桿高達 <span class='num'>4.3 倍</span>，又因經銷商塞貨與維修需求不如預期在 8 月暴跌挨告，屬於高槓桿踩雷折價，不能拿來當 SOLS 的倍數天花板。</li>
+<li>Cameco（代號 CCJ，加拿大鈾礦與轉化大廠，2027 年本益比 <span class='num'>38.9 倍</span>）：純核能上游享有題材溢價；SOLS 核能僅占營收 <span class='num'>6%</span>～<span class='num'>9%</span>，不能拿它來拉高倍數。</li>
+<li>JX Advanced Metals（代號 5016.T，日本濺鍍靶材大廠，本年度本益比 <span class='num'>10.4 倍</span>）：獲利混入銅價波動與一次性利益，且 12 月 11 日單日重挫 <span class='num'>9%</span>，同樣不宜直接對標。</li>
+<li><strong class='leadin'>結論：</strong>FactSet 原物料類股（現值 <span class='num'>16.4 倍</span>、十年平均 <span class='num'>17.8 倍</span>）是最乾淨的參照錨；現價 <span class='num'>21.34 倍</span>比原物料類股現值貴了 <span class='num'>30.2%</span>，溢價已偏滿。</li>
+</ul>
+<h3 class='st-subhead'>3. 不砍分母、光殺倍數就會跌多少？（分母維持 <span class='num'>3.2696 美元</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>殺回合理中樞 <span class='num'>18.65 倍</span>：</strong><span class='num'>60.98 美元</span>（距現價 −<span class='num'>12.6%</span>）。</li>
+<li><strong class='leadin'>殺回原物料類股現值 <span class='num'>16.4 倍</span>：</strong><span class='num'>53.62 美元</span>（距現價 −<span class='num'>23.2%</span>）。</li>
+<li><strong class='leadin'>殺回原報告便宜線 <span class='num'>16.0 倍</span>：</strong><span class='num'>52.31 美元</span>（距現價 −<span class='num'>25.0%</span>）。</li>
+<li><strong class='leadin'>殺回保守特用化工折價 <span class='num'>14.5 倍</span>：</strong><span class='num'>47.41 美元</span>（距現價 −<span class='num'>32.1%</span>）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1. <span class='badge tone-red'>未爆新地雷</span> <span class='num'>68%</span> 現金鎖在海外子公司，<span class='num'>15 億</span>庫藏股大餅恐撞上美國本土現金牆</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳面現金看起來有 <span class='num'>5.3 億美元</span>，但大部分鎖在海外子公司且匯回要繳稅，美國母公司買回庫藏股買太快，最後可能得借浮動利率的錢來硬撐。</div></div>
+<ul class='main-list detail-block'>
+<li>根據年報揭露，2025 年底公司總現金 <span class='num'>5.34 億美元</span>，其中高達 <span class='num'>3.63 億美元</span>（占 <span class='num'>68.0%</span>）放在海外子公司；公司還為海外未匯回盈餘認列了 <span class='num'>5,600 萬美元</span>遞延所得稅負債，代表把錢匯回美國不是零成本。</li>
+<li>截至 2026 年 9 月底總現金為 <span class='num'>7.14 億美元</span>，但 10 月至 12 月 2 日又砸了約 <span class='num'>1.85 億美元</span>買回股票，推估總現金已降至約 <span class='num'>5.29 億美元</span>；若海外現金水位仍在 <span class='num'>3.6 億美元</span>上下，美國境內可用現金可能只剩約 <span class='num'>1.66 億美元</span>。</li>
+<li>公司 12 月 3 日宣布將買回總額度加碼至 <span class='num'>15 億美元</span>（剩餘約 <span class='num'>12.15 億美元</span>），且承諾 2027 年第一季底前要把原本 <span class='num'>5 億美元</span>額度大致買完（剩約 <span class='num'>2.15 億美元</span>），同時帳上還有 <span class='num'>7,300 萬美元</span>已發生未付的資本支出與每年約 <span class='num'>4,800 萬美元</span>股利，美國本土現金吃緊程度遠高於表面數字。</li>
+</ul>
+<div class='st-source'>出處：SOLS_2026-02-19_10-K.pdf p65、p93；SOLS_2026-11-04_10-Q.pdf p8、p28；SOLS_2026-12-03_8-K買回加碼.pdf p2</div>
+<h3 class='st-subhead'>2. <span class='badge tone-red'>未爆新地雷</span> 最大金雞母前三季營收漲一成、獲利卻倒退，總部費用同步膨脹逾兩成</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>市場把 SOLS 當成高成長材料股買到 <span class='num'>21 倍</span>，但占營收 <span class='num'>72%</span> 的主力部門前三季多賣了 <span class='num'>2.08 億美元</span>、毛利卻只多 <span class='num'>2,100 萬美元</span>，獨立後的總部開銷還越花越多。</div></div>
+<ul class='main-list detail-block'>
+<li>翻開季報部門明細，冷媒與應用方案部門（RAS）2026 年前三季營收 <span class='num'>22.87 億美元</span>（年增 <span class='num'>10.0%</span>、多賣 <span class='num'>2.08 億美元</span>），但營業成本暴增 <span class='num'>1.87 億美元</span>，換算前三季新增營收的邊際毛利率只有 <span class='num'>10.1%</span>（遠低於 2025 年同期既有毛利率 <span class='num'>38.1%</span>）。</li>
+<li>結果 RAS 部門前三季調整後 EBITDA（稅前息前折舊攤銷前獲利）反而從 <span class='num'>7.91 億美元</span>倒退至 <span class='num'>7.73 億美元</span>（年減 <span class='num'>2.3%</span>），利潤率從 <span class='num'>38.0%</span> 掉到 <span class='num'>33.8%</span>。</li>
+<li>同期間未分攤總部費用（Corporate and All Other）從 <span class='num'>1.32 億美元</span>膨脹至 <span class='num'>1.60 億美元</span>（年增 <span class='num'>21.2%</span>），導致全公司前三季調整後 EBITDA 不升反降（<span class='num'>8.04 億美元</span>對 <span class='num'>8.11 億美元</span>，年減 <span class='num'>0.9%</span>）；且管理層在法說會明講研發費用率還要從 <span class='num'>2.6%</span> 續拉到 <span class='num'>3%</span>，對毛利與營益率都是持續逆風。</li>
+<li><strong class='leadin'>客觀平衡補充：</strong>RAS 第三季單季邊際毛利率已回升至 <span class='num'>64.1%</span>、部門利潤率季增 <span class='num'>1.6 個百分點</span>至 <span class='num'>34.5%</span>，代表谷底可能正在過去，但距離 2024 年 <span class='num'>38.9%</span> 仍有明顯落差，2027 年能否順利回升仍是最大考驗。</li>
+</ul>
+<div class='st-source'>出處：SOLS_2026-11-04_10-Q.pdf p27、p28；Solstice Adv. Materials (SOLS) Q3 2026 Earnings Call Transcript.pdf p12、p14</div>
+<h3 class='st-subhead'>3. <span class='badge tone-amber'>已知硬傷／已部分反映</span> <span class='num'>10 億美元</span>浮動利率貸款遇上升息，加上合資公司淨負債與年底借鈾到期</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>借款結構一半扛著浮動利率、偏偏聯準會剛升息；核能合資公司 ConverDyn 帳面看起來併進來了，其實是淨負債且年底有一筆 <span class='num'>1.96 億美元</span>關係人借鈾到期。</div></div>
+<ul class='main-list detail-block'>
+<li>公司 <span class='num'>20 億美元</span>借款中，有 <span class='num'>9.98 億美元</span>是連結基準利率 SOFR 加 <span class='num'>1.75%</span> 的浮動利率貸款（9 月底利率 <span class='num'>5.57%</span>）；12 月 9 日聯準會才剛升息至 <span class='num'>4.00%</span>～<span class='num'>4.25%</span> 且 11 月通膨高達 <span class='num'>3.7%</span>，利率只要往上 <span class='num'>1 個百分點</span>，一年就會多吃掉約 <span class='num'>1,000 萬美元</span>稅前獲利。</li>
+<li>核能合資公司 ConverDyn（SOLS 與美國核能國防公司 General Atomics 各持一半，但由 SOLS 全額合併入帳）截至 9 月底總資產 <span class='num'>4.27 億美元</span>、總負債 <span class='num'>4.81 億美元</span>，其實是淨負債 <span class='num'>5,400 萬美元</span>。</li>
+<li>ConverDyn 還積欠 General Atomics <span class='num'>7,500 萬美元</span>備用廠維護費，在還沒付清 Metropolis 營運費前不能償還，期間按「美國基本利率加 <span class='num'>2%</span>」的高利計息；另 ConverDyn 向客戶借鈾再轉借給 General Atomics 關係企業的 <span class='num'>1.96 億美元</span>產品借貸將於 2026 年 12 月 31 日到期，執行長在法說會坦言這類借貸歸還價格通常偏低，若展延或低價結算都會干擾核能獲利。</li>
+</ul>
+<div class='st-source'>出處：SOLS_2026-11-04_10-Q.pdf p15、p19、p20、p24；SOLS_2026-02-19_10-K.pdf p63、p64；Solstice Adv. Materials (SOLS) Q3 2026 Earnings Call Transcript.pdf p14、p15</div>
+<h3 class='st-subhead'>4. <span class='badge tone-amber'>已知硬傷／已部分反映</span> 概括承受歷史環境責任與分拆稅務兩年鎖死期，資本配置信用仍待修復</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>分拆協議讓 SOLS 扛下所有歷史場址的環境整治帳單，且 2027 年 10 月底前幾乎不可能被高價收購，管理層之前卻還差點硬吞 <span class='num'>145 億美元</span>併購案、白燒 <span class='num'>6,100 萬美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>依分拆協議，SOLS 概括承受相關業務的所有歷史環境整治責任並須賠償前母公司 Honeywell；帳上雖已提列 <span class='num'>5,400 萬美元</span>環境準備金（其中 Delaware Valley Works 占 <span class='num'>3,800 萬美元</span>，另含 15 處場址），但公司明言無法估計超出準備金的損失上限。</li>
+<li>依稅務協議（Tax Matters Agreement），為維持免稅分拆資格，分拆後兩年內（至 2027 年 10 月 30 日）SOLS 受到嚴格限制，不能隨意大量發股、合併或被收購，否則若被美國國稅局課稅得賠給 Honeywell，等於鎖死短期被併購溢價的想像空間。</li>
+<li>管理層 7 月卻宣布現金加換股收購 Element Solutions（含債 <span class='num'>145 億美元</span>），遭市場重挫抗議後於 8 月底緊急撤回，白白燒掉 <span class='num'>6,100 萬美元</span>過橋貸款費與顧問費；未來 <span class='num'>17.92 億美元</span>不可取消原物料採購承諾（2026 年 <span class='num'>6.96 億</span>、2027～2028 年 <span class='num'>8.48 億</span>）也考驗管理層對景氣波動的控管紀律。</li>
+</ul>
+<div class='st-source'>出處：SOLS_2026-02-19_10-K.pdf p35、p41、p42、p65、p111；SOLS_2026-11-04_10-Q.pdf p12</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣（上限 2 條）</span></h3>
+<h3 class='st-subhead'>1. 美國能源部（DoE）已簽約報銷 Metropolis 部分訴訟和解費並分攤擴廠成本</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>市場最怕 Metropolis 核能廠輻射污染集體訴訟變成天價黑天鵝，但附註寫得很清楚，美國政府與核能保險都在背後幫忙分擔。</div></div>
+<ul class='main-list detail-block'>
+<li>公司已於 2026 年 9 月就 Metropolis 相關個人、集體訴訟與地方政府求償達成原則性和解（待法院最終核准）；更重要的是，美國能源部（DoE）已與公司簽署協議，明確同意報銷部分訴訟與和解費用，並分攤未來擴廠的部分成本，同時公司也透過 Honeywell 的美國核能保險（American Nuclear Insurers）保單求償。</li>
+</ul>
+<div class='st-source'>出處：SOLS_2026-11-04_10-Q.pdf p25；SOLS_2026-02-19_10-K.pdf p112</div>
+<h3 class='st-subhead'>2. 罕見乾淨的股權激勵與真實減股回購，沒把股東當提款機</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>很多美股一邊喊買回一邊猛發員工股票稀釋股東，但 SOLS 員工股票費用極低，而且調整後每股盈餘老實扣掉沒灌水，買回均價也低於現價。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年前三季員工股票報酬費用（SBC）僅 <span class='num'>1,700 萬美元</span>，只占營收 <span class='num'>0.53%</span>，而且公司計算調整後每股盈餘（<span class='num'>2.31 美元</span>）時並沒有把 SBC 加回去灌水。</li>
+<li>2026 年第三季買回 <span class='num'>168.5 萬股</span>、均價僅 <span class='num'>59.32 美元</span>；截至 12 月 2 日累計花費約 <span class='num'>2.85 億美元</span>，讓流通股數從 2025 年底的 <span class='num'>1.587 億</span>股實打實淨減至 <span class='num'>1.543 億</span>股（淨減 <span class='num'>444.7 萬股</span>、−<span class='num'>2.80%</span>），換算每淨消滅 1 股真實成本約 <span class='num'>64.09 美元</span>，低於目前股價 <span class='num'>69.79 美元</span>。</li>
+</ul>
+<div class='st-source'>出處：SOLS_2026-11-04_10-Q.pdf p21、p22、p48；SOLS_2026-12-03_8-K買回加碼.pdf p2</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1. 自由現金流（FCF）水分拆解：</strong>表定 <span class='num'>3.68 億美元</span>，剔除融資分類與晚付帳款後僅剩 <span class='num'>1.78 億美元</span>（成長擴廠期付款時間差＋結構性警訊各半）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司前三季表定自由現金流看似大爆發，但有超過一半靠「把白燒的併購費藏進融資現金流」加上「延後付帳款與資本支出」撐出來，不能直接拿來當常態賺錢能力。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>表定口徑：</strong>前三季營業現金流 <span class='num'>6.93 億美元</span>減去實付資本支出 <span class='num'>3.25 億美元</span>，等於 <span class='num'>3.68 億美元</span>。</li>
+<li><strong class='leadin'>實質現金流出遺漏項：</strong>Element 併購白燒的 <span class='num'>3,400 萬美元</span>過橋貸款費在營業現金流被加回、改列融資現金流（實質是真金白銀流出）；另加上員工股票報酬 <span class='num'>1,700 萬美元</span>、融資租賃本金支付 <span class='num'>1,000 萬美元</span>、軟體資本化 <span class='num'>300 萬美元</span>，四項合計扣掉 <span class='num'>6,400 萬美元</span>，真實自由現金流降至 <span class='num'>3.04 億美元</span>（占表定 <span class='num'>82.6%</span>）。</li>
+<li><strong class='leadin'>營運資金灌水項：</strong>應計與其他流動負債增加 <span class='num'>2.01 億美元</span>，扣掉其他資產吃掉的 <span class='num'>1.04 億美元</span>，淨幫現金流 <span class='num'>9,700 萬美元</span>；另應付帳款裡的供應鏈融資（SCF，讓供應商先找銀行貼現、公司晚點付錢）從 2025 年底的 <span class='num'>9,800 萬美元</span>擴大至 <span class='num'>1.27 億美元</span>（多撐出 <span class='num'>2,900 萬美元</span>）。兩者合計拉抬 <span class='num'>1.26 億美元</span>（占表定 FCF 高達 <span class='num'>34.2%</span>）。</li>
+<li>再剔除上述營運資金拉抬後，前三季常態自由現金流僅約 <span class='num'>1.78 億美元</span>（占表定 <span class='num'>48.4%</span>）。不過季報附註也揭露 9 月底帳上有 <span class='num'>7,300 萬美元</span>未付資本支出，屬於擴廠期（Spokane 靶材廠拉高支出）的付款時間差，不必然是財務惡化，但 2026 年第四季到 2027 年第一季帳單陸續付現時，自由現金流極可能明顯回吐。</li>
+</ul>
+<div class='st-source'>出處：SOLS_2026-11-04_10-Q.pdf p9、p14、p28；SOLS_2026-11-04_Q3財報新聞稿EX99.1.pdf p13</div>
+<h3 class='st-subhead'><strong class='leadin'>2. GAAP 與 Non-GAAP 差距：</strong>帳面本益比實際高達 29.4～<span class='num'>34.2 倍</span>（分拆與取消併購過渡現象為主）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司調整後獲利比帳面淨利高出近三成，雖然多數是分拆與取消併購的一次性費用，但投資人還是得認清這筆錢是真實流出去的。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年前三季調整後每股盈餘 <span class='num'>2.31 美元</span>，比 GAAP 帳面稀釋每股盈餘 <span class='num'>1.78 美元</span>高出 <span class='num'>29.8%</span>（差額 <span class='num'>0.53 美元</span>、稅後約 <span class='num'>8,400 萬美元</span>）。</li>
+<li>主要調整項為前三季交易相關費用 <span class='num'>7,800 萬美元</span>（含分拆獨立建置費與 Element 併購顧問費 <span class='num'>2,700 萬美元</span>）以及 <span class='num'>3,400 萬美元</span>過橋貸款費；收購無形資產攤銷極小（前三季僅 <span class='num'>200 萬美元</span>）。</li>
+<li>若以 GAAP 近四季每股盈餘 <span class='num'>2.04 美元</span>計算，現價 <span class='num'>69.79 美元</span>對應帳面本益比達 <span class='num'>34.21 倍</span>；即使以 2026 年前三季年化 GAAP 每股盈餘 <span class='num'>2.37 美元</span>計算，帳面本益比仍達 <span class='num'>29.41 倍</span>。後續須盯緊「交易與分拆建置費」是否在 2027 年真正歸零，不能變成每季都有的常態排除項。</li>
+</ul>
+<div class='st-source'>出處：SOLS_2026-11-04_Q3財報新聞稿EX99.1.pdf p12、p13；SOLS_2026-11-04_10-Q.pdf p6、p19</div>
+<h3 class='st-subhead'>3. 實付現金所得稅與帳面稅率落差（獨立後過渡警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>過去在 Honeywell 底下幾乎沒單獨繳過美國聯邦與州現金稅，獨立後帳上應付稅款暴增，接下來開始真金白銀繳美國稅時會吃掉現金流。</div></div>
+<ul class='main-list detail-block'>
+<li>年報顯示 2025 年實付現金所得稅僅 <span class='num'>5,000 萬美元</span>（美國聯邦與州皆為 <span class='num'>0 美元</span>，全數為海外子公司在中國 2,200 萬、日本 1,800 萬、愛爾蘭 500 萬與其他 <span class='num'>500 萬美元</span>）；但 2025 年底資產負債表上的應付稅款（Taxes payable）已從 <span class='num'>4,400 萬美元</span>跳增至 <span class='num'>1.22 億美元</span>。</li>
+<li>2026 年前三季損益表有效稅率為 <span class='num'>23.0%</span>（所得稅費用 <span class='num'>9,800 萬美元</span>），且中國（2013～2024 年）與德國（2017～2020 年）稅務機關正在查帳；隨著獨立後進入正常繳稅期，現金稅支出必然遠高於分拆前的 2,200～<span class='num'>5,000 萬美元</span>水準。</li>
+</ul>
+<div class='st-source'>出處：SOLS_2026-02-19_10-K.pdf p75、p93、p100；SOLS_2026-11-04_10-Q.pdf p18</div>
+<h3 class='st-subhead'><strong class='leadin'>4. 邊際毛利率檢驗：</strong>前三季全公司新增營收邊際毛利率僅 <span class='num'>14.0%</span>（結構性警訊，需看第四季是否延續 Q3 反彈）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>今年前三季營收多賺了 <span class='num'>2.86 億美元</span>，但毛利只多 <span class='num'>4,000 萬美元</span>，證明目前成長的品質不如表面營收數字亮眼。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年前三季全公司營收 <span class='num'>31.85 億美元</span>（比去年同期多 <span class='num'>2.86 億美元</span>），但營業成本同步大增 <span class='num'>2.46 億美元</span>，換算全公司前三季新增營收邊際毛利率僅 <span class='num'>14.0%</span>（遠低於去年同期整體毛利率 <span class='num'>34.2%</span>）；如前所述，主要拖累在最大部門 RAS（前三季邊際毛利率僅 <span class='num'>10.1%</span>），雖然電子材料年增 <span class='num'>31%</span> 且第三季單季已見回穩，但新業務獲利體量還不夠大，仍須靠冷媒利潤率真正回升才能撐起 2027 年獲利。</li>
+</ul>
+<div class='st-source'>出處：SOLS_2026-11-04_10-Q.pdf p6、p27</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <p class='lead-para'><strong class='leadin'>歷史跌幅對照：</strong></p>
+<ul class='main-list detail-block'>
+<li>SOLS 獨立上市僅一年多，缺乏完整的歷史景氣循環股價數據；但就在 2026 年夏天，僅因為宣布 <span class='num'>145 億美元</span>併購案與市場修正，股價就從 6 月底高點 <span class='num'>88.60 美元</span>一度回落至 11 月 4 日財報日收盤 <span class='num'>57.70 美元</span>（波段跌幅 −<span class='num'>34.9%</span>）。</li>
+<li>原報告的最傷情境假設 2027 年獲利仍有約 <span class='num'>6%</span> 成長（<span class='num'>3.11 美元</span>）、倍數降到 <span class='num'>16 倍</span>，得出 <span class='num'>49.16 美元</span>（距現價 −<span class='num'>29.6%</span>）。這其實只相當於「中度反轉」——如果 2027 年住宅冷媒復甦落空或遇上總體景氣修正，真實痛度會比 −<span class='num'>29.6%</span> 更深。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>三層壓力情境（以現價 <span class='num'>69.79 美元</span>、52 週高點 <span class='num'>88.60 美元</span>為基準）：</strong></p>
+<h3 class='st-subhead'><strong class='leadin'>1. 中度反轉（等同原報告最傷情境）：</strong><span class='num'>49.12 美元</span>（距現價 −<span class='num'>29.6%</span> ｜ 距高點累計 −<span class='num'>44.6%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設：</strong>2027 年調整後每股盈餘財測只微增約 <span class='num'>6%</span> 至 <span class='num'>3.10 美元</span>（未來四季分母 <span class='num'>3.07 美元</span>），市場收回成長溢價、殺回便宜線 <span class='num'>16.0 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>2027 年 2 月財測不如 <span class='num'>3.36 美元</span>共識、住宅冷媒去庫存延後到 2027 年下半年，或冷媒利潤率卡在 <span class='num'>34%</span> 上不去。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 標準循環修正（真正的正常景氣下修）：</strong><span class='num'>42.05 美元</span>（距現價 −<span class='num'>39.7%</span> ｜ 距高點累計 −<span class='num'>52.5%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設：</strong>美國房市與營建持續低迷、住宅冷媒維修需求像 Chemours 一樣低於預期，加上 <span class='num'>10 億</span>浮動貸款利息與研發攀升吃掉電子材料成長，導致 2027 年獲利零成長（未來四季分母停在 <span class='num'>2.90 美元</span>），倍數殺回特用化工保守折價 <span class='num'>14.5 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>聯準會維持高利率壓抑房市與車市、冷媒出現小幅價格戰，且全年自由現金流因帳款吐回明顯縮水。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3. 戴維斯雙殺（極端尾部風險）：</strong><span class='num'>31.25 美元</span>（距現價 −<span class='num'>55.2%</span> ｜ 距高點累計 −<span class='num'>64.7%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設：</strong>總體經濟陷入實質衰退，AI 資本支出放緩連帶拖累電子材料靶材需求，加上 Metropolis 核能廠意外停機或大擴廠燒錢失控，獲利倒退約 <span class='num'>15%</span> 至 <span class='num'>2.50 美元</span>，市場改用週期化工谷底 <span class='num'>12.5 倍</span>定價。</li>
+<li><strong class='leadin'>觸發條件：</strong>全球製造業衰退＋冷媒價格戰＋核能或擴廠出現重大營運意外（發生機率較低，但必須心裡有底）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（強調買得到、控得住）</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1. 現在買不買（賠率與倉位態度）：</strong>【等正常回檔小試】</h3>
+<ul class='main-list detail-block'>
+<li>現價 <span class='num'>69.79 美元</span>向上到華爾街目標價中位數 <span class='num'>76 美元</span>只有 <span class='num'>+8.9%</span> 空間，向下到中樞（−<span class='num'>12.6%</span>）、中度反轉（−<span class='num'>29.6%</span>）、標準修正（−<span class='num'>39.7%</span>）的風險是獲利空間的 3 到 <span class='num'>4 倍</span>。</li>
+<li>公司基本面底子不差（冷媒配額與專利、全美唯一核轉化廠、乾淨的 SBC 與真實回購），但現在價錢已經先漲在前面，絕不追價，耐心等回檔。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 壓測後的雙軌進場區（價位由下往上嚴守不倒掛：</strong>45.0～50.0 ＜ 56.0～60.5 ≦ 60.98 ＜ 70.5～76.0）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>可觸及的試單區（正常震盪買得到）：</strong>56.0 ～ <span class='num'>60.5 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應合理中樞 <span class='num'>60.98 美元</span>下方（約 17.1～<span class='num'>18.5 倍</span>未來十二個月本益比），距現價回檔約 <span class='num'>13.3%</span>～<span class='num'>19.8%</span>。</li>
+<li><strong class='leadin'>歷史可達性：</strong>就在一個月前，11 月 4 日財報日股價才跌到 <span class='num'>57.70 美元</span>、11 月 20 日跌到 <span class='num'>60.55 美元</span>，代表只要遇到大盤震盪或財報前獲利了結，這個區間完全買得到。</li>
+<li><strong class='leadin'>建議倉位與控風險：</strong>觸及時先投入目標倉位的 1/4～1/3 試單，不靠賭崩盤，而是靠下方早期紅線嚴格控管。</li>
+<li><strong class='leadin'>遠距試單防踏空說明：</strong>試單區上緣 <span class='num'>60.5 美元</span>距現價低 <span class='num'>13.3%</span>，主因是現價本身在無新獲利上修下先貴了中樞 <span class='num'>14.4%</span>。若股價一路強勢不回頭，防踏空門檻看 2027 年 2 月初第四季財報：只要公司給出 2027 年調整後每股盈餘財測中值達 <span class='num'>3.50 美元</span>以上，且冷媒部門（RAS）利潤率回升至 <span class='num'>36%</span> 以上，合理中樞就會自然上移至 65～<span class='num'>66 美元</span>，屆時再依新中樞重新校準進場區，不會盲目乾等。</li>
+</ul>
+<li><strong class='leadin'>極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>45.0 ～ <span class='num'>50.0 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應中度反轉（<span class='num'>49.12 美元</span>）至標準修正上緣（42.05～<span class='num'>47.41 美元</span>），已提前把 2027 年獲利下修與倍數壓回 14.5～<span class='num'>16.0 倍</span>算進去，具備厚實安全邊際。</li>
+<li><strong class='leadin'>定位說明：</strong>這是崩盤加碼備案，不作為首次進場前提。</li>
+</ul>
+</ul>
+<h3 class='st-subhead'>3. 兩種賣出時機</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賺錢賣（過熱分批出場區）：</strong>70.5 ～ <span class='num'>76.0 美元</span></li>
+<ul class='sub-list'>
+<li>對應過熱線 <span class='num'>21.5 倍</span>（<span class='num'>70.30 美元</span>）至華爾街目標價中位數 <span class='num'>76.0 美元</span>（約 <span class='num'>22.6 倍</span> 2027 年本益比）。若手上已持股，現價 <span class='num'>69.79 美元</span>已緊貼出場區下緣，可開始分批獲利了結或拉緊移動停利。</li>
+</ul>
+<li><strong class='leadin'>認錯／避險賣（早期先跑紅線，中紅線就先減碼或走人，不等股價跌爛）：</strong></li>
+<ul class='sub-list'>
+<li>1. 2026 年 12 月 31 日後／2 月 10-K（ConverDyn 借鈾與少數股東權益）：<span class='num'>1.96 億美元</span>借給 General Atomics 關係企業的鈾若未如期歸還而大幅展延，或第四季少數股東權益明顯超過 <span class='num'>2,700 萬美元</span>（代表分給合資夥伴比財務長承諾的多），先減碼。</li>
+<li><strong class='leadin'>2. 2027 年 2 月初第四季財報（2027 年財測與冷媒利潤率）：</strong>2027 年調整後每股盈餘財測中值低於 <span class='num'>3.25 美元</span>（若低於 <span class='num'>3.11 美元</span>則直接觸發最傷劇本），或第四季冷媒營收轉為年減、公司把 R-454B 恢復正常延後到 2027 年下半年以後，立刻減碼或停損。</li>
+<li><strong class='leadin'>3. 2027 年 2 月底 10-K 年報（現金流回吐與美國本土現金）：</strong>2026 全年自由現金流低於前三季的 <span class='num'>3.68 億美元</span>（代表第四季轉負、應計負債與未付資本支出大幅反轉），或為了硬做 <span class='num'>15 億美元</span>買回而開始動用浮動利率循環信用額度借錢買股，立刻撤退。</li>
+<li><strong class='leadin'>4. 隨時追蹤（資本配置與監管突襲）：</strong>管理層違背承諾再度宣布大型併購、Starboard 轉發 13D 引爆董事會內鬥，或 2 月 18 日 Chemours 財報確認冷媒爆發全面價格戰，不抱幻想先走人。</li>
+</ul>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_SOLS_qa_v2';
+  const TOTAL_QA = 36;
+  const TICKER = 'SOLS';
+  const VAL_META = {"current": 69.79, "cheap": 52.32, "mid": 60.98, "hot": 70.3, "label": "合理偏貴", "note": "中樞採唯一年底倍數 18.65 倍（近原物料十年平均 17.8 倍）；現價 21.34 倍已貼近過熱線，往下一倍以上空間是往上的三倍", "scenarios": [{"name": "戴維斯雙殺 (12.5x)", "price": "$31.25", "diff": "-55.2%", "tone": "red"}, {"name": "標準循環修正 (14.5x)", "price": "$42.05", "diff": "-39.7%", "tone": "red"}, {"name": "中度反轉 / 最傷 (16.0x)", "price": "$49.16", "diff": "-29.6%", "tone": "red"}, {"name": "合理中樞 (18.65x)", "price": "$60.98", "diff": "-12.6%", "tone": "blue"}, {"name": "最好情境 (21.3–22.6x)", "price": "$72.15–76.45", "diff": "+3.4%~+9.5%", "tone": "green"}, {"name": "華爾街目標中位", "price": "$76.00", "diff": "+8.9%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 69.79, "panic_low": 45.0, "panic_high": 50.0, "entry_low": 56.0, "entry_high": 60.5, "mid": 60.98, "sell_low": 70.5, "sell_high": 76.0};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
