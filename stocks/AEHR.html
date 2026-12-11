@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>AEHR 投資研究閱讀儀表板｜Aehr Test Systems</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="AEHR.html" selected>AEHR — Aehr Test Systems</option><option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" >SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">AEHR</span>
+        <span class="co-name">Aehr Test Systems</span>
+        <span class="badge tone-red" id="hdrZoneBadge">過熱區</span>
+        <span class="co-sub">AI 晶片與矽光子老化測試設備商｜2026-11-24（重算至 12-10｜壓測 12-12）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (11)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (40)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">基準股價（12/09 收盤）</div>
+          <div class="kpi-val">$46.63</div>
+          <div class="kpi-sub">離高點 $145.61 跌 68%｜比中樞貴 59.4%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（FY27 Q1）</div>
+          <div class="kpi-val">$3,300.7 萬</div>
+          <div class="kpi-sub">年增 201%｜全年目標 $1.5 億（+200%）</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">毛利率（帳面 / 調整後）</div>
+          <div class="kpi-val">47.5% / 48.5%</div>
+          <div class="kpi-sub">連三季回升｜Q2 預告因 Sonoma 出貨略降</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">單季自由現金流</div>
+          <div class="kpi-val">-$310.3 萬</div>
+          <div class="kpi-sub">近四季 -$680.6 萬｜存貨 $5,312 萬（3.1x 季成本）</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">客戶集中度（前兩大）</div>
+          <div class="kpi-val">72.6%</div>
+          <div class="kpi-sub">最大 47.5% + 第二大 25.1%｜訂單付違約金可取消</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">42.2 倍</div>
+          <div class="kpi-sub">分母 EPS $1.11（還原 21% 稅率｜中樞 26.5 倍）</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$46.63</span>
+            <span class="badge tone-amber" id="valZoneBadge">過熱區</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $46.63</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $23.41</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$29.26</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $35.11</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:98.0%">
+          <div class="pin-tag" id="valCurPinTag">現價 $46.63</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:19.0%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:52.7%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:28.3%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:19.0%">$23.41</div>
+        <div class="ruler-tick mid-tick" style="left:45.3%">▲ 中樞 $29.26</div>
+        <div class="ruler-tick" style="left:71.7%">$35.11</div>
+      </div>
+      <div class='val-note'>景氣循環股採 2022–2024 正常年份中位數 26.46 倍（分母 $1.11 已還原 21% 正常稅率）；若扣員工股票獎勵剩 $0.87，現價達 53.9 倍</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (19.9–26.5x)</div>
+              <div class="sc-price">$17.48 – $23.21</div>
+              <div class="sc-diff">-50.2%~-62.5%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (26.5x)</div>
+              <div class="sc-price">$29.26</div>
+              <div class="sc-diff">-37.3%</div>
+            </div>
+            
+            <div class="sc-item tone-amber">
+              <div class="sc-name">最好情境 (26.5x｜目標 $1.7 億)</div>
+              <div class="sc-price">$35.30</div>
+              <div class="sc-diff">-24.3%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$120.00</div>
+              <div class="sc-diff">+157.3%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（不追 $44.78 現價；$38–$41 僅極小倉試單，基本面回歸等 $23.41–$29.26）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-11 收盤 $44.78｜已自 8 月高點 $145.61 回檔 69.3%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$17.5–$23.4</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$23.41–$29.26</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$29.26</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$53.3–$60+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:61.0%">
+          <div class="pin-tag" id="stCurPinTag">現價 $44.78</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:4.4%"></div>
+          <div class="r-zone r-panic" style="width:12.2%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:0.0%"></div>
+          <div class="r-zone r-cheap" style="width:12.1%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:49.9%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:21.4%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:10.5%">$17.5–23.4</div>
+        <div class="ruler-tick mid-tick" style="left:28.8%">▲ 中樞 $29.26</div>
+        <div class="ruler-tick red-tick" style="left:78.6%">$53.3+</div>
+        <div class="ruler-tick green-tick tick-row2" style="left:22.7%">$23.41–29.26</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$17.50 – $23.40</div>
+          <div class="az-sub">砍財測至 $1.3 億＋殺回 20x 撿屍備案（-48%~-61%）</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">基本面回歸區</div>
+          <div class="az-price mono">$23.41 – $29.26</div>
+          <div class="az-sub">21.2–26.5x｜真正安全邊際，等系統性修正接（-35%~-48%）</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">趨勢回測極小倉區</div>
+          <div class="az-price mono">$38.00 – $41.00</div>
+          <div class="az-sub">起漲平台僅 1/5~1/4 倉試單，參與 2027Q1 催化劑並嚴守停損</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$53.30 – $60.00</div>
+          <div class="az-sub">預支 FY28 EPS $1.68 的 31.8–35.7x，達標分批鎖利（+19%~+34%）</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$22.80</strong>
+          <span class="crash-diff">現價 -49.1%（目標小修至 $1.4 億、23.0x）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$17.48</strong>
+          <span class="crash-diff">現價 -61.0%（目標砍回 $1.3 億、19.9x）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$5.63</strong>
+          <span class="crash-diff">現價 -87.4%（EPS 摔回 $0.42、13.4x）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>執行長法說會親口承認：封裝級（Sonoma）大客戶具備「自製測試機給自己用」的能力，長期天花板恐低於預期。</li><li>Q1 趁股價高檔新發 <span class='num'>12.4 萬股</span>均價 <span class='num'>$94.37</span> 的限制型股票（過去均價近 <span class='num'>6 倍</span>），將墊高未來費用與代扣稅現金流出。</li><li>2028 年度 EPS 共識 <span class='num'>$1.68</span> 僅由 4 位分析師支撐（區間 <span class='num'>$1.44</span>–<span class='num'>$2.08</span>），另一網站四季加總僅 <span class='num'>$1.23</span>，極度脆弱。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>最新一季（FY27 Q1）營收 <span class='num'>$3,300.7 萬</span>（年增 <span class='num'>201%</span>）優於預期約兩成，全年目標上調至 <span class='num'>$1.5 億</span>（後三季已有 <span class='num'>93%</span> 積壓訂單 <span class='num'>$1.093 億</span>支撐）。</li><li>全球唯一同時量產 AI 晶片「晶圓級」與「封裝級」老化測試設備的廠商；最大 AI 處理器客戶已全面改用 FOX-XP，12 月再獲矽光子廠 OpenLight 首張量產訂單。</li><li>帳上現金約 <span class='num'>$1.05 億</span>且零金融負債，另握有 <span class='num'>$5,150 萬</span>聯邦虧損扣抵額，FY26 實付現金所得稅僅 <span class='num'>6 萬美元</span>。</li><li>2027 年 1 至 3 月新大客戶（AI 加速器／CPU／網路晶片大廠）台灣委外封測廠測試站將見數據，若轉量產可望帶動 2028 年度 EPS 共識（<span class='num'>$1.68</span>）續修。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>前兩大客戶合計占本季營收 <span class='num'>72.6%</span>，多數訂單僅需付小額違約金即可取消或延後；執行長亦坦言封裝級大客戶具備自製測試機能力。</li><li>帳面賺 <span class='num'>$718.1 萬</span>但單季自由現金流 <span class='num'>-$310.3 萬</span>，存貨膨脹至 <span class='num'>$5,312 萬</span>（季營業成本 <span class='num'>3.1 倍</span>）；另有 <span class='num'>$447.4 萬</span>替員工限制股代扣稅現金流出。</li><li>Q1 負稅率（<span class='num'>-3.7%</span>）屬一次性員工賣股抵稅紅利，還原 <span class='num'>21%</span> 稅率後調整後 EPS 縮水逾兩成；Q1 趁高檔新發均價 <span class='num'>$94.37</span> 限制股將墊高未來費用。</li><li>中國專利侵權訴訟一審敗訴、兩項專利部分請求範圍被宣告無效（二審未判）；近一年內部人累計賣出約 <span class='num'>$6,040 萬</span>且無市場買進紀錄。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-15</div><div class="tl-event">紐約 NYC CEO Summit 投資人會議（追蹤新大客戶進度與自製機台說法）</div></div><div class="tl-item"><div class="tl-date">2026-12-25</div><div class="tl-event">FY27 Q2 會計季度結束</div></div><div class="tl-item"><div class="tl-date">2027-01 初–02 初</div><div class="tl-event">FY27 Q2 財報公布（檢視營收目標 $1.5 億、訂單出貨比與存貨）</div></div><div class="tl-item"><div class="tl-date">2027-01–03</div><div class="tl-event">新大客戶台灣委外封測廠晶圓級測試站數據出爐、決定是否量產</div></div><div class="tl-item"><div class="tl-date">2027-02 下旬</div><div class="tl-event">對手 AEM 公布 2026 全年財報與 2027 年目標（估 02-26）</div></div><div class="tl-item"><div class="tl-date">2027-04–06</div><div class="tl-event">OpenLight 首套 FOX-XP 矽光子晶圓級測試機台裝機；聯訊儀器年報</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>AEHR 是只有 138 名正職員工的「晶片老化測試」設備商，正從電動車晶片的寒冬，轉身做 AI 晶片的生意。三件最重要的事：第一，最新一季（2026 年 6 到 9 月）營收 <span class='num'>3,300 萬美元</span>、年增 <span class='num'>200%</span>，帳面毛利率連三季往上到 <span class='num'>47.5%</span>，這是好消息；2026 年 12 月 1 日又接到矽光子新客戶 OpenLight 第一套晶圓級測試機訂單，沒公布金額。第二，前兩大客戶占這季營收 <span class='num'>72.6%</span>，訂單付一點違約金就能取消，這是最大的地雷。第三，股價從 8 月高點跌掉約三分之二，主要是跟著晶片股崩、而且跌得比大盤兇，不是公司出事。全年營收目標 <span class='num'>1.5 億美元</span>要比上一年度變三倍，又押在兩個客戶身上，第四階段不該給太高的倍數。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>這次比兩家：</strong>新加坡 AEM 搶封裝級老化測試，中國聯訊儀器的子公司 NEXUSTEST 搶晶圓級碳化矽。Aehr 贏在「AI 晶片整片晶圓一起做老化測試」和靠它帶來的成長速度，其他不是打平就是輸。第一，AEM 積壓訂單（已接單、還沒出貨）是 Aehr 的 <span class='num'>3 倍</span>，這是壞消息；AEM 2026 年 11 月被美國同業 Cohu 告偷控溫技術，還沒判。第二，聯訊現金多、毛利率高，還要去香港再發股票募資，更有本錢一邊降價一邊砸研發。能撐得起比對手高的本益比，只有晶圓級 AI 這一塊。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>財報本身很好，股價卻把財報後的漲幅全吐回，跌得比晶片股兇，期間公司沒有壞消息。第一，營收比預期多約兩成，全年目標拉到 <span class='num'>1.5 億美元</span>，但有一部分是第二季的貨提前出。第二，照 <span class='num'>21%</span> 稅率試算，調整後每股盈餘 <span class='num'>0.28 美元</span>會少約兩成三。第三，錢卡在應收帳款和存貨，現金還在流出，兩家客戶占七成多。之後算合理價時，每股盈餘要用正常稅率算，本益比宜保守。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Aehr 現價 <span class='num'>46.63 美元</span>（2026 年 12 月 9 日收盤）仍在過熱區，比中樞貴約六成，和上一版一樣。三區：便宜低於 <span class='num'>23.41 美元</span>、合理 23.41 到不到 35.11（中樞 29.26）、過熱 35.11 以上；前提是當景氣循環股，照自己正常年份的 <span class='num'>26.46 倍</span>本益比給價。三區比上一版高約 <span class='num'>5%</span>，因為未來四季獲利預估升到約 <span class='num'>1.11 美元</span>。目標價中位數 <span class='num'>120 美元</span>等於付 <span class='num'>109 倍</span>，市場若對，這三區偏低。這是粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">1. 存貨 5,310 萬美元：大客戶如…</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">2. 不能取消的採購單：10-Q 寫有，…</a><a class="toc-link" href="#s1-sec-9" data-target="s1-sec-9">另外查的兩件</a><a class="toc-link" href="#s1-sec-10" data-target="s1-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>AEHR 快速看懂　第1階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：AEHR_快速看懂_第1階段_2026-11-24.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-11-24，股價用美東 2026-11-23 盤中 11:58（台灣 11-24 00:58）的 48.40 美元，盤中波動大；2026 年 12 月 1 日 OpenLight 訂單與到 12 月 5 日的申報、官司查詢，是 2026-12-09 問答時補進）</li><li>財年對照：Aehr 2026 會計年度是 2025 年 5 月底到 2026 年 5 月底，2027 會計年度起改成 2026 年 6 月底到 2027 年 6 月底；這次用的最新一季是 2026 年 6 月 27 日到 9 月 25 日（2027 年度第一季）。</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>AEHR 是只有 138 名正職員工的「晶片老化測試」設備商，正從電動車晶片的寒冬，轉身做 AI 晶片的生意。三件最重要的事：第一，最新一季（2026 年 6 到 9 月）營收 <span class='num'>3,300 萬美元</span>、年增 <span class='num'>200%</span>，帳面毛利率連三季往上到 <span class='num'>47.5%</span>，這是好消息；2026 年 12 月 1 日又接到矽光子新客戶 OpenLight 第一套晶圓級測試機訂單，沒公布金額。第二，前兩大客戶占這季營收 <span class='num'>72.6%</span>，訂單付一點違約金就能取消，這是最大的地雷。第三，股價從 8 月高點跌掉約三分之二，主要是跟著晶片股崩、而且跌得比大盤兇，不是公司出事。全年營收目標 <span class='num'>1.5 億美元</span>要比上一年度變三倍，又押在兩個客戶身上，第四階段不該給太高的倍數。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>Aehr Test Systems（代號 AEHR）是創辦人 Rhea Posedel 1977 年在加州 Fremont（舊金山灣區南邊的城市）成立的半導體測試設備商。它做的是老化測試（burn-in：把晶片放進高溫、高電壓下連續跑幾小時到幾天，讓體質差的晶片提早壞掉、當場挑出來）。它像晶片出廠前的「新兵魔鬼訓練營」：先操一輪，撐不住的當場淘汰，免得上了戰場（客戶的電動車、資料中心）才倒下。</p>
+<p class='body-para'>它有兩次大轉折。第一次在 2012 年，公司從測試大廠 Verigy（後來被日本 Advantest 買下）找來 Gayn Erickson（現任執行長）接任執行長，主力改押「整片晶圓一起做老化測試」。2022 到 2024 年碳化矽晶片（電動車用的耐高壓功率晶片）大熱，它跟著衝上 <span class='num'>6,620 萬美元</span>年營收（2024 會計年度），被市場當成「電動車概念股」。執行長 2026 年 1 月公開說，碳化矽最大客戶是美國功率晶片大廠 onsemi。後來電動車需求轉弱，2024 年 3 月公司把「至少 <span class='num'>1 億美元</span>」的年營收目標砍到 6,500 萬，股價一天跌 <span class='num'>22%</span>。股價從 2023 年 8 月 1 日收盤 <span class='num'>53.69 美元</span>，一路跌到 2025 年 4 月 8 日的 <span class='num'>6.78 美元</span>，跌掉 <span class='num'>87%</span>。</p>
+<p class='body-para'>第二次轉折是 2024 年 7 月，它花 <span class='num'>2,100 萬美元</span>買下同在 Fremont 的測試機公司 Incal Technology（付現金 <span class='num'>1,400 萬美元</span>，加上發 <span class='num'>55.2 萬股</span>新股，以現在流通股算約 <span class='num'>1.7%</span>），拿到專門測 AI 晶片的高功率測試機 Sonoma，從此搭上 AI 列車。2026 年它變成「AI 老化測試概念股」，股價從 2025 年底收盤 <span class='num'>20.19 美元</span>，漲到 2026 年 8 月 17 日收盤 <span class='num'>145.61 美元</span>，漲成 <span class='num'>7 倍</span>多。接著 11 月全球晶片股兩次大跌：一次在期中選舉後，一次是輝達傳出被美國證管會調查會計、加上市場擔心 AI 投資回收不了。兩次 AEHR 都跌得比大盤兇，11 月 20 日收在 <span class='num'>39.84 美元</span>。查詢時是台灣時間 11 月 24 日凌晨 00:58（美東 11 月 23 日盤中 11:58），晶片股全面反彈，股價 <span class='num'>48.40 美元</span>，比前一天收盤漲 <span class='num'>21.5%</span>；市值約 <span class='num'>15.9 億美元</span>。盤中波動很大，收盤可能差很多。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>它已經從「電動車股」變成「AI 股」，這季機台、耗材、服務三塊都在長；但 AI 生意集中在兩三個大客戶，耗材在景氣差時也撐不住。</div></div>
+<p class='lead-para'>先講期間。公司從 2027 會計年度起，把年度結束日從 5 月底改到 6 月底。最新一季是 2027 年度第一季（2026 年 6 月 27 日到 9 月 25 日）。2026 年 5 月 30 日到 6 月 26 日那一個月是過渡月，不算進任何一季。去年同季是 2025 年 5 月 31 日到 8 月 29 日，兩季長度都是三個月，只是錯開一個月。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>晶圓級測試是老本行也是招牌：</strong>晶圓級（wafer-level，晶片還沒切開，整片晶圓一起測）用的是 FOX（Aehr 自家晶圓級老化測試機的系列名）系列機台。旗艦 FOX-XP 一台最多同時測 18 片晶圓，AI 晶片版本一台測 9 片 300mm 晶圓。每片晶圓要配一片公司專利的 WaferPak（Aehr 的晶圓接觸器：一整片針卡，同時碰到晶圓上每顆晶片並通電）。WaferPak 每種晶片都要客製，用 2 到 7 年就要換新。2026 會計年度（2025/5/31–2026/5/29）晶圓級這塊營收 <span class='num'>3,150 萬美元</span>，占 <span class='num'>63%</span>。真實例子：最大的 AI 處理器客戶（公司沒點名）把老化測試全部從「整台系統組好再測」改到晶圓級，2026 年 2 月下了 <span class='num'>1,400 萬美元</span>訂單，8 月又追加 2,200 萬。機台裝在這家客戶的台灣代工廠。</li>
+<li><strong class='leadin'>封裝級測試是 AI 帶動的一塊：</strong>封裝級（package-level，晶片封裝好以後再測）主力是 Sonoma。一個測試箱可放 88 顆晶片，每顆可以吃到 1,600 瓦以上，用水冷控溫。2026 年度這塊營收 <span class='num'>1,850 萬美元</span>，占 <span class='num'>37%</span>。真實例子：公司說客戶是「全球最大的超大型雲端業者之一」（hyperscaler：自己蓋資料中心、自己設計 AI 晶片的雲端巨頭）。這家 2026 年 4 月下了 <span class='num'>4,100 萬美元</span>的單，是公司史上最大，10 月又替第二代 AI 晶片下了約 600 萬。公司沒點名是誰；我查了公司新聞稿、兩季法說會和一份券商報告，都沒點名，也沒找到媒體普遍的說法。這季 Sonoma 每月出貨裝機超過 12 台。</li>
+<li><strong class='leadin'>最新一季拆三塊：</strong>機台 <span class='num'>1,730 萬美元</span>，占 <span class='num'>52.5%</span>，比上一季多 <span class='num'>55%</span>。接觸器與測試板（公司說的耗材）1,350 萬，占 <span class='num'>40.9%</span>，比上一季多 <span class='num'>131%</span>。服務 220 萬，占 <span class='num'>6.7%</span>，比上一季多 <span class='num'>18%</span>。三塊都在長，沒有掉隊的；長最快的是耗材。</li>
+<li><strong class='leadin'>重複收的那塊不是鐵飯碗：</strong>接觸器加服務算「重複收的」，這季合計 <span class='num'>1,570 萬美元</span>，占 <span class='num'>47.5%</span>，年增 <span class='num'>273%</span>。公司預估 2027 年度耗材約占全年營收 <span class='num'>35%</span>。但上一次電動車寒冬時，接觸器營收從 2024 年度 3,760 萬掉到 2026 年度 1,490 萬，少了六成。只有服務一年約 640 萬比較穩。照上一輪推，景氣變差時只剩服務一年約 <span class='num'>640 萬美元</span>比較穩；耗材會跟著客戶的產量一起掉。</li>
+<li><strong class='leadin'>兩種機台毛利不一樣：</strong>毛利率是營收扣掉製造成本後剩幾成。公司沒揭露機台和耗材各自的毛利率。財務長在法說會說，下一季要大量出貨 Sonoma 給雲端客戶，毛利率會比這季低。去年同季毛利率低，是因為搭售了毛利低的第三方晶圓探針機。這代表 Sonoma 出得越多，毛利率越會被拉低；耗材比重高的季度，毛利率才會漂亮。</li>
+<li><strong class='leadin'>矽光子是第三個引擎：</strong>矽光子（用光代替銅線，在晶片之間傳資料的光通訊晶片）出貨前要先高溫通電「穩定化」。2026 年度晶圓級機台多賣的 <span class='num'>1,040 萬美元</span>，主要來自矽光子客戶；這塊沒有單獨揭露營收。2026 年 12 月 1 日又多一家：加州矽光子晶片公司 OpenLight Photonics 下第一張量產訂單，買一整套 FOX-XP（一次測 9 片晶圓）加全套 WaferPak，2027 年 4 到 6 月裝在 OpenLight 自己的廠；兩家公司都沒公布金額。</li>
+<li><strong class='leadin'>地區上美國是唯一季減：</strong>這季亞洲營收 <span class='num'>2,220 萬美元</span>，占 <span class='num'>67.2%</span>，比上一季多 <span class='num'>209%</span>。美國 880 萬，占 <span class='num'>26.7%</span>，比上一季少 <span class='num'>21%</span>。歐洲與中東 200 萬，比上一季多 <span class='num'>305%</span>，但上一季只有 50 萬。美國季減不代表美國客戶變少：地區是照「出貨地點」算，這季 Sonoma 和 FOX 大量直接出到台灣的委外封測廠（OSAT：替晶片公司封裝和測試的外包廠），所以營收記在亞洲。</li>
+<li><strong class='leadin'>終端市場的比例對不起來：</strong>股東信說 2026 年度 AI 處理器相關約占 <span class='num'>71%</span>、光通訊約 <span class='num'>20%</span>，10-K 另寫電動車與功率半導體占 <span class='num'>17%</span>，加起來超過 <span class='num'>100%</span>，只能當大概。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Aehr 向外買零件組裝，再賣給晶片公司和雲端巨頭，賣的是「晶片出廠前先操一輪」的設備，生意跟 AI 晶片的出貨顆數綁在一起。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游靠外包零件：</strong>溫控箱、電源、電路板、晶片、插座、接觸器的基板都向外面買。公司自己在 Fremont 做最後組裝和測試。Sonoma 另外交給東南亞一家合作多年的代工廠組裝，這季開始出貨，每月多出 20 台以上的產能。財務長說這樣擴產不用相應的大筆資本支出。</li>
+<li><strong class='leadin'>下游是晶片公司和雲端巨頭：</strong>付錢的是設計 AI 處理器的公司、自己設計晶片的雲端業者，還有 onsemi 這類碳化矽廠。機台多半裝在客戶指定的台灣委外封測廠。</li>
+<li><strong class='leadin'>比喻是做蛋糕前先驗蛋：</strong>一顆 AI 晶片的封裝裡，常常塞好幾顆運算晶片，再加上 HBM（高頻寬記憶體：一層層疊起來、貼在 AI 晶片旁邊的高速記憶體）。假設每顆晶片有 <span class='num'>1%</span> 會早夭，一個封裝塞 32 顆，整顆報廢的機率約 <span class='num'>27.5%</span>。晶圓級測試就像做蛋糕前一顆一顆先驗蛋；封裝級測試是蛋糕烤好才發現有壞蛋，整個蛋糕報廢。</li>
+<li><strong class='leadin'>它賣的其實是保險：</strong>它不賣晶片，賣的是「晶片進資料中心後不要早夭」。執行長在法說會說，以前伺服器組裝廠會把整櫃伺服器先跑一週再出貨，現在晶片公司想把這道工序往前搬。這代表它的生意跟 AI 晶片的「出貨顆數」綁在一起，晶片越複雜、越貴，越有理由多做一道老化測試。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>最硬的護城河是大客戶已經把它寫進量產流程；專利在中國不一定擋得住對手，漲價能力也拿不出證據。</div></div>
+<p class='lead-para'><strong class='leadin'>對手照業務拆分找：</strong>晶圓級（整片晶圓一起測，2026 年度占 <span class='num'>63%</span>，最大戰場）和封裝級（封裝好再測，占 <span class='num'>37%</span>）各找一家。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>AEM 是封裝級的直接對手：</strong>AEM（新加坡上市，代號 AWX）的 AMPS（AEM 的晶片測試機平台），自己在簡報上列在「老化測試」那一站。這塊所在的測試設備部門占 AEM 2026 年前九個月營收 <span class='num'>75.3%</span>，是它的主業。執行長 Erickson 在法說會也把 AEM 列為做 SLT 的業者之一（SLT：系統級測試，把晶片插在模擬的主機板上開機跑）。我查了 AEM 2025 年報和兩份季報，都沒提到 Aehr，沒看到合作關係。</li>
+<li><strong class='leadin'>NEXUSTEST 是晶圓級的直接對手：</strong>它是中國蘇州聯訊儀器（Semight）在馬來西亞、新加坡設的子公司；母公司 2026 年 4 月 24 日在上海科創板（上海證交所給科技公司的板塊）上市，代號 688808，財報查得到。Aehr 2024 年 10 月在中國告聯訊侵犯兩項晶圓老化測試專利。我查了 10-K 競爭段和兩季法說會點名的業者，晶圓級 AI 老化測試找不到真正可比的上市對手；聯訊的晶圓級機台只做碳化矽，營收大多來自光通訊測試儀器，所以只當這個戰場的對手（細節見第二階段對手比較）。</li>
+<li><strong class='leadin'>客戶自己造的機器，加上 SLT 機：</strong>執行長說，有些客戶會自己做老化測試機，成本有優勢，但性能比不上。泰瑞達（Teradyne）剛推出有 AI 老化測試功能的 SLT 平台。泰瑞達的主業是晶片最終測試機，這不是它的主業，所以算參照，不算對手。</li>
+<li><strong class='leadin'>有證據的護城河是客戶換過來了：</strong>最大的 AI 處理器客戶把全部老化測試（高溫高壓先操晶片、挑出早夭的）從「系統組好再測」搬到 FOX-XP（公司的晶圓級測試機），裝機數翻倍。這是公司說法，但有 1,400 萬、<span class='num'>2,200 萬美元</span>兩張訂單的新聞稿撐著。公司也說，台灣第一家碳化矽客戶選了 Aehr，沒選 NEXUSTEST。</li>
+<li><strong class='leadin'>毛利率連三季往上：</strong>帳面毛利率（營收扣掉製造成本剩幾成）2026 年度第二季 <span class='num'>25.7%</span>、第三季 <span class='num'>32.7%</span>、第四季 <span class='num'>42.6%</span>，2027 年度第一季 <span class='num'>47.5%</span>。公司說原因是出貨量變大、固定成本被攤薄，加上產品組合變好。但財務長自己說下一季會降，全年大約在第一季的水準上下 <span class='num'>0.5 個百分點</span>。</li>
+<li><strong class='leadin'>公司自己說的護城河是專利，但在中國一審輸了、部分還被宣告無效：</strong>公司持有 125 項有效專利，到期日從 2028 到 2045 年。拿事實對一次：2025 年 12 月中國蘇州法院一審，以「證據不足以認定侵權」駁回 Aehr 的告訴，現在上訴中。中國國家知識產權局（管專利的政府機關）2025 年也宣告這兩項專利各有一部分請求範圍無效；北京知識產權法院 2026 年 5 月底維持其中一項無效決定，Aehr 說這次判決對它部分有利、部分不利。代表專利在中國不一定擋得住對手；真正的護城河是客戶已經把它寫進量產流程。</li>
+<li><strong class='leadin'>漲價能力查不到單價：</strong>公司沒揭露平均售價。執行長只給一個估算：AI 用的 FOX 系統一台連耗材約 <span class='num'>670 萬美元</span>以上。10-K 寫在比較不先進的產品上，已經看到價格競爭。漲價能力的證據不夠。</li>
+<li><strong class='leadin'>市占率沒有第三方數字：</strong>公司簡報說，Sonoma 是全球測試廠裡「超高功率老化測試機裝機量最大」的；券商 Jefferies 說它是唯一同時做晶圓級和封裝級的廠商。兩個都是公司或券商說法，沒有前三名排名：我查了 10-K、公司簡報和新聞，找不到第三方市占率或裝機排名。拿主要對手對照，「唯一」只對一半：中國對手聯訊也同時賣晶圓級機台（只測碳化矽）和光晶片（光通訊用的晶片）切好、焊上小載板之後用的老化測試機，所以「唯一」只在 AI 晶片上成立。對股價來說，關鍵在第二、第三家大客戶跟不跟進；跟進就證明不是單一客戶的運氣。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>營收谷底已過、最新一季轉賺錢，但手上現金是靠賣新股來的，自由現金流還是負的。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收先縮再爆：</strong>2024 年度營收 <span class='num'>6,620 萬美元</span>，2025 年度 5,900 萬（年減 <span class='num'>10.9%</span>），2026 年度 5,000 萬（年減 <span class='num'>15.2%</span>）。2026 年度下滑，主因是碳化矽（電動車功率晶片）用的接觸器少賣 1,990 萬，矽光子（光通訊晶片）機台多賣 1,040 萬補回一部分。最新一季單季 3,300 萬，年增 <span class='num'>200%</span>，已經是 2026 全年的三分之二。</li>
+<li><strong class='leadin'>毛利率三年下滑，最新一季翻身：</strong>帳面毛利率 2024 年度 <span class='num'>49.1%</span>、2025 年度 <span class='num'>40.6%</span>、2026 年度 <span class='num'>35.3%</span>。公司說 2026 年度下滑是因為組裝和保固成本、運費、進口零件關稅都變高。最新一季 <span class='num'>47.5%</span>，回到接近 2024 年度的高點。</li>
+<li><strong class='leadin'>營業利益率從大虧到賺錢：</strong>營業利益率（營收扣掉成本、研發和行銷管理費後剩幾成）2024 年度 <span class='num'>15.2%</span>、2025 年度負 <span class='num'>9.6%</span>、2026 年度負 <span class='num'>28.3%</span>，最新一季正 <span class='num'>18.3%</span>。這季營收年增 <span class='num'>200%</span>，營業費用只多 <span class='num'>23.5%</span>，營收多出來的錢大多變成利潤。</li>
+<li><strong class='leadin'>2024 年度的大賺是會計效果：</strong>2024 年度帳面淨利 <span class='num'>3,320 萬美元</span>，其中 2,190 萬是一次性的稅務認列（公司判斷以後會賺錢，把過去虧損能抵的稅一次認列成利益）。本業的營業利益只有 1,010 萬。</li>
+<li><strong class='leadin'>自由現金流近兩年都是負的：</strong>自由現金流（營業現金流減資本支出，不含買公司的錢）2024 年度正 <span class='num'>100 萬美元</span>，2025 年度負 1,240 萬，2026 年度負 540 萬，最新一季負 310 萬。最新一季帳面明明賺了 720 萬，現金卻是流出。原因是這季（6 月 27 日到 9 月 25 日）應收帳款多了 1,070 萬，存貨多了 900 萬，公司說是替 AI 訂單先買交期長的零件。</li>
+<li><strong class='leadin'>現金夠也零借款，但錢是增資來的：</strong>9 月 25 日現金 <span class='num'>1.049 億美元</span>，沒有借款，也沒有債券型短期投資。這筆錢大多來自 2025 年 11 月到 2026 年 4 月，分四次在市場上賣新股（ATM 增資：公司透過券商在市場上分批賣新股籌錢），合計約 <span class='num'>1 億美元</span>、<span class='num'>194 萬股</span>。最後一次在 4 月，以平均 <span class='num'>73.87 美元</span>賣出 <span class='num'>81 萬股</span>。</li>
+<li><strong class='leadin'>應收帳款沒有比營收長得快：</strong>應收帳款從 5 月 29 日的 <span class='num'>1,750 萬美元</span>，到 9 月 25 日的 2,660 萬，多了 <span class='num'>52%</span>（這段含過渡月，所以和現金流量表只算這季的 1,070 萬不同）；同期單季營收多了 <span class='num'>75%</span>。這項不算地雷。</li>
+<li><strong class='leadin'>沒有股利也沒有買回：</strong>公司不發股利、不買回庫藏股。唯一的「買回」是替員工的限制型股票（RSU：公司分給員工、時間到才拿得到的股票）代扣稅款而收回股票，這季花了 <span class='num'>450 萬美元</span>，比這季自由現金流流出的 310 萬還多；這筆不算在自由現金流裡，等於又多花一筆現金。流通股沒有因此減少，反而因為增資變多。</li>
+<li><strong class='leadin'>上一輪谷底：</strong>營收沒掉一半，股價掉九成：碳化矽寒冬時，營收從 2024 年度 <span class='num'>6,620 萬美元</span>掉到 2026 年度 5,000 萬，少 <span class='num'>24.5%</span>。毛利率從 <span class='num'>49.1%</span> 掉到 <span class='num'>35.3%</span>。股價從 2023 年 8 月 1 日收盤 <span class='num'>53.69 美元</span>，跌到 2025 年 4 月 8 日的 <span class='num'>6.78 美元</span>，跌 <span class='num'>87%</span>。這是壞情況的參考：這家公司的風險不只在營收，而在市場突然不再相信它的故事。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>最大的看點是新大客戶 2027 年上半年要不要量產，最大的地雷是兩家客戶占七成、訂單可以取消。</div></div>
+<p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<p class='body-para'><strong class='leadin'>3 大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>新大客戶的量產決定：</strong>一家「AI 加速器（專門跑 AI 運算的晶片）、CPU（電腦的中央處理器）、網路處理器的大供應商」（公司沒點名）在基準測試（客戶拿自己的晶片實際試跑）成功後，決定買一整套 FOX-XP（晶圓級測試機）測試站，2027 年初裝在它的台灣委外封測廠，裝好後幾個月內決定要不要量產。公司說這是史上最大的機會之一。執行長估算：每 100 萬顆 AI 加速器，需要 5 到 10 台系統，相當於 3,500 萬到 <span class='num'>7,000 萬美元</span>營收。</li>
+<li><strong class='leadin'>雲端客戶的第二代晶片：</strong>已在 Sonoma（封裝級測試機）上通過驗證，預計 2027 年開始量產。客戶預估第二代的量會比第一代大，而且功率是第一代的兩倍。</li>
+<li><strong class='leadin'>全年目標只差一點新訂單：</strong>2027 年度（2026 年 6 月底到 2027 年 6 月 25 日）目標營收 <span class='num'>1.5 億美元</span>（年增 <span class='num'>200%</span>），2026 年 11 月從原本 <span class='num'>1.3 億</span>到 <span class='num'>1.5 億</span>的區間拉到 <span class='num'>1.5 億</span>，非 GAAP 淨利（GAAP 是美國會計準則；非 GAAP 是公司自己扣掉股票報酬和併購攤提等非現金項目的獲利）至少占營收 <span class='num'>20%</span>。扣掉第一季的 3,300 萬，還要 <span class='num'>1.17 億</span>；截至 2026 年 11 月 1 日積壓訂單（客戶已下單、還沒出貨的金額）已有 <span class='num'>1.093 億</span>，前提是這些都在這個年度出貨、沒被取消，就只差約 <span class='num'>800 萬美元</span>新訂單。執行長說後面三季會一季比一季高。2026 年 12 月 1 日公布的 OpenLight 訂單沒寫金額，裝機在 2027 年 4 到 6 月，公司沒說算不算進這個會計年度。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>3 大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>兩家客戶占七成：</strong>任何一家延後拉貨，全年目標就要下修，2024 年就有前例（細節見下面地雷健檢）。</li>
+<li><strong class='leadin'>AI 資本支出降溫：</strong>美國銀行 2026 年 11 月的基金經理人調查，<span class='num'>52%</span> 預期半年內會有雲端巨頭砍資本支出（10 月時是 <span class='num'>30%</span>）。AEHR 的貝塔值約 3.3（貝塔值：大盤漲跌 <span class='num'>1%</span>，它平均漲跌幾 %），晶片股一跌，它跌得更兇。</li>
+<li><strong class='leadin'>新大客戶最後沒採用或延後：</strong>決定點大約在 2027 年上半年。執行長說安裝時間和原本想的差不到約 <span class='num'>30 天</span>、大致照計畫；如果再延，市場的期待會落空。下一個檢查點是第二季財報：第二季 2026 年 12 月 25 日結束，公司還沒公布財報日，第三方網站估在 2027 年 1 月 7 日到 2 月 4 日之間。公司另說 2026 年 12 月 15 日會參加紐約的投資人會議。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>客戶集中「有問題」，是最該盯的一件；稀釋、借款與資金、重大事件「部分有問題」；控制權查過沒問題。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（部分有問題，現金還在流出，公司隨時可以再賣新股，吃虧的是現有股東）：</strong>流通股一年多了 <span class='num'>9.0%</span>（加權平均基本股數從 <span class='num'>2,992 萬股</span>到 <span class='num'>3,262 萬股</span>），主要來自 ATM 增資（透過券商在市場分批賣新股，細節見第 4 題）。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>沒問題的一半：</strong>舊的 <span class='num'>1 億美元</span> ATM 額度已經用完，目前沒有正在賣的新股。股票報酬費用（發給員工股票算進的費用）占營收，2026 年度是 <span class='num'>13.5%</span>，這季降到 <span class='num'>5.7%</span>；同類公司的大約範圍這次沒查。沒有可轉債。</li>
+<li><strong class='leadin'>要盯的：</strong>公司 2026 年 7 月 27 日已提交自動生效的貨架登記（S-3ASR：大公司先登記、之後隨時可以賣新股的文件），要再增資不用等證管會審，補一份說明書（424B）就能開賣。到 2026 年 12 月 5 日，EDGAR（證管會申報系統）沒有新的 424B。</li>
+<li><strong class='leadin'>下一個檢查點：</strong>EDGAR 有沒有出現 424B 增資說明書；第二季財報的現金和股數。</li>
+</ul>
+<li><strong class='leadin'>控制權與關係人交易（沒問題）：</strong>只有一種普通股，沒有創辦人特殊投票權。委託書（2026 年 9 月申報的股東會資料）只讀了投票權和關係人交易兩段：公司禁止董監事和員工把股票質押借錢，2026 會計年度沒有要揭露的關係人交易；10-K 和 10-Q 也沒有列關係人交易。另外值得知道：一年內（2025/11/7 到 2026/11/7）董監事和高管在市場上合計賣了約 <span class='num'>69 萬股</span>、約 <span class='num'>6,040 萬美元</span>，沒有人在市場上買；執行長自己賣了約 <span class='num'>19.3 萬股</span>、約 <span class='num'>1,600 萬美元</span>，多半賣在 8 月股價高點附近。</li>
+<li><strong class='leadin'>客戶集中（有問題，一家延後拉貨，全年目標就要下修，吃虧的是股東）：</strong>這季最大客戶占營收 <span class='num'>47.5%</span>，第二大占 <span class='num'>25.1%</span>，兩家合計 <span class='num'>72.6%</span>。2026 年度前五大客戶占 <span class='num'>70%</span>。10-K 寫，多數訂單客戶付很少的違約金就能取消或延後，所以 <span class='num'>1.093 億美元</span>的積壓訂單（客戶已下單、還沒出貨的金額）不是鐵定能變營收。2024 年就發生過：碳化矽（電動車功率晶片）客戶延後下單，年度目標從 <span class='num'>1 億</span>砍到 6,500 萬。</li>
+<li><strong class='leadin'>借款與資金（部分有問題，零借款，但存貨押在少數大客戶身上）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>沒問題的一半：</strong>零借款，現金 <span class='num'>1.049 億美元</span>，公司已經轉盈，不用擔心現金撐不下去。</li>
+<li><strong class='leadin'>要盯的：</strong></li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>1. 存貨 5,310 萬美元：大客戶如果延後，這些客製零件賣不掉時要打折或認列存貨損失。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>2. 不能取消的採購單：10-Q 寫有，但沒寫金額；10-K 只寫一年以上的部分不重要。另有租約負債約 980 萬美元。</h2>
+              <ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>下一個檢查點：</strong>第二季財報的存貨和自由現金流。</li>
+</ul>
+<li>重大事件（最近一年，加上還沒結束的舊事）（部分有問題，中國專利有效性二審還沒判，輸了專利更難擋對手）：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>沒問題的一半：</strong>被告的案子只有 2024 年 12 月的股東集體訴訟（指控公司 2024 年的財測誤導投資人），原告已在 2025 年 5 月撤回。我查了 SEC 申報、Bloomberg Law、律師事務所公告和美國國際貿易委員會（USITC，處理進口品專利侵權的機關）網站，都沒找到 2026 年有對手告 Aehr 的案子或 USITC 調查。近三年唯一的併購是 2024 年 7 月買 Incal（價格和付法見開頭段），買來的 Sonoma 現在是封裝級主力，當初的理由還在。沒有待完成的併購。</li>
+<li><strong class='leadin'>要盯的：</strong>Aehr 在中國告聯訊侵犯兩項專利（見第 3 題）：2025 年 12 月蘇州一審駁回、上訴中；兩項專利各有一部分已被宣告無效；2026 年 10 月 20 日中國最高人民法院開了專利有效性的二審庭，到 2026 年 12 月 5 日還沒判。</li>
+<li><strong class='leadin'>下一個檢查點：</strong>最高人民法院的判決，日期沒公布。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s1-sec-9" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>政府決定（補貼、關稅、出口管制）影響沒量化，不另列：</strong>政府不是它的客戶；10-K 寫關稅是 2026 年度毛利率下滑的原因之一，但沒算金額，所以不另列。</li>
+<li><strong class='leadin'>經營團隊與接班：</strong>執行長 Erickson 2012 年 1 月上任，到現在約 14 年 11 個月，當年 47 歲，現在約 61 到 62 歲。創辦人 Posedel 從 1977 年當董事長到現在，2012 年時 69 歲，現在約 83 到 84 歲，2026 年 11 月 18 日申報仍持有約 <span class='num'>38 萬股</span>。最近一年財務長 Chris Siu 沒換。2026 年 10 月 28 日新增一位前 Meta 基礎設施副總裁 Narsing Vijayrao 當董事。10-K 提到 2025 年度有一位高管過世，公司為此付了 <span class='num'>70 萬美元</span>的離職福利。接班計畫查了 10-K 和公司官網，都查不到；委託書全文照這個專案的做法沒讀。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到：</strong>毛利率回到 <span class='num'>47.5%</span>，營業利益率轉正；最大的 AI 客戶已經把晶圓級老化測試寫進量產流程；全年目標只差約 <span class='num'>800 萬美元</span>新訂單；矽光子又多了 OpenLight 這家新客戶；公司說是史上最大機會之一的新客戶，2027 年上半年揭曉。股價跌掉約三分之二，主要是跟著晶片股崩，公司的財測反而上調。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到：</strong>營收七成靠兩家客戶，訂單可以取消，2024 年就砍過一次目標；內部人一年賣了約 <span class='num'>6,040 萬美元</span>、沒人買；現金靠增資，自由現金流還是負的。AI 資本支出一旦降溫，這種小型設備股會先被砍。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點只有一個：</strong>AI 晶片公司會不會普遍把「晶圓級老化測試」當成必要的一道工序。如果會，Aehr 是少數真的做得出來的公司，營收規模還能再翻好幾倍；如果只是一兩家客戶的特例，這就像另一次碳化矽行情，熱完就退。</p>
+<p class='body-para'>想看 Aehr 和 AEM 等對手逐項比，請打「對手比較」；不比對手，就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">重點卡</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">三家各像什麼</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">0、挑哪兩家、在哪個戰場打</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">1、產品與技術：誰的機台比較強？</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">2、客戶與搶單：誰把客戶綁得比較牢？</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">3、成長：誰長得快？</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">4、賺錢能力：誰賺得比較多？</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">5、財務體質與研發花多少：誰的口袋深？</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">6、經營團隊與賺的錢怎麼用：誰的老闆比較…</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-11" data-target="s2-sec-11">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>AEHR 快速看懂　第2階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：AEHR_快速看懂_第2階段_2026-11-24.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-11-24，股價用美東 2026-11-23 盤中 12:28（台灣 11-24 01:28）：AEHR 48.44 美元，盤中波動大；AEM（新加坡 AWX）11-23 收盤 6.00 新幣；聯訊儀器（上海 688808）11-23 收盤 604.80 人民幣。2026-12-09 修正：補進 11 月 24 日到 12 月 9 日的新消息和增資查核，其餘數字沿用 11-24，沒重查）</li><li>財年對照：</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card content-panel">
+              
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>Aehr：</strong>2026 會計年度是 2025 年 5 月底到 2026 年 5 月底；2027 會計年度起改成 2026 年 6 月底到 2027 年 6 月底，中間 2026 年 5 月底到 6 月底一個月是過渡月，不算進任何一季，前後比的季度都是三個月；這次用的最新一季是 2026 年 6 月 27 日到 9 月 25 日。</li>
+<li><strong class='leadin'>AEM：</strong>財年就是日曆年；最新一季是 2026 年 7 到 9 月，和 Aehr 那季大致同期，晚約五天結束。</li>
+<li><strong class='leadin'>聯訊儀器：</strong>財年就是日曆年；最新一季是 2026 年 7 到 9 月，同上。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>這次比兩家：</strong>新加坡 AEM 搶封裝級老化測試，中國聯訊儀器的子公司 NEXUSTEST 搶晶圓級碳化矽。Aehr 贏在「AI 晶片整片晶圓一起做老化測試」和靠它帶來的成長速度，其他不是打平就是輸。第一，AEM 積壓訂單（已接單、還沒出貨）是 Aehr 的 <span class='num'>3 倍</span>，這是壞消息；AEM 2026 年 11 月被美國同業 Cohu 告偷控溫技術，還沒判。第二，聯訊現金多、毛利率高，還要去香港再發股票募資，更有本錢一邊降價一邊砸研發。能撐得起比對手高的本益比，只有晶圓級 AI 這一塊。</p>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">Aehr（美股 AEHR）像只教魔鬼訓練的小教練所</div>
+              <div class="comp-body">只做老化測試，兩種做法都會，而且是少數在整片晶圓上操 AI 晶片的。2026 會計年度營收 <span class='num'>5,000 萬美元</span>。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">AEM（沒在美國上市，新加坡 AWX）像一站搞定的大型體檢中心</div>
+              <div class="comp-body">老化測試、開機實測（SLT，把晶片插在模擬的主機板上開機跑）、最後一關功能測試，都能在同一個平台上做。它 2026 年營收目標約 <span class='num'>5.3 億</span>到 <span class='num'>5.5 億美元</span>，是 Aehr 2027 會計年度目標 <span class='num'>1.5 億美元</span>的 <span class='num'>3.5 倍</span>左右。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">NEXUSTEST（沒在美國上市，母公司聯訊儀器在上海科創板，代號 688808）像中國大儀器行開的海外分店</div>
+              <div class="comp-body">母公司主要賣光通訊測試儀器，晶圓級老化測試機 2025 年前九個月只占它本業營收約 <span class='num'>11%</span>，2026 年光通訊爆發後占比只會更小；目前只測碳化矽（電動車用的耐高壓功率晶片），但在中國碳化矽這塊市占 <span class='num'>43.6%</span>、排第一。</div>
+            </div>
+            </div><div class='takeaway'><span class='tk-icon'>◆</span><div>老化測試（burn-in）是把晶片放進高溫、高電壓下連續操幾個小時，讓體質差的提早壞掉、當場挑掉。做法有兩種：晶圓級是還沒切開的整片晶圓一起操，Aehr 用 FOX-XP（Aehr 的晶圓級機台）；封裝級是切開、包好外殼的晶片一顆顆放進去操，Aehr 用 Sonoma（Aehr 的封裝級機台）。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>比下來：</strong>Aehr 贏在 AI 晶圓級的技術和成長速度（2027 會計年度目標年增 <span class='num'>200%</span>），輸在訂單厚度和財務底子；這季 Aehr 賺進的現金扣掉設備投資是負的，兩家對手都是正的。</div></div>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>0、挑哪兩家、在哪個戰場打</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Aehr 晶圓級、封裝級兩塊各占六成多和三成多，所以兩個戰場各挑一家，AEM 代表「比你大、客戶多」，NEXUSTEST 代表「在中國便宜賣、背後有大口袋」。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先找戰場：</strong>Aehr 2026 會計年度營收 <span class='num'>5,000 萬美元</span>。晶圓級 3,150 萬，占 <span class='num'>63%</span>；封裝級 1,850 萬，占 <span class='num'>37%</span>。兩塊都超過兩成。</li>
+<li><strong class='leadin'>AEM 是封裝級的對手：</strong>AEM 的測試設備部門占它 2026 年前九個月營收 <span class='num'>75.3%</span>，是主業。部門裡的 AMPS（AEM 的測試機平台）有一款專做老化測試的機型，2024 年 7 月推出，搶的是同一群 AI 晶片客戶；Aehr 執行長在 2026 年 11 月法說會也點名 AEM。兩家沒有合作關係。AEM 另有約四分之一營收是幫客戶代工組裝，所以第 1 到 4 題只用它測試設備部門的數字。</li>
+<li><strong class='leadin'>NEXUSTEST 是晶圓級的對手：</strong>它是蘇州聯訊儀器在馬來西亞、新加坡設的子公司；聯訊 2026 年 4 月在上海科創板（上海證交所專給科技公司的板塊）上市。這次讀了它的招股書、半年報和三季報。NEXUSTEST 沒有自己的財報，下面的數字都用母公司聯訊的。這條線只有招股書拆過，最新是 2025 年前九個月營收 8,542 萬人民幣，占比不高，但它是唯一和 Aehr 打專利官司的對手，招股書也自己把 Aehr 列成這條產品線的對手。</li>
+<li><strong class='leadin'>怎麼比：</strong>AEM 用新加坡財務報導準則（SFRS(I)，內容跟國際會計準則一樣），聯訊用中國企業會計準則。兩家都沒揭露美元平均匯率，換美元用 2026 年 11 月 23 日的匯率（Yahoo 財經），所以換算出來的美元只當約略數字。</li>
+<li><strong class='leadin'>沒比的：</strong>泰瑞達（Teradyne，美國測試設備大廠，美股 TER）的開機實測機加了老化測試功能，但這是它的副業，只當參照。美國測試設備商 Cohu（美股 COHU）主要賣分選機和測試介面，沒有老化測試機，這次沒比。有些客戶自己造老化測試機，沒有公開數字可比。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>1、產品與技術：誰的機台比較強？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Aehr 的技術領先只在「AI 晶片晶圓級」這一塊；封裝級和 AEM 打平，專利在中國擋不住聯訊。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Aehr 是唯一兩種都做的：</strong>券商 Jefferies（傑富瑞）2026 年 8 月這樣說。Aehr 最大的 AI 處理器客戶，已經把全部老化測試搬到 FOX-XP。Sonoma 也能在同一顆晶片裡分好幾區各自控溫，這是 Aehr 這家最大客戶第二代 AI 晶片要的功能。Aehr 2026 會計年度晶圓級機台多賣的錢，主要也來自矽光子客戶。2026 年 12 月 1 日，矽光子（用光代替銅線傳資料的晶片）公司 OpenLight Photonics 也下了第一張 FOX-XP 量產訂單，金額沒公布。</li>
+<li><strong class='leadin'>AEM 一台機器做三關：</strong>AMPS 把老化測試、開機實測和最後的功能測試放在同一套架構上，也能分區控溫。AEM 說它能測 2,000 瓦以上的晶片，這是公司說法；我查了 AEM 官網、第三季簡報和新加坡媒體報導，沒找到第三方評測。判平手：封裝級兩家功能差不多，Aehr 多一張「升級到晶圓級」的牌，AEM 多一個「三關一次做完」的方便。</li>
+<li><strong class='leadin'>AEM 的控溫技術正被兩家同業告：</strong>日本測試大廠 Advantest（愛德萬）2025 年 10 月在美國告 AEM 侵犯控溫專利，原告修改訴狀後還在打。美國同業 Cohu 2026 年 11 月 24 日又告 AEM 和它的執行長等人偷控溫技術的營業秘密，要求賠償、禁止使用，還要把 AEM 三組專利歸給 Cohu。AEM 11 月 30 日說指控沒道理、會抗辯、全年財測不變，當天股價跌 <span class='num'>10.8%</span>。兩件都還沒判，平手先不改；萬一 Cohu 拿到禁制令，AEM「也能分區控溫」這張牌會打折。</li>
+<li><strong class='leadin'>NEXUSTEST 只做碳化矽：</strong>聯訊的晶圓級老化測試機只用在碳化矽晶圓，研發計畫也只寫碳化矽。招股書拿新機 WLBI3810（聯訊的新一代晶圓級機台）跟 Aehr 比：一站放一片晶圓，每站能同時通電的接點（通道）它有 2,560 個、FOX-XP 是 2,048 個，單片它略多；但它一套最多放 9 片，FOX-XP 是 18 片，一次測的量 Aehr 多一倍。新機 2026 上半年才交到客戶手上。判 Aehr 贏：AI 處理器和矽光子的晶圓級老化測試，三家裡只有 Aehr 在量產。</li>
+<li><strong class='leadin'>Aehr 的專利在中國擋不太住：</strong>第一階段講過，Aehr 告聯訊侵犯兩項專利，一審被駁回，兩項專利各有一部分被宣告無效，二審還沒判。這次兩邊都查了：聯訊沒有反告 Aehr，AEM 和 Aehr 之間也沒有官司。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>2、客戶與搶單：誰把客戶綁得比較牢？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>客戶是 Aehr 輸得最明顯的兩題之一（另一題是財務）。對 AEM 輸在訂單厚度，對聯訊只守得住中國以外。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>AEM 的訂單是 Aehr 的 <span class='num'>3 倍</span>：</strong>AEM 的 AMPS 積壓訂單到 2026 年 11 月 11 日超過 <span class='num'>4.5 億</span>新幣，約 <span class='num'>3.48 億美元</span>，預計兩季到兩季半出完。這是整個 AMPS 平台的訂單，包含老化測試、開機實測和功能測試，老化測試占多少 AEM 沒拆開。Aehr 全部的積壓訂單是 <span class='num'>1.093 億美元</span>（到 2026 年 11 月 1 日），約是 AEM 的三分之一。</li>
+<li><strong class='leadin'>AEM 客戶比較多，還有日月光撐腰：</strong>AEM 最大客戶是一家沒有自己晶圓廠的 AI 晶片公司，媒體普遍說是 AMD，AEM 沒證實；AEM 2025 年又多拿下一家高效能運算晶片客戶做老化測試；那年最大一家客戶占營收 <span class='num'>38.1%</span>；Aehr 這季最大一家占 <span class='num'>47.5%</span>，AEM 比較分散。台灣封測大廠日月光（幫晶片公司包外殼、做測試的代工廠）2026 年認購 AEM 新股；AEM 說正透過日月光爭取雲端巨頭自己設計的晶片。</li>
+<li><strong class='leadin'>Aehr 七成押在兩家：</strong>第一階段講過，Aehr 前兩大客戶占這季營收 <span class='num'>72.6%</span>，多數訂單付點違約金就能取消。對 AEM 判 Aehr 輸：輸在訂單厚度和客戶數。我查了兩家財報、法說會和新聞，兩家都沒點名 AI 客戶，沒找到在同一家客戶正面搶單的報導。</li>
+<li><strong class='leadin'>NEXUSTEST 在中國碳化矽排第一：</strong>Frost &amp; Sullivan（市場調查公司）估計，2024 年中國碳化矽晶圓級老化測試市場 <span class='num'>3.6 億人民幣</span>（以營收算），聯訊占 <span class='num'>43.6%</span>，排第一（市場規模和聯訊自己的營收算法不同，兩個數字直接相乘對不上，以招股書原文為準）。第二、三名招股書沒列，東吳證券 2026 年 8 月的報告也沒寫；聯訊說它是中國極少數能量產這種機台的廠商，這是它排第一的原因（公司說法）。招股書列出的大合約有比亞迪、士蘭微（中國功率晶片廠）、中車（中國鐵路車輛集團旗下的晶片廠），每張約 3,600 萬到 4,300 萬人民幣。聯訊半年報還把安森美（onsemi，Aehr 碳化矽最大客戶）列為功率測試設備的客戶，但沒寫買的是哪一種。</li>
+<li><strong class='leadin'>Aehr 在中國以外贏過一次：</strong>執行長 2026 年 7 月法說會說，台灣第一家碳化矽客戶選了 Aehr、沒選 NEXUSTEST，原因是技術比較好、成本和在車用量產的口碑，這是公司說法。聯訊前五大客戶占營收 <span class='num'>56.83%</span>，比 Aehr 分散。判平手：聯訊贏在中國市場和客戶分散，Aehr 贏在中國以外和 AI 客戶。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>3、成長：誰長得快？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>成長是 Aehr 這次比較裡最亮的一題，但它的基期很低，2026 會計年度封裝級還在衰退。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Aehr 長得最快，但基期很低：</strong>第一階段講過，Aehr 這季營收年增 <span class='num'>200%</span>，2027 會計年度目標 <span class='num'>1.5 億美元</span>、年增 <span class='num'>200%</span>。只看封裝級這個戰場，這季機台比去年同季多賣 <span class='num'>1,090 萬美元</span>，但 2026 會計年度封裝級營收是年減 <span class='num'>6.6%</span>。</li>
+<li><strong class='leadin'>AEM 長得也快、金額大：</strong>AEM 測試設備部門 2026 年前九個月營收 <span class='num'>3.405 億</span>新幣，年增 <span class='num'>86.9%</span>。AEM 2026 年 11 月把全年營收目標上調到 <span class='num'>6.8 億</span>到 <span class='num'>7.05 億</span>新幣。這等於年增約 <span class='num'>70%</span> 到 <span class='num'>77%</span>，被 Cohu 告之後也說不變。2027 年還沒給目標，下一個檢查點是 2027 年 2 月下旬的全年財報（照往年估）。AEM 長的是 AI 晶片測試，Aehr 也賣這群客戶。</li>
+<li><strong class='leadin'>拉兩年比，Aehr 還是快：</strong>Aehr 從 2025 會計年度（2024 年 5 月底到 2025 年 5 月底）的 <span class='num'>5,900 萬美元</span>，到 2027 會計年度目標 <span class='num'>1.5 億</span>，變成 <span class='num'>2.5 倍</span>。AEM 從 2024 年的 <span class='num'>3.8 億</span>新幣，到 2026 年目標中間值，約 <span class='num'>1.8 倍</span>。判 Aehr 贏：成長率比較高；但 AEM 2026 年預計多出來的營收約 <span class='num'>2.27 億美元</span>，比 Aehr 全年目標還大。</li>
+<li><strong class='leadin'>NEXUSTEST 那塊反而慢下來：</strong>聯訊晶圓級老化測試機的營收，2023 年 3,312 萬人民幣，2024 年 <span class='num'>1.46 億</span>，2025 年前九個月 8,542 萬；照前九個月推算全年約 <span class='num'>1.14 億</span>，比 2024 年少，是在縮小。招股書按「層」（機台裡一層放一片晶圓）算平均單價，從 2023 年約 151 萬降到 2025 年前九個月 128 萬人民幣，看得出它在降價搶客戶。聯訊整家公司 2026 年前九個月營收年增 <span class='num'>402%</span>，它自己說主要來自光通訊測試儀器，不是老化測試機；Aehr 不賣這種儀器，只把晶圓級機台賣給矽光子客戶，賣給這群客戶的營收 Aehr 沒單獨公布。聯訊沒給全年目標，下一個檢查點是 2027 年 4 月底前的年報。判 Aehr 贏：同一個戰場，Aehr 有 AI 和矽光子兩個引擎，聯訊只靠還在寒冬的碳化矽（電動車需求轉弱，碳化矽晶片廠縮減投資）。</li>
+<li><strong class='leadin'>聯訊也在往光晶片走：</strong>它已經在賣測光晶片的機台，有老化測試，也有把好壞晶片分開的分選測試，2026 年 11 月說新的分選機開始有營收。這些都是晶片切開以後才測，不是 Aehr 做的整片晶圓老化測試，但客戶是同一群光通訊廠。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>4、賺錢能力：誰賺得比較多？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Aehr 毛利率比 AEM 高、但扣完費用只跟 AEM 打平；跟聯訊比還差一大截，看不出特別強的定價能力。Aehr 帳面毛利率連三季往上，到這季 <span class='num'>47.5%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Aehr 毛利率比 AEM 高：</strong>毛利率是賣東西的錢扣掉直接成本後剩幾成，Aehr 這季 <span class='num'>47.5%</span>（第一階段講過）。AEM 只揭露整家公司的，2026 上半年 <span class='num'>33.1%</span>，裡面含利潤比較薄的代工組裝；測試設備部門自己的毛利率沒揭露。</li>
+<li><strong class='leadin'>扣完費用，兩家差不多：</strong>稅前利益率是營收扣掉所有成本、費用和利息後剩幾成。AEM 測試設備部門 2026 上半年的稅前利益占營收 <span class='num'>20.9%</span>，Aehr 這季稅前利益率 <span class='num'>21.0%</span>。AEM 的部門數字沒扣總部費用，扣了會再低一點，期間也早一季。判平手：Aehr 贏在毛利率高（但 AEM 比的是含代工的整家公司），AEM 贏在費用省，每 100 元營收都賺到約 21 元。</li>
+<li><strong class='leadin'>NEXUSTEST 賺得兇很多：</strong>聯訊晶圓級老化測試機的毛利率，2025 年前九個月 <span class='num'>63.1%</span>，降價前的 2023 年是 <span class='num'>71.7%</span>。整家公司 2026 年第三季毛利率 <span class='num'>77.6%</span>，前九個月稅前利益占營收約 <span class='num'>57%</span>。判 Aehr 輸：同樣是晶圓級老化測試機，聯訊降價後的毛利率 <span class='num'>63.1%</span>，還比 Aehr 全公司的 <span class='num'>47.5%</span> 高約 <span class='num'>16 個百分點</span>。Aehr 沒揭露晶圓級自己的毛利率。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少：誰的口袋深？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Aehr 帳上現金其實比 AEM 多，但它是三家裡唯一現金流為負、靠賣新股的；聯訊口袋最深，還要去香港再募資，更有本錢跟 Aehr 打價格戰。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Aehr 在燒現金、靠增資：</strong>第一階段講過，Aehr 現金約 <span class='num'>1.05 億美元</span>、沒有借款。這季自由現金流（營業現金流減資本支出）占營收負 <span class='num'>9.4%</span>，股數一年多 <span class='num'>9.0%</span>。股票獎勵（發給員工股票算成的費用）占營收 <span class='num'>5.7%</span>。</li>
+<li><strong class='leadin'>AEM 有賺現金、也發股利：</strong>AEM 2026 上半年自由現金流約正 260 萬新幣，只占營收約 <span class='num'>1%</span>。9 月底現金 6,900 萬新幣（約 <span class='num'>5,300 萬美元</span>，比 Aehr 少）；借款主要是租約，負債只有股東權益的 <span class='num'>4%</span>（負債權益比 0.04）。股數半年多 <span class='num'>1.8%</span>，主要是賣給日月光的新股。股票獎勵只占營收 <span class='num'>0.5%</span>。</li>
+<li><strong class='leadin'>研發比例 Aehr 高，金額 AEM 多：</strong>Aehr 這季研發 <span class='num'>414 萬美元</span>，占營收 <span class='num'>12.6%</span>。AEM 上半年研發占營收 <span class='num'>5.2%</span>，換算每季約 <span class='num'>500 萬美元</span>，金額約 Aehr 的 <span class='num'>1.2 倍</span>。對 AEM 判 Aehr 輸：Aehr 現金比較多，但輸在現金流是負的、股數一直變多；這季燒的現金不多，<span class='num'>1.05 億</span>夠撐很多季，可是訂單一延後，缺口就得再賣新股補。</li>
+<li><strong class='leadin'>聯訊的口袋最深：</strong>聯訊 9 月底現金加理財產品約 <span class='num'>37.5 億人民幣</span>，約 <span class='num'>5.6 億美元</span>；有利息的借款約 <span class='num'>2.1 億人民幣</span>。2026 年前九個月自由現金流約 <span class='num'>13.8 億人民幣</span>，占營收 <span class='num'>34%</span>。第三季研發 <span class='num'>1.5 億人民幣</span>，約 <span class='num'>2,240 萬美元</span>，是 Aehr 的 <span class='num'>5.4 倍</span>（研發占營收的比例兩家都約一成，金額差五倍多）；股票獎勵上半年占營收約 <span class='num'>1.4%</span>。4 月上市發新股，讓股數多了三分之一；9 月每 10 股轉增 4.8 股只是拆細，不算稀釋。判 Aehr 輸：聯訊有本業賺的現金，可以一邊降價、一邊砸研發。</li>
+<li><strong class='leadin'>9 月底到 12 月 9 日的增資、發債：</strong>Aehr 查了 SEC 申報，沒有新的增資說明書（7 月已登記可隨時賣新股，第一階段講過）。AEM 查了新加坡交易所公告和媒體，沒找到。聯訊 2026 年 10 月宣布籌劃發 H 股（中國公司在香港發行的股票）到香港上市，發多少、何時發都還沒公布；11 月另拿到工商銀行最多 <span class='num'>1.35 億人民幣</span>的貸款承諾，專門用來買回股票。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用：誰的老闆比較顧股東？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>經營團隊不是 Aehr 的加分項；兩家對手都沒有比它差，AEM 還比較會把錢還給股東，但它的執行長被 Cohu 列為被告。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Aehr 老闆在位久，內部人一直賣：</strong>第一階段講過，執行長 Gayn Erickson 在位快 15 年，創辦人 Rhea Posedel 還是董事長，控制權沒問題；不發股利、不買回，靠賣新股籌了約 <span class='num'>1 億美元</span>，內部人一年賣了約 <span class='num'>6,040 萬美元</span>。錢主要花在擴產：加州 Fremont（總部所在地）擴廠，另外找東南亞代工廠組裝 Sonoma，每月多出 20 台以上產能。</li>
+<li><strong class='leadin'>AEM 換了新執行長，但把錢還給股東：</strong>Samer Kabbani（AEM 執行長）2025 年 7 月 28 日從內部升任，才一年多；他 2017 年以前在 Cohu 的子公司 Delta Design 工作超過 15 年，這次 Cohu 告的被告就包括他。AEM 2025 年度結束後每股發 1.3 分新幣股利（1 分是一新幣的百分之一），2026 上半年又在年中發每股 2.4 分，2025 年也買回 <span class='num'>120 萬股</span>庫藏股。引進日月光當股東，是拿股權換客戶通路。判平手：Aehr 贏在團隊穩定，AEM 贏在把錢還給股東。</li>
+<li><strong class='leadin'>聯訊是創辦人當家：</strong>董事長胡海洋 2017 年創立公司，直接持股 <span class='num'>15.41%</span>，和兩位共同創辦人簽了一致行動協議。上市募資淨額約 <span class='num'>19.1 億人民幣</span>；2026 年 11 月通過 <span class='num'>1 億</span>到 <span class='num'>1.5 億人民幣</span>的買回，到 11 月底只買到總股本 <span class='num'>0.05%</span>，股票要拿去發給員工，象徵意義大過實質。判平手：兩家都是老將掌舵、都靠賣新股籌錢；聯訊上市前股東有一批股票 2027 年 4 月 26 日解禁，到時賣不賣才看得出來。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏一，AI 晶圓級只有它在量產：</strong>最大 AI 客戶已全改用 FOX-XP，2026 年 12 月又多一家矽光子客戶 OpenLight；聯訊的晶圓級機台只做碳化矽，AEM 的財報沒提到晶圓級老化測試機。</li>
+<li><strong class='leadin'>贏二，成長最快：</strong>2027 會計年度目標年增 <span class='num'>200%</span>，拉兩年比是 <span class='num'>2.5 倍</span>，AEM 約 <span class='num'>1.8 倍</span>。</li>
+<li><strong class='leadin'>輸一，訂單和客戶太薄：</strong>AEM 積壓訂單約 <span class='num'>3.48 億美元</span>，是 Aehr <span class='num'>1.093 億美元</span>的 <span class='num'>3 倍</span>（老化測試占多少沒拆開），Aehr 七成營收押在兩家。AEM 要是輸了 Cohu 的官司，這個優勢會縮水，但還沒判。</li>
+<li><strong class='leadin'>輸二，財務底子最差：</strong>兩家對手都在賺現金，Aehr 這季自由現金流占營收負 <span class='num'>9.4%</span>、股數一年多 <span class='num'>9%</span>；聯訊的研發金額是它的 <span class='num'>5.4 倍</span>，還在籌備香港上市。</li>
+</ul>
+<p class='body-para'>對 AEM 1 勝 3 平 2 輸，對 NEXUSTEST 2 勝 2 平 2 輸。總評：Aehr 是一把很利但很細的刀，真正的優勢只有 AI 晶圓級一個點，成長快也是靠這個點，其他地方都靠它撐著。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong>老化測試設備是一台台賣給晶片廠，不太靠這個。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Aehr、AEM、NEXUSTEST：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Aehr 中：</strong>最大 AI 客戶已把晶圓級老化測試寫進量產流程，每種晶片要客製專用的晶圓接觸器（WaferPak）；但多數訂單付點違約金就能取消。</li>
+<li><strong class='leadin'>AEM 中：</strong>三關同一平台，客戶要換得三關一起換，積壓訂單排到兩季以上；但這是從公司說法和訂單推的，沒有客戶續約數據。</li>
+<li><strong class='leadin'>NEXUSTEST 弱：</strong>單價從約 151 萬降到 128 萬人民幣搶客戶，台灣碳化矽客戶也選了 Aehr，看得出客戶會比價換人。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Aehr 弱：</strong>三家裡營收最小，研發金額只有聯訊的五分之一。</li>
+<li><strong class='leadin'>AEM 中：</strong>2026 年營收目標約是 Aehr 下一年度目標的 <span class='num'>3.5 倍</span>，比上一年實際營收差約 <span class='num'>6 倍</span>；但老化測試那塊多大沒拆開。</li>
+<li><strong class='leadin'>NEXUSTEST 中：</strong>晶圓級老化這條線本身營收比 Aehr 的晶圓級小，但母公司聯訊現金和研發都最多，可以拿來撐這條線，所以比 Aehr 高一級。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Aehr 中：</strong>多國有專利，台灣客戶說選它是看技術和車用口碑（公司說法）；但在中國兩項專利各有一部分被宣告無效。</li>
+<li><strong class='leadin'>AEM 中：</strong>有自己的控溫專利，但 Advantest、Cohu 兩件官司都在挑戰，Cohu 還要把三組專利拿走，結果未定。</li>
+<li><strong class='leadin'>NEXUSTEST 中：</strong>中國市占 <span class='num'>43.6%</span> 排第一，專利官司一審勝訴；在中國以外沒有證據。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住比對手高的本益比，只有晶圓級 AI：</strong>產品和轉換成本，Aehr 只在這塊明顯贏，而且要看新大客戶（Aehr 說是一家大型 AI 晶片客戶，沒點名，正在測要不要從封裝級改用 FOX-XP）2027 年上半年的量產決定。OpenLight 訂單金額沒公布，不足以單獨撐高倍數。</li>
+<li><strong class='leadin'>封裝級不該給比對手高的倍數：</strong>Sonoma 和 AEM 打平，AEM 訂單更厚、客戶更多。Cohu 的官司還沒判、AEM 財測也沒改，不能因此替 Aehr 加分。</li>
+<li><strong class='leadin'>聯訊的倍數只看看、不拿來算：</strong>它的股價主要反映光通訊測試儀器；AEM 和 Aehr 封裝級同一個戰場，第四階段拿它的本益比對照 Aehr。</li>
+<li><strong class='leadin'>要多算的風險：</strong>聯訊要是把晶圓級機台從碳化矽做到 AI 或光晶片，Aehr 唯一的優勢會被挑戰。第四階段 2026 年 11 月 24 日已經算過合理本益比的中間值（中樞）。這次補的消息一好一壞：OpenLight 是好消息；聯訊再募資讓對手更有錢，是壞消息。兩相抵銷，中樞不用調。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Aehr 2027 會計年度第二季財報：</strong>看新訂單和毛利率。公司還沒公布日期，第三方估 2027 年 1 月 7 日到 1 月 14 日，Yahoo 估 2 月 4 日。</li>
+<li><strong class='leadin'>新大客戶的晶圓級測試數據：</strong>2027 年 1 到 3 月。</li>
+<li><strong class='leadin'>中國專利二審：</strong>最高人民法院 2026 年 10 月 20 日開庭，宣判日沒公布。</li>
+<li><strong class='leadin'>Cohu 告 AEM：</strong>AEM 11 月 30 日說還沒收到起訴狀，下一步是答辯和法院要不要先下禁令，日期沒公布。</li>
+<li><strong class='leadin'>聯訊香港上市：</strong>發多少新股、何時上市都還沒公布。</li>
+<li><strong class='leadin'>AEM 2027 年目標：</strong>2027 年 2 月下旬全年財報（估的）。</li>
+<li><strong class='leadin'>OpenLight 裝機：</strong>2027 年 4 到 6 月。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-11" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到：</strong>Aehr 是唯一在量產 AI 晶片晶圓級老化測試的公司，最大 AI 客戶已全改用它，2026 年 12 月又多一家矽光子客戶。只要新大客戶 2027 年上半年決定量產，它就從「一家客戶的特例」變成「業界做法」；2027 會計年度目標年增 <span class='num'>200%</span>，三家最高。封裝級對手 AEM 還得分心打 Cohu 的官司。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到：</strong>拿掉晶圓級 AI，Aehr 就是一家比 AEM 小、比聯訊窮的設備商。AEM 積壓訂單是 Aehr 的 <span class='num'>3 倍</span>，還有日月光撐腰；聯訊有現金又要去香港再募資，專利在中國也擋不住它。Aehr 自己這季自由現金流占營收負 <span class='num'>9.4%</span>。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>晶圓級 AI 這道門檻能守多久。答案會先出現在兩個地方：新大客戶 2027 年 1 到 3 月的測試數據和之後的量產決定，和最高人民法院的二審判決（日期未公布）。Aehr 下一次財報日公司還沒公布，第三方網站估 2027 年 1 月 7 日到 1 月 14 日，Yahoo 估 2 月 4 日。</p>
+<p class='body-para'>想看 Aehr 最新一季財報逐項拆，請打「繼續看最新一季財報」（第三、四階段已做過，問完這階段也可以打「AEHR 重算合理價」）。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、這季比預期多兩成，有多少是第二季的貨…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、每股賺 0.28 美元，有多少是稅繳…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、帳上賺了錢，為什麼現金還在流出？</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>AEHR 快速看懂　第3階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：AEHR_快速看懂_第3階段_2026-11-24.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-09，股價用美東 2026-12-09 盤中 09:56（台灣 22:56）的 44.34 美元，剛開盤、波動大）</li><li>財年對照：Aehr 2027 會計年度是 2026 年 6 月底到 2027 年 6 月底；這次用的最新一季是 2026 年 6 月 27 日到 9 月 25 日（2027 年度第一季）。</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>財報本身很好，股價卻把財報後的漲幅全吐回，跌得比晶片股兇，期間公司沒有壞消息。第一，營收比預期多約兩成，全年目標拉到 <span class='num'>1.5 億美元</span>，但有一部分是第二季的貨提前出。第二，照 <span class='num'>21%</span> 稅率試算，調整後每股盈餘 <span class='num'>0.28 美元</span>會少約兩成三。第三，錢卡在應收帳款和存貨，現金還在流出，兩家客戶占七成多。之後算合理價時，每股盈餘要用正常稅率算，本益比宜保守。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>營收是去年同季的三倍、全年目標上調，財報隔天股價大漲 <span class='num'>26.5%</span>；五週後卻比財報前還低 <span class='num'>13.9%</span>，市場在怕這份財報嗎？</p>
+<p class='body-para'>看不出是怕這份財報。這五週 Aehr 沒有壞消息，同期晶片股也大跌，Aehr 跌得更兇；兩者一起跌，不能證明就是被晶片股帶下去。財報本身營收創單季新高，但獲利裡有一塊是稅務好處，現金也還在流出。</p>
+<p class='body-para'>先介紹公司和三個常用詞。Aehr Test Systems（代號 AEHR）做晶片「老化測試」設備：出廠前把晶片放進高溫高壓操一輪，挑出早壞的。它的機台用來測 AI 晶片、矽光子（用光傳資料的光通訊晶片）和電動車功率晶片；晶圓級是晶片還沒切開、整片晶圓一起測，封裝級是晶片封裝好再測。共識：各家分析師預估的平均值，用來判斷財報算不算超出預期。調整後：公司把發給員工的股票獎勵、收購攤提（買公司時多付的錢分年攤成費用）這類不用付現金的費用拿掉後算的數字；帳面則是照一般會計準則、什麼都不拿掉的數字。半導體指數：費城半導體指數，美國 30 家主要晶片股組成，用來看整個晶片股的漲跌。</p>
+<p class='body-para'>這是 Aehr 2027 會計年度（2026 年 6 月底到 2027 年 6 月底）第一季（2026 年 6 月 27 日到 9 月 25 日）的財報，美東 2026 年 11 月 2 日收盤後公布。公司把會計年度結束日從 5 月底改到 6 月底，中間多出的 2026 年 6 月叫過渡月，不算進任何一季。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>財報隔天跑贏晶片股：</strong>2026 年 11 月 3 日 Aehr 收 <span class='num'>65.11 美元</span>，比 11 月 2 日（財報當天，盤後才公布）收盤的 <span class='num'>51.47 美元</span>漲 <span class='num'>26.5%</span>。同一天半導體指數只漲 <span class='num'>2.6%</span>，標普 500 指數漲 <span class='num'>0.4%</span>。Aehr 比半導體指數多漲約 <span class='num'>23.9 個百分點</span>，這一天才算是市場對財報的反應。</li>
+<li><strong class='leadin'>之後五週漲幅全吐回：</strong>從 11 月 3 日收盤算到 12 月 9 日美東 09:56，Aehr 跌 <span class='num'>31.9%</span>，同期半導體指數跌 <span class='num'>13.9%</span>，標普 500 跌 <span class='num'>3.8%</span>。從財報公布當天收盤算總帳，Aehr 跌 <span class='num'>13.9%</span>，半導體指數跌 <span class='num'>11.6%</span>。</li>
+<li><strong class='leadin'>跌得兇的原因：</strong>11 月晶片股兩次大跌，媒體說是期中選舉後市場怕 AI 資料中心蓋不下去，以及輝達傳出被美國證管會調查會計。Aehr 的貝塔值（大盤漲跌 <span class='num'>1%</span>，它平均漲跌幾 %）約 3.3，平常就比大盤晃得兇；但這只能說明它容易大起大落，不能證明這五週的跌幅都來自晶片股。現在市值約 <span class='num'>14.5 億美元</span>。</li>
+<li><strong class='leadin'>期間唯一的公司消息是好消息：</strong>2026 年 12 月 1 日，加州 OpenLight Photonics（設計把雷射直接做進矽光子晶片的公司）下了第一套晶圓級測試機訂單，金額沒公布，2027 年 4 到 6 月安裝。當天 Aehr 漲 <span class='num'>16.5%</span>，半導體指數漲 <span class='num'>4.7%</span>。其他申報只有大股東持股申報、董事長送家人 380 股，和高管股票解鎖時公司代扣股票繳稅，沒有增資或新的重大公告。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、這季比預期多兩成，有多少是第二季的貨提前出？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>有一部分是客戶把第二季的貨提前要走，提前多少公司沒說；但全年目標上調有訂單撐著，公司自己也承認目標偏保守。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>比預期多約兩成：</strong>這季營收 <span class='num'>3,300.7 萬美元</span>，年增 <span class='num'>201%</span>。財報當天幾家媒體報的共識在 2,682 萬到 <span class='num'>2,753 萬美元</span>之間，實際多出 <span class='num'>19.9%</span> 到 <span class='num'>23.1%</span>。調整後每股盈餘（每一股分到的獲利）<span class='num'>0.28 美元</span>，財報當天媒體報的共識是 0.10 到 <span class='num'>0.11 美元</span>。</li>
+<li><strong class='leadin'>有一部分是第二季的貨提前出：</strong>執行長在法說會說，季度進行約一個月後，客戶回頭要求把排在第二季的貨提前出，「現在大家都這樣，能多快出就多快出」。他沒說提前了多少錢，外面也驗證不了。提前出貨只是同一個會計年度裡挪季度，全年總數不變，但第一季的超標要打點折。</li>
+<li><strong class='leadin'>全年目標第一次上調：</strong>2027 年度營收目標從 <span class='num'>1.3 億</span>到 <span class='num'>1.5 億美元</span>，改成 <span class='num'>1.5 億</span>。這是 2026 年 7 月 14 日第一次給這個年度目標後的第一次調整。扣掉第一季，後三季還要 <span class='num'>1.17 億</span>，平均每季 3,900 萬，是第一季的 <span class='num'>1.18 倍</span>。</li>
+<li><strong class='leadin'>後三季九成多已經有單：</strong>截至 2026 年 11 月 1 日，有效積壓訂單（客戶已經下單、還沒出貨的金額）<span class='num'>1.093 億美元</span>，占後三季要做的 <span class='num'>93%</span>。執行長說，多數訂單大致照客戶指定的時程出貨，客戶希望今年度出；他沒保證整筆都在這個會計年度認列營收，收到現金又更晚。但第一階段查過 10-K（公司的年報）：多數訂單客戶付一點違約金就能取消或延後。</li>
+<li><strong class='leadin'>營收往後面幾季集中：</strong>2026 年 7 月財務長說上半年可能和下半年一樣多；這次執行長改說之後一季比一季高、第四季可能最高。公司預期全年營收大多在後面幾季才進來。</li>
+<li><strong class='leadin'>公司承認保守：</strong>一位分析師算出全年只差約 700 到 <span class='num'>800 萬美元</span>新訂單，問目標是不是太保守。執行長回答「我們是想保守一點」，說不是產能問題，但沒說為什麼不再調高。分析師的今年度營收共識，財報前約 <span class='num'>1.363 億美元</span>，到 12 月初是 <span class='num'>1.5045 億</span>，大致跟著公司的目標走。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、每股賺 0.28 美元，有多少是稅繳得特別少？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>照美國聯邦稅率 <span class='num'>21%</span> 試算，調整後每股盈餘 <span class='num'>0.28 美元</span>會少約兩成三，變成約 0.215；這筆稅務好處下一季還會不會有，公司沒說。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賺錢卻認列稅收益：</strong>這季稅前賺 <span class='num'>692.7 萬美元</span>，帳上卻認列 25.4 萬的所得稅「收益」（是帳上的數字，季報沒說收到退稅現金），有效稅率（實際認列的稅除以稅前獲利）是負 <span class='num'>3.7%</span>。季報（10-Q：公司每季交給美國證管會的財報）說了兩個原因。一是員工用認股權買到股票後，沒放滿稅法規定的期間就賣掉，公司可以把這部分當費用抵稅。二是限制型股票（公司分給員工、時間到才拿得到的股票）解鎖時股價比發的時候高很多，能抵的稅比帳上認的費用多。</li>
+<li><strong class='leadin'>換成正常稅率試算：</strong><span class='num'>21%</span> 是美國聯邦稅率，沒算州稅，公司沒說它自己的正常稅率是多少。照 <span class='num'>21%</span> 算，帳面每股盈餘從 <span class='num'>0.21 美元</span>變約 0.163，少約 0.05。調整後的 <span class='num'>0.28 美元</span>，公司沒有替稅做調整；調整後的稅前獲利比較高，照 <span class='num'>21%</span> 要繳的稅也比較多，所以少約 0.065，變約 0.215，少 <span class='num'>23.1%</span>。這 0.065 裡，帳上的稅收益本身只占每股約 0.008，其餘約 0.057 是假設照 <span class='num'>21%</span> 繳稅多出來的稅。</li>
+<li><strong class='leadin'>會不會再有，公司沒說：</strong>季報和法說會都只說這季為什麼稅是負的，沒說下一季會不會再有；季報也沒拆出這季用掉多少以前虧損留下的抵稅額度。這筆好處的大小，要看員工什麼時候賣股、解鎖時股價多少，算不出來。</li>
+<li><strong class='leadin'>本業也在變好：</strong>拿掉稅，營業利益（營收扣掉成本和營業費用後的獲利）從去年同季虧 <span class='num'>406.6 萬美元</span>，變成賺 604.7 萬。營收是去年同季的三倍，營業費用只多 <span class='num'>23.5%</span>，多出來的毛利大多變成利潤。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、帳上賺了錢，為什麼現金還在流出？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>錢卡在客戶還沒付的帳款和替 AI 訂單先買的零件，這季自由現金流負 <span class='num'>310 萬美元</span>；不是缺錢，但兩家客戶占七成多、訂單能取消，存貨押得越多，客戶一延後傷越大。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賺 718 萬，現金卻流出：</strong>帳面淨利 <span class='num'>718.1 萬美元</span>，自由現金流（營業賺進的現金減掉買設備的錢，也就是真正收進口袋的錢）卻是負 310.3 萬。去年同季是負 167.3 萬。</li>
+<li><strong class='leadin'>錢卡在兩個地方：</strong>現金流量表上，應收帳款（已出貨、客戶還沒付的錢）吃掉 <span class='num'>1,068.6 萬美元</span>，存貨吃掉 903.7 萬。財務長說是替預期的 AI 量產需求先買要等很久才到貨的零件。存貨 5,312 萬，是這季營業成本（做出這季賣掉的機台和耗材花的錢）的 <span class='num'>3.1 倍</span>；其中 3,753.4 萬是原料和組件，成品只有 96.9 萬。</li>
+<li><strong class='leadin'>還有兩筆不算在自由現金流裡的出口：</strong>員工的股票解鎖時要繳稅，公司先扣下一部分股票、替員工付稅，這季付了 <span class='num'>447.4 萬美元</span>。2026 年 6 月過渡月，自由現金流又是負 381.6 萬。</li>
+<li><strong class='leadin'>不是缺錢：</strong>9 月 25 日現金 <span class='num'>1.049 億美元</span>，零借款。最近四季自由現金流合計負 680.6 萬，平均每季燒約 170 萬，照這個速度現金夠用 61 季以上。就算每季再替員工付 447 萬的稅，也還能撐約 17 季。</li>
+<li><strong class='leadin'>真正的風險是押在少數客戶：</strong>這季最大客戶占營收 <span class='num'>47.5%</span>，第二大占 <span class='num'>25.1%</span>，去年同季都占不到一成，公司沒說是誰。公司沒揭露多少存貨是替這兩家備的；但大客戶一延後，替 AI 量產先買的零件就有賣不掉、要打折的風險。</li>
+<li><strong class='leadin'>法說會沒人問：</strong>六位分析師沒有一位問自由現金流為什麼是負的、存貨會不會賣不掉、兩家客戶占七成多怎麼辦。這幾件得自己盯。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <p class='lead-para'>（第四階段就是算合理價。）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>核對獲利預估：</strong>2027 年度（2026 年 6 月底到 2027 年 6 月底）公司營收目標 <span class='num'>1.5 億美元</span>；分析師共識到 2026 年 12 月 8 日是營收 <span class='num'>1.5045 億</span>、調整後每股盈餘 <span class='num'>1.00 美元</span>，和目標差 <span class='num'>1%</span> 內（第 1 題）。這個共識有沒有照正常稅率算，查了三個分析師預估網站，都只公布平均值，查不到。</li>
+<li><strong class='leadin'>合理價中間值往便宜調的候選理由：</strong>照 <span class='num'>21%</span> 稅率試算，調整後每股盈餘會少約兩成三；這季稅率遠低於正常，會不會再有公司沒說（第 2 題）。</li>
+<li><strong class='leadin'>風險變大：</strong>兩家客戶占這季營收 <span class='num'>72.6%</span>，存貨押了 <span class='num'>5,312 萬美元</span>，訂單可以付違約金取消（第 3 題）。</li>
+<li><strong class='leadin'>現金、借款和股數：</strong>現金 <span class='num'>1.049 億美元</span>、零借款；流通股 32,794,791 股（2026 年 11 月 2 日，季報封面）。公司 2026 年 7 月 27 日已向證管會登記好自動生效的增資文件，之後要賣新股不用等證管會審，每次補一份寫明金額和價格的說明書就能賣；到 2026 年 12 月 9 日還沒用。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>營收：</strong>第二季（2026 年 9 月底到 12 月 25 日）營收低於第一季的 <span class='num'>3,300.7 萬美元</span>，就和執行長說的「一季比一季高」對不上；但第一季有一部分是第二季提前出的貨，第二季持平也要聽公司怎麼解釋。分析師的第二季預估是 3,744 萬，照全年 <span class='num'>1.5 億</span>粗算，第二季做到這個數，後兩季每季要做 3,977.65 萬，比第一季多兩成。</li>
+<li><strong class='leadin'>毛利率：</strong>財務長說全年調整後毛利率大約在第一季 <span class='num'>48.5%</span> 上下 <span class='num'>0.5 個百分點</span>，第二季會比較低。全年毛利率要照各季營收加權。照財測粗算（第二季營收用共識 3,744 萬、全年 <span class='num'>1.5 億</span>、全年毛利率守 <span class='num'>48.0%</span>），第二季調整後毛利率低於約 <span class='num'>46.5%</span>，後兩季就要比第一季的 <span class='num'>48.5%</span> 還高。</li>
+<li><strong class='leadin'>訂單：</strong>第二季新訂單少於第二季營收（訂單出貨比低於 1），在沒有取消、改期的前提下，積壓訂單就會變少；第一季的訂單出貨比是 1.4。</li>
+<li><strong class='leadin'>現金：</strong>自由現金流仍是負的，而且存貨比第一季的 <span class='num'>5,312 萬美元</span>還多時，代表錢還卡在倉庫裡。</li>
+<li><strong class='leadin'>新大客戶：</strong>Aehr 說，一家同時做 AI 加速器（專門跑 AI 運算的晶片）、CPU（電腦的中央處理器）、網路晶片的大廠（公司沒點名），在台灣的晶圓級測試站 2027 年初安裝；看第二季法說會有沒有裝好、什麼時候決定量產。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>看不出是怕這份財報。財報隔天 Aehr 跑贏半導體指數約 <span class='num'>23.9 個百分點</span>；之後五週跌掉 <span class='num'>31.9%</span>，同期半導體指數跌 <span class='num'>13.9%</span>；期間公司沒有壞消息，跌得比晶片股兇的原因查不到公司自己的說法。</p>
+<p class='body-para'><strong class='leadin'>看多的人看到：</strong>營收比預期多約兩成，全年 <span class='num'>1.5 億美元</span>的目標後三季已有 <span class='num'>93%</span> 有單，公司還承認想保守一點；分析師的今年度每股盈餘共識從財報前 <span class='num'>0.75 美元</span>升到 1.00；矽光子客戶又多了 OpenLight 一家。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到：</strong>這季的超標有一部分是第二季的貨提前出；照 <span class='num'>21%</span> 稅率試算，調整後每股盈餘少約兩成三；現金還在流出，存貨堆到 <span class='num'>5,312 萬美元</span>；兩家客戶占七成多，訂單能付違約金取消。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在於：</strong>你相信 <span class='num'>1.093 億美元</span>的積壓訂單，會在 2027 年變成實實在在流進來的現金；還是把它看成隨時可能延後的訂單，股價只是跟著 AI 晶片股的情緒走。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、2028 年度每股 1.68 美元做…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>AEHR 快速看懂　重算合理價：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：AEHR_快速看懂_重算合理價_2026-12-10.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-10，股價用美東 2026-12-09 收盤 46.63 美元）</li><li>財年對照：Aehr 2027 會計年度是 2026 年 6 月底到 2027 年 6 月底，這次用的最新一季是 2026 年 6 月 27 日到 9 月 25 日（2027 年度第一季）；對手 AEM 會計年度就是日曆年，最新一季是 2026 年 7 到 9 月，比 Aehr 晚 5 天結束。</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Aehr 現價 <span class='num'>46.63 美元</span>（2026 年 12 月 9 日收盤）仍在過熱區，比中樞貴約六成，和上一版一樣。三區：便宜低於 <span class='num'>23.41 美元</span>、合理 23.41 到不到 35.11（中樞 29.26）、過熱 35.11 以上；前提是當景氣循環股，照自己正常年份的 <span class='num'>26.46 倍</span>本益比給價。三區比上一版高約 <span class='num'>5%</span>，因為未來四季獲利預估升到約 <span class='num'>1.11 美元</span>。目標價中位數 <span class='num'>120 美元</span>等於付 <span class='num'>109 倍</span>，市場若對，這三區偏低。這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>和 11 月 24 日那版比沒有換區，三個價位各上移 1.18、1.48、<span class='num'>1.77 美元</span>。分析師目標價中位數 <span class='num'>120 美元</span>，照 Aehr 自己的歷史合理價卻不到 <span class='num'>30 美元</span>，股價夾在中間，到底在賭什麼？</p>
+<p class='body-para'>先講幾個詞。Aehr Test Systems（代號 AEHR）是做晶片「老化測試」設備的美國公司：出廠前把晶片放進高溫高壓操一輪，挑出早壞的。本益比：股價除以每股一年賺多少，代表用今天的價格買，要幾年獲利才回本。每股盈餘：公司一年賺的錢平均分到每一股。分母：下面說的分母，是未來四季分析師預估的每股盈餘加總。中位數：一排數字由小排到大，站在正中間那個。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現價與市值：</strong>2026 年 12 月 9 日美東收盤 <span class='num'>46.63 美元</span>，市值（股價乘全部股數）約 <span class='num'>15.3 億美元</span>。</li>
+<li><strong class='leadin'>最近兩週大起大落：</strong>從 11 月 24 日收盤 <span class='num'>41.89 美元</span>算起漲 <span class='num'>11.3%</span>，但 10 個交易日有 <span class='num'>8 天</span>單日漲跌超過 <span class='num'>5%</span>。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>漲的日子：</strong>12 月 1 日漲 <span class='num'>16.5%</span>，是 OpenLight Photonics（設計矽光子晶片的公司）下了第一套晶圓級測試機訂單；另外 <span class='num'>4 天</span>是晶片股一起反彈，查了公司新聞稿、SEC 申報和新聞，沒有自己的消息。</li>
+<li><strong class='leadin'>12 月 4 日、7 日各跌約 <span class='num'>10%</span>：</strong>4 日盤中媒體報導輝達季報可能延後、OpenAI 營收停滯，輝達收盤後才正式通知延後；7 日是市場第一天消化那份通知。半導體指數（美國 30 家主要晶片股）兩天各跌 <span class='num'>6.4%</span> 和 <span class='num'>4.0%</span>。</li>
+<li><strong class='leadin'>12 月 8 日跌 <span class='num'>5.7%</span>：</strong>半導體指數只跌 <span class='num'>0.6%</span>，查了公司新聞、SEC 申報和當天新聞，找不到原因。</li>
+</ul>
+<li><strong class='leadin'>離高點很遠：</strong>比 2026 年 8 月 17 日收盤高點 <span class='num'>145.61 美元</span>低 <span class='num'>68.0%</span>。</li>
+<li><strong class='leadin'>現價在哪一區：</strong>過熱區，比過熱線 <span class='num'>35.11 美元</span>高 <span class='num'>32.8%</span>。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>先回答：</strong>兩邊量的不是同一段時間。目標價等於替未來四季獲利付 <span class='num'>109 倍</span>，Aehr 正常年份只拿到 13 到 <span class='num'>36 倍</span>。現價大約等於拿 2028 年度（2027 年 6 月底到 2028 年 6 月底）每股預估 <span class='num'>1.68 美元</span>付 <span class='num'>27.76 倍</span>，賭的是那一年做得到、到時市場還付接近中樞的倍數。</p>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>46.63 美元</span>在過熱區，比過熱線 35.11 高 <span class='num'>32.8%</span>、比中樞 29.26 高 <span class='num'>59.4%</span>，比便宜線 23.41 高 <span class='num'>99.2%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>23.41 美元</span>（低於 <span class='num'>21.17 倍</span>）</li>
+<li><strong class='leadin'>合理：</strong>23.41 到不到 <span class='num'>35.11 美元</span>（21.17 到不到 <span class='num'>31.75 倍</span>），中樞 <span class='num'>29.26 美元</span>（<span class='num'>26.46 倍</span>）；23.41 到不到 29.26 合理偏便宜，29.26 到不到 35.11 合理偏貴</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>35.11 美元</span>以上（<span class='num'>31.75 倍</span>以上）</li>
+<li><strong class='leadin'>用本益比量：</strong>最新一季已經賺錢，公司全年目標是調整後淨利（拿掉發給員工的股票獎勵這類不付現金的費用）至少占營收兩成。</li>
+<li><strong class='leadin'>分母約 <span class='num'>1.11 美元</span>：</strong>未來四季是 2026 年 10 月到 2027 年 9 月。前兩季是分析師平均預估，後兩季分析師只給全年，是用全年預估拆的。拆 2028 年度第一季時，先把這季的 <span class='num'>0.28 美元</span>換成正常稅率的約 0.21，免得把稅務好處也拆進去。現價是分母的 <span class='num'>42.18 倍</span>。</li>
+<li><strong class='leadin'>中位數 <span class='num'>26.46 倍</span>：</strong>Aehr 2022 到 2024 年度年底（每年 5 月底）預估本益比的中位數，照它算是 <span class='num'>29.26 美元</span>。2025、2026 年度預估獲利接近零，算出上百倍，不比。</li>
+<li><strong class='leadin'>便宜、過熱線：</strong>中樞上下各兩成，便宜線接近拿掉 2023 年碳化矽熱潮後的 <span class='num'>19.94 倍</span>，過熱線再往上就逼近熱潮時的 <span class='num'>35.70 倍</span>。</li>
+<li><strong class='leadin'>中樞不比中位數貴：</strong>半導體設備是景氣循環股（營收跟著產業景氣大起大落），中樞不該高於自己的歷年中位數，除非業務已經換了樣；AI 占營收約七成只有 2026 年度一年，證明不了。目標價換算約 <span class='num'>71 倍</span>、照 AEM 成長價換算約 <span class='num'>46 倍</span>都高很多，但目標價是 11 月 3 日股價 <span class='num'>65 美元</span>時訂的，AEM 預估也還沒反映 12 月的降評，不拿來抬中樞。</li>
+<li><strong class='leadin'>也不比中位數便宜：</strong>拿掉熱潮年只剩兩年，太少，其中 2022 年又碰上美國快速升息。</li>
+<li><strong class='leadin'>扣掉股票獎勵：</strong>這季股票獎勵占營收 <span class='num'>5.7%</span>，扣掉後現價約 <span class='num'>53.87 倍</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、2028 年度每股 1.68 美元做得到嗎？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現在不是獲利谷底剛回升，最能改變區位的是 2028 年度的獲利預估。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>不是谷底：</strong>分母約 <span class='num'>1.11 美元</span>，是近五個年度調整後每股盈餘中位數 0.42 的 <span class='num'>2.6 倍</span>。</li>
+<li><strong class='leadin'>要多少才不過熱：</strong>用今天的價格，未來四季每股要約 <span class='num'>1.47 美元</span>，現價才回到合理區；到 <span class='num'>1.76 美元</span>，現價才等於中樞。2028 年度預估 1.68 夠讓現價落在合理偏貴。</li>
+<li><strong class='leadin'>1.68 有兩個疑點：</strong>只有 4 位分析師，最低 1.44、最高 2.08；有沒有照正常稅率算，查了三個整理分析師預估的網站，都只公布平均值，查不到。另一個網站的 2028 年度四季加起來只有 <span class='num'>1.23 美元</span>。</li>
+<li><strong class='leadin'>最能推動它的事：</strong>一家大廠的台灣晶圓級測試站 2027 年 1 到 3 月看數據，量產下單才有理由再上修。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>一年後未來四季每股要賺約 <span class='num'>1.76 美元</span>，現價才算合理；就算最好情境，照自己歷史倍數也只到約 <span class='num'>35 美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>一年後市場只付中樞 <span class='num'>26.46 倍</span>，未來四季每股要 <span class='num'>1.76 美元</span>，比 2028 年度預估多 <span class='num'>4.9%</span>。用現金流反推市場要求的成長算不出來，因為近四季自由現金流（營業賺的現金減買設備的錢）是負的。</li>
+<li><strong class='leadin'>目標價在假設什麼：</strong>中位數 <span class='num'>120 美元</span>除以一年後四季預估是 <span class='num'>71.43 倍</span>（2029 年度查了兩個預估網站，只有 1 位分析師、數字不公開，用 2028 年度近似），等於假設 2028 年後還大幅成長、市場一直付 AI 熱門股的價錢。</li>
+<li><strong class='leadin'>最傷情境：</strong>下一次財報把 2027 年度營收目標從 <span class='num'>1.5 億美元</span>砍回 <span class='num'>1.3 億</span>以下（原區間下緣）。分母少約 <span class='num'>0.23 美元</span>，倍數回到 19.94 到 <span class='num'>26.46 倍</span>，股價約 17 到 <span class='num'>23 美元</span>。</li>
+<li><strong class='leadin'>最好情境：</strong>營收目標調高到 <span class='num'>1.7 億美元</span>以上，分母多約 0.23；倍數用不算熱潮年的歷史最高 <span class='num'>26.46 倍</span>，股價約 <span class='num'>35 美元</span>。</li>
+<li><strong class='leadin'>從現價算：</strong>回到中樞跌 <span class='num'>37.3%</span>，最好情境跌 <span class='num'>24.3%</span>，最傷跌 <span class='num'>50.2%</span> 到 <span class='num'>62.5%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2026 年 12 月 15 日：</strong>Aehr 參加紐約 NYC CEO Summit（一場投資人會議）。</li>
+<li><strong class='leadin'>2026 年 12 月 25 日：</strong>第二季結束；財報日公司還沒公布，第三方估 2027 年 1 月 6 日到 2 月 4 日。全年營收目標砍到 <span class='num'>1.3 億美元</span>以下是最傷情境，調到 <span class='num'>1.7 億</span>以上是最好情境。</li>
+<li><strong class='leadin'>2027 年 1 到 3 月：</strong>新大客戶台灣測試站看數據，之後幾個月內決定量產。</li>
+<li><strong class='leadin'>2027 年 2 月下旬：</strong>AEM 公布全年財報和 2027 年目標。</li>
+<li><strong class='leadin'>未定：</strong>中國專利二審判決；Cohu（美國測試設備商）告 AEM 竊取控溫技術的官司。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到：</strong>照 AEM 每 <span class='num'>1%</span> 成長付的價，Aehr 可值約 <span class='num'>46 倍</span>，比現價的 <span class='num'>42 倍</span>還高；新大客戶量產就會再上修。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到：</strong>照自己正常年份的倍數，最好情境也只到約 <span class='num'>35 美元</span>；1.68 只有 4 位分析師撐；AEM 12 月 9 日因券商說 Advantest（日本測試設備大廠）新機會搶市占，一天跌 <span class='num'>14%</span>，同一塊生意的倍數在縮。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>2028 年度的 <span class='num'>1.68 美元</span>穩不穩。第一個數字在下一次財報的全年營收目標和新訂單，第一個答案在 2027 年 1 到 3 月新大客戶的測試站數據。這是海選用的粗估，不是買點。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>AEHR 快速看懂：追蹤清單（共 11 項）</h1>
+        <div class="source-chip">來源：AEHR_快速看懂追蹤清單_2026-11-24.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">專利訴訟</span>
+              <h2>1. 中國專利二審（Aehr 告聯訊儀器／NEXUSTEST）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-24</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>兩項專利各有一部分請求範圍已被國家知識產權局宣告無效，蘇州一審駁回 Aehr；最高人民法院 2026-10-20 開了專利有效性二審庭，還沒判，另一項專利北京一審未結</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>晶圓級老化測試（FOX-XP）在中國的專利保護</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第四動（官司）、第二動（競爭）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">中國對手</span>
+              <h2>2. 聯訊儀器（NEXUSTEST）新機與跨進 AI 或光晶片</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-24</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>晶圓級新機 WLBI3810 2026 上半年已交客戶，研發只寫碳化矽；另賣光晶片老化測試機，對國際大廠出貨持續增長</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>晶圓級老化測試（最大戰場）、矽光子客戶</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第二動（競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">封裝級競爭</span>
+              <h2>3. AEM 老化測試機訂單與日月光通路</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-24</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>AMPS 積壓訂單超過 <span class='num'>4.5 億</span>新幣（2026-11-11），日月光已入股，AEM 正透過日月光爭取雲端巨頭自研晶片；2027 年目標預計 2027 年 2 月下旬全年財報公布</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>封裝級老化測試（Sonoma）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第二動（競爭）、第一動（客戶得失）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">對手訴訟</span>
+              <h2>4. Advantest 告 AEM 專利案</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-24</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>美國加州南區聯邦地院，原告修正訴狀後 AEM 再聲請駁回、待裁；AEM 2026-10-04 向美國專利局提兩件專利無效審查</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>AEM 的熱控技術，間接影響封裝級競爭</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第二動（競爭）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">新大客戶量產</span>
+              <h2>5. 新大客戶要不要從封裝級改用晶圓級</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-09 第三階段重寫（安裝時程照逐字稿更正）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>FOX-XP 測試站 2027 年初裝在台灣委外封測廠，執行長說和原本想的差不到約 <span class='num'>30 天</span>、大致照計畫；雙方寫明驗收標準的工作說明書幾乎定稿，測試站會用新的單顆晶片控溫功能（DITC），大概 2027 年 1 到 3 月看得到數據，裝好後幾個月內決定量產</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>晶圓級 AI 老化測試，是 Aehr 對兩家對手唯一明顯的優勢</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動（大合約、客戶得失）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">記憶體拓展</span>
+              <h2>6. 記憶體老化測試機會（HBM 最底層邏輯晶片、NAND 快閃記憶體）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-24 第三階段</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>執行長說 HBM 最底層的邏輯晶片可能需要先做晶圓級老化測試；NAND 的機會比預期慢；兩者都沒給訂單或時程</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>晶圓級老化測試（FOX-XP）跨進記憶體</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動（大合約、客戶得失）、第二動（產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">矽光子／CPO</span>
+              <h2>7. 共同封裝光學帶動的矽光子測試需求</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-12-01 公司宣布第一個點名的矽光子量產客戶 OpenLight Photonics 下單一整套 FOX-XP（一台可同時測 9 片晶圓，含全套 WaferPak 接觸器），2027 年 4 到 6 月裝在 OpenLight 廠，沒寫金額；OpenLight 是授權模式，之後要看它的客戶與授權廠會不會跟著下單</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>晶圓級老化測試、光通訊客戶</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動（營收、客戶得失）、第二動（產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">增資稀釋</span>
+              <h2>8. 自動貨架登記（S-3ASR）與增資</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-11-28</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>公司 2026-07-27 提交自動貨架登記（可隨時發行股票或債券），2026-11-28 查 EDGAR 之後沒有 424B 發行說明書，沒有已定價的增資</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>股數、現金</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第四動（融資）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">對手訴訟</span>
+              <h2>9. Cohu 告 AEM 竊取營業秘密</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>美國測試設備商 Cohu 與子公司 Delta Design 2026-11-24 在加州南區聯邦地院控告 AEM、三家子公司和 AEM 執行長等三名前員工，說他們拿走控溫技術的營業秘密，要求賠償、禁制令，並要拿走 AEM 三個專利家族；AEM 11-30 公告說沒道理、會抗辯、維持全年財測，當天股價跌 <span class='num'>10.8%</span>；Maybank 估訴訟費約 2,000 萬新幣，把 AEM 2027、2028 年度獲利預估各降 <span class='num'>6.4%</span>、<span class='num'>5.2%</span></div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>AEM 的熱控技術與專利（封裝級老化測試的主要對手）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第二動（競爭）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">對手募資</span>
+              <h2>10. 聯訊儀器（NEXUSTEST 母公司）到香港發 H 股</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第二階段問答 2026-12-09</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-10-17 宣布籌劃發 H 股到香港上市，11-02 股東會審議，發行規模與時間未公布；另取得工商銀行最多 <span class='num'>1.35 億人民幣</span>回購專項貸款承諾（2026-11-17）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>晶圓級老化測試（碳化矽）對手的資金與降價本錢</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第二動（競爭）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">同業降評</span>
+              <h2>11. Advantest 新機搶 AEM 市占（Jefferies 降評）</h2>
+            </div>
+            <span class='upd-chip'>更新：重算合理價 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Jefferies 2026-12-08 把 AEM 從買進降為持有、目標價 13.20 降到 6.40 新幣，理由是 Advantest 新系統（6037）來搶 AI 測試市占和 Cohu 官司；AEM 隔天跌 <span class='num'>13.9%</span> 到 5.00 新幣，預估本益比剩 <span class='num'>13.5 倍</span>；分析師共識還沒跟著改</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>封裝級老化與開機實測的競爭、Aehr 對照用的同業倍數</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第二動（競爭）</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>AEHR 快速看懂：待查疑問清單（共 40 題）</h1>
+        <div class="source-chip">來源：AEHR_快速看懂疑問_2026-11-24.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 40 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (40)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">一、會影響結論的 (5)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">二、只能暫用替代數字或資料對不起來的 (4)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">三、稀釋與股東權益 (3)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">四、業務、競爭與官司 (8)</button><button class="filter-pill" onclick="filterQA('qag-4', this)">五、第三階段新增（最新一季財報） (8)</button><button class="filter-pill" onclick="filterQA('qag-5', this)">六、第四階段新增（合理價） (5)</button><button class="filter-pill" onclick="filterQA('qag-6', this)">七、第三階段重寫新增（2026-12-09） (2)</button><button class="filter-pill" onclick="filterQA('qag-7', this)">八、重算合理價新增（2026-12-10） (3)</button><button class="filter-pill" onclick="filterQA('qag-8', this)">九、Gemini 壓測回饋新增（2026-12-12） (2)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【一、會影響結論的】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text">1. 前兩大客戶是誰、各在哪個業務？2027 年度第一季最大客戶占營收 <span class='num'>47.5%</span>、第二大 <span class='num'>25.1%</span>，合計 <span class='num'>72.6%</span>（出處：10-Q 附註 Concentration，2026-11-06 申報；自算 47.5＋25.1）。公司只說最大 AI 處理器客戶用晶圓級 FOX-XP（出處：2026 年報股東信 2026-09-03、2026-02-26 與 2026-08-12 新聞稿），封裝級 Sonoma 客戶是「全球最大的雲端業者之一」（出處：2026 年報股東信、Q4 法說會 2026-07-14），兩家都沒點名；查了 Q1 新聞稿、Q4 與 Q1 法說會、Charles &amp; Kwok 2026-10-22 報告，都沒點名。查到公司或可靠多家報導把客戶 A／B 對到具體公司與業務，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text">2. 積壓訂單有多少真的能變營收？截至 2026-11-01 積壓訂單 <span class='num'>1.093 億美元</span>（出處：Q1 新聞稿 2026-11-02）；10-K 風險因素寫多數訂單客戶付少量違約金就能取消或延後（出處：10-K 2026-07-27）。要查到不可取消或有實質違約金的比例，或管理層對取消風險的說法，才算解決。<div class='qa-note'>補充（快速看懂第三階段 2026-11-24）：執行長說有效積壓訂單 <span class='num'>1.093 億</span>大致排在今年度出貨，占後三季要做的 <span class='num'>1.17 億</span>的 <span class='num'>93%</span>（出處：Q1 法說會執行長回答 Lake Street；自算 109.3÷117）；剩餘履約義務 10-Q 只寫一年以上服務合約不重要（出處：10-Q 營收附註 Remaining performance obligations）；法說問答沒有分析師問能不能取消。還沒解決。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text">3. 全年目標只差約 <span class='num'>800 萬美元</span>新訂單，第二季新訂單有沒有補上？2027 年度目標營收 <span class='num'>1.5 億美元</span>（出處：Q1 新聞稿）；自算：<span class='num'>1.5 億</span>－第一季 3,300 萬＝<span class='num'>1.17 億</span>，<span class='num'>1.17 億</span>－積壓 <span class='num'>1.093 億</span>＝約 770 萬。看第二季財報的新訂單與財測是否維持（下次財報 StockAnalysis 預估 2027-01-07，公司未公布，2026-11-24 查）。<div class='qa-note'>補充（快速看懂第三階段 2026-11-24）：第二季新訂單還沒公布，未解決。下次財報日更正：第二季季底 2026-12-25（出處：10-Q 會計年度說明，依每季 13 週推算），本季季底到公布隔 <span class='num'>38 天</span>（自算 9-25 到 11-02）；第三方估計 2027-01-07（StockAnalysis）、2027-01-14（MarketBeat）、2027-02-03（Quartr），公司未公布（出處：Aehr 官網 IR 頁 2026-11-24 查）。第二季共識營收 3,770 萬、每股 0.18（出處：bigearnings.ai 2026-11-17 更新）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>4. 第二季毛利率會掉多少？最新一季帳面毛利率 <span class='num'>47.5%</span>（出處：</strong>Q1 新聞稿，自算 15,663÷33,007）；財務長說下一季大量出貨 Sonoma 會比這季低、全年大約在第一季水準上下 <span class='num'>0.5 個百分點</span>（出處：Q1 法說會 2026-11-02，Motley Fool 第三方逐字稿）。第二季實際毛利率出來、和全年說法對得起來，才算解決。<div class='qa-note'>補充（快速看懂第三階段 2026-11-24）：調整後毛利率四季 <span class='num'>29.8%</span>、<span class='num'>36.5%</span>、<span class='num'>44.7%</span>、<span class='num'>48.5%</span>（自算見第三階段全文出處第 3 題）；財務長回答 Jefferies 只說第二季會比這季低、沒給數字（出處：Q1 法說會）。未解決。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text">5. 新大客戶的 FOX-XP 測試站何時裝好、何時決定量產？公司說 2027 年初裝在台灣委外封測廠、裝好後幾個月內決定（出處：Q1 新聞稿）；執行長說安裝比原想晚約 <span class='num'>30 天</span>（出處：Q1 法說會回答 Oppenheimer）；每 100 萬顆 AI 加速器需要 5 到 10 台、相當於 3,500 萬到 <span class='num'>7,000 萬美元</span>營收（出處：Q1 法說會執行長）。公司公布安裝完成與量產訂單，才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【二、只能暫用替代數字或資料對不起來的】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>6. 終端市場比例對不起來：</strong>股東信 AI 約 <span class='num'>71%</span>、光通訊約 <span class='num'>20%</span>（出處：2026 年報股東信），10-K 寫電動車與功率半導體 <span class='num'>17%</span>（出處：10-K ESG 段），自算合計 <span class='num'>108%</span>。查到同一口徑、加起來 <span class='num'>100%</span> 的 2026 年度終端市場拆分，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7. 機台與耗材各自的毛利率：</strong>公司沒揭露（查了 10-K、10-Q、Q1 新聞稿與法說會）。要拿到分類毛利率或管理層給的區間，才能判斷 Sonoma 比重升高對毛利率拉低多少。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8. 不可取消採購承諾的金額：</strong>10-Q 附註 6 只寫有不可取消採購單、沒寫金額；10-K 附註 9 只寫一年以上的部分不重要。存貨 <span class='num'>5,312 萬美元</span>（出處：Q1 新聞稿資產負債表 53,120 千）。查到承諾金額，才能判斷大客戶延後時的存貨與承諾損失風險。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>9. 平均售價與漲價能力：</strong>公司沒揭露單價；只有執行長估 AI 用 FOX 系統一台含耗材約 <span class='num'>670 萬美元</span>以上（出處：Q1 法說會「<span class='num'>$6.7</span>-plus million」）；10-K Competition 寫較不先進產品有價格競爭。查到各代機台售價或價格調整說法，才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【三、稀釋與股東權益】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text">10. 會不會再增資？2025-11 到 2026-04 四次 ATM 合計毛額約 <span class='num'>1 億美元</span>、1,942,653 股，額度已用完（出處：10-K 附註 10，自算股數加總）；加權平均基本股數 2,992.3 萬 → <span class='num'>3,261.9 萬股</span>，多 <span class='num'>9.0%</span>（出處：Q1 新聞稿損益表，自算）；到 2026-11-19 SEC 申報清單沒有 S-3 或 424B（出處：SEC EDGAR submissions，2026-11-24 查）。之後每季查申報清單，看到新的增資申報或確認一年內沒有，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11. 委託書沒讀的三件事：</strong>內部人質押、關係人交易細節、接班計畫（10-K、10-Q 未見關係人交易；接班計畫查了 10-K 與公司官網都查不到）。完整研究讀委託書（DEF 14A）後補上。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12. 內部人一年賣約 <span class='num'>6,040 萬美元</span>、市場買進 0：</strong>合計 693,893 股；執行長 192,824 股、約 <span class='num'>1,602 萬美元</span>，多集中在 2026 年 8 月（出處：使用者附檔 AEHR_insider_2025-11-07_2026-11-07.txt，取自 SEC Form 4；AEHR_ibnews 檔 2026-08-04 至 08-18）。要查各筆是不是 10b5-1 預先排定計畫、還是自行決定賣出（看 Form 4 註腳），才算解決。<div class='qa-note'>補充（快速看懂第三階段 2026-11-24）：近六個月（交易日 2026-05-23 以後）拆開：繳稅代扣（代碼 F）71,626 股、<span class='num'>5,952,378 美元</span>；其他賣出（代碼 S）155,469 股、<span class='num'>18,947,231 美元</span>，19 筆，2026-07-16 至 08-17，每股 82.13 至 143.77；Form 4 的 10b5-1 勾選與註腳都沒有；市場買進 0（出處：使用者附檔 AEHR/AEHR_insider_2025-11-07_2026-11-07.txt，取自 SEC Form 4 XML；自算）。10-Q Item 5 寫第一季無董監事新設或終止 10b5-1 計畫。六個月內的部分已查；一年合計 6,040 萬裡更早的那幾筆還沒逐筆拆。</div></span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【四、業務、競爭與官司】 <span class="count-chip">8 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>13. 晶圓級對手 NEXUSTEST 的規模與財務：</strong>未上市，財務查不到（出處：Q4 法說會 2026-07-14 說明前身 Semight、改在馬來西亞註冊）。找到它的營收、客戶或市占的可靠來源，才算解決。<div class='qa-note'>已查（快速看懂第二階段 2026-11-24）：第一階段寫「未上市、財務查不到」有誤。NEXUSTEST 是蘇州聯訊儀器（上海科創板 688808，2026-04-24 上市）的馬來西亞、新加坡子公司（出處：聯訊 2026 半年報子公司名單，2026-08-27）。聯訊晶圓級老化系統營收 2023 年 3,312 萬、2024 年 14,609 萬、2025 年 1–9 月 8,542 萬人民幣，約占主營收入 <span class='num'>10.7%</span>；毛利率 <span class='num'>71.71%</span>、<span class='num'>71.22%</span>、<span class='num'>63.12%</span>（出處：招股書 2026-04-20，自算占比）；中國碳化矽晶圓級老化測試市場 2024 年聯訊占 <span class='num'>43.6%</span>（出處：招股書引 Frost &amp; Sullivan）。整家公司 2026 前九個月營收 <span class='num'>40.43 億人民幣</span>、年增 <span class='num'>401.91%</span>（出處：三季報 2026-10-30）。三份文件存在 AEHR/對手/。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>14. 中國專利官司：</strong>2024-10-16 在中國提告（出處：10-K 附註 9）；2025 年 12 月蘇州法院一審以證據不足駁回、上訴中；2026-10-20 最高人民法院專利有效性二審開庭、未判（出處：10-Q 附註 6）。判決出來才算解決。<div class='qa-note'>補充（快速看懂第二階段 2026-11-24）：國家知識產權局 2025-05-28 宣告 ZL201310159573.4 權利要求 1–39、52–77、91–93 無效，2025-07-16 宣告 ZL200880018734.5 權利要求 18–52 無效；北京知識產權法院 2026-05-27 駁回 Aehr 起訴、維持第 587724 號無效決定（出處：聯訊 2026 半年報訴訟段）；Aehr 說北京一審部分有利、部分不利（出處：10-Q 附註 6）。每案求償 500 萬人民幣（出處：聯訊半年報）。還沒解決：最高人民法院二審判決、另一項專利的北京一審。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text">15. AEM 和 Aehr 有沒有在同一家客戶正面搶單？AEM 主要客戶是一家沒有晶圓廠的 AI/HPC 晶片公司（AEM 沒點名）；AEM 測試設備部門占 2026 年前九個月營收 <span class='num'>75.3%</span>（出處：AEM 2026-11-11 第三季業務更新與 2026 上半年財報）。查到兩家客戶重疊或丟單、搶單報導，才算解決（第二階段對手比較可先查）。<div class='qa-note'>已查一部分（快速看懂第二階段 2026-11-24）：查了 Aehr 10-K、10-Q、Q1／Q4 法說會，AEM 年報、上半年報、Q3 新聞稿與簡報，和 Seeking Alpha、Sherwood、Nextinsight、Business Times 新聞，兩家都沒點名 AI 客戶，沒找到正面搶單報導。AEM 最大客戶媒體普遍說是 AMD、另一家是英特爾，AEM 沒證實（出處：Nextinsight 2026-11、iFAST）。還沒解決，仍待有可靠來源對到同一客戶。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text">16. 毛利率回升有多少是可以持續的？四季帳面毛利率 <span class='num'>25.7%</span>、<span class='num'>32.7%</span>、<span class='num'>42.6%</span>、<span class='num'>47.5%</span>（出處：10-K、Q4 新聞稿、Q1 新聞稿，自算見全文 TXT 出處第 3 題）；公司說原因是量大攤薄固定成本與產品組合（出處：10-Q MD&amp;A Gross Margin）。看第二、三季在 Sonoma 比重升高時毛利率守不守得住，才算解決。<div class='qa-note'>補充（快速看懂第三階段 2026-11-24）：調整後毛利率同期 <span class='num'>29.8%</span>、<span class='num'>36.5%</span>、<span class='num'>44.7%</span>、<span class='num'>48.5%</span>（自算見第三階段全文出處第 3 題）；去年同季含搭售第三方探針機拉低毛利（出處：10-Q MD&amp;A Gross Margin、Q1 法說會財務長）；財務長說全年毛利率在第一季上下 <span class='num'>0.5 個百分點</span>、第二季較低（出處：Q1 法說會）。仍待第二、三季實際數字。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text">17. AEM 封裝級老化測試機的訂單有多少是 AI 老化測試、多少是開機實測（SLT）？AMPS 積壓訂單超過 <span class='num'>4.5 億</span>新幣、預計兩季到兩季半出完（出處：AEM 第三季業務更新新聞稿 2026-11-11）；AEM 沒拆老化測試和 SLT。要查到拆分，或 AEM 說明老化測試機型（AMPS-BI）的出貨量，才能判斷 Sonoma 面對的真正對手規模。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text">18. 聯訊（NEXUSTEST）會不會把晶圓級老化測試機做到 AI 處理器或光晶片？目前研發計畫只寫碳化矽（出處：聯訊 2026 半年報在研項目）；它另賣 CoC 光晶片老化測試系統，說對國際頭部用戶出貨持續增長（出處：同半年報）。看 2026 年報（2027 年 4 月底前）有沒有新的晶圓級研發項目或客戶，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19. 安森美同時是 Aehr 碳化矽最大客戶和聯訊功率測試設備客戶（出處：</strong>聯訊 2026 半年報客戶名單；Aehr 執行長 2026-01 說法見第一階段出處），安森美向聯訊買的是晶圓級老化系統還是分選測試？查到安森美採購聯訊晶圓級機台的證據或否認，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text">20. Advantest 告 AEM 專利案（美國加州南區聯邦地院 3:25-cv-02604）：2026-06-29 原告訴狀被駁回但准修改，AEM 9-22 再聲請駁回待裁；AEM 2026-10-04 提 IPR2027-00005／00006（出處：AEM SGX 公告 2026-10、patentlitigator.com）。法院裁定或專利局決定是否受理 IPR，才算解決；影響 AEM 熱控技術能否繼續賣，間接影響 Aehr 封裝級的競爭。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-4">
+          <h2>【五、第三階段新增（最新一季財報）】 <span class="count-chip">8 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text">21. 稅率正常化後每股盈餘剩多少？2027 年度第一季稅前 6,927 千、所得稅收益 254 千、有效稅率 −<span class='num'>3.7%</span>，原因是員工提早賣出認股權買到的股票、限制型股票解鎖時的超額抵稅（出處：10-Q 所得稅附註、Q1 法說會財務長）。自算：照 <span class='num'>21%</span>，6,927×<span class='num'>21%</span>＋254＝1,709 千，÷稀釋股數 33,520 千＝每股約 0.05；調整後稅前 9,103×0.79÷33,520＝0.215（自算）。要查公司對全年有效稅率的說法，或第二季實際稅率，才算解決。<div class='qa-note'>補充（Gemini 壓測回饋 2026-12-12）：2026-05-29 聯邦虧損扣抵約 <span class='num'>5,150 萬美元</span>（其中 3,810 萬無期限、用時受應稅所得 <span class='num'>80%</span> 上限），2026 年度實付所得稅 <span class='num'>6 萬美元</span>（出處：10-K 所得稅附註、現金流量表補充資訊）。帳上稅率仍照正常算，扣抵影響的是現金稅，不改本益比分母；看之後各季實付稅金和有效稅率，才算解決。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22. 遞延所得稅資產 25,120 千會不會要提列備抵？（出處：</strong>Q1 新聞稿資產負債表；10-Q MD&amp;A 關鍵會計估計段寫持續虧損時可能提列）。看之後各季稅率與 10-K 評價備抵說明，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text">23. 利潤指引為什麼換算法？2026-07 給的是調整後稅前淨利率 <span class='num'>18%</span> 到 <span class='num'>22%</span>（出處：Q4 新聞稿、Q4 法說會），這次改成調整後稅後淨利至少 <span class='num'>20%</span>（出處：Q1 新聞稿）；自算 <span class='num'>20%</span>÷0.79＝稅前約 <span class='num'>25.3%</span>。全年下限 150×<span class='num'>20%</span>＝30.0 百萬，減第一季 9.357 百萬＝20.643 百萬，÷後三季營收 117 百萬＝<span class='num'>17.6%</span>（自算）。公司沒解釋，分析師也沒問。查到管理層說明，或下一季指引口徑，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text">24. 新大客戶 A、B 是誰，和去年同季 C、D、E 什麼關係？本季 A <span class='num'>47.5%</span>、B <span class='num'>25.1%</span>；去年同季 C <span class='num'>42.6%</span>、D <span class='num'>21.8%</span>、E <span class='num'>11.6%</span>，本季都不到一成（出處：10-Q 附註 Concentration）。和第 1 題相關；要查舊客戶（碳化矽與光通訊客戶）是暫停還是流失，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text">25. 存貨 53,120 千是這季營業成本 17,344 千的 <span class='num'>3.1 倍</span>（出處：Q1 新聞稿；自算），財務長說是替 AI 訂單先買長交期零件（出處：Q1 法說會）。下一季存貨有沒有隨出貨下降、有沒有跌價損失，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>26. 現金流出幾個看漏的口：</strong>改會計年度多出來的 6 月過渡月，自由現金流 −3,812−4＝−3,816 千；本季替員工代扣稅收回股票付 4,474 千；現金含受限 116,508 → 105,052 千（出處：Q1 新聞稿現金流量表；自算）。看第二季自由現金流轉正沒有、代扣稅金額，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>27. 去年同季調整後營業費用說法對不上：</strong>新聞稿調節表 5,949 千、年增 <span class='num'>31%</span>（自算 7,801÷5,949−1），財務長口頭說 570 萬、年增 <span class='num'>36%</span>（出處：Q1 新聞稿調節表、Q1 法說會）。目前以表格為準；查到公司更正或 10-Q 口徑說明才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>28. 耗材（接觸器與測試板）占比說法對不上：</strong>財務長回答 Lake Street 時說過「in the 20s」「<span class='num'>29%</span>」「33. <span class='num'>30%</span>」幾個數字（出處：Q1 法說會）；自算 10-K 2026 年度接觸器 14,887÷50,001＝<span class='num'>29.8%</span>；本季 13,489÷33,007＝<span class='num'>40.9%</span>（出處：10-Q 營收附註；自算）。查到公司統一口徑才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-5">
+          <h2>【六、第四階段新增（合理價）】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>29. 下一年度共識各家差很多：</strong>2028 會計年度每股盈餘 Yahoo 1.68（4 位，最低 1.44、最高 2.08；<span class='num'>7 天</span>前還是 1.38），營收 Yahoo <span class='num'>2.299 億</span>（最高 <span class='num'>2.8025 億</span>）、S&amp;P <span class='num'>2.025 億</span>（出處：Yahoo Analysis 頁、StockAnalysis Forecast 頁，2026-11-23 讀）；BusinessQuant 2028 年度四季每股合計 0.32＋0.35＋0.30＋0.38＝1.35（自算，出處：BusinessQuant Estimates 頁 2026-11-19 資料）。要查到是哪家券商在 11-16 到 11-23 之間上調、依據是什麼（例如新大客戶量產假設），各站共識收斂到一成內，才算解決。<div class='qa-note'>已查一部分（重算合理價 2026-12-10）：2028 年度每股共識 Finabase 1.68（4 位，1.44 到 2.08）、StockAnalysis 同數；BusinessQuant 2028 年度四季加總只有 1.23（0.34、0.28、0.29、0.32），在 Finabase 區間外，本次後兩季改用 Finabase 年度共識拆季。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text">30. 2028 年度之後還長不長？BusinessQuant 逐季營收 2028 年度四季 46.96、53.91、50.51、51.94 百萬，幾乎持平（出處：BusinessQuant 2026-11-19）；2029 會計年度全年共識 StockAnalysis 要付費、Yahoo 沒有，查不到。查到 2029 年度營收與每股盈餘共識，才能判斷高成長是一次跳升還是延續。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-31">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-31" onchange="toggleQA('q-31', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>31. AEM 的最新共識：</strong>S&amp;P 的 2026、2027 年每股盈餘 0.31、0.39 新幣是 2026-10-20 版，早於 11-11 公司把 2026 年目標上調到 30 至 33 分（出處：StockAnalysis SGX:AWX Forecast 頁、AEM 2026-11-11 新聞稿）；iFAST 自估 2027 年 0.3523（出處：FSM Global 2026-11-06）。查到 11-11 以後的共識，才能確認 AEM 約 16 到 <span class='num'>17 倍</span>的對照倍數。<div class='qa-note'>補充（重算合理價 2026-12-10）：StockAnalysis SGX:AWX 2026-12-09 預估本益比 <span class='num'>13.50 倍</span>，S&amp;P 預估仍是 2026-10-20 版；2026-12-08 Jefferies 降為持有、目標 13.20 → 6.40 新幣，隔天股價跌 <span class='num'>13.9%</span>（Straits Times 2026-12-09）。降評後的新共識見第 36 題。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-32">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-32" onchange="toggleQA('q-32', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>32. 歷年調整後每股盈餘：</strong>StockAnalysis 只有 2026 年度 0.03，2022 至 2025 年度空白，正常化檢查改用帳面每股 0.34、0.50、1.12、−0.13、−0.23（出處：StockAnalysis Financials 頁，S&amp;P）。2024 年度帳面 1.12 含大額遞延稅資產迴轉（未核對金額）。查到各年調整後每股盈餘，才算解決。<div class='qa-note'>已查（重算合理價 2026-12-10）：BusinessQuant 年度 Reported 欄 2022 至 2026 年度調整後每股 0.42、0.59、0.85、0.15、0.03，中位數 0.42（2025、2026 年度和 Q4 新聞稿調節表一致）；谷底檢查改用這組，不適用。2024 年度帳面數的遞延稅迴轉金額仍未核對。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-33">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-33" onchange="toggleQA('q-33', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>33. 本益比主尺的分母口徑：</strong>未來四季共識 1.05 用 Yahoo 前兩季（0.22、0.24）加 BusinessQuant 後兩季（0.27、0.32）；第二季隱含淨利率約 <span class='num'>19.7%</span>（自算 0.22×33,520 千÷37,440 千）。要確認分析師用的稅率（正常 <span class='num'>21%</span> 左右還是延續第一季的負稅率），看第二季實際稅率或公司全年稅率說法（和第 21 題相關），才算解決。<div class='qa-note'>補充（重算合理價 2026-12-10）：本次分母改用 Finabase 快取逐季（0.21833、0.246）＋年度拆季，合計 1.105618；第二季隱含淨利率 <span class='num'>19.5%</span>（自算 0.21833 × 33.52 ÷ 37.44），低於第一季照 <span class='num'>21%</span> 稅率試算的 <span class='num'>21.8%</span>，看不出延續負稅率，但各站仍查不到稅率口徑。</div></span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-6">
+          <h2>【七、第三階段重寫新增（2026-12-09）】 <span class="count-chip">2 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-34">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-34" onchange="toggleQA('q-34', this.checked)" />
+                <span class="qa-text">34. 第一季超標有多少是第二季提前出的貨？執行長說季度進行約一個月後客戶要求把排在第二季的貨提前出（出處：Q1 法說會第 12 頁），沒說金額。第二季財報看營收和第一季比、公司有沒有說提前金額，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-35">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-35" onchange="toggleQA('q-35', this.checked)" />
+                <span class="qa-text">35. 今年度每股盈餘共識 <span class='num'>1.00 美元</span>（GNG 2026-12-08、Finabase、StockAnalysis）有沒有照正常稅率算？第一季調整後 0.28 照 <span class='num'>21%</span> 試算只剩約 0.215（自算見第三階段全文出處第 2 題）；各站只公布平均值，查不到分析師用的稅率。和第 21、33 題相關；查到公司全年稅率說法或第二季實際稅率，才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-7">
+          <h2>【八、重算合理價新增（2026-12-10）】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-36">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-36" onchange="toggleQA('q-36', this.checked)" />
+                <span class="qa-text">36. AEM 被 Jefferies 降評後，分析師共識改了多少？StockAnalysis SGX:AWX Forecast 頁的 S&amp;P 預估還是 2026-10-20 版（2026 年 0.34、2027 年 0.38 新幣），Maybank 2026-12-01 報告 2027 年 0.38（出處：StockAnalysis、Maybank PDF；Straits Times 2026-12-09）。查到降評後的新共識或 2027 年目標（預計 2027 年 2 月下旬全年財報）才算解決；對手倍數 <span class='num'>13.50 倍</span>可能還會降。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-37">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-37" onchange="toggleQA('q-37', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>37. 2029 會計年度共識：</strong>查了 StockAnalysis（要付費）、Kaplio（1 位分析師、數字不公開）、GNG、Finabase，都查不到可用數字；目標價隱含倍數只能用 2028 年度 1.68 近似（120 ÷ 1.68＝<span class='num'>71.43 倍</span>，自算）。查到 2029 年度每股盈餘共識才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-38">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-38" onchange="toggleQA('q-38', this.checked)" />
+                <span class="qa-text">38. 2028 年度第一季的比重怎麼拆？Finabase 只給年度 1.68，本次用 2027 年度逐季形狀拆，且把第一季 0.28 先換成正常稅率 0.2145（自算：9,103 千 × 0.79 ÷ 33,520 千）再算比重 0.229535，得 0.385618；照字面用 0.28 會是 0.4704、分母 1.1904（自算）。兩種都在過熱區。查到 2028 年度逐季共識（四季加總落在 Finabase 區間內）才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-8">
+          <h2>【九、Gemini 壓測回饋新增（2026-12-12）】 <span class="count-chip">2 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-39">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-39" onchange="toggleQA('q-39', this.checked)" />
+                <span class="qa-text">39. 股票報酬會墊高多少？7 到 9 月新授與限制型股票 124 千股、授與日每股 <span class='num'>94.37 美元</span>（約 1,170 萬，含 61 千股績效股），之前沒歸屬的平均只有 <span class='num'>16.12 美元</span>；本季替員工代扣稅收回股票付現 4,474 千（出處：10-Q 附註 8、現金流量表）。自算估還沒認列餘額約 1,952 萬（8,900＋700＋124 × 94.37＋1 × 99.47 − 1,880），比 10-K 的 960 萬多約一倍；攤銷年數沒寫。第二季 10-Q 寫出還沒認列餘額與攤銷年數、算出年化股票報酬每股，才算解決；屆時對照重算合理價扣的每股 0.24。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-40">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-40" onchange="toggleQA('q-40', this.checked)" />
+                <span class="qa-text">40. 封裝級客戶會不會自己做老化測試機？執行長說封裝級老化測試有其他公司在做，有些情況是「自己做一台給自己用」，成本可能較低但效能比不上 Sonoma（出處：Q1 法說會逐字稿，Motley Fool 第三方版，未與錄音核對）；沒點名是誰、規模多大。查到點名哪家大客戶自製、或公司在法說會說因此丟單，才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">開頭總評</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（強調買得到、控得住…</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ AEHR（Aehr Test Systems）下單前反方壓力測試報告</h1>
+          <div class="source-chip">來源：AEHR_反方壓力測試_2026-12-12(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（2 條）</summary>
+          <ul><li>壓測日期：2026-12-12（台灣）</li><li>現價基準對照：原合理價檔基準 46.63 美元（2026-12-09 美東收盤）｜ 最新收盤 44.78 美元（2026-12-11 美東收盤，較原基準回落 4.0%，自 8 月高點 145.61 美元累計回檔 69.3%）</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜開頭總評</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告嚴格度評估：</strong></li>
+</ul>
+<p class='lead-para'>Claude 2026-12-10 重算合理價版已經相當嚴格，沒有為了討好股價而放水。它把未來四季預估調整後每股盈餘（分母 <span class='num'>1.105618 美元</span>）裡的 Q1 負稅率好處還原成 <span class='num'>21%</span> 正常稅率，中樞倍數也嚴守景氣循環股規則，壓在自己正常年份中位數 <span class='num'>26.46 倍</span>（中樞 <span class='num'>29.26 美元</span>），並沒有跟著華爾街 <span class='num'>120 美元</span>目標價或同業比較把倍數抬高。因此本次壓測直接沿用原中樞 <span class='num'>26.46 倍</span>與分母，不重複砍一刀。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>股價位置與消化程度：</strong></li>
+</ul>
+<p class='lead-para'>從 2026 年 8 月 17 日收盤高點 <span class='num'>145.61 美元</span>算起，AEHR 已經回檔 <span class='num'>69.3%</span> 到 <span class='num'>44.78 美元</span>，市場確實已經先殺掉一大段狂熱泡沫與半導體指數修正壓力。但即便跌到 <span class='num'>44.78 美元</span>，對照基本面中樞 <span class='num'>29.26 美元</span>仍然貴了 <span class='num'>53.1%</span>（落在過熱區 <span class='num'>35.11 美元</span>之上 <span class='num'>27.6%</span>），現價其實已經把「2028 會計年度每股賺到 <span class='num'>1.68 美元</span>」這件事預支進去。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>壓測抓出的關鍵新盲點：</strong></li>
+</ul>
+<p class='lead-para'>翻完 10-K、10-Q 與 Q1 法說會逐字稿後，抓出兩個原報告還沒講透的未爆地雷：第一是執行長親口承認封裝級老化測試（Sonoma）的大客戶有能力「自製測試機給自己用」；第二是 Q1 趁股價狂飆期新發的高價員工限制股（授與均價 <span class='num'>94.37 美元</span>，是過去均價的近 <span class='num'>6 倍</span>），將推高未來幾季的股票獎勵費用與現金代扣稅流出。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>四級操作態度：</strong>【等正常回檔小試】</li>
+</ul>
+<p class='lead-para'>往上若 2028 年度做到 <span class='num'>1.68 美元</span>且給到過熱線 <span class='num'>31.75 倍</span>，約 <span class='num'>53.3 美元</span>（空間 <span class='num'>+19.1%</span>）；往下只要財測稍微失手或殺回保守倍數，中度反轉就是 <span class='num'>22.80 美元</span>（<span class='num'>-49.1%</span>），標準循環修正是 <span class='num'>17.48 美元</span>（<span class='num'>-61.0%</span>）。賠率在現價並不甜，建議不要在 <span class='num'>44.78 美元</span>追價；若想參與 2027 年初新大客戶測試站催化劑，等正常震盪回測起漲平台「38.00 至 <span class='num'>41.00 美元</span>」再用極小倉位（目標倉位的 1/5 至 1/4）試單並嚴守紅線停損；想買真正的安全邊際，則耐心等基本面回歸區「23.41 至 <span class='num'>29.26 美元</span>」。</p>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <h3 class='st-subhead'>1、沿用原中樞 <span class='num'>26.46 倍</span>（<span class='num'>29.26 美元</span>），不重複打折</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>原報告把中樞定在 <span class='num'>26.46 倍</span>已經夠保守，既剔除了 2025 至 2026 年度分母接近零的失真倍數，也沒拿 2023 年碳化矽熱潮的 <span class='num'>35.7 倍</span>當常態，壓測直接背書沿用。</div></div>
+<ul class='main-list detail-block'>
+<li>原報告計算的未來四季預估調整後每股盈餘（分母）為 <span class='num'>1.105618 美元</span>，最新收盤 <span class='num'>44.78 美元</span>換算為 <span class='num'>40.50 倍</span>（原基準 <span class='num'>46.63 美元</span>時為 <span class='num'>42.18 倍</span>）。</li>
+<li>若扣除員工股票獎勵（第一季每股 <span class='num'>0.06 美元</span>、年化 <span class='num'>0.24 美元</span>），分母降為 <span class='num'>0.865618 美元</span>，現價真實本益比高達 <span class='num'>51.73 倍</span>。</li>
+</ul>
+<h3 class='st-subhead'>2、分母背後的「後半場加速」與「4 位分析師」脆弱性</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>現價 <span class='num'>44.78 美元</span>等於用 2028 會計年度（2027 年 7 月至 2028 年 6 月）共識 <span class='num'>1.68 美元</span>來算 <span class='num'>26.65 倍</span>，但這 <span class='num'>1.68 美元</span>目前只有 4 位分析師支撐，還不算穩固。</div></div>
+<ul class='main-list detail-block'>
+<li>4 位分析師的預估區間落差極大，最低 <span class='num'>1.44 美元</span>、最高 <span class='num'>2.08 美元</span>；且另一個預估網站 BusinessQuant 的 2028 年度四季加總只有 <span class='num'>1.23 美元</span>。</li>
+<li>這代表一旦 2027 年 1 至 3 月新大客戶在台灣委外封測廠（OSAT）的測試站數據不如預期，市場對 2028 年度的共識會立刻下修。</li>
+</ul>
+<h3 class='st-subhead'>3、同業定錨反查（AEM 新加坡 AWX）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>同業 AEM 的低倍數（<span class='num'>13.5 倍</span>）已經混入自己吃官司和被大廠搶單的短期災難，拿來硬壓 AEHR 的合理倍數會失真，維持原報告不拿 AEM 當主錨的決定是對的。</div></div>
+<ul class='main-list detail-block'>
+<li>AEM 近期先是 11 月底被美國對手 Cohu 控告竊取控溫營業秘密（Maybank 估訴訟費約 2,000 萬新幣），12 月 8 日又因日本測試設備大廠 Advantest 推出新機搶市占，被券商 Jefferies 降評，股價單日大跌 <span class='num'>13.9%</span>。</li>
+<li><strong class='leadin'>這證明「不拿同業現價倍數硬鎖 AEHR 中樞」是正確的，但同時也提醒我們：</strong>封裝級測試市場的競爭正在劇烈升溫。</li>
+</ul>
+<h3 class='st-subhead'>4、假設獲利沒被砍、光是市場「不買單殺倍數」會跌多少？</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>若未來四季分母 <span class='num'>1.105618 美元</span>一毛沒少，單純市場氣氛降溫把本益比殺回：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>殺回合理區上緣（<span class='num'>31.75 倍</span>）：</strong>股價 <span class='num'>35.11 美元</span>，比現價跌 <span class='num'>21.6%</span>。</li>
+<li><strong class='leadin'>殺回合理中樞（<span class='num'>26.46 倍</span>）：</strong>股價 <span class='num'>29.25 美元</span>，比現價跌 <span class='num'>34.7%</span>。</li>
+<li><strong class='leadin'>殺回便宜線（<span class='num'>21.17 倍</span>）：</strong>股價 <span class='num'>23.40 美元</span>，比現價跌 <span class='num'>47.7%</span>。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1、<span class='badge tone-red'>未爆新地雷</span> 執行長親口承認：</strong>封裝級客戶可能「自己做測試機」</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>AEHR 這季成長最強的封裝級測試機（Sonoma），真正的敵人可能不只是外部對手 AEM，而是大客戶自己跳下來做一台給自己用。</div></div>
+<ul class='main-list detail-block'>
+<li>第一季封裝級老化測試系統營收年增 <span class='num'>1,090 萬美元</span>，是推動營收暴衝的主力，目前第二大客戶（占營收 <span class='num'>25.1%</span>）就是全球最大雲端業者之一。</li>
+<li>執行長在法說會問答時親口提到，封裝級老化測試的挑戰之一，是部分大客戶「可能會自己做一台給自己用」，而且客戶自製有成本優勢，甚至願意為了省錢在技術性能上做取捨。</li>
+<li>如果雲端巨頭導入自製機台，Sonoma 的長期訂單天花板會比市場想像的低很多。</li>
+</ul>
+<div class='st-source'>出處：AEHR_2026-11-06_10-Q.pdf p24；Aehr Test Systems (AEHR) Q1 2027 Earnings Call Transcript.pdf p18</div>
+<h3 class='st-subhead'>2、<span class='badge tone-red'>未爆新地雷</span> 第一季營收藏「提前拉貨」，且 8 月高點發的高價員工股將墊高未來費用</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>第一季漂亮數字有部分是向第二季借來的，更隱蔽的是公司趁股價 90 多美元時發了一批高價員工限制股，未來兩三年帳面費用和現金流出都會變重。</div></div>
+<ul class='main-list detail-block'>
+<li>執行長在法說會坦言，第一季才過一個月，客戶就要求把原本排在第二季的貨提前拉到第一季出（pull-in），但公司並未揭露提前了多少金額。</li>
+<li>同時，10-Q 顯示以前未歸屬的限制型股票（RSU）均價才 <span class='num'>16.12 美元</span>，但本季新發的 <span class='num'>12.4 萬股</span>授與日公允價值高達 <span class='num'>94.37 美元</span>（暴增近 <span class='num'>6 倍</span>），總價值約 <span class='num'>1,170 萬美元</span>。</li>
+<li>而且本季員工股票歸屬時，公司幫員工代扣繳稅收回股票就花了 <span class='num'>447.4 萬美元</span>現金（去年同季僅 <span class='num'>32.8 萬美元</span>，暴增 <span class='num'>13.6 倍</span>），這批高價股未來歸屬時會持續消耗現金。</li>
+</ul>
+<div class='st-source'>出處：Aehr Test Systems (AEHR) Q1 2027 Earnings Call Transcript.pdf p12；AEHR_2026-11-06_10-Q.pdf p8、p18</div>
+<h3 class='st-subhead'>3、<span class='badge tone-amber'>已知硬傷／已部分反映</span> 兩家客戶占營收 <span class='num'>72.6%</span>，且 <span class='num'>5,312 萬美元</span>存貨卡在倉庫</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>這家公司把超過七成的雞蛋放在兩個籃子裡，而且客戶付一點小額違約金就能取消訂單，萬一對方踩煞車，倉庫裡五千多萬美元的存貨會馬上變成壓力。</div></div>
+<ul class='main-list detail-block'>
+<li>第一季最大客戶占營收 <span class='num'>47.5%</span>、第二大占 <span class='num'>25.1%</span>，合計 <span class='num'>72.6%</span>；去年同季的前三大客戶（占比 <span class='num'>42.6%</span>、<span class='num'>21.8%</span>、<span class='num'>11.6%</span>）本季全都跌破 <span class='num'>10%</span>，顯示訂單高度波動。</li>
+<li>期末存貨跳升到 <span class='num'>5,312 萬美元</span>（其中原料與半成品高達 <span class='num'>3,753 萬美元</span>），是當季營業成本 <span class='num'>1,734 萬美元</span>的 <span class='num'>3.1 倍</span>。</li>
+<li>雖然股價已從高點跌近七成，反映了一部分集中度風險，但若第二季新訂單或出貨卡關，存貨跌價與資金積壓風險會立刻放大。</li>
+</ul>
+<div class='st-source'>出處：AEHR_2026-11-06_10-Q.pdf p10、p12；AEHR_2026-07-27_10-K.pdf p29</div>
+<h3 class='st-subhead'><strong class='leadin'>4、<span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣</span></h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第一條（現金護城河與極低實付稅）：</strong>公司帳上現金約 <span class='num'>1.05 億美元</span>（含受限現金 <span class='num'>1.0505 億美元</span>）且零金融負債；更重要的是帳上握有 <span class='num'>5,150 萬美元</span>聯邦淨營業虧損扣抵（其中 <span class='num'>3,810 萬美元</span>無限期有效）與 <span class='num'>662 萬美元</span>研發抵稅額，2026 會計年度實付現金所得稅僅 <span class='num'>6 萬美元</span>。未來一兩年就算帳面恢復 <span class='num'>21%</span> 稅率，真實付給國稅局的現金仍極低。</li>
+</ul>
+<div class='st-source'>出處：AEHR_2026-11-06_10-Q.pdf p4、p8；AEHR_2026-07-27_10-K.pdf p61、p62</div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第二條（併購 Incal 已經過實績驗證）：</strong>2024 年 7 月底花 <span class='num'>2,215 萬美元</span>收購 Incal（帶進 Sonoma 封裝級測試機），帳上僅認列 <span class='num'>1,072 萬美元</span>商譽與 <span class='num'>916 萬美元</span>無形資產淨值，今年第一季單季封裝級營收就大增 <span class='num'>1,090 萬美元</span>並搶下雲端大客，屬於成功的策略併購，商譽目前無減損風險。</li>
+</ul>
+<div class='st-source'>出處：AEHR_2026-07-27_10-K.pdf p57；AEHR_2026-11-06_10-Q.pdf p13、p24</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1、自由現金流（FCF）為負的真相：</strong>成長備貨墊高 vs 薪酬現金流出</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>第一季營業現金流流出 <span class='num'>305.4 萬美元</span>，主要是為了接下來的 AI 大單先墊錢買原料與等客戶付錢，屬於「成長期過渡現象」，但員工股票代扣稅的現金流出則是「結構性警訊」。</div></div>
+<ul class='main-list detail-block'>
+<li>第一季帳面淨利 <span class='num'>718.1 萬美元</span>，但應收帳款暴增吃掉 <span class='num'>1,068.6 萬美元</span>現金、存貨增加吃掉 <span class='num'>903.7 萬美元</span>現金；還好靠應付帳款延後付款（+623.0 萬）和預收客戶訂金（+127.5 萬）幫忙撐住一部分，否則現金流更難看。</li>
+<li>扣除資本支出 <span class='num'>4.9 萬美元</span>後，單季自由現金流為 <span class='num'>-310.3 萬美元</span>（近四季累計 <span class='num'>-680.6 萬美元</span>）。</li>
+<li>另外要注意，融資現金流裡「幫員工限制股代扣稅收回股票」單季花掉 <span class='num'>447.4 萬美元</span>，這其實是變相的現金薪酬支出，並非回饋股東的庫藏股註銷。</li>
+</ul>
+<div class='st-source'>出處：AEHR_2026-11-06_10-Q.pdf p8</div>
+<h3 class='st-subhead'>2、Non-GAAP 調整項與 GAAP 真實獲利落差</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司主推的調整後獲利（Non-GAAP）把員工股票獎勵和併購攤銷拿掉，讓第一季每股盈餘從 <span class='num'>0.21 美元</span>變成 <span class='num'>0.28 美元</span>（多出 <span class='num'>33%</span>），但這兩項都是常態成本。</div></div>
+<ul class='main-list detail-block'>
+<li>第一季調整後淨利 <span class='num'>935.7 萬美元</span>，與帳面淨利 <span class='num'>718.1 萬美元</span>相差 <span class='num'>217.6 萬美元</span>，其中員工股票獎勵占 <span class='num'>188.0 萬美元</span>（每股 <span class='num'>0.06 美元</span>）、Incal 併購無形資產攤銷占 <span class='num'>29.6 萬美元</span>（每股 <span class='num'>0.01 美元</span>，未來每年固定攤約 94 萬至 <span class='num'>96 萬美元</span>）。</li>
+<li>若把股票獎勵加回成本，未來四季真實每股盈餘只剩 <span class='num'>0.865618 美元</span>，現價換算真實本益比是 <span class='num'>51.73 倍</span>。</li>
+</ul>
+<div class='st-source'>出處：AEHR_2026-11-06_2027Q1財報新聞稿.pdf p6；AEHR_2026-11-06_10-Q.pdf p13</div>
+<h3 class='st-subhead'>3、第一季超標含稅務順風，但新增營收邊際毛利率確實強勁</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>第一季稅前賺 <span class='num'>692.7 萬美元</span>，所得稅卻反過來多送公司 <span class='num'>25.4 萬美元</span>利益（有效稅率 <span class='num'>-3.7%</span>），這是一次性紅利；不過好消息是本業新增營收的邊際毛利率高達 <span class='num'>54.2%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>負稅率是因為員工提早賣出股票與限制股解鎖帶來的超額抵稅，不能當成常態；這部分原報告已經還原成 <span class='num'>21%</span> 正常稅率來拆分母，做法正確。</li>
+<li>我們另外用程式檢驗「新增營收邊際毛利率」（本季毛利增加額 1,194.4 萬 ÷ 營收增加額 2,203.8 萬）高達 <span class='num'>54.2%</span>，顯示產能利用率拉高後，本業賺錢效率確實比去年大幅改善；但財務長已預警第二季因 Sonoma 封裝級出貨增加，毛利率會比第一季略降。</li>
+</ul>
+<div class='st-source'>出處：AEHR_2026-11-06_10-Q.pdf p5、p14；Aehr Test Systems (AEHR) Q1 2027 Earnings Call Transcript.pdf p15</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史對照（上一輪景氣反轉有多痛）：</strong></li>
+</ul>
+<p class='lead-para'>2024 年 3 月碳化矽客戶延後下單，AEHR 把年度營收目標從 <span class='num'>1 億美元</span>砍到 <span class='num'>6,500 萬美元</span>（砍 <span class='num'>35%</span>），當天股價暴跌 <span class='num'>22.4%</span>；隨後進入連兩年營收衰退（2025 年度 <span class='num'>-11.0%</span>、2026 年度 <span class='num'>-15.2%</span>），帳面每股盈餘從 2024 年度的 <span class='num'>1.12 美元</span>一路摔到 -0.13 與 <span class='num'>-0.23 美元</span>。</p>
+<p class='lead-para'>目前股價雖已從 2026 年 8 月高點 <span class='num'>145.61 美元</span>跌掉 <span class='num'>69.3%</span>，但這 <span class='num'>69.3%</span> 是從「純泡沫高點」殺下來的，現在的 <span class='num'>44.78 美元</span>仍高於歷史合理中樞五成以上。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告最傷情境檢驗：</strong></li>
+</ul>
+<p class='lead-para'>原報告把最傷情境設在「全年營收目標從 <span class='num'>1.5 億</span>砍回 <span class='num'>1.3 億美元</span>，分母降到 <span class='num'>0.877 美元</span>、倍數殺回 19.94 至 <span class='num'>26.46 倍</span>，股價 17.48 至 <span class='num'>23.21 美元</span>」，這已相當貼近標準循環修正，但還沒有算到「極端雙殺」的尾部風險。</p>
+<p class='lead-para'><strong class='leadin'>以下以最新收盤價 <span class='num'>44.78 美元</span>為起點，用程式重算三層壓力情境：</strong></p>
+<h3 class='st-subhead'><strong class='leadin'>1、中度反轉：</strong><span class='num'>22.80 美元</span>（比現價跌 <span class='num'>49.1%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算式：</strong>假設全年營收小幅下修至 <span class='num'>1.4 億美元</span>（分母降至 <span class='num'>0.991 美元</span>），同時市場不再給 AI 溢價、倍數修正至 <span class='num'>23.0 倍</span>（便宜線與中樞之間）。</li>
+<li><strong class='leadin'>觸發條件：</strong>第二季新訂單低於預期，或第一季提前拉貨導致第二季營收季減，使管理層對下半年轉趨保守，但全年未跌破 <span class='num'>1.4 億</span>。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2、標準循環修正：</strong><span class='num'>17.48 美元</span>（比現價跌 <span class='num'>61.0%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算式：</strong>對應原報告最傷情境，全年營收目標從 <span class='num'>1.5 億</span>砍回 <span class='num'>1.3 億美元</span>（後三季少 2,000 萬），分母降至 <span class='num'>0.877 美元</span>，倍數殺回剔除熱潮年後的歷史均值 <span class='num'>19.935 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>兩家大客戶之一延後拉貨，重演 2024 年 3 月砍財測戲碼，加上 <span class='num'>5,312 萬美元</span>存貨開始出現積壓壓力。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3、戴維斯雙殺（極端尾部風險）：</strong><span class='num'>5.63 美元</span>（比現價跌 <span class='num'>87.4%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算式：</strong>若獲利摔回近五年調整後每股盈餘中位數 <span class='num'>0.42 美元</span>，倍數殺回 2022 年升息低谷的 <span class='num'>13.41 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>台灣新大客戶 2027 年初晶圓級測試站驗證失敗或棄用，同時雲端大客戶轉向自製封裝級測試機（或被 AEM/Advantest 搶單），AI 敘事徹底破滅。屬於極端尾部機率，但持有期間必須知道天花板與地板在哪。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（強調買得到、控得住）</h2>
+              <h3 class='st-subhead'>1、現在買不買（賠率與倉位態度）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>操作態度：</strong>【等正常回檔小試】</li>
+<li><strong class='leadin'>賠率對比：</strong>站在 <span class='num'>44.78 美元</span>，就算 2028 年度順利賺到 <span class='num'>1.68 美元</span>且市場給到過熱線 <span class='num'>31.75 倍</span>，一年後目標價約 <span class='num'>53.34 美元</span>（往上空間 <span class='num'>+19.1%</span>）；就算給到 2023 年碳化矽狂熱高點 <span class='num'>35.70 倍</span>，約 <span class='num'>59.98 美元</span>（<span class='num'>+33.9%</span>）。但往下只要發生中度反轉就是 <span class='num'>22.80 美元</span>（<span class='num'>-49.1%</span>）。往上賺兩成、往下賠五成，現價直接重壓並不划算。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2、壓測後的雙軌進場區（高估題材股適用規則：</strong>嚴防倒掛，拆成「趨勢回測極小倉」與「基本面合理回歸」兩軌）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第一軌【趨勢回測極小倉區】：</strong>38.00 至 <span class='num'>41.00 美元</span>（距現價僅差 <span class='num'>8.4%</span> 至 <span class='num'>15.1%</span>，正常震盪買得到）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>11 月 20 日收盤前低曾回測 <span class='num'>39.84 美元</span>，38 至 <span class='num'>41 美元</span>剛好是吐完 12 月 1 日 OpenLight 消息面急噴泡沫的起漲平台，AEHR 近期單日振幅常達 <span class='num'>5%</span> 至 <span class='num'>10%</span>，回檔一兩週就有機會碰到。</li>
+<li><strong class='leadin'>倉位與紀律：</strong>這區「不是買便宜」（仍高於基本面中樞三成以上），純粹是為了參與 2027 年 1 至 3 月新大客戶測試站催化劑。限用目標倉位的 1/5 至 1/4 小額試單，一旦觸及下方早期紅線必須無條件停損，絕不凹單攤平。</li>
+</ul>
+<li><strong class='leadin'>第二軌【基本面合理回歸區】：</strong>23.41 至 <span class='num'>29.26 美元</span>（中樞 <span class='num'>29.26 美元</span>，便宜線 <span class='num'>23.41 美元</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>這是未來四季分母 <span class='num'>1.1056 美元</span>乘上正常年份中樞 <span class='num'>26.46 倍</span>（及八折便宜線 <span class='num'>21.17 倍</span>）的真實價值帶，適合等大盤系統性修正或財報小幅失誤時才慢慢接。</li>
+</ul>
+<li><strong class='leadin'>極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>17.50 至 <span class='num'>23.40 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應全年營收砍回 <span class='num'>1.3 億美元</span>、倍數殺回 <span class='num'>20 倍</span>的標準循環修正價位（<span class='num'>17.48 美元</span>至便宜線 <span class='num'>23.41 美元</span>）。這是準備給大崩盤的加碼區，不當成首次進場前提。</li>
+</ul>
+<li><strong class='leadin'>防踏空條件（若股價不回頭怎麼辦）：</strong></li>
+</ul>
+<p class='lead-para'>若股價始終不回測 <span class='num'>41 美元</span>以下，必須看到以下「硬證據」之一才代表基本面中樞上移、不再盲目乾等：第一，下一季財報把 2027 年度營收目標調高至 <span class='num'>1.7 億美元</span>以上（中樞將自然上移至 <span class='num'>35.31 美元</span>）；第二，2027 年 1 至 3 月新大客戶正式下達晶圓級量產大單，推動 2028 年度每股盈餘共識站上 <span class='num'>1.90 美元</span>以上。</p>
+<h3 class='st-subhead'>3、兩種賣出時機</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賺錢賣（過熱分批出場區）：</strong>53.30 至 <span class='num'>60.00 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應 2028 年度預估每股盈餘 <span class='num'>1.68 美元</span>乘上過熱線 <span class='num'>31.75 倍</span>（<span class='num'>53.34 美元</span>），至 2023 年碳化矽熱潮峰值 <span class='num'>35.70 倍</span>（<span class='num'>59.98 美元</span>），漲到此區代表市場又把後年獲利提前預支到極限，應分批獲利了結。</li>
+</ul>
+<li><strong class='leadin'>認錯／避險賣（早期先跑紅線，中線就減碼或走人，不等股價跌爛）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 2026-12-15 紐約 NYC Summit 會議（即時追蹤）：</strong>執行長若鬆口台灣新大客戶測試站安裝再延後超過一季，或暗示大客戶傾向自製封裝級機台。</li>
+<li><strong class='leadin'>2. 2027 年 1 月初至 2 月初 Q2 財報（營收與財測）：</strong>Q2 實際營收低於 <span class='num'>3,300 萬美元</span>（出現季減、證實 Q1 嚴重透支）、或全年營收目標跌破 <span class='num'>1.5 億美元</span>、或訂單出貨比（Book-to-Bill）低於 <span class='num'>1.0 倍</span>（或有效積壓跌破 <span class='num'>1 億美元</span>）。</li>
+<li><strong class='leadin'>3. 2027 年 1 月初至 2 月初 Q2 財報（毛利、存貨與現金流）：</strong>調整後毛利率跌破 <span class='num'>43%</span> 且存貨續升超過 <span class='num'>5,800 萬美元</span>（<span class='num'>3.1 倍</span>季成本繼續惡化），同時員工代扣稅現金流出或新發高價股權獎勵持續擴大。</li>
+<li><strong class='leadin'>4. 2027 年 1 至 3 月新大客戶驗證期（催化劑證偽）：</strong>台灣委外封測廠晶圓級測試站數據出爐後未獲得量產採用、延後至下半年以後，或財報後一週內 2028 年度每股盈餘共識跌破 <span class='num'>1.44 美元</span>（現有分析師最低預估）。</li>
+</ul>
+</ul>
+<p class='lead-para'>已用程式重算，共 14 條，修正 0 處</p>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_AEHR_qa_v2';
+  const TOTAL_QA = 40;
+  const TICKER = 'AEHR';
+  const VAL_META = {"current": 46.63, "cheap": 23.41, "mid": 29.26, "hot": 35.11, "label": "過熱區", "note": "景氣循環股採 2022–2024 正常年份中位數 26.46 倍（分母 $1.11 已還原 21% 正常稅率）；若扣員工股票獎勵剩 $0.87，現價達 53.9 倍", "scenarios": [{"name": "最傷情境 (19.9–26.5x)", "price": "$17.48 – $23.21", "diff": "-50.2%~-62.5%", "tone": "red"}, {"name": "合理中樞 (26.5x)", "price": "$29.26", "diff": "-37.3%", "tone": "blue"}, {"name": "最好情境 (26.5x｜目標 $1.7 億)", "price": "$35.30", "diff": "-24.3%", "tone": "amber"}, {"name": "華爾街目標中位", "price": "$120.00", "diff": "+157.3%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 44.78, "panic_low": 17.5, "panic_high": 23.4, "entry_low": 23.41, "entry_high": 29.26, "mid": 29.26, "sell_low": 53.3, "sell_high": 60.0};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
