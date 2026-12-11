@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>MTRN 投資研究閱讀儀表板｜Materion Corporation</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" selected>MTRN — Materion Corporation</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">MTRN</span>
+        <span class="co-name">Materion Corporation</span>
+        <span class="badge tone-red" id="hdrZoneBadge">過熱區</span>
+        <span class="co-sub">美國獨家鈹礦與半導體靶材特材廠｜2026-12-12</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (10)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (36)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">基準股價（12/11 盤中 / 收盤）</div>
+          <div class="kpi-val">$203.84</div>
+          <div class="kpi-sub">12/11 收 $203.43｜離高點 $324.99 差 37%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季增值營收（2026 Q3）</div>
+          <div class="kpi-val">$3.14 億</div>
+          <div class="kpi-sub">年增 19%｜帳面 $5.67 億（半導體 +40%）</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">毛利率（帳面 / 增值口徑）</div>
+          <div class="kpi-val">18.3% / 33.1%</div>
+          <div class="kpi-sub">帳面連三季回升｜電子材料 EBITDA 率 32.1%</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">前九個月自由現金流</div>
+          <div class="kpi-val">$8,480 萬</div>
+          <div class="kpi-sub">Q3 單季 $4,580 萬｜含季底晚付貨款 $3,840 萬</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">淨借款 / EBITDA 倍數</div>
+          <div class="kpi-val">$3.82 億 / 1.5x</div>
+          <div class="kpi-sub">現金僅 $1,540 萬｜帳外寄售金屬 $5.90 億</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">23.91 倍</div>
+          <div class="kpi-sub">分母 EPS $8.52（高於近 5 年年底最高 20.32x）</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$203.84</span>
+            <span class="badge tone-amber" id="valZoneBadge">過熱區</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $203.84</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $140.65</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$171.08</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $196.05</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:76.3%">
+          <div class="pin-tag" id="valCurPinTag">現價 $203.84</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:21.9%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:47.8%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:30.4%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:21.9%">$140.65</div>
+        <div class="ruler-tick mid-tick" style="left:48.1%">▲ 中樞 $171.08</div>
+        <div class="ruler-tick" style="left:69.6%">$196.05</div>
+      </div>
+      <div class='val-note'>中樞採 5 年年底預估本益比中位數 20.07 倍（分母 $8.52）；若改用 5 年常態 EPS $5.34 算，中樞僅 $107.18</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (16.4x)</div>
+              <div class="sc-price">$128.76</div>
+              <div class="sc-diff">-36.8%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (20.07x)</div>
+              <div class="sc-price">$171.08</div>
+              <div class="sc-diff">-16.1%</div>
+            </div>
+            
+            <div class="sc-item tone-amber">
+              <div class="sc-name">最好情境 (20.32x)</div>
+              <div class="sc-price">$181.49</div>
+              <div class="sc-diff">-11.0%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$255.51</div>
+              <div class="sc-diff">+25.3%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（不追高，待回落至 $152–$166 試單區再進場）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-11 收盤 $203.43｜已自高點 $324.99 回檔 37.4%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$115–$135</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$152–$166</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$166.20</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$210–$230+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:71.7%">
+          <div class="pin-tag" id="stCurPinTag">現價 $203.43</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:9.7%"></div>
+          <div class="r-zone r-panic" style="width:14.0%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:11.9%"></div>
+          <div class="r-zone r-cheap" style="width:9.8%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:30.9%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:23.7%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:16.7%">$115–135</div>
+        <div class="ruler-tick green-tick" style="left:40.5%">$152–166</div>
+        <div class="ruler-tick red-tick" style="left:76.3%">$210+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:45.6%">▲ 中樞 $166.20</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$115 – $135</div>
+          <div class="az-sub">13.5–15.8x｜對應標準修正至中度反轉的撿屍備案</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$152 – $166</div>
+          <div class="az-sub">17.8–19.5x｜先建 1/4~1/3 倉位，嚴守早期紅線</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$166.21</div>
+          <div class="az-sub">19.5x｜較原中樞微調 -2.9%（距現價 -18.3%）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$210 – $230</div>
+          <div class="az-sub">24.6–27.0x｜接近財報前壓力帶，持股宜分批獲利了結</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$136.80</strong>
+          <span class="crash-diff">現價 -32.8%（高點 -57.9%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$111.52</strong>
+          <span class="crash-diff">現價 -45.2%（高點 -65.7%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$75.60</strong>
+          <span class="crash-diff">現價 -62.8%（高點 -76.7%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>兩筆政府毛利順風車逼近斷奶：2012 年 DoD 設備補助 2026 年吃乾抹淨（2027 年起少 <span class='num'>$450 萬</span>免費毛利），45X 生產抵減亦面臨新法案退場黑箱。</li><li>前九個月自由現金流 <span class='num'>$8,481 萬</span>水分極重：扣掉季底刻意晚付貨款 <span class='num'>$3,840 萬</span>與股票酬勞成本後縮水逾七成（真實 FCF 收益率僅 <span class='num'>0.71%</span>）。</li><li><span class='num'>92.8%</span> 現金（<span class='num'>$1,430 萬</span>）鎖在海外子公司，美國本土僅剩 <span class='num'>$110 萬</span>靠透支週轉，且 Q4 單季設備支出將跳升至 <span class='num'>$3,071 萬</span>（前三季均值 <span class='num'>2.08 倍</span>）。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>美國唯一鈹礦開採商，全球鈹礦產量占比過半（約 <span class='num'>53%</span>），2026 年 2 月獲國防大客戶出資 <span class='num'>6,500 萬美元</span>擴產，護城河深厚。</li><li>AI 晶片帶動靶材強勁成長：Q3 半導體增值營收年增 <span class='num'>40%</span> 至 <span class='num'>$9,330 萬</span>創新高，Q3 新接訂單年增 <span class='num'>25%</span>、未出貨訂單年增 <span class='num'>35%</span>。</li><li>公司今年三度上調全年營收／獲利財測（調整後 EPS <span class='num'>$7.10</span>–<span class='num'>$7.40</span>，年增約 <span class='num'>33%</span>），分析師財報後將 2027 年共識上調約 <span class='num'>4.5%</span>。</li><li>帳面毛利率連三季回升（<span class='num'>13.0%</span>→<span class='num'>18.3%</span>），電子材料 Q3 邊際毛利率達 <span class='num'>35.4%</span>，一年以上不可取消合約（RPO）暴增逾 <span class='num'>5 倍</span>至 <span class='num'>$1.20 億</span>。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>現價預估本益比 <span class='num'>23.91 倍</span>已超越過去 5 年所有年底倍數（最高 <span class='num'>20.32 倍</span>），且分母 <span class='num'>$8.52</span> 比近 5 年常態中位數 <span class='num'>$5.34</span> 高出六成，景氣高峰風險高。</li><li>Q4 扛全年最重業績：增值營收需年增 <span class='num'>34%</span>～<span class='num'>42%</span>（工作天數還少 <span class='num'>6 天</span>），高度仰賴國防大單出貨，但美國國防預算仍受臨時撥款延宕變數影響。</li><li>主力部門（高性能材料，占增值營收 <span class='num'>57%</span>）前九個月 EBITDA 反衰退 <span class='num'>1.2%</span>，全公司成長高度單邊依賴半導體靶材的高利潤率。</li><li>現金僅 <span class='num'>$1,540 萬</span>（<span class='num'>92.8%</span> 在海外）且 Q4 設備支出將翻倍；前九個月自由現金流有 <span class='num'>$3,840 萬</span>靠季底晚付貨款擠出，帳外寄售金屬更飆至 <span class='num'>$5.90 億</span>。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-11 後</div><div class="tl-event">美國參議院臨時撥款延長法案（延至 2027-03-19）最終表決</div></div><div class="tl-item"><div class="tl-date">2027-02-10（估）</div><div class="tl-event">JX 金屬（對手）10–12 月財報公布</div></div><div class="tl-item"><div class="tl-date">2027-02-10～17（估）</div><div class="tl-event">Materion 2026 Q4 財報與 2027 全年財測（關鍵驗證點）</div></div><div class="tl-item"><div class="tl-date">2027-02 底</div><div class="tl-event">Materion 2026 年報（10-K）檢視寄售金屬額度、Heraeus 官司與 45X 抵減</div></div><div class="tl-item"><div class="tl-date">2027-03-19</div><div class="tl-event">美國國會延長後之臨時撥款到期日</div></div><div class="tl-item"><div class="tl-date">2027-03-31 前</div><div class="tl-event">光洋科（對手）公布 2026 年年報</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Materion 本業正在轉好，股價卻比高點少了四成多。第一，半導體材料第三季帳面營收年增 <span class='num'>35%</span>（公司自己的算法約 <span class='num'>40%</span>），是最大引擎，好。第二，全球過半的鈹礦產量出自它的礦，國防客戶還出錢幫它擴產，好。第三，淨借款約 <span class='num'>3.8 億美元</span>，過去三年現金流很薄，上次景氣反轉股價跌掉近九成，壞。景氣循環加上半導體占一半營收，之後算合理價時給的本益比要保守；該比對手高還是低，等對手比較做完再定。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Materion 的對手是 JX 金屬（日本靶材龍頭，東京上市 5016，搶靶材和連接器銅合金）和光洋科（台灣櫃買 1785，搶靶材）。對 JX 0 勝 3 平 3 輸，對光洋科 3 勝 3 平 0 輸。第一，兩家對手都沒有鈹，JX 只能拿鈦銅繞路搶連接器，好。第二，2026 年 7 到 9 月半導體這塊長得和 JX 差不多快，好。第三，同樣賣靶材（鍍膜金屬塊），JX 的靶材部門營業利益率 <span class='num'>38%</span>，Materion 電子材料扣掉轉嫁金屬算也只有 <span class='num'>27.5%</span>，研發錢只有 JX 五分之一，壞。第四階段倍數不該比 JX 高，可以比光洋科高。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>第三季比預期略好，但公司把全年最重的擔子壓在第四季，財報當天股價跌 <span class='num'>17.7%</span>。第一，第四季的增值營收（扣掉照成本轉給客戶的金、銀等金屬）要比去年多三到四成，天數還少 <span class='num'>6 天</span>，國防預算也沒定案，壞。第二，半導體年增 <span class='num'>40%</span>、訂單創新高，但執行長承認有一部分是貨剛好在這季出，好壞參半。第三，自由現金流是去年三倍多，其中約 <span class='num'>3,840 萬美元</span>靠季底晚付貨款，不能每年重複，壞。第四階段算合理價時，每股盈餘該用公司財測區間的中下段，不該因為這季就給更高的本益比。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>重算後換區了：</strong>12/11 盤中 <span class='num'>203.84 美元</span>落在過熱區，上一版是合理偏貴；三個價位各少約 <span class='num'>0.6%</span>，換區是股價漲出來的。第一，股價比 11/20 漲 <span class='num'>11.7%</span>，分母（未來四季每股盈餘）反而少 <span class='num'>0.6%</span>，壞。第二，現價 <span class='num'>23.91 倍</span>，比過去五個年底都貴，壞。第三，分析師財報後把 2027 年預估調高約 <span class='num'>4.5%</span>，好。三區：便宜 <span class='num'>140.65 美元</span>以下、中樞 171.08、過熱 196.05 以上，照它自己五年的中位數 <span class='num'>20.07 倍</span>給價。分析師目標價中位數等於 <span class='num'>29 倍</span>，若市場對，三區偏低。這是粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">1、Heraeus 金料案：2022 年…</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">2、工資加班集體訴訟：8 月有員工在俄亥…</a><a class="toc-link" href="#s1-sec-9" data-target="s1-sec-9">3、2025 年第四季精密包覆帶材的品質…</a><a class="toc-link" href="#s1-sec-10" data-target="s1-sec-10">另外查的兩件</a><a class="toc-link" href="#s1-sec-11" data-target="s1-sec-11">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>MTRN 快速看懂　第1階段：快速摸底基本面</h1>
+          <div class="source-chip">來源：MTRN_快速看懂_第1階段_2026-11-23.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-23，股價用 2026-11-20 美東收盤 182.47 美元；台北週一查詢時美股還沒開盤）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Materion 本業正在轉好，股價卻比高點少了四成多。第一，半導體材料第三季帳面營收年增 <span class='num'>35%</span>（公司自己的算法約 <span class='num'>40%</span>），是最大引擎，好。第二，全球過半的鈹礦產量出自它的礦，國防客戶還出錢幫它擴產，好。第三，淨借款約 <span class='num'>3.8 億美元</span>，過去三年現金流很薄，上次景氣反轉股價跌掉近九成，壞。景氣循環加上半導體占一半營收，之後算合理價時給的本益比要保守；該比對手高還是低，等對手比較做完再定。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>Materion Corporation（代號 MTRN）1931 年在克里夫蘭以 Brush Beryllium（公司最早的名字）起家，靠鈹過了大半個世紀（鈹是一種又輕又硬的稀有金屬。Materion 自己挖鈹礦、做成合金和零件）。</p>
+<p class='body-para'>管理層 2007 年還在股東會說，公司正從「老派工業股」變成「新時代科技公司」，可見以前市場把它當成沒什麼成長的老工業股。</p>
+<p class='body-para'>2011 年改名 Materion；2017 年執行長 Jugal Vijayvargiya 接任後，陸續買下 Heraeus（德國貴金屬集團）的靶材事業、HC Starck（德國金屬材料公司）的電子材料事業，把重心移到半導體材料。</p>
+<p class='body-para'><strong class='leadin'>它像一家「高級金飾加工廠」：</strong>金、銀、鉭（做靶材和電容的稀有金屬）這些原料照成本轉給客戶，真正賺的是別人做不出來的加工費。</p>
+<p class='body-para'>最大的轉折在今年。AI 晶片和國防需求同時爆發，股價 10/5 衝到一年高點 <span class='num'>324.99 美元</span>；接著 10/22 單日跌 <span class='num'>12.4%</span>，11/4 財報日跌 <span class='num'>17.7%</span>，11/20 碰上 AI 半導體股大跌又跌 <span class='num'>10%</span>。</p>
+<p class='body-para'>查詢日 2026-11-23（台北週一，美股還沒開盤），用 11/20 收盤 <span class='num'>182.47 美元</span>，比高點低 <span class='num'>44%</span>，市值約 <span class='num'>38 億美元</span>。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>成長最大的一塊是半導體，國防也在長，但半導體的數字會被帳面營收裡的金價變動蓋住，看業績一定要看增值營收。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先懂一個詞，增值營收：</strong>帳面營收扣掉照成本轉給客戶的金、銀等貴金屬，就是增值營收。這是公司自己看業績用的口徑。第三季帳面營收 <span class='num'>5.67 億美元</span>裡，有 <span class='num'>2.54 億</span>（<span class='num'>45%</span>）是轉嫁的金屬，幾乎不賺錢，所以下面的占比都用增值營收。</li>
+<li><strong class='leadin'>三個部門，照第三季增值營收由大到小：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>高性能材料，占 <span class='num'>57%</span>：</strong>賣鈹銅帶材（加了少量鈹的銅合金，導電又有彈性）、鈹金屬零件、精密包覆帶材（把兩種金屬壓成一片的薄帶），用在連接器、飛彈和衛星零件。第三季 <span class='num'>1.79 億</span>，年增 <span class='num'>14%</span>；2025 全年 <span class='num'>6.18 億</span>，占 <span class='num'>59%</span>。</li>
+<li><strong class='leadin'>電子材料，占 <span class='num'>33%</span>：</strong>主力是靶材（晶片製造時被打成原子、鍍到晶圓上的金屬塊，這道工序叫濺鍍）。第三季 <span class='num'>1.03 億</span>，年增 <span class='num'>30%</span>；2025 全年 <span class='num'>3.28 億</span>，占 <span class='num'>31%</span>。</li>
+<li><strong class='leadin'>精密光學，占 <span class='num'>10%</span>：</strong>做感測器、太空望遠鏡用的濾光片和鍍膜玻璃。第三季 3,160 萬，年增 <span class='num'>17%</span>，已經連六季成長。</li>
+</ul>
+<li><strong class='leadin'>季增看，老本行這季退了一步：</strong>高性能材料比第二季少 <span class='num'>6%</span>，是三塊裡唯一季減的。公司沒有單獨解釋，只說第四季有國防大單進來，銷售會明顯跳升。電子材料比第二季多 <span class='num'>18%</span>，精密光學多 <span class='num'>3%</span>。</li>
+<li><strong class='leadin'>電子材料的帳面營收大半是金價：</strong>這塊帳面營收 <span class='num'>3.37 億</span>裡有 <span class='num'>69%</span> 是轉嫁的貴金屬。所以第三季它的帳面營收比第二季少，增值營收卻創新高，兩件事不矛盾。</li>
+<li><strong class='leadin'>用途看，半導體占一半：</strong>第三季帳面營收裡，半導體 <span class='num'>2.82 億</span>，占 <span class='num'>50%</span>，年增 <span class='num'>35%</span>；國防航太 7,410 萬，年增 <span class='num'>45%</span>；消費電子 5,120 萬，反而少 <span class='num'>3%</span>。</li>
+<li><strong class='leadin'>地區只有年資料：</strong>2025 年美國、亞洲、歐洲的營收各約 <span class='num'>5.7 億</span>到 <span class='num'>5.8 億</span>，三分天下。10-Q（每季交給美國證管會的季報）沒有拆地區，最新一季財報未單獨揭露。</li>
+<li><strong class='leadin'>沒有訂閱、維修這類固定收入：</strong>公司賣的都是按訂單出貨的材料，財報也沒有拆這類收入。景氣變差時沒有一塊穩定的底，要參考第 4 題 2009 年那一次。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>它不賣終端產品，好壞跟著晶片廠開工量和國防預算走，下游一咳嗽，它就重感冒。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游是自己的礦，加上借來的貴金屬：</strong>公司在猶他州有羥硅鈹石礦（一種含鈹的礦石）和精煉廠，公司說是全球最大，自己供應鈹（稀有輕金屬）。金、銀、鉭向外買，或向銀行借來用，借的部分第 5 題地雷再講。</li>
+<li><strong class='leadin'>下游是晶片廠和國防大廠：</strong>靶材（鍍膜用的金屬塊）賣給晶圓廠和記憶體廠，鈹零件賣給飛彈、衛星、戰機的承包商，鈹銅帶材賣給連接器廠。2025 年約有 800 個客戶，沒有單一客戶超過營收一成。</li>
+<li><strong class='leadin'>比喻：</strong>它像一家替名牌代工的高級裁縫。布料（金屬）照市價跟客戶收，真正賺的是別人做不出來的版型和手工。</li>
+<li><strong class='leadin'>上次下游縮手的樣子：</strong>2009 年第一季，客戶一起砍庫存，它的營收單季少了四成。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>鈹的護城河有產量數字和客戶出錢擴產撐著，但它只撐一部分營收；最熱的半導體那塊，還在跟市占六成的 JX 比速度。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>半導體戰場的頭號對手是 JX 金屬：</strong>日本公司（TSE:5016），自己估半導體靶材（鍍膜用的金屬塊）全球市占約 <span class='num'>65%</span>。同一個戰場還有台灣的靶材廠光洋科，和 Solstice（美國工業集團 Honeywell 分拆出來的材料公司，接下它的電子材料事業）。</li>
+<li><strong class='leadin'>鈹銅戰場的對手：</strong>鈹銅（含鈹的銅合金）這邊，10-K（年報）點名日本礙子（NGK）和中國的寧夏東方鉭業（做鉭、鈮材料的廠）。日本礙子的金屬事業只占它營收約 <span class='num'>4%</span>，鈹銅不是它的重點生意，算參照，不算主要對手。JX 的鈦銅（另一種導電彈性好的銅合金）也在連接器上和鈹銅搶生意。</li>
+<li><strong class='leadin'>對手有時也是上游：</strong>Materion 的衝突礦產報告（美國要求公司申報金、錫、鉭、鎢來源的報告），把東方鉭業列為它供應鏈裡的鉭冶煉廠，JX 列為金精煉廠。沒有查到它們之間有合資或授權合作。</li>
+<li><strong class='leadin'>有數字證據的護城河，鈹在美國是獨門生意、產量全球第一：</strong>美國地質調查局 2026 年的報告估，2025 年全球鈹礦產量約 430 噸，前三名是美國 230 噸（約 <span class='num'>53%</span>）、巴西 80 噸（約 <span class='num'>19%</span>）、中國 77 噸（約 <span class='num'>18%</span>）。美國只有一家公司在猶他州挖，就是 Materion；美國第一是因為全球已知鈹資源約六成在美國，猶他州的礦是主力。報告也說，鈹銅改用其他銅合金，性能會大幅變差。</li>
+<li><strong class='leadin'>有數字證據的護城河，客戶肯出錢幫它擴產：</strong>2026 年 2 月，一家大型國防主承包商（替國防部統包武器的大廠，公司沒點名）出 <span class='num'>6,500 萬美元</span>，幫它擴大鈹產能，預計 2027 年底完工。客戶自己出錢蓋供應商的廠，代表很難找到第二家。</li>
+<li><strong class='leadin'>公司自己說的，半導體在搶市占：</strong>執行長說，今年前三季半導體銷售成長約 <span class='num'>26%</span>，是全球晶圓投片（晶圓廠開工量）預估成長 <span class='num'>11%</span> 的兩倍多，第三季更到 <span class='num'>40%</span>。拿同一段 7 到 9 月對一次：JX 半導體靶材銷量年增約 <span class='num'>28%</span>。JX 算的是銷量、Materion 是銷售金額，口徑不同，只能粗看 Materion 比較快。但執行長也承認第三季「有一點出貨時點的因素」，只有一季，還不能說搶到市占。</li>
+<li><strong class='leadin'>漲價能力看四季毛利率，一路回升：</strong>毛利率是營收扣掉生產成本後剩下的比例。帳面毛利率 2025 年第四季 <span class='num'>13.0%</span>，2026 年第一季 <span class='num'>14.9%</span>、第二季 <span class='num'>17.0%</span>、第三季 <span class='num'>18.3%</span>，連三季上升。2025 年第四季偏低，是精密包覆帶材（兩種金屬壓成的薄帶）出了品質問題，認了 2,570 萬成本。</li>
+<li><strong class='leadin'>漲價說法對不了帳：</strong>公司說毛利改善靠「價格和產品組合」，但財報沒有揭露單價，對不了。鈹以外的產品市占率也查不到（查了 10-K、兩季法說會、美國地質調查局報告）。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>今年的獲利和現金流是三年來最好的，但帳上幾乎沒有現金。上一輪金融海嘯，股價從高點跌掉約九成，營收隨後少了兩成，這是壞情況的參考。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>三年原地踏步，今年才起跳：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>帳面營收：</strong>2023 年 <span class='num'>16.65 億</span>（年減 <span class='num'>5%</span>）、2024 年 <span class='num'>16.85 億</span>（年增 <span class='num'>1%</span>）、2025 年 <span class='num'>17.87 億</span>（年增 <span class='num'>6%</span>）。</li>
+<li>扣掉轉嫁貴金屬的增值營收反而三年都往下，2025 年剩 <span class='num'>10.46 億</span>。</li>
+</ul>
+<li><strong class='leadin'>第三季跳起來，不是靠併購：</strong>2026 年第三季帳面營收 <span class='num'>5.67 億</span>，年增 <span class='num'>28%</span>；增值營收 <span class='num'>3.14 億</span>，年增 <span class='num'>19%</span>。今年和去年第三季天數一樣，都是 <span class='num'>91 天</span>。2025 年 7 月用現金 <span class='num'>1,950 萬美元</span>買下韓國一座鉭廠，不發新股、股東不被稀釋；去年同季已經含這座廠，年增不是靠併購。</li>
+<li><strong class='leadin'>帳面毛利率往下，是金價在作怪：</strong>帳面毛利率 2023 年 <span class='num'>21.0%</span>、2024 年 <span class='num'>19.4%</span>、2025 年 <span class='num'>17.3%</span>。第三季 <span class='num'>18.3%</span>，比去年同季 <span class='num'>19.4%</span> 還低，因為金價漲，轉嫁金屬把分母撐大；用增值營收算是 <span class='num'>33.1%</span> 對 <span class='num'>32.6%</span>，其實小升。</li>
+<li><strong class='leadin'>營業利益率在回升：</strong>營業利益率是營收扣掉所有營運費用後剩下的比例。2023 年 <span class='num'>8.2%</span>、2024 年 <span class='num'>2.8%</span>、2025 年 <span class='num'>6.1%</span>，第三季 <span class='num'>8.9%</span>，去年同季 <span class='num'>7.8%</span>。</li>
+<li><strong class='leadin'>基期有兩筆一次性費用：</strong>2024 年認了兩筆共 7,320 萬的減損（資產帳面價值打折），扣掉後營業利益率約 <span class='num'>7.1%</span>。2025 年扣掉品質事件相關費用合計 2,730 萬（第 3 題的 2,570 萬是其中算進生產成本的部分），約 <span class='num'>7.7%</span>。</li>
+<li><strong class='leadin'>自由現金流三年很薄，今年變厚：</strong>自由現金流是營業現金流扣掉買設備和開礦的支出，不含無形資產（公司沒有另買專利）。2023 年 2,450 萬、2024 年 700 萬、2025 年 2,370 萬，只有營收的 <span class='num'>0.4%</span> 到 <span class='num'>1.5%</span>。2026 年前三季 8,480 萬，第三季單季 4,580 萬。</li>
+<li><strong class='leadin'>錢少、債不少：</strong>現金只有 1,540 萬，沒有債券型短期投資。借款 <span class='num'>3.99 億</span>，公司算的淨借款 <span class='num'>3.82 億</span>，是 EBITDA（稅前息前折舊攤銷前獲利，粗看本業賺現金的能力）的 <span class='num'>1.5 倍</span>。</li>
+<li><strong class='leadin'>應收帳款跟著營收長，沒有異常：</strong>應收帳款（客戶還沒付的貨款）從去年底 <span class='num'>2.23 億</span>增到 <span class='num'>2.69 億</span>，多 <span class='num'>21%</span>。去年第四季有 <span class='num'>96 天</span>、今年第三季 <span class='num'>91 天</span>，換成每天的帳面營收大約多 <span class='num'>22%</span>，收款天數都在 43 到 <span class='num'>44 天</span>，不列地雷。</li>
+<li><strong class='leadin'>拉低公司利潤率的不是半導體：</strong>拆部門看，電子材料 EBITDA（本業賺現金能力）占增值營收 <span class='num'>32.1%</span>，高性能材料 <span class='num'>23.8%</span>，精密光學 <span class='num'>17.4%</span>。拉低全公司的是後兩塊。跟 JX 金屬比利潤率留到第二階段。</li>
+<li><strong class='leadin'>股利不多，股數沒減：</strong>2025 年配息 1,150 萬、買回 780 萬，合計占自由現金流 <span class='num'>81%</span>。2026 年前三季配息 900 萬，沒有買回，只占自由現金流 <span class='num'>11%</span>。流通股一年反而多 <span class='num'>0.6%</span>，從 <span class='num'>2,073 萬股</span>到 <span class='num'>2,086 萬股</span>。</li>
+<li><strong class='leadin'>上一輪谷底，股價跌九成、營收少兩成：</strong>2009 年金融海嘯時它還叫 Brush Engineered Materials（公司 2011 年改名前的名字），營收從 2008 年 <span class='num'>9.10 億</span>掉到 <span class='num'>7.15 億</span>，少 <span class='num'>21%</span>；毛利率從 2007 年 <span class='num'>20.6%</span> 掉到 <span class='num'>12.8%</span>，全年營業虧損 1,950 萬。股價從 2007 年第二季最高 <span class='num'>61.82 美元</span>，跌到 2008 年第四季最低 <span class='num'>6.98 美元</span>，少了約 <span class='num'>89%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>動能一，AI 晶片的靶材：</strong>第三季半導體帳面營收 <span class='num'>2.82 億</span>，創公司紀錄。執行長說主要來自高效能運算、先進製程和高頻寬記憶體（HBM，緊貼 AI 晶片的高速記憶體），還有原子層沉積（ALD，一次鍍一層原子的鍍膜技術）用的材料。</li>
+<li><strong class='leadin'>動能二，國防大單：</strong>第三季國防航太帳面營收年增 <span class='num'>45%</span>。公司說第四季有大筆國防訂單進來，全年營收會成長百分之十七到十九左右（法說會原話 high teens，沒講是哪一種營收）。</li>
+<li><strong class='leadin'>財測今年第三次上調：</strong>調整後每股盈餘（扣掉併購攤銷等項目的每股盈餘）11 月調到 7.10 到 <span class='num'>7.40 美元</span>，年增約 <span class='num'>33%</span>。2 月給 6.00 到 6.50；4 月每股盈餘不變，只把營收成長調高到一成出頭；8 月調到 6.80 到 7.20。</li>
+<li><strong class='leadin'>動能三，訂單和利潤率：</strong>第三季新接訂單年增約 <span class='num'>25%</span>，還沒出貨的訂單年增約 <span class='num'>35%</span>，都創紀錄。調整後 EBITDA（本業賺現金能力）占增值營收（扣掉轉嫁金屬的營收）<span class='num'>22.5%</span>，離公司中期目標 <span class='num'>23%</span> 只差一點。</li>
+<li><strong class='leadin'>風險一，半導體帶來半導體股的脾氣：</strong>半導體已經占帳面營收一半，11/20 那種 AI 賣壓會直接打到它。第三季半導體比第二季多 <span class='num'>20%</span>，有一部分是出貨時點，第四季若掉回來，市場會失望。</li>
+<li><strong class='leadin'>風險二，景氣循環加上借款：</strong>上一輪金融海嘯股價跌到剩一成、營收少兩成。現在淨借款 <span class='num'>3.82 億</span>，寄售金屬（向銀行借來用的金銀）還跟著金價放大，景氣一轉，壓力比當年大。</li>
+<li><strong class='leadin'>風險三，國防大單的時間點：</strong>第四季要靠國防大單，國防預算卡在臨時撥款、國會明年換手，訂單只要延後，第四季的國防營收就會比公司說的少。</li>
+<li><strong class='leadin'>財報日大跌，原因只找到一半：</strong>11/4 跌 <span class='num'>17.7%</span>。營收比市場預期的約 <span class='num'>6.1 億</span>少 <span class='num'>7%</span>，少的主要是轉嫁貴金屬；調整後每股盈餘 <span class='num'>1.93 美元</span>反而小贏預期 1.89，財測也上調，那天大盤還漲。營收落空說明不了跌這麼多，查了 SEC 申報、公司新聞和分析師動作，其餘原因查不到。隔天再跌 <span class='num'>5.2%</span>，券商 KeyBanc 和 Freedom 調降目標價。</li>
+<li><strong class='leadin'>其他大漲大跌：</strong>11/20 跌 <span class='num'>10%</span>，那天費城半導體指數約跌 <span class='num'>7%</span>、輝達跌 <span class='num'>14%</span>，同樣做金屬的鋼鐵股只跌 <span class='num'>3%</span> 到 <span class='num'>6%</span>，推估主要是被半導體賣壓帶下去。10/22 跌 <span class='num'>12.4%</span>、10/30 跌 <span class='num'>7.5%</span>、11/9 漲 <span class='num'>8.6%</span>，查了 SEC 申報、公司新聞和分析師動作，都沒有對應的消息，原因不明。</li>
+<li><strong class='leadin'>內部人只賣不買：</strong>到 11/8 為止的一年，公開市場買進是零，賣出約 <span class='num'>8.95 萬股</span>、約 <span class='num'>1,845 萬美元</span>，其中執行長賣了約 1,094 萬。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>稀釋、客戶集中沒問題；控制權查過的沒問題，委託書沒讀；借款本身不急，最該盯的是跟著金價變大的寄售金屬，其次是德國金料官司的上訴。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（沒問題）：</strong>流通股一年只多 <span class='num'>0.6%</span>。股票報酬費用（發股票給員工的成本）前三季 1,250 萬，占帳面營收 <span class='num'>0.7%</span>。沒有可轉債（能換成股票的債），也沒有市價增發。</li>
+<li><strong class='leadin'>控制權與關係人交易（查過的沒問題，部分未查）：</strong>查過的一半，只有一種普通股，特別股一股都沒發，10-K（年報）也沒寫關係人交易。沒查的一半是內部人質押和關係人交易細節，寫在委託書（股東會前寄的說明書），照這個專案的設定沒讀；要補查就讀 2026-03-26 那份委託書。</li>
+<li><strong class='leadin'>客戶集中（沒問題）：</strong>2025 年沒有客戶超過營收一成。要知道的是，部分國防客戶做的是美國政府合約，10-K 說政府可以隨時為了方便而解約。</li>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>帳外向銀行借來用的金銀跟著金價變大，銀行哪天不續約，公司得自己掏錢買，股東吃虧。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>沒問題的一半：</strong>借款 2030 年 6 月才到期，只有 EBITDA 的 <span class='num'>1.5 倍</span>。</li>
+<li><strong class='leadin'>要盯的：</strong>寄售金屬（向銀行借金、銀來用、付租金，不算借款）到 10/2 市值 <span class='num'>5.90 億</span>，比去年底 <span class='num'>5.26 億</span>多 <span class='num'>12%</span>。合約 2028 年 8 月到期。另有未折現的租約（照合約總額算、還沒付的租金）9,470 萬；財報沒有揭露不可取消的採購承諾。</li>
+<li><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月的 10-K，看寄售金屬市值和額度有沒有再變大。</li>
+</ul>
+<li><strong class='leadin'>最近一年重大事件（部分有問題）：</strong>德國金料官司一審判輸、公司沒提列損失，二審再輸要自己吸收約 <span class='num'>420 萬美元</span>。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>沒問題的一半：</strong>其他官司金額都小。專利官司（Lebronze）6 月已撤銷，對方不能再告；查了美國國際貿易委員會（USITC，審查進口產品侵權的機構）調查資料庫和 Law360、Justia、DocketNexus，沒有以它當原告或被告的案子。這一年沒有新的併購。</li>
+<li><strong class='leadin'>要盯的：</strong></li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>1、Heraeus 金料案：2022 年在德國運送途中被偷了 50 公斤金料，Heraeus 告它，法蘭克福法院 2026-05-13 判它輸，公司已上訴；照 10/2 金價約 670 萬美元，其中約 250 萬保險可賠。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>2、工資加班集體訴訟：8 月有員工在俄亥俄聯邦法院提告，11/16 修改起訴狀，金額沒揭露。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-9" class="panel-card content-panel">
+              <h2>3、2025 年第四季精密包覆帶材的品質問題：公司說產量已回到出事前，但今年前三季消費電子用量仍少 21%。</h2>
+              <ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月的 10-K 官司附註，看上訴進度和集體訴訟有沒有寫金額。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s1-sec-10" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>政府決定（關稅、補貼、國防預算這類政策對公司的影響），這次不展開：</strong>展開的條件是政府付錢超過兩成，或公司量化過某項政府決定的影響。國防航太占 2025 年增值營收 <span class='num'>20%</span>，但客戶多是承包商和民航業，政府直接付多少公司沒揭露，也沒量化過關稅或補貼的影響。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>國會換手，國防預算還沒定：</strong>11/3 期中選舉，民主黨拿下參眾兩院，參院 56 比 44，明年 1 月上任。國防預算現在靠臨時撥款撐到 12/11，這段期間國防部不能開新案、不能提高產量。將接任參院撥款委員會主席的民主黨參議員 Patty Murray 已公開批評國防加太多、其他預算只剩「麵包屑」。公司沒說第四季國防單會不會受影響，查了新聞稿和法說會逐字稿都沒提。</li>
+</ul>
+<li><strong class='leadin'>經營團隊是老班底，接班人選查不到（查了 10-K、8-K）：</strong>執行長 Jugal Vijayvargiya 2017 年 3 月上任，快滿 10 年，58 歲；財務長 Shelly Chadwick 2020 年 11 月上任。最近一年高管沒有異動，只換了一位董事。10-K 只說替關鍵職位做接班規劃，沒點名人選；查了 10-K 和過去一年的 8-K（重大事件公告），委託書照規定沒讀，接班人選查不到。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-11" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的理由：</strong>全球過半的鈹礦產量出自它在美國的獨家礦，國防客戶自己出錢幫它擴產；半導體第三季長得比 JX 快；毛利率連三季回升，財測今年調高三次（4 月只調營收），股價卻比高點少了 <span class='num'>44%</span>。</p>
+<p class='body-para'><strong class='leadin'>看空的理由：</strong>增值營收（扣掉轉嫁金屬的營收）2023 到 2025 年連三年下滑，今年的跳升只有一兩季證據；過去三年自由現金流只有營收 <span class='num'>0.4%</span> 到 <span class='num'>1.5%</span>，淨借款 <span class='num'>3.8 億</span>，再加 <span class='num'>5.9 億</span>寄售金屬（向銀行借來用的金銀）；上一輪金融海嘯股價跌掉近九成，內部人過去一年只賣不買。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在一件事：</strong>半導體這波成長，是 Materion 搶到市占（之後幾季還能比 JX、比晶圓投片（晶圓廠開工量）長得快），還是整個 AI 景氣一起漲（景氣一轉就打回原形）。下一個檢查點是 2027 年 2 月的第四季財報，看國防大單有沒有如期出貨、半導體能不能守住第三季的水準。</p>
+<p class='body-para'>想看 Materion 和 JX 金屬正面比，就打「對手比較」；不比對手，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、挑誰比？（戰場與兩家對手）</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與研發花多少</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營團隊與賺的錢怎麼用</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">結算</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-11" data-target="s2-sec-11">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>MTRN 快速看懂　第2階段：對手比較</h1>
+          <div class="source-chip">來源：MTRN_快速看懂_第2階段_2026-11-23.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-11-23，股價用 2026-11-20 美東收盤 182.47 美元；台北週一查詢時美股還沒開盤。這一階段比的是生意，沒用到股價。2026-12-09 照新規則修正格式與寫法，數字沒重查；新補的護城河、排名、JX 併東邦鈦總價與季底後發債增資查詢日 2026-12-09。）</li><li>財年對照：Materion 財年就是日曆年；JX 金屬財年從 4 月起，2026 財年是 2026 年 4 月到 2027 年 3 月，上半年是 2026 年 4 到 9 月；光洋科財年就是日曆年。</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Materion 的對手是 JX 金屬（日本靶材龍頭，東京上市 5016，搶靶材和連接器銅合金）和光洋科（台灣櫃買 1785，搶靶材）。對 JX 0 勝 3 平 3 輸，對光洋科 3 勝 3 平 0 輸。第一，兩家對手都沒有鈹，JX 只能拿鈦銅繞路搶連接器，好。第二，2026 年 7 到 9 月半導體這塊長得和 JX 差不多快，好。第三，同樣賣靶材（鍍膜金屬塊），JX 的靶材部門營業利益率 <span class='num'>38%</span>，Materion 電子材料扣掉轉嫁金屬算也只有 <span class='num'>27.5%</span>，研發錢只有 JX 五分之一，壞。第四階段倍數不該比 JX 高，可以比光洋科高。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">Materion（美股 MTRN）像一家手上有獨門原料的特殊金屬廠</div>
+              <div class="comp-body">鈹（一種又輕又硬的稀有金屬。Materion 自己挖鈹礦、做成合金和零件）是它的獨門料，靶材（晶片製造時被打成原子、鍍到晶圓上的金屬塊。Materion 的電子材料事業主要賣它）則要跟人搶。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">JX 金屬（東京上市 5016，沒有在美國掛牌）像靶材界的老大哥</div>
+              <div class="comp-body">日本的金屬與半導體材料大廠，2026 年 4 到 9 月營收 <span class='num'>5,315 億</span>日圓，自己估半導體靶材全球市占約 <span class='num'>65%</span>，口袋比 Materion 深得多。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">光洋科（台灣櫃買 1785，沒有在美國掛牌）像離台積電最近的在地廠</div>
+              <div class="comp-body">台灣公司，1978 年從貴金屬回收精煉起家，現在把金、銀、鉑、釕等做成靶材，子公司做半導體靶材，媒體說供應台積電；毛利率一季可以差將近一倍。</div>
+            </div>
+            </div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，Materion 贏在鈹這門獨門生意，和不用像光洋科那樣發新股補錢；輸在靶材的利潤率和研發錢，都比不上 JX。</div></div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、挑誰比？（戰場與兩家對手）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>只比兩個戰場，鈹銅和半導體靶材；JX 是「比你大、口袋深」的威脅，光洋科是「離大客戶最近」的威脅。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先找戰場：</strong>Materion 2026 年第三季增值營收（帳面營收扣掉照成本轉給客戶的金、銀等貴金屬。公司自己看業績用這個口徑）裡，高性能材料占 <span class='num'>57%</span>，電子材料占 <span class='num'>33%</span>，精密光學只占 <span class='num'>10%</span>。所以比兩個戰場：鈹銅（加了少量鈹的銅合金，連接器用）和半導體靶材（鍍膜用的金屬塊）。</li>
+<li><strong class='leadin'>JX 金屬兩個戰場都在打：</strong>靶材是它「薄膜材料」事業的主力；鈦銅（加了鈦的銅合金，在連接器上可以代替鈹銅）在「機能材料」事業。2026 年 4 到 9 月，半導體材料部門占它營收 <span class='num'>21%</span>，機能材料占 <span class='num'>19%</span>，都是主業。Materion 的 10-K（年報）把它列為帶材（壓成薄帶的合金，做連接器用）對手。</li>
+<li><strong class='leadin'>光洋科只在靶材戰場：</strong>主業是貴金屬靶材和貴金屬回收，營收約八成是貴金屬材料。2026 年第一季它扣掉金屬成本的加工營收裡，硬碟儲存用的靶材占 <span class='num'>49%</span>，半導體與電子占 <span class='num'>31%</span>。10-K 在電子材料的主要對手裡點名它。子公司創鉅做半導體靶材，媒體普遍說供應台積電先進製程，公司沒證實。</li>
+<li><strong class='leadin'>這次沒比的三家是參照，不是對手：</strong></li>
+<ul class='sub-list'>
+<li>日本礙子（東京上市 5333，主業是陶瓷零件）也做鈹銅，但金屬事業只占它營收約 <span class='num'>4%</span>，太小。</li>
+<li>Solstice（美股 SOLS，從 Honeywell 分拆出來、接下它的電子材料事業）的電子材料不是主業。它 2026 年 7 月宣布併購 Element Solutions（美國電子化學品公司），預計 2027 年上半年完成，要盯。</li>
+<li>寧夏東方鉭業（深圳上市 000962）2025 年營收 <span class='num'>98%</span> 是鉭鈮產品，已經看不到鈹的業務。第一階段把它列為鈹銅對手，這次改成參照。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>鈹是 Materion 真正的護城河；靶材它是追趕者，不是領頭羊。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>兩家對手都沒有鈹：</strong>美國地質調查局估，2025 年全球鈹礦產量約 430 噸，前三名是美國 230 噸（約 <span class='num'>53%</span>）、巴西 80 噸、中國 77 噸，而美國只有 Materion 在挖；美國第一是因為全球已知鈹資源約六成在美國（第一階段已寫）。美國地質調查局報告也說，鈹銅改用別的銅合金，性能會大幅變差。JX 和光洋科都沒有鈹。</li>
+<li><strong class='leadin'>JX 拿鈦銅繞路搶：</strong>JX 自己估鈦銅（可代替鈹銅的銅合金）全球市占約 <span class='num'>70%</span>，第二、三名是誰、各多少查不到（查了 JX 2026 年上半年簡報、2025 年報和網路搜尋）。2026 年 4 到 9 月鈦銅銷量年增 <span class='num'>30%</span>。公司說要在 2029 財年（2029 年 4 月到 2030 年 3 月）把產能擴到 <span class='num'>1.5 倍</span>，瞄準 AI 資料中心的連接器，正是鈹銅也在搶的地方。</li>
+<li><strong class='leadin'>靶材這邊 JX 大一截：</strong>JX 自己估半導體靶材（鍍膜用的金屬塊）市占約 <span class='num'>65%</span>，簡報說的理由是設備廠把它的材料列為標準材料（公司說法）。第二、三名各多少查不到：查了 JX 簡報、Materion 10-K 和研究機構網頁，研究機構 APO Research 只寫全球前五大靶材廠合計約 <span class='num'>44%</span>，沒列各家；它算的範圍含面板、太陽能等所有靶材，和 JX 只算半導體的口徑不同，所以兩個數字不能直接比。Materion 沒公布靶材市占，查了 10-K 和兩季法說會都沒有。</li>
+<li><strong class='leadin'>專利 JX 也多：</strong>Patsnap（第三方專利資料庫）的統計裡，濺鍍（把金屬打成原子、鍍到晶圓上的工序）靶材專利 JX 59 件、Honeywell（美國工業集團）37 件、Materion 的德國子公司 19 件（只找到德國子公司這一筆，Materion 其他子公司的件數沒列）。</li>
+<li><strong class='leadin'>光洋科賣的多半是金屬本身：</strong>Materion 電子材料 2026 年前三季帳面營收裡，增值營收（扣掉轉嫁金屬）占 <span class='num'>26%</span>；光洋科 2025 年營收 <span class='num'>394 億</span>台幣，扣掉金屬成本的加工營收只有 <span class='num'>65 億</span>，占 <span class='num'>16%</span>。代表同樣一塊錢，Materion 賣進比較多加工和技術。兩邊期間不同，只看方向。</li>
+<li><strong class='leadin'>官司兩邊查過都沒有：</strong>Materion 的 10-K、10-Q 沒點名這兩家，JX 的年報事業報告和簡報也沒點名 Materion。查了美國國際貿易委員會（USITC，審查進口產品侵權的機構）、Bloomberg Law、Law360，都沒有三家互告的案子。光洋科只讀了季報網頁的財報數字，經濟日報、FTNN（台灣新聞網站）、PressPlay（財經內容平台）也沒看到它和 Materion 的官司。</li>
+<li><strong class='leadin'>判決：</strong>對 JX 平手，Materion 贏在鈹，JX 贏在靶材市占和專利。對光洋科贏，Materion 多一門鈹，靶材的加工含量也比較高。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Materion 的客戶不集中、訂單也滿，但在晶圓廠那裡它不是第一人選，要靠速度搶。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Materion 客戶很分散：</strong>2025 年約 800 個客戶，沒有一家超過營收一成。2026 年第三季新接訂單年增約 <span class='num'>25%</span>，訂單餘額（已接單、還沒出貨的訂單）年增約 <span class='num'>35%</span>，都創紀錄。2026 年 2 月還有國防大客戶出 <span class='num'>6,500 萬美元</span>幫它擴鈹產能，等於拿錢把供應綁住。</li>
+<li><strong class='leadin'>JX 是大晶圓廠的預設人選：</strong>JX 簡報寫，設備廠把它的材料列為標準材料，台積電、英特爾和韓國記憶體大廠海力士都頒過供應商獎給它。單一客戶占營收多少，上半年簡報、決算短信（日本上市公司的財報摘要）和年報事業報告都沒揭露。</li>
+<li><strong class='leadin'>光洋科靠預收款綁客戶：</strong>9 月底合約負債（客戶先付、還沒出貨的貨款）<span class='num'>17.6 億</span>台幣。單一客戶占營收一成以上的有幾家、占多少，查不到：查了公開資訊觀測站季報網頁、法說會整理和新聞，都沒寫。</li>
+<li><strong class='leadin'>丟單搶單沒找到：</strong>查了 2025 年 11 月到 2026 年 11 月的新聞、三家財報和 Materion 法說會，沒找到 Materion 和這兩家在大客戶那裡互相搶走某一代產品的事件。</li>
+<li><strong class='leadin'>判決：</strong>對 JX 輸，輸在 JX 是大晶圓廠和設備廠的第一人選，Materion 沒公開點名任何晶片大客戶。對光洋科平手，光洋科贏在離台積電近，Materion 贏在客戶分散、有揭露訂單餘額。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>2026 年 7 到 9 月 Materion 跟得上龍頭，但只有一季，還不能說搶到市占。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先對齊期間：</strong>Materion 第三季是 2026 年 7 月初到 10/2，用美國會計準則。JX 用國際會計準則（IFRS），7 到 9 月是上半年減掉第一季。光洋科用台灣版國際會計準則，是 7 到 9 月。三家期間差不到一週。</li>
+<li><strong class='leadin'>匯率：</strong>JX 用公司揭露的平均匯率，7 到 9 月約 <span class='num'>1 美元</span> 159 日圓，去年同期約 147。光洋科查不到平均匯率（查了季報網頁外幣附註，只有季底匯率），用 9 月底 <span class='num'>1 美元</span> 31.85 台幣。</li>
+<li><strong class='leadin'>Materion 電子材料：</strong>增值營收（扣掉轉嫁金屬的營收）年增 <span class='num'>30%</span>，帳面營收年增 <span class='num'>36%</span>。全公司增值營收年增 <span class='num'>19%</span>。</li>
+<li><strong class='leadin'>JX 薄膜材料（靶材所在的事業）：</strong></li>
+<ul class='sub-list'>
+<li>7 到 9 月日圓營收年增 <span class='num'>37%</span>。</li>
+<li>日圓一年貶了約 <span class='num'>8%</span>，換成美元只剩年增約 <span class='num'>27%</span>。</li>
+<li>靶材銷量年增約 <span class='num'>28%</span>，銷量不受匯率影響，日圓營收多長的部分來自單價和產品組合。</li>
+<li>全公司 2026 年 4 到 9 月營收年增 <span class='num'>34%</span>，公司說主因是銅價和匯率。</li>
+</ul>
+<li><strong class='leadin'>光洋科的帳面成長是金價撐的：</strong>第三季營收年增 <span class='num'>47%</span>。能看本業的加工營收（扣掉金屬成本的營收），2026 年第一季年增 <span class='num'>19%</span>，第三季的要等 12 月法說會才公布。</li>
+<li><strong class='leadin'>指引：</strong></li>
+<ul class='sub-list'>
+<li>Materion 2026 年調整後每股盈餘（扣掉併購攤銷等的每股盈餘）財測 7.10 到 <span class='num'>7.40 美元</span>，今年第三次上調。</li>
+<li>JX 把 2026 財年薄膜材料營收預估從 5 月的 <span class='num'>1,700 億</span>日圓，8 月調到 <span class='num'>1,900 億</span>、11 月再調到 <span class='num'>2,000 億</span>；靶材全年銷量預估年增 <span class='num'>24%</span>。</li>
+<li>光洋科沒給全年財測，查了法說會整理和新聞都沒有。</li>
+</ul>
+<li><strong class='leadin'>出貨時點：</strong>Materion 執行長在 2026 年 11/4 法說會說，第三季有一點出貨時點的因素。</li>
+<li><strong class='leadin'>判決：</strong>對 JX 平手。換成美元，Materion 增值營收 <span class='num'>30%</span>、帳面營收 <span class='num'>36%</span>，都比 JX 的 <span class='num'>27%</span> 快；但 Materion 帳面營收含金屬漲價，JX 日圓算有 <span class='num'>37%</span>、銷量有 <span class='num'>28%</span>，而且只有一季。對光洋科平手，帳面看光洋科快，但那是金價；能同口徑比的加工營收要等 12 月。下一個檢查點是 2027 年 2 月，JX 約 2/10、Materion 約 2/11 公布（都是估計日）。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>利潤率是 Materion 最明顯的弱點，同樣賣靶材，JX 每一塊錢賺得多很多。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Materion 的利潤率：</strong>毛利率是營收扣掉生產成本後剩下的比例，營業利益率是再扣掉營運費用後剩下的比例。2026 年第三季帳面毛利率 <span class='num'>18.3%</span>，營業利益率 <span class='num'>8.9%</span>。電子材料部門的營業利益占帳面營收 <span class='num'>8.4%</span>，占增值營收（扣掉轉嫁金屬的營收）<span class='num'>27.5%</span>。</li>
+<li><strong class='leadin'>JX 全公司的數字有水分：</strong>2026 年 4 到 9 月帳面毛利率 <span class='num'>24.7%</span>，營業利益率卻有 <span class='num'>28.4%</span>，比毛利率還高，因為它把銅礦等持股公司分來的利潤算進營業利益。營業利益 <span class='num'>1,508 億</span>日圓裡，這種分來的利潤有 <span class='num'>618 億</span>，另有約 <span class='num'>191 億</span>是賣部分銅礦股權的一次性收益。只扣掉一次性收益，營業利益率約 <span class='num'>24.8%</span>，裡面仍含分來的利潤，所以全公司數字不拿來比，下面改比同戰場的部門。</li>
+<li><strong class='leadin'>同戰場比，JX 贏一大截：</strong>7 到 9 月 JX 薄膜材料營業利益占營收 <span class='num'>38.0%</span>，去年同期 <span class='num'>28.9%</span>。JX 的營收也含材料成本，和 Materion 的帳面營收比較接近：<span class='num'>38.0%</span> 對 <span class='num'>8.4%</span>。就算 Materion 改用扣掉金屬的增值營收算 <span class='num'>27.5%</span>，還是少 <span class='num'>10 個百分點</span>以上。</li>
+<li><strong class='leadin'>光洋科帳面比較高，但不穩：</strong>第三季帳面毛利率 <span class='num'>18.8%</span>、營業利益率 <span class='num'>14.4%</span>，前三季營業利益率 <span class='num'>11.7%</span>，都比 Materion 全公司高。可是第二季毛利率只有 <span class='num'>9.7%</span>，一季差將近一倍。公司財報沒解釋原因；2026 年 8 月法說會的第三方整理說，主要是 6 月底貴金屬價格落到波段低點。</li>
+<li><strong class='leadin'>光洋科的金屬要自己扛：</strong>它 9 月底庫存 <span class='num'>204 億</span>台幣，比一季營收 <span class='num'>154 億</span>還多；Materion 的金銀多半向銀行借來用（寄售，付租金、不買斷），價格照轉給客戶。</li>
+<li><strong class='leadin'>判決：</strong>對 JX 輸，同戰場少 <span class='num'>10 個百分點</span>以上。對光洋科平手，光洋科贏在帳面利潤率比較高，Materion 贏在穩：第二季光洋科毛利率 <span class='num'>9.7%</span>，Materion 是 <span class='num'>17.0%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Materion 手上現金三家最少，好在不用發新股稀釋你。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Materion 現金最少：</strong>現金只有 <span class='num'>1,540 萬美元</span>，借款 <span class='num'>3.99 億</span>，公司算的淨借款（借款扣掉現金和發債費用）<span class='num'>3.82 億</span>，是 EBITDA（稅前息前折舊攤銷前獲利，粗看本業賺現金的能力）的 <span class='num'>1.5 倍</span>。前三季自由現金流（營業現金流扣掉買設備）8,480 萬，占帳面營收 <span class='num'>4.9%</span>。</li>
+<li><strong class='leadin'>JX 錢多，債也多：</strong>9 月底現金 <span class='num'>790 億</span>日圓，有息負債 <span class='num'>4,488 億</span>（含可轉債），淨借款約 <span class='num'>3,698 億</span>，用上半年平均匯率粗換約 <span class='num'>23 億美元</span>。2026 年 4 到 9 月營業現金流 <span class='num'>818 億</span>扣掉設備投資 <span class='num'>372 億</span>，剩約 <span class='num'>446 億</span>，占營收 <span class='num'>8.4%</span>。</li>
+<li><strong class='leadin'>光洋科債和 Materion 差不多：</strong>9 月底現金 <span class='num'>44 億</span>台幣，借款合計約 <span class='num'>140 億</span>，淨借款約 <span class='num'>96 億</span>，約 <span class='num'>3.0 億美元</span>。前三季營業現金流 <span class='num'>30 億</span>扣掉買設備和預付設備款約 <span class='num'>6 億</span>，剩約 <span class='num'>24 億</span>，占營收 <span class='num'>5.3%</span>。</li>
+<li><strong class='leadin'>研發錢差很多：</strong></li>
+<ul class='sub-list'>
+<li>Materion 2026 年 4 到 9 月研發約 <span class='num'>1,310 萬美元</span>，占營收 <span class='num'>1.1%</span>。</li>
+<li>JX 同期 <span class='num'>103 億</span>日圓，約 <span class='num'>6,500 萬美元</span>，是 Materion 的 <span class='num'>5 倍</span>，占營收 <span class='num'>1.9%</span>。</li>
+<li>光洋科前三季 <span class='num'>4.1 億</span>台幣，約 <span class='num'>1,280 萬美元</span>，占營收 <span class='num'>0.9%</span>，是 Materion 前三季 1,920 萬的三分之二。</li>
+</ul>
+<li><strong class='leadin'>股票獎勵：</strong>Materion 前三季發股票給員工的成本 1,250 萬，占營收 <span class='num'>0.7%</span>。JX 查了決算短信、簡報和年報事業報告，沒單獨列；光洋科查了季報網頁，也沒看到這個金額。</li>
+<li><strong class='leadin'>股數一年變化：</strong></li>
+<ul class='sub-list'>
+<li>Materion 多 <span class='num'>0.6%</span>。</li>
+<li>JX 流通股比一年前少約 <span class='num'>3.5%</span>，因為 2026 年 7 月花 <span class='num'>1,948 億</span>日圓公開收購自家股票（公開向股東喊價買回，主要是母公司 ENEOS 賣出）；這已經算進 6 月併東邦鈦發的約 <span class='num'>2,472 萬股</span>新股。但它同時發了 <span class='num'>2,500 億</span>日圓可轉債（之後可以換成股票的債），全換成股票會多約 <span class='num'>5,144 萬股</span>，約流通股的 <span class='num'>5.8%</span>。</li>
+<li>光洋科股數幾乎不變，但 2026 年 11/9 董事會通過最多 <span class='num'>3,000 萬股</span>的現金增資（發新股向股東收錢，約占現有股數 <span class='num'>5%</span>）和最多 <span class='num'>15 億</span>台幣可轉債，用來還借款和當營運資金。</li>
+</ul>
+<li><strong class='leadin'>季底到今天的發債、增資：</strong>Materion 2026 年 10 月以後向 SEC（美國證券交易委員會）的申報（查到 12/9）沒有發債、增資；JX 查了網路新聞和日本交易所公告的搜尋結果，沒查到 10 月以後新發債或新股；光洋科就是上面 11/9 那筆，到 12/9 查了中時、鉅亨新聞還沒看到完成。</li>
+<li><strong class='leadin'>判決：</strong>對 JX 輸，輸在 JX 現金流占營收比較高、研發錢多 <span class='num'>5 倍</span>。對光洋科贏，兩家淨借款差不多，光洋科卻要發新股和可轉債補錢，Materion 不用。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Materion 經營最平靜，也最保守，2026 年前三季連買回都沒做。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Materion 老班底、很保守：</strong>執行長 Jugal Vijayvargiya 2017 年 3 月上任，快滿 10 年，不是創辦人；接班人選查不到（10-K 年報和 8-K 重大事件公告都沒點名；委託書，也就是股東會開會資料，這次照專案規定沒讀）。2026 年前三季配息 <span class='num'>900 萬美元</span>，沒有買回，2025 年 10 月通過的 <span class='num'>5,000 萬美元</span>買回額度還沒用；買設備約 5,790 萬。只有一種普通股。法務長 2026 年 12/7 退休、由內部人接任（12/4 的 8-K），不影響本業。</li>
+<li><strong class='leadin'>JX 正在大搬家：</strong></li>
+<ul class='sub-list'>
+<li>社長林陽一 2023 年 4 月上任，到 2026 年 12 月約三年半。</li>
+<li>母公司 ENEOS 持股從 <span class='num'>42.4%</span> 降到 <span class='num'>35.3%</span>。</li>
+<li>2026 年同時做了公開收購（公開喊價買回股票）、發可轉債（可換成股票的債）、賣部分銅礦股權。</li>
+<li><strong class='leadin'>併購：</strong>2026 年 2/25 宣布、6/1 完成換股併入東邦鈦（原本就持股 <span class='num'>50.37%</span> 的鈦材子公司），發新股約 <span class='num'>2,472 萬股</span>，這批新股的入帳價值約 <span class='num'>921 億</span>日圓（等於這次併購的價格），不付現金。公司說目的是把高純度鈦的技術和人才拿來做半導體材料。</li>
+<li>2026 年 4 到 9 月設備投資 <span class='num'>372 億</span>日圓；鈦銅產能要擴到 <span class='num'>1.5 倍</span>；半導體靶材產能要擴到 2025 財年的 <span class='num'>1.3 倍</span>，2027 財年（2027 年 4 月起）開始生產。</li>
+</ul>
+<li><strong class='leadin'>光洋科剛換掌舵人：</strong>2026 年 5/25 股東會後，大股東森啟公司的代表人鄭憲松當董事長，森啟只持股約 <span class='num'>6.5%</span>，卻拿下 5 席董事裡的 3 席；總經理黃啟峰留任。財報列了付給玄洲營造、玄洲電氣、東憲工程的關係人款項（付給和公司董事有關係的公司的錢），金額這次沒抄下來；鄭憲松也是玄洲建設董事長。</li>
+<li><strong class='leadin'>判決：</strong>對 JX 平手，Materion 贏在穩定、沒有大股東在賣股；JX 贏在敢花大錢擴產和買回。對光洋科贏，光洋科控制權剛換手，又有付錢給董事長相關公司的交易。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>結算</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>贏一，兩家對手都沒有鈹（稀有輕金屬）：</strong>Materion 是美國唯一挖鈹礦的公司，JX 只能用鈦銅（可代替鈹銅的銅合金）繞路。</li>
+<li><strong class='leadin'>贏二，比光洋科乾淨：</strong>不用發新股，也沒有控制權剛換手、付錢給董事長相關公司的問題。</li>
+<li><strong class='leadin'>輸一，靶材利潤率：</strong>同戰場比，JX 薄膜材料營業利益率 <span class='num'>38.0%</span>，Materion 電子材料用增值營收算 <span class='num'>27.5%</span>，少 <span class='num'>10 個百分點</span>以上。</li>
+<li><strong class='leadin'>輸二，靶材的規模和研發：</strong>JX 研發錢是 Materion 的 <span class='num'>5 倍</span>，自估靶材市占六成五，客戶名單上有台積電。</li>
+<li><strong class='leadin'>總分：</strong>對 JX 0 勝 3 平 3 輸；對光洋科 3 勝 3 平 0 輸。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>總評：</strong>在靶材戰場，Materion 打不過 JX，和光洋科在成長、利潤率上打平；它贏光洋科的三題是產品技術（鈹）、財務和經營。真正讓它和別人不一樣的是鈹。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong>金屬材料業不太靠這個，客戶買的是規格和純度。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Materion、JX、光洋科：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Materion 強（只算鈹銅）：</strong>美國地質調查局說鈹銅改用別的銅合金性能大幅變差，國防客戶還出 <span class='num'>6,500 萬美元</span>幫它擴產；靶材這塊沒有證據。</li>
+<li><strong class='leadin'>JX 中：</strong>設備廠把它的材料列為標準材料，晶圓廠換供應商要重新驗證，但這是公司簡報說法。</li>
+<li><strong class='leadin'>光洋科中：</strong>客戶先付 <span class='num'>17.6 億</span>台幣預收款，錢付了就不容易換家；供應台積電是媒體說法，公司沒證實。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>JX 強：</strong>2026 年 4 到 9 月營收 <span class='num'>5,315 億</span>日圓，研發錢是 Materion 的 <span class='num'>5 倍</span>，同戰場利潤率高 <span class='num'>10 個百分點</span>以上。</li>
+<li><strong class='leadin'>Materion 中：</strong>鈹的產量全球第一，但靶材規模小於 JX。</li>
+<li><strong class='leadin'>光洋科中：</strong>帳面營收大多是轉嫁的金屬，加工營收 2025 年只有 <span class='num'>65 億</span>台幣。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Materion 強：</strong>美國唯一的鈹礦和開採技術，這是第三方的美國地質調查局報告寫的，不是公司自己說。</li>
+<li><strong class='leadin'>JX 強：</strong>Patsnap 統計靶材專利 59 件，Materion 德國子公司 19 件。</li>
+<li><strong class='leadin'>光洋科：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住倍數的：</strong>鈹（稀有輕金屬）的獨門地位，轉換成本和無形資產兩類護城河都強，加上國防客戶出錢幫它擴產；不用發新股。</li>
+<li><strong class='leadin'>該打折的：</strong>靶材（鍍膜金屬塊）利潤率和研發錢都輸 JX，規模優勢只有中；半導體成長只有一季跟上。第四階段給 Materion 的倍數，不該比 JX 高。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>JX 鈦銅（可代替鈹銅的銅合金）產能要在 2029 財年擴到 <span class='num'>1.5 倍</span>、瞄準 AI 連接器，正是鈹銅（含鈹的銅合金）想搶的地方。現在數字還看不出影響，但它是可能慢慢吃掉鈹銅的替代品：美國地質調查局報告把含鈦的銅合金列為鈹銅的替代材料，只是性能會變差。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>JX 鈦銅擴產有沒有搶到連接器客戶：</strong>看 JX 每季鈦銅銷量和 Materion 高性能材料的增值營收，下一次是 2027 年 2 月兩家財報。</li>
+<li><strong class='leadin'>半導體靶材誰長得快：</strong>2027 年 2 月兩家財報一起看，JX 約 2/10、Materion 約 2/11（都是估計日）。</li>
+<li><strong class='leadin'>光洋科加工營收和現金增資：</strong>12 月法說會（日期還沒公告，2025 年是 12/11）。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-11" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的理由：</strong>鈹（稀有輕金屬）是兩家對手都沒有的東西，JX 只能拿鈦銅（可代替鈹銅的銅合金）繞路；2026 年 7 到 9 月 Materion 電子材料增值營收年增 <span class='num'>30%</span>，JX 靶材部門換成美元約 <span class='num'>27%</span>，和龍頭差不多快；比光洋科，Materion 客戶分散、不用發新股。</p>
+<p class='body-para'><strong class='leadin'>看空的理由：</strong>同樣賣靶材（鍍膜金屬塊），Materion 利潤率少 JX <span class='num'>10 個百分點</span>以上，研發錢只有 JX 的五分之一，客戶名單上沒有點名任何晶片大廠；手上現金三家最少，只有 <span class='num'>1,540 萬美元</span>，JX 還在加碼擴產。</p>
+<p class='body-para'>真正的分歧在兩件事。第一，2026 年第三季跟上 JX，是搶到市占，還是剛好出貨時間點好（執行長自己也說有一點出貨時點的因素）。第二，JX 的鈦銅擴產會不會慢慢吃掉鈹銅。第一件 2027 年 2 月兩家財報一起看就有答案，JX 約 2/10、Materion 約 2/11。</p>
+<p class='body-para'>想看 Materion 第三季財報和法說會的細節，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、財測第三次調高，為什麼第四季要一口氣…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、半導體一季長 40%，是搶到生意，還…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、自由現金流是去年三倍多，有多少不能每…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>MTRN 快速看懂　第3階段：最新一季財報與法說會拆解</h1>
+          <div class="source-chip">來源：MTRN_快速看懂_第3階段_2026-12-12.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-12（台北），股價用 2026-12-11 美東下午 2:43 盤中 203.10 美元；寫稿時美股還在交易，收盤可能不同）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>第三季比預期略好，但公司把全年最重的擔子壓在第四季，財報當天股價跌 <span class='num'>17.7%</span>。第一，第四季的增值營收（扣掉照成本轉給客戶的金、銀等金屬）要比去年多三到四成，天數還少 <span class='num'>6 天</span>，國防預算也沒定案，壞。第二，半導體年增 <span class='num'>40%</span>、訂單創新高，但執行長承認有一部分是貨剛好在這季出，好壞參半。第三，自由現金流是去年三倍多，其中約 <span class='num'>3,840 萬美元</span>靠季底晚付貨款，不能每年重複，壞。第四階段算合理價時，每股盈餘該用公司財測區間的中下段，不該因為這季就給更高的本益比。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>創紀錄的一季、財測一年第三次調高，股價當天卻跌 <span class='num'>17.7%</span>，市場在怕什麼？</p>
+<p class='body-para'><strong class='leadin'>怕的是第四季：</strong>第三季只是照公司 8 月講的走、沒有超前，這次調高的部分全押在最後一季，那天又碰上 11/3 美國期中選舉後，國防股和資料中心股被賣（它的產品兩邊都賣）。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>哪一季：</strong>2026 年第三季（7/4 到 10/2），11/4 美股開盤前公布。</li>
+<li><strong class='leadin'>先懂一個詞，增值營收：</strong>帳面營收扣掉照成本轉給客戶的金、銀等貴金屬，剩下的就是增值營收。Materion（本篇的公司，美股代號 MTRN）用金、銀做晶片用的靶材（鍍膜用的金屬塊），金價一動帳面營收就大起大落，所以公司看業績用增值營收。</li>
+<li><strong class='leadin'>這季增值營收創新高：</strong><span class='num'>3.14 億美元</span>，年增 <span class='num'>19%</span>。</li>
+<li><strong class='leadin'>財報當天跌得比誰都兇：</strong>11/3 收 <span class='num'>227.43 美元</span>，11/4 收 <span class='num'>187.26 美元</span>，跌 <span class='num'>17.7%</span>。</li>
+<li><strong class='leadin'>同一天大盤在漲：</strong>標普 500 指數漲 <span class='num'>1.6%</span>，費城半導體指數（美國主要晶片股的指數）只跌 <span class='num'>3.1%</span>。Materion 比標普落後 <span class='num'>19 個百分點</span>，大部分是自己的事。</li>
+<li><strong class='leadin'>分析師給的原因：</strong>帳面營收比預期少約 <span class='num'>5,000 萬美元</span>，加上選後市場對國防和資料中心股變保守。</li>
+<li><strong class='leadin'>到 12/11 的總帳：</strong>從財報前一天的收盤算起，Materion 跌 <span class='num'>10.7%</span>；同期標普 500 跌 <span class='num'>6.3%</span>，費城半導體指數跌 <span class='num'>13.3%</span>。</li>
+<li><strong class='leadin'>財報第二天起反而走自己的路：</strong>Materion 從財報當天收盤回升約 <span class='num'>8%</span>，同期費城半導體指數再跌約 <span class='num'>11%</span>。</li>
+<li><strong class='leadin'>這段期間沒有會改變股數或財測的消息：</strong>沒有發債、增資，也沒有改財測；12/4 只公告法務長退休換人。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、財測第三次調高，為什麼第四季要一口氣多賣三到四成？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>照我對財測的推算，調高後的全年財測，要第四季增值營收比去年同季多 <span class='num'>34%</span> 到 <span class='num'>42%</span>，天數卻少 <span class='num'>6 天</span>，主要靠國防大單如期出貨；做得到，但全年的風險壓在一季。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>這季成績單小贏：</strong>調整後每股盈餘（扣掉併購攤銷和一次性項目，公司和分析師都看這個）<span class='num'>1.93 美元</span>，年增 <span class='num'>37%</span>。</li>
+<li><strong class='leadin'>比預期略高：</strong>財報前共識（分析師預估的平均）是 1.89 到 <span class='num'>1.91 美元</span>。帳面營收比共識少，但帳面營收含轉嫁的金屬、跟著金價起落；增值營收的共識查不到（資料商和兩篇財報報導都只有帳面營收共識），拆不出少的是金屬還是需求（附錄）。</li>
+<li><strong class='leadin'>財測今年第三次調高：</strong>營收財測 4 月、8 月、11 月各調高一次；調整後每股盈餘財測（公司自己給的預測）是第二次調高，調到 7.10 到 <span class='num'>7.40 美元</span>。</li>
+<li><strong class='leadin'>8 月那次調到 6.80 到 <span class='num'>7.20 美元</span>：</strong>年初給的是 6.00 到 <span class='num'>6.50 美元</span>。</li>
+<li><strong class='leadin'>營收成長也調高：</strong>從「一成五左右」改成「接近兩成」（原文 high teens）。公司沒說是哪一種營收，我讀成增值營收，換成數字是 <span class='num'>17%</span> 到 <span class='num'>19%</span>（理由見附錄）。</li>
+<li><strong class='leadin'>照財測粗算，第四季每股盈餘要 2.00 到 <span class='num'>2.30 美元</span>：</strong>每季股數不同，不能直接拿每股相減，所以把全年財測換回淨利、減掉前九個月，只是粗算。</li>
+<li><strong class='leadin'>比去年同季多三到五成：</strong>去年第四季是 <span class='num'>1.53 美元</span>。</li>
+<li><strong class='leadin'>第四季增值營收要 <span class='num'>3.40 億</span>到 <span class='num'>3.61 億美元</span>：</strong>這是照「接近兩成」粗算的。</li>
+<li><strong class='leadin'>比去年同季多三到四成：</strong>去年第四季只有 <span class='num'>2.54 億</span>，要多 <span class='num'>34%</span> 到 <span class='num'>42%</span>。</li>
+<li><strong class='leadin'>而且第四季少 <span class='num'>6 天</span>：</strong>今年第四季 <span class='num'>90 天</span>，去年同季 <span class='num'>96 天</span>。</li>
+<li><strong class='leadin'>換成每天算，要多賣 <span class='num'>43%</span> 到 <span class='num'>52%</span>：</strong>去年第四季有產品出品質問題、基期偏低，但解釋不了這麼大的跳升。</li>
+<li><strong class='leadin'>公司說靠國防大單：</strong>財務長說，第四季賣鈹（一種又輕又硬的金屬，國防和航太常用）和鈹銅零件的部門會明顯跳升，主要是大筆國防訂單進來。今年以來國防新訂單約 <span class='num'>1.4 億美元</span>，創新高；另有 <span class='num'>5 億</span>以上的詢價單（客戶來問價、還沒下單）。</li>
+<li><strong class='leadin'>國防預算還靠臨時撥款：</strong>臨時撥款是國會還沒通過全年預算，先照去年的錢撐，期間國防部原則上不能開新案。這筆原本撐到 12/11；眾議院 12/9 已通過延到 2027 年 3 月 19 日，到 12/11 美東中午參議院還沒表決。</li>
+<li><strong class='leadin'>不知道會不會被卡住：</strong>這批國防大單是新案還是已簽約的，公司沒說；法說會上公司沒提臨時撥款，3 位分析師也都沒問。</li>
+<li><strong class='leadin'>分析師財報後跟上了財測：</strong>全年每股盈餘共識 12/10 是 <span class='num'>7.28 美元</span>，落在財測中間（財報前約 7.09）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、半導體一季長 40%，是搶到生意，還是出貨剛好落在這季？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>兩種都有。公司說主要是搶到新生意和市占，但承認有一點出貨時點、沒說占多少；訂單也跟著長，不像只是把下一季的貨提前出，能不能守住要等 2 月財報。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>半導體創紀錄：</strong>第三季半導體增值營收（扣掉轉嫁金屬的營收）<span class='num'>9,330 萬美元</span>，年增 <span class='num'>40%</span>，比第二季多約 <span class='num'>20%</span>，是公司歷史最高，主要賣靶材（鍍膜用的金屬塊）。</li>
+<li><strong class='leadin'>半導體是這季最大引擎：</strong>全公司增值營收比去年多出來的錢，半導體貢獻 <span class='num'>54%</span>。</li>
+<li><strong class='leadin'>比整個市場長得快：</strong>執行長說，今年以來半導體銷售年增約 <span class='num'>26%</span>，全球晶圓投片（晶圓廠開工量）預估只長約 <span class='num'>11%</span>。</li>
+<li><strong class='leadin'>比龍頭長得快：</strong>同一段 7 到 9 月，JX（日本靶材龍頭 JX 金屬）的靶材銷量年增約 <span class='num'>28%</span>，Materion（本篇的公司）半導體金額年增 <span class='num'>40%</span>；一個算銷量、一個算金額，只能粗看。</li>
+<li><strong class='leadin'>問答裡沒答清楚的：</strong>分析師問半導體每季能不能守在 9,000 萬以上。執行長說「有一點出貨時點的因素」，但主要是搶到市占和新生意；時點占多少沒說。</li>
+<li><strong class='leadin'>訂單撐腰：</strong>今年以來半導體訂單年增約 <span class='num'>30%</span>，全公司訂單年增約 <span class='num'>25%</span>，都創新高。</li>
+<li><strong class='leadin'>未出貨訂單（客戶已下單、還沒出貨的金額）年增約 <span class='num'>35%</span>：</strong>但只比第二季多約 <span class='num'>4%</span>，這一季沒有再加速。</li>
+<li><strong class='leadin'>沒數字的新題材：</strong>執行長點名高頻寬記憶體（HBM，緊貼 AI 晶片疊起來的記憶體）和原子層沉積（ALD，一次只鍍一層原子厚的鍍膜技術）用的材料，沒給營收數字，不算進合理價，放進追蹤清單（之後每週巡查要盯的事）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、自由現金流是去年三倍多，有多少不能每年重複？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>本業多賺的看得到，前九個月營業利益多了 <span class='num'>3,130 萬美元</span>；但營運現金流多出的 5,900 萬裡，約 3,840 萬是季底晚付貨款換來的，只能做一次。扣掉股票獎勵的成本仍是去年的四倍多，但去年基期本來就低。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>自由現金流大翻身：</strong>自由現金流是營運賺進的現金，扣掉買設備和開礦（公司在美國猶他州有鈹礦）的錢。前九個月 <span class='num'>8,480 萬美元</span>，去年同期 2,500 萬。</li>
+<li><strong class='leadin'>前九個月營運現金流多了 5,900 萬，三個主要來源：</strong>營業利益多 3,130 萬；季底的貨款和應付費用晚一點付，多 3,840 萬；預付款和已出貨還沒開發票的款項，少卡住 1,980 萬現金。</li>
+<li><strong class='leadin'>反方向的一項：</strong>客戶還沒付的貨款跟著營收變多，多卡住 4,850 萬；其他小項合計約 1,800 萬。</li>
+<li><strong class='leadin'>幾項營運資金加減後，淨多約 970 萬：</strong>但晚付的 3,840 萬之後還是要付出去，付的那季會變成扣項；什麼時候付、會不會再拉長，公司沒說。</li>
+<li><strong class='leadin'>晚付貨款是公司自己寫的：</strong>10-Q（每季交給美國證管會的季報）說，這是公司刻意安排的「季底付款時點」。晚付只能拉一次。</li>
+<li>財務長說第四季現金流會很強，沒給數字；法說會沒人問晚付貨款。</li>
+<li><strong class='leadin'>股票獎勵有成本：</strong>股票報酬（公司發給員工的股票）前九個月 1,300 萬，年增 <span class='num'>48%</span>。它不花現金，但會稀釋股東；公司算調整後獲利時仍把它當成本扣掉，算保守。</li>
+<li><strong class='leadin'>另一筆真實現金：</strong>員工領股票時公司幫忙代繳稅款，前九個月付了 1,154 萬。兩筆都當成本扣掉（現金流量表加回的股票報酬是 1,251 萬），自由現金流剩約 6,080 萬，去年同期約 1,400 萬。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗算第四階段用的每股盈餘：</strong>照 2026 年全年財測（公司自己給的預測）粗算，第四季每股要 2.00 到 <span class='num'>2.30 美元</span>（第 1 題）。</li>
+<li><strong class='leadin'>共識往上：</strong>2027 年每股盈餘共識（分析師預估平均）12/10 是 <span class='num'>8.81 美元</span>，財報前約 8.43，上修約 <span class='num'>4.5%</span>（附錄第 4 題）。</li>
+<li><strong class='leadin'>合理價往低調的理由：</strong>第四季要扛全年最陡的一段，現金流有一塊晚付貨款不能每年重複（第 1、3 題）。</li>
+<li><strong class='leadin'>合理價不往低調的理由：</strong>半導體連續成長，訂單和未出貨訂單（已下單還沒出貨）創新高（第 2 題）。</li>
+<li><strong class='leadin'>風險：</strong>國防預算還靠臨時撥款（全年預算沒過、先照去年的錢撐），眾議院已通過延到 2027 年 3 月 19 日；國防大單延後的話，第四季和 2027 年的數字都要往下修（第 1 題）。</li>
+<li><strong class='leadin'>股數沒什麼變：</strong>第三季底 10/2 流通股 20,860,517 股，財報後沒有發債、增資或買回股票。</li>
+<li><strong class='leadin'>借款不多：</strong>淨借款 <span class='num'>3.82 億美元</span>，是近十二個月調整後 EBITDA（扣掉利息、稅、折舊攤提和一次性項目前的獲利，粗看本業賺現金的能力）的 <span class='num'>1.5 倍</span>。</li>
+<li><strong class='leadin'>我的建議：</strong>兩邊都有理由，但第四季還沒交出來，每股盈餘用財測區間的中下段，本益比不因這季調高。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <p class='lead-para'>2026 年第四季財報，公司還沒公告日期，各網站估 2027 年 2 月 10 日到 17 日。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第四季調整後每股盈餘：</strong>低於 <span class='num'>2.00 美元</span>，就是沒達到照財測粗算的下緣；<span class='num'>2.075 美元</span>以上，才符合第四階段算合理價時假設的第四季每股盈餘。</li>
+<li><strong class='leadin'>第四季增值營收（扣掉轉嫁金屬的營收）：</strong>低於 <span class='num'>3.40 億美元</span>，全年成長就不到 <span class='num'>17%</span>。</li>
+<li><strong class='leadin'>半導體增值營收：</strong>低於 <span class='num'>8,500 萬美元</span>，代表第三季比第二季多出來的部分吐回一半以上；守在 9,000 萬以上，才算第三季不是偶然。</li>
+<li><strong class='leadin'>第四季調整後 EBITDA（本業賺現金的能力）利潤率：</strong>照財測粗算約 <span class='num'>21%</span>（第三季是 <span class='num'>22.5%</span>）；低於 <span class='num'>20%</span>，就比粗算的還低一截。</li>
+<li><strong class='leadin'>2027 年財測：</strong>每股盈餘中點低於 <span class='num'>8.30 美元</span>，代表公司比財報後最悲觀的分析師還保守（6 位分析師裡最低是 8.30）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>市場怕的是第四季。財報當天它落後大盤 <span class='num'>19 個百分點</span>；之後回升約 <span class='num'>8%</span>，到 12/11 比財報前低 <span class='num'>10.7%</span>，比費城半導體指數少跌。</p>
+<p class='body-para'><strong class='leadin'>看多的理由：</strong>訂單和未出貨訂單都創新高；半導體長得比晶圓廠開工量快一倍多；分析師財報後把 2027 年共識上修約 <span class='num'>4.5%</span>；借款不多。</p>
+<p class='body-para'><strong class='leadin'>看空的理由：</strong>第四季增值營收要多三到四成、還少 <span class='num'>6 天</span>；半導體有一點出貨時點，公司沒說多少；現金流有一塊是晚付貨款；內部人近半年只賣不買，執行長 8 月賣了約 <span class='num'>710 萬美元</span>。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在一件事：</strong>第四季國防大單能不能在臨時撥款下如期出貨，半導體能不能守住每季 <span class='num'>9,000 萬美元</span>。做到了，全年 <span class='num'>7.10 美元</span>以上站得住；延後了，第四季和 2027 年的數字都要往下修。答案在 2027 年 2 月的第四季財報。第四階段 11/23 已經做過，用的是當時的股價和共識；想用這份 12/11 的股價和新共識重算，打「MTRN 重算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、真正的分歧：每股 8.5 美元是新常…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>MTRN 快速看懂　重算合理價：快速看懂合理價格</h1>
+          <div class="source-chip">來源：MTRN_快速看懂_重算合理價_2026-12-12.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-12（台北），股價用 2026-12-11 美東下午 3:51 盤中 203.84 美元；寫稿時美股還在交易，收盤可能不同）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>重算後換區了：</strong>12/11 盤中 <span class='num'>203.84 美元</span>落在過熱區，上一版是合理偏貴；三個價位各少約 <span class='num'>0.6%</span>，換區是股價漲出來的。第一，股價比 11/20 漲 <span class='num'>11.7%</span>，分母（未來四季每股盈餘）反而少 <span class='num'>0.6%</span>，壞。第二，現價 <span class='num'>23.91 倍</span>，比過去五個年底都貴，壞。第三，分析師財報後把 2027 年預估調高約 <span class='num'>4.5%</span>，好。三區：便宜 <span class='num'>140.65 美元</span>以下、中樞 171.08、過熱 196.05 以上，照它自己五年的中位數 <span class='num'>20.07 倍</span>給價。分析師目標價中位數等於 <span class='num'>29 倍</span>，若市場對，三區偏低。這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'><strong class='leadin'>和 11/23 上一版比，換區了：</strong>現價從合理偏貴跳到過熱。三個價位都少約 <span class='num'>0.6%</span>：便宜線 141.5 變 <span class='num'>140.65 美元</span>，中樞 172.1 變 171.08，過熱線 197.2 變 196.05。</p>
+<p class='body-para'>股價從財報日的 <span class='num'>187 美元</span>漲到 203.84，分析師目標價還說要再漲兩成五，這時候買，是追高還是跟上分析師？</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現價：</strong>12/11 美東下午 3:51 盤中 <span class='num'>203.84 美元</span>，寫稿時還沒收盤。</li>
+<li><strong class='leadin'>市值約 <span class='num'>42.5 億美元</span>：</strong>市值是股價乘上股數，也就是整家公司在股市的價格。</li>
+<li><strong class='leadin'>最近兩週大起大落：</strong>從 11/27 收盤 <span class='num'>194.24 美元</span>算起漲了 <span class='num'>4.9%</span>，同期標普 500 指數跌 <span class='num'>3.1%</span>。單日漲跌超過 <span class='num'>5%</span> 的有四天，查了 SEC 申報和新聞，四天都沒有公司自己的消息：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>12/1 漲 <span class='num'>6.0%</span>：</strong>同天費城半導體指數（美國主要晶片股的指數）漲 <span class='num'>4.7%</span>。</li>
+<li><strong class='leadin'>12/7 跌 <span class='num'>5.4%</span>：</strong>第三階段拆過，媒體報導國防部會讓國防承包商買中國的關鍵礦物，加上大盤賣壓。</li>
+<li><strong class='leadin'>12/10 跌 <span class='num'>8.7%</span>：</strong>前一天聯準會升息，又傳出 AI 資料中心因資金延誤停工；標普 500 跌 <span class='num'>2.9%</span>，原物料類股跌最多。</li>
+<li><strong class='leadin'>12/11 盤中漲 <span class='num'>7.2%</span>：</strong>費半同時反彈 <span class='num'>3.8%</span>。</li>
+</ul>
+<li><strong class='leadin'>離高點多遠：</strong>一年高點是 10/5 盤中的 <span class='num'>324.99 美元</span>，現在低了 <span class='num'>37%</span>。</li>
+<li><strong class='leadin'>現價落在哪一區：</strong>過熱，比過熱線 <span class='num'>196.05 美元</span>高 <span class='num'>4.0%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>203.84 美元</span>在過熱區，比中樞貴 <span class='num'>19.2%</span>，要跌 <span class='num'>31.0%</span> 才到便宜線。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>140.65 美元</span>（不到 <span class='num'>16.5 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong>140.65 到不到 <span class='num'>171.08 美元</span></li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>171.08 美元</span>（<span class='num'>20.07 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong>171.08 到不到 <span class='num'>196.05 美元</span></li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>196.05 美元</span>以上（<span class='num'>23 倍</span>以上）</li>
+<li><strong class='leadin'>用預估本益比量：</strong>本益比是股價除以每股一年賺多少，意思是照這個價格買，要幾年的獲利才回本。Materion（美股代號 MTRN，做鈹合金、晶片鍍膜用金屬靶材的材料廠）一直在賺錢，所以用本益比。</li>
+<li><strong class='leadin'>分母是未來四季的共識：</strong>「未來十二個月」指 2026 年第四季到 2027 年第三季。分析師預估的平均叫「共識」，這四季每股盈餘加起來 <span class='num'>8.52 美元</span>，現價除以它是 <span class='num'>23.91 倍</span>。</li>
+<li><strong class='leadin'>第四季這次照共識 <span class='num'>2.22 美元</span>：</strong>上一版用公司全年財測（公司自己給的預測）倒算的中下段 2.075；2.22 落在財測倒算的 2.00 到 2.30 之間，驗得過。</li>
+<li><strong class='leadin'>中位數 <span class='num'>20.07 倍</span>：</strong>S&amp;P（標普的資料服務）統計的同一種倍數，2021 到 2025 年五個年底的中位數。五個年底最低 16.40、最高 <span class='num'>20.32 倍</span>，現在比五個都貴。</li>
+<li><strong class='leadin'>兩條線怎麼來：</strong>便宜線 <span class='num'>16.5 倍</span>是回到 2022、2024 年那種市場失望的年份；過熱線 <span class='num'>23 倍</span>比五年最高再貴 <span class='num'>13%</span>，等於在賭成長不放慢。</li>
+<li><strong class='leadin'>中樞不往上加：</strong>Materion 是景氣循環股（業績跟著景氣大起大落的股票；2009 年第一季營收一季少四成）。半導體占帳面營收一半（扣掉轉嫁的貴金屬後約三成）是新的，但還沒經過一次景氣下行，不算業務結構改變的證據。</li>
+<li><strong class='leadin'>中樞不往下壓：</strong>正面對手 JX 金屬（日本的靶材龍頭）只有 <span class='num'>10 倍</span>左右，但它主要是被銅價和東京非鐵股的賣壓拖下來的，不全適用 Materion。取中位數、不跟 JX 走，是我的判斷。</li>
+<li><strong class='leadin'>換算法也一樣在過熱：</strong>分母改用另一家網站的 <span class='num'>8.85 美元</span>，過熱線是 203.55；用上一版的算法，過熱線 197.23。換區不是換算法造成的。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、真正的分歧：每股 8.5 美元是新常態，還是景氣高峰？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三區的前提是「未來一年每股賺 <span class='num'>8.52 美元</span>撐得住」；如果它是景氣高峰，改用近五年的正常水準算，現價會貴一大截。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>像高峰：</strong>分母 <span class='num'>8.52 美元</span>，比 2021 到 2025 年實際調整後每股盈餘（扣掉併購攤銷和一次性項目的每股盈餘）的中位數 <span class='num'>5.34 美元</span>高 <span class='num'>60%</span>。</li>
+<li><strong class='leadin'>倍數不變、只換分母：</strong>用 <span class='num'>5.34 美元</span>算，中樞只剩 <span class='num'>107.18 美元</span>，過熱線 122.82；現價比這條過熱線還高 <span class='num'>66%</span>。</li>
+<li><strong class='leadin'>為什麼只當對照：</strong>今年公司財測中點比 2025 年多 <span class='num'>33%</span>，分析師還預估 2027 年再多 <span class='num'>21%</span>；但增值營收（扣掉照成本轉給客戶的金、銀等貴金屬後的營收）2023 到 2025 年連三年下滑，今年才大反彈。兩邊都有理由。</li>
+<li><strong class='leadin'>看多的人押：</strong>半導體和國防兩條成長線，讓每股 <span class='num'>8 美元</span>以上變成常態。</li>
+<li><strong class='leadin'>看空的人押：</strong>分母是 AI 上坡最陡的時候估出來的，景氣一轉就回到 <span class='num'>5 美元</span>多。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>現價要照中位數 <span class='num'>20.07 倍</span>成立，分母得是 <span class='num'>10.16 美元</span>，比現在多 <span class='num'>19%</span>；分析師給 2027 年的最高預估，兩家資料網站分別是 9.18 和 9.80。</li>
+<li><strong class='leadin'>目標價等於 <span class='num'>29 倍</span>：</strong>目標價是分析師估的一年後股價，中位數 <span class='num'>255.51 美元</span>。</li>
+<li><strong class='leadin'><span class='num'>29 倍</span>怎麼來：</strong>除以 2027 年共識 <span class='num'>8.81 美元</span>，比五年最高的 <span class='num'>20.32 倍</span>還貴 <span class='num'>43%</span>，等於假設市場願意給歷史上沒給過的倍數。</li>
+<li><strong class='leadin'>最傷情境，2 月第四季財報兩個數字同時落空：</strong></li>
+<ul class='sub-list'>
+<li>第四季調整後每股盈餘低於 <span class='num'>2.00 美元</span>，也就是財測倒算的下緣。</li>
+<li>2027 年財測中點低於 <span class='num'>8.30 美元</span>，比現在最悲觀的分析師還低。</li>
+<li><strong class='leadin'>第三階段提過的風險：</strong>國防大單卡在臨時撥款（全年預算還沒過、先照去年的錢撐的暫時預算），國防部不能開新案。</li>
+<li>分母往財報前最悲觀的 <span class='num'>7.87 美元</span>靠，倍數往 2022 年谷底的 <span class='num'>16.40 倍</span>靠。</li>
+<li>股價約 <span class='num'>129 美元</span>，跌 <span class='num'>37%</span>，剛好掉進重算後的便宜區。</li>
+</ul>
+<li><strong class='leadin'>最好情境，兩個數字都超過：</strong></li>
+<ul class='sub-list'>
+<li>第四季高於 <span class='num'>2.30 美元</span>（財測上緣），2027 年財測中點高於 9.18。</li>
+<li>分母往最樂觀的 <span class='num'>9.38 美元</span>靠，倍數給到五年最高的 <span class='num'>20.32 倍</span>。</li>
+<li>股價約 <span class='num'>181 美元</span>，還是比現價低 <span class='num'>11%</span>。</li>
+</ul>
+<li><strong class='leadin'>三個幅度：</strong>回到中樞 <span class='num'>－16.1%</span>、最好情境 <span class='num'>－11.0%</span>、最傷情境 <span class='num'>－36.8%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>12/11 晚上：</strong>臨時撥款原本到期。眾議院 12/9 已通過延到 2027 年 3 月 19 日，參議院 12/11 中午先以 85 比 14 結束辯論，最後表決寫稿時還沒完成。</li>
+<li><strong class='leadin'>2027 年 2 月 10 日前後：</strong>JX 金屬 10 到 12 月財報（公司沒公布，去年同一季是 2 月 10 日）。</li>
+<li><strong class='leadin'>2027 年 2 月 10 日到 17 日之間：</strong>Materion 第四季財報和 2027 年財測（公司沒公布，兩家資料網站各估一天）。門檻就是上面兩個情境的數字。</li>
+<li><strong class='leadin'>2027 年 3 月 19 日：</strong>延長後的撥款到期（參議院通過才算數）。</li>
+<li><strong class='leadin'>2027 年 3 月 31 日前：</strong>光洋科（台灣的貴金屬靶材廠）公布 2026 年年報。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>現在買是追高，還是跟上分析師？照它自己的歷史看，是追高：<span class='num'>23.91 倍</span>比過去五個年底都貴，連最好情境都回不到現價。</p>
+<p class='body-para'><strong class='leadin'>看多的理由：</strong>財報後分析師把 2027 年預估調高約 <span class='num'>4.5%</span>，5 位分析師有 4 位給買進，目標價中位數比現價高 <span class='num'>25%</span>；訂單創新高；股價比 10 月高點還低 <span class='num'>37%</span>。</p>
+<p class='body-para'><strong class='leadin'>看空的理由：</strong>景氣循環股站在自己五年最高倍數之上；分母比近五年的正常水準高六成；最傷情境跌 <span class='num'>37%</span>，最好情境也跌 <span class='num'>11%</span>。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>每股 <span class='num'>8 美元</span>以上的獲利，是新常態還是景氣高峰。2 月第四季財報和 2027 年財測會給第一個答案。這三個價位是粗估，不是買點。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>MTRN 快速看懂：追蹤清單（共 10 項）</h1>
+        <div class="source-chip">來源：MTRN_快速看懂追蹤清單_2026-11-23.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">產品競爭</span>
+              <h2>1. JX 金屬鈦銅擴產，搶鈹銅的連接器生意</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>JX 鈦銅上半年銷量年增 <span class='num'>30%</span>，公司說 2029 財年前產能擴到 <span class='num'>1.5 倍</span>，瞄準 AI 資料中心連接器；還看不出對 Materion 鈹銅的影響；要查 Materion 鈹銅帶材在連接器的出貨量和客戶有沒有改用鈦銅（疑問檔第 18 題併入）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Materion 高性能材料的鈹銅帶材（增值營收占全公司 <span class='num'>57%</span> 那一塊）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第二動（競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">對手財報</span>
+              <h2>2. 2027 年 2 月 JX 與 Materion 財報比靶材成長</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-23</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>7 至 9 月換成美元，Materion 電子材料增值營收年增約 <span class='num'>30%</span>、JX 薄膜材料約 <span class='num'>27%</span>，只有一季；JX 約 2027-02-10、Materion 約 2027-02-11 公布（都是估計日）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Materion 電子材料（半導體靶材）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第一動（營收）與第二動（競爭）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">對手動態</span>
+              <h2>3. 光洋科 12 月法說會與現金增資</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>第三季加工營收（VAS）要等 12 月法說會；11/9 董事會通過最多 <span class='num'>3,000 萬股</span>現金增資和最多 <span class='num'>15 億</span>台幣可轉債，還沒完成；12/5 巡查：11/9 之後公開資訊觀測站沒有新重大訊息，法說會日期仍未公告（去年 12/11），增資與可轉債還沒看到申報生效或定價；股價 12/4 收 82.0 元；另要查新經營團隊付給關係人營造、工程公司的款項金額與性質（疑問檔第 16、21 題併入）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Materion 電子材料（靶材戰場的台灣對手）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第二動（競爭）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">預算／大單</span>
+              <h2>4. 第四季國防大單出貨與國防預算臨時撥款</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂重算合理價 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>國防今年以來新訂單約 <span class='num'>1.4 億美元</span>、詢價單 <span class='num'>5 億</span>以上；全年財測要第四季增值營收年增 <span class='num'>34%</span> 至 <span class='num'>42%</span> 才達標，國防出貨是主力；臨時撥款 12/11 到期，到 11/27 國會還沒協議也沒有新延長條文；白宮 11/23 送出延長案要加的項目，參議院撥款委員說最可能延長到 2、3 月，總統另要求 <span class='num'>3,500 億美元</span>國防新錢、伊朗戰爭條款卡住；國會 11/30 復會；第四季每股盈餘低於 2.00 是最傷情境的起點；12/5 巡查：到 12/4 還沒有延長案文字，參議院多數黨領袖 12/3 先替一個烏克蘭援助法案啟動程序當延長案的載具，談的是延長到約 3 月 31 日、加國防補充撥款、限制伊朗戰爭經費，參議院撥款主席說週末不保證出文字；預測網站 uncertain.fyi 12/4 估 12/12 停擺機率約 <span class='num'>25%</span>；延長期間國防部仍不能開新案；12/12 第三階段重寫：眾議院 12/9 以 344 比 74 通過延長到 2027-03-19，到 12/11 美東中午參議院還沒表決；這批國防大單是新案還是已簽約的，公司沒說，法說會也沒人問（疑問檔第 5 題併入）；12/12 重算合理價：參議院 12/11 美東 11:43 以 85 比 14 通過結束辯論（H.R.1520 延到 2027-03-19），最後表決寫稿時還沒完成</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Materion 航太國防市場（第三季增值營收 6,750 萬、年增 <span class='num'>42%</span>）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第一動（營收、大合約）與第四動（政府預算風險）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">產能併購</span>
+              <h2>5. 靠近客戶的產能併購</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-23</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>法說會說資產負債表有空間，會找靠近客戶、補產能的併購，還沒點名對象或金額</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Materion 全公司資本配置與負債</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第四動（融資借債）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">長期題材</span>
+              <h2>6. ALD、HBM、資料儲存新業務題材</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-23</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>法說會提到原子層沉積（ALD）前驅物、高頻寬記憶體（HBM）用材料和資料儲存新需求，公司沒給營收數字</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Materion 電子材料（半導體材料）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第二動（競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">對手估值</span>
+              <h2>7. JX 金屬倍數跌到 10 倍，銅價與東京非鐵股賣壓</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂重算合理價 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>JX 股價從 5/11 高點 5,828 日圓跌到 11/20 的 1,820.5 日圓，少 <span class='num'>69%</span>，約 <span class='num'>10 倍</span>；同期公司把全年淨利預估從 <span class='num'>1,410 億</span>上調到 <span class='num'>1,600 億</span>日圓；11/18 倫敦銅價單日跌約 <span class='num'>5%</span>，UBS 目標價 3,700 降到 2,300 日圓。Materion <span class='num'>21.3 倍</span>，若市場改用 JX 的倍數，中樞會掉到約 <span class='num'>86 美元</span>；11/28 巡查：JX 11/25 再探低到 1,730 日圓，11/27 收 1,979.5 日圓（比 11/20 高 <span class='num'>8.7%</span>，約 <span class='num'>11 倍</span>），倫敦銅 11/26 收 <span class='num'>11,960 美元</span>（比 11/20 低 <span class='num'>2.3%</span>），賣壓沒有完全結束；12/5 巡查：大跌沒有延續，JX 12/3 漲到 2,223 日圓、12/4 跟日本半導體股一起跌 <span class='num'>8.55%</span> 收 2,033 日圓（仍比 11/27 高 <span class='num'>2.7%</span>），公司預想每股 178.96 日圓沒變，約 <span class='num'>11.4 倍</span>；紐約銅期貨 12/4 每磅 <span class='num'>5.68 美元</span>，比 11/27 高 <span class='num'>2.9%</span>；12/12 重算合理價：12/10 SMBC 日興降評中立、目標價 4,950 降到 2,200 日圓，JX 12/11 收 1,831 日圓（單日 <span class='num'>－9.02%</span>），株予報分析師 12 個月後每股 189.5 日圓算約 <span class='num'>9.7 倍</span>；S&amp;P 2028 年 3 月期每股 199.42 日圓（比本年度多 <span class='num'>10.4%</span>）。Materion 現在 <span class='num'>23.9 倍</span>，比 JX 貴一倍多，第四階段中樞仍不跟 JX 走</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Materion 估值（對手倍數）、電子材料靶材與鈹銅對 JX 鈦銅</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第二動（競爭）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">政策風險</span>
+              <h2>8. 國防部給中國關鍵礦物豁免</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第3階段重寫 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>媒體 12/4 報導國防部會讓國防承包商買中國關鍵礦物的豁免，12/7 Materion 跌 <span class='num'>5.1%</span>；豁免有沒有涵蓋鈹、會不會讓國防客戶改買中國料，還沒看到正式文件</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Materion 鈹與國防航太業務</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">官司訴訟</span>
+              <h2>9. 兩件官司：工資加班集體訴訟與 Heraeus 金料案上訴</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Schwirzinski 工資加班集體訴訟 2026-11-16 修改起訴狀，人數與請求金額未知，10-Q 沒列；Heraeus 金料案約 <span class='num'>670 萬美元</span>、保險約 250 萬、公司沒提列，上訴中（疑問檔第 13、14 題搬來）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Materion 全公司（法律費用與賠償）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">市場預期</span>
+              <h2>10. 分析師目標價調整</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂重算合理價 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>財報後 11/5 KeyBanc 306 降到 232、Freedom 330 降到 280、Seaport 升買進給 250；Jefferies 只有 9/2 首評的 314，Baird 財報後的新目標價查不到（疑問檔第 33 題搬來）；12/12 重算合理價：到 12/11 沒有新的目標價調整（StockAnalysis 目標價更新日仍 11/5、Finabase 變動表、pricetargets.com），中位數 <span class='num'>255.51 美元</span>等於 2027 年共識的 <span class='num'>29 倍</span></div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Materion 估值（市場目標價）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>MTRN 快速看懂：待查疑問清單（共 36 題）</h1>
+        <div class="source-chip">來源：MTRN_快速看懂疑問_2026-11-23.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 36 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (36)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">目前最要緊 (26)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">已結 (10)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【目前最要緊】 <span class="count-chip">26 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>1. 半導體成長是搶到市占還是整個景氣一起漲：</strong>第三季半導體銷售年增約 <span class='num'>40%</span>（出處：2026-11-04 法說會，Motley Fool 逐字稿），同期 JX 半導體靶材銷量年增約 <span class='num'>28%</span>（出處：JX 2026 年度第二季財報簡報第 5 頁，自算：上半年 <span class='num'>27%</span>、第一季 <span class='num'>26%</span> 推得）；執行長說第三季有「一點出貨時點」因素（出處：同法說會）。要連續兩季以上、同口徑（增值營收對 JX 薄膜材料美元營收）都比 JX 和晶圓投片快，才算解決。（第2階段補 2026-11-23：7 至 9 月同口徑換美元，Materion 電子材料增值營收年增 <span class='num'>29.7%</span>（103.4÷79.7，出處：2026-11-04 第三季新聞稿），JX 薄膜材料美元營收約年增 <span class='num'>27%</span>（自算：47.9 十億日圓÷159 對 34.9÷147，出處：JX 上半年與第一季英文決算說明資料），只有一季，仍未解決。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22. 第四季要扛的量：</strong>全年「high teens」營收成長若是增值營收，第四季增值營收要 340.4 至 361.3 百萬（自算：1,046.2×1.17 或 1.19 減前九個月 883.6，出處：10-K、第三季新聞稿附件 4），比 2025 第四季 253.9 多 <span class='num'>34%</span> 至 <span class='num'>42%</span>；2026 第四季 <span class='num'>90 天</span>、2025 第四季 <span class='num'>96 天</span>（自算：10/3 至 12/31、9/27 至 12/31），每天要多 <span class='num'>43%</span> 至 <span class='num'>52%</span>。公司沒說 high teens 是哪個口徑（出處：2026-11-04 法說會、簡報第 8 頁）。2027-02 第四季財報增值營收 ≥340 百萬、且公司確認口徑才算解決。（第3階段重寫補 2026-12-12：口徑仍沒說；四捨五入改正為 340.5 至 361.4 百萬（自算 1,046.2×1.17－883.6＝340.5、×1.19－883.6＝361.4），換成每天算年增 <span class='num'>43.0%</span> 至 <span class='num'>51.8%</span>，出處：第3階段 2026-12-12 TXT 第 4 題。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>25. 晚付貨款換來的現金：</strong>前九個月營運資金裡「季底付款時點」多帶來 38.4 百萬（出處：10-Q 管理層討論 Cash Flow 段），應付帳款 148.6→189.1 百萬（出處：新聞稿附件 2）。要看第四季與 2027 第一季應付帳款天數有沒有回落、自由現金流會不會跟著掉。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>26. 第四季隱含利潤率：</strong>照公司全年假設（利息 28、折舊攤提 76、攤銷 10、稅率 13 至 <span class='num'>14%</span>，出處：簡報第 16 頁）倒算，第四季調整後 EBITDA 利潤率約 <span class='num'>20.9%</span> 至 <span class='num'>21.7%</span>（自算，見第3階段 TXT 第 4 題出處），低於第三季 <span class='num'>22.5%</span>。要查是國防大單組合較差、寄售費上升，還是財測保守；第四季財報實際利潤率出來才算解決。（第3階段重寫補 2026-12-12：重算為 <span class='num'>21.0%</span> 至 <span class='num'>21.8%</span>（EBITDA 71.49 至 78.80 百萬，交叉配對 <span class='num'>19.8%</span> 至 <span class='num'>23.1%</span>；同日依 ChatGPT 檢查改口徑不扣業外收入後為 <span class='num'>21.1%</span> 至 <span class='num'>21.9%</span>，EBITDA 71.79 至 79.10，交叉配對 <span class='num'>19.9%</span> 至 <span class='num'>23.2%</span>，自算，出處：第3階段 2026-12-12 TXT 第 4 題）。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>29. 半導體「出貨時點」占多少：</strong>第三季半導體增值營收 93.3 百萬、年增 <span class='num'>40%</span>、季增約 <span class='num'>20%</span>（出處：簡報第 6 頁、法說會 KeyBanc 提問），執行長說有「a little bit of timing」（出處：法說會）。2027-02 第四季財報半導體增值營收若守在 90 百萬以上才算確認不是時點。（第3階段重寫補 2026-12-12：第三季半導體增值營收比第二季多約 <span class='num'>20%</span>（出處：簡報第 6 頁）；未出貨訂單只比第二季多約 <span class='num'>4%</span>（出處：第三季法說會逐字稿），沒有再加速。）<div class='qa-note'>【乙】值得知道</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>2. 增值營收 2023 到 2025 連三年下滑：</strong>1,127.1、1,097.6、<span class='num'>1,046.2 百萬美元</span>（出處：10-K 2026-02-12）。要查各年是哪個部門、哪個用途在掉（精密包覆帶材、消費電子、HDD 媒體），扣掉 2024 年第四季出售的 Albuquerque 靶材事業後，自己長的部分是多少。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>6. 寄售貴金屬：</strong>市值 589.9（2025-12-31 為 526.2）百萬美元，合約 2028-08-31 到期，未用額度 260.1（出處：2026-11-04 10-Q 附註）。要查租金費率、金價每漲 <span class='num'>10%</span> 對費用和額度的影響、續約條件。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7. 借款契約條款：</strong>槓桿上限與利息保障倍數門檻沒在這次核對原文（只有前次研究記憶寫 <span class='num'>3.50 倍</span>、<span class='num'>3.00 倍</span>）。要從信用合約 8-K 附件核對。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8. 客戶預付款 <span class='num'>47.8 百萬美元</span>來自 2020 年一份投資協議（出處：</strong>10-Q 遞延收入附註，前次讀過）：客戶是誰、條件、提前解約是否要退款。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>9. 精密包覆帶材品質事件：</strong>2025 年第四季認列 25.7（毛利）／27.3（部門合計）百萬美元（出處：10-K 管理層討論、第四季新聞稿）；消費電子前三季用量少 <span class='num'>21%</span>（出處：第三季法說會簡報）。要查有沒有客戶轉單、賠償、是否已全部認列。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>10. 國防主承包商出資 6,500 萬擴鈹產能（出處：</strong>2026-02-12 第四季新聞稿），2027 年底完工（出處：2026-11-04 法說會）：會計上是減少資本支出還是遞延收入、有沒有保證採購量。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12. 委託書沒讀（照規定）：</strong>內部人質押、關係人交易、執行長接班人選、薪酬與股票獎勵條件未查。（2026-12-12 Gemini 壓測回饋說 DEF14A 第 24、28、30、38 頁寫禁止董事高管質押避險、執行長達 <span class='num'>6 倍</span>年薪持股、2025 年獎金的增值營收與簡化自由現金流兩項拿 <span class='num'>0%</span>；專案指示限定委託書只讀投票權與關係人交易兩段，這幾段沒核對，照舊未查，要你說讀才讀。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text">15. 內部人一年賣出約 <span class='num'>1,845 萬美元</span>、零買進，執行長約 1,094 萬（出處：MTRN_insider_2025-11-08_2026-11-08.txt）：是不是 10b5-1 預定計畫、賣掉占持股幾成。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17. 光洋科客戶集中查不到：</strong>查了觀測站 XBRL 財報頁、2025-12 與 2026-06 法說會第三方整理、經濟日報與 PressPlay，都沒有一成以上客戶占比；媒體說創鉅供應台積電 2/3/5 奈米（出處：PressPlay 2026-11-06 引 2026-05 媒體），公司不評論。要讀光洋科 2025 年報（重要客戶資料）才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19. 靶材利潤率差距的原因：</strong>7 至 9 月 JX 薄膜材料營業利益占營收 <span class='num'>38.0%</span>（自算 18.2÷47.9，出處：JX 上半年與第一季英文簡報），Materion 電子材料營業利益占帳面營收 <span class='num'>8.4%</span>、占增值營收 <span class='num'>27.5%</span>（自算 28.4÷336.6、28.4÷103.4，出處：第三季新聞稿）。要查是產品組合（JX 高純銅、鉭靶材比重）、規模、還是 Materion 電子材料裡有其他低利潤產品（例如前驅物、精煉），找各自靶材單獨的利潤率。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20. JX 可轉債稀釋與財務：</strong><span class='num'>2,500 億</span>日圓可轉債、轉換價 4,860 日圓、潛在 51,440,328 股，約流通股 <span class='num'>5.8%</span>（自算 51.44÷894.04，出處：JX 2026-05-11 可轉債公告、2026-11-09 決算短信股數）；淨借款約 <span class='num'>3,698 億</span>日圓（自算 448.8－79.0，出處：決算短信）。只影響 JX 自己的倍數，第四階段比倍數時要用稀釋後股數。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23. 一次性稅務利益留在調整後數字多少：</strong>前九個月帳面一次性稅務利益 6.8 百萬（出處：2026-11-04 10-Q 附註 G），調整後九個月稅務調整只有 －1.8（出處：新聞稿附件 6），第一季帳面稅率約 <span class='num'>7.3%</span>（自算 1.533÷20.907，出處：第二季新聞稿）。要查 10-K 或第四季新聞稿的全年調整表，算出 <span class='num'>5.10 美元</span>裡有多少是這筆。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>24. Other-net 的「其他項目」：</strong>第三季收益 2.573 百萬、去年同季 0.213、前九個月 6.616 對 0.727（出處：10-Q 附註 F），約每股 0.10（自算 2.36×0.869÷21.163）。10-Q、法說會都沒說明，要查 10-K 附註或問投資人關係。（第3階段重寫補 2026-12-12：重讀 10-Q 與法說會逐字稿仍沒說明。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>28. 執行長主動賣股：</strong>2026-08-07 履約股票增值權後在 287.67 至 <span class='num'>295.17 美元</span>賣 24,336 股、約 <span class='num'>709.7 萬美元</span>，占賣前持股 <span class='num'>17.3%</span>，Form 4 沒勾 10b5-1、註腳沒寫繳稅（出處：MTRN_insider_2025-11-08_2026-11-08.txt，自算）。要查委託書持股規定（持股倍數要求）和是否有其他原因。（第3階段重寫補 2026-12-12：2026-06-11 至 2026-12-11 Form 4 沒有任何市場買進（代碼 P）；賣出（代碼 S）執行長 24,336 股、Solomon 3,705 股、另三人合計 4,717 股；12/8 有 12 份代碼 A 的 1 至 37 股小額取得（出處：SEC EDGAR Form 4，2026-12-12 查）。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text">31. 光洋科共識只有 1 家券商、日期 2026-09-09（2027 年每股 13.68 元，出處：第4階段出處區），在 11/9 現金增資與可轉債決議之前，還沒算稀釋。要等 12 月法說會後有新預估，或增資定價後自算稀釋。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>32. 2020 年以前的年底預估本益比查不到：</strong>StockAnalysis 免費版只列到 2021 年，其他來源這次沒找到同口徑（年底預估本益比）的數字。2009、2015、2019 這種景氣谷底年的倍數拿不到，所以便宜線用的是 2022、2024 年的 16.4、<span class='num'>16.9 倍</span>，真正谷底的倍數可能更低。要找有歷史預估本益比的資料才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>34. 企業價值要不要算寄售貴金屬和租賃：</strong>寄售金屬 <span class='num'>589.9 百萬美元</span>（10-Q 附註），加進去企業價值多約 <span class='num'>14%</span>；租賃負債沒加。第4階段主尺是本益比，不影響三區；完整研究用企業價值倍數時要決定口徑。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>35. 第四季現金流兩個扣項疊在一起：</strong>10-Q 寫 2026 全年設備資本支出約 75 百萬（出處：10-Q 管理層討論 Cash Flow 段），前九個月 44.291，第四季要 30.709（自算 75－44.291），是前三季平均 14.764 的 <span class='num'>2.08 倍</span>；加上第 25 題 38.4 百萬晚付貨款若在第四季反轉，第四季自由現金流可能轉負。現金 15.404 百萬裡 14.3 在海外（<span class='num'>92.8%</span>，10-Q Liquidity 段），美國每天靠透支額度 10.593 百萬週轉（10-Q 借款附註）。2027-02 第四季財報與 10-K 看全年設備支出實際多少、應付帳款有沒有回落、借款有沒有變多才算解。（2026-12-12 Gemini 壓測回饋，已對 10-Q 原文）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>36. 政府沖減成本的兩筆補貼：</strong>國防部 2012 年設備補助每年沖減銷貨成本約 4.5 百萬，2025 年底只剩 1.8 百萬（10-K 財產設備附註），照每年 4.5 的速度約 2026 年上半年就用完，2026 第三季起已經沒有，所以不影響這次分母；IRA 45X 關鍵礦物生產抵減也沖減銷貨成本，10-K 沒揭露金額（Gemini 用 2025 年稅率表「不可退還抵減」3.055 百萬 ÷ <span class='num'>21%</span> 推約 14.55 百萬，這是推估，表上沒寫是 45X），而且 2026 年 10-Q 解釋稅率低的原因已不再列 45X（2025 年有列）。大而美法案把關鍵礦物抵減改成 2031 年起才遞減、2034 年起歸零（26 U.S.C. §45X(b)(3)(C)、國會研究處 IF12809），2027 年全額。要看 2026 年 10-K 有沒有寫 45X 今年還拿不拿得到、拿多少才算解。（2026-12-12 Gemini 壓測回饋）<div class='qa-note'>【丙】公司大概不會揭露，不主動查</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text">4. 10/22 跌 <span class='num'>12.4%</span>、10/30 跌 <span class='num'>7.45%</span>、11/9 漲 <span class='num'>8.6%</span>（出處：StockAnalysis 歷史股價）原因不明。查了 SEC 申報清單、MTRN_news 與 MTRN_ibnews 檔都沒有對應事件；要查當天同業（JX、Entegris、國防材料股）走勢與券商報告。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11. 鈹的市占：</strong>美國地質調查局估 2025 年全球鈹礦產量 430 噸、美國 230 噸（出處：USGS Mineral Commodity Summaries 2026）；鈹銅合金與鈹金屬成品的市占查不到。要找第三方產業報告。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【已結】 <span class="count-chip">10 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3. 11/4 財報日跌 <span class='num'>17.7%</span>（227.43→187.26，出處：</strong>StockAnalysis 歷史股價 2026-11-23 查）只找到一半原因：營收比預期約 <span class='num'>6.1 億</span>少 <span class='num'>7%</span>（出處：Investing.com 2026-11-04），但調整後每股盈餘 1.93 贏預期 1.89、財測上調。要查：當天賣方報告、第四季隱含財測是否低於共識、第三季高性能材料增值營收季減 <span class='num'>5.9%</span>（190.0→178.7，自算，出處：第二季與第三季新聞稿）是否被市場解讀成國防單延後。（第3階段補 2026-11-23：同日標普 500 ＋<span class='num'>1.58%</span>、費城半導體 <span class='num'>－3.13%</span>、ITA <span class='num'>－1.54%</span>（出處：Yahoo chart 資料 2026-11-23 讀取），自算落後大盤 <span class='num'>19.2 個百分點</span>；Seaport 歸因於約 5,000 萬帳面營收落空與選後對國防、資料中心股的謹慎，並說第四季財測高於共識（出處：Investing.com 2026-11-05）；Earnings Whispers 點出高性能材料季減與利潤率季減、第四季負擔重（出處：Finviz 轉載 2026-11-04）。仍缺當天賣方報告原文。）（已查 2026-12-12：第3階段重寫結論，主因是帳面營收落空（多半是轉嫁金屬）、選後國防與資料中心股被賣、第四季扛太重；當天賣方報告原文仍沒讀到，不再追。出處：第3階段 2026-12-12 TXT 開頭段與出處區。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5. 第四季國防大單時點：</strong>公司說第四季有大筆國防訂單（出處：2026-11-04 法說會）；國防預算靠臨時撥款撐到 2026-12-11，期間不能開新案與提高產量（出處：Greenberg Traurig Defense Readout 2026-11-16）。要看第四季財報（約 2027-02）國防航太營收是否如期跳升。（第3階段補 2026-11-23：國防今年以來新訂單約 <span class='num'>1.4 億</span>、詢價單 <span class='num'>5 億</span>以上（出處：第三季法說會簡報第 7 頁）；剩餘履約義務 21.9→116.4→119.6 百萬（2025-12-31、2026-07-03、2026-10-02，出處：兩份 10-Q 附註 D），大跳在上半年。）（移追蹤清單第 4 件 2026-12-12，國防預算屬外面事件。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text">13. 工資加班集體訴訟 Schwirzinski v. Materion（俄亥俄北區聯邦地院，2026-08-13 起訴、2026-11-16 修改起訴狀，出處：法院案件紀錄 Justia／DocketNexus）：人數、請求金額、10-Q 為何沒列。（移追蹤清單第 9 件 2026-12-12，官司屬外面事件。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>14. Heraeus 金料案上訴進度：</strong>約 <span class='num'>670 萬美元</span>、保險約 250 萬、未提列（出處：2026-11-04 10-Q 附註 P）。（移追蹤清單第 9 件 2026-12-12，官司屬外面事件。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-31">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-31" onchange="toggleQA('q-31', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16. 光洋科第三季 VAS（扣掉金屬成本的加工營收）還沒公布：</strong>第一季 <span class='num'>18.28 億</span>台幣、年增 <span class='num'>18.8%</span>（出處：2026-06-01 法說會第三方整理）；第三季帳面營收年增 <span class='num'>47.4%</span>（15,381,953 對 10,434,845 千元，出處：公開資訊觀測站 1785 2026Q3 XBRL 財報頁）多半是金屬價格。要等 2026-12 法說會公布第三季 VAS 和儲存、半導體各自的年增，才能和 Materion 電子材料增值營收年增 <span class='num'>29.7%</span> 同口徑比。（移追蹤清單第 3 件 2026-12-12。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-32">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-32" onchange="toggleQA('q-32', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18. JX 鈦銅會不會吃掉鈹銅：</strong>JX 鈦銅上半年銷量年增 <span class='num'>30%</span>、全年預估 <span class='num'>33%</span>、2029 財年前產能擴到 <span class='num'>1.5 倍</span>、瞄準 AI 資料中心連接器（出處：JX 2026-11-09 上半年英文決算說明資料）；美國地質調查局說鈹銅改用其他銅合金性能大幅變差（出處：USGS Mineral Commodity Summaries 2026）。要查 Materion 鈹銅帶材在連接器的出貨量和客戶有沒有改用鈦銅，第三方連接器材料報告也可以。（移追蹤清單第 1 件 2026-12-12。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-33">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-33" onchange="toggleQA('q-33', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21. 光洋科治理：</strong>2026-05-25 起森啟代表人鄭憲松任董事長，森啟持股約 <span class='num'>6.5%</span>（38,992,000÷595.95 百萬股，自算，出處：公開資訊觀測站董事持股）卻占 5 席董事中 3 席；有付給玄洲營造、玄洲電氣、東憲工程的關係人款項（出處：XBRL 財報頁關係人附註），金額和性質沒細查；2026-11-09 董事會通過最多 <span class='num'>3,000 萬股</span>現金增資與最多 <span class='num'>15 億</span>元可轉債（出處：觀測站重大訊息）。要查關係人交易金額、增資定價與完成時間。（移追蹤清單第 3 件 2026-12-12。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-34">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-34" onchange="toggleQA('q-34', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>27. 共識落差：</strong>2026 調整後每股盈餘共識 7.02（S&amp;P，最低 6.65，出處：StockAnalysis 2026-11-23）低於財測下緣 7.10；2027 年 S&amp;P 8.43、BusinessQuant 四季合計 9.38（自算，出處：BusinessQuant 2026-11-19 版），差 <span class='num'>11%</span>；財報前的 2027 共識查不到（查了 StockAnalysis、Yahoo、Zacks、Finabase 403）。第四階段選分母前要再查一次。（第4階段補 2026-11-23：財報前 2027 共識 8.43（Equibles 轉引 <span class='num'>30 天</span>前數字，與 S&amp;P 同）；現在 Finabase 8.81（8.30–9.18）、BusinessQuant 9.38，S&amp;P 7.02／8.43 最後更新停在 11/5、沒採用。第4階段分母第四季用財測中下緣 2.075，見合理價檔。）（已查 2026-12-12：財報前 2027 共識約 8.43（GNG <span class='num'>60 天</span>前欄，約 10/11），財報後 8.81（GNG 2026-12-10，6 位，8.30 至 9.18），上修約 <span class='num'>4.5%</span>；2026 年 7.28（GNG 2026-12-10），在財測中間。出處：第3階段 2026-12-12 TXT 第 4 題。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-35">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-35" onchange="toggleQA('q-35', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>30. JX 金屬下一年度（到 2028 年 3 月）每股盈餘共識查不到：</strong>查了 minkabu 證券分析師預想頁（只列本年度 182.22 日圓）、株予報 Pro 分析師預想頁（只有本年度與 12 個月後 191.3 日圓），都沒有下一年度。所以第4階段沒算 JX 的每 <span class='num'>1%</span> 成長付幾倍。要找有列兩個年度的資料（例如會社四季報）才算解決。（已查 2026-12-12 重算合理價：StockAnalysis TYO:5016 Forecast 頁（S&amp;P 彙總）列兩個年度，2027 年 3 月期 180.64 日圓（9 位）、2028 年 3 月期 199.42 日圓，年增 <span class='num'>10.4%</span>；用株予報 12 個月後 189.5 對近四季帳面 173.26 算成長 <span class='num'>9.37%</span>，JX 每 <span class='num'>1%</span> 成長付 <span class='num'>1.03 倍</span>、Materion <span class='num'>0.84 倍</span>（口徑與來源不同，只對照），寫進重算檔附 2。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-36">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-36" onchange="toggleQA('q-36', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>33. Jefferies 與 Baird 財報後的新目標價查不到：</strong>Jefferies 2026-09-02 首評給 314，Baird 2026-04-01 首評優於大盤（出處：Finabase 評等變動表）；StockAnalysis、Finabase、Walnut 的分析師列表都沒有兩家財報後的新目標價（2026-11-23 查）。華爾街目標價中位數 255.51 可能還會往下調。（移追蹤清單第 10 件 2026-12-12，評等屬外面事件。）</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">開頭總評</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ MTRN（Materion Corporation）下單前反方壓力測試（務實風控閘門）</h1>
+          <div class="source-chip">來源：MTRN_反方壓力測試_2026-12-12(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（3 條）</summary>
+          <ul><li>壓測日期：2026-12-12（台北）</li><li>對照原報告：MTRN_快速看懂合理價_2026-12-12.txt、MTRN_快速看懂_重算合理價_2026-12-12.txt、MTRN_快速看懂_第3階段_2026-12-12.txt</li><li>原基準價 vs 最新收盤價：Claude 12/11 盤中 203.84 美元 vs 12/11 正式收盤 203.43 美元（差距 -0.20%，無空窗期重大偏離；參議院 12/11 以 85 比 14 通過結束辯論，推進臨時撥款延至 2027-03-19）</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜開頭總評</div>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>Claude 原報告的估值紀律已經相當嚴格，不追華爾街 <span class='num'>29 倍</span>泡沫目標價、直接把現價判成過熱，這套保守框架可以直接大體沿用；但原始財報附註裡藏著「主力部門獲利衰退、兩筆政府免費補助快斷奶、現金 <span class='num'>93%</span> 鎖在海外與 Q4 資本支出暴衝」等暗坑，而且原報告最傷情境設得偏溫柔。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告嚴格度評估：</strong>偏嚴格，可大體沿用不重複打折。Claude 守住五年年底預估本益比中位數 <span class='num'>20.07 倍</span>（<span class='num'>171.08 美元</span>），且明智地沒有拿因銅價與東京非鐵股殺盤而跌到 <span class='num'>10 倍</span>的日本對手 JX 金屬硬砍，避免過度悲觀。</li>
+<li><strong class='leadin'>股價已先消化多少利空：</strong>MTRN 從 2026 年 10 月高點 <span class='num'>324.99 美元</span>已回檔 <span class='num'>37.4%</span>，11 月財報日更曾跌到 <span class='num'>173.69 美元</span>；但當時 <span class='num'>325 美元</span>是 <span class='num'>38 倍</span>瘋狂泡沫，現在 <span class='num'>203.43 美元</span>（未來四季預估本益比 <span class='num'>23.87 倍</span>）依然站在過去五個年底最高倍數（<span class='num'>20.32 倍</span>）之上，遠稱不上便宜。</li>
+<li><strong class='leadin'>賠率與操作態度：</strong>【等正常回檔小試】。以現價 <span class='num'>203.43 美元</span>買進，往上到過熱賣出區（210～<span class='num'>230 美元</span>）只剩 <span class='num'>+3%</span>～<span class='num'>+13%</span> 空間，往下只要發生中度反轉就會摔到 <span class='num'>136.8 美元</span>（<span class='num'>-32.8%</span>），風報比極差；耐心等正常回檔到 152～<span class='num'>166 美元</span>區間再小倉位（目標倉位 1/4～1/3）試單，並嚴守早期紅線。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>沿用未來四季預估每股盈餘 <span class='num'>8.52 美元</span>為分母，但考量 2027 年獲利暗藏補助到期與單邊景氣高峰風險，將合理中樞從 <span class='num'>20.07 倍</span>微調至 <span class='num'>19.5 倍</span>（<span class='num'>166.2 美元</span>，僅比原報告下修 <span class='num'>2.9%</span>），避免無意義的重複打折。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>分母暗藏「單季暴衝＋景氣高峰」假設：</strong>未來四季共識 <span class='num'>8.52 美元</span>（2026 Q4 至 2027 Q3）比近五年實際調整後每股盈餘中位數 <span class='num'>5.34 美元</span>高出 <span class='num'>59.6%</span>，且建立在 2026 Q4 少 <span class='num'>6 天</span>工作天卻要多賣三到四成、2027 年再續長 <span class='num'>21%</span> 的高標預期之上。</li>
+<li><strong class='leadin'>中樞倍數校準（微調至 <span class='num'>19.5 倍</span>）：</strong>過去五年年底預估本益比介於 16.40～<span class='num'>20.32 倍</span>（中位數 <span class='num'>20.07 倍</span>），其中 2021、2023、2025 年多半落在 <span class='num'>20 倍</span>出頭，2022、2024 年景氣轉弱時掉到 16.4～<span class='num'>16.9 倍</span>。我們微調至 <span class='num'>19.5 倍</span>（<span class='num'>166.2 美元</span>），反映兩筆政府補助逆風與景氣位置偏高，但不刻意砍到過低。</li>
+<li><strong class='leadin'>同業定錨反查（不跟 JX <span class='num'>10 倍</span>硬鎖）：</strong>正面對手日本 JX 金屬目前約 9.7～<span class='num'>10.1 倍</span>、台灣光洋科約 <span class='num'>10 倍</span>；JX 近期因銅價回檔與 SMBC 日興證券 12/10 降評目標價腰斬（4,950 降至 2,200 日圓）而遭東京非鐵股集體拋售，屬自身短期扭曲，因此壓測支持 Claude 不拿 <span class='num'>10 倍</span>硬壓 MTRN。</li>
+<li><strong class='leadin'>假設分母還沒被砍、光是市場不買單殺倍數（分母固定 <span class='num'>8.5238 美元</span>）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>殺回原中樞 <span class='num'>20.07 倍</span>：</strong><span class='num'>171.07 美元</span>（較收盤價 203.43 跌 <span class='num'>-15.9%</span>）</li>
+<li><strong class='leadin'>殺回壓測中樞 <span class='num'>19.5 倍</span>：</strong><span class='num'>166.21 美元</span>（跌 <span class='num'>-18.3%</span>）</li>
+<li><strong class='leadin'>殺回保守折價 <span class='num'>18.0 倍</span>：</strong><span class='num'>153.43 美元</span>（跌 <span class='num'>-24.6%</span>）</li>
+<li><strong class='leadin'>殺回失望年份 <span class='num'>16.5 倍</span>：</strong><span class='num'>140.64 美元</span>（跌 <span class='num'>-30.9%</span>）</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1. <span class='badge tone-red'>未爆新地雷</span> 兩筆「政府免費毛利順風車」逼近斷奶，2027 年獲利暗藏硬逆風</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司這幾年把美國國防部設備補助與《通膨削減法》關鍵礦物抵減直接沖減銷貨成本來拉高毛利，但國防部補助 2026 年就到期歸零，稅務抵減又碰上新法案加速退場。</div></div>
+<ul class='main-list detail-block'>
+<li>2012 年美國國防部（DoD）出資 <span class='num'>6,350 萬美元</span>補助的設備，公司每年把約 <span class='num'>450 萬美元</span>（稅後約每股 <span class='num'>0.18 美元</span>）的遞延收入直接沖減銷貨成本，免費墊高毛利。</li>
+<li>截至 2025 年底，這筆未攤銷餘額只剩 <span class='num'>180 萬美元</span>（2024 年底為 <span class='num'>630 萬美元</span>），代表 2026 年吃乾抹淨後，2027 年起每年 <span class='num'>450 萬美元</span>的免費毛利直接斷炊。</li>
+<li>此外，公司依《通膨削減法》（IRA）把 45X 關鍵礦物先進製造生產抵減直接沖減銷貨成本；依 2025 年所得稅調節表反推（不可退稅抵減免稅效應 <span class='num'>305.5 萬美元</span>除以 <span class='num'>21%</span> 法定稅率），稅前沖減成本規模約 <span class='num'>1,455 萬美元</span>（約每股 <span class='num'>0.69 美元</span>），但 2025 年 7 月簽署的《大而美法案》（OBBBA）已明確加速部分 IRA 優惠退場，財報未揭露確切到期日與金額，成為 2027 年以後的隱形毛利黑箱。</li>
+</ul>
+<div class='st-source'>出處：MTRN_2026-02-12_10-K.pdf p.60、p.63、p.65；MTRN_2026-11-04_10-Q.pdf p.19、p.21</div>
+<h3 class='st-subhead'>2. <span class='badge tone-red'>未爆新地雷</span> 全公司並非全面開花，最大主力部門其實獲利衰退、全靠半導體靶材單邊撐盤</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>法說會高喊「廣泛成長」，但翻開部門財報發現，占全公司增值營收 <span class='num'>57%</span> 的主力部門（高性能材料）前九個月獲利反而是負成長，全公司爆發幾乎單邊押在半導體靶材的歷史天價利潤率上。</div></div>
+<ul class='main-list detail-block'>
+<li>高性能材料（Performance Materials，鈹合金／國防／連接器）前九個月增值營收雖微增 <span class='num'>4.6%</span> 至 <span class='num'>5.08 億美元</span>，但調整後 EBITDA 反而年減 <span class='num'>1.2%</span>（<span class='num'>1.204 億</span>降至 <span class='num'>1.189 億美元</span>），利潤率從 <span class='num'>24.8%</span> 滑落至 <span class='num'>23.4%</span>（年減 <span class='num'>1.4 個百分點</span>），Q3 單季增值營收更季減 <span class='num'>5.9%</span>。</li>
+<li>反觀電子材料（Electronic Materials，半導體靶材）前九個月調整後 EBITDA 暴增 <span class='num'>65.3%</span>（5,270 萬飆至 <span class='num'>8,710 萬美元</span>），Q3 利潤率衝上 <span class='num'>32.1%</span> 的歷史高檔。</li>
+<li>一旦 AI 晶片庫存調整或靶材競爭升溫，只要電子材料利潤率從 <span class='num'>32%</span> 回吐到 <span class='num'>23%</span> 常態，在主力部門本身偏弱的情況下，全公司獲利下修幅度會非常劇烈。</li>
+</ul>
+<div class='st-source'>出處：MTRN_2026-11-04_Q3財報新聞稿EX99.1.pdf p.12（Attachment 7）；Materion Corp (MTRN) Q3 2026 Earnings Call Transcript.pdf p.6-7</div>
+<h3 class='st-subhead'>3. <span class='badge tone-red'>未爆新地雷</span> 全公司 <span class='num'>92.8%</span> 現金鎖在海外＋Q4 資本支出將暴衝至前三季均值兩倍以上</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳上現金原本就薄（<span class='num'>1,540 萬美元</span>），其中 <span class='num'>1,430 萬美元</span>還躺在海外子公司，美國母公司幾乎零現金靠透支週轉；而全年資本支出指引顯示 Q4 單季花錢速度將翻倍。</div></div>
+<ul class='main-list detail-block'>
+<li>截至 2026 Q3 底，全公司現金 <span class='num'>1,540.4 萬美元</span>，其中 <span class='num'>1,430 萬美元</span>（<span class='num'>92.8%</span>）由海外子公司持有，美國本土帳上僅剩約 <span class='num'>110 萬美元</span>，平時靠 <span class='num'>1,059 萬美元</span>透支額度與循環信貸支撐日常週轉，且海外未分配盈餘未提列匯回稅。</li>
+<li>10-Q 明確預告 2026 全年機器設備資本支出約 <span class='num'>7,500 萬美元</span>，但前九個月僅支出 <span class='num'>4,429 萬美元</span>（平均每季 <span class='num'>1,476 萬美元</span>），意味 Q4 單季設備支出將驟增至約 <span class='num'>3,071 萬美元</span>（是前三季均值的 <span class='num'>2.08 倍</span>），還未計入礦場開發支出（前三季已花 <span class='num'>1,359 萬美元</span>），將直接擠壓 Q4 自由現金流。</li>
+</ul>
+<div class='st-source'>出處：MTRN_2026-11-04_10-Q.pdf p.6、p.8、p.32、p.46；MTRN_2026-02-12_10-K.pdf p.62</div>
+<h3 class='st-subhead'>4. <span class='badge tone-amber'>已知硬傷／已部分反映</span> 帳外寄售貴金屬飆至 <span class='num'>5.90 億美元</span>擠壓額度＋併購商譽偏高暗藏減損史</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>金銅價格大漲讓公司向銀行借金屬的租金前九個月暴增 <span class='num'>82%</span>、額度已用掉近七成；加上跨年度併購紀律堪憂（剛買的韓國廠 <span class='num'>76%</span> 是商譽、光學部門前年才大減損），資產負債表不如表面乾淨。</div></div>
+<ul class='main-list detail-block'>
+<li>公司為減少存貨資金占用，向銀行租借貴金屬與銅鎳（帳外寄售），名目價值從 2024 年底 <span class='num'>3.82 億</span> → 2025 年底 <span class='num'>5.26 億</span> → 2026 Q3 底暴衝至 <span class='num'>5.90 億美元</span>，已吃掉 <span class='num'>8.50 億美元</span>總額度的 <span class='num'>69.4%</span>（合約 2028 年 8 月到期），前九個月寄售租金暴增 <span class='num'>82%</span> 至 <span class='num'>1,430 萬美元</span>。</li>
+<li><strong class='leadin'>跨年度併購查核：</strong>2025 年 7 月花 <span class='num'>1,950 萬美元</span>現金買進韓國 Konasol 鉭廠，其中 <span class='num'>1,490 萬美元</span>（<span class='num'>76.4%</span>）全列為商譽，公司自承對營收獲利「不具重大性」；2020 年買進的精密光學（Precision Optics）更在 2024 年一口氣認列 <span class='num'>7,320 萬美元</span>資產與商譽減損（帳上仍殘留 3,310 萬商譽）。目前全公司商譽加無形資產達 <span class='num'>3.77 億美元</span>，占股東權益 <span class='num'>36.6%</span>。</li>
+</ul>
+<div class='st-source'>出處：MTRN_2026-11-04_10-Q.pdf p.6、p.12、p.19、p.22、p.47；MTRN_2026-02-12_10-K.pdf p.31、p.35-36、p.68</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣</span></h3>
+<h3 class='st-subhead'>1. Q3 增值營收邊際毛利率高達 <span class='num'>35.4%</span>，顯示半導體成長具備真實定價力與規模槓桿</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>這波半導體靶材大漲不是殺價搶來的低毛利生意，每多賣 <span class='num'>1 美元</span>增值營收能多賺 <span class='num'>0.354 美元</span>毛利，高於全公司平均的 <span class='num'>33.1%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>Q3 增值營收年增 <span class='num'>4,971 萬美元</span>、毛利年增 <span class='num'>1,758 萬美元</span>，新增增值營收邊際毛利率為 <span class='num'>35.4%</span>；電子材料調整後 EBITDA 利潤率連六季年增至 <span class='num'>32.1%</span>，已驗證在損益表上。</li>
+</ul>
+<div class='st-source'>出處：MTRN_2026-11-04_10-Q.pdf p.33；MTRN_2026-11-04_Q3財報新聞稿EX99.1.pdf p.12</div>
+<h3 class='st-subhead'>2. 一年以上不可取消合約（RPO）暴增逾 <span class='num'>5 倍</span>，且公司治理嚴禁高管質押股票</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳上白紙黑字的長期不可取消訂單從去年底 2,190 萬跳到 <span class='num'>1.196 億美元</span>，加上嚴格禁止高管質押持股，提供一定程度的訂單能見度與治理底線。</div></div>
+<ul class='main-list detail-block'>
+<li>剩餘履約義務（RPO）於 2025 年底為 <span class='num'>2,190 萬美元</span>，2026 Q3 底達 <span class='num'>1.196 億美元</span>（成長 <span class='num'>5.46 倍</span>）；委託書亦明定禁止董事與高管質押或避險公司股票，執行長亦達 <span class='num'>6 倍</span>年薪持股門檻。</li>
+</ul>
+<div class='st-source'>出處：MTRN_2026-11-04_10-Q.pdf p.17；MTRN_2026-03-26_DEF14A.pdf p.28、p.38</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1. 自由現金流（FCF）水分極重：</strong>扣掉晚付貨款與股票成本後縮水逾七成【屬結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>法說會吹捧前九個月自由現金流暴衝至 <span class='num'>8,481 萬美元</span>，但其中近一半是靠「季底故意晚付供應商貨款」擠出來的，扣掉這筆一次性挪移與股票酬勞成本後，真實自由現金流剩不到四分之一。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月帳面自由現金流 <span class='num'>8,481 萬美元</span>（營運現金流 <span class='num'>1.427 億</span>減設備 4,429 萬、減礦場開發 1,359 萬），看似是去年同期 2,503 萬的 <span class='num'>3.4 倍</span>。</li>
+<li>但 10-Q 明寫其中 <span class='num'>3,840 萬美元</span>來自刻意安排的「季底應付帳款與應計費用付款時點」（對照委託書揭露 2025 年高管年度獎金的自由現金流指標拿 <span class='num'>0%</span> 掛蛋，2026 年有強烈衝高現金流的動機）。</li>
+<li><strong class='leadin'>還原實算：</strong>8,481 萬扣掉晚付貨款 3,840 萬剩 4,641 萬；再扣非現金股票報酬（SBC）1,251 萬剩 3,391 萬；若連員工領股代繳稅現金流出 1,154 萬一併扣除，僅剩 <span class='num'>2,237 萬美元</span>（縮水 <span class='num'>73.6%</span>）。</li>
+<li>換算近十二個月真實自由現金流（8,346 萬扣晚付 3,840 萬與年化 SBC 約 1,500 萬）約 <span class='num'>3,006 萬美元</span>，對市值 <span class='num'>42.4 億美元</span>的真實自由現金流收益率僅 <span class='num'>0.71%</span>（遠低於帳面 <span class='num'>1.97%</span>）。</li>
+</ul>
+<div class='st-source'>出處：MTRN_2026-11-04_10-Q.pdf p.8、p.46；MTRN_2026-03-26_DEF14A.pdf p.24、p.30</div>
+<h3 class='st-subhead'>2. Non-GAAP 排除項目與 GAAP 真實本益比落差【屬常態成本，惟未加回 SBC 值得肯定】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司算調整後每股盈餘時「沒有」把股票報酬加回去，這點比多數美股公司誠實；但連年重組、品質事件與併購無形資產攤銷仍讓真實 GAAP 本益比高達 <span class='num'>41.7 倍</span>（近四季）與約 <span class='num'>25.8 倍</span>（預估未來四季）。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月 GAAP 稀釋每股盈餘 <span class='num'>4.57 美元</span>，調整後每股盈餘 <span class='num'>5.10 美元</span>，差距 <span class='num'>0.53 美元</span>（高出 <span class='num'>11.6%</span>），主要排除併購無形資產攤銷（每股 <span class='num'>0.29 美元</span>）與重組／品質事件等特殊項目（每股 <span class='num'>0.24 美元</span>）。</li>
+<li>近四季 GAAP 稀釋每股盈餘為 <span class='num'>4.88 美元</span>（2025 Q4 因精密包覆帶材品質事件僅剩 <span class='num'>0.31 美元</span>），現價 <span class='num'>203.43 美元</span>換算近四季 GAAP 本益比高達 <span class='num'>41.7 倍</span>；即便估計未來四季 GAAP 每股盈餘約 <span class='num'>7.89 美元</span>，GAAP 預估本益比仍達 <span class='num'>25.8 倍</span>。</li>
+</ul>
+<div class='st-source'>出處：MTRN_2026-11-04_Q3財報新聞稿EX99.1.pdf p.11（Attachment 6）；MTRN_2026-11-04_10-Q.pdf p.21；MTRN_2026-02-12_10-K.pdf p.44</div>
+<h3 class='st-subhead'>3. 說不清的「其他項目」收益＋超低有效稅率與一次性稅務利益【屬短期順風車】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>前九個月有一筆完全沒解釋來源的 <span class='num'>662 萬美元</span>「其他項目」收益，加上 <span class='num'>680 萬美元</span>一次性稅務利益把有效稅率壓在 <span class='num'>12%</span>～<span class='num'>13%</span>，這些都不是能年年複製的核心本業。</div></div>
+<ul class='main-list detail-block'>
+<li>損益表 Other-net 附註中，「Other items」前九個月突然冒出 <span class='num'>661.6 萬美元</span>收益（去年同期僅 72.7 萬），Q3 單季就貢獻 <span class='num'>257.3 萬美元</span>（稅後約每股 <span class='num'>0.10 美元</span>、前九個月約每股 <span class='num'>0.28 美元</span>），但 10-Q 與法說會隻字未提內容。</li>
+<li>2025 年帳面所得稅 <span class='num'>672 萬美元</span>（有效稅率 <span class='num'>8.2%</span>），實付現金稅 <span class='num'>700 萬美元</span>（<span class='num'>8.6%</span>），兩者接近；但 2026 前九個月有效稅率 <span class='num'>12.0%</span> 裡包含 <span class='num'>680 萬美元</span>一次性稅務利益（股票超額稅盾、海外子公司估價備抵迴轉等），調整後只扣回 180 萬淨額，仍留有部分順風車在調整後每股盈餘裡。</li>
+</ul>
+<div class='st-source'>出處：MTRN_2026-11-04_10-Q.pdf p.19；MTRN_2026-02-12_10-K.pdf p.60-62；MTRN_2026-11-04_Q3財報新聞稿EX99.1.pdf p.11</div>
+<h3 class='st-subhead'><strong class='leadin'>4. 庫藏股回購真實效率：</strong>錢花了、股數卻反而變多【屬輕微稀釋常態】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司 2025 年第二季花 <span class='num'>784 萬美元</span>買回 <span class='num'>10 萬股</span>（均價 <span class='num'>78.43 美元</span>），2026 年至今零回購，但受員工股票獎勵發放影響，稀釋股數反而淨增加 <span class='num'>25.1 萬股</span>，完全沒達到縮減股本效果。</div></div>
+<ul class='main-list detail-block'>
+<li>2025 年全年稀釋平均股數為 <span class='num'>2,091.2 萬股</span>，2026 Q3 稀釋股數反而膨脹至 <span class='num'>2,116.3 萬股</span>（淨增 <span class='num'>25.1 萬股</span>，<span class='num'>+1.20%</span>）；且 2026 前九個月未認列股票報酬餘額仍有 <span class='num'>2,770 萬美元</span>待攤銷，同時內部人近半年零市場買進、執行長 8 月在 <span class='num'>291.6 美元</span>主動賣股 <span class='num'>710 萬美元</span>。</li>
+</ul>
+<div class='st-source'>出處：MTRN_2026-11-04_10-Q.pdf p.8、p.21、p.26、p.47；MTRN_2026-02-12_10-K.pdf p.63</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>Claude 的最傷情境 <span class='num'>128.76 美元</span>（<span class='num'>-36.7%</span>）不夠痛！歷史上 MTRN 每一輪景氣修正股價都是腰斬起跳（<span class='num'>-51%</span> 至 <span class='num'>-89%</span>），2024～2025 年那輪調整後每股盈餘只微跌 <span class='num'>5%</span>，股價就從 145 摔到 <span class='num'>69 美元</span>（<span class='num'>-52.4%</span>）；<span class='num'>128.76 美元</span>只相當於中度反轉。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史真實景氣反轉對照（盤中／月線真實高低點）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2007～2008 金融海嘯：</strong>61.82 跌至 <span class='num'>6.98 美元</span>（<span class='num'>-88.7%</span>）</li>
+<li><strong class='leadin'>2011～2012 工業景氣修正：</strong>44.94 跌至 <span class='num'>17.59 美元</span>（<span class='num'>-60.9%</span>）</li>
+<li><strong class='leadin'>2015～2016 油氣與工業去庫存：</strong>41.85 跌至 <span class='num'>20.62 美元</span>（<span class='num'>-50.7%</span>）</li>
+<li><strong class='leadin'>2019～2020 貿易戰與疫情：</strong>71.97 跌至 <span class='num'>26.15 美元</span>（<span class='num'>-63.7%</span>）</li>
+<li><strong class='leadin'>2024/02～2025/04（最近一輪）：</strong>145.08 跌至 <span class='num'>69.10 美元</span>（<span class='num'>-52.4%</span>，當時調整後每股盈餘僅小跌 <span class='num'>5.3%</span>）</li>
+<li><strong class='leadin'>2026/10～2026/11（本輪初跌）：</strong>324.99 跌至 <span class='num'>173.69 美元</span>（<span class='num'>-46.6%</span>），目前 <span class='num'>203.43 美元</span>仍較高點累計跌 <span class='num'>-37.4%</span></li>
+</ul>
+<li>三層壓力情境試算（基準為 12/11 收盤 <span class='num'>203.43 美元</span>，並附較 324.99 高點累計跌幅）：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 中度反轉：</strong><span class='num'>136.80 美元</span>（較現價 <span class='num'>-32.8%</span>｜較高點累計 <span class='num'>-57.9%</span>）</li>
+<li><strong class='leadin'>推導：</strong>2026 Q4 國防大單部分遞延或半導體回吐出貨時點，未來四季每股盈餘下修至 <span class='num'>7.60 美元</span>，倍數殺回保守折價 <span class='num'>18.0 倍</span>（7.60 × 18.0）。</li>
+<li><strong class='leadin'>發生機率與觸發：</strong>中高；只要 2 月財報 Q4 低於 <span class='num'>2.00 美元</span>或 2027 指引偏保守即容易觸發。</li>
+<li><strong class='leadin'>2. 標準循環修正：</strong><span class='num'>111.52 美元</span>（較現價 <span class='num'>-45.2%</span>｜較高點累計 <span class='num'>-65.7%</span>）</li>
+<li><strong class='leadin'>推導：</strong>AI 與半導體靶材進入庫存調整、電子材料利潤率從 <span class='num'>32%</span> 回落，加上補助退場，每股盈餘下修至 <span class='num'>6.80 美元</span>，倍數殺回 2022 年底失望水準 <span class='num'>16.4 倍</span>（6.80 × 16.4）。</li>
+<li><strong class='leadin'>發生機率與觸發：</strong>中；過去 15 年幾乎每 3～4 年就會發生一次。</li>
+<li><strong class='leadin'>3. 戴維斯雙殺（尾部風險）：</strong><span class='num'>75.60 美元</span>（較現價 <span class='num'>-62.8%</span>｜較高點累計 <span class='num'>-76.7%</span>）</li>
+<li><strong class='leadin'>推導：</strong>半導體與工業同步衰退、國防預算卡關，獲利退回近五年常態中位數 <span class='num'>5.40 美元</span>，倍數殺回景氣循環谷底 <span class='num'>14.0 倍</span>（5.40 × 14.0；對照 2025 年 4 月才剛出現過 <span class='num'>69.10 美元</span>）。</li>
+<li><strong class='leadin'>發生機率與觸發：</strong>偏低但非零，屬總經硬著陸或半導體大反轉情境。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>現在買不買（賠率與倉位態度）：</strong>【等正常回檔小試】</li>
+</ul>
+<p class='lead-para'>現價 <span class='num'>203.43 美元</span>往上到過熱賣出區（210～<span class='num'>230 美元</span>）僅剩 <span class='num'>+3.2%</span>～<span class='num'>+13.1%</span> 空間，往下中度反轉卻要承受 <span class='num'>-32.8%</span>、標準修正 <span class='num'>-45.2%</span> 風險，現在進場完全是幫高檔籌碼抬轎。建議先空手觀望，把鬧鐘設在下方回檔區。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>壓測後的雙軌進場區（由下往上嚴格不倒掛：</strong>加碼 115-135 &lt; 試單 152-166 &lt;= 中樞 166.2 &lt; 過熱賣 210-230）：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 可觸及的試單區（正常震盪買得到）：</strong>152 ～ <span class='num'>166 美元</span></li>
+<li><strong class='leadin'>白話推導：</strong>對應現有分母 <span class='num'>8.52 美元</span>的 17.8 ～ <span class='num'>19.5 倍</span>，緊貼壓測合理中樞（<span class='num'>166.2 美元</span>）以下。</li>
+<li><strong class='leadin'>歷史可達性：</strong>MTRN 屬於高波動循環股，單日動輒漲跌 <span class='num'>5%</span>～<span class='num'>9%</span>，11 月財報日才剛跌到過 <span class='num'>173.69 美元</span>；只要 2 月 Q4 財報稍有雜音或費半回檔，非常有機會回測此區。</li>
+<li><strong class='leadin'>倉位與控風險：</strong>限目標倉位的 1/4～1/3，進場後嚴守下方早期先跑紅線，不攤平。</li>
+<li><strong class='leadin'>遠距試單防踏空條件（因 <span class='num'>166 美元</span>低於現價 <span class='num'>18.4%</span>）：</strong>現價本身比壓測中樞貴 <span class='num'>22.4%</span> 才造成落差。若股價強勢不回頭，只要 2027 年 2 月 Q4 財報同時達成「Q4 調整後每股盈餘 &gt;= <span class='num'>2.20 美元</span>、半導體增值營收守穩 &gt;= <span class='num'>9,000 萬美元</span>、且 2027 全年財測中點 &gt;= <span class='num'>9.20 美元</span>」，未來四季分母將上移至約 <span class='num'>9.30 美元</span>，屆時壓測合理中樞自然上調至約 <span class='num'>181 美元</span>，再順勢調高試單門檻，不必現在急著追高。</li>
+<li><strong class='leadin'>2. 極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>115 ～ <span class='num'>135 美元</span></li>
+<li><strong class='leadin'>白話推導：</strong>對應標準修正（<span class='num'>111.5 美元</span>）至中度反轉（<span class='num'>136.8 美元</span>），亦即現有分母的 13.5 ～ <span class='num'>15.8 倍</span>，已提前把獲利打折與殺倍數算進去，屬大安全邊際撿屍備案，不作為首次進場前提。</li>
+</ul>
+<li><strong class='leadin'>兩種賣出時機：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 賺錢賣（過熱分批出場區）：</strong>210 ～ <span class='num'>230 美元</span></li>
+<li><strong class='leadin'>白話推導：</strong>對應 24.6 ～ <span class='num'>27.0 倍</span>未來四季本益比，已比過去五年最高 <span class='num'>20.32 倍</span>貴出 <span class='num'>21%</span>～<span class='num'>33%</span>，接近 11/3 財報前高點 <span class='num'>227.43 美元</span>壓力帶，持股者應分批獲利了結。</li>
+<li><strong class='leadin'>2. 認錯／避險賣（早期先跑紅線，中線先減碼或走人，不等跌爛）：</strong></li>
+<li><strong class='leadin'>紅線 1（2027 年 2 月上中旬 Q4 財報）：</strong>Q4 調整後每股盈餘低於 <span class='num'>2.00 美元</span>，或 Q4 增值營收低於 <span class='num'>3.20 億美元</span>（全年連 <span class='num'>15%</span> 都做不到，代表國防大單真的卡關）。</li>
+<li><strong class='leadin'>紅線 2（2027 年 2 月上中旬 Q4 財報與法說）：</strong>半導體增值營收跌破 <span class='num'>8,500 萬美元</span>（吐回 Q3 季增一半以上，坐實 Q3 只是出貨時點），或 2027 全年調整後每股盈餘財測中點低於 <span class='num'>8.30 美元</span>。</li>
+<li><strong class='leadin'>紅線 3（2027 年 2 月底 2026 10-K 現金流與毛利）：</strong>Q4 應付帳款回吐導致自由現金流轉負、主力高性能材料 EBITDA 利潤率跌破 <span class='num'>22.5%</span>，或管理層確認 OBBBA 法案大幅縮減 45X 生產抵減。</li>
+<li><strong class='leadin'>紅線 4（2027 年 3 月 19 日前／隨時）：</strong>美國國防部正式公布中國關鍵礦物豁免清單納入鈹（Beryllium）導致國防客戶轉單，或 3/19 臨時撥款再度卡關停擺，或公司動用高槓桿發債併購使淨負債／EBITDA 衝破 <span class='num'>2.5 倍</span>。</li>
+</ul>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_MTRN_qa_v2';
+  const TOTAL_QA = 36;
+  const TICKER = 'MTRN';
+  const VAL_META = {"current": 203.84, "cheap": 140.65, "mid": 171.08, "hot": 196.05, "label": "過熱區", "note": "中樞採 5 年年底預估本益比中位數 20.07 倍（分母 $8.52）；若改用 5 年常態 EPS $5.34 算，中樞僅 $107.18", "scenarios": [{"name": "最傷情境 (16.4x)", "price": "$128.76", "diff": "-36.8%", "tone": "red"}, {"name": "合理中樞 (20.07x)", "price": "$171.08", "diff": "-16.1%", "tone": "blue"}, {"name": "最好情境 (20.32x)", "price": "$181.49", "diff": "-11.0%", "tone": "amber"}, {"name": "華爾街目標中位", "price": "$255.51", "diff": "+25.3%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 203.43, "panic_low": 115, "panic_high": 135, "entry_low": 152, "entry_high": 166, "mid": 166.2, "sell_low": 210, "sell_high": 230};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
