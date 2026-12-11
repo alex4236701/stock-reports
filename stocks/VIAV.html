@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>VIAV 投資研究閱讀儀表板｜Viavi Solutions Inc.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" selected>VIAV — Viavi Solutions Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">VIAV</span>
+        <span class="co-name">Viavi Solutions Inc.</span>
+        <span class="badge tone-green" id="hdrZoneBadge">便宜區</span>
+        <span class="co-sub">AI 資料中心網路測試與光學防偽大廠｜2026-12-01（動態補至 12-12）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (3)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (35)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">基準股價（11/30 收盤）</div>
+          <div class="kpi-val">$30.44</div>
+          <div class="kpi-sub">離高點 $60.43 差約 50%｜12/10 收 $30.30</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（FY27 Q1）</div>
+          <div class="kpi-val">$4.693 億</div>
+          <div class="kpi-sub">年增 56.9%（含 Spirent 與 14 週）｜資料中心約占四成</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">毛利率（帳面 / 調整後）</div>
+          <div class="kpi-val">61.2% / 64.4%</div>
+          <div class="kpi-sub">扣關稅退款後約 58.9% / 62.2%，與前三季相當</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">單季自由現金流</div>
+          <div class="kpi-val">$9,270 萬</div>
+          <div class="kpi-sub">近四季 $1.53 億（FCF 殖利率 2.0%）｜庫存季增 11.9%</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">稀釋股數年增</div>
+          <div class="kpi-val">+16.8%</div>
+          <div class="kpi-sub">調整後稀釋股數 2.662 億｜內部人近一年零買進</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">14.50 倍</div>
+          <div class="kpi-sub">分母 EPS $2.10（年增預估 +61.5%）</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$30.44</span>
+            <span class="badge tone-amber" id="valZoneBadge">便宜區</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $30.44</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $33.05</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$39.44</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $48.06</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:11.3%">
+          <div class="pin-tag" id="valCurPinTag">現價 $30.44</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:20.1%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:50.7%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:29.2%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:20.1%">$33.05</div>
+        <div class="ruler-tick mid-tick" style="left:41.7%">▲ 中樞 $39.44</div>
+        <div class="ruler-tick" style="left:70.8%">$48.06</div>
+      </div>
+      <div class='val-note'>中樞採扣掉 2026 熱潮年四年中位數 18.79 倍；若未來一年獲利打七五折（$1.57），現價將落入合理偏貴區</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (13.94x)</div>
+              <div class="sc-price">$23.84</div>
+              <div class="sc-diff">-21.7%</div>
+            </div>
+            
+            <div class="sc-item tone-amber">
+              <div class="sc-name">七五折情境 (18.79x)</div>
+              <div class="sc-price">$29.58</div>
+              <div class="sc-diff">-2.8%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (18.79x)</div>
+              <div class="sc-price">$39.44</div>
+              <div class="sc-diff">+29.6%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (17.73x)</div>
+              <div class="sc-price">$40.93</div>
+              <div class="sc-diff">+34.5%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$58.00</div>
+              <div class="sc-diff">+90.5%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（或現價極小倉分批試單，嚴守 1 月底財報紅線）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-10 收盤 $30.30｜已自高點 $60.43 回檔 49.9%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$20–$23.5</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$27–$29.5</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$35.70</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$42–$46+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:40.8%">
+          <div class="pin-tag" id="stCurPinTag">現價 $30.30</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:7.7%"></div>
+          <div class="r-zone r-panic" style="width:11.2%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:11.2%"></div>
+          <div class="r-zone r-cheap" style="width:8.0%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:40.1%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:21.7%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:13.3%">$20–23.5</div>
+        <div class="ruler-tick green-tick" style="left:34.2%">$27–29.5</div>
+        <div class="ruler-tick mid-tick" style="left:58.1%">▲ 中樞 $35.70</div>
+        <div class="ruler-tick red-tick" style="left:78.3%">$42+</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$20.0 – $23.5</div>
+          <div class="az-sub">9.5–11.2x｜系統性崩盤撿屍備案（-22.4%~-34.0%）</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$27.0 – $29.5</div>
+          <div class="az-sub">12.9–14.1x｜投入 1/4~1/3 倉，貼近 2022 低谷倍數</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$35.70</div>
+          <div class="az-sub">17.0x｜剔除 2023 失真年並低於同稅率 Keysight（-9.5%）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$42.0 – $46.0</div>
+          <div class="az-sub">20.0–21.9x｜高於龍頭且貼近 5 月 $45 增資反壓區</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$24.0</strong>
+          <span class="crash-diff">現價 -20.9%（高點 -60.3%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$18.9</strong>
+          <span class="crash-diff">現價 -37.7%（高點 -68.8%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$12.7</strong>
+          <span class="crash-diff">現價 -58.3%（高點 -79.1%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>2031 可轉債無避險且已開轉換窗（本金 <span class='num'>$2.50 億</span>強制付現），美國境內現金僅 <span class='num'>$1.65 億</span>，無法覆蓋本金與一年內 <span class='num'>$7,290 萬</span>對賭款。</li><li><span class='num'>8%</span> 歷史低稅率背後是中國實付 <span class='num'>$2,740 萬</span>現金稅與英國一次性退稅 <span class='num'>$1,080 萬</span>，2027 財年起 <span class='num'>7.988 億</span>聯邦 NOL 開始陸續到期。</li><li>2026 年 8 月為 CEO 與高管新增「60 歲退休照領股票」條款，未認列 SBC 單季暴增 <span class='num'>52%</span> 至 <span class='num'>$9,560 萬</span>；Q1 砸 <span class='num'>$2.098 億</span>回購與扣稅，每淨消滅 1 股實耗高達 <span class='num'>$194.6</span>。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>AI 資料中心與 Spirent 併購雙輪驅動：NSE 部門占營收 <span class='num'>80.1%</span>，下一季（12 月季）營收財測中間值 <span class='num'>$5.10 億</span>高於共識 <span class='num'>9.1%</span>，提前達到年化 <span class='num'>20 億美元</span>速度。</li><li>國防 PNT 定位導航成為第二引擎：Inertial Labs 實績超標，下一季 NSE 新增營收約三分之一來自國防航太，較不隨 AI 資本支出起伏。</li><li>OSP 防偽與光學部門獲利極佳：部門營業利益率達 <span class='num'>43.2%</span>，明顯優於專攻防偽的對手 Crane NXT（調整後 EBITDA 率 <span class='num'>29.2%</span>）。</li><li>現價 <span class='num'>14.50 倍</span>低於最大對手 Keysight（同稅率換算 <span class='num'>17.73 倍</span>）約兩成，且 JDSU 遺留舊虧損與 Spirent 商譽提供短期節稅盾牌。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>獲利成長高度仰賴 AI 擴產與併購：若未來 AI 資本支出放緩，測試機台最先被延後，上一輪電信寒冬曾讓營收少兩成、股價跌六成。</li><li>漲價能力尚未證實、規模輸龍頭：扣掉關稅退款後調整後毛利率約 <span class='num'>62.2%</span>，與前三季相當；最大對手 Keysight 營收與研發皆近 Viavi 五倍，且有 2～<span class='num'>3 億</span>遞延訂單將於 2027 年補貨反攻。</li><li>股本稀釋與高管賣股警訊：調整後稀釋股數年增 <span class='num'>16.8%</span>，2031 可轉債無避險且已開轉換窗；過去一年內部人零買進，執行長在 5 月 <span class='num'>45 美元</span>增資前兩週非計畫賣股約 <span class='num'>2,208 萬美元</span>。</li><li>OSP 防偽單一大客戶占全公司營收 <span class='num'>11.5%</span>（且依賴 SICPA 行銷），美國新 10 元鈔防偽技術尚未定案。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-31</div><div class="tl-event">2031 可轉債 Q4 轉換窗口截止（觀察是否觸發轉換付現／發股）</div></div><div class="tl-item"><div class="tl-date">2027-01-03</div><div class="tl-event">美國第 120 屆新國會就任（觀察關稅與 AI 管制政策）</div></div><div class="tl-item"><div class="tl-date">2027-01-09</div><div class="tl-event">178 項中國商品 Section 301 關稅豁免到期</div></div><div class="tl-item"><div class="tl-date">2027-01-27</div><div class="tl-event">Viavi 12 月季（FY27 Q2）財報與 3 月季財測（關鍵驗證點，估）</div></div><div class="tl-item"><div class="tl-date">2027-02-09</div><div class="tl-event">Crane NXT 財報（觀察美國新 10 元鈔防偽動態，估）</div></div><div class="tl-item"><div class="tl-date">2027-02-22</div><div class="tl-event">Keysight 財報（觀察 2～3 億美元遞延訂單補貨搶單情況，估）</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Viavi 是靠 AI 資料中心翻身的老牌測試儀器公司，生意比兩年前強很多，股價卻已從高點跌掉一半。三件事：一、資料中心約占主力部門營收一半，成長最快，也讓股價跟著 AI 情緒大起大落，好壞參半。二、最新一季毛利率 <span class='num'>61.2%</span> 有關稅退款撐著，扣掉後和上一季差不多，要打折。三、稀釋後股數（含可轉債將來會換的股）一年多了 <span class='num'>16.8%</span>，內部人只賣不買，偏壞。所以第四階段算合理價時，本益比倍數不該給太高，價格要偏保守。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>這次拿兩家對手來比：</strong>Keysight（KEYS）和 Viavi 搶 AI 網路與光模組測試，Crane NXT（CXT）和 Viavi 搶鈔票防偽。比下來，Viavi 打不過 Keysight（0 勝 1 平 5 輸），對 Crane 略輸（1 勝 3 平 2 輸）。三件事：一、Keysight 營收是 Viavi 的 <span class='num'>4.7 倍</span>，同戰場部門利潤率 <span class='num'>37.1%</span> 對 <span class='num'>25.5%</span>，高約 <span class='num'>12 個百分點</span>，偏壞。二、Viavi 防偽部門利潤率 <span class='num'>43.2%</span>，比 Crane 防偽部門用較寬算法算出的 <span class='num'>29.2%</span> 還高一截，偏好。三、兩家對手都公布訂單排多遠，Viavi 沒有，偏壞。所以第四階段給 Viavi 的倍數不該比 Keysight 高。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這季讓 Viavi（網路測試儀器公司）的生意更強，但股價漲跌方向還是跟著晶片股。三件事：一、下一季財測（公司自己的預測）比分析師預估高約一成，偏好。二、營收和利潤率超標大多是實在的，關稅退款本來就算進財測；但扣掉退款的調整後毛利率和前三季差不多，偏好。三、股價大漲大跌多半和半導體類股同方向，四家分析師降目標價，偏壞。所以算合理價時，獲利預估要往上調，本益比不該給高。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Viavi（網路測試儀器公司）現在只要未來一年獲利的 <span class='num'>14.50 倍</span>，在便宜區，但便宜要看獲利撐不撐得住。三件事：一、11 月財報後，分析師把下一個會計年度的獲利預估調高約兩成，股價只多 <span class='num'>3.6%</span>，算好消息。二、未來一年獲利要比過去四季多六成，這麼快的成長在景氣循環股常撐不久，算壞消息。三、比最大對手 Keysight 換成同樣稅率的 <span class='num'>17.73 倍</span>便宜兩成左右，算好消息。三個價位：便宜低於 <span class='num'>33.05 美元</span>，合理是 33.05 到不到 48.06（合理中樞 39.44），48.06 以上過熱；11/30 收 30.44 在便宜區，12/9 盤中 32.55 也還在。前提是照 Viavi 自己拿掉 AI 熱潮年的歷年倍數給價；獲利只有預估七成五時，現價落在合理偏貴區。分析師目標價換算約 <span class='num'>27.63 倍</span>，如果分析師的看法對，三個價位偏低。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">1. 稀釋後股數（含員工股票和可轉債將來…</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">2. 可轉債只剩一批：本金 2.5 億、…</a><a class="toc-link" href="#s1-sec-9" data-target="s1-sec-9">1. OSP（防偽與光學部門）有一個公司…</a><a class="toc-link" href="#s1-sec-10" data-target="s1-sec-10">2. 鈔票防偽又靠 SICPA（瑞士防偽…</a><a class="toc-link" href="#s1-sec-11" data-target="s1-sec-11">1. 不能取消的採購承諾 2.669 億…</a><a class="toc-link" href="#s1-sec-12" data-target="s1-sec-12">2. 併購對賭款（被併公司業績達標就要多…</a><a class="toc-link" href="#s1-sec-13" data-target="s1-sec-13">3. 2031 年可轉債這季可以轉換，公…</a><a class="toc-link" href="#s1-sec-14" data-target="s1-sec-14">4. 現金約七成在海外：季底現金、短期投…</a><a class="toc-link" href="#s1-sec-15" data-target="s1-sec-15">5. 德國退休金缺口 5,960 萬。</a><a class="toc-link" href="#s1-sec-16" data-target="s1-sec-16">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>VIAV 快速看懂　第1階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：VIAV_快速看懂_第1階段_2026-12-01.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-01，股價用 2026-11-30 美東下午 1:22 盤中價 30.34 美元）</li><li>財年對照：Viavi 會計年度大約從 7 月到隔年 6 月（每年 6 月底或 7 月初的週六結帳）；這次用的最新一季是 2027 會計年度第一季，2026/6/28 到 10/3。</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Viavi 是靠 AI 資料中心翻身的老牌測試儀器公司，生意比兩年前強很多，股價卻已從高點跌掉一半。三件事：一、資料中心約占主力部門營收一半，成長最快，也讓股價跟著 AI 情緒大起大落，好壞參半。二、最新一季毛利率 <span class='num'>61.2%</span> 有關稅退款撐著，扣掉後和上一季差不多，要打折。三、稀釋後股數（含可轉債將來會換的股）一年多了 <span class='num'>16.8%</span>，內部人只賣不買，偏壞。所以第四階段算合理價時，本益比倍數不該給太高，價格要偏保守。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>Viavi Solutions（代號 VIAV）的前身是 JDS Uniphase（簡稱 JDSU），2000 年網路泡沫時最紅的光通訊股之一。泡沫破掉後它認列了天文數字的虧損，到今天資產負債表上的「累計虧損」還有約 <span class='num'>697 億美元</span>。這筆包袱留下一個意外的好處：大量舊虧損可以拿來抵稅，所以 Viavi 現在賺錢卻繳很少稅。</p>
+<p class='body-para'><strong class='leadin'>2015 年 8 月 JDSU 一分為二：</strong>做雷射和光元件的部分獨立成 Lumentum（光通訊雷射公司），留下來做測試儀器和光學鍍膜的改名 Viavi。2016 年 2 月由現任執行長 Oleg Khaykin 接手，到現在快滿十年。</p>
+<p class='body-para'><strong class='leadin'>它的核心生意像通訊和資料中心的「驗車廠」：</strong>網路設備、光模組、晶片出廠前和上線前，都要用它的儀器測速度、找故障。以前市場把它當成跟著電信商預算起伏的老牌儀器股，2024 年電信業砍預算，股價在 6 月最低到 <span class='num'>6.60 美元</span>。</p>
+<p class='body-para'>最大的轉折是 AI 資料中心。光模組（把電訊號轉成光訊號、在伺服器之間高速傳資料的零件）從 800G 升級到 1.6T（每秒能傳的資料量，1.6T 是 800G 的兩倍），每一顆出廠都要測。再加上 2025 年 10 月付現金 <span class='num'>3.993 億美元</span>，買下英國測試儀器公司 Spirent 的高速乙太網路測試等三條產品線（不是 Viavi 去搶來的：對手 Keysight 要併購整個 Spirent，美國司法部認為兩家合起來在這幾個市場太大，要 Keysight 先把這三條線賣掉才放行，Viavi 是接手的買家；錢一部分來自同一天借的 <span class='num'>6 億美元</span>定期貸款，這筆貸款 2026 會計年度已全部提前還清；付現金當下沒發新股，但貸款後來是用 2026 年 5 月增資的錢還的，股東等於間接被稀釋），營收從 2025 會計年度的 <span class='num'>10.84 億美元</span>跳到 2026 會計年度的 <span class='num'>15.18 億美元</span>（Viavi 的會計年度到每年 6 月底）。股價跟著在 2026 年 4 月漲到 <span class='num'>60.43 美元</span>，不到兩年漲到約 <span class='num'>9 倍</span>。</p>
+<p class='body-para'>之後股價一路回落。2026 年 6 月和 10 月，市場擔心 AI 投資的資金來源，光通訊股集體重挫，Viavi 跟著跌；11 月 4 日公布的財報雖然超過公司自己的預測，股價隔天仍跌 <span class='num'>10.5%</span>（財報前後的細節留第三階段）。查詢時盤中價 <span class='num'>30.34 美元</span>，比高點低約 <span class='num'>50%</span>，市值約 <span class='num'>74.6 億美元</span>。當天盤中漲 <span class='num'>7.8%</span>，查了 StockAnalysis 新聞列表，11 月 10 日之後沒有公司新消息，原因查不到。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Viavi 已經從「電信儀器股」變成「資料中心測試股」，賺多賺少越來越看 AI 產線擴產的速度。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>兩個部門一大一小：</strong>最新一季（2027 會計年度第一季，2026/6/28 到 10/3，共 14 週，比平常多一週）營收 <span class='num'>4.693 億美元</span>。NSE（網路與服務部門，賣測試、監控和導航定位設備）<span class='num'>3.761 億</span>，占 <span class='num'>80.1%</span>，季增 <span class='num'>6.3%</span>；OSP（光學防偽與性能產品部門，賣鈔票防偽顏料和光學濾鏡）9,320 萬，占 <span class='num'>19.9%</span>。</li>
+<li><strong class='leadin'>上一個完整年度也是 NSE 為主：</strong>2026 會計年度 NSE <span class='num'>11.83 億</span>、占 <span class='num'>77.9%</span>，OSP <span class='num'>3.354 億</span>、占 <span class='num'>22.1%</span>。</li>
+<li><strong class='leadin'>最大引擎是資料中心：</strong>執行長在 8 月法說會說，資料中心約占 NSE 營收一半，國防航太約 <span class='num'>17%</span>，其餘是電信商。換算下來，資料中心約占全公司四成。客戶是晶片廠（例如 AMD）、光模組廠、網通設備商（例如 Cisco、Ciena（光通訊設備商））和大型雲端業者。</li>
+<li><strong class='leadin'>Spirent 撐了一大塊成長：</strong>最新一季 NSE 年增 <span class='num'>74.1%</span>，但去年同季還沒買 Spirent（英國測試儀器公司），這季 Spirent 產品線貢獻 5,270 萬。扣掉後 NSE 原有生意（不算買來的）長了約 <span class='num'>49.7%</span>。</li>
+<li><strong class='leadin'>多一週也要扣：</strong>這季比去年同季多一週。假設每週營收平均，扣掉 Spirent 和多的一週，NSE 自己的年增大約剩 <span class='num'>39%</span>，全公司大約剩 <span class='num'>29%</span>。成長還是很快，但沒有全公司表面年增 <span class='num'>56.9%</span> 那麼誇張。</li>
+<li><strong class='leadin'>國防航太是第二引擎：</strong>主力是 PNT（定位、導航與授時；GPS 被干擾時，還能知道自己在哪、現在幾點）。Viavi 在 PNT 是靠買公司進來的：2022 年 10 月先付現金 4,990 萬買下 Jackson Labs（做授時設備），另約定營收達標最多再付 <span class='num'>1.17 億</span>，結果沒達標，一毛沒付。2025 年 1 月再付現金 <span class='num'>1.344 億</span>，買下做慣性導航的美國公司 Inertial Labs 全部股權，另約定四年內營收達標最多再付 <span class='num'>1.75 億</span>，2026 會計年度已付 7,350 萬，等於最多約 <span class='num'>3.1 億</span>。兩筆都付現金，沒發新股、股東不被稀釋，代價是帳上現金變少，Inertial Labs 的對賭款也還在付。Inertial Labs 2026 會計年度貢獻 8,610 萬營收。具體例子：美國陸軍的威脅系統管理辦公室最近選用 Viavi 的 TRx（電磁環境模擬系統），在新開的測試場模擬複雜電磁環境，給無人機、反無人機和攔截飛彈開發時測試。</li>
+<li><strong class='leadin'>唯一掉隊的是無線：</strong>電信商的無線測試（5G 基地台相關）已經疲弱三年，執行長在最新一季法說會仍說它是電信那塊「唯一的暗點」。有線反而有起色：光纖監測、有線電視網路升級的需求增加，執行長說已看到電信商汰換 2020 到 2022 年舊設備的早期跡象。</li>
+<li><strong class='leadin'>OSP 是穩定的小金庫：</strong>鈔票防偽顏料用在 100 多個國家的鈔票上，就是換個角度會變色的那種油墨，透過瑞士防偽油墨大廠 SICPA 賣給各國印鈔廠。另一塊是 3D 感測用的光學濾鏡（例如手機臉部辨識，把環境光濾掉）。兩塊各占多少，財報未單獨揭露。最新一季 OSP 年增 <span class='num'>12.2%</span>、季增 <span class='num'>4.5%</span>，但公司預測下一季會照季節性掉到 7,900 萬到 8,100 萬。</li>
+<li><strong class='leadin'>重複收的那塊只有一成：</strong>服務收入（維修保固、校正、軟體支援）最新一季 5,360 萬，占營收 <span class='num'>11.4%</span>，年增 <span class='num'>28.5%</span>。景氣變差時，新儀器可以晚點買，舊儀器還是要維修校正，所以這塊是營收的地板。但它只占一成，撐不住大跌。</li>
+<li><strong class='leadin'>NSE 有兩層生意：</strong>一層是實驗室與產線測試（研發驗證和工廠出貨前測試），資料中心和 Spirent 都在這層，正在大幅成長；另一層是外勤儀器（工程師帶到現場測光纖、測基地台），跟電信商預算走。兩層各自的營收和毛利率，公司沒揭露。</li>
+<li><strong class='leadin'>亞太長得最快：</strong>最新一季亞太營收季增 <span class='num'>15.0%</span>，美洲只增 <span class='num'>2.7%</span>，歐洲中東非洲微減。公司營收照出貨地算，客戶常要求直接出到亞洲的代工廠，所以這和「產線測試大增」對得上，但公司沒拆開證實。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Viavi 賣的是淘金熱裡的「鏟子」，不用押哪家晶片贏，但鏟子也是客戶最容易延後買的東西。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游是零件和代工：</strong>自己的工廠在美國、法國、德國、英國和中國，代工夥伴在中國和泰國，部分零件只有一兩家供應商能做。</li>
+<li><strong class='leadin'>下游是四種客人：</strong>資料中心生態系（晶片、光模組、網通設備、雲端大廠）、電信商（例如 AT&amp;T、Verizon（美國電信商）、德國電信）、國防（例如洛克希德馬丁）、印鈔防偽（SICPA）。</li>
+<li><strong class='leadin'>Viavi 像「檢測設備商」：</strong>車廠蓋新廠、推新車款，就要買一批新的檢測機台；車越精密，檢測越貴。1.6T 光模組比 800G 快一倍，測試也更難。但客戶一停止擴產，最先被延後的就是新機台。</li>
+<li><strong class='leadin'>新地盤往晶片封裝延伸：</strong>CPO（共同封裝光學，把光元件和交換晶片封在一起，省電又省空間）讓光學測試從光模組工廠，延伸到 OSAT（專門替晶片廠代工封裝和測試的公司）。執行長說首批出貨在 9 月那季，金額是個位數百萬美元，幾年後這塊一年有機會超過 <span class='num'>1 億美元</span>。這是公司說法，還沒有實績驗證。</li>
+<li><strong class='leadin'>另一個新地盤是光路交換機：</strong>OCS（光路交換機，用微小鏡子直接切換光訊號）每個連接埠要測很久，執行長說它是單一產品測試花費最高的市場之一。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Viavi 有數字撐的優勢，主要是買來的 Spirent 三條線，在這些市場和 Keysight 兩家分天下；毛利率還沒證明能再往上，漲價能力查了財報和法說會也沒有證據。</div></div>
+<p class='lead-para'><strong class='leadin'>主要對手（營收、利潤、市占留第二階段比）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Keysight（代號 KEYS）：</strong>在 NSE（網路測試部門）最大的戰場「實驗室與產線測試」正面對打，無線測試也重疊。Keysight 原本要買下整個 Spirent（英國測試儀器公司），美國司法部要它先把三條線賣掉才放行，買家就是 Viavi。除了這筆買賣，查了新聞和財報，沒看到兩家有合作。</li>
+<li><strong class='leadin'>Anritsu（安立，東京上市）：</strong>在外勤儀器和無線測試競爭，年報點名，沒看到合作關係。另一個老對手 EXFO 做外勤光纖測試，但 2021 年已下市，不能拿來比倍數。</li>
+<li><strong class='leadin'>Crane NXT（代號 CXT）：</strong>在 OSP（防偽與光學部門）的鈔票防偽競爭，年報點名。3D 感測濾鏡則和中國的水晶光電、台灣的 Platinum Optics（PTOT）搶單。</li>
+<li><strong class='leadin'>國防定位導航：</strong>年報沒點名對手，查了網路搜尋也沒找到具名的上市對手，留第二階段再找。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>有數字證據的護城河：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Spirent 這塊幾乎是雙雄：</strong>美國司法部 2025 年說，Keysight 加 Spirent 占高速乙太網路測試市場 <span class='num'>85%</span>、網路安全測試六成以上、無線通道模擬五成以上。Viavi 買下的正是 Spirent 這三條線，所以在這些市場，它基本上是和 Keysight 兩家分天下。這是靠「買」來的地位，不是自己打下來的。</li>
+<li><strong class='leadin'>毛利率連四季上升，但要打折：</strong>帳面毛利率（營收扣掉直接成本後剩下的比例）最近四季是 <span class='num'>57.0%</span>、<span class='num'>57.5%</span>、<span class='num'>59.1%</span>、<span class='num'>61.2%</span>。最新一季有約 1,100 萬關稅退款，公司說主要讓 NSE 毛利率變高。如果這筆全記在成本裡，扣掉後毛利率約 <span class='num'>58.9%</span>，和上一季的 <span class='num'>59.1%</span> 差不多。比較準的說法是「穩在 <span class='num'>59%</span> 左右」，不是「一路創新高」。</li>
+<li><strong class='leadin'>單價對不起來：</strong>公司沒揭露平均售價，沒辦法驗證有沒有漲價。年報的風險段反而說，部分產品有價格下滑壓力、亞洲對手競爭變激烈。所以「有定價權」目前沒有數字撐。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>公司自己說的護城河：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>業界最廣的產品線之一：</strong>年報這樣說，但沒附市占數字。查到最近的第三方說法，是 Frost &amp; Sullivan（市場研究機構）在 2017 年說它連續六年是全球光纖測試設備龍頭，已經是九年前的資料。</li>
+<li><strong class='leadin'>專利：</strong>美國專利約 1,220 件。用事實對一次：2019 年它告韓國 LG 電子等公司侵犯 3D 感測濾鏡專利，也向 USITC（美國國際貿易委員會，可以禁止侵權產品進口）申請調查；2020 年又告 PTOT。公司確實會用專利保護濾鏡生意，但告 PTOT 那件反而吃了虧：Viavi 後來自己撤告，法院認為它告之前沒做足調查，判它付 PTOT 部分律師費，上訴法院 2026 年 9 月維持原判。告 LG 的結果查了 RPX 訴訟資料庫和新聞稿，沒找到。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>獲利剛從谷底爬起來，現金流還沒完全跟上；借款不重，但股數一直增加，每股能分到的成長被稀釋了一截。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收先衰退後暴衝：</strong>2024 會計年度 <span class='num'>10.00 億</span>（年減 <span class='num'>9.6%</span>），2025 年 <span class='num'>10.84 億</span>（年增 <span class='num'>8.4%</span>），2026 年 <span class='num'>15.18 億</span>（年增 <span class='num'>40.0%</span>）。2026 年的成長裡，Spirent（買來的測試產品線）貢獻 <span class='num'>1.45 億</span>，Inertial Labs（買來的導航公司）貢獻 8,610 萬。</li>
+<li><strong class='leadin'>帳面毛利率三年持平：</strong>2024 到 2026 會計年度都在 <span class='num'>57%</span> 到 <span class='num'>58%</span> 之間，最新一季 <span class='num'>61.2%</span> 含關稅退款。</li>
+<li><strong class='leadin'>帳面營業利益率終於像樣：</strong>營業利益率是扣掉研發、業務和管理費用後，本業賺的錢占營收的比例。2024 會計年度只有 <span class='num'>2.1%</span>，2026 年 <span class='num'>6.9%</span>，最新一季跳到 <span class='num'>17.4%</span>。公司另外講的「調整後」營業利益率 <span class='num'>29.0%</span>，差在股票報酬、併購攤提和對賭款調整，兩種口徑不能混著比。</li>
+<li><strong class='leadin'>拉高的是 NSE：</strong>NSE 部門營業利益率從 2024 年的 <span class='num'>1.2%</span>，升到 2026 年的 <span class='num'>16.1%</span>，最新一季 <span class='num'>25.5%</span>。OSP（防偽與光學部門）一直穩在 <span class='num'>36%</span> 左右，最新一季 <span class='num'>43.2%</span>。前幾年利潤率低是 NSE 拖累，現在也是 NSE 拉高。部門數字沒扣股票報酬和攤提，所以比全公司帳面數字好看。</li>
+<li><strong class='leadin'>自由現金流跟不上營收：</strong>自由現金流是營業現金流減掉買設備的錢，不含併購。三年分別是 9,690 萬、6,200 萬、8,280 萬。營收兩年多了約 <span class='num'>5.2 億</span>，自由現金流反而比 2024 年少。主因是 2026 年應收帳款和庫存一起增加，還付了一部分併購對賭款。最新一季才放大到 9,270 萬。</li>
+<li><strong class='leadin'>現金比借款少一點：</strong>最新一季底現金加短期投資 <span class='num'>5.288 億</span>，受限現金沒算。借款本金 <span class='num'>6.5 億</span>：2029 年到期的公司債 <span class='num'>4 億</span>（利率 <span class='num'>3.75%</span>），和 2031 年到期的可轉債 <span class='num'>2.5 億</span>（利率 <span class='num'>0.625%</span>）。扣掉現金後淨借款約 <span class='num'>1.2 億</span>，信用額度還有 <span class='num'>1.823 億</span>沒動用。</li>
+<li><strong class='leadin'>應收帳款沒問題：</strong>2026 會計年度增加 <span class='num'>34.6%</span>，比營收的 <span class='num'>40%</span> 慢；最新一季底降到 <span class='num'>3.35 億</span>。不列地雷。</li>
+<li><strong class='leadin'>庫存要盯：</strong>最新一季庫存從 <span class='num'>1.553 億</span>增到 <span class='num'>1.738 億</span>，季增 <span class='num'>11.9%</span>，比營收季增 <span class='num'>5.9%</span> 快。公司說是因應需求變化，下一季要看有沒有消化掉。</li>
+<li><strong class='leadin'>不發股利，買回加速：</strong>2026 會計年度買回 3,000 萬，占自由現金流 <span class='num'>36%</span>。最新一季買回 <span class='num'>1.5 億</span>（約 <span class='num'>395 萬股</span>、均價 <span class='num'>37.98 美元</span>），是當季自由現金流的 <span class='num'>1.6 倍</span>，等於部分動用帳上現金（5 月增資的錢主要拿去還貸款）。5 月以每股 <span class='num'>45 美元</span>賣股，9 月那季以 <span class='num'>37.98 美元</span>買回，至少價格上是高賣低買。董事會 11 月 1 日再批 <span class='num'>5 億美元</span>買回額度。</li>
+<li><strong class='leadin'>流通股不減反增：</strong>2025 年 6 月底 <span class='num'>2.23 億</span>股，2026 年 10 月底 <span class='num'>2.459 億</span>股，一年多約一成。原因是 5 月增資 <span class='num'>1,280 萬股</span>，加上舊可轉債換成約 <span class='num'>970 萬股</span>，買回抵不掉。</li>
+<li><strong class='leadin'>上一輪景氣谷底：</strong>2022 會計年度營收 <span class='num'>12.92 億</span>，2024 年掉到 <span class='num'>10.00 億</span>，少了 <span class='num'>22.6%</span>；毛利率（公司調整後口徑，不含併購攤提，所以比前面的帳面毛利率高一點）從 <span class='num'>62.2%</span> 降到 <span class='num'>59.0%</span>。股價從 2022 年 1 月高點 <span class='num'>18.14 美元</span>，跌到 2024 年 6 月的 <span class='num'>6.60 美元</span>，跌掉 <span class='num'>64%</span>。也就是說，電信業一砍預算，營收會少兩成，股價卻可以少六成多。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>看點是資料中心、國防導航、電信汰換三個引擎；最大的風險是 AI 擴產一放慢，測試機台最先被延後。地雷最該盯的是稀釋，加上內部人只賣不買。</div></div>
+<p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<p class='body-para'><strong class='leadin'>三大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>資料中心產線測試：</strong>執行長估 1.6T 光模組量產高峰在 2027 年下半年，800G 和 1.6T 會並行一陣子；加上 CPO（共同封裝光學）封裝測試、光纖連接器工廠、OCS（光路交換機）三個新市場。公司預測 12 月那季營收 <span class='num'>5.05 億</span>到 <span class='num'>5.15 億</span>，換算一年約 <span class='num'>20 億</span>。</li>
+<li><strong class='leadin'>國防無人機導航：</strong>GPS 干擾越來越普遍，無人機、反無人機和低成本武器都要內建抗干擾導航，Inertial Labs（買來的導航公司）和陸軍測試場訂單是具體例子。</li>
+<li><strong class='leadin'>電信汰換潮：</strong>電信商 2020 到 2022 年買的設備進入汰換期，目前是早期跡象；無線測試如果因為 AI-RAN（把 AI 放進無線基地台網路）和 6G 回溫，是額外的上檔。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>三大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>AI 擴產放慢：</strong>資料中心約占全公司四成，客戶一停止擴產，最先被延後的就是新測試機台。上一輪電信業砍預算，營收少了兩成，股價卻少了六成多。</li>
+<li><strong class='leadin'>成長有一塊是買來的：</strong>扣掉 Spirent 和多的一週，全公司年增大約 <span class='num'>29%</span>，不是表面的 <span class='num'>56.9%</span>。同時稀釋後股數一年多了 <span class='num'>16.8%</span>，每股分到的成長變少。</li>
+<li><strong class='leadin'>防偽部門靠一個大客戶：</strong>OSP 有一個沒點名的客戶占全公司營收 <span class='num'>11.5%</span>，丟了它營收少一成多；鈔票防偽又靠 SICPA 代為行銷。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>稀釋、客戶集中、借款與資金三項部分有問題，控制權查過的沒問題（關係人交易沒查），最近一年重大事件沒問題；最該盯的是稀釋，股數一年多了一成多。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（部分有問題）：</strong>股數一年多了一成多，現有股東每股分到的獲利變少。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>股票報酬費用占營收 <span class='num'>3.4%</span>，比兩家對手略高（Keysight 約 <span class='num'>2.3%</span> 到 <span class='num'>3.2%</span>、Crane NXT 約 <span class='num'>0.8%</span> 到 <span class='num'>1.7%</span>），但金額不大。5 月增資是為了提前還清併購時借的 <span class='num'>6 億</span>定期貸款剩下的 <span class='num'>4.5 億</span>，不是亂花。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>1. 稀釋後股數（含員工股票和可轉債將來會換的股）用調整後口徑算，一年從 2.279 億增到 2.662 億，多 16.8%。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>2. 可轉債只剩一批：本金 2.5 億、2031 年到期、轉換價 13.79 美元。年報和季報都沒有上限買權（公司另外買來壓低換股稀釋的合約），所以沒有上限價。公司寫可換 1,810 萬股；本金付現金、超過的部分給股，用現價 30.34 美元算，實際多約 990 萬股。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>股價已遠超過轉換價的 <span class='num'>1.3 倍</span>（約 <span class='num'>17.93 美元</span>），持有人 2026 年 10 月到 12 月可以要求轉換；下一份季報（約 2027 年 1 月底到 2 月初）會寫換了多少。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>控制權與關係人交易（查過的沒問題，部分未查）：</strong>股權結構查過沒問題，關係人交易沒查。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>查過的：</strong>只有一種普通股，沒有特別股，也沒有創辦人超級投票權。</p>
+<p class='body-para'><strong class='leadin'>沒查的：</strong>關係人交易和內部人質押寫在委託書裡，這次照研究設定不讀委託書（公司每年開股東會前給股東的說明文件）。</p>
+<p class='body-para'><strong class='leadin'>怎麼補查：</strong>要查就讀最新委託書的關係人交易段。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>客戶集中（部分有問題）：</strong>防偽部門靠一個沒點名的大客戶，丟了它全公司營收少一成多。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>NSE（網路測試部門）的客戶很分散。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-9" class="panel-card content-panel">
+              <h2>1. OSP（防偽與光學部門）有一個公司沒點名的客戶，2026 會計年度貢獻 1.747 億，占全公司營收 11.5%、占 OSP 一半以上，合約能不能提前解約也沒揭露。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-10" class="panel-card content-panel">
+              <h2>2. 鈔票防偽又靠 SICPA（瑞士防偽油墨大廠）代為行銷，年報說失去它會傷到業績。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>美國新 10 元鈔公布用誰的防偽技術（官方還沒給日期）；下一份年報（約 2027 年 8 月）看這個大客戶的占比。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>一年內固定要付的錢不少，需求一放慢，現金會先被吃掉。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>借款沒問題，公司有獲利、現金夠，公司債最近一筆到期在 2029 年。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-11" class="panel-card content-panel">
+              <h2>1. 不能取消的採購承諾 2.669 億，其中一年內要付 2.108 億、和庫存有關的 1.447 億。需求如果突然放慢，會變成賣不掉的庫存。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-12" class="panel-card content-panel">
+              <h2>2. 併購對賭款（被併公司業績達標就要多付的錢）目前估 9,300 萬，一年內要付 7,290 萬，大部分是 Inertial Labs。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-13" class="panel-card content-panel">
+              <h2>3. 2031 年可轉債這季可以轉換，公司把帳面 2.451 億改列一年內到期；持有人換股時，本金要付現金。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-14" class="panel-card content-panel">
+              <h2>4. 現金約七成在海外：季底現金、短期投資加受限現金共 5.403 億，美國子公司只有 30.6%，約 1.65 億；季報提到中國等地的錢不容易匯回。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-15" class="panel-card content-panel">
+              <h2>5. 德國退休金缺口 5,960 萬。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>下一份季報（約 2027 年 1 月底到 2 月初）看可轉債換了多少、付了多少現金。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最近一年重大事件（沒問題）：</strong>併購 Spirent（英國測試儀器公司）三條線（<span class='num'>3.993 億</span>），財務長說整合幾個季度前就完成；2026 年 7 月再買下小公司 Direct Optical Research 的資產（做光纖接頭檢測，總價約 1,820 萬，其中現金 1,190 萬，其餘是保留款和達標才付、最多 500 萬的對賭款；付現金，沒發新股、股東不被稀釋）。官司方面，年報和最新季報都說沒有重大訴訟；另外查了 USITC 337 調查和 Justia 法院資料，只找到 2025 年 Telsync 告 Viavi 專利侵權，同年 8 月就被駁回且不能再告。另一件是舊案收尾：2020 年 Viavi 告 PTOT（台灣濾鏡廠）專利侵權，後來自己撤告；地方法院認為它告之前沒做足調查，判它付 PTOT 部分律師費，上訴法院 2026 年 9 月 8 日維持原判。金額最多是 PTOT 要求的約 <span class='num'>82.7 萬美元</span>，比起 <span class='num'>5 億</span>多現金很小，生意沒受影響。沒有失去大客戶或關鍵供應商的消息。</li>
+</ul>
+<p class='body-para'>另外查的兩件</p>
+<p class='body-para'><strong class='leadin'>政府決定（不算地雷）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>關稅退款已定案：</strong>2025 年美國依 IEEPA（國際緊急經濟權力法）加徵關稅，Viavi 到 2026 年 6 月付了 2,240 萬。最高法院 2026 年 2 月判這些關稅不合法，公司申請退款，6 月前收回 150 萬，之後又收到約 1,100 萬（含利息），認列在最新一季。公司說退款再扣掉多一週多出的費用後，淨讓營業利益率多約 <span class='num'>1.1 個百分點</span>、每股盈餘多約 <span class='num'>0.02 美元</span>。這是一次性的，下一季不會再有。</li>
+<li><strong class='leadin'>替代關稅還在變：</strong>政府先用 Section 122（貿易法裡的臨時關稅條款）課 <span class='num'>10%</span> 關稅 <span class='num'>150 天</span>，7 月到期後改用 Section 301（針對不公平貿易的條款）。下一個決定日查了法律事務所和智庫的整理，沒查到；Viavi 也沒量化新關稅的影響。</li>
+<li><strong class='leadin'>國會換黨：</strong>2026 年 11 月 3 日期中選舉，民主黨拿下參眾兩院，2027 年 1 月就任。Jeffries（眾院民主黨領袖）9 月說「必須終結川普關稅」，但還沒說要取消哪些、怎麼做。Viavi 的代工在中國和泰國，關稅少，成本就低。</li>
+<li><strong class='leadin'>大中華區占 <span class='num'>17.0%</span>：</strong>2026 會計年度大中華區營收占 <span class='num'>17.0%</span>，公司沒量化出口管制的影響。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>經營團隊：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>老班底沒換人：</strong>執行長 Khaykin 2016 年 2 月上任，快滿十年，之前是功率半導體公司 International Rectifier 的執行長。財務長 Ilan Daskal 2023 年 11 月上任，之前是生技儀器公司 Bio-Rad 的財務長。最近一年兩人都沒換，只有審計委員會主席輪替。接班計畫寫在委託書裡，這次照研究設定不讀，新聞也查不到。</li>
+<li><strong class='leadin'>內部人只賣不買：</strong>過去一年（2025 年 12 月到 2026 年 11 月）SEC（美國證券交易委員會）的內部人申報有 0 筆公開市場買進，賣出合計約 <span class='num'>5,780 萬美元</span>，其中執行長一人賣了約 <span class='num'>104 萬股</span>、<span class='num'>3,600 萬美元</span>。</li>
+<li><strong class='leadin'>執行長賣在增資前兩週：</strong>執行長 2026 年 5 月 5 日到 8 日以 51 到 <span class='num'>55 美元</span>賣了約 <span class='num'>41.9 萬股</span>（約 <span class='num'>2,210 萬美元</span>），申報表上「依 10b5-1 預設交易計畫」那一格沒勾。10b5-1 是事先排好的自動賣股計畫，用來避免被質疑利用內線消息。兩週後公司就以 <span class='num'>45 美元</span>增資。這不代表違法，但時間點讓人不舒服。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-16" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>Viavi 不只是 AI 概念股。資料中心之外，還有國防導航和電信汰換潮兩個引擎；CPO（共同封裝光學）封裝測試、光路交換機是剛打開的新市場；大量舊虧損可以抵稅，賺的錢大部分能留下來。12 月那季營收預測換算一年約 <span class='num'>20 億</span>，是兩年前的兩倍。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>這次成長有一大塊是買來的，扣掉 Spirent（買來的測試產品線）和多一週，真實成長大約三成；毛利率扣掉關稅退款其實沒再升；股數一年多了一成多，內部人一路賣。最怕的是上一輪的劇本：客戶一停止擴產，營收少兩成，股價跌六成。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點：</strong>資料中心的測試需求，是「蓋廠時買一次」的擴產生意，還是「技術每三四年換一代就要再買」的循環生意？前者會像上一輪電信一樣大起大落，後者才撐得起較高的倍數。之後要盯 12 月那季資料中心有沒有繼續長、庫存有沒有消化。</p>
+<p class='body-para'>想看它和 Keysight 等對手比誰強，打「對手比較」；不比對手，就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、挑誰比、在哪個戰場打？</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與研發花多少</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營團隊與賺的錢怎麼用</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>VIAV 快速看懂　第2階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：VIAV_快速看懂_第2階段_2026-12-01.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（4 條）</summary>
+          <ul><li>（查詢日 2026-12-01，這一階段只比財報與公開文件，沒有用股價）</li><li>財年對照：Viavi（VIAV）財年 7 月到隔年 6 月，這次用的最新一季約 2026 年 7 到 9 月（到 10/3）</li><li>財年對照：Keysight（KEYS）財年 11 月到隔年 10 月，最新一季 2026 年 8 到 10 月（到 10/31），比 Viavi 晚約 1 個月</li><li>財年對照：Crane NXT（CXT）財年就是日曆年 1 到 12 月，最新一季 2026 年 7 到 9 月（到 9/30），和 Viavi 同期</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>這次拿兩家對手來比：</strong>Keysight（KEYS）和 Viavi 搶 AI 網路與光模組測試，Crane NXT（CXT）和 Viavi 搶鈔票防偽。比下來，Viavi 打不過 Keysight（0 勝 1 平 5 輸），對 Crane 略輸（1 勝 3 平 2 輸）。三件事：一、Keysight 營收是 Viavi 的 <span class='num'>4.7 倍</span>，同戰場部門利潤率 <span class='num'>37.1%</span> 對 <span class='num'>25.5%</span>，高約 <span class='num'>12 個百分點</span>，偏壞。二、Viavi 防偽部門利潤率 <span class='num'>43.2%</span>，比 Crane 防偽部門用較寬算法算出的 <span class='num'>29.2%</span> 還高一截，偏好。三、兩家對手都公布訂單排多遠，Viavi 沒有，偏壞。所以第四階段給 Viavi 的倍數不該比 Keysight 高。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">Viavi（VIAV）像接手大廠讓出攤位的專賣店</div>
+              <div class="comp-body">Keysight 要買下整個 Spirent（英國測試儀器公司），美國司法部要它先讓出三條產品線，Viavi 2025 年 10 月接手後，和 Keysight 並列 AI 網路測試的兩大供應商。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">Keysight（KEYS）像從設計到出貨一條龍的儀器百貨</div>
+              <div class="comp-body">晶片設計軟體、實驗室驗證、工廠出貨測試都賣，2026 會計年度（2025 年 11 月到 2026 年 10 月）營收 <span class='num'>71.57 億美元</span>。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">Crane NXT（CXT）像各國印鈔廠的防偽承包商</div>
+              <div class="comp-body">做鈔票紙和會動的立體防偽條，美國 100 元鈔上那條藍色立體防偽帶就是它的技術；另一半營收是收銀找零設備。</div>
+            </div>
+            </div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，Viavi 贏在防偽部門很會賺（利潤率 <span class='num'>43.2%</span>，Crane 防偽部門 <span class='num'>29.2%</span>）、下一季成長預測比 Keysight 快（約 <span class='num'>35%</span> 對 <span class='num'>28%</span>）；輸在規模（Keysight 營收是它 <span class='num'>4.7 倍</span>）、研發金額（<span class='num'>4.8 倍</span>）和看得到的訂單（兩家對手有公布，Viavi 沒有）。</div></div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、挑誰比、在哪個戰場打？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Viavi 兩個部門各碰上一種對手，一個大很多，一個技術不同。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Viavi 兩個部門都夠大：</strong>2026 會計年度（2025 年 7 月到 2026 年 6 月）NSE（網路與服務部門，賣測試和監控設備）占營收 <span class='num'>77.9%</span>，OSP（光學防偽與性能產品部門，賣鈔票防偽顏料和光學濾鏡，濾鏡用在手機 3D 感測等）占 <span class='num'>22.1%</span>，各找一家對手。</li>
+<li><strong class='leadin'>Keysight（代號 KEYS）打 NSE 最大的戰場：</strong>兩家都賣高速乙太網路測試（模擬大量網路流量，驗證交換器和 AI 叢集（成千上萬顆 AI 晶片連成的一組電腦）能不能跑滿速度）和光模組（把電訊號轉成光訊號的零件）測試。Keysight 的商用通訊業務（屬於它的 CSG 通訊解決方案部門）占它營收 <span class='num'>52.6%</span>，有線那塊沒單獨揭露。它代表「比你大、口袋深」。</li>
+<li><strong class='leadin'>Crane NXT（代號 CXT）打 OSP 的鈔票防偽：</strong>它的 SAT（防偽與認證技術部門）2025 年占營收 <span class='num'>48.9%</span>，其中鈔票與防偽產品占全公司 <span class='num'>35.8%</span>。它代表「技術路線不同」：Viavi 賣換角度會變色的顏料，Crane 賣微光學防偽條（用極小的透鏡做出會動的立體圖案）。</li>
+<li><strong class='leadin'>期間對齊：</strong>Viavi 最新一季到 2026/10/3；Keysight 到 10/31，晚約 4 週；Crane 到 9/30。三家都用美國會計準則和美元。</li>
+<li><strong class='leadin'>這次沒比的：</strong>Anritsu（日本測試儀器商）在外勤（電信技師在現場用的手持測試儀）和無線測試重疊，但不是最大戰場；EXFO（加拿大光纖測試公司）已下市；濾鏡對手 PTOT（台灣濾鏡廠）和水晶光電（中國光學零件廠）只碰 OSP 較小的一塊；Viavi 也賣國防定位導航產品，這塊的對手 Honeywell 等都是大集團部門，數字沒拆開。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>論產品廣度和研發火力，Keysight 明顯強；Viavi 能和它並列，起點是 2025 年 10 月接手 Spirent（英國測試儀器公司）那三條線。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Viavi 的 AI 測試地位是買來的：</strong>美國司法部 2025 年 6 月說，美國高速乙太網路測試的前兩名是 Keysight 和 Spirent（英國測試儀器公司），兩家合計約 <span class='num'>85%</span>，各自多少和第三名都沒公布。Viavi 接手 Spirent 這條線，等於和 Keysight 兩家分天下。產業媒體 RCR Tech 2025 年 10 月引述的分析師估計，Viavi 在 AI 資料中心驗證占 <span class='num'>40%</span> 到 <span class='num'>45%</span>，這不是公司數字，分析師也沒細說這個範圍和司法部的「高速乙太網路測試」差在哪。</li>
+<li><strong class='leadin'>Keysight 賣得更長一條：</strong>從晶片設計軟體、示波器、光模組產線測試到網路流量測試都有，還有自己的半導體廠做儀器晶片。2026 年 10 月它擴充了 1.6T（每秒 1.6 兆位元，下一代光模組速度）測試產品；Viavi 說自己的 1.6T 平台是業界第一個，這是公司說法。</li>
+<li><strong class='leadin'>Viavi 對 Keysight，判輸：</strong>同一段產品兩家都有，但 Keysight 從設計賣到出貨，研發花的錢是 <span class='num'>4.8 倍</span>。</li>
+<li><strong class='leadin'>Crane 走另一條防偽路線：</strong>Crane 說超過 200 種現行鈔票面額用它的微光學（會動的立體防偽條），2025 年新拿下 20 案。Viavi 的變色顏料用在 100 多國，透過瑞士防偽油墨大廠 SICPA 賣出。兩邊都是公司說法，查了兩家年報和簡報，沒有第三方市占。</li>
+<li><strong class='leadin'>Viavi 對 Crane，判平手：</strong>Viavi 贏在用的國家多、技術成熟；Crane 贏在拿新案子：2025 年新拿下 20 案（公司說法），Viavi 沒公布新案數。</li>
+<li><strong class='leadin'>專利官司雙向查：</strong>Keysight 和 Crane 的年報、季報都沒提和 Viavi 的糾紛；Patsnap（專利訴訟資料庫）列的 Viavi 13 件案子，沒有對上這兩家。</li>
+<li><strong class='leadin'>新查到的濾鏡官司：</strong>Viavi 2020 年在美國告 PTOT（台灣濾鏡廠）侵犯濾鏡專利，後來自己撤告。法院認為 Viavi 告之前沒做足調查，判它付 PTOT 部分律師費；PTOT 原本要 <span class='num'>82.7 萬美元</span>，查了判決和 Patsnap 摘要，沒看到最後金額。上訴法院 2026 年 9 月 8 日維持原判。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>兩家對手都讓人看得到訂單排多遠，Viavi 只能一季一季猜。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Keysight 搶過 Viavi 一次：</strong>Spirent（英國測試儀器公司）原本支持 Viavi 的收購提案，Keysight 出價高約 <span class='num'>15%</span>，把整家搶走。Keysight 2025 年 10 月 15 日完成收購，用手上現金付 <span class='num'>15.42 億美元</span>（扣掉 Spirent 帳上現金 <span class='num'>1.27 億</span>後淨付 <span class='num'>14.15 億</span>）；隔天照司法部要求，把三條線賣給 Viavi，Viavi 付 <span class='num'>3.993 億</span>。客戶層級的丟單搶單，查了兩家法說會和新聞，沒找到具名事件。</li>
+<li><strong class='leadin'>Keysight 的訂單比出貨多：</strong>2026 會計年度每出貨 100 元，就接進約 114 元新訂單，訂單餘額（已接單、還沒出貨的金額）創新高。年報說沒有客戶占營收一成以上。</li>
+<li><strong class='leadin'>Viavi 只揭露一年內的帳：</strong>它不公布訂單，季報只寫已簽約、還沒算進營收的金額 <span class='num'>6.644 億</span>，約 <span class='num'>93%</span> 一年內會算進營收。NSE（網路測試部門）客戶分散，但 OSP（防偽與光學部門）有一個沒點名的客戶占全公司營收 <span class='num'>11.5%</span>（第一階段）。</li>
+<li><strong class='leadin'>Viavi 對 Keysight，判輸：</strong>輸在看不到訂單，Keysight 的訂單一直多過出貨。</li>
+<li><strong class='leadin'>Crane 用多年合約綁住大客戶：</strong>2026 年 11 月的法說會說，美國政府續簽了微光學和鈔票紙的多年合約，加拿大央行新版 20 元鈔也要用它的微光學。SAT（防偽部門）訂單餘額 <span class='num'>4.816 億</span>，年增 <span class='num'>7.6%</span>，排到 2028 年下半年。它也有一個沒點名的大客戶，占 SAT 營收 <span class='num'>26.0%</span>。</li>
+<li><strong class='leadin'>美國要換新鈔：</strong>新一代鈔票（官方叫 Catalyst 系列）從 10 元開始，每兩年換一種面額到 2034 年；到 2026 年 9 月底，官方還沒公布新 10 元的設計和防偽技術。</li>
+<li><strong class='leadin'>Viavi 對 Crane，判輸：</strong>兩家都有大客戶集中，但 Crane 公布了排到 2028 年的訂單，Viavi 沒有。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>AI 測試兩家都在大長，但 Keysight 現在卡在供貨，等它貨跟上，Viavi 要面對更硬的競爭。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>同戰場 Keysight 長得快：</strong>最新一季 CSG（通訊解決方案部門）營收年增 <span class='num'>51%</span>，扣掉併購和匯率的核心成長 <span class='num'>45%</span>，有線業務（資料中心網路和光模組測試）三位數成長。Viavi 這一季有 14 週，比平常多一週；NSE（網路測試部門）扣掉 Spirent（買來的產品線）和多的一週，自己長約 <span class='num'>39%</span>。</li>
+<li><strong class='leadin'>下一季看 Viavi 快：</strong>Keysight 預測下一季營收中值年增 <span class='num'>28%</span>，2027 會計年度（2026 年 11 月到 2027 年 10 月）基本假設成長 <span class='num'>20%</span>。Viavi 預測 12 月那季營收 <span class='num'>5.05 億</span>到 <span class='num'>5.15 億</span>，中值比去年同季多 <span class='num'>38%</span>；去年同季 Spirent 那三條線 10 月中才接手，少算約 2.6 週，扣掉後約 <span class='num'>35%</span>。</li>
+<li><strong class='leadin'>Keysight 還有出不了的貨：</strong>財務長說需求超過供給，<span class='num'>2 億</span>到 <span class='num'>3 億美元</span>的訂單因零件不夠往後延，集中在一、二十個 AI 產品型號，2027 年會逐步改善。</li>
+<li><strong class='leadin'>Viavi 對 Keysight，判平手：</strong>Keysight 贏在同戰場自己長得快；Viavi 贏在下一季預測成長較高。</li>
+<li><strong class='leadin'>Crane 防偽長得比較穩：</strong>SAT（防偽部門）最新一季扣掉匯率和併購年增 <span class='num'>7.2%</span>；2028 年目標 SAT 營收約 <span class='num'>10 億</span>，每年中個位數以上成長。Viavi 的 OSP（防偽與光學部門）年增 <span class='num'>12.2%</span>，扣掉多的一週約 <span class='num'>4.1%</span>，沒給長期目標。</li>
+<li><strong class='leadin'>Viavi 對 Crane，判輸：</strong>OSP 自己的成長 <span class='num'>4.1%</span>，只有 Crane <span class='num'>7.2%</span> 的一半多，也沒有長期目標可以對。</li>
+<li><strong class='leadin'>下一個檢查點：</strong>Viavi 財報約 2027 年 1 月 27 日，Crane 約 2 月 10 日，Keysight 約 2 月 22 日，都是網站依去年推估，公司還沒公布。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Viavi 的 OSP（防偽與光學部門）利潤率 <span class='num'>43.2%</span>，比 Crane 防偽部門高一截；但主力 NSE（網路測試部門）在同戰場比 Keysight 薄約 <span class='num'>12 個百分點</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>同戰場差 <span class='num'>12 個百分點</span>：</strong>部門利潤率是各部門自己的營業利益占營收比例，不含股票獎勵和併購攤提（買公司時算出的無形資產，分年攤成費用）。最新一季 Keysight 的 CSG（通訊部門）<span class='num'>37.1%</span>，Viavi 的 NSE（網路測試部門）<span class='num'>25.5%</span>，兩家口徑（計算方式）接近。</li>
+<li><strong class='leadin'>帳面也輸：</strong>帳面毛利率（營收扣掉直接成本後剩下的比例）Keysight <span class='num'>66.2%</span>、Viavi <span class='num'>61.2%</span>；帳面營業利益率（本業賺的錢占營收比例）Keysight <span class='num'>29.4%</span>、Viavi <span class='num'>17.4%</span>。兩家都有關稅退款：Keysight 說讓它全年毛利率多 <span class='num'>1.1 個百分點</span>；Viavi 這一季收到約 <span class='num'>1,100 萬美元</span>，公司說扣掉相關費用後讓營業利益率多約 <span class='num'>1.1 個百分點</span>。兩家都只多一個百分點左右，不改變誰高誰低。</li>
+<li><strong class='leadin'>Viavi 對 Keysight，判輸：</strong>同戰場每賣 100 元，少賺約 12 元。</li>
+<li><strong class='leadin'>OSP 比 Crane 會賺：</strong>Viavi 的 OSP（防偽與光學部門）部門利潤率 <span class='num'>43.2%</span>。Crane 的 SAT（防偽部門）帳面營業利益率 <span class='num'>18.9%</span>；調整後 EBITDA（營業利益再加回折舊攤提和一次性費用）利潤率 <span class='num'>29.2%</span>，口徑比 Viavi 寬，仍低 <span class='num'>14 個百分點</span>。</li>
+<li><strong class='leadin'>Viavi 對 Crane，判贏：</strong>同一類業務，Viavi 用較嚴的口徑還高一大截。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Viavi 財務不差，但站在 Keysight 旁邊，就像中型店對上現金滿滿的連鎖百貨。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Keysight 口袋最深：</strong>淨現金約 <span class='num'>4.1 億</span>；自由現金流（營業現金流減掉買設備的錢）占營收 <span class='num'>24.4%</span>。Viavi 淨借款約 <span class='num'>1.2 億</span>，2026 會計年度自由現金流只占營收 <span class='num'>5.5%</span>（第一階段）。</li>
+<li><strong class='leadin'>研發比例一樣，金額差近五倍：</strong>Keysight 研發 <span class='num'>12.53 億</span>，占營收 <span class='num'>17.5%</span>。Viavi 研發 <span class='num'>2.627 億</span>，占 <span class='num'>17.3%</span>。</li>
+<li><strong class='leadin'>股數差很多：</strong>股票獎勵（發給員工的股票，算費用）占營收 Keysight <span class='num'>3.2%</span>、Viavi <span class='num'>3.4%</span>，差不多。但 Keysight 稀釋後股數一年持平，Viavi 調整後稀釋股數（把可轉債可能換成的股票也算進去）多 <span class='num'>16.8%</span>（第一階段）。</li>
+<li><strong class='leadin'>季底之後沒有新的借錢或增資：</strong>查了三家到 2026 年 12 月 8 日在美國證管會的申報，都只有財報、人事和股東持股申報，沒有發債、增資或新借款。</li>
+<li><strong class='leadin'>Viavi 對 Keysight，判輸：</strong>現金流、研發金額、股數三樣都輸。</li>
+<li><strong class='leadin'>Crane 借得多、現金流穩：</strong>淨借款 <span class='num'>11.3 億</span>，約是今年預測調整後 EBITDA（加回折舊攤提的獲利）的 <span class='num'>2.5 倍</span>。2025 年自由現金流占營收 <span class='num'>12.0%</span>；研發只占 <span class='num'>2.8%</span>；股票獎勵占 <span class='num'>1.7%</span>；股數一年幾乎不變。</li>
+<li><strong class='leadin'>Viavi 對 Crane，判平手：</strong>Crane 贏在現金流比例和股數；Viavi 贏在借款少，研發比例也高很多。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Viavi 的錢花得不亂，但每股分到的成長被稀釋，這點兩家對手都比它好。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Viavi 老班底、錢多花在買公司：</strong>執行長 Khaykin 2016 年上任、快滿十年，不是創辦人；這兩年買了 Spirent（英國測試儀器公司）三條線和導航公司 Inertial Labs，最新一季花 <span class='num'>1.5 億美元</span>買回股票（第一階段）。</li>
+<li><strong class='leadin'>Keysight 的錢多半回到股東手上：</strong>執行長 2022 年 5 月上任；2026 年 12 月 18 日新財務長 Jason Kary 接任。全年花 <span class='num'>6.67 億美元</span>買回股票，約占自由現金流 <span class='num'>38%</span>。買進的 Spirent 等業務，利潤率從 2026 會計年度第一季的 <span class='num'>11%</span> 升到第四季的 <span class='num'>32%</span>。</li>
+<li><strong class='leadin'>Viavi 對 Keysight，判輸：</strong>Keysight 全年買回 <span class='num'>6.67 億</span>，稀釋後股數一年持平；Viavi 增資和可轉債（可以換成股票的債券）讓股數一年多一成以上，買回抵不過多出來的股數。</li>
+<li><strong class='leadin'>Crane 連買三家、借款變重，三筆都付現金：</strong>2024 年 5 月 3 日買 OpSec（品牌防偽公司），基本收購價 <span class='num'>2.7 億</span>；2025 年 5 月 1 日買 De La Rue（英國印鈔公司）的防偽業務，<span class='num'>3.911 億</span>；2025 年 12 月 16 日起分兩段買 Antares Vision（義大利產品追溯公司），2026 年 3 月 31 日全部買下，總價 <span class='num'>4.169 億</span>，大部分用新借款付。執行長 Aaron Saak 2022 年上任。每季發股利 <span class='num'>0.18 美元</span>，最新一季沒買回。</li>
+<li><strong class='leadin'>Viavi 對 Crane，判平手：</strong>Crane 贏在股數穩、有發股利；Viavi 贏在借款少、執行長在位久。</li>
+<li><strong class='leadin'>沒讀委託書：</strong>三家年報封面都只登記一種普通股；接班安排和投票權細節照專案規則沒讀委託書，未查。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏在 OSP（防偽與光學部門）很會賺：</strong>利潤率 <span class='num'>43.2%</span>，比 Crane 防偽部門較寬算法的 <span class='num'>29.2%</span> 還高。</li>
+<li><strong class='leadin'>贏在下一季成長預測快：</strong>Viavi 約 <span class='num'>35%</span>，Keysight <span class='num'>28%</span>。</li>
+<li><strong class='leadin'>輸在規模和研發：</strong>Keysight 營收 <span class='num'>4.7 倍</span>、研發 <span class='num'>4.8 倍</span>，同戰場利潤率 <span class='num'>37.1%</span> 對 <span class='num'>25.5%</span>，高約 <span class='num'>12 個百分點</span>。</li>
+<li><strong class='leadin'>輸在看不到訂單：</strong>Keysight 訂單比出貨多 <span class='num'>14%</span>，Crane 訂單排到 2028 年，Viavi 都沒公布。</li>
+<li><strong class='leadin'>總分：</strong>對 Keysight 0 勝 1 平 5 輸，對 Crane 1 勝 3 平 2 輸。Viavi 和 Keysight 並列 AI 網路測試兩大，但規模、研發都小很多，不是龍頭。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong>測試儀器和鈔票防偽不會因為用的人多就更好用，這行業不太靠這個。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Viavi、Keysight、Crane 弱：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Keysight 強：</strong>軟體和服務占營收 <span class='num'>33%</span>（2026 年 11 月法說會），客戶買了軟體和服務約就不容易換；訂單比出貨多 <span class='num'>14%</span>。</li>
+<li><strong class='leadin'>Crane 強：</strong>和美國政府簽多年合約，防偽部門訂單排到 2028 年下半年。</li>
+<li><strong class='leadin'>Viavi 中：</strong>一成多營收是維修校正等服務，但查了年報，沒有轉換成本的說法或數字。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Keysight 強：</strong>營收和研發金額都是 Viavi 近五倍。</li>
+<li><strong class='leadin'>Crane 中：</strong>最新一季防偽部門營收 <span class='num'>2.435 億</span>，是 Viavi OSP 9,320 萬的 <span class='num'>2.6 倍</span>，利潤率卻較低；它的防偽部門還含品牌防偽和產品追溯，範圍比 OSP 廣。</li>
+<li><strong class='leadin'>Viavi 中：</strong>AI 測試和 Keysight 兩家分天下，但整家規模小很多。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Keysight 強：</strong>司法部 2025 年點名它是美國高速乙太網路測試兩大供應商之一。</li>
+<li><strong class='leadin'>Crane 中：</strong>超過 200 種鈔票面額用它的微光學，但這是公司自己說的。</li>
+<li><strong class='leadin'>Viavi 中：</strong>接手 Spirent 那條線後也是兩大之一，但這塊招牌 2025 年才買來；變色顏料用在 100 多國是公司說法。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>倍數不該比 Keysight 高：</strong>六題輸五題，規模、利潤率、現金流和股數都輸，倍數頂多和 Keysight 相當，偏保守時要低一點。</li>
+<li><strong class='leadin'>OSP（防偽與光學部門）不打折也不加分：</strong>利潤率比 Crane 高，撐得住正常倍數；但成長慢、大客戶集中，不給溢價。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>Keysight 有 <span class='num'>2 億</span>到 <span class='num'>3 億美元</span>的單卡在零件，2027 年供貨跟上後搶單會更兇，Viavi 的價格和成長都可能受壓，壓多少要看 2027 年 2 月它的財報。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Keysight 供貨追上後的搶單：</strong>看它 2027 年 2 月 22 日前後的財報，延後的訂單出了多少、有線業務成長有沒有更快。</li>
+<li><strong class='leadin'>美國新 10 元鈔用了誰的防偽技術：</strong>看官方公布設計（還沒定日期）和 Crane 2027 年 2 月 10 日前後的財報。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>Viavi 靠司法部的要求，只花 <span class='num'>3.993 億</span>就和 Keysight 兩家分天下；下一季預測成長約 <span class='num'>35%</span>，比 Keysight 的 <span class='num'>28%</span> 快；OSP（防偽與光學部門）利潤率 <span class='num'>43.2%</span>，比專做防偽的 Crane 的 <span class='num'>29.2%</span> 還高。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>Keysight 營收、研發都是它近五倍，同戰場利潤率 <span class='num'>37.1%</span> 對 <span class='num'>25.5%</span>，現在只是零件不夠才出不了貨；Viavi 沒公布訂單，調整後稀釋股數一年多 <span class='num'>16.8%</span>，是用較弱的體質打較強的對手。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧：</strong>Keysight 供貨跟上後，Viavi 守不守得住 AI 測試的位置？第一個答案在 Viavi 2027 年 1 月 27 日前後的財報，看 NSE（網路測試部門）裡約占一半的資料中心業務有沒有繼續長；第二個在 Keysight 2 月 22 日前後的財報，看延後的訂單出貨後有線成長有沒有更快。</p>
+<p class='body-para'>想看 Viavi 最新一季財報的細節和財報後股價的變化，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、下一季財測跳一大階，生意變強了多少？</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、這季超標，有多少是一次性撐的？</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、Viavi 只是另一檔 AI 股嗎？</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>VIAV 快速看懂　第3階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：VIAV_快速看懂_第3階段_2026-12-01.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-09，股價用 2026-12-08 美東收盤 31.68 美元）</li><li>財年對照：Viavi 的會計年度從 7 月初到隔年 6 月底或 7 月初；這次用的最新一季是 2027 會計年度第一季，2026 年 6 月 28 日到 10 月 3 日（14 週）。</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這季讓 Viavi（網路測試儀器公司）的生意更強，但股價漲跌方向還是跟著晶片股。三件事：一、下一季財測（公司自己的預測）比分析師預估高約一成，偏好。二、營收和利潤率超標大多是實在的，關稅退款本來就算進財測；但扣掉退款的調整後毛利率和前三季差不多，偏好。三、股價大漲大跌多半和半導體類股同方向，四家分析師降目標價，偏壞。所以算合理價時，獲利預估要往上調，本益比不該給高。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>下一季財測比預期高一成，股價財報隔天卻跌 <span class='num'>10.5%</span>，之後一個月分析師還把全年獲利預估拉高兩成多，市場在怕什麼？答案是：看起來市場怕的是押注 AI 的那一整批股票，不只是這份財報；財報後股價的大漲大跌，多半和半導體類股同方向。同方向只說明有共同的市場背景，不能證明每一天都和公司無關。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>財報隔天跌得比大盤多：</strong>Viavi（美國的網路測試儀器和光學防偽公司）在 2026 年 11 月 4 日美股收盤後，公布 2027 會計年度第一季（2026 年 6 月底到 10 月初）財報。11 月 5 日股價跌 <span class='num'>10.5%</span>，同一天標普 500 指數跌 <span class='num'>4.4%</span>。</li>
+<li><strong class='leadin'>半導體類股跌更多：</strong>同一天 SOXX（追蹤美國主要晶片股的 ETF，ETF 是在股市買賣的指數基金；下面叫半導體類股）跌 <span class='num'>12.1%</span>。媒體說，那天民主黨拿下國會兩院，市場怕 AI 管制變嚴，晶片股重挫。</li>
+<li><strong class='leadin'>之後多半跟著類股走：</strong>到 11 月 30 日，Viavi 單日漲跌 <span class='num'>5%</span> 以上的九天，都和半導體類股同方向；其中七天找到媒體說法，提到的原因都是外部事件，例如 11 月 23 日 Nvidia（AI 晶片龍頭）宣布黃仁勳回任執行長（他 11 月 12 日才宣布卸任）那天兩者一起大漲。</li>
+<li><strong class='leadin'>12 月 8 日是例外：</strong>Viavi 漲 <span class='num'>5.5%</span>，半導體類股跌 <span class='num'>0.7%</span>；同一天網通設備股 Cisco（美國網路設備大廠）也漲 <span class='num'>5.8%</span>，只能說兩者一起漲，原因沒有查到可靠說法。</li>
+<li><strong class='leadin'>總帳跑贏大盤：</strong>從財報前收盤 <span class='num'>29.38 美元</span>到 12 月 8 日收盤 <span class='num'>31.68 美元</span>，Viavi 漲 <span class='num'>7.8%</span>；同期標普 500 指數跌 <span class='num'>5.6%</span>、半導體類股跌 <span class='num'>12.8%</span>。方向跟著類股，幅度卻好很多。</li>
+<li><strong class='leadin'>分析師多數降目標價：</strong>財報後一週內，四家分析師降目標價、一家調高；降的理由之一是 AI 光通訊股的倍數普遍被壓低，不是這份財報變差。</li>
+<li><strong class='leadin'>公司這段時間沒有大消息：</strong>只有幾則沒有金額的合作消息（例如 11 月 20 日台灣經濟部和工研院宣布 Viavi 加入台灣 6G 實驗網、12 月 3 日和 Samsung 的網路軟體相容測試），和幾筆主管、董事小額賣股。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、下一季財測跳一大階，生意變強了多少？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>明顯變強。下一季比這季少一週，營收財測中間值仍比這季多約 <span class='num'>9%</span>，比分析師原本預估高約一成，這是這季最重要的改變。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>財測是什麼：</strong>財測是公司自己給的下一季預測，這次營收是 <span class='num'>5.05 億</span>到 <span class='num'>5.15 億美元</span>。</li>
+<li><strong class='leadin'>每股盈餘財測：</strong>調整後每股盈餘 0.50 到 <span class='num'>0.52 美元</span>。調整後是公司扣掉股票獎勵、併購攤提這類項目後的口徑，比帳面好看。</li>
+<li><strong class='leadin'>營收比共識高 <span class='num'>9.1%</span>：</strong>財報前市場共識（分析師預估的平均）是 <span class='num'>4.68 億美元</span>，財測中間值 <span class='num'>5.10 億</span>。</li>
+<li><strong class='leadin'>每股盈餘比共識高 <span class='num'>27.5%</span>：</strong>財報前共識是 <span class='num'>0.40 美元</span>，財測中間值 <span class='num'>0.51 美元</span>。</li>
+<li><strong class='leadin'>拉高的是網路測試部門：</strong>NSE（網路與服務部門，賣網路測試、監控和導航定位設備）下一季預測 <span class='num'>4.26 億</span>到 <span class='num'>4.34 億</span>，照中間值比這季多 <span class='num'>14.3%</span>。</li>
+<li><strong class='leadin'>防偽部門照季節性往下：</strong>OSP（光學防偽與性能產品部門，賣鈔票防偽顏料和光學濾鏡）從這季 9,320 萬降到約 8,000 萬。</li>
+<li><strong class='leadin'>增加的部分從哪來：</strong>執行長在問答說，NSE 增加的部分約四成來自資料中心、約三分之一來自國防航太，其餘是電信商年底花預算。</li>
+<li><strong class='leadin'>少一週還多約 <span class='num'>9%</span>：</strong>這季有 14 週，下一季回到 13 週。財測中間值 <span class='num'>5.10 億</span>比這季 <span class='num'>4.693 億</span>多 <span class='num'>8.7%</span>。公司 8 月就說，多的一週幾乎不帶來營收（大部分營收在每季最後四週出貨），只多了變動成本，所以不用再照週數把成長放大。</li>
+<li><strong class='leadin'><span class='num'>20 億</span>營收速度第二次提前：</strong>執行長說，12 月那季（2026 年 10 月初到 2027 年 1 月 2 日；下面用結束月份叫各季）營收就會達到一年 <span class='num'>20 億美元</span>的速度，也就是一季約 <span class='num'>5 億</span>。照他 11 月 4 日的說法（他講的是日曆年），最早估 2027 年底才到，後來改成 2027 年年中，這次又提前到 2026 年底。但他 8 月法說會說最早的目標是 2028 會計年度末（2028 年 6 月底），兩場說法的起點對不上。</li>
+<li><strong class='leadin'>全年每股盈餘共識跟著上調：</strong>2027 會計年度每股盈餘共識，從 11 月初財報前的 <span class='num'>1.64 美元</span>，調到 12 月初的 <span class='num'>2.03 美元</span>，多 <span class='num'>23.8%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、這季超標，有多少是一次性撐的？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>營收和利潤率超過公司自己的預測，大多是實在的。關稅退款公司 8 月給財測時就算進去了，兩邊都扣掉退款後，調整後營業利益率仍比財測上限高約 <span class='num'>1.4 個百分點</span>。扣掉退款的調整後毛利率比去年同季高約 <span class='num'>2 個百分點</span>，但和前三季差不多；利潤率變好主要是營收長得比費用快。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收超過公司預測：</strong>營收 <span class='num'>4.693 億美元</span>，超過公司預測上限 <span class='num'>4.60 億</span>。</li>
+<li><strong class='leadin'>營業利益率超標：</strong>調整後營業利益率（本業賺的錢占營收的比例）<span class='num'>29.0%</span>，公司預測是 <span class='num'>26.7%</span> 到 <span class='num'>27.5%</span>。</li>
+<li><strong class='leadin'>每股盈餘超標：</strong>調整後每股盈餘 <span class='num'>0.47 美元</span>，公司預測 0.40 到 <span class='num'>0.42 美元</span>。</li>
+<li><strong class='leadin'>一次性之一是關稅退款：</strong>2025 年依 IEEPA（國際緊急經濟權力法，最高法院判它不能拿來課關稅）課的關稅，這季退回約 <span class='num'>1,120 萬美元</span>（含利息）。其中 1,020 萬記在銷貨成本，等於調整後毛利率多 <span class='num'>2.2 個百分點</span>。</li>
+<li><strong class='leadin'>公司說的淨效果比較小：</strong>公司說退款的好處，有一部分被多一週要多付的變動成本（跟著出貨量走的成本，例如材料、運費）抵掉，淨效果是調整後營業利益率多約 <span class='num'>1.1 個百分點</span>、每股多約 <span class='num'>0.02 美元</span>。季報說 2027 年 2 月底前還會再申請退款，金額和時間都不確定。</li>
+<li><strong class='leadin'>財測早就算進退款：</strong>公司 8 月給這季財測時就說，裡面已經含退款淨效果，調整後營業利益率約 <span class='num'>1 個百分點</span>、每股約 <span class='num'>0.02 美元</span>。所以和財測比，兩邊都要扣掉退款。</li>
+<li><strong class='leadin'>扣掉後仍超標：</strong>調整後營業利益率扣掉淨效果約 <span class='num'>27.9%</span>，財測扣掉後上限約 <span class='num'>26.5%</span>，高約 <span class='num'>1.4 個百分點</span>。實際退款效果 <span class='num'>1.1 個百分點</span>，只比財測假設多 0.1。</li>
+<li><strong class='leadin'>每股盈餘也超標：</strong>扣掉 0.02 後約 <span class='num'>0.45 美元</span>，用另一種算法重算約 0.44；財測扣掉後上限約 0.40（細節見附錄第 4 題）。</li>
+<li><strong class='leadin'>網路測試部門也超標：</strong>公司說退款主要落在 NSE（網路測試部門），NSE 調整後營業利益率 <span class='num'>25.5%</span>，財測 <span class='num'>22.6%</span> 到 <span class='num'>23.6%</span> 已含退款，高約 <span class='num'>1.9 個百分點</span>。</li>
+<li><strong class='leadin'>毛利率扣掉退款比去年高、和前三季差不多：</strong>毛利率是營收扣掉直接成本後剩下的比例。這季調整後毛利率扣掉退款約 <span class='num'>62.2%</span>，比去年同季 <span class='num'>60.1%</span> 高約 <span class='num'>2 個百分點</span>，但落在前三季 <span class='num'>61.8%</span> 到 <span class='num'>62.3%</span> 之間。</li>
+<li><strong class='leadin'>帳上的跳升主要是退款：</strong>帳上調整後毛利率 <span class='num'>64.4%</span>，比前三季高兩個百分點多，主要靠退款撐。能漲價的公司，毛利率通常會一季一季往上走；最近四季扣掉退款幾乎持平，漲價能力還看不出來。</li>
+<li><strong class='leadin'>利潤是靠費用沒跟上：</strong>調整後營業費用 <span class='num'>1.659 億</span>，比上一季還少 <span class='num'>2.3%</span>，雖然這季多一週。</li>
+<li><strong class='leadin'>多的營收有一半左右變利潤：</strong>和去年同季比，營收每多 <span class='num'>1 美元</span>，調整後營業利益多約 <span class='num'>0.51 美元</span>，扣掉退款約 <span class='num'>0.45 美元</span>（這段期間還包括買進的產品線）。法說會上分析師用和上一季比、扣掉退款的算法算出約七成，執行長說該看約五成多到六成出頭；財務長提醒費用有時間差，3 月那季通常會上升。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、Viavi 只是另一檔 AI 股嗎？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>不完全是。資料中心仍是成長最大來源，股價也照 AI 股在走；但國防這季不算併購長了五成多，下一季又占新增營收的三分之一，開始成為第二個成長來源。</div></div>
+<ul class='main-list detail-block'>
+<li>增加的營收六成多不是買 Spirent 來的（含 7 月買的小公司 Direct Optical Research，公司沒拆開）：營收比去年同季多 <span class='num'>1.702 億美元</span>，其中 NSE（網路測試部門）扣掉併購來的產品線後多了 <span class='num'>1.074 億</span>，占 <span class='num'>63%</span>。</li>
+<li><strong class='leadin'>買來的產品線：</strong>Spirent（英國測試儀器公司；Keysight 這家美國測試儀器大廠 2025 年買下它時，被美國司法部要求賣掉三條產品線，Viavi 買的就是這三條）貢獻 5,270 萬，占增加的 <span class='num'>31%</span>。</li>
+<li><strong class='leadin'>防偽部門小幅成長：</strong>OSP（防偽與光學部門）多 1,010 萬，占增加的 <span class='num'>6%</span>。</li>
+<li><strong class='leadin'>資料中心快翻倍：</strong>執行長說，不算併購的成長裡，資料中心年增接近一倍，國防航太和外勤儀器（技術人員到現場用的攜帶式測試儀器）各長五成多。</li>
+<li><strong class='leadin'>下一季 NSE 增量約三分之一來自國防：</strong>國防航太只占 NSE 約 <span class='num'>17%</span>（2026 年 8 月法說會），執行長卻說下一季 NSE 預計增加的部分約三分之一來自它。這季實際增加的營收有多少金額來自國防，公司沒說。</li>
+<li><strong class='leadin'>國防主力是定位導航：</strong>主力是 PNT（定位、導航與授時，GPS 衛星定位被干擾時還能知道位置和時間）產品，用在無人機和抗干擾導航。</li>
+<li><strong class='leadin'>執行長的說法前後不一：</strong>分析師問股價為什麼沒反應，執行長說資料中心技術三到四年就換一代，只有一部分生意跟資本支出（企業蓋機房、買設備的錢）有關；但同一段又說「大部分當然是跟資本支出走」。上一份研究留下的問題是：客戶只在蓋新機房時買一次測試設備，還是每次技術換代都要再買；公司這次沒有給數字回答。</li>
+<li><strong class='leadin'>新市場剛起步：</strong>半導體測試是新市場，首批出貨在 9 月那季、只有幾百萬美元，大多用在 CPO（共同封裝光學，把光元件和交換晶片封在一起）。</li>
+<li><strong class='leadin'>半導體測試的目標：</strong>執行長說之後每季加速，賣給晶圓廠測試站和 OSAT（替晶片廠代工封裝和測試的公司）的這整塊，幾年後一年有機會超過 <span class='num'>1 億美元</span>，沒說各占多少。分析師問早期客戶是誰，他只說「就是那幾家大廠」，沒點名。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母（算合理價時用來除的每股盈餘預估）：</strong>下一季（2027 會計年度第二季，到 2027 年 1 月 2 日）財測調整後每股中間值 <span class='num'>0.51 美元</span>；2027 會計年度每股盈餘共識 12 月初是 <span class='num'>2.03 美元</span>，比財報前多 <span class='num'>23.8%</span>（第 1 題）。</li>
+<li><strong class='leadin'>中樞候選理由（中樞是合理價中間值用的本益比倍數）：</strong>扣掉退款的調整後毛利率和前三季差不多、漲價能力還看不出來，可當中樞不往貴調的理由（第 2 題）；下一季 NSE 增量約三分之一來自國防，國防訂單比較不跟 AI 景氣走，可當中樞不往太便宜調的理由（第 3 題）。</li>
+<li><strong class='leadin'>風險之一是 AI 情緒：</strong>財報後的大漲大跌多半和半導體類股同方向，倍數受 AI 類股情緒左右（開頭段、第 3 題）。</li>
+<li><strong class='leadin'>風險之二是稅率：</strong>這季調整後稅率只有約 <span class='num'>8.5%</span>（帳面約 <span class='num'>13.8%</span>），靠前身公司 JDS Uniphase 留下的舊虧損抵稅；換成 <span class='num'>21%</span> 稅率試算，調整後每股少約 <span class='num'>13.5%</span>，公司沒說抵稅額度還能用多久（附錄其他查過的）。</li>
+<li><strong class='leadin'>現金、借款和股數：</strong>現金加短期投資 <span class='num'>5.288 億</span>、借款本金 <span class='num'>6.5 億</span>，流通股 <span class='num'>2.459 億</span>股（2026 年 10 月 31 日）。</li>
+<li><strong class='leadin'>可轉債：</strong>其中 <span class='num'>2.5 億</span>是 2026 年 12 月 31 日前可以要求轉換的可轉債（可以換成股票的債），轉換時本金付現金，超過本金的價值由公司選擇付現金、股票或兩者都有，有沒有人轉換要等下一份季報（附錄其他查過的）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>營收：</strong>照財測下限，低於 <span class='num'>5.05 億美元</span>就是沒達財測；照全年營收共識 <span class='num'>20.4 億</span>粗算，下一季之後的兩季（2027 年 1 到 6 月）每季平均要約 <span class='num'>5.30 億</span>（沒算進匯率）。</li>
+<li><strong class='leadin'>調整後每股盈餘：</strong>低於財測下限 <span class='num'>0.50 美元</span>就是沒達財測；照財報後共識算，要到 <span class='num'>0.512 美元</span>才算符合市場預期。</li>
+<li><strong class='leadin'>扣掉關稅退款的調整後毛利率：</strong>照這季整筆扣的算法，低於 <span class='num'>61.8%</span> 就是跌破最近四季扣退款後的最低，代表成本漲得比營收快。</li>
+<li><strong class='leadin'>3 月那季的財測：</strong>調整後每股盈餘中間值低於 <span class='num'>0.51 美元</span>，就是比 12 月那季財測中間值低；照共識要到 <span class='num'>0.517 美元</span>。</li>
+<li><strong class='leadin'>可轉債：</strong>季報揭露的轉換本金大於 0，現金就要扣掉同額；轉換價 <span class='num'>13.79 美元</span>遠低於現價，超過本金的部分公司若選擇給股票，股數會變多，若付現金，現金會再少。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>財報隔天的下跌，同日半導體類股跌得更多，媒體歸因於選舉後的 AI 管制疑慮；到 12 月 8 日，Viavi（這家測試儀器公司）比財報前漲 <span class='num'>7.8%</span>，跑贏標普 500 指數約 <span class='num'>13 個百分點</span>。看多的人說：下一季營收財測比共識高約一成，少一週仍比這季多約 <span class='num'>9%</span>，扣掉退款後利潤率仍超過財測，下一季 NSE 增量約三分之一來自國防，<span class='num'>20 億</span>營收速度又提前。看空的人說：調整後毛利率扣掉退款約 <span class='num'>62.2%</span>，和前三季 <span class='num'>61.8%</span> 到 <span class='num'>62.3%</span> 差不多，漲價能力看不出來；成長和股價都還綁著 AI；現金加短期投資一季淨少 <span class='num'>1.2 億</span>，主要花在買回 <span class='num'>1.5 億</span>股票，和員工領股票時公司扣下股票、用現金替員工繳的約 6,000 萬稅。這季賺進的自由現金流約 9,300 萬，只補回一部分。真正的分歧在於：全年獲利預估變大兩成多，本益比（股價除以每股盈餘）卻從財報前約 <span class='num'>17.9 倍</span>降到約 <span class='num'>15.6 倍</span>；你相信的是獲利會照財測長，還是 AI 情緒會繼續壓低倍數。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、獲利預估能撐多久，三個價位才站得住？</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>VIAV 快速看懂　第4階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：VIAV_快速看懂_第4階段_2026-12-01.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（4 條）</summary>
+          <ul><li>（查詢日 2026-12-01，股價用 2026-11-30 美東收盤 30.44 美元；2026-12-09 照最新規則重寫，另補 12/8 收盤與 12/9 盤中價）</li><li>財年對照：Viavi 的會計年度從 7 月初到隔年 6 月底或 7 月初，最新一季是 2027 會計年度第一季，2026 年 6 月 28 日到 10 月 3 日（14 週）。</li><li>財年對照：Keysight 的會計年度從 11 月到隔年 10 月，最新一季到 2026 年 10 月 31 日，比 Viavi 晚約一個月。</li><li>財年對照：Crane NXT 用日曆年，最新一季到 2026 年 9 月 30 日，和 Viavi 差三天。</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Viavi（網路測試儀器公司）現在只要未來一年獲利的 <span class='num'>14.50 倍</span>，在便宜區，但便宜要看獲利撐不撐得住。三件事：一、11 月財報後，分析師把下一個會計年度的獲利預估調高約兩成，股價只多 <span class='num'>3.6%</span>，算好消息。二、未來一年獲利要比過去四季多六成，這麼快的成長在景氣循環股常撐不久，算壞消息。三、比最大對手 Keysight 換成同樣稅率的 <span class='num'>17.73 倍</span>便宜兩成左右，算好消息。三個價位：便宜低於 <span class='num'>33.05 美元</span>，合理是 33.05 到不到 48.06（合理中樞 39.44），48.06 以上過熱；11/30 收 30.44 在便宜區，12/9 盤中 32.55 也還在。前提是照 Viavi 自己拿掉 AI 熱潮年的歷年倍數給價；獲利只有預估七成五時，現價落在合理偏貴區。分析師目標價換算約 <span class='num'>27.63 倍</span>，如果分析師的看法對，三個價位偏低。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>Viavi 在 2026 年 11 月 4 日公布財報後，分析師把它下一個會計年度的獲利預估調高約兩成，股價從財報前到 11 月 30 日卻只多 <span class='num'>3.6%</span>，是市場看走眼，還是市場已經在算 AI 測試的景氣會轉壞？</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Viavi 賣什麼：</strong>主要賣網路測試設備，AI 資料中心要用它驗證高速網路連線和光纖元件；另有防偽部門，賣鈔票上的變色顏料。</li>
+<li><strong class='leadin'>11 月 30 日收 <span class='num'>30.44 美元</span>：</strong>市值約 <span class='num'>75 億美元</span>，比 52 週高點 <span class='num'>60 美元</span>低約一半。</li>
+<li><strong class='leadin'>兩週原地大起大落：</strong>11 月 13 日到 30 日，股價只差 <span class='num'>0.9%</span>，中間卻有五天單日漲跌超過 <span class='num'>5%</span>。上一份財報分析（第三階段）查過，這幾天公司沒有重大消息，每天都和半導體類股同方向，看起來是跟著 AI 類股的情緒走。</li>
+<li><strong class='leadin'>11 月 30 日之後股價往上：</strong>12 月 8 日收 <span class='num'>31.68 美元</span>，12 月 9 日盤中（美東上午 11:10）到 <span class='num'>32.55 美元</span>，都還在便宜區，但離便宜上限 33.05 只差 <span class='num'>1.5%</span>。這段時間公司只有幾則沒有金額的合作新聞（例如 12 月 3 日和 Samsung 的網路軟體相容測試、12 月 8 日和韓國漢陽大學的 6G 研究），分析師的獲利預估也沒變，所以三個價位不動。</li>
+<li><strong class='leadin'>答案先講：</strong>現在的便宜是獲利預估變大、股價沒跟上造成的，不是股價跌出來的。市場不是看走眼，而是不太相信這麼高的獲利能撐久（細節見第 2 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>11/30 收盤 <span class='num'>30.44 美元</span>在便宜區，離便宜上限 <span class='num'>33.05 美元</span>差 <span class='num'>8.6%</span>，離合理中樞 <span class='num'>39.44 美元</span>差 <span class='num'>29.6%</span>，離過熱線 <span class='num'>48.06 美元</span>差 <span class='num'>57.9%</span>。這是粗估，不是買點。本檔的漲跌幅都用 11/30 收盤算；用 12/9 盤中 <span class='num'>32.55 美元</span>算，到中樞剩約 <span class='num'>21%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>33.05 美元</span>（不到 <span class='num'>15.74 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong>33.05 到不到 <span class='num'>39.44 美元</span>（15.74 到不到 <span class='num'>18.79 倍</span>）</li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>39.44 美元</span>（<span class='num'>18.79 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong>39.44 到不到 <span class='num'>48.06 美元</span>（18.79 到不到 <span class='num'>22.89 倍</span>）</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>48.06 美元</span>以上（<span class='num'>22.89 倍</span>以上）</li>
+<li><strong class='leadin'>用哪把尺：</strong>預估本益比。本益比是股價除以每股一年賺多少，代表用今天的價格買，要幾年的獲利才回本；Viavi 已經穩定賺錢，所以用它。</li>
+<li><strong class='leadin'>現價 <span class='num'>14.50 倍</span>：</strong>分母是分析師預估的未來十二個月（2026 年 10 月到 2027 年 9 月）調整後每股盈餘，約 <span class='num'>2.10 美元</span>。「調整後」是扣掉股票獎勵、收購攤提（買公司時買到的技術、客戶關係，分年攤成的費用）這類不付現或一次性費用的口徑，公司和分析師都用它。</li>
+<li><strong class='leadin'>歷年中位數 <span class='num'>18.79 倍</span>：</strong>Viavi 的會計年度從 7 月初到隔年 6 月底，每個會計年度結束那天，市場對下一年獲利的預估本益比，過去五年有五個數。2026 會計年度 AI 熱潮那年是 <span class='num'>39.80 倍</span>，是其他四年中位數的兩倍多；拿掉它後，四年中位數 <span class='num'>18.79 倍</span>，乘分母就是中樞 <span class='num'>39.44 美元</span>。</li>
+<li><strong class='leadin'>便宜和過熱兩條線：</strong>便宜線 <span class='num'>15.74 倍</span>是 2022、2024 兩個最悲觀年份的平均；過熱線 <span class='num'>22.89 倍</span>是拿掉熱潮年後最高的 2023 年，再往上等於在賭 AI 熱潮把倍數再推回熱潮年那種水準。</li>
+<li><strong class='leadin'>中樞不往上加：</strong>Viavi 是景氣循環股，2022 到 2024 會計年度電信商停止擴產時，營收少兩成、股價跌六成。另外兩個理由只是支持。一是這季有一筆關稅退款（最高法院判一批關稅違法後退回的稅），扣掉後調整後毛利率和前三季差不多，代表賣東西的利潤沒變厚，還看不出能多漲價。二是最大對手 Keysight（美國測試儀器龍頭）的 <span class='num'>18.86 倍</span>，換成和 Viavi 一樣的稅率後約 <span class='num'>17.73 倍</span>，中樞已經比它高約 <span class='num'>6%</span>。要換稅率，是因為 Viavi 靠舊虧損抵稅，調整後只繳約 <span class='num'>8.5%</span> 的稅，Keysight 照 <span class='num'>14%</span> 算，稅繳得少，獲利看起來就比較高。</li>
+<li><strong class='leadin'>中樞不往下壓：</strong>網路測試部門占營收約八成，下一季這個部門多出的營收約三分之一來自國防，不全靠 AI；預估獲利成長也比 Keysight 快一倍。</li>
+<li><strong class='leadin'>帳面本益比失真：</strong>照會計準則算的正式獲利叫帳面獲利，被收購攤提、股票獎勵這些不付現的費用壓得很低，所以看盤網站的帳面本益比超過 <span class='num'>100 倍</span>；照調整後口徑算，過去四季是 <span class='num'>23.4 倍</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、獲利預估能撐多久，三個價位才站得住？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三個價位的前提是分析師預估的獲利撐得住。現價只要未來一年獲利不比預估少兩成多，就不會比中樞貴；最可能讓現價換區的一件事，是 2027 年 1 月底到 2 月初公司財報時給的 3 月那季預測（公司每季都會給下一季的預測）。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>不是谷底剛爬起來：</strong>2026 會計年度（到 2026 年 6 月）調整後每股盈餘 <span class='num'>1.00 美元</span>，過去四季（到 2026 年 10 月）<span class='num'>1.30 美元</span>，未來一年預估 <span class='num'>2.10 美元</span>，一路往上，現在不是谷底。谷底剛回升時，下一年的預估會偏低，才需要改用過去幾年的平均獲利重算一組三個價位；Viavi 不是這種情形，所以不另算。</li>
+<li><strong class='leadin'>也看不出是不是高峰：</strong>測試儀器跟著客戶擴產走，現在看不出獲利是不是到頂。</li>
+<li><strong class='leadin'>獲利打七五折就換區：</strong>如果未來一年獲利只有預估的七成五（約 <span class='num'>1.57 美元</span>），三個價位變成便宜低於 24.79、中樞 29.58、過熱 <span class='num'>36.05 美元</span>以上，<span class='num'>30.44 美元</span>會落在合理偏貴區，比中樞貴 <span class='num'>2.9%</span>。換句話說，現價大約已經算進獲利會比預估少兩成多。</li>
+<li><strong class='leadin'>3 月季為什麼關鍵：</strong>財務長在 2026 年 11 月法說會說，營收之後每季都會比上一季多；年報卻說 3 月那季通常是網路測試部門營收最弱的一季。第 3 題的最傷情境，就是 3 月季預測回到每股 <span class='num'>0.40 美元</span>以下，比 12 月季預測中間值 <span class='num'>0.51 美元</span>還低，獲利預估和倍數一起往下。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價賭的主要是獲利不要掉太多。漲到中樞約 <span class='num'>30%</span>，最傷情境跌約兩成，上漲空間比下跌大，但前提是 AI 資料中心的測試需求在 2027 年上半年不停下來。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>未來一年每股盈餘只要約 <span class='num'>1.62 美元</span>，比預估 <span class='num'>2.10 美元</span>少約 <span class='num'>23%</span>，現價就不會比中樞貴。</li>
+<li><strong class='leadin'>現金流的要求：</strong>把未來每年賺的現金換算成今天的價值（叫折現）再反推，現價隱含自由現金流（營業賺進的現金扣掉買設備的錢）未來十年每年要長約 <span class='num'>19%</span>。這不低，但分析師估 2027 會計年度（到 2027 年 6 月）的自由現金流是過去四季的 <span class='num'>1.9 倍</span>，光一年就多近九成。</li>
+<li><strong class='leadin'>目標價等於假設什麼：</strong>8 家分析師的目標價（估一年後的股價）中位數 <span class='num'>58 美元</span>，除以 2028 會計年度（2027 年 7 月到 2028 年 6 月）的獲利預估約 <span class='num'>24.89 倍</span>，除以未來一年的分母約 <span class='num'>27.63 倍</span>。等於假設市場會給比 Viavi 扣掉熱潮年的歷史中位數高三成到四成七的倍數，也就是相信 AI 熱潮至少有一部分會延續。</li>
+<li><strong class='leadin'>最傷情境：</strong>公司的預測是一個區間，看中間值。觸發門檻是 3 月季調整後每股盈餘預測中間值低於 <span class='num'>0.40 美元</span>；財報前，分析師對 12 月季和 3 月季的預估都是每股 <span class='num'>0.40 美元</span>。下一季照公司預測 <span class='num'>0.51 美元</span>，之後三季都回到每季 <span class='num'>0.40 美元</span>，未來一年分母加起來約 <span class='num'>1.71 美元</span>；倍數往 2022 年最悲觀的 <span class='num'>13.94 倍</span>靠，股價約 <span class='num'>24 美元</span>，比 <span class='num'>30.44 美元</span>低約 <span class='num'>22%</span>。分母變小後三個價位也整個往下移近兩成，<span class='num'>24 美元</span>仍在新的便宜區。</li>
+<li><strong class='leadin'>最好情境：</strong>觸發門檻是 3 月季預測中間值在 <span class='num'>0.57 美元</span>以上，比現在的預估多一成以上。分母再高一成到約 <span class='num'>2.31 美元</span>，倍數給 Keysight（最大對手）換成同樣稅率的 <span class='num'>17.73 倍</span>，股價約 <span class='num'>41 美元</span>，比 <span class='num'>30.44 美元</span>高約 <span class='num'>34%</span>。這個倍數比 Viavi 自己的歷史中位數還低，是保守的最好情境；用新分母算的中樞是 <span class='num'>43.39 美元</span>，<span class='num'>41 美元</span>落在合理偏便宜。</li>
+<li><strong class='leadin'>三個幅度：</strong>漲到中樞 <span class='num'>+29.6%</span>，最好情境 <span class='num'>+34.5%</span>，最傷情境 −<span class='num'>21.7%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>Viavi 12 月季財報：</strong>約 2027 年 1 月 27 日前後（網站估 1 月 26 日到 2 月 4 日，公司還沒公告）。看 3 月季調整後每股盈餘預測中間值：低於 <span class='num'>0.40 美元</span>是最傷情境，<span class='num'>0.57 美元</span>以上是最好情境。</li>
+<li><strong class='leadin'>Crane NXT（美國防偽與支付設備公司）財報：</strong>約 2027 年 2 月 9 日。它在鈔票防偽和 Viavi 的防偽部門競爭，這個部門占 Viavi 最新一季營收約兩成。</li>
+<li><strong class='leadin'>Keysight（最大對手）財報：</strong>約 2027 年 2 月 22 日。Keysight 有 <span class='num'>2 億</span>到 <span class='num'>3 億美元</span>訂單因零件不夠延後出貨，要看它零件補上後有沒有搶 AI 測試訂單。</li>
+<li><strong class='leadin'>新國會：</strong>2026 年 11 月期中選舉民主黨拿下國會兩院，2027 年 1 月就任；公司、分析師和政府都沒算過這件事和新關稅對 Viavi 的影響，三個價位不因政策加減。</li>
+<li><strong class='leadin'>Section 301（美國針對不公平貿易的關稅條款）對中國的關稅：</strong>178 項中國商品的關稅豁免只延到 2027 年 1 月 9 日；中國半導體的新關稅預定 2027 年 6 月 23 日調高。哪些品項和 Viavi 有關，年報和季報都沒列，查不到。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>市場是看走眼，還是在算景氣會轉壞？看多的人說：財報後下一個會計年度的獲利預估調高約兩成，股價只多 <span class='num'>3.6%</span>；現在 <span class='num'>14.50 倍</span>比 Keysight（最大對手）的 <span class='num'>18.86 倍</span>便宜兩成多，就算獲利少兩成，現價也只是落在中樞附近。看空的人說：每股盈餘一年要長六成，景氣循環股在獲利高點時，市場預期獲利之後會往下掉，只肯給低倍數，所以低倍數不一定是便宜；自由現金流除以市值只有 <span class='num'>2.0%</span>，不到過去四季調整後獲利除以市值 <span class='num'>4.3%</span> 的一半，獲利還沒變成現金；最傷情境會跌約 <span class='num'>22%</span>。真正的分歧只有一個：AI 資料中心的測試需求，2027 年上半年會不會停下來。1 月底到 2 月初 Viavi 給的 3 月季預測是第一個答案，2 月下旬 Keysight 的財報是第二個。之後有新財報，打「VIAV 重算合理價」就能用新數字重算。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>VIAV 快速看懂：追蹤清單（共 3 項）</h1>
+        <div class="source-chip">來源：VIAV_快速看懂追蹤清單_2026-12-01.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">競爭搶單</span>
+              <h2>1. Keysight 供貨追上後和 Viavi 搶 AI 測試單</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-01</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Keysight 有 <span class='num'>2 億</span>到 <span class='num'>3 億美元</span>訂單因零件不夠延後，說 2027 年逐步改善；它的下一份財報約 2027-02-22（網站推估）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>NSE（網路測試部門）的實驗室與產線測試、資料中心客戶</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第二動（競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">防偽／大客戶</span>
+              <h2>2. 美國新 10 元鈔用誰的防偽技術</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-01</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>新一代鈔票（Catalyst 系列）從 10 元開始，每兩年換一種到 2034 年；到 2026 年 9 月底官方還沒公布設計；Crane 下一份財報約 2027-02-10（網站推估）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>OSP（防偽與光學部門）的變色顏料、對手 Crane NXT 的微光學防偽條</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第二動（競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">新市場擴張</span>
+              <h2>3. 半導體測試（主要是 CPO）能不能長成一年 1 億美元的生意</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-12-01（依 ChatGPT 檢查改名）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>首批出貨在 2026 年 9 月那季、只有幾百萬美元，大多支援 CPO；執行長說之後每季加速、這整塊（晶圓廠測試站加封裝測試）幾年後一年有機會超過 <span class='num'>1 億</span>，客戶沒點名；下一份財報網站估 2027 年 1 月底到 2 月初</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>NSE（網路測試部門）的資料中心產品線、OSAT（代工封裝測試廠）客戶</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第二動（競爭與產品）</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>VIAV 快速看懂：待查疑問清單（共 35 題）</h1>
+        <div class="source-chip">來源：VIAV_快速看懂疑問_2026-12-01.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 35 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (35)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">一、會影響結論的關鍵疑問 (5)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">二、稀釋與股東權益 (3)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">三、業務與客戶 (6)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">四、政府與其他 (4)</button><button class="filter-pill" onclick="filterQA('qag-4', this)">舊清單（2026-11-09）本階段回答到的 (0)</button><button class="filter-pill" onclick="filterQA('qag-5', this)">第二階段（對手比較，2026-12-01）新增 (5)</button><button class="filter-pill" onclick="filterQA('qag-6', this)">第三階段（最新一季財報，2026-12-01）補充與新增 (4)</button><button class="filter-pill" onclick="filterQA('qag-7', this)">第四階段（合理價，2026-12-01）新增 (5)</button><button class="filter-pill" onclick="filterQA('qag-8', this)">第四階段 Gemini 壓測回饋（2026-12-12）新增 (3)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【一、會影響結論的關鍵疑問】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text">1. 資料中心測試是「擴產買一次」還是「技術換代就要再買」？要找資料中心營收的逐季金額或年增（公司只說約占 NSE 一半）。出處：VIAV_2026-08-05_2026Q4法說會逐字稿，Ryan Koontz 問答。查到兩季以上的資料中心年增率、或管理層說明汰換週期占比，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text">2. 扣掉關稅退款後毛利率還有沒有在升？2027 會計年度第一季帳面毛利率 <span class='num'>61.2%</span>，若約 1,100 萬退款全記在成本，扣掉後約 <span class='num'>58.9%</span>（自算：（287.3－11.0）÷469.3），上一季 <span class='num'>59.1%</span>。出處：VIAV_2026-11-04_2027Q1法說簡報 GAAP Income Statement；法說會財務長開場。要查 10-Q 確認退款記在哪一行（成本或業外）、毛額或淨額，下一季沒有退款時帳面毛利率是否仍在 <span class='num'>59%</span> 以上。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3. 扣掉 Spirent 和多一週，真實自然成長多少？自算粗估：</strong>全公司（469.3－52.7）×13÷14÷299.1－1＝<span class='num'>29.3%</span>；NSE 約 <span class='num'>39.0%</span>（假設每週營收平均）。出處：VIAV_2026-11-04_2027Q1財報新聞稿 Net Revenue by Segment；法說會 Spirent 52.7。要找公司對多一週營收的說法，或 2027 會計年度第二季（13 週）實際年增。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text">4. 庫存季增 <span class='num'>11.9%</span>（<span class='num'>1.553 億</span>到 <span class='num'>1.738 億</span>）快過營收季增 <span class='num'>5.9%</span>。出處：財報新聞稿資產負債表。下一季看庫存對營收比例有沒有回落。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text">5. 12 月那季（2027 會計年度第二季）營收指引 <span class='num'>5.05 億</span>到 <span class='num'>5.15 億</span>、NSE <span class='num'>4.26 億</span>到 <span class='num'>4.34 億</span>、OSP 7,900 萬到 8,100 萬；3 月那季照季節性是 NSE 最弱的一季，但管理層說每季都會季增。出處：法說簡報 Business Outlook；VIAV_2026-08-13_10-K Item 1 Seasonality。2027 年 2 月財報要看 3 月季指引是季增或季減。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【二、稀釋與股東權益】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text">6. 2031 可轉債（本金 <span class='num'>2.5 億</span>、轉換價 13.79、底層 <span class='num'>1,810 萬股</span>，本金付現金、超出給股）2026/10/1 到 12/31 可轉換。用 2026/11/30 盤中 <span class='num'>30.34 美元</span>算約多 <span class='num'>987 萬股</span>（自算：1,810 萬×（1－13.79÷30.34））。出處：法說簡報 Term Notes Summary；VIAV_2026-11-05_10-Q Item 2 Convertible Notes；股價 StockAnalysis 2026-11-30。要查有沒有持有人在這期間要求轉換、公司有沒有提前贖回（贖回日 2028/9/6 起）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text">7. 調整後稀釋股數一年 <span class='num'>2.279 億</span>到 <span class='num'>2.662 億</span>（＋<span class='num'>16.8%</span>）；流通股 <span class='num'>2.23 億</span>（2025/6/28）到 <span class='num'>2.459 億</span>（2026/10/31）。出處：財報新聞稿調整表；10-K 資產負債表；10-Q 封面。新 <span class='num'>5 億</span>買回額度（2026/11/1）實際用了多少、股數有沒有開始下降，下一季要看。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8. 2027 會計年度第一季員工股票扣稅付現 5,980 萬（出處：</strong>10-Q Item 2 Cash Flows），等於另一種買回，股票報酬費用 1,590 萬（占營收 <span class='num'>3.4%</span>）。要算完整的「員工股票淨稀釋」每年多少股。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【三、業務與客戶】 <span class="count-chip">6 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>9. OSP 那個沒點名的大客戶：</strong>2026 會計年度 <span class='num'>1.747 億</span>，占全公司 <span class='num'>11.5%</span>、占 OSP <span class='num'>52%</span>（自算：174.7÷1,518.3；174.7÷335.4）。出處：10-K Note 19。是誰、合約條件、能否提前解約，公司沒揭露；年報只在 OSP 客戶名單列 SICPA、洛克希德馬丁、精工愛普生。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text">10. OSP 鈔票防偽和 3D 感測各占多少？財報未單獨揭露（10-K Note 19 只揭露部門）。要從法說會或券商報告找。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11. 國防航太（約占 NSE <span class='num'>17%</span>，出處：</strong>2026Q4 法說會）裡 PNT 的對手是誰、有沒有上市公司可比？年報 Competition 段沒點名，網路搜尋也沒找到。第二階段或完整研究再找。第二階段補：查了 Honeywell、NovAtel（Hexagon）、Safran Federal Systems、VectorNav、Northrop 官網產品頁，都是大集團部門或私人公司，沒有拆開數字的上市純導航對手（2026-12-01）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12. CPO／OSAT 測試：</strong>首批出貨個位數百萬美元，執行長說幾年後一年可能超過 <span class='num'>1 億</span>。出處：2027Q1 法說會。要追每季實際出貨、客戶是誰。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>13. Inertial Labs 對賭款：</strong>合約上限 <span class='num'>1.75 億</span>（2025/1 起四年）；2026/10/3 對賭款公允價值合計 9,300 萬（一年內 7,290 萬，含 Direct Optical Research）。出處：10-Q Note 5、Note 8。要查剩多少上限、每年付款時程、達標條件。另：Jackson Labs 對賭期 2025/12/31 結束、營收目標沒達到（10-Q Note 8），要看 Jackson Labs 為什麼沒達標。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text">14. 不能取消的採購承諾 <span class='num'>2.669 億</span>（一年內 <span class='num'>2.108 億</span>，庫存相關 <span class='num'>1.447 億</span>，2026/6/27）。出處：10-K Item 7 Material Contractual Obligations。下一份 10-Q 或 10-K 看有沒有再增加。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【四、政府與其他】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15. 關稅：</strong>IEEPA 關稅已付 2,240 萬，退款 2026/6/27 前 150 萬、之後約 1,100 萬（含利息）。出處：10-K Item 7 Looking Ahead。還有沒有剩下的退款？Section 301 替代關稅對 Viavi 成本影響多少，公司沒量化。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text">16. 聯邦淨營業虧損扣抵 <span class='num'>7.988 億</span>，2027 會計年度起陸續到期至 2038，可能受所有權變動的年度上限限制。出處：10-K Note 14。低稅率（公司說最新一季 <span class='num'>8%</span>）可以撐幾年？</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text">17. 執行長 2026/5/5–5/8 賣約 <span class='num'>41.9 萬股</span>（約 <span class='num'>2,208 萬美元</span>，51–<span class='num'>55 美元</span>），Form 4 的 10b5-1 欄沒勾（aff10b5One＝0）；兩週後公司以 <span class='num'>45 美元</span>增資。出處：SEC Form 4（2026/5/6、5/7、5/8 申報）。完整研究時看委託書有沒有說明、董事會有沒有交易窗口規定。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text">18. 關係人交易、內部人質押、接班計畫都在委託書，照專案規定沒讀。完整研究時（使用者同意才讀）補。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-4">
+          <h2>【舊清單（2026-11-09）本階段回答到的】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-5">
+          <h2>【第二階段（對手比較，2026-12-01）新增】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19. Viavi 在 AI 資料中心驗證（高速乙太網路測試）的市占：</strong>只有產業媒體 RCR Tech 2025/10/24 引分析師估計「可能 <span class='num'>40%</span> 到 <span class='num'>45%</span>」；美國司法部 2025/6/2 說 Keysight 加 Spirent 占美國高速乙太網路測試約 <span class='num'>85%</span>。出處：https://rcrtech.com/test-and-measurement-news/a-closer-look-at-keysight-viavi-acquisition-of-spirent ；https://www.justice.gov/opa/pr/justice-department-requires-keysight-divest-assets-proceed-spirent-acquisition 。要找第三方市調（例如 Frost &amp; Sullivan、Dell&#x27;Oro）或公司說法，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text">20. Keysight 有 <span class='num'>2 億</span>到 <span class='num'>3 億美元</span>訂單因零件不夠往後延，集中在一、二十個 AI 型號，財務長說 2027 年逐步改善。出處：Keysight 2026 會計年度第四季法說會逐字稿（StockAnalysis，https://stockanalysis.com/stocks/keys/transcripts/735936-q4-2026/ ）財務長問答，2026-11-19。要看 Keysight 2027 會計年度第一、二季出貨跟上後，Viavi NSE 資料中心營收和毛利率有沒有受壓；Viavi 法說會有沒有提到價格競爭。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21. PTOT 律師費案：</strong>地院（加州北區 5:20-cv-05501，2024/3/19 裁定）認定例外案件、部分准許 PTOT 律師費（PTOT 請求 <span class='num'>826,654 美元</span>加 <span class='num'>8,400 美元</span>費用）；上訴法院 2026/9/8（No. 2025-1362）維持。出處：https://www.govinfo.gov/content/pkg/USCOURTS-cand-5_20-cv-05501/pdf/USCOURTS-cand-5_20-cv-05501-7.pdf ；https://www.cafc.uscourts.gov/opinions-orders/25-1362.OPINION.9-8-2026_2751857.pdf 。最後准許金額沒查到；另 Patsnap 列 PTOT 對 Viavi 的上訴案 23-1227 結果標「Unpatentable」（https://www.patsnap.com/resources/blog/litigation/company/viavi-solutions ），要確認是哪幾件濾鏡專利的哪些請求項被判無效，對 3D 感測濾鏡生意有沒有影響。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text">22. Viavi 不公布訂單和訂單餘額，只揭露剩餘履約義務 <span class='num'>6.644 億</span>（約 <span class='num'>93%</span> 一年內）。出處：VIAV_2026-11-05_10-Q 營收附註。對手 Keysight 2026 會計年度訂單 <span class='num'>81.26 億</span>、營收 <span class='num'>71.57 億</span>（Keysight 2026-11-19 財報新聞稿與法說會講稿 p6）；Crane SAT 訂單餘額 <span class='num'>4.816 億</span>（Crane 2026-11-04 財報新聞稿 p8）。要找 Viavi 法說會有沒有給過訂單對出貨比（book-to-bill），或請公司揭露。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23. OSP 那個 <span class='num'>11.5%</span> 大客戶（本檔第 9 條）和 SICPA 的關係：</strong>年報說鈔票防偽透過 SICPA 行銷。美國現行鈔票的變色油墨是誰供應、用不用 Viavi 顏料，查了 Viavi 年報和美國印鈔局重新設計頁都沒寫；Viavi 顏料有沒有用在美國新一代鈔票（Catalyst 系列，10 元先發、官方到 2026 年 9 月底還沒公布設計），會影響 OSP 未來幾年營收。出處：VIAV_2026-08-13_10-K Item 1 OSP 段、Note 19；https://www.bep.gov/currency/currency-redesign ；Crane NXT 2026-02-25 投資人日簡報 p29。官方公布新 10 元設計與防偽特徵後才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-6">
+          <h2>【第三階段（最新一季財報，2026-12-01）補充與新增】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>24. 下一季 NSE 增量來源：</strong>執行長說 NSE 下一季增加的部分約四成資料中心、約三分之一國防航太、其餘電信商年底預算（下一季 NSE 指引 <span class='num'>4.26 億</span>到 <span class='num'>4.34 億</span>，這季 <span class='num'>3.761 億</span>）。出處：VIAV_2026-11-04_2027Q1法說會逐字稿 Ruben Roy 第一題；法說簡報 Business Outlook。2027 年 2 月財報看實際 NSE 與各終端市場說法對不對得上，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>25. 利潤增量率能撐多少：</strong>和去年同季比，營收每多 <span class='num'>1 美元</span>、調整後營業利益多約 <span class='num'>0.51 美元</span>（自算：（136.1－48.7）÷（469.3－299.1）＝0.51；出處：法說簡報第 13 頁 Income Statement）；執行長說扣掉關稅退款約五成多到六成出頭，財務長說 3 月那季費用通常上升。出處：VIAV_2026-11-04_2027Q1法說會逐字稿 Michael Genovese 第二題，執行長與財務長回答。要看 2027 年 3 月季的調整後營業費用與營業利益率。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text">26. 服務收入扣掉 Spirent 1,370 萬後從 4,170 萬降到 3,990 萬（<span class='num'>－4.3%</span>），10-Q 說主要是舊無線產品減少。出處：VIAV_2026-11-05_10-Q 損益表與 Item 2 Net Revenue 段。自算：53.6－13.7＝39.9；39.9÷41.7－1＝<span class='num'>－4.3%</span>。舊無線產品還有多大、多久收完，公司沒揭露。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text">27. 現金流量表的庫存變動用掉 2,240 萬（資產負債表從 <span class='num'>1.553 億</span>到 <span class='num'>1.738 億</span>，第 4 條），法說問答沒有分析師問。出處：VIAV_2026-11-05_10-Q Item 2 Cash Flows 段；財報新聞稿資產負債表。下一季看庫存對營收比。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-7">
+          <h2>【第四階段（合理價，2026-12-01）新增】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>28. 歷年預估本益比只查得到五年：</strong>StockAnalysis Ratios 頁 Forward PE 只有 2022–2026 會計年度（13.94、22.89、17.54、20.03、39.80），扣掉 2026 熱潮年的中位數 <span class='num'>18.785 倍</span>是合理中樞的依據。出處：https://stockanalysis.com/stocks/viav/financials/ratios/ ，2026-12-01 讀。要找 2016–2021 會計年度同口徑（年底對下一年預估的本益比），看中位數會不會差很多，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>29. 反推隱含成長的付息與利息收入用年度數代替近四季：</strong>2026 會計年度付息 3,870 萬、利息收入 1,540 萬（出處：VIAV_2026-08-13_10-K 現金流量表補充資料、Interest and Other Income 附註）；10-Q 沒拆季度。2026 會計年度付息含已還清的定期貸款利息，近四季實際應較低。要查 2027 會計年度 10-K 的付息與利息收入，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text">30. 未來十二個月分母裡 2028 會計年度第一季 0.539 是用 2027 年度共識 2.33×（第一季 0.47÷2.03）推的（自算），但 2027 會計年度第一季是 14 週，2028 第一季是 13 週，比重可能偏高。出處：Finabase https://finabase.io/symbol/viav/analysts ，2026-12-01；10-Q Note 1。BusinessQuant 2028 年度逐季 0.51、0.69、0.72、0.76 合計 2.68，超出 Finabase 最高 2.48，不採用。要找到更新的逐季共識，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-31">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-31" onchange="toggleQA('q-31', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>31. 目標價名單有三家還停在財報前：</strong>Rosenblatt 70（2026-09-23 維持）、Northland 65（2026-08-06）、Susquehanna 66（2026-07-01）。出處：StockAnalysis https://stockanalysis.com/stocks/viav/ratings/ 、Benzinga 2026-12-01。下一次財報後看這三家有沒有調整，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-32">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-32" onchange="toggleQA('q-32', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>32. 自由現金流跟不上獲利：</strong>近四季自由現金流 <span class='num'>1.53 億</span>、營運資金用掉 <span class='num'>1.695 億</span>（應收帳款 9,720 萬、庫存 5,980 萬）；共識估 2027 會計年度自由現金流 <span class='num'>5.36 億</span>。出處：StockAnalysis 現金流量表頁 TTM、Forecast 頁，2026-12-01。要看 2027 年 2 月的 10-Q 營業現金流有沒有追上調整後獲利，才算解決。<div class='qa-note'>第 3 條補（2026-12-09）：公司 2026-08-05 法說會說多的一週營收「de minimis」（大部分營收在每季最後四週出貨），所以不該照週數平均打折。只扣 Spirent：全公司（469.3－52.7）÷299.1－1＝<span class='num'>39.3%</span>（含 7 月買的 Direct Optical Research，公司沒拆開）。出處：VIAV_2026-08-05_2026Q4法說會逐字稿 Ruben Roy 問答；VIAV_2026-11-04_2027Q1財報新聞稿 Net Revenue by Segment。</div><div class='qa-note'>第 25 條補（2026-12-09）：執行長說的五成多到六成出頭，是回答分析師「和上一季比、扣掉退款約七成」的算法（自算（136.1－106.4－11）÷（469.3－443.1）＝<span class='num'>71.4%</span>），不是回答上面和去年同季比的 0.51。出處：VIAV_2026-11-04_2027Q1法說會逐字稿 Michael Genovese 第二題。</div></span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-8">
+          <h2>【第四階段 Gemini 壓測回饋（2026-12-12）新增】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-33">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-33" onchange="toggleQA('q-33', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>33. 2031 可轉債價內部分：</strong>轉換價 13.79、底層 <span class='num'>1,813 萬股</span>，沒有上限買權；現價 30.44 時價內部分約 <span class='num'>3.02 億</span>，已加進企業價值。季報公允價值 <span class='num'>8.80 億</span>（10/3）。出處：VIAV_2026-11-05_10-Q Note 8 第 25、29 頁。10–12 月可轉換，要看 2027 年 2 月季報揭露的轉換金額和公司選現金還是股票，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-34">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-34" onchange="toggleQA('q-34', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>34. 還沒認列的股票獎勵：</strong>2026/6/27 6,290 萬（年報只算全額股票獎勵、平均 1.5 年攤完）→ 2026/10/3 9,560 萬，多 <span class='num'>52%</span>；2026 年 8 月起執行長和直屬主管滿 60 歲退休可照原時程繼續領股（股票獎勵提早認列）。出處：VIAV_2026-08-13_10-K 第 117 頁 Full Value Awards 段；VIAV_2026-11-05_10-Q 第 36 頁。兩個數的範圍可能不同（年報只寫全額股票獎勵）。要看下一份季報股票獎勵費用和占營收比是否升到 <span class='num'>5%</span> 以上（第四階段要另算扣掉股票獎勵的倍數），才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-35">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-35" onchange="toggleQA('q-35', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>35. 中樞要不要拿掉 2023 會計年度：</strong>2023 年 <span class='num'>22.89 倍</span>是營收少 <span class='num'>14%</span> 時分母縮小撐高的；拿掉後三年中位數 <span class='num'>17.54 倍</span>，中樞約 <span class='num'>36.83 美元</span>（自算 17.54×2.09946）。現行規則只拿掉熱潮、虧損或獲利太薄的年份，2023 年沒拿掉。出處：StockAnalysis Ratios 頁 Forward PE，2026-12-01 讀。下次重算合理價時判斷 2023 年算不算獲利太薄，才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">【開頭總評】</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ VIAV（Viavi Solutions）下單前反方壓力測試報告（務實風控閘門）</h1>
+          <div class="source-chip">來源：VIAV_反方壓力測試_2026-12-12(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）｜驗算聲明：已用程式重算，共 18 條，修正 3 處（完全稀釋 EV 與可轉債價內缺口、壓測中樞由 18.79x 校準至 17.0x、三層真實跌幅重算）。</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（5 條）</summary>
+          <ul><li>執行日期：2026-12-12（台北）</li><li>對照原報告：VIAV_快速看懂合理價_2026-12-01.txt（2026-12-11 修訂版）與第 1～4 階段檔</li><li>原報告基準價：30.44 美元（2026-11-30 美東收盤）</li><li>最新收盤價：30.30 美元（2026-12-10 美東收盤，與原基準價偏離僅 －0.5%；12/11 盤中約 31.00～32.34 美元）</li><li>空窗期事件核對：12/1～12/11 無重大基本面新事件（僅數則無金額合作新聞、券商 Rosenblatt 重申買進目標價 58 美元，以及營運長 Anthony Petrucci 於 32.00 美元賣股的內部人申報）</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜【開頭總評】</div>
+              <p class='lead-para'><strong class='leadin'>原報告嚴格度評分：</strong>中上偏保守，大部分結構可沿用，但有三個沒戳破的硬傷。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>做得好的地方：</strong>原報告主動剔除 2026 年 AI 熱潮倍數（<span class='num'>39.80 倍</span>），把最大對手 Keysight（是德科技，美國測試儀器龍頭）換成同稅率口徑（<span class='num'>17.73 倍</span>）對照，也抓出關稅退款撐高毛利率、自由現金流落後獲利、以及稀釋股數大增，這幾點都很務實，不必為了演黑臉重複砍殺。</li>
+<li><strong class='leadin'>原報告偏樂觀或漏看的地方：</strong>第一，合理中樞 <span class='num'>18.79 倍</span>仍混入 2023 年「獲利縮水把本益比撐高」的失真倍數（<span class='num'>22.89 倍</span>），反而高過同稅率龍頭 Keysight 的 <span class='num'>17.73 倍</span>；第二，算企業價值（EV）時用基本流通股、又只加可轉債面額 <span class='num'>2.50 億美元</span>，漏算了價內可轉債超出本金約 <span class='num'>3.0 億美元</span>的真實負債與員工未歸屬股權稀釋；第三，最傷情境只抓 <span class='num'>23.84 美元</span>（<span class='num'>－21.7%</span>），沒有把「AI 擴產放緩＋稅率從 <span class='num'>8.5%</span> 正常化＋殺回景氣低谷倍數」的完整下修算進去。</li>
+<li><strong class='leadin'>現價是否已反映利空：</strong>是的，股價從 2026 年 4 月高點 <span class='num'>60.43 美元</span>腰斬至 <span class='num'>30.30 美元</span>（累計 <span class='num'>－49.9%</span>），現價 <span class='num'>14.4 倍</span>未來一年調整後獲利，已經預先反映一部分「AI 高成長撐不久」的擔憂，因此不可把舊利空重複扣分。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>核心賠率與操作態度：</strong>【等正常回檔小試（或現價極小倉分批試單，嚴守紅線）】</p>
+<ul class='main-list detail-block'>
+<li>以最新收盤 <span class='num'>30.30 美元</span>對照壓測校準中樞 <span class='num'>35.7 美元</span>，上漲空間約 <span class='num'>+17.8%</span>；對照中度反轉 <span class='num'>24.0 美元</span>（<span class='num'>－20.9%</span>）與標準循環修正 <span class='num'>18.9 美元</span>（<span class='num'>－37.7%</span>），現價屬於「向上空間與中度風險大約 1 比 1」的中性偏小賠率，並不值得急著追高重壓。</li>
+<li>由於股價近一個月動輒單日震盪 <span class='num'>5%</span>～<span class='num'>10%</span>，等正常回檔到 27.0～<span class='num'>29.5 美元</span>（離現價只差 <span class='num'>2.6%</span>～<span class='num'>10.9%</span>）再用目標倉位的 1/4～1/3 試單，把賠率翻正並嚴守 1 月底財報紅線，才是控得住又買得到的做法。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <h3 class='st-subhead'>1. 原報告中樞 <span class='num'>18.79 倍</span>為什麼要微調至 <span class='num'>17.0 倍</span>（不重複大砍，只去失真）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>把「獲利爛掉才撐高倍數」的 2023 年失真值拿掉、並對齊同稅率龍頭 Keysight 後，合理中樞應從 <span class='num'>18.79 倍</span>微調到 <span class='num'>17.0 倍</span>（<span class='num'>35.7 美元</span>），而非 <span class='num'>39.44 美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>原報告拿掉 2026 熱潮年（<span class='num'>39.80 倍</span>）後，取 2022～2025 四年（13.94、22.89、17.54、20.03）的中位數 <span class='num'>18.79 倍</span>。</li>
+<li>但 2023 年的 <span class='num'>22.89 倍</span>並非市場給高評價，而是當年電信寒冬、營收年減 <span class='num'>14.4%</span>、獲利分母縮水才把本益比撐高；拿景氣谷底的失真倍數當作「景氣高點」的定錨，會系統性高估合理價。</li>
+<li><strong class='leadin'>同業定錨反查：</strong>最大對手 Keysight 現價 <span class='num'>18.86 倍</span>，近期雖有 2～<span class='num'>3 億美元</span> AI 訂單因零件缺貨遞延，但屬供應鏈遞延而非踩雷，2027 年度獲利錨點未失真；換成與 Viavi 相同 <span class='num'>8.5%</span> 稅率後，龍頭 Keysight 也只值 <span class='num'>17.73 倍</span>。</li>
+<li>Viavi 規模比 Keysight 小、稀釋更重、AI 循環波動更大，中樞不應比龍頭還貴；微調至 <span class='num'>17.0 倍</span>（略低於同稅率龍頭 <span class='num'>17.73 倍</span>、貼近 2024 年 <span class='num'>17.54 倍</span>），對應未來一年分母 <span class='num'>2.0995 美元</span>，壓測合理中樞為 <span class='num'>35.69 美元</span>（約 <span class='num'>35.7 美元</span>），比原報告 <span class='num'>39.44 美元</span>溫和下修 <span class='num'>9.5%</span>。</li>
+</ul>
+<h3 class='st-subhead'>2. 企業價值（EV）與現金流反推的隱藏基期盲點</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>原報告漏算可轉債價內負債與員工未歸屬股權，把真實企業價值少算了約 <span class='num'>5 億美元</span>；補齊並扣掉股票報酬後，現價其實隱含未來十年自由現金流要每年成長 <span class='num'>26%</span>，並不便宜。</div></div>
+<ul class='main-list detail-block'>
+<li>原報告用基本流通股 <span class='num'>2.459 億</span>股算市值 <span class='num'>74.86 億</span>、再加借款面額 <span class='num'>6.50 億</span>減現金 <span class='num'>5.29 億</span>，得出 EV 為 <span class='num'>76.07 億美元</span>。</li>
+<li>但 2031 可轉債轉換價僅 <span class='num'>13.79 美元</span>、沒有任何避險合約，以 12/10 收盤 <span class='num'>30.30 美元</span>算，轉換價值高達 <span class='num'>5.494 億美元</span>，超出帳面本金 <span class='num'>2.50 億</span>整整 <span class='num'>2.994 億美元</span>（等於 <span class='num'>988 萬股</span>未計入）；加上員工未歸屬股權稀釋 <span class='num'>790 萬股</span>，完全稀釋股數達 <span class='num'>2.637 億</span>股（與公司下季財測 <span class='num'>2.64 億</span>股完全一致）。</li>
+<li>補齊完全稀釋股數後，真實 EV 約 <span class='num'>81.11 億美元</span>（若加計併購對賭款負債 9,300 萬更達 <span class='num'>82.04 億美元</span>）；按原報告現金流起點 <span class='num'>1.587 億</span>反推，隱含十年年化成長從 <span class='num'>18.9%</span> 升至 <span class='num'>19.8%</span>。</li>
+<li>若進一步把近四季股票報酬 5,790 萬從自由現金流扣除（真實自由現金流起點降至 <span class='num'>1.008 億</span>），現價隱含未來十年自由現金流必須每年複合成長 <span class='num'>26.1%</span> 才能打平，代表現金流面完全沒有安全緩衝。</li>
+</ul>
+<div class='st-source'>出處：VIAV_2026-11-05_10-Q.pdf p12、p25、p29；VIAV_快速看懂合理價_2026-12-01.txt</div>
+<h3 class='st-subhead'>3. 單純「殺倍數」測試（假設未來一年分母 <span class='num'>2.0995 美元</span>一毛都沒被砍）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>就算 AI 獲利完全達標，只要市場把本益比殺回景氣偏保守區間，股價仍可能從 <span class='num'>30.30 美元</span>再掉 <span class='num'>13%</span>～<span class='num'>20%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>殺到 <span class='num'>15.74 倍</span>（原便宜線）：</strong><span class='num'>33.05 美元</span>（較 <span class='num'>30.30 美元</span> <span class='num'>+9.1%</span>）</li>
+<li><strong class='leadin'>殺到 <span class='num'>13.94 倍</span>（2022 年低谷倍數）：</strong><span class='num'>29.27 美元</span>（較 <span class='num'>30.30 美元</span> <span class='num'>－3.4%</span>）</li>
+<li><strong class='leadin'>殺到 <span class='num'>12.50 倍</span>（貼近防偽對手 Crane NXT <span class='num'>12 倍</span>）：</strong><span class='num'>26.24 美元</span>（較 <span class='num'>30.30 美元</span> <span class='num'>－13.4%</span>）</li>
+<li><strong class='leadin'>殺到 <span class='num'>11.50 倍</span>（循環股高點常見折價）：</strong><span class='num'>24.14 美元</span>（較 <span class='num'>30.30 美元</span> <span class='num'>－20.3%</span>）</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1. <span class='badge tone-red'>未爆新地雷</span> 2031 可轉債無避險裸奔且已開轉換窗，美國境內現金竟不夠付本金</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>這張 <span class='num'>2.50 億美元</span>可轉債在 10 月初市價已膨脹到 <span class='num'>8.80 億美元</span>，現在隨時可要求轉換、本金強制付現金，但公司美國境內現金只有 <span class='num'>1.65 億</span>，一旦有人大量換股將逼出信用額度借款或發近千萬新股稀釋。</div></div>
+<ul class='main-list detail-block'>
+<li>2031 可轉債轉換價僅 <span class='num'>13.79 美元</span>，且公司未購買任何上限買權（Capped Call，用來鎖住股價大漲時換股稀釋上限的避險合約），10-Q 附註揭露其截至 2026/10/3 的公允價值高達 <span class='num'>8.80 億美元</span>（超出本金 <span class='num'>6.30 億</span>）；即便股價回落至 <span class='num'>30.30 美元</span>，內含價值仍有 <span class='num'>5.49 億美元</span>。</li>
+<li>由於股價連續遠超觸發價 <span class='num'>17.93 美元</span>，2026/10/1～12/31 已經開放持有人申請轉換，帳上已列為短期負債。</li>
+<li>轉換時本金 <span class='num'>2.50 億美元</span>必須全額付現金，超額部分（約 <span class='num'>2.99 億美元</span>）公司若不想耗盡現金，就得發出約 <span class='num'>988 萬股</span>新股。</li>
+<li>更尷尬的是，公司帳上 <span class='num'>5.403 億</span>總現金（含受限）有近七成鎖在海外，美國子公司只握有 <span class='num'>30.6%</span>（約 <span class='num'>1.653 億美元</span>），連 <span class='num'>2.50 億</span>本金＋一年內到期的併購對賭款 7,290 萬（合計 <span class='num'>3.229 億</span>）都覆蓋不了，缺口達 <span class='num'>1.576 億美元</span>，恐被迫動用高利信用額度（SOFR 加碼 <span class='num'>1.5%</span>～<span class='num'>2.0%</span>）或跨國調資。</li>
+</ul>
+<div class='st-source'>出處：VIAV_2026-11-05_10-Q.pdf p25、p29、p57</div>
+<h3 class='st-subhead'>2. <span class='badge tone-red'>未爆新地雷</span> 「<span class='num'>8%</span> 歷史低稅率」背後藏著中國實付重稅與英國一次性退稅，2027 起舊虧損開始到期</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>管理層法說會把 <span class='num'>8%</span> 稅率講成長期槓桿，但原始年報揭露實際現金稅並不低、且靠英國一次性退稅美化，一旦舊虧損陸續到期或受限，稅率正常化將直接吃掉 <span class='num'>6%</span>～<span class='num'>14%</span> 獲利。</div></div>
+<ul class='main-list detail-block'>
+<li>執行長在法說會強調 <span class='num'>8%</span> 有效稅率是靠前身公司 JDSU 留下的巨額淨營業虧損（NOL）抵稅；但翻開 10-K 現金稅明細，2026 財年美國聯邦實付稅雖為 0，中國單一地區就實付了 <span class='num'>2,740 萬美元</span>現金稅（其他海外另付 690 萬）。</li>
+<li>2026 財年總實付現金稅之所以壓低到 <span class='num'>2,380 萬美元</span>，是因為吃到了英國 <span class='num'>1,080 萬美元</span>的一次性退稅；扣掉這筆退稅，公司實際海外現金稅高達 <span class='num'>3,460 萬美元</span>。</li>
+<li>同時，帳上 <span class='num'>7.988 億美元</span>聯邦 NOL 從 2027 財年就開始陸續到期至 2038 年（2026 財年單年 NOL 遞延稅資產已從 <span class='num'>3.379 億</span>驟降至 <span class='num'>2.402 億</span>），且公司明確警告若股權變動觸及美國稅法 Section 382（<span class='num'>5%</span> 以上大股東三年累計持股變動超 <span class='num'>50%</span>），每年可用抵稅額將遭大幅鎖死。</li>
+<li>只要未來有效稅率從 <span class='num'>8.5%</span> 回升至對手 Keysight 的 <span class='num'>14%</span>，未來一年每股盈餘就少 <span class='num'>6.0%</span>（降至 <span class='num'>1.97 美元</span>）；若回到 <span class='num'>21%</span> 聯邦稅率更直接少 <span class='num'>13.7%</span>（降至 <span class='num'>1.81 美元</span>）。</li>
+</ul>
+<div class='st-source'>出處：VIAV_2026-08-13_10-K.pdf p32、p111、p112、p114；VIAV_2026-11-04_2027Q1法說會逐字稿.pdf p9</div>
+<h3 class='st-subhead'>3. <span class='badge tone-red'>未爆新地雷</span> 高管剛在 51～<span class='num'>55 美元</span>大賣股，董事會隨即為 CEO 增設「60 歲退休照領股票」條款，未認列股票報酬單季暴衝 <span class='num'>52%</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>內部人不只一路只賣不買，公司還在 2026 年 8 月偷偷幫高層開了「退休後繼續歸屬股票」的後門，同時帳外待攤銷的股票報酬餘額一季暴增五成，治理與稀釋警訊同步升高。</div></div>
+<ul class='main-list detail-block'>
+<li>10-Q 附註揭露，2026 年 8 月起公司針對執行長與直屬高階主管新增「退休資格條款」：年滿 60 歲、滿年資並提前 12 個月通知退休，退休後尚未歸屬的股票獎勵照樣按原時程領完。</li>
+<li><strong class='leadin'>對照背景：</strong>執行長 2026 年 5 月才在 51～<span class='num'>55 美元</span>非計畫性賣出約 <span class='num'>2,208 萬美元</span>股票，兩週後公司便以 <span class='num'>45 美元</span>辦理現金增資；12 月初營運長也持續在 <span class='num'>32 美元</span>賣股，過去一年內部人公開市場零買進。</li>
+<li>截至 2026/10/3，尚未認列的股票報酬（SBC）餘額從 6 月底的 <span class='num'>6,290 萬美元</span>，單季暴增 <span class='num'>52%</span> 至 <span class='num'>9,560 萬美元</span>，加上退休條款會縮短認列年限，未來幾季的稀釋與相關現金雇主薪資稅都會比表面看來更重。</li>
+</ul>
+<div class='st-source'>出處：VIAV_2026-11-05_10-Q.pdf p36；VIAV_2026-08-13_10-K.pdf p117</div>
+<h3 class='st-subhead'>4. <span class='badge tone-amber'>已知硬傷／已部分反映</span> 商譽與無形資產占淨資產 <span class='num'>81%</span>，併購紀錄有勝有敗且未來四年每年還要攤銷逾 6,400 萬</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司靠連環併購撐出 AI 與國防雙引擎，但資產負債表超過八成淨值是併購帳面資產，且過去買 PNT 曾踢過鐵板，一旦景氣反轉就有減損風險。</div></div>
+<ul class='main-list detail-block'>
+<li>截至 2026/10/3，商譽 <span class='num'>7.053 億</span>＋無形資產 <span class='num'>3.710 億</span>合計 <span class='num'>10.763 億美元</span>，占總股東權益（<span class='num'>13.243 億</span>）高達 <span class='num'>81.3%</span>。</li>
+<li><strong class='leadin'>跨年度併購查核：</strong>2022 年花 4,990 萬現金買下的 Jackson Labs（原預期靠軍用 PNT 高成長、簽了最高 <span class='num'>1.17 億</span>對賭款），2025 年底對賭期滿竟因營收未達標而一毛對賭款都沒付成；反觀 2025 年買的 Inertial Labs 則大超標（詳見下方硬底氣），顯示管理層併購並非百發百中。</li>
+<li>10-Q 無形資產攤銷排程顯示，未來 2027 剩餘三季至 2030 財年，每年仍須攤銷 6,410 萬～<span class='num'>7,920 萬美元</span>，持續壓低帳面獲利。</li>
+</ul>
+<div class='st-source'>出處：VIAV_2026-11-05_10-Q.pdf p6、p15～p18、p24、p26</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣</span></h3>
+<h3 class='st-subhead'>1. 剩餘履約義務（RPO）與 Inertial Labs 實績雙雙入帳驗證（非口頭畫大餅）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>國防導航訂單與未來一年待交合約都是真金白銀簽下來的，替接下來兩季營收墊了一層地板。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>全公司剩餘履約義務（已簽約尚未認列的營收）連續兩季加速爬升：</strong>從 2026/3/28 的 <span class='num'>5.338 億</span> → 6/27 的 <span class='num'>6.101 億</span> → 10/3 的 <span class='num'>6.644 億美元</span>（單季 <span class='num'>+8.9%</span>，快於營收季增 <span class='num'>5.9%</span>），且高達 <span class='num'>93%</span> 將於 12 個月內認列。</li>
+<li>Inertial Labs 2026 財年已實收 <span class='num'>8,610 萬美元</span>營收，10-Q 單季再度上調對賭款估值 1,240 萬至 <span class='num'>9,300 萬美元</span>（一年內要付 7,290 萬），這在會計上雖是帳面費用，卻是反證國防無人機導航業績遠超原訂目標的最硬證據。</li>
+</ul>
+<div class='st-source'>出處：VIAV_2026-11-05_10-Q.pdf p18、p24；VIAV_2026-08-13_10-K.pdf p86</div>
+<h3 class='st-subhead'>2. Spirent 併購商譽可抵減美國所得稅，減輕短期美國現金稅壓力</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>花 <span class='num'>3.993 億</span>買下的 Spirent 三條產品線，其 <span class='num'>1.115 億美元</span>商譽全數可抵美國聯邦稅，提供實質節稅盾牌。</div></div>
+<ul class='main-list detail-block'>
+<li>與 Inertial Labs 商譽不可抵稅不同，10-Q 附註明確載明 Spirent 產生的 <span class='num'>1.115 億</span>商譽及 Direct Optical Research 的 450 萬商譽均可抵減美國所得稅，搭配現存聯邦 NOL，讓美國本土短期現金稅維持極低水位。</li>
+</ul>
+<div class='st-source'>出處：VIAV_2026-11-05_10-Q.pdf p13、p15、p17</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'>1. Non-GAAP 踢掉「真現金支出」，真實獲利比表面少 <span class='num'>15%</span>～<span class='num'>19%</span>【結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司從 2026Q4 起連「員工領股的雇主薪資稅」都踢出部門與調整後獲利，把原本該算的常態人力成本美化掉了。</div></div>
+<ul class='main-list detail-block'>
+<li>2027Q1 帳面 GAAP 每股盈餘僅 <span class='num'>0.29 美元</span>，調整後卻高達 <span class='num'>0.47 美元</span>（灌水幅度 <span class='num'>62%</span>）；近四季 GAAP 本益比高達 <span class='num'>116.5 倍</span>（就算拿最新一季 0.29 直接年化 <span class='num'>1.16 美元</span>，GAAP 本益比也要 <span class='num'>26.1 倍</span>）。</li>
+<li>除了 2,010 萬無形攤銷與 1,240 萬對賭款調整外，公司還把 <span class='num'>1,590 萬股</span>票報酬（SBC）與 570 萬雇主薪資稅（隨股價飆漲年增 <span class='num'>3.5 倍</span>，10-Q 顯示 2026Q4 起剛被踢出部門利益）一併排除，這兩項合計 <span class='num'>2,160 萬美元</span>，占 Non-GAAP 營業利益（<span class='num'>1.361 億</span>）高達 <span class='num'>15.9%</span>。</li>
+<li>若只把 SBC＋雇主薪資稅這兩筆最核心的常態人力成本加回，2027Q1 實質每股盈餘從 0.47 降到 <span class='num'>0.398 美元</span>（少 <span class='num'>15.3%</span>）；再扣掉關稅退款淨益 <span class='num'>0.02 美元</span>後，本業實質獲利僅約 <span class='num'>0.378 美元</span>。</li>
+</ul>
+<div class='st-source'>出處：VIAV_2026-11-04_2027Q1財報新聞稿.pdf p11；VIAV_2026-11-05_10-Q.pdf p38</div>
+<h3 class='st-subhead'>2. 自由現金流（FCF）扣掉一次性退稅與 SBC 後殖利率僅 <span class='num'>1.0%</span>【過渡備料＋結構偏薄並存】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>近四季自由現金流 <span class='num'>1.53 億</span>看似不錯，但扣掉一次性關稅退款與股票報酬後只剩 <span class='num'>8,240 萬美元</span>；部分流失是為了下季出貨先備料，但真實現金回報率依然偏低。</div></div>
+<ul class='main-list detail-block'>
+<li>近四季自由現金流 <span class='num'>1.530 億</span>，先扣掉兩筆一次性關稅退款（1,120 萬＋150 萬）剩 <span class='num'>1.403 億</span>，再扣近四季股票報酬 5,790 萬，真實扣 SBC 自由現金流僅 <span class='num'>8,240 萬美元</span>，對比完全稀釋市值（<span class='num'>79.9 億</span>）殖利率僅 <span class='num'>1.03%</span>。</li>
+<li><strong class='leadin'>誠實區分成長過渡期：</strong>2027Q1 庫存季增 <span class='num'>11.9%</span> 至 <span class='num'>1.738 億</span>（原物料跳增 <span class='num'>16.8%</span>），同時給代工廠的預付款單季暴增 <span class='num'>37.7%</span>（2,200 萬 → 3,030 萬），這是為了支應下一季 NSE 財測季增 <span class='num'>14.3%</span> 的正常先期備料，不可單憑落後現金流就判定流血；但加上 <span class='num'>2.669 億</span>採購承諾（一年內 <span class='num'>2.108 億</span>），一旦 AI 需求煞車，這批備料會瞬間變成存貨跌價負擔。</li>
+<li><strong class='leadin'>另確認業外一次性項目：</strong>2027Q1 業外收入跳增至 1,030 萬含 500 萬保險理賠，新聞稿已從 Non-GAAP 獲利中扣除，這點沒作假。</li>
+</ul>
+<div class='st-source'>出處：VIAV_2026-11-05_10-Q.pdf p7、p19、p58；VIAV_2026-08-13_10-K.pdf p55、p66</div>
+<h3 class='st-subhead'><strong class='leadin'>3. 庫藏股回購真實效率：</strong>單季砸逾 <span class='num'>2 億美元</span>，每淨消滅 1 股代價高達 139～<span class='num'>195 美元</span>【結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司表面宣布 <span class='num'>5 億</span>新買回很霸氣，但 2027Q1 買在 <span class='num'>37.98 美元</span>高點、又被員工發股吃掉大半，錢燒了一堆卻幾乎沒讓股數變少。</div></div>
+<ul class='main-list detail-block'>
+<li>2027Q1 公司花 <span class='num'>1.50 億美元</span>買回 <span class='num'>395 萬股</span>（均價 <span class='num'>37.98 美元</span>，比現價 30.30 買貴 <span class='num'>25.3%</span>），同時替歸屬股票的員工代繳 <span class='num'>5,980 萬美元</span>預扣稅（本質等同在市價買回員工股票銷毀，不可與 SBC 重複扣 FCF，但確實是真金白銀現金流出），合計單季砸出 <span class='num'>2.098 億美元</span>。</li>
+<li>結果期末流通股只從 2026/6/27 的 <span class='num'>2.470 億</span>股微降至 2026/10/31 的 <span class='num'>2.459 億</span>股（淨減僅約 <span class='num'>108 萬股</span>）。</li>
+<li>換算 2027Q1 單計公開回購，每淨消滅 1 股真實成本達 <span class='num'>139.1 美元</span>；若加計員工扣稅買回，每淨消滅 1 股實耗高達 <span class='num'>194.6 美元</span>！拉長看過去五季，砸了 <span class='num'>2.647 億</span>買回與扣稅，流通股反而淨增 <span class='num'>2,290 萬股</span>（＋<span class='num'>10.3%</span>），主因是 5 月 <span class='num'>45 美元</span>增資與舊可轉債換股。</li>
+</ul>
+<div class='st-source'>出處：VIAV_2026-11-05_10-Q.pdf p6、p7、p34；VIAV_2026-08-13_10-K.pdf p114～p115</div>
+<h3 class='st-subhead'><strong class='leadin'>4. 新增營收的邊際毛利率檢驗：</strong>季增邊際毛利率微降至 <span class='num'>60.1%</span>【中性觀察】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>比去年同期毛利結構明顯改善（併入高毛利 Spirent），但跟上一季比，新多出來的營收毛利率反而略低於公司平均，證明目前獲利靠的是「規模壓低費用率」，還看不到漲價能力。</div></div>
+<ul class='main-list detail-block'>
+<li>扣掉 1,020 萬關稅退款後，2027Q1 調整後毛利為 <span class='num'>2.918 億</span>（毛利率 <span class='num'>62.2%</span>）。</li>
+<li>與去年同季比（營收 ＋<span class='num'>1.702 億</span>、扣退款毛利 ＋<span class='num'>1.119 億</span>），年增邊際毛利率達 <span class='num'>65.7%</span>，明顯優於去年 <span class='num'>60.1%</span>（受惠 Spirent 與產線規模）。</li>
+<li>但與上一季（2026Q4）比（營收 ＋2,620 萬、扣退款毛利 ＋1,580 萬），季增邊際毛利率僅 <span class='num'>60.1%</span>，反而低於上一季平均的 <span class='num'>62.3%</span>，呼應原報告「扣退款後毛利率持平、尚無漲價證據」的判斷。</li>
+</ul>
+<div class='st-source'>出處：VIAV_2026-11-04_2027Q1財報新聞稿.pdf p1、p11；VIAV_2026-11-05_10-Q.pdf p4</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <p class='lead-para'><strong class='leadin'>歷史景氣反轉對照：</strong>上一輪 2022～2024 電信寒冬，Viavi 營收從 <span class='num'>12.92 億</span>掉到 <span class='num'>10.00 億</span>（<span class='num'>－22.6%</span>），股價從 2022/1 高點 <span class='num'>18.14 美元</span>重挫至 2024/6 低點 <span class='num'>6.60 美元</span>（<span class='num'>－63.6%</span>）。</p>
+<p class='lead-para'><strong class='leadin'>重要校準：</strong>目前股價 <span class='num'>30.30 美元</span>已從 2026/4 高點 <span class='num'>60.43 美元</span>跌掉 <span class='num'>49.9%</span>，因此評估未來跌幅必須同時看「較現價跌幅」與「從高點累計跌幅」，避免重複恐慌。</p>
+<p class='lead-para'><strong class='leadin'>檢驗原報告最傷情境（<span class='num'>23.84 美元</span>，<span class='num'>－21.7%</span>）：</strong>太溫柔，實際只相當於「中度反轉」，因為它只把分母降回 <span class='num'>1.71 美元</span>、倍數給 <span class='num'>13.94 倍</span>，完全沒算進「Keysight 供貨追上搶單＋AI 產線砍單＋稅率正常化」的真實循環衝擊。</p>
+<p class='lead-para'><strong class='leadin'>程式重算三層壓力情境（以最新收盤 <span class='num'>30.30 美元</span>為基準）：</strong></p>
+<h3 class='st-subhead'><strong class='leadin'>1. 中度反轉：</strong><span class='num'>24.0 美元</span>（較現價 <span class='num'>－20.9%</span> ｜ 較高點累計 <span class='num'>－60.3%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算式：</strong>未來一年 EPS 下修 <span class='num'>18%</span> 至 <span class='num'>1.72 美元</span> × <span class='num'>13.94 倍</span>（2022 年低谷倍數）＝ <span class='num'>23.98 美元</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>2027 年 1 月底財報給的 3 月季指引落入 0.40～<span class='num'>0.45 美元</span>（打破管理層「每季季增」承諾），市場認知到 AI 成長斜率放緩，但並未出現大規模砍單。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 標準循環修正：</strong><span class='num'>18.9 美元</span>（較現價 <span class='num'>－37.7%</span> ｜ 較高點累計 <span class='num'>－68.8%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算式：</strong>未來一年 EPS 下修 <span class='num'>28%</span> 至 <span class='num'>1.51 美元</span> × <span class='num'>12.50 倍</span>（略高於防偽對手 Crane NXT <span class='num'>12 倍</span>）＝ <span class='num'>18.88 美元</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>1.6T 光模組擴產高峰不如預期＋最大對手 Keysight 2027 年初解決零件缺貨後反攻搶單壓縮毛利＋有效稅率從 <span class='num'>8.5%</span> 正常化升至 <span class='num'>14%</span>（單稅率就吃掉 <span class='num'>6%</span> 獲利），獲利與評價同步下修。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3. 戴維斯雙殺（極端尾部風險）：</strong><span class='num'>12.7 美元</span>（較現價 <span class='num'>－58.3%</span> ｜ 較高點累計 <span class='num'>－79.1%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算式：</strong>未來一年 EPS 腰斬至 <span class='num'>1.15 美元</span>（退回略高於 2026 財年 1.00 水準）× <span class='num'>11.00 倍</span>（景氣寒冬倍數）＝ <span class='num'>12.65 美元</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>雲端大廠 AI 資本支出急凍，資料中心產線測試需求重演 2022～2024 電信寒冬（NSE 營收掉逾兩成、高固定費用引發營業槓桿反噬），疊加 <span class='num'>2.669 億</span>採購承諾變庫存跌價與可轉債現金擠壓。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <h3 class='st-subhead'>1. 現在買不買（賠率與倉位態度）</h3>
+<ul class='main-list detail-block'>
+<li>上漲空間（至壓測中樞 <span class='num'>35.7 美元</span>）約 <span class='num'>+17.8%</span>；中度下跌空間（<span class='num'>24.0 美元</span>）約 <span class='num'>－20.9%</span>；標準修正下跌空間（<span class='num'>18.9 美元</span>）約 <span class='num'>－37.7%</span>。</li>
+<li><strong class='leadin'>態度：</strong>【等正常回檔小試（嚴守紅線）】。現價 <span class='num'>30.30 美元</span>賠率僅約 1 比 1，且 1 月底財報前股價單日震盪常達 <span class='num'>5%</span>～<span class='num'>10%</span>，不必急著在 30～<span class='num'>32 美元</span>追價；等正常震盪回落到 27.0～<span class='num'>29.5 美元</span>再分批小試（目標倉位 1/4～1/3），若中紅線立刻縮手，不用賭命硬扛。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 壓測後的雙軌進場區（由下往上：</strong>恐慌加碼 ＜ 壓測試單 ≤ 壓測中樞 ＜ 過熱賣）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>可觸及的試單區：</strong>27.0 ～ <span class='num'>29.5 美元</span>（對應未來一年 EPS 12.9～<span class='num'>14.1 倍</span>；離現價 30.30 僅回檔 <span class='num'>2.6%</span>～<span class='num'>10.9%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong><span class='num'>29.5 美元</span>正好貼近「2022 年歷史低谷 <span class='num'>13.94 倍</span>（<span class='num'>29.27 美元</span>）」與「財報前收盤價 <span class='num'>29.38 美元</span>」，也是原報告七五折中樞（<span class='num'>29.58 美元</span>）位置；<span class='num'>27.0 美元</span>則是單純殺倍數到 <span class='num'>12.9 倍</span>的折價位。過去一個月股價多次在 28～<span class='num'>30 美元</span>間反覆震盪，正常波動完全買得到。</li>
+<li><strong class='leadin'>倉位紀律：</strong>此區限用目標倉位的 1/4～1/3 試單，上檔到中樞 <span class='num'>35.7 美元</span>有 <span class='num'>+21%</span>～<span class='num'>+32%</span> 空間，並嚴格綁定下方 1 月底財報紅線當停損開關。</li>
+</ul>
+<li><strong class='leadin'>極端恐慌／敢加碼區（撿屍備案）：</strong>20.0 ～ <span class='num'>23.5 美元</span>（對應未來一年 EPS 9.5～<span class='num'>11.2 倍</span>；離現價跌 <span class='num'>22.4%</span>～<span class='num'>34.0%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應「中度反轉 <span class='num'>24.0 美元</span>以下」到「標準循環修正 <span class='num'>18.9 美元</span>上方」，代表市場已提前把獲利下修 <span class='num'>20%</span>～<span class='num'>28%</span> 全部定價進去。這是大盤系統性崩盤或 AI 情緒恐慌時的加碼備案，不當成首次進場前提。</li>
+</ul>
+</ul>
+<h3 class='st-subhead'>3. 兩種賣出時機</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賺錢賣（過熱分批出場區）：</strong>42.0 ～ <span class='num'>46.0 美元</span>（對應未來一年 EPS 20.0～<span class='num'>21.9 倍</span>；較現價 <span class='num'>+38.6%</span>～<span class='num'>+51.8%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>一超過 <span class='num'>20 倍</span>就開始高於同業龍頭 Keysight 與自身合理中樞，接近 2023 年失真高點 <span class='num'>22.89 倍</span>前（且 <span class='num'>45 美元</span>是 2026 年 5 月增資的大量套牢反壓區），務必分批獲利了結，不貪最後一段泡泡。</li>
+</ul>
+<li><strong class='leadin'>認錯／避險賣（早期先跑紅線，按時間順序排列，中線即減碼或走人）：</strong></li>
+<ul class='sub-list'>
+<li>1. 【2027 年 1 月底～2 月初｜2027Q2 財報】12 月季營收低於財測下限 <span class='num'>5.05 億美元</span>或調整後 EPS 低於 <span class='num'>0.50 美元</span>；或最關鍵的「3 月季（Q3）EPS 財測中間值跌破 <span class='num'>0.45 美元</span>（原報告警覺線 0.51、最傷線 0.40）」，代表管理層「每季季增」承諾破功，立刻減碼或清倉。</li>
+<li>2. 【2027 年 1 月底～2 月初｜2027Q2 10-Q】扣關稅退款後的調整後毛利率跌破 <span class='num'>61.8%</span>（跌破近四季最低），且庫存連兩季增速快過營收、存貨突破 <span class='num'>1.90 億美元</span>；或 2031 可轉債出現大額提前轉換導致美國境內現金跌破 <span class='num'>1.2 億美元</span>、被迫動用信用額度借錢。</li>
+<li>3. 【2027 年 2 月下旬｜Keysight 與 Crane NXT 財報】Keysight（約 2/22）確認 2～<span class='num'>3 億</span>遞延 AI 訂單零件補齊並發動價格競爭，或美國印鈔局／Crane NXT（約 2/9）傳出新 10 元鈔防偽技術排擠 Viavi 變色顏料。</li>
+<li>4. 【隨時｜稅務與治理】公司預告有效稅率將跳升逾 <span class='num'>14%</span>（NOL 抵稅受限或海外稅負擴大），或執行長與高管在 <span class='num'>35 美元</span>以下再度出現大額非 10b5-1 賣股、或再發股大併購。</li>
+</ul>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_VIAV_qa_v2';
+  const TOTAL_QA = 35;
+  const TICKER = 'VIAV';
+  const VAL_META = {"current": 30.44, "cheap": 33.05, "mid": 39.44, "hot": 48.06, "label": "便宜區", "note": "中樞採扣掉 2026 熱潮年四年中位數 18.79 倍；若未來一年獲利打七五折（$1.57），現價將落入合理偏貴區", "scenarios": [{"name": "最傷情境 (13.94x)", "price": "$23.84", "diff": "-21.7%", "tone": "red"}, {"name": "七五折情境 (18.79x)", "price": "$29.58", "diff": "-2.8%", "tone": "amber"}, {"name": "合理中樞 (18.79x)", "price": "$39.44", "diff": "+29.6%", "tone": "blue"}, {"name": "最好情境 (17.73x)", "price": "$40.93", "diff": "+34.5%", "tone": "green"}, {"name": "華爾街目標中位", "price": "$58.00", "diff": "+90.5%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 30.3, "panic_low": 20.0, "panic_high": 23.5, "entry_low": 27.0, "entry_high": 29.5, "mid": 35.7, "sell_low": 42.0, "sell_high": 46.0};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
