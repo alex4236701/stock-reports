@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>KLAC 投資研究閱讀儀表板｜KLA Corporation</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="AEHR.html" >AEHR — Aehr Test Systems</option><option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="APP.html" >APP — AppLovin Corporation</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="KLAC.html" selected>KLAC — KLA Corporation</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" >SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">KLAC</span>
+        <span class="co-name">KLA Corporation</span>
+        <span class="badge tone-amber" id="hdrZoneBadge">合理偏貴</span>
+        <span class="co-sub">全球晶圓檢測與量測霸主（市占過半、AI 與記憶體擴廠受惠，但中國占三成多）｜2026-12-12（含 12/12 重算合理價與反方壓測）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (9)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (27)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">基準股價（12/11 收盤）</div>
+          <div class="kpi-val">$142.10</div>
+          <div class="kpi-sub">較高點 $301.71 回檔 52.9%｜比中樞高 9.6%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（FY27 Q1）</div>
+          <div class="kpi-val">$41.36 億</div>
+          <div class="kpi-sub">年增 28.9%｜中國占 34.5%（季增 49%）</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">帳面毛利率 / 營益率</div>
+          <div class="kpi-val">61.9% / 45.0%</div>
+          <div class="kpi-sub">營益率領先對手 AMAT（35.1%）近 10%</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">22.91 倍</div>
+          <div class="kpi-sub">分母調整後 EPS $6.20（中樞 20.90 倍）</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">未出貨訂單 / 採購承諾</div>
+          <div class="kpi-val">$125.7 億 / $88.7 億</div>
+          <div class="kpi-sub">採購承諾單季暴增 48.6%（+$29 億）</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">檢測量測市占（2025）</div>
+          <div class="kpi-val">56.8%</div>
+          <div class="kpi-sub">約第二名 AMAT（11.2%）的 5.1 倍</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$142.10</span>
+            <span class="badge tone-amber" id="valZoneBadge">合理偏貴</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $142.10</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $102.73</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$129.68</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $162.35</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:53.9%">
+          <div class="pin-tag" id="valCurPinTag">現價 $142.10</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:17.3%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:55.5%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:27.2%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:17.3%">$102.73</div>
+        <div class="ruler-tick mid-tick" style="left:42.3%">▲ 中樞 $129.68</div>
+        <div class="ruler-tick" style="left:72.8%">$162.35</div>
+      </div>
+      <div class='val-note'>中樞採不含 2026 泡沫年的中位數 26.17 倍再打對手 AMAT 同樣折扣（0.7987）得 20.90 倍；若獲利打七五折，現價落入過熱區</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (16.03x)</div>
+              <div class="sc-price">$85.99</div>
+              <div class="sc-diff">-39.5%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">便宜線 (16.56x)</div>
+              <div class="sc-price">$102.73</div>
+              <div class="sc-diff">-27.7%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (20.90x)</div>
+              <div class="sc-price">$129.68</div>
+              <div class="sc-diff">-8.7%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (26.17x)</div>
+              <div class="sc-price">$178.59</div>
+              <div class="sc-diff">+25.7%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$210.00</div>
+              <div class="sc-diff">+47.8%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（不追現價 $142.10，等 $115–$125 分批試單 1/4–1/3 倉）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-11 收盤 $142.10｜已自高點 $301.71 回檔 52.9%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$90–$102</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$115–$125</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$129.68</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$162–$179+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:56.9%">
+          <div class="pin-tag" id="stCurPinTag">現價 $142.10</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:9.8%"></div>
+          <div class="r-zone r-panic" style="width:10.9%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:11.8%"></div>
+          <div class="r-zone r-cheap" style="width:9.0%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:33.5%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:25.1%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:15.2%">$90–102</div>
+        <div class="ruler-tick green-tick" style="left:36.9%">$115–125</div>
+        <div class="ruler-tick red-tick" style="left:74.9%">$162+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:45.7%">▲ 中樞 $129.68</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$90.00 – $102.00</div>
+          <div class="az-sub">14.5–16.4x｜撿屍備案（逼近中度反轉 $97.71），不一定等得到</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$115.00 – $125.00</div>
+          <div class="az-sub">18.5–20.1x｜低於壓測中樞，分批小試 1/4–1/3 倉</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$129.68</div>
+          <div class="az-sub">20.9x｜沿用原報告嚴格中樞，未重複打折</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$162.00 – $179.00</div>
+          <div class="az-sub">26.1–28.9x｜回到歷史中位數不打折區間，分批獲利了結</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$97.71</strong>
+          <span class="crash-diff">現價 -31.2%（高點 -67.6%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$81.55</strong>
+          <span class="crash-diff">現價 -42.6%（高點 -73.0%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$54.15</strong>
+          <span class="crash-diff">現價 -61.9%（高點 -82.1%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>三分之一長債（<span class='num'>$20 億</span>）透過利率交換轉成 SOFR 浮動利率，交換負債公允價值單季從 <span class='num'>$58 萬</span>暴衝至 <span class='num'>$1.66 億</span>，聯準會升息直接擴大利息支出。</li><li>12 月季財測新增 <span class='num'>$5.64 億</span>營收的 Non-GAAP 邊際毛利率滑落至 <span class='num'>61.03%</span>，顯示高價 DRAM 零件與產品組合正稀釋毛利紅利。</li><li>7–9 月均價 <span class='num'>$191.88</span> 高檔買回庫藏股，計入新發股與 RSU 代墊扣繳稅後每淨消滅 1 股實質成本高達 <span class='num'>$315.71</span>，且將未來年化 SBC 費用墊高 <span class='num'>41.4%</span> 至 <span class='num'>$4.39 億</span>。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>晶圓檢測與量測設備市占達 <span class='num'>56.8%</span>（第二名 AMAT 的 <span class='num'>5.1 倍</span>），製程控制部門利潤率達 <span class='num'>47.8%</span>，未出貨訂單達 <span class='num'>$125.7 億</span>。</li><li>AI 擴廠與製程微縮帶動需求，公司估 2027 年全球晶圓廠設備支出（WFE）逾 <span class='num'>$2,000 億</span>（年增約三成），2027 年營收成長目標逾三成。</li><li>盈餘口徑極為乾淨，Non-GAAP 並未剔除員工股票報酬（SBC），目前 GAAP 與調整後 EPS 每季僅差 <span class='num'>$0.03</span>–<span class='num'>$0.04</span>。</li><li>新加坡製造基地稅務優惠已續約至 2032 年底，搭配 OECD 側並側安全港（SBSSH）豁免資格，長期全球最低稅風險大幅緩解。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>9 月季新增 <span class='num'>$4.78 億</span>營收幾乎全靠中國（<span class='num'>+$4.69 億</span>，占比 <span class='num'>34.5%</span>），12 月季財測要求中國以外單季硬跳 <span class='num'>$6.27</span>–<span class='num'>$7.21 億</span>，面臨客戶無塵室延誤風險。</li><li>採購承諾單季暴增 <span class='num'>48.6%</span> 至 <span class='num'>$88.7 億</span>（多數 12 個月內履約）、存貨升至 <span class='num'>$40.90 億</span>，但客戶合約保有修改、延後或取消訂單的權利。</li><li>三分之一長債（<span class='num'>$20 億</span>）透過利率交換轉為浮動利率，9 月底交換負債暴增至 <span class='num'>$1.66 億</span>；加上高檔 DRAM 成本壓抑，毛利率天花板卡在 <span class='num'>62.5%</span> 左右。</li><li>美國監管雙重夾擊：國防授權法（H.R. 11244）納入 MATCH 設備管制條款，且商務部關聯企業規則暫停期將於 2027-01-10 到期。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-14</div><div class="tl-event">眾議院規則委員會重排國防授權法（盯 MATCH 設備管制條文與維修限制）</div></div><div class="tl-item"><div class="tl-date">2026-12-17</div><div class="tl-event">美光（Micron）財報（觀察記憶體廠 2027 年資本支出態度）</div></div><div class="tl-item"><div class="tl-date">2027-01-10</div><div class="tl-event">美國商務部「關聯企業管制規則」暫停到期日（2027-01-03 為本屆國會結束）</div></div><div class="tl-item"><div class="tl-date">2027-01-14</div><div class="tl-event">台積電 Q4 法說會（最大客戶，觀察 2027 資本支出與無塵室進度，估）</div></div><div class="tl-item"><div class="tl-date">2027-01-27</div><div class="tl-event">KLAC 12 月季財報（估 1/27–28；核心驗收：中國以外營收 &gt;= $33.37 億、3 月季財測 &gt;= $47 億）</div></div><div class="tl-item"><div class="tl-date">2027-01-29</div><div class="tl-event">Lasertec 財報（估）；約 2/11 AMAT 財報（估）</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>KLA 是晶圓廠的「檢驗科」，生意正旺，股價卻從 6 月高點跌掉一半多，跌的是市場願意給的倍數（股價是每股盈餘的幾倍）。第一，最新一季營收年增 <span class='num'>28.9%</span>，是好事。第二，檢測與量測設備市占 <span class='num'>56.8%</span>，第二名才 <span class='num'>11.2%</span>，護城河有數字撐，是好事。第三，中國占這一季營收 <span class='num'>34.5%</span>，國會想用法案 MATCH（逼盟國一起管晶片設備）把出口管得更緊，但 12 月 5 日有參議員說它可能拖到 2027 年；另外公司答應向供應商買的料一季多了 <span class='num'>29 億美元</span>，是壞事。景氣熱的時候不該給太高倍數，後面算合理價時應該偏保守。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>這次比兩家對手：</strong>Applied Materials（代號 AMAT）用電子束機台搶 KLA 的晶圓檢測，Lasertec（代號 6920）搶最尖端的光罩檢查。KLA 合計 3 勝 6 平 3 輸。好事：KLA 營業利益率 <span class='num'>45.0%</span>，AMAT 只有 <span class='num'>35.1%</span>。相對的壞事：AMAT 說檢測量測今年長 <span class='num'>50%</span> 以上，KLA 同類部門只長 <span class='num'>29%</span>。壞事：最尖端的光罩檢查 Lasertec 拿八成以上，KLA 還沒正式出貨。2026 年 12 月 3 日國會領袖同意推管制法案 MATCH，還沒表決，過了對 KLA 偏好事。第四階段倍數可以比 AMAT 高，但不該高太多。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>KLA 這季考得好、下一季財測也比預期高，但成長要從中國換成記憶體廠來撐。第一，9 月季多的營收幾乎全靠中國，照財測中間值，12 月季中國以外要多做 <span class='num'>6 億</span>到 <span class='num'>7 億美元</span>；12/8 國防法版本又放進管中國設備的條文，是壞事。第二，財務長 12/1 說 2027 年記憶體約占四成生意，訂單是好事，但記憶體見頂的說法已出現。第三，毛利率卡在 <span class='num'>62.5%</span> 左右，財務長說之後幾年大概在 <span class='num'>62.5%</span> 到 <span class='num'>63%</span>，是壞事。下一步算合理價時，價格要偏保守。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>重算後 KLA 還在「合理偏貴」，沒換區。現價 <span class='num'>142.10 美元</span>；便宜在 <span class='num'>102.73 美元</span>以下，中樞 <span class='num'>129.68 美元</span>，過熱在 <span class='num'>162.35 美元</span>以上。和 11/30 比，便宜線降 <span class='num'>10.6%</span>、中樞降 <span class='num'>2.6%</span>、過熱線升 <span class='num'>3.2%</span>。壓低價格的是對手 Applied Materials 跌到自己歷年倍數的八成；撐住的是分析師還在調高獲利預估。三區前提：KLA 不含泡沫年的歷年倍數中位數，再打對手同樣的折扣。目標價中位數約是一年後獲利的 <span class='num'>28 倍</span>，比中樞高三成六，如果市場的看法對，三區偏低。這是粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">1、採購承諾（公司估計已答應供應商的材料…</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">2、存貨 40.90 億，照這一季成本算…</a><a class="toc-link" href="#s1-sec-9" data-target="s1-sec-9">另外查的兩件</a><a class="toc-link" href="#s1-sec-10" data-target="s1-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>KLAC 快速看懂　第1階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：KLAC_快速看懂_第1階段_2026-11-30.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（3 條）</summary>
+          <ul><li>（查詢日 2026-11-30，股價用 2026-11-27 收盤；MATCH 法案進度查到 2026-12-08）</li><li>財年對照：KLA 會計年度從 7 月到隔年 6 月，這次用的最新一季是 2026 年 7 到 9 月（2027 會計年度第一季）。</li><li>財年對照：Applied Materials 會計年度從 11 月到隔年 10 月，這份只用它 2025 會計年度（到 2025 年 10 月）的股票報酬。</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>KLA 是晶圓廠的「檢驗科」，生意正旺，股價卻從 6 月高點跌掉一半多，跌的是市場願意給的倍數（股價是每股盈餘的幾倍）。第一，最新一季營收年增 <span class='num'>28.9%</span>，是好事。第二，檢測與量測設備市占 <span class='num'>56.8%</span>，第二名才 <span class='num'>11.2%</span>，護城河有數字撐，是好事。第三，中國占這一季營收 <span class='num'>34.5%</span>，國會想用法案 MATCH（逼盟國一起管晶片設備）把出口管得更緊，但 12 月 5 日有參議員說它可能拖到 2027 年；另外公司答應向供應商買的料一季多了 <span class='num'>29 億美元</span>，是壞事。景氣熱的時候不該給太高倍數，後面算合理價時應該偏保守。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'><strong class='leadin'>KLA Corporation（代號 KLAC）的前身是兩家老牌設備公司：</strong>1975 年開始營運的 KLA Instruments（做晶圓檢查機的公司），和 1976 年的 Tencor Instruments（做量測儀器的公司），兩家在 1997 年 4 月合併成 KLA-Tencor（合併後的舊名），後來改名 KLA。它不做蝕刻、沉積這些「動刀」的工序，專門賣檢查和量尺寸的機台。如果把晶圓廠比成醫院，Applied Materials（美國晶片設備大廠）、Lam（Lam Research，蝕刻設備大廠）這些公司是外科，KLA 是檢驗科：每做幾道工序就抽查一次，看有沒有髒東西、線寬和上下層對得準不準。</p>
+<p class='body-para'>以前市場把它當成跟著晶圓廠蓋廠潮上下的景氣循環股。2026 年上半年 AI 帶動晶圓廠拚命擴產，股價衝到 6 月 30 日收盤 <span class='num'>301.71 美元</span>的歷史高點（當天盤中最高 307.37），當時股價大約是近一年每股盈餘的 <span class='num'>82 倍</span>。接著反轉：7 月整個月跌 <span class='num'>38.7%</span>，是 KLA 有史以來最差的一個月，媒體列的原因是擔心記憶體價格見頂、中國便宜的 AI 模型讓資料中心少花錢，加上前半年漲太多。7 月 29 日財報比預期好，股價當天卻再跌 <span class='num'>10.8%</span>，因為市場覺得公司給的下一季範圍太寬，代表心裡沒底。11 月 5 日又跌 <span class='num'>13.35%</span>，那天是期中選舉民主黨大勝後，高通又給了很弱的預測，整個晶片股一起被賣。</p>
+<p class='body-para'>11 月 27 日（感恩節後只開半天）收盤 <span class='num'>140.86 美元</span>，離收盤高點跌了 <span class='num'>53.3%</span>，市值約 <span class='num'>1,835 億美元</span>，倍數降到約 <span class='num'>35 倍</span>。查詢時是台北 11/30 下午，美股還沒開盤。這一季營收卻年增 <span class='num'>28.9%</span>，生意和股價走了相反的方向，整份就在拆這個落差。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>KLA 九成營收來自半導體製程控制，光晶圓檢測就占一半；維修服務是景氣差時的底，中國這一季占三成多，是最大的變數。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>半導體製程控制是全部家當：</strong>公司分三個部門，最大的「半導體製程控制」（檢查晶圓和光罩、量尺寸的機台加售後服務）最新一季（2026/9 季）營收 <span class='num'>37.54 億美元</span>，占三個部門合計的 <span class='num'>90.8%</span>，比上一季多 <span class='num'>15%</span>。上個完整年度（2026 會計年度，到 2026/6）占 <span class='num'>90.2%</span>。KLA 基本上就是一家純做製程控制的公司。</li>
+<li><strong class='leadin'>晶圓檢測是最大引擎：</strong>晶圓檢測（在晶圓上找缺陷，例如一粒灰塵或一條斷掉的線）最新一季 <span class='num'>21.11 億</span>，占全公司營收 <span class='num'>51%</span>，比上一季多 <span class='num'>19%</span>；上個年度占 <span class='num'>48.8%</span>。實際賣的是 39xx、29xx 系列這種用強光掃描整片晶圓的機台，還有 Surfscan（檢查還沒做電路的空白晶圓）和 eDR（用電子束把缺陷放大拍照）。最大客戶台積電連續三個年度被 10-K（公司每年交給美國證管會的年報） 點名，占營收一成以上。</li>
+<li><strong class='leadin'>圖形量測是第二台引擎：</strong>這塊（量電路線寬、上下層有沒有對準，也檢查光罩，光罩像底片，把電路圖案印到晶圓上）最新一季 <span class='num'>8.62 億</span>，占 <span class='num'>21%</span>，比上一季多 <span class='num'>18%</span>。代表產品 Archer（疊對量測機）專門量上下兩層對得準不準。晶片一層疊幾十層，對歪一點點整片報廢，製程越細，這塊越重要。</li>
+<li><strong class='leadin'>維修服務是景氣差時的底：</strong>服務收入（替裝在客戶廠裡的機台保養、升級）最新一季 <span class='num'>8.51 億</span>，占 <span class='num'>20.6%</span>，比去年同季多 <span class='num'>14%</span>，機台裝得越多收越多。上一輪谷底的 2009 會計年度，機台營收掉了 <span class='num'>47.7%</span>，服務只掉 <span class='num'>6.8%</span>。這一季乘四，服務一年約 <span class='num'>34 億</span>，等於 2026 會計年度營收的 <span class='num'>25%</span>，景氣再差，這塊大概還在。</li>
+<li><strong class='leadin'>先進封裝是 AI 新口袋：</strong>先進封裝（把好幾顆晶片並排或疊起來包成一顆，AI 晶片都靠它）用的檢測機台，公司說 2026 日曆年會做到 <span class='num'>11 億美元</span>以上，成長七成以上。財報部門數字沒把這塊單獨列出來。</li>
+<li>兩個小部門，一個倒退（上面晶圓檢測、圖形量測、服務是照產品種類分，這裡是照部門分，兩種切法有重疊，所以占比加起來會超過 <span class='num'>100%</span>）：印刷電路板（PCB，電子產品裡裝零件的板子）與元件檢測部門最新一季 <span class='num'>2.42 億</span>、占 <span class='num'>5.9%</span>，和上一季持平，利潤率 <span class='num'>29.5%</span>。特殊半導體製程部門（賣蝕刻和沉積機台給做電源、射頻晶片的客戶）<span class='num'>1.39 億</span>、占 <span class='num'>3.4%</span>，比上一季少 <span class='num'>13%</span>，是唯一倒退的，公司說是出貨時間的關係。</li>
+<li><strong class='leadin'>中國突然變最大買家：</strong>照出貨地點分，最新一季中國 <span class='num'>14.26 億</span>、占 <span class='num'>34.5%</span>，比上一季多 <span class='num'>49%</span>，公司說是中國晶圓廠在買成熟製程（不是最先進那幾代）的設備。台灣占 <span class='num'>24.7%</span>，比上一季少 <span class='num'>10%</span>，原因是最先進製程客戶的擴產時間點；韓國多 <span class='num'>33%</span>，是記憶體廠在做 HBM（疊起來的高速記憶體，高階 AI 晶片旁常配）。公司預估中國在 2026/12 季回到 <span class='num'>27%</span> 到 <span class='num'>29%</span>，2027 年降到兩成出頭。中國撐了這一季，也是出口管制一收緊最先受傷的一塊。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>KLA 是晶圓廠的品管站，訂單多少看客戶一年花多少錢蓋廠，自己再強也只能多分一點；上游高階光學零件不夠，是現在出貨的瓶頸。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游是光學零件和記憶體：</strong>KLA 的機台說穿了是「超高級相機加超級電腦」，要用高階鏡頭、雷射、感測器，還要大量 DRAM（電腦裡的暫存記憶體）處理影像。法說會上公司說高階光學零件是出貨最大的瓶頸，交機平均要等約 12 個月；DRAM 今年大漲，直接墊高機台成本。</li>
+<li><strong class='leadin'>下游是全世界的晶圓廠：</strong>客戶是台積電這種代工廠、三星和 SK 海力士（SK hynix，韓國記憶體廠）這種記憶體廠，還有中國本土晶圓廠。最新一季兩家客戶分別占營收約 <span class='num'>21%</span> 和 <span class='num'>13%</span>，公司沒點名第二家。公司預估 2026/12 季賣給晶片廠的製程控制機台，代工和邏輯晶片占六成、記憶體占四成，2027 下半年記憶體可能升到六成。</li>
+<li><strong class='leadin'>比喻是生產線上的品管站：</strong>晶圓廠是一條要做幾百道工序的生產線，KLA 不決定做什麼，但少了它，工廠不知道哪裡出錯，良率（做出來能用的晶片比例）就上不去。越先進的製程越難做，品管站就要放越多。</li>
+<li><strong class='leadin'>它跟著晶圓廠蓋廠的錢走：</strong>業界把晶圓廠一年買前段設備（在晶圓上做電路的設備，不含封裝和測試）的總額叫 WFE（晶圓廠設備支出），這是 KLA 訂單的總水位。公司估 2026 日曆年約 <span class='num'>1,550 億美元</span>上下，2027 年超過 <span class='num'>2,000 億</span>；它拿到的錢 2025 年約占 WFE 的 <span class='num'>7.5%</span>，目標 2030 年 <span class='num'>9%</span>。KLA 的上限由客戶蓋廠決定，自己再強也只能多分一點。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>市占過半、部門利潤率接近五成，護城河有數字撐；但最近一年多賺主要靠出貨量變大，不是靠漲價，記憶體成本不降，毛利率就卡在 <span class='num'>61%</span> 到 <span class='num'>62%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>在哪裡跟誰打：</strong>最大戰場晶圓檢測的對手是 Applied Materials（也是設備大廠，用電子束做檢測和量測）。光罩檢查是 Lasertec（日本公司，專做極紫外光光罩的檢查機台）。量線寬的電子顯微鏡是 Hitachi High-Tech（日立旗下的量測設備公司）。先進封裝和膜厚量測是 Onto Innovation（美國量測設備公司），另有 Nova（以色列量測設備公司）、Camtek（以色列檢測設備公司）和中國的中科飛測。前四家都在 10-K 競爭段被點名，營收、利潤細節留第二階段；公開資料沒看到它們和 KLA 有合作或一起投標。</li>
+<li><strong class='leadin'>有數字證據的護城河一，市占過半：</strong>研究機構 TechInsights 的數字（日本網站 semimap 整理），2025 年全球檢測與量測設備市場約 <span class='num'>157 億美元</span>，KLA 拿 <span class='num'>56.8%</span>，Applied Materials <span class='num'>11.2%</span>，Lasertec <span class='num'>6.4%</span>。<span class='num'>56.8%</span> 除以 <span class='num'>11.2%</span> 等於 5.1，KLA 一家約是第二名的五倍。</li>
+<li><strong class='leadin'>有數字證據的護城河二，部門利潤率接近五成：</strong>製程控制部門最新一季的部門利潤（部門營收扣掉自己的成本和費用）<span class='num'>17.96 億</span>，除以部門營收 <span class='num'>37.54 億</span>等於 <span class='num'>47.8%</span>，每賣 100 元約剩 48 元。KLA 另有超過 9,100 件有效專利，未出貨訂單（客戶下單、機台還沒交）在 2026/6 底有 <span class='num'>125.7 億美元</span>，一年前只有 <span class='num'>78.6 億</span>。</li>
+<li><strong class='leadin'>公司自己說的護城河，拿第三方數字對一次：</strong>公司在 2026 年 3 月投資人日說，2025 年市占是第二名的約 <span class='num'>7 倍</span>，2021 到 2025 年多拿 <span class='num'>3.6 個百分點</span>。第三方算出來是 <span class='num'>5.1 倍</span>，比公司說的小，因為公司用的是另一家研究機構 Gartner 的分類。拆細項更清楚：量線寬的電子顯微鏡 Hitachi High-Tech 拿 <span class='num'>71.9%</span>，電子束量測 Applied Materials 拿 <span class='num'>45.1%</span>，光罩檢查 KLA <span class='num'>45.9%</span>、Lasertec <span class='num'>42.0%</span> 幾乎打平。但最尖端的極紫外光光罩檢查（用最先進曝光機同一種 13.5 奈米的光直接照光罩），第三方研究機構 GMI 估 Lasertec 拿 <span class='num'>82.6%</span>，KLA 同類機台還在早期展示（第二階段補查）。KLA 的霸主地位集中在用光學掃描找晶圓缺陷這一塊，不是每一塊都贏。</li>
+<li><strong class='leadin'>漲價能力，毛利率沒退但也沒衝：</strong>帳面毛利率（營收扣掉生產成本後剩下的比例）最近四季是 <span class='num'>61.4%</span>、<span class='num'>61.1%</span>、<span class='num'>61.4%</span>、<span class='num'>61.9%</span>（2025/12 季到 2026/9 季），沒有連續兩季下滑；公司給的 2026/12 季是 <span class='num'>61.8%</span> 上下 <span class='num'>1 個百分點</span>。和上一季比，毛利率從 <span class='num'>61.4%</span> 升到 <span class='num'>61.9%</span>：出貨量變大加 <span class='num'>0.6 個百分點</span>，產品組合加 <span class='num'>0.5 個百分點</span>，生產效率加 <span class='num'>0.3 個百分點</span>，其他成本（含關稅）扣 <span class='num'>0.9 個百分點</span>。投資人日的目標是 <span class='num'>63%</span> 到 <span class='num'>64%</span>，財務長說要到 2027 下半年才看得到，也承認已簽的訂單很難漲價，要靠新產品調價。公司沒揭露單台售價，沒辦法用實際單價驗證。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>體質很好，借款不是問題，真正要盯的是錢被應收帳款和存貨卡住。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收三年兩升一降：</strong>KLA 的會計年度到每年 6 月底。2024 會計年度營收 <span class='num'>98.12 億美元</span>，年減 <span class='num'>6.5%</span>（2023 到 2024 年那次記憶體寒冬）；2025 年 <span class='num'>121.56 億</span>，年增 <span class='num'>23.9%</span>；2026 年 <span class='num'>135.79 億</span>，年增 <span class='num'>11.7%</span>。最新一季（2027 會計年度第一季）<span class='num'>41.36 億</span>，年增 <span class='num'>28.9%</span>，公司給的下一季是 <span class='num'>47 億</span>上下 <span class='num'>2 億</span>。</li>
+<li><strong class='leadin'>利潤率一路往上：</strong>帳面毛利率三年是 <span class='num'>60.0%</span>、<span class='num'>60.9%</span>、<span class='num'>61.3%</span>，最新一季 <span class='num'>61.9%</span>。帳面營業利益率（營收扣掉成本、研發和管銷後剩下的比例）三年是 <span class='num'>34.1%</span>、<span class='num'>39.3%</span>、<span class='num'>41.7%</span>，最新一季 <span class='num'>45.0%</span>。前兩年被 PCB（印刷電路板）部門的減損壓低（2024 年 <span class='num'>2.89 億</span>、2025 年 <span class='num'>2.39 億</span>，把以前併購時記的商譽和無形資產打掉；PCB 部門是 2019 年 2 月買下以色列公司 Orbotech 來的，當時總價 <span class='num'>32.6 億美元</span>，付現金 <span class='num'>19.0 億</span>、發 <span class='num'>1,220 萬股</span>新股約 <span class='num'>13.2 億</span>，不付現），扣掉後 2024 年約 <span class='num'>37.1%</span>、2025 年約 <span class='num'>41.2%</span>，仍是一年比一年好。</li>
+<li><strong class='leadin'>部門拆開看是誰在拉：</strong>製程控制部門利潤率三年是 <span class='num'>43.1%</span>、<span class='num'>45.7%</span>、<span class='num'>44.8%</span>，最新一季 <span class='num'>47.8%</span>。PCB 部門前兩年因為減損是虧損，2026 年才轉成賺 <span class='num'>1.08 億</span>。全公司利潤率變好，一部分靠 PCB 不再減損，一部分靠製程控制這一季量大。</li>
+<li><strong class='leadin'>自由現金流沒跟上營收：</strong>自由現金流（營業現金流扣掉買廠房設備的錢；現金流量表沒有買專利等無形資產這一項）三年是 <span class='num'>30.31 億</span>、<span class='num'>37.47 億</span>、<span class='num'>37.67 億</span>。2026 年營收多 <span class='num'>11.7%</span>，自由現金流只多 <span class='num'>0.5%</span>，因為錢卡在應收帳款和存貨，光應收帳款一年就多吃掉 <span class='num'>6.42 億</span>。最新一季自由現金流 <span class='num'>13.36 億</span>，回到正常速度。</li>
+<li><strong class='leadin'>應收帳款長得比營收快，列為地雷候選：</strong>應收帳款（已出貨、客戶還沒付的錢）2026 年從 <span class='num'>22.64 億</span>長到 <span class='num'>28.89 億</span>，多了 <span class='num'>27.6%</span>，同期營收只多 <span class='num'>11.7%</span>。這還是在 KLA 把 <span class='num'>5.15 億</span>應收帳款賣給銀行提早收現之後，前一年只賣 <span class='num'>2.31 億</span>。最新一季應收帳款多 <span class='num'>6.3%</span>，比營收季增 <span class='num'>13%</span> 慢，速度緩下來了。但另有一筆一年以上才收得到的長期應收帳款，從 2026/6 的 <span class='num'>1.81 億</span>長到 <span class='num'>2.67 億</span>，多了 <span class='num'>48%</span>，財報沒說是哪個客戶、為什麼給這麼長的付款期。</li>
+<li><strong class='leadin'>現金和借款都很健康：</strong>2026/9 底現金加債券型短期投資約 <span class='num'>47.08 億</span>，另有 <span class='num'>0.33 億</span>股票型投資（財報沒寫是哪家），<span class='num'>7.86 億</span>放在海外子公司。借款是 8 檔公司債，本金合計 <span class='num'>59.5 億</span>，最早一筆 <span class='num'>8 億</span>要到 2029 年 3 月才到期。借款扣掉現金只剩約 <span class='num'>12.4 億</span>，大約一季的自由現金流就能還清，另有 <span class='num'>15 億</span>信用額度沒動用。</li>
+<li><strong class='leadin'>股利加買回幾乎把賺的錢全發回去：</strong>2026 會計年度買回 <span class='num'>22.90 億</span>、股利 <span class='num'>10.58 億</span>，合計 <span class='num'>33.48 億</span>，除以同期自由現金流 <span class='num'>37.67 億</span>等於 <span class='num'>88.9%</span>。最新一季買回加股利 <span class='num'>12.41 億</span>，除以這一季自由現金流 <span class='num'>13.36 億</span>等於 <span class='num'>92.9%</span>。流通股一年少了 <span class='num'>1.0%</span>（2025/6 底 <span class='num'>13.20 億</span>股到 2026/6 底 <span class='num'>13.07 億</span>股）。公司 7 到 9 月買回的平均價在 177 到 <span class='num'>206 美元</span>，現價 140.86 比那低兩到三成。</li>
+<li><strong class='leadin'>上一輪谷底是 2009 會計年度：</strong>金融海嘯那年營收從 <span class='num'>25.22 億</span>掉到 <span class='num'>15.20 億</span>，少了 <span class='num'>39.7%</span>；毛利率從 <span class='num'>55.0%</span> 掉到 <span class='num'>43.1%</span>，還出現營業虧損。股價從 2008 會計年度第一季高點到 2009 會計年度第二季低點跌了 <span class='num'>75.7%</span>。2022 年那一輪，股價從高點跌了約 <span class='num'>45%</span>。這次營收還在大幅成長，股價已經從收盤高點跌 <span class='num'>53.3%</span>，代表市場在提前賭景氣頂部。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>最大的看點是 AI 蓋廠潮還在加速，最大的地雷是中國和採購承諾；採購承諾要等 2027 年 1 月底的財報，中國這邊先看 12 月國防法條文有沒有放進 MATCH 法案。</div></div>
+<p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>動能一，AI 讓晶圓廠一直蓋：</strong>未出貨訂單 <span class='num'>125.7 億</span>，比一年前多六成；公司說很多全新晶圓廠要在接下來幾季開出來，2027 年 WFE（晶圓廠設備支出）超過 <span class='num'>2,000 億</span>。財務長說，投資人日的 2030 年產業假設現在看起來「非常保守」。</li>
+<li><strong class='leadin'>動能二，製程越細，檢查越多：</strong>2 奈米、HBM（疊起來的高速記憶體）和先進封裝每一代都要多做好幾道檢查。公司把 2030 年營收目標定在 <span class='num'>260 億美元</span>上下 <span class='num'>25 億</span>，是 2026 會計年度的將近兩倍。</li>
+<li><strong class='leadin'>動能三，服務和買回當底：</strong>第 1 題的服務收入一年約 <span class='num'>34 億</span>；買回讓股數每年少約 <span class='num'>1%</span>，就算獲利不長，每股盈餘每年也會多約 <span class='num'>1%</span>。</li>
+<li><strong class='leadin'>風險一，景氣循環：</strong>第 4 題的 2009 年谷底是最壞的參考。公司在法說會也說，有一家很想要機台的客戶，因為無塵室（晶圓廠裡沒有灰塵的廠房）蓋晚了收不了貨，工地和電力都可能讓訂單往後延。</li>
+<li><strong class='leadin'>風險二，中國與出口管制：</strong>中國占這一季營收 <span class='num'>34.5%</span>，細節見下面的政府決定。</li>
+<li><strong class='leadin'>風險三，成本和供應：</strong>DRAM（暫存記憶體）價格高讓毛利率很難往上，光學零件不夠讓出貨跟不上，公司自己說供應還落後。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>稀釋沒問題，控制權部分未查，客戶集中、借款與資金、重大事件三項部分有問題；最該盯的是一季多 <span class='num'>29 億美元</span>的採購承諾。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>地雷第一，稀釋（沒問題）：</strong>流通股一年少 <span class='num'>1.0%</span>；股票報酬費用（發給員工的股票，算成費用）2026 年 <span class='num'>3.10 億</span>，占營收 <span class='num'>2.3%</span>，和設備同業 Applied Materials（2025 會計年度 <span class='num'>6.68 億</span>、占營收 <span class='num'>2.4%</span>）差不多，不算高；沒有可轉債。</li>
+<li><strong class='leadin'>地雷第二，控制權與關係人交易（查過的沒問題，部分未查）：</strong>只有一種普通股，沒有創辦人超級投票權，10-K 沒寫關係人交易，這一半查過沒問題。內部人有沒有質押股票要看委託書（股東會前公司寄給股東的文件，寫董事和高管持股），這次照你的設定沒讀，這一半沒查；你叫我讀委託書就能補查。財務長 Bren Higgins、製程控制總裁 Ahmad Khan 和Brian Lorig（服務部門主管）都設了 10b5-1 計畫（事先約好時間和數量賣股，避免被說內線交易），是常見做法，賣了多少留到第三階段看。</li>
+<li><strong class='leadin'>地雷第三，客戶集中（部分有問題：</strong>客戶可以延後或取消訂單，<span class='num'>125.7 億</span>未出貨訂單可能縮水，營收會跟著往後延）</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>最新一季兩家客戶合占約 <span class='num'>34%</span>，2026 會計年度最大客戶（10-K 點名台積電）占 <span class='num'>19%</span>。台積電連續三年是最大客戶，關係穩。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>10-K 寫明客戶可以修改、延後或取消訂單，過去也曾因取消而退還訂金，所以 <span class='num'>125.7 億</span>未出貨訂單不是鐵板一塊。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 1 月底的財報，看大客戶有沒有延後拉貨。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>地雷第四，借款與資金（部分有問題：</strong>一季多答應供應商 <span class='num'>29 億</span>採購，客戶一延後拉貨，這些料和存貨可能要打折，利潤會被吃掉）</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>借款最早 2029 年才到期，現金又多。另有 <span class='num'>1.47 億</span>銀行保證，主要替海外子公司擔保海關稅款；還沒付的租約合計 <span class='num'>3.06 億</span>，每年約 <span class='num'>0.5 億</span>，這兩項金額都小。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>1、採購承諾（公司估計已答應供應商的材料、服務和設備採購，重新談或取消時實付可能少一點，有些合約有取消罰款）2026/9 底是 88.7 億，三個月前才 59.7 億，一季增加 48.6%，多數在 12 個月內要付。88.7 億比 2026 會計年度一整年的生產成本 52.55 億還多 69%。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>2、存貨 40.90 億，照這一季成本算夠用約 239 天。景氣好時這是搶料；客戶一延後拉貨，這些料和存貨就可能要打折或認列跌價損失。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 1 月底的財報和 10-Q（每季交的季報），看採購承諾和存貨有沒有繼續往上。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>地雷第五，重大事件（最近一年，加上還沒結束的舊事）（部分有問題：</strong>一件個人告公司的官司還在打，docketnexus 和 UniCourt 都查不到案情，輸了要賠多少也不知道）</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>沒有大併購，也沒有股東告公司的證券集體訴訟。查了美國國際貿易委員會（處理進口商品專利侵權的機關）的案件系統，和 Justia、CourtListener、docketnexus 三個法院網站，都沒有點名 KLA 的案子。2025 年 8 月子公司 Filmetrics（KLA 旗下的小公司）資料外洩，引來的兩件集體訴訟已結案或撤告。董事 Jason Conley 在 2026 年 11 月沒有爭取連任，看不出和經營問題有關。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>2025 年 11 月提告的 Rodriguez 案還在進行，查了 docketnexus 和 UniCourt，只看得到案由是個人財產與詐欺，細節查不到。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 1 月底的 10-Q 官司段，看公司有沒有提到這件。</p>
+            </article>
+            
+            <article id="s1-sec-9" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>政府決定一，關聯企業規則暫停中：</strong>美國商務部 2025 年 9 月訂了一條規則，被列管企業（多數是中國公司）持股五成以上的子公司也一起受出口限制。這條已定案，但 2026 年 11 月 9 日的聯邦公報宣布再暫停到 2027 年 1 月 10 日，那天就是下一個決定日。查了 10-K、10-Q 和兩次法說會，KLA 沒有算過影響，也查不到分析師的金額。10-K 只說，2026 會計年度中國營收和前一年差不多，因為本土晶圓廠多買的成熟製程設備，被出口管制擋下的先進交易抵掉了。</li>
+<li><strong class='leadin'>政府決定二，國會想把設備管制寫進國防法：</strong>法案 MATCH（要求盟國一起管制晶片設備，否則美國單方面管）會禁止在中國等國家銷售或維修最關鍵的晶片製造設備，並把中芯、華虹、長鑫、長江存儲、華為的晶圓廠列入限制。它原本只在參議院版國防授權法（國會每年都通過的國防政策法，已連續通過五十多年）的修正案裡，眾議院 7 月通過的版本沒有；據彭博 12 月 4 日報導，參議院銀行委員會主席 12 月 3 日點頭後，兩院領袖已同意把它放進最終版，在中國維修已裝好的機台改成拿到美國政府許可就能修，不是一律禁止。但同委員會的民主黨參議員 Gallego 12 月 5 日說，法案範圍太廣、要先修，今年可能來不及放進去，改到 2027 年民主黨主導的新國會再推（Politico 12 月 6 日報導）。到 12 月 8 日，最終條文還沒公布、也還沒表決。國防授權法預計年底前在這屆國會最後的會期定案，沒有固定日期；KLA 和分析師都沒算過影響，查了法說會和 ICAS、Atlantic Council（兩家美國智庫）的分析，查不到金額。</li>
+<li><strong class='leadin'>新多數黨的立場：</strong>11 月 3 日期中選舉民主黨拿下參眾兩院，2027 年 1 月就任。參議院民主黨領袖 Schumer（舒默）說會跨黨派推動政策，擋住最先進技術流向中國軍方；眾議院民主黨領袖 Jeffries（傑佛瑞斯）說國防授權法必須包含「滴水不漏」的出口管制。兩黨對中國設備管制都偏緊，換黨只會讓它更緊、查得更兇。</li>
+<li><strong class='leadin'>經營團隊，執行長在位 20 年沒有公布接班人：</strong>執行長 Rick Wallace 66 歲，2006 年 1 月接任，1988 年就進公司；財務長 Bren Higgins 56 歲，2013 年 8 月上任，最近一年沒換財務長。查了 10-K 和官網管理團隊頁，只寫有替處長級以上主管做接班規劃，執行長接班人選查不到。經驗是優點，但哪天交棒，市場會很在意接的是誰。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>KLA 是晶圓廠繞不過的品管站，市占過半，未出貨訂單 <span class='num'>125.7 億</span>，公司說 2027 年產業還要再長約三成。股價只剩高點的一半不到，倍數從約 <span class='num'>82 倍</span>降到約 <span class='num'>35 倍</span>，買到的是營收還在大幅成長的公司。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>這是景氣循環股，上一輪谷底股價跌掉七成五；蓋廠最熱的時候，公司卻一季多簽 <span class='num'>29 億</span>採購承諾，應收帳款也長得比營收快。中國占三成多，美國新國會只會管得更緊。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧是：</strong>2027 年的蓋廠潮是真的延續，還是像以前一樣在最熱的時候反轉。前者成立，現在是撿便宜；後者成立，<span class='num'>35 倍</span>還不夠便宜。下一步可以打「對手比較」，看 KLA 和 Applied Materials（晶圓檢測的最大對手）、Lasertec（光罩檢查對手）誰賺得比較好；不比對手就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">重點卡</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">三家各像什麼</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">0、挑哪兩家、在哪個戰場打</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">1、產品與技術：誰的機台比較厲害</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">2、客戶與搶單：誰在誰的地盤拿到單</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">3、成長：誰長得快</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">4、賺錢能力：每賣 100 元剩多少</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">5、財務體質與研發花多少：誰的口袋深、誰…</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">6、經營團隊與賺的錢怎麼用</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-11" data-target="s2-sec-11">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>KLAC 快速看懂　第2階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：KLAC_快速看懂_第2階段_2026-11-30.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-30，本階段沒用到股價）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card content-panel">
+              
+              <p class='lead-para'><strong class='leadin'>KLA：</strong>會計年度 7 月到隔年 6 月，這次用的最新一季是 2026 年 7 到 9 月。</p>
+<p class='body-para'><strong class='leadin'>AMAT：</strong>會計年度 11 月到隔年 10 月底，這次用的最新一季是 2026 年 7 月底到 10 月底，比 KLA 晚約一個月。</p>
+<p class='body-para'><strong class='leadin'>Lasertec：</strong>會計年度 7 月到隔年 6 月，這次用的最新一季是 2026 年 7 到 9 月，和 KLA 同一季。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>這次比兩家對手：</strong>Applied Materials（代號 AMAT）用電子束機台搶 KLA 的晶圓檢測，Lasertec（代號 6920）搶最尖端的光罩檢查。KLA 合計 3 勝 6 平 3 輸。好事：KLA 營業利益率 <span class='num'>45.0%</span>，AMAT 只有 <span class='num'>35.1%</span>。相對的壞事：AMAT 說檢測量測今年長 <span class='num'>50%</span> 以上，KLA 同類部門只長 <span class='num'>29%</span>。壞事：最尖端的光罩檢查 Lasertec 拿八成以上，KLA 還沒正式出貨。2026 年 12 月 3 日國會領袖同意推管制法案 MATCH，還沒表決，過了對 KLA 偏好事。第四階段倍數可以比 AMAT 高，但不該高太多。</p>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'></div><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>KLA（代號 KLAC）像全國最大的連鎖健檢中心：</strong>什麼都驗，客人最多，賺得也最多。Applied Materials（代號 AMAT）像一家綜合醫院，本業是開刀，順便開了檢驗科，靠開刀病人多，把檢驗科越做越大。Lasertec（沒在美國上市，東京上市代號 6920）像只看一種病的專科名醫：只檢查光罩（把電路圖印到晶圓上的「底片」），最先進的那一種幾乎只有它看得了。比下來，KLA 贏在賺錢能力和整體市占，輸在 Applied Materials 長得比它快，以及最尖端的光罩檢查落後 Lasertec。</div></div>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>0、挑哪兩家、在哪個戰場打</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>先找戰場：</strong>照第一階段第 1 題，KLA 最新一季（2026/9 季）晶圓檢測占營收 <span class='num'>51%</span>，圖形量測（量線寬、對準，也包括檢查光罩）占 <span class='num'>21%</span>，服務占 <span class='num'>20.6%</span>。服務是替自己裝在客戶廠裡的機台保養，搶的是客戶自己的維修部門和第三方維修商，不是另一家設備商，所以這次比前兩個戰場，一個戰場挑一家。</li>
+<li><strong class='leadin'>Applied Materials 在最大戰場晶圓檢測打：</strong>Applied Materials（美國晶片設備商）主業是在晶圓上長薄膜、蝕刻這些「動刀」的機台，但也賣用電子束檢查晶圓的機台。電子束機台像一台大型電子顯微鏡。它不用燈光，而是把電子聚成極細的一條打在晶圓上，再把彈回來的訊號一點一點拼成照片。電子比光細得多，所以看得到更小的缺陷。但它像拿細筆一點一點描，光學機台則像相機一次拍一大片，所以電子束慢很多。工廠通常先用光學機台把整片晶圓快速掃一遍，再用電子束去可疑的地方仔細看。這塊占 AMAT 營收多少，公司沒揭露；執行長把「檢測與量測」列為今年跑贏產業的理由之一，第三方研究機構 TechInsights 統計 2025 年整個檢測量測市場，它排第二（KLA <span class='num'>56.8%</span>、AMAT <span class='num'>11.2%</span>、Lasertec <span class='num'>6.4%</span>），所以算對手。它代表「比你大、口袋深」的威脅。</li>
+<li><strong class='leadin'>Lasertec 在圖形量測裡的光罩檢查打：</strong>Lasertec（代號 6920，東京上市的日本公司）半導體設備占上個年度營收 <span class='num'>72.9%</span>，其中約九成是光罩檢查機台，這就是它的主業。它代表「技術路線不同、在最尖端領先」的威脅。</li>
+<li><strong class='leadin'>兩家的期間怎麼對：</strong>Lasertec 的會計年度和 KLA 一樣是 7 月到隔年 6 月，最新一季都是 2026 年 7 到 9 月，同一季直接比；它用日本會計準則，數字照日圓寫，只有研發金額用公司自己的匯率（<span class='num'>1 美元</span>兌 150 日圓）換一次。AMAT 的會計年度到 10 月底，最新一季是 2026/7/27 到 10/25，比 KLA 晚約一個月。</li>
+<li><strong class='leadin'>這次沒比的對手：</strong>Hitachi High-Tech（日立旗下的量測設備公司）沒有單獨上市，查了半導體產業資料網站 semimap，財務數字查不到。Onto Innovation（美國量測設備公司）主戰場是先進封裝（把多顆晶片疊在一起或並排包成一顆），KLA 自己這塊生意公司說 2026 日曆年 <span class='num'>11 億美元</span>以上，約占一年營收 <span class='num'>8%</span>，不是 KLA 的主戰場，所以不比。ASML（荷蘭曝光機大廠）的電子束檢測不是主業，只當參照。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>1、產品與技術：誰的機台比較厲害</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>KLA 的老本行光學檢測沒人追得上，但製程越先進，電子束和極紫外光光罩檢查越重要，這兩塊 KLA 都不是第一。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>KLA 光學掃描一家獨大：</strong>第一階段查過，KLA 主力是用強光掃描整片晶圓的 39xx、29xx 系列。TechInsights 算整個檢測量測市場 2025 年的營收，KLA 市占 <span class='num'>56.8%</span>，第二名 AMAT <span class='num'>11.2%</span>，第三名 Lasertec <span class='num'>6.4%</span>。KLA 能遙遙領先，是因為晶圓廠每做完一層都要用光學機台快速掃一遍，這是最大的一塊，而 KLA 幾乎包了。KLA 投資人日引另一家研究機構 Gartner 的數字，2024 年 KLA 在製程控制市場市占 <span class='num'>56.5%</span>，是最近對手的 <span class='num'>6.5 倍</span>。</li>
+<li><strong class='leadin'>AMAT 電子束是第一名：</strong>AMAT 在法說會講稿說它的電子束檢測是第一名，問答時說是最近對手的兩倍，這是公司說法。第三方數字證實它是第一，但沒到兩倍；第三方算的是電子束量測，和公司說的電子束檢測範圍不完全一樣：TechInsights 統計 2025 年約 <span class='num'>13 億美元</span>的電子束量測，AMAT 拿 <span class='num'>45.1%</span>，第二名 ASML（荷蘭曝光機大廠）<span class='num'>35.6%</span>，KLA <span class='num'>18.8%</span> 排第三。AMAT 是第二名的 <span class='num'>1.27 倍</span>。KLA 自己的電子束生意 2025 年約 <span class='num'>4 億美元</span>，執行長在 2026 年 7 月的法說會也說，電子束是 KLA「市占比較低的市場」。AMAT 最近還推出 VeritySEM 20（AMAT 新一代量線寬的電子顯微鏡）。</li>
+<li><strong class='leadin'>Lasertec 用曝光同一種光照光罩：</strong>極紫外光（EUV，波長 13.5 奈米的光，最先進的曝光機用它把電路印上晶圓）光罩上的某些缺陷，用一般深紫外光（DUV）檢查看不到。Lasertec 的 ACTIS（它的極紫外光光罩檢查機台）直接用 13.5 奈米的光照光罩，2019 年推出全球第一台。第三方研究機構 GMI 估 2025 年極紫外光光罩檢查市場 <span class='num'>11.5 億美元</span>，Lasertec 拿 <span class='num'>82.6%</span> 排第一，KLA 約 <span class='num'>10.7%</span> 第二（GMI 寫兩家合計 <span class='num'>93.3%</span>），第三到第五名合計只有 <span class='num'>3.0%</span>，GMI 沒列個別。Lasertec 第一，是因為它從 2019 年起就是唯一在賣這種機台的公司。KLA 2026 年 3 月投資人日的簡報寫，它同類的 Actinic 7xx（用極紫外光照光罩的檢查機台）還在「早期展示」，也就是還沒正式出貨，今年推出的是 TeraBeam 8xx（改用電子束照光罩的機台）。把舊式光罩和修補機台也算進去，TechInsights 算 2025 年約 <span class='num'>22 億美元</span>的光罩檢查與修補，KLA <span class='num'>45.9%</span>、Lasertec <span class='num'>42.0%</span>、Zeiss（德國光學大廠）<span class='num'>10.1%</span>，前兩名幾乎打平。</li>
+<li><strong class='leadin'>專利官司雙向查過，都沒有：</strong>KLA 的 10-K、10-Q 沒提到兩家，AMAT 的 10-K、10-Q 和 Lasertec 的有價證券報告書（日本的年報）也沒提到 KLA。網路搜了美國國際貿易委員會的專利調查資料庫和法院案件網站，加三家名字，也沒找到。AMAT 自己的官司是 Mattson（美國晶片設備商）告它偷營業秘密，和 KLA 無關。</li>
+<li><strong class='leadin'>判決：</strong>對 AMAT 贏，最大的光學檢測遙遙領先，AMAT 只在比較小的電子束這塊較強。對 Lasertec 輸，最尖端的極紫外光光罩檢查，對手 2019 年就推出，KLA 還在展示。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>2、客戶與搶單：誰在誰的地盤拿到單</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>沒有證據顯示大客戶把 KLA 換掉，但兩家對手都在 KLA 地盤的邊界拿單，KLA 說的「市占只會增加」要等 2027 年的數字驗證；MATCH 法案如果過了，非美國對手賣進 KLA 被擋的中國晶圓廠的路會變窄，但法案還沒表決，KLA 在中國的維修生意也要看許可怎麼發。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>KLA 守著老客戶：</strong>第一階段查過，最新一季兩家客戶占營收 <span class='num'>21%</span>、<span class='num'>13%</span>，未出貨訂單 <span class='num'>125.7 億美元</span>。2026 年 7 月法說會被問到競爭有沒有變，執行長說「沒有」；財務長卻也承認，有些對手能出貨到 KLA 被出口管制擋住的中國晶圓廠，「有一些市占移動」，但他沒點名是哪家。AMAT 也是美國公司，受同樣的美國管制，所以比較可能是日本、荷蘭或中國本土廠商，這是推論。2026 年 12 月 3 日，據彭博報導，國會兩院領袖同意把 MATCH 法案放進 2027 會計年度國防授權法最終版。這個法案要日本、荷蘭等盟國跟美國一樣限制賣晶片設備給中國，盟國不跟就由美國單方面擴大管制；替中國客戶維修，據報放寬成申請許可就能做。到 12 月 8 日最終條文還沒公布，兩院也還沒表決。</li>
+<li><strong class='leadin'>AMAT 用研發中心把大客戶綁更早：</strong>AMAT 花 <span class='num'>50 億美元</span>蓋的研發實驗廠 EPIC（和客戶一起開發新製程）2026 年 10 月啟用，台積電、Intel、三星、記憶體大廠 SK 海力士、美光是創始夥伴，一起開發新製程。公司也在法說會說，最大客戶開始給它滾動八季的預測，也就是每季更新未來兩年要買多少機台，讓 AMAT 先排產能。KLA 不在夥伴名單裡。客戶集中和 KLA 差不多，前三季兩家客戶占 <span class='num'>20%</span>、<span class='num'>14%</span>。中國占 AMAT 最新一季營收 <span class='num'>25%</span>。</li>
+<li><strong class='leadin'>Lasertec 正在搶進晶圓廠：</strong>ACTIS 以前主要賣給做光罩的工廠，新機型 A200HiT（ACTIS 系列的新款）主要賣給先進邏輯晶片廠。Lasertec 說這些晶圓廠還沒評估完，就先給了多筆重複訂單的預測，晶圓廠的訂單也長得比光罩廠快。KLA 在晶圓廠裡賣的是光罩檢查產品 Teron SL 系列（給晶圓廠定期檢查光罩），查的是光罩上的微粒，兩家開始在同一個地方賣機台。Lasertec 客戶還要先付錢：前受金（客戶先付的訂金）9 月底 <span class='num'>870.75 億</span>日圓，三個月幾乎翻倍，ACTIS 的交期已拉長到約一年半。但 Lasertec 客戶很集中，台積電、Intel、三星各占約兩成，三家合計 <span class='num'>62.3%</span>。</li>
+<li><strong class='leadin'>判決：</strong>對 AMAT 平手，KLA 整體市占還在、未出貨訂單多；AMAT 在中國和電子束拿到單，又用研發中心把大客戶綁得更早。對 Lasertec 平手，KLA 客戶分散得多；Lasertec 客戶願意先付錢、排一年半，綁得更緊，還在搶 KLA 的晶圓廠生意。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>3、成長：誰長得快</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>KLA 輸給 AMAT 的是速度，不是方向；Lasertec 的訂單一年多後才會變成營收，那時才看得出它搶走多少。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>KLA 這一季加速：</strong>製程控制部門（第一階段說占營收九成）最新一季年增 <span class='num'>29%</span>，其中晶圓檢測年增 <span class='num'>37%</span>、圖形量測年增 <span class='num'>29%</span>。全公司年增 <span class='num'>28.9%</span>。公司給的 12 月季營收 <span class='num'>47 億美元</span>，比去年同季多 <span class='num'>42.5%</span>。</li>
+<li><strong class='leadin'>AMAT 長得更快：</strong>最新一季全公司營收年增 <span class='num'>53%</span>，賣機台的半導體設備部門年增 <span class='num'>64%</span>。檢測與量測這塊，公司說 2026 日曆年會長 <span class='num'>50%</span> 以上，但沒給金額。下一季 AMAT 預估營收 <span class='num'>111 億美元</span>，年增 <span class='num'>58%</span>；不過那一季有 14 週、平常是 13 週，照週數平均扣掉，大約年增 <span class='num'>47%</span>。AMAT 也說 2027 年整個產業買設備的錢會多三成以上。</li>
+<li><strong class='leadin'>Lasertec 營收在谷底、訂單在暴衝：</strong>最新一季營收 <span class='num'>403.69 億</span>日圓，年減 <span class='num'>25.5%</span>，半導體設備年減 <span class='num'>42.9%</span>。原因是前一個年度訂單只有 <span class='num'>1,052 億</span>日圓，機台從接單到認列營收要一年多。上個年度訂單回到 <span class='num'>2,375 億</span>日圓，多了 <span class='num'>125.7%</span>；這個年度的訂單預估上修到 4,000 到 <span class='num'>5,000 億</span>日圓，比原本多 <span class='num'>1,000 億</span>。營收預估 <span class='num'>2,900 億</span>日圓，年增 <span class='num'>25.8%</span>。</li>
+<li><strong class='leadin'>判決：</strong>對 AMAT 輸。AMAT 的檢測量測也包含量測，所以拿 KLA 整個製程控制部門比較接近：AMAT 說的成長 <span class='num'>50%</span> 以上，是 KLA 製程控制 <span class='num'>29%</span> 的 <span class='num'>1.7 倍</span>以上；只比晶圓檢測，KLA 長 <span class='num'>37%</span>，AMAT 仍快。AMAT 的是 2026 日曆年預估，KLA 的是一季實際數，期間不同，只當方向參考。對 Lasertec 平手，KLA 現在的營收成長大勝，Lasertec 的訂單成長大勝。</li>
+<li><strong class='leadin'>下一個檢查點：</strong>KLA 和 Lasertec 都在 2027 年 1 月底前後公布，AMAT 約在 2 月中。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>4、賺錢能力：每賣 100 元剩多少</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>KLA 是三家裡最會賺的，這是它能值比對手更高倍數的主要理由。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>KLA 最會賺：</strong>第一階段算過，KLA 最新一季帳面毛利率（營收扣掉生產成本後剩下的比例）<span class='num'>61.9%</span>，帳面營業利益率（再扣掉研發和管銷後剩下的比例）<span class='num'>45.0%</span>；製程控制部門利潤率 <span class='num'>47.8%</span>。</li>
+<li><strong class='leadin'>AMAT 差一截：</strong>最新一季帳面毛利率 <span class='num'>50.4%</span>、營業利益率 <span class='num'>35.1%</span>。全年營業利益率 <span class='num'>32.2%</span>；2 月和美國商務部和解一件出口管制調查，付了 <span class='num'>2.53 億美元</span>，扣掉這筆約 <span class='num'>32.9%</span>。同戰場的檢測量測沒有單獨的利潤率，只能拿整個半導體設備部門比：部門營業利益率 <span class='num'>38.8%</span>。兩家的部門利潤都已扣掉研發和管銷，口徑接近，KLA 高約 <span class='num'>9 個百分點</span>。</li>
+<li><strong class='leadin'>Lasertec 本來很接近，這季掉下來：</strong>日本會計準則，最新一季毛利率 <span class='num'>59.5%</span>、營業利益率 <span class='num'>39.1%</span>；上個年度是 <span class='num'>59.2%</span>、<span class='num'>45.7%</span>，營業利益率還高過 KLA 同年度的 <span class='num'>41.7%</span>。這季掉下來，一是研發費年增 <span class='num'>56%</span>，二是一批改良後的 MATRICS（用深紫外光檢查光罩的機台）要以低利潤認列。公司說是一次性，這個年度營業利益率目標 <span class='num'>43.1%</span>。</li>
+<li><strong class='leadin'>判決：</strong>對 AMAT 贏，毛利率高 <span class='num'>11.5 個百分點</span>。對 Lasertec 平手，KLA 兩個期間的毛利率都比較高（最新一季 <span class='num'>61.9%</span> 對 <span class='num'>59.5%</span>，上個年度 <span class='num'>61.3%</span> 對 <span class='num'>59.2%</span>），營業利益率最新一季 KLA 高、上個年度 Lasertec 高。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少：誰的口袋深、誰敢花錢研發</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>KLA 不缺錢，真正的差距是研發規模；對 AMAT 它是小的那一方，對 Lasertec 它是大的那一方。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>KLA 不缺錢：</strong>第一階段查過，借款扣掉現金只剩約 <span class='num'>12.4 億美元</span>，大約一季的自由現金流（營業賺進的現金扣掉買廠房設備的錢）就能還清。2026 會計年度自由現金流占營收 <span class='num'>27.7%</span>。研發 <span class='num'>15.32 億美元</span>，占營收 <span class='num'>11.3%</span>。股票獎勵費用占營收 <span class='num'>2.3%</span>，流通股一年少 <span class='num'>1.0%</span>。</li>
+<li><strong class='leadin'>AMAT 口袋最深：</strong>現金加短期投資 <span class='num'>93.39 億美元</span>，借款 <span class='num'>65.32 億</span>，淨現金約 <span class='num'>28 億</span>。自由現金流占營收 <span class='num'>18.0%</span>，比 KLA 低，因為它正在花錢蓋研發中心，資本支出占營收 <span class='num'>7.8%</span>。研發 <span class='num'>41.84 億美元</span>、占 <span class='num'>12.1%</span>，金額是 KLA 的 <span class='num'>2.7 倍</span>。股票獎勵占 <span class='num'>2.1%</span>，稀釋股數一年少 <span class='num'>1.1%</span>。</li>
+<li><strong class='leadin'>Lasertec 沒借錢但研發小：</strong>現金 <span class='num'>1,107.68 億</span>日圓，沒有借款。上個年度自由現金流 <span class='num'>467.49 億</span>日圓、占營收 <span class='num'>20.3%</span>。研發 <span class='num'>162.92 億</span>日圓，占營收 <span class='num'>7.1%</span>。用公司的匯率換算約 <span class='num'>1.09 億美元</span>，KLA 是它的 <span class='num'>14 倍</span>。股票獎勵費用公司沒單獨揭露；最新一季平均股數比去年同季少 <span class='num'>0.5%</span>。</li>
+<li><strong class='leadin'>季底到今天有沒有發債、增資：</strong>查了 SEC 申報（KLA 9 月底到 12 月 8 日、AMAT 10 月底到 12 月 8 日），兩家都沒有發債或增資的說明書；KLA 11 月 6 日登記 1,770,364 股給員工認股計畫用，約占流通股 <span class='num'>0.14%</span>，是員工福利，不是對外募資。Lasertec 本來就沒借款，12 月 5 日查日本交易所公告只看到大股東持股變動，沒有發債或增資。</li>
+<li><strong class='leadin'>期間提醒：</strong>AMAT 的年度到 2026 年 10 月，另外兩家到 2026 年 6 月。</li>
+<li><strong class='leadin'>判決：</strong>對 AMAT 平手，KLA 把營收變成現金的能力較好，AMAT 有淨現金、研發金額是 KLA 的 <span class='num'>2.7 倍</span>。對 Lasertec 贏，研發金額 <span class='num'>14 倍</span>，在技術賽跑裡差距太大；KLA 雖有淨借款，但一季現金流就還得完。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>AMAT 的執行長最懂 KLA 的生意，又願意砸錢；KLA 最大的經營風險不是現在做錯什麼，而是接班沒人知道。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>KLA 老將掌舵、錢發回股東：</strong>第一階段查過，執行長 Wallace 2006 年接任、66 歲，沒公布接班人；2026 會計年度買回加股利占自由現金流 <span class='num'>88.9%</span>。</li>
+<li><strong class='leadin'>AMAT 執行長是 KLA 出身：</strong>執行長 Dickerson 2013 年 9 月接任，10-K 寫他 68 歲；他在 KLA-Tencor（KLA 2019 年以前的公司名）待了 18 年，做到總裁兼營運長。AMAT 現任法務長也是 KLA 前法務長。10-K 高管名單沒寫接班人。錢的去處：上個年度買回加股利占自由現金流 <span class='num'>76.6%</span>，另外蓋 <span class='num'>50 億美元</span>研發中心，還在 2026 年 10 月 26 日簽約，把 Besi（荷蘭封裝設備商）的持股加到約兩成，金額沒公布，要等美國反壟斷審查期滿才交割，押未來的比重比 KLA 大。</li>
+<li><strong class='leadin'>Lasertec 已經完成交棒：</strong>2024 年 7 月由 1977 年出生的仙洞田哲也接任社長兼執行長，前任岡林理從 2009 年當社長到 2024 年，現在是會長。公司 1960 年創立，現任董事名單裡沒有創辦人。上個年度股利加買回占自由現金流 <span class='num'>92.3%</span>。</li>
+<li><strong class='leadin'>投票權：</strong>KLA、AMAT 都只有一種普通股（委託書照規定沒讀）；Lasertec 有價證券報告書也只列普通股。</li>
+<li><strong class='leadin'>判決：</strong>對 AMAT 平手，兩家都是老將長期掌舵、沒公布接班人；KLA 發回股東多，AMAT 押未來多。對 Lasertec 輸，對手已經完成世代交替，KLA 二十年的執行長哪天交棒、交給誰還是未知數。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏的第一點：</strong>賺錢能力。KLA 毛利率 <span class='num'>61.9%</span>，AMAT <span class='num'>50.4%</span>。每賣 100 元，KLA 多剩約 11 元。</li>
+<li><strong class='leadin'>贏的第二點：</strong>檢測量測整體的規模。TechInsights 算 2025 年整個檢測量測市場，KLA <span class='num'>56.8%</span>，是第二名 AMAT <span class='num'>11.2%</span> 的 <span class='num'>5 倍</span>；研發 <span class='num'>15.32 億美元</span>是 Lasertec 的 <span class='num'>14 倍</span>，但只有 AMAT <span class='num'>41.84 億</span>的約 <span class='num'>37%</span>。</li>
+<li><strong class='leadin'>輸的第一點：</strong>最尖端的極紫外光光罩檢查，Lasertec 拿八成以上，KLA 還在展示。</li>
+<li><strong class='leadin'>輸的第二點：</strong>同戰場成長慢。AMAT 檢測量測今年長 <span class='num'>50%</span> 以上，KLA 製程控制最新一季長 <span class='num'>29%</span>。</li>
+<li><strong class='leadin'>總分：</strong>對 AMAT 2 勝 3 平 1 輸，對 Lasertec 1 勝 3 平 2 輸，合計 3 勝 6 平 3 輸。KLA 還是檢測業的老大，但兩家對手都在它地盤邊界長得比它快；是多出來的市場，還是從 KLA 手上拿走的，要等 2027 年的數字。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（用的人越多越好用）：</strong>三家都判弱，設備是一台一台賣給工廠，前面六題沒有這類證據。</p>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong>KLA 強，台積電連續三年是最大客戶、上一輪谷底服務收入只掉 <span class='num'>6.8%</span>；Lasertec 強，客戶寧可先付訂金、排一年半也要買；AMAT 中，研發中心和八季預測把客戶綁早，但這是公司說法，檢測量測市占也只有 <span class='num'>11.2%</span>。</p>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong>KLA 強，檢測量測市占過半、研發 <span class='num'>15 億美元</span>；AMAT 強，靠整家公司 <span class='num'>344 億美元</span>營收和 <span class='num'>42 億美元</span>研發撐腰；Lasertec 弱，研發只有 KLA 的十四分之一。</p>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、技術）：</strong>KLA 強，有效專利超過 9,100 件、光學檢測市占過半；Lasertec 強，極紫外光光罩檢查第三方算它 <span class='num'>82.6%</span>；AMAT 中，「電子束第一、是對手兩倍」主要是公司自己說的。</p>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住比 AMAT 高倍數的：</strong>賺錢能力（第 4 題）、規模優勢和轉換成本（護城河）。KLA 的倍數不該比 AMAT 低。</li>
+<li><strong class='leadin'>該打折的：</strong>成長（第 3 題）輸 AMAT，倍數不該比 AMAT 高太多；極紫外光光罩檢查落後 Lasertec（第 1 題），圖形量測這塊的長期成長要保守估。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>第一階段只看到光罩檢查 <span class='num'>45.9%</span> 對 <span class='num'>42.0%</span> 打平，沒看到最尖端那塊 Lasertec 拿八成以上，而且它正從光罩廠走進晶圓廠，碰到 KLA 在晶圓廠裡定期檢查光罩的生意。KLA 沒單獨揭露光罩檢查的營收，所以影響多大查不到。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>國防授權法最終條文和兩院表決（預計 2026 年 12 月中）：</strong>看 MATCH 法案有沒有留在裡面、盟國要多久跟進、替中國客戶維修要不要申請許可。</li>
+<li><strong class='leadin'>Lasertec ACTIS A200HiT 在邏輯晶圓廠的評估結果：</strong>Lasertec 在 2026 年 11 月法說會說，約 2026 年底到 2027 年初評估完，看評估完有沒有變成正式訂單；Lasertec 下次財報約 2027 年 1 月底。</li>
+<li><strong class='leadin'>AMAT 檢測量測和中國的成長：</strong>AMAT 下次財報預計 2027 年 2 月中。</li>
+<li>KLA 自己的極紫外光光罩檢查產品 Actinic 7xx 什麼時候從展示變成出貨：沒有固定日期，看 KLA 法說會或投資人日。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-11" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>KLA 是三家裡最會賺錢的，光學檢測市占過半，研發金額是 Lasertec 的 <span class='num'>14 倍</span>；AMAT 和 Lasertec 長得快，是因為整個產業在擴張，大家都在多拿，不代表 KLA 少拿。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>AMAT 的執行長在 KLA 待了 18 年，現在用電子束和研發中心從旁邊包抄；Lasertec 的極紫外光光罩檢查機台比 KLA 早推出好幾年，還在走進晶圓廠。老大最怕的就是兩邊同時被削。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧是：</strong>對手的成長是多出來的市場，還是從 KLA 手上拿走的。下一個答案在 2027 年 1 月底 KLA 的財報，看製程控制部門成長有沒有追上 AMAT；同一時間 Lasertec 的 ACTIS 評估結果也會出來。下一步可以打「繼續看最新一季財報」，拆 KLA 9 月季的細節和 11 月股價大起大落的原因。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、9 月季多出來的營收靠中國，12 月…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、接下來靠記憶體廠，記憶體會不會先熄火…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、營收衝了，毛利率為什麼不動？</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>KLAC 快速看懂　第3階段：最新一季財報與法說會</h1>
+          <div class="source-chip">來源：KLAC_快速看懂_第3階段_2026-11-30.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-09，股價用 2026-12-08 收盤）</li><li>財年對照：KLA 的會計年度從每年 7 月到隔年 6 月；這次用的最新一季是 2026 年 7 到 9 月（2027 會計年度第一季）。</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>KLA 這季考得好、下一季財測也比預期高，但成長要從中國換成記憶體廠來撐。第一，9 月季多的營收幾乎全靠中國，照財測中間值，12 月季中國以外要多做 <span class='num'>6 億</span>到 <span class='num'>7 億美元</span>；12/8 國防法版本又放進管中國設備的條文，是壞事。第二，財務長 12/1 說 2027 年記憶體約占四成生意，訂單是好事，但記憶體見頂的說法已出現。第三，毛利率卡在 <span class='num'>62.5%</span> 左右，財務長說之後幾年大概在 <span class='num'>62.5%</span> 到 <span class='num'>63%</span>，是壞事。下一步算合理價時，價格要偏保守。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>財報超標、下一季財測比市場預期高約 <span class='num'>5%</span>，分析師也把獲利預估往上調，股價卻從財報前到 12/8 跌了 <span class='num'>12.0%</span>，市場在怕什麼？怕的主要是整個晶片類股，不是這份財報：同期費城半導體指數（追蹤美國主要晶片股的指數）跌 <span class='num'>23.5%</span>，KLA 少跌約 <span class='num'>11.5 個百分點</span>；但同期標普 500（美國 500 家大公司的股價指數）只跌 <span class='num'>6.3%</span>，KLA 輸給大盤。</p>
+<p class='body-para'>這次公布的是 2027 會計年度第一季，也就是 2026 年 7 到 9 月，10/28 美股收盤後公布。隔天 KLA 收 <span class='num'>167.43 美元</span>、漲 <span class='num'>5.45%</span>；同一天標普 500 跌 <span class='num'>0.30%</span>，費城半導體指數跌 <span class='num'>1.42%</span>，市場當天是買單的。</p>
+<p class='body-para'>之後一個多月，KLA 沒有發債、增資或改財測，公司的新消息只有 11/20 新加坡新廠房啟用，和 12/1 財務長在一場投資銀行辦的研討會上補充 2027 年的說法（第 2、3 題）。期間大漲大跌的日子，媒體多半歸因於整個晶片類股；11/24 那天則是記憶體見頂的說法，直接碰到 KLA 的接棒故事（第 2 題）。</p>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、9 月季多出來的營收靠中國，12 月季換誰扛？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>這季比上一季多的營收幾乎都來自中國，公司自己說中國占比接下來會降；12 月季要靠中國以外多做 <span class='num'>6 億</span>到 <span class='num'>7 億美元</span>，這是下一份財報最重要的檢查點。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>這季多出來的都是中國的：</strong>9 月季營收（賣產品和服務認列的收入）<span class='num'>41.36 億美元</span>，比上一季多 <span class='num'>4.78 億</span>。其中中國多 <span class='num'>4.69 億</span>、季增 <span class='num'>49%</span>，中國以外只多約 <span class='num'>940 萬美元</span>。公司說中國買的是成熟製程（不是最先進那幾代）的設備。</li>
+<li><strong class='leadin'>最先進的客戶在等廠房：</strong>台灣營收比上一季少 <span class='num'>10%</span>，北美少 <span class='num'>6%</span>，10-Q（每季交給美國證管會的季報）說是最先進製程客戶擴廠和交機的時間點。執行長 Wallace 在法說會說，有「幾家客戶」的廠房還沒準備好，舉了一家客戶無塵室（晶圓廠裡沒有灰塵的廠房）延誤的例子，但沒說是誰、延後多少錢，這是閃避。財務長 Higgins 12/1 說，有些 2026 年因為缺零件出不了的機台，會在 2027 年出。</li>
+<li><strong class='leadin'>12 月季中國以外要大跳一步：</strong>公司給的 12 月季營收財測（公司自己給的預測）是 <span class='num'>47 億</span>上下 <span class='num'>2 億</span>，財務長說 2026 日曆年中國占營收 <span class='num'>27%</span> 到 <span class='num'>29%</span>，所以 12 月季也會回到這個範圍（9 月季是 <span class='num'>34.5%</span>）。照財測中間值粗算，中國以外要做到 <span class='num'>33.37 億</span>到 <span class='num'>34.31 億</span>，比 9 月季的 <span class='num'>27.10 億</span>多 <span class='num'>6.27 億</span>到 <span class='num'>7.21 億</span>，一季多兩成以上；照財測上下限算，要多 <span class='num'>4.85 億</span>到 <span class='num'>8.67 億</span>。</li>
+<li><strong class='leadin'>誰來補，公司只講了記憶體：</strong>公司說 12 月季賣給晶片廠的製程控制機台（檢查和量測晶片有沒有做好的機台），記憶體廠的比重從四分之一多拉到四成。其餘的增加由哪些客戶補，公司沒說。</li>
+<li><strong class='leadin'>問答閃避的：</strong>分析師問 12 月季財測是不是被零件供應卡住，財務長沒算差多少，只說 2026 這一整年，零件夠的話「絕對可以出更多」，需求跑在供應前面。</li>
+<li><strong class='leadin'>問答確認的：</strong>財務長說 2027 年中國金額可能小幅成長，但占比降到兩成出頭。他也說 2026 日曆年下半年（7 到 12 月）營收比上半年多約 <span class='num'>25%</span>，7 月時說約 <span class='num'>20%</span>。</li>
+<li><strong class='leadin'>出口管制，法說會上沒人問，12 月卻有進展：</strong>12/8 國會公布國防授權法（國會每年都要通過的國防政策法）的最終妥協版本，放進一條「和盟國對齊晶片設備管制」的條文，報導說就是 MATCH（一個晶片設備管制法案的名字，要求荷蘭、日本等盟國跟美國一起管制賣到中國的晶片設備）的核心。這條要商務部和國務院 <span class='num'>90 天</span>內列出關鍵設備清單，再去找盟國談一致的管制；原本「盟國不跟，美國就把自己的出口管制直接套到盟國廠商賣的設備上」那個期限有沒有留下，到 12/9 媒體還在核對。兩院都還沒表決，還不是法律。財務長 12/1 說，MATCH 不會替 KLA 帶來新生意，但會讓美國以外的對手跟它受一樣的限制；查了法說會和研討會內容，KLA 沒給對中國營收影響的金額。對 KLA 來說這不算好事：中國占 9 月季營收三成多，管得越緊，能賣能修的越少，好處只是對手也一起被管。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、接下來靠記憶體廠，記憶體會不會先熄火？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>記憶體廠正在接手，財務長 12/1 說 2027 年記憶體約占 KLA 四成生意，訂單面是好事；但記憶體景氣見頂的說法 11 月已經出現，2027 年以後的營收比過去更看記憶體循環。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>生意重心正在換到記憶體：</strong>股東信說，9 月季賣給晶片廠的製程控制機台，記憶體占 <span class='num'>28%</span>，12 月季預估 <span class='num'>40%</span>；這 <span class='num'>40%</span> 裡，DRAM（電腦裡的暫存記憶體）占八成多。9 月季韓國營收比上一季多 <span class='num'>33%</span>，公司說是記憶體廠在做 HBM（疊起來的高速記憶體，高階 AI 晶片旁常配）。</li>
+<li><strong class='leadin'>財務長兩次說法不一樣：</strong>10/28 法說會問答裡，他說 2027 下半年記憶體約占「生意」六成，沒說分母是全公司還是製程控制機台。12/1 研討會他說 2027 年整家公司是邏輯和代工客戶六成、記憶體四成，2026 年記憶體約三成。這裡照比較新、分母講清楚的 12/1 說法：記憶體比重在升，但 2027 年全年還不到一半。</li>
+<li><strong class='leadin'>為什麼記憶體廠在買：</strong>管理層說，記憶體廠在蓋全新的晶圓廠，而且每一代製程要做的檢查越來越多。財務長 12/1 說，2027 年全球晶圓廠設備支出（全世界晶圓廠買機台的總金額）估超過 <span class='num'>2,000 億美元</span>，比 2026 年多約三成。財務長 12/1 也說，訂單餘額（客戶下了單、還沒交貨的金額）還在增加，已經在跟客戶談 2028 年交機。</li>
+<li><strong class='leadin'>同一件事的另一面：</strong>記憶體景氣是出了名的大起大落，2024 會計年度（2023 年 7 月到 2024 年 6 月）記憶體寒冬時，KLA 營收年減 <span class='num'>6.5%</span>。11/24 有分析師把美光（美國記憶體大廠）評等從看好降到中立，理由是 DRAM 和 NAND（存資料的快閃記憶體）供需可能在 2027 年中就平衡、價格開始跌，比原本預期早一年；另一家券商也把 2028 年 DRAM、NAND 均價預估調低約兩成。那天美光跌 <span class='num'>11.01%</span>，KLA 跌 <span class='num'>8.36%</span>。</li>
+<li><strong class='leadin'>記憶體價格對 KLA 是兩面刃：</strong>KLA 的檢查機台要拍晶圓的高解析照片找瑕疵，得用大量 DRAM 處理這些影像，記憶體價格高，KLA 成本也高（細節見第 3 題）。記憶體價格回落，KLA 成本會降，但記憶體廠賺得少，蓋廠的錢也可能縮。</li>
+<li><strong class='leadin'>該問卻沒人問的：</strong>採購承諾（公司已經答應向供應商買材料、服務和設備的金額）9 月底 <span class='num'>88.7 億</span>，比 6 月底多 <span class='num'>48.6%</span>；10-Q 說重新談或取消時實付可能比較少，有些合約有取消罰款。存貨也比上一季多約一成二。記憶體廠如果延後拉貨，這些料怎麼辦，沒有分析師問。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、營收衝了，毛利率為什麼不動？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>12 月季營收財測要多 <span class='num'>13.6%</span>，毛利率財測卻停在 <span class='num'>62.5%</span>；財務長 12/1 說之後幾年大概都在 <span class='num'>62.5%</span> 到 <span class='num'>63%</span>，獲利成長要靠出貨量和費用長得慢，不是靠漲價。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率卡住：</strong>調整後毛利率（公司扣掉收購攤銷後算的，營收扣掉生產成本剩下的比例）最近四季是 <span class='num'>62.6%</span>、<span class='num'>62.2%</span>、<span class='num'>62.4%</span>、<span class='num'>62.7%</span>（2025 年 10 到 12 月到 2026 年 7 到 9 月）。去年同季是 <span class='num'>62.5%</span>，一年只多 <span class='num'>0.2 個百分點</span>。12 月季營收財測比這季多 <span class='num'>13.6%</span>，調整後毛利率財測卻是 <span class='num'>62.5%</span>，比這季還低一點。</li>
+<li><strong class='leadin'>為什麼漲不多：</strong>10-Q 拆的是帳面毛利率（沒扣收購攤銷的版本）比上一季的變化，出貨量變大、產品組合和製造效率合計加 <span class='num'>1.4 個百分點</span>，其他成本（含關稅）扣 <span class='num'>0.9 個百分點</span>，淨加 0.5；調整後毛利率只加 <span class='num'>0.3 個百分點</span>。財務長 12/1 說，記憶體成本把整家公司毛利率壓低大約 <span class='num'>1 個百分點</span>，10-Q 沒寫它算在哪一項。他在法說會也承認，已經簽下的訂單很難重新談價，只能靠新產品調價。</li>
+<li><strong class='leadin'>回到 <span class='num'>63%</span> 以上的時間表，12/1 沒再提：</strong>10/28 法說會，分析師追問能不能回到 <span class='num'>63%</span> 以上，財務長說「不知道確切什麼時候」，只給了 2027 年中後段到 2028 年這種一年多的大範圍，會回到 2026 年 3 月投資人日講的 <span class='num'>63%</span> 到 <span class='num'>64%</span>，沒給確切時間，算閃避。12/1 研討會，分析師說現在大約 <span class='num'>62.5%</span> 到 <span class='num'>63%</span>，財務長回「之後幾年大概都在這個範圍」，沒再提回到 <span class='num'>63%</span> 到 <span class='num'>64%</span>。</li>
+<li><strong class='leadin'>利潤率升，看得到的是費用長得比營收慢：</strong>調整後營業費用（研發加管銷）年增 <span class='num'>11.3%</span>，營收年增 <span class='num'>28.9%</span>。所以調整後營業利益率（營收扣掉成本和費用後剩下的比例）從去年同季 <span class='num'>43.2%</span> 升到 <span class='num'>46.1%</span>，照 12 月季財測粗算約 <span class='num'>47.4%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母（第四階段算合理價時，拿來檢查每股盈餘預估的數字）：</strong>2027 會計年度（2026 年 7 月到 2027 年 6 月）財報後共識（分析師預估的平均）營收 <span class='num'>188.8 億</span>、調整後每股盈餘 <span class='num'>5.77 美元</span>（12/4），每股盈餘比財報前上調 <span class='num'>5.9%</span>；12 月季財測營收 <span class='num'>47 億</span>、調整後每股盈餘 <span class='num'>1.44 美元</span>（第 1 題，附錄第 4 題）。</li>
+<li><strong class='leadin'>中樞（合理價中間那個價位）往便宜調的候選理由：</strong>成長從中國換到記憶體，循環風險變大（第 2 題）；毛利率之後幾年大概卡在 <span class='num'>62.5%</span> 到 <span class='num'>63%</span>（第 3 題）；分析師調高獲利、目標價卻往下調，S&amp;P（標普全球，美國的財經資料公司）統計的目標價中位數從 11/30 的 <span class='num'>220 美元</span>降到 12/9 的 <span class='num'>215 美元</span>，代表市場願意給的倍數（股價是每股盈餘的幾倍）還在縮（附錄第 4 題）。</li>
+<li><strong class='leadin'>新增風險：</strong>照財測中間值，12 月季中國以外要多 <span class='num'>6.27 億</span>到 <span class='num'>7.21 億</span>；MATCH（要盟國一起管晶片設備的法案）條文 12/8 放進國防法最終版本，還沒表決，KLA 沒給影響金額（第 1 題）。</li>
+<li><strong class='leadin'>現金借款股數：</strong>財報後沒發債、沒增資；財務長說資本支出（買廠房設備的錢）未來幾年會逐步升到每年 <span class='num'>6 億</span>到 <span class='num'>8 億</span>，比最近 12 個月的 <span class='num'>4.75 億</span>多，自由現金流會被多吃一點；流通股 <span class='num'>13.03 億</span>股（10/26，10-Q 封面）（附錄其他查過的）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <p class='lead-para'>12 月季財報預計 2027 年 1 月下旬公布，公司還沒公告日期。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收：</strong>12 月季營收低於 <span class='num'>45 億</span>，就是低於公司財測（公司自己給的預測）下限。</li>
+<li><strong class='leadin'>中國以外有沒有補上：</strong>12 月季總營收減中國營收，低於 <span class='num'>33.37 億</span>，照財測中間值算就是中國以外沒補上；低於 <span class='num'>31.95 億</span>，照財測下限算也沒補上。</li>
+<li><strong class='leadin'>毛利率：</strong>公司財測 12 月季調整後毛利率（扣掉收購攤銷後的毛利率）<span class='num'>62.5%</span> 上下 <span class='num'>1 個百分點</span>，實際低於 <span class='num'>61.5%</span> 就是低於財測下限；公司給的 3 月季毛利率財測低於 <span class='num'>62%</span>，照第四階段（算合理價那份）的門檻算是警訊。</li>
+<li><strong class='leadin'>每股盈餘：</strong>公司財測 12 月季調整後每股盈餘 <span class='num'>1.44 美元</span>上下 0.11，實際低於 <span class='num'>1.33 美元</span>就是低於財測下限；共識（分析師預估的平均）是 <span class='num'>1.45 美元</span>（12/4）。</li>
+<li><strong class='leadin'>3 月季營收財測：</strong>低於 <span class='num'>45 億</span>，代表比 12 月季財測下限還低，等於下一季往回掉；共識是 <span class='num'>49.1 億</span>（12/4）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>財報本身是好的，股價從財報前到 12/8 卻跌 <span class='num'>12.0%</span>，媒體多半歸因於整個晶片類股；KLA 自己沒有改財測、發債這類壞消息，外面的壞消息是記憶體見頂的說法和國防法的設備管制。看多的人會說：12 月季財測比預期高約 <span class='num'>5%</span>，分析師一路上調獲利，記憶體廠接棒，訂單餘額還在增加，2027 年全球晶圓廠設備支出還要長約三成。看空的人會說：這季多出來的營收幾乎都是中國的，明年中國占比就會降，接棒的記憶體正被喊見頂，毛利率之後幾年大概卡在 <span class='num'>62.5%</span> 到 <span class='num'>63%</span>，國會又要把盟國的設備管制寫進法律。真正的分歧在於：2027 年記憶體廠蓋廠會延續下去，還是像以前一樣在最熱的時候反轉。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、真正的分歧：6.20 美元是景氣高峰…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>KLAC 快速看懂　重算合理價：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：KLAC_快速看懂_重算合理價_2026-12-12.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-12（台北），股價用 2026-12-11 美股收盤 142.10 美元）</li><li>財年對照：KLA 的會計年度從每年 7 月到隔年 6 月，這次用的最新一季是 2026 年 7 到 9 月（2027 會計年度第一季）；對手 Applied Materials 的會計年度從 11 月到隔年 10 月，最新一季是 2026 年 8 到 10 月，比 KLA 晚一個月。</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>重算後 KLA 還在「合理偏貴」，沒換區。現價 <span class='num'>142.10 美元</span>；便宜在 <span class='num'>102.73 美元</span>以下，中樞 <span class='num'>129.68 美元</span>，過熱在 <span class='num'>162.35 美元</span>以上。和 11/30 比，便宜線降 <span class='num'>10.6%</span>、中樞降 <span class='num'>2.6%</span>、過熱線升 <span class='num'>3.2%</span>。壓低價格的是對手 Applied Materials 跌到自己歷年倍數的八成；撐住的是分析師還在調高獲利預估。三區前提：KLA 不含泡沫年的歷年倍數中位數，再打對手同樣的折扣。目標價中位數約是一年後獲利的 <span class='num'>28 倍</span>，比中樞高三成六，如果市場的看法對，三區偏低。這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>和 11/30 那版比沒換區，還是「合理偏貴」。便宜線從 <span class='num'>114.95 美元</span>降到 <span class='num'>102.73 美元</span>，中樞從 <span class='num'>133.10 美元</span>降到 <span class='num'>129.68 美元</span>，過熱線從 <span class='num'>157.30 美元</span>升到 <span class='num'>162.35 美元</span>。兩週來股價幾乎沒動，分析師卻一路調低目標價，市場在怕什麼？</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>股價與市值：</strong>12/11 收盤 <span class='num'>142.10 美元</span>，市值約 <span class='num'>1,851.5 億美元</span>（季報封面 10/26 流通股 <span class='num'>13.03 億</span>股算）。</li>
+<li><strong class='leadin'>兩週幾乎原地：</strong>比 11/27 收盤 <span class='num'>140.86 美元</span>漲 <span class='num'>0.9%</span>。同期費城半導體指數（追蹤美國主要晶片股的指數）跌 <span class='num'>0.2%</span>，標普 500（美國 500 家大公司的股價指數）跌 <span class='num'>3.2%</span>。</li>
+<li><strong class='leadin'>兩天單日跌超過 <span class='num'>5%</span>，都是整個晶片類股一起跌：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>12/4 跌 <span class='num'>5.60%</span>：</strong>費城半導體指數同天跌 <span class='num'>6.40%</span>。華爾街日報前一晚報導 OpenAI（ChatGPT 的公司）第四季營收落後內部目標，同天又傳出 Nvidia 可能趕不上季報申報期限，晶片股一起跌；KLA 自己沒有壞消息。</li>
+<li><strong class='leadin'>12/10 跌 <span class='num'>5.12%</span>：</strong>前一天聯準會（美國央行）升息一碼，當天又傳出 AI 機房公司 Nscale 因為還在找資金，暫停一座資料中心。費城半導體指數跌 <span class='num'>4.69%</span>，Applied Materials（晶片設備最大廠）跌 <span class='num'>8.92%</span>；KLA 自己沒有壞消息。</li>
+</ul>
+<li><strong class='leadin'>離高點多遠：</strong>比 6/30 歷史最高收盤 <span class='num'>301.71 美元</span>低 <span class='num'>52.9%</span>。</li>
+<li><strong class='leadin'>落在哪一區：</strong>「合理偏貴」，比中樞高 <span class='num'>9.6%</span>，離過熱線還差 <span class='num'>12.5%</span>。</li>
+<li><strong class='leadin'>兩個前提會換區：</strong>如果未來一年獲利只有分析師預估的七成五，或每股獲利回到近五年中位數，現價都會落在過熱區（第 2 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>142.10 美元</span>在「合理偏貴」，比便宜線高 <span class='num'>38.3%</span>，比中樞高 <span class='num'>9.6%</span>，比過熱線低 <span class='num'>12.5%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>102.73 美元</span>（不到 <span class='num'>16.56 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong><span class='num'>102.73 美元</span>到不到 <span class='num'>129.68 美元</span>（<span class='num'>16.56 倍</span>到不到 <span class='num'>20.90 倍</span>）</li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>129.68 美元</span>（<span class='num'>20.90 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong><span class='num'>129.68 美元</span>到不到 <span class='num'>162.35 美元</span>（<span class='num'>20.90 倍</span>到不到 <span class='num'>26.17 倍</span>），現價在這裡</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>162.35 美元</span>以上（<span class='num'>26.17 倍</span>以上）</li>
+<li><strong class='leadin'>用哪把尺：</strong>未來十二個月本益比。本益比是「股價除以每股一年賺多少」；未來十二個月是 2026 年 10 到 12 月到 2027 年 7 到 9 月這四季。每股盈餘用公司扣掉收購攤銷的「調整後」口徑，四季合計 <span class='num'>6.20 美元</span>（下面叫「分母」），前兩季是分析師預估的平均（叫「共識」），後兩季用全年共識拆算。現價是 <span class='num'>22.91 倍</span>。</li>
+<li><strong class='leadin'>分母有驗過：</strong>公司自己給的 12 月季預測是每股 <span class='num'>1.44 美元</span>，共識 <span class='num'>1.45 美元</span>，只差 <span class='num'>0.7%</span>。</li>
+<li><strong class='leadin'>中樞比歷史中位數便宜：</strong>KLA 2022 到 2025 會計年度年底倍數的中位數是 <span class='num'>26.17 倍</span>（2026 年 <span class='num'>63 倍</span>當泡沫不算）。最直接的對手 Applied Materials（簡稱 AMAT，在 KLA 最大的晶圓檢測生意正面競爭）現在只有 <span class='num'>16.03 倍</span>，是它自己歷年中位數的 <span class='num'>79.9%</span>；KLA 照同樣比例打折，就是 <span class='num'>20.90 倍</span>。景氣到中後段、記憶體見頂這些說法，只是支持打折，不再各扣一次。打和 AMAT 一樣的折扣，是我的判斷。</li>
+<li><strong class='leadin'>便宜線 <span class='num'>16.56 倍</span>：</strong>AMAT 未來一年獲利長 <span class='num'>49.8%</span>，市場每 <span class='num'>1%</span> 成長付它 <span class='num'>0.32 倍</span>；KLA 獲利要長 <span class='num'>51.5%</span>，用同樣的價錢算就是 <span class='num'>16.56 倍</span>，等於 KLA 比 AMAT 會賺錢的部分完全不算錢。上一版便宜線是我判斷的整數 <span class='num'>19 倍</span>，這次改照這個算法，所以降了一成。</li>
+<li><strong class='leadin'>過熱線 <span class='num'>26.17 倍</span>：</strong>不打任何景氣折扣的歷史中位數，等於在賭記憶體廠和 AI 擴廠都不放慢。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、真正的分歧：6.20 美元是景氣高峰，還是新的正常？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三區的前提是「分析師估的 <span class='num'>6.20 美元</span>賺得到」；如果這是景氣高峰，三區要大打折。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>像高峰：</strong>分母是 KLA 2022 到 2026 會計年度（每年 7 月到隔年 6 月）實際每股盈餘中位數 <span class='num'>2.54 美元</span>的 <span class='num'>2.45 倍</span>。公司估全球晶圓廠設備支出 2026 年約 <span class='num'>1,550 億美元</span>、2027 年超過 <span class='num'>2,000 億美元</span>，現在在上坡最陡的地方。</li>
+<li><strong class='leadin'>換分母：</strong>倍數不變、分母改用 <span class='num'>2.54 美元</span>，中樞只剩 <span class='num'>53.04 美元</span>，過熱線 <span class='num'>66.40 美元</span>，現價在過熱區很遠。</li>
+<li><strong class='leadin'>不直接用這組的原因：</strong>這五年 KLA 營收從 <span class='num'>92 億美元</span>長到 <span class='num'>136 億美元</span>，<span class='num'>2.54 美元</span>是公司比較小時的獲利；2026 會計年度實際就賺了 <span class='num'>3.76 美元</span>。這組只代表「景氣完全反轉」的極端。</li>
+<li><strong class='leadin'>兩邊怎麼說：</strong>公司 12/8 在研討會說，2027 年營收要長三成以上。花旗 12/10 說晶片景氣到了中後段，把設備股獲利預估調低 <span class='num'>5%</span> 到 <span class='num'>10%</span>，KLA 目標價從 <span class='num'>275 美元</span>降到 <span class='num'>210 美元</span>，但仍列 2027 年五檔首選之一。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>賭分析師的 <span class='num'>6.20 美元</span>成立、而且不被下修。成立的話現價只比中樞貴一成；不成立的話，往下的空間比往上大。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>給中樞 <span class='num'>20.90 倍</span>，現價要未來十二個月每股賺 <span class='num'>6.80 美元</span>，比共識多 <span class='num'>9.6%</span>。換成一年後看，2028 會計年度（2027 年 7 月到 2028 年 6 月）賺到共識 <span class='num'>7.09 美元</span>，只要 <span class='num'>20.04 倍</span>。用自由現金流（營業現金流扣掉買廠房設備的錢）倒推，現價要它十年每年長 <span class='num'>18.2%</span>，2022 到 2026 會計年度只長每年 <span class='num'>5.8%</span>，偏激進。</li>
+<li><strong class='leadin'>目標價：</strong>29 位分析師目標價中位數 <span class='num'>210 美元</span>（12/10），是一年後四季預估每股 <span class='num'>7.40 美元</span>的 <span class='num'>28.38 倍</span>，比中樞高 <span class='num'>35.8%</span>，等於假設完全不用打景氣折扣。</li>
+<li><strong class='leadin'>最傷情境：</strong>1 月下旬公司給的 3 月季營收預測在 <span class='num'>44 億美元</span>以下，比 12 月季的 <span class='num'>47 億</span>還少。照調整後毛利率 <span class='num'>62%</span> 推，那季每股約 <span class='num'>1.30 美元</span>；分析師把後兩季也拉平，未來十二個月剩約 <span class='num'>5.36 美元</span>。倍數往 AMAT（KLA 的主要對手）現在的 <span class='num'>16.03 倍</span>靠，股價約 <span class='num'>86 美元</span>，跌 <span class='num'>39.5%</span>。新分母的三區是便宜 <span class='num'>88.83 美元</span>以下、中樞 <span class='num'>112.13 美元</span>、過熱 <span class='num'>140.39 美元</span>以上，<span class='num'>86 美元</span>在新的便宜區。</li>
+<li><strong class='leadin'>最好情境：</strong>3 月季營收預測在 <span class='num'>52 億美元</span>以上、調整後毛利率預測 <span class='num'>63%</span>，那季每股約 <span class='num'>1.65 美元</span>；分析師把分母上調約一成到 <span class='num'>6.82 美元</span>。倍數回到歷史中位數 <span class='num'>26.17 倍</span>；分母已在高峰，所以不用 2024 年的最高倍數。股價約 <span class='num'>179 美元</span>，漲 <span class='num'>25.7%</span>，剛好碰到新的過熱線 <span class='num'>178.59 美元</span>。</li>
+<li><strong class='leadin'>三個幅度：</strong>回到中樞 −<span class='num'>8.7%</span>，最好情境 <span class='num'>+25.7%</span>，最傷情境 −<span class='num'>39.5%</span>。</li>
+<li><strong class='leadin'>政府決定：</strong>國會的 MATCH（要盟國一起管晶片設備、不跟就由美國直接管的法案）12/8 放進國防授權法（每年都會過的國防政策法）最終版本。12/10 眾議院連辯論規則都沒過，媒體說主因是綁在一起的監聽授權爭議；12/14 再排，這屆國會 2027/1/3 結束。過去一年這法案的六個日子，KLA 和費城半導體指數漲跌差都不到 <span class='num'>1.7 個百分點</span>，公司也沒算影響金額，三區不因它加減。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>12/14：</strong>眾議院再排國防授權法。</li>
+<li><strong class='leadin'>12/17：</strong>美光（美國記憶體大廠）財報，看記憶體廠明年敢不敢花錢。</li>
+<li><strong class='leadin'>2027/1/3：</strong>這屆國會結束；1/10：商務部關聯企業規則（被列管企業持股過半的子公司也一起管）暫停到期。</li>
+<li><strong class='leadin'>1/14 前後（估）：</strong>台積電法說會。</li>
+<li><strong class='leadin'>1/27 或 1/28（估，公司還沒公布；也有網站列 2/4）：</strong>KLA 12 月季財報。最傷門檻是 3 月季營收預測 <span class='num'>44 億美元</span>以下；最好門檻是 <span class='num'>52 億美元</span>以上、調整後毛利率預測 <span class='num'>63%</span> 以上。</li>
+<li><strong class='leadin'>1/29 前後（估）：</strong>Lasertec（日本光罩檢查廠）財報；2/11 前後（估）：AMAT 財報。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>股價沒動、目標價一路降，市場怕的是 <span class='num'>6.20 美元</span>是景氣高峰。看多的人說：分析師過去 <span class='num'>30 天</span>上調獲利預估 68 次、只下調 3 次，花旗降目標價也還把 KLA 列首選；2028 會計年度賺到 <span class='num'>7.09 美元</span>，給 <span class='num'>20.04 倍</span>就撐得住現價。看空的人說：AMAT（KLA 的主要對手）已跌到自己歷年倍數的八成，花旗說景氣到中後段；獲利打七五折或回到過去中位數，現價都在過熱區；最傷跌 <span class='num'>39.5%</span>，最好只漲 <span class='num'>25.7%</span>。真正的分歧只有一個：2027 年記憶體廠和中國以外的客戶，能不能把訂單撐過這一輪。12/17 美光財報先給提示，1 月下旬 KLA 的 3 月季預測給第一個答案。照這套保守算法，要跌破 <span class='num'>102.73 美元</span>才算便宜。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>KLAC 快速看懂：追蹤清單（共 9 項）</h1>
+        <div class="source-chip">來源：KLAC_快速看懂追蹤清單_2026-11-30.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">EUV 光罩搶單</span>
+              <h2>1. Lasertec 極紫外光光罩檢查機台搶進晶圓廠</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-30</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>ACTIS A200HiT 還在先進邏輯晶圓廠評估，Lasertec 說大概年底年初評估完，已先拿到多筆重複訂單預測；KLA 在晶圓廠賣的是查微粒的 Teron SL 系列（出處：Lasertec 2026-11-02 法說會逐字稿第 12、15、20 頁；KLA 2026-03-12 投資人日 Khan 簡報第 50 頁）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>KLA 圖形量測（占營收 <span class='num'>21%</span>）裡的光罩檢查生意</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第二動（競爭與產品）。下一個檢查點是 Lasertec 2027 年 1 月底前後的第二季財報（去年 2026-01-30 公布）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">AMAT 增速較快</span>
+              <h2>2. Applied Materials 檢測量測長得比 KLA 快</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-30</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>AMAT 說檢測量測 2026 日曆年長 <span class='num'>50%</span> 以上、電子束第一名，KLA 製程控制部門最新一季年增 <span class='num'>29%</span>；AMAT 沒揭露這塊金額（出處：AMAT 2026-11-12 法說會講稿；KLA 10-Q 2026-10-29 第 39 頁）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>KLA 晶圓檢測（占營收 <span class='num'>51%</span>），尤其電子束與中國晶圓廠</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第二動（競爭與產品）。下一個檢查點是 AMAT 2027 年 2 月中的財報（去年 2026-02-12 公布），和 KLA 2027 年 1 月底的財報對照</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">自家 EUV 進度</span>
+              <h2>3. KLA 自己的極紫外光光罩檢查機台</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-30</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Actinic 7xx 還在「早期展示」，2026 年推出的是電子束光罩檢查 TeraBeam 8xx（出處：KLA 2026-03-12 投資人日 Khan 簡報第 50 頁）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>KLA 圖形量測裡最尖端的光罩檢查</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第二動（競爭與產品）。看法說會或新聞稿有沒有宣布出貨，沒有固定日期</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">中國以外接棒</span>
+              <h2>4. 12 月季中國以外營收能不能接棒</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-30</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>9 月季營收比上一季多的 <span class='num'>4.78 億</span>幾乎都是中國；12 月季財測 <span class='num'>47 億</span>、中國回到 <span class='num'>27%</span> 到 <span class='num'>29%</span>，照財測中間值，中國以外要多 <span class='num'>6.27 億</span>到 <span class='num'>7.21 億</span>（出處：KLA 10-Q 2026-10-29 第 50 頁、新聞稿 2026-10-28 第 1 頁、法說會逐字稿第 15 頁；自算見第三階段出處區）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>台灣、北美最先進製程客戶（有幾家在等無塵室蓋好），和記憶體廠</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動（營收與財測）。下一個檢查點是 KLA 2027 年 1 月底的 12 月季財報（去年 2026-01-29 公布）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">記憶體見頂雜音</span>
+              <h2>5. 記憶體景氣見頂的說法</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-30</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>KLA 製程控制機台記憶體占比 9 月季 <span class='num'>28%</span>、12 月季 <span class='num'>40%</span>、2027 下半年約六成；BNP Paribas 11/24 說 DRAM、NAND 供需 2027 年中平衡，高盛調低 2028 年記憶體均價約兩成，KLA 當天跌 <span class='num'>8.36%</span>（出處：KLA 股東信 2026-10-28 第 4 頁、法說會第 2、11 頁；N Globe 2026-11-25）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>KLA 2027 下半年以後的營收主力</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第三動（景氣循環）。看記憶體廠的財報與資本支出計畫，沒有固定日期</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">長期題材未量化</span>
+              <h2>6. 法說會沒給數字的長期題材</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-30</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>1.4 奈米製程、混合鍵合（晶片直接用銅對銅疊合）、電子束檢測、印度新園區，公司都沒給營收數字，不算進價格（出處：KLA 法說會逐字稿 2026-10-28 第 2、3、13、16 頁）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>2028 年以後的成長</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第二動（競爭與產品）。看法說會或投資人日有沒有給金額，沒有固定日期</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">MATCH 法案進度</span>
+              <h2>7. MATCH 法案會不會放進國防授權法</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂重算合理價 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-12-08 國防授權法最終版本（H.R. 11244）第 10323 條帶 MATCH 核心，要商務部和國務院列出關鍵設備、找盟國談一致管制；12/10 眾議院以 197 比 224 否決辯論規則（H.Res. 1691），主因是同一規則綁的監聽授權延長與伊朗戰爭授權，不是晶片條款；規則委員會 12/14 美東 16:00 再排，第 119 屆國會 2027-01-03 結束，還不是法律。中國商務部 12/10 說成法會反制。維修條文兩家讀法不同：TIMEWELL 說維修許可沒有「不許可推定」，VLSI Korea 說要和盟國談到出口與維修都「不許可推定」。12/3、12/9、12/10 三個相關日子 KLA 和費城半導體指數漲跌差 1.09、0.51、<span class='num'>0.43 個百分點</span>，政策影響分不出來（疑問檔第 26 題移來）。KLA 財務長 12/1 說 MATCH 不帶來新生意、但讓美國以外對手受一樣限制，沒給影響金額（出處：TIMEWELL 2026-12-10；VLSI Korea 2026-12-11；AGI Watch 2026-12-11；ndaa.ai 2026-12-10；瑞銀研討會逐字稿 2026-12-01；StockAnalysis、Yahoo 日線，讀取 2026-12-11）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>KLA 中國營收（9 月季占 <span class='num'>34.5%</span>）和中國客戶的維修服務</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第四動（監管）。下一個檢查點是 12/14 規則委員會重排後兩院表決，和第 10323 條維修寫法的正式條文</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">商務部關聯規則</span>
+              <h2>8. 商務部關聯企業規則暫停到期</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-30</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>被列管企業持股過半的子公司也一起管的規則，商務部延長暫停到 2027-01-10（出處：聯邦公報 2026-11-09；Baker McKenzie 2026-11-05）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>KLA 對中國客戶的出貨與服務</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第四動（監管）。下一個檢查點是 2027-01-10 暫停到期，看會不會再延</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">Rodriguez 官司</span>
+              <h2>9. Rodriguez v. KLA 官司</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>加州中區聯邦法院 8:25-cv-02555，2025-11-14 提告，只查到案由是個人財產與詐欺；原告身分、求償金額、跟 Filmetrics 資料外洩有沒有關都還沒查到（出處：docketnexus，讀取 2026-11-30）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>KLA 的法律費用與聲譽，目前看金額應該不大（未證實）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第四動（監管與法律）。看 10-Q 或 10-K 的法律訴訟段有沒有提到，下一份 10-Q 約 2027-01-29</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>KLAC 快速看懂：待查疑問清單（共 27 題）</h1>
+        <div class="source-chip">來源：KLAC_快速看懂疑問_2026-11-30.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 27 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (27)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">待查項目 (24)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">已結 (3)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【待查項目】 <span class="count-chip">24 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22、未來十二個月分母只靠一家整理網站：</strong>未來十二個月調整後每股 <span class='num'>6.05 美元</span>（自算 1.45 + 1.52 + 1.58 + 1.4991，各季共識出處：Finabase 2026-11-27 資料，讀取 2026-11-30；6 月季用 2027 會計年度共識 5.77 倒扣，2027/9 季用 2028 會計年度共識 7.09 × 1.22 ÷ 5.77 分出），2028 會計年度共識區間 6.61 到 7.90（出處：Finabase）。BusinessQuant 12 月季還停在 1.36，比公司財測 1.44 低 <span class='num'>5.6%</span>（出處：BusinessQuant 2026-11-27 資料、新聞稿 2026-10-28 第 2 頁），沒用。要查：1 月下旬財報後各家共識更新多少、2027/9 季的季節比重對不對（去年同季 1.22 ÷ 全年 5.77）。2026-12-12 重算已查：分母改成 6.2035（自算 1.45 + 1.52 + 1.58 + 1.6535），12 月季 1.45、3 月季 1.52（出處：Finabase KLAC 分析師頁，頁面顯示 12/10 收盤，讀取 2026-12-11）；6 月季 1.58 用 2027 會計年度共識 5.77 倒扣，2027/9 季 1.6535 用 2028 會計年度共識 7.09 按四季等成長拆出（每季 × 1.046519；出處：GNG Research KLAC 預測頁 2026-12-10 更新，七天前 7.10；自算）。Finabase 讀到的 2028 會計年度是 7.10，是更新前的數，ChatGPT 檢查後改用 7.09。GNG 同頁 6 月季 1.63（讀取 2026-12-11）。BusinessQuant 12 月季仍 1.36，比財測 1.44 低 <span class='num'>5.6%</span>，照舊不用（出處：BusinessQuant KLAC 預估頁，讀取 2026-12-11）。還沒解決的：1 月下旬財報後共識更新多少、6 月季 1.58 與 GuruFocus 1.63 差 <span class='num'>3.2%</span>（自算 1.63 ÷ 1.58 − 1）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16、12 月季中國以外營收接不接得上：</strong>9 月季中國以外 <span class='num'>27.10 億</span>（自算 4,136.0 − 1,425.7，出處：10-Q 2026-10-29 第 50 頁），12 月季財測 <span class='num'>47 億</span>上下 <span class='num'>2 億</span>、中國 <span class='num'>27%</span> 到 <span class='num'>29%</span>（出處：新聞稿 2026-10-28 第 1 頁、法說會逐字稿第 15 頁），照財測中間值，中國以外要做到 <span class='num'>33.37 億</span>到 <span class='num'>34.31 億</span>（自算 4,700 ×（1 − <span class='num'>29%</span>）到 4,700 ×（1 − <span class='num'>27%</span>）），多 <span class='num'>6.27 億</span>到 <span class='num'>7.21 億</span>；連財測上下 <span class='num'>2 億</span>算進去是多 <span class='num'>4.85 億</span>到 <span class='num'>8.67 億</span>（自算 4,500 × <span class='num'>71%</span> − 2,710.3、4,900 × <span class='num'>73%</span> − 2,710.3）。要查：2027 年 1 月底財報 12 月季各地區營收；台灣、北美回升多少；「幾家客戶等廠房、一家無塵室延誤」（法說會第 14 至 15 頁）是誰、延後多少。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>4、中國營收比重反彈：</strong>2026/9 季中國 <span class='num'>34.5%</span>、季增 <span class='num'>49%</span>（出處：10-Q 第 50 頁），公司預估 2026/12 季 <span class='num'>27%</span> 到 <span class='num'>29%</span>、2027 年兩成出頭（出處：法說會逐字稿 2026-10-28，第 2、15、16 頁）。要查：12 月季實際比重；關聯企業規則 2027-01-10 暫停到期後是否恢復（出處：聯邦公報 2026-11-09）；MATCH 法案有沒有進最終版國防授權法（出處：Roll Call 2026-11-23、ICAS 2026-11-24）；公司或分析師有沒有算出對營收的影響金額（本次查了 10-K、10-Q、兩次法說會，沒有）。補充（第三階段）：法說會也沒人問出口管制的影響金額。補充（第四階段）：MATCH 法案可能 12 月中放進 2027 會計年度國防授權法（出處：Asia Times 2026-11-27），參議院主席修正案 S.Amdt 6691 第 6040 節（出處：Foundation for American Innovation 2026-11-24）。整理 2026-12-12：MATCH 法案與關聯企業規則是外面的事件，見追蹤清單第 7、8 件；這題只留 12 月季實際中國比重和公司或分析師算的影響金額。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18、記憶體占比升高的循環風險：</strong>製程控制機台記憶體 9 月季 <span class='num'>28%</span>（出處：股東信第 4 頁）、12 月季 <span class='num'>40%</span>（出處：法說會第 2 頁）、2027 下半年約 <span class='num'>60%</span>（出處：法說會第 11 頁，原文 of the business，沒說分母是全公司還是製程控制機台）；BNP Paribas 2026-11-24 說 DRAM、NAND 供需 2027 年中平衡（出處：N Globe 2026-11-25）。要查：記憶體客戶訂單能不能取消或延後、KLA 在 DRAM 設備支出的占比、記憶體價格轉跌時 KLA 營收的歷史敏感度（2023 到 2024 會計年度）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23、KLA 歷史倍數兩家差很多：</strong>S&amp;P（經 StockAnalysis，2026-10-29 更新）每年 6/30 預估本益比 2022 到 2026 會計年度 13.43、24.99、30.50、27.35、63.32；GuruFocus（資料到 2026-11-26）每年 6 月 2016 到 2022 年只有 11.67 到 19.01，歷史中位數 17.51，2023 到 2025 年 20.00、30.21、26.83。要查：兩家分母口徑（未來十二個月還是當年度、調整後還是帳面）；2026 年 <span class='num'>63 倍</span>是不是因為分母用了舊預估。2026-12-12 重算已查：StockAnalysis 預估頁表下寫 EPS 和 Forward PE 用調整後（non-GAAP）；用 2023/6/30、2024/6/30 收盤反推分母（47.16 ÷ 24.99 = 1.887、80.95 ÷ 30.50 = 2.654），和下一會計年度實際調整後（2.374、3.33）、帳面（2.028、3.04）都差 <span class='num'>5%</span> 以上，判不出是不是未來十二個月口徑（出處：StockAnalysis 預估頁與歷史股價頁、KLA 2025 會計年度第四季新聞稿第 6 頁、KLA 投資人關係 FY2024，讀取 2026-12-11；自算）。重算過熱線照網站註明當調整後用，2026 年以外中位數 26.17。還沒解決的：分母是未來十二個月還是當年度、2026 年 <span class='num'>63.32 倍</span>的原因。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>1、採購承諾一季暴增：</strong>採購承諾（10-Q 說是公司估計的材料、服務、用品和資產採購，重新談或取消時實付可能比較少，部分合約有取消罰款，出處：10-Q 第 33 頁）從 2026/6 底 <span class='num'>59.7 億美元</span>（出處：10-K 2026-08-06，第 64 頁）增到 2026/9 底 <span class='num'>88.7 億</span>（出處：10-Q 2026-10-29，第 33 頁），一季多 <span class='num'>48.6%</span>（自算：88.7 ÷ 59.7 − 1）。要查：裡面多少是光學零件、DRAM 等長交期料，多少是廠房設備；之後每季付多少；景氣反轉時能不能延後或轉單。查到下一季 10-Q 的數字和法說會說法才算解決。補充（第三階段）：採購承諾 9 月底 <span class='num'>88.7 億</span>、存貨比 6 月底多 <span class='num'>12.1%</span>（自算 4,090.4 ÷ 3,648.5 − 1，出處：10-Q 第 3 頁），法說會沒有分析師問。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20、毛利率回到 <span class='num'>63%</span> 到 <span class='num'>64%</span> 的時間：</strong>調整後毛利率四季 <span class='num'>62.6%</span>、<span class='num'>62.2%</span>、<span class='num'>62.4%</span>、<span class='num'>62.7%</span>，12 月季財測 <span class='num'>62.5%</span>（出處：新聞稿第 1 頁；各季自算見第三階段出處區），財務長說不知道確切時間、2027 中後段到 2028（出處：法說會第 8 頁）。補充第 8 題（7 月法說沒給 <span class='num'>63%</span> 到 <span class='num'>64%</span> 的日期，所以不算延後，是時間沒說準）。要查：每季毛利率拆解（10-Q 第 52 頁的其他成本項）、新產品調價幅度。2026-12-12 Gemini 壓測回饋補：12 月季財測多出的營收，調整後毛利率只有約 <span class='num'>61.0%</span>（自算：（4,700 × <span class='num'>62.5%</span> − 4,136.0 × <span class='num'>62.7%</span>）÷（4,700 − 4,136.0）= 344.2 ÷ 564.0 = <span class='num'>61.03%</span>；財測出處：新聞稿 2026-10-28 第 1 頁；9 月季 <span class='num'>62.7%</span> 出處：第三階段出處區），比 9 月季整體低，毛利率短期確實卡住。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>24、反推現價要的自由現金流成長和過去差很遠：</strong>反推要每年 <span class='num'>18.0%</span>（自算：起點 <span class='num'>4,127.6 百萬美元</span>、折現率 <span class='num'>10%</span>、永續 <span class='num'>3%</span>，企業價值 <span class='num'>184,798 百萬美元</span>），過去 2022 到 2026 會計年度只有 <span class='num'>5.8%</span>（自算 (3,767.2 ÷ 3,005)^(1/4) − 1，出處：StockAnalysis 預估頁、10-K 第 71 頁）。要查：印度園區每年 <span class='num'>6 億</span>到 <span class='num'>8 億</span>資本支出（出處：法說會第 3、13 頁）會壓低自由現金流幾年；應收帳款（第 3 題）吃掉的現金會不會回來。2026-12-12 重算已查：起點改 <span class='num'>4,120.7 百萬美元</span>（自算：自由現金流 4,037.6 + 稅後付息 282.29 × 0.79 − 稅後利息收入 177.055 × 0.79），企業價值 <span class='num'>186,413.7 百萬美元</span>（12/11 收盤 142.10），反推每年 <span class='num'>18.16%</span>；過去仍 <span class='num'>5.8%</span>（出處：10-K 第 71、90 頁、10-Q 第 7 頁；自算）。還沒解決的：印度資本支出與應收帳款對自由現金流的影響。<div class='qa-note'>【乙】值得知道</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>2、長期應收帳款新出現又變大：</strong>2026/6 底 <span class='num'>1.81 億</span>、2026/9 底 <span class='num'>2.67 億</span>，一季多 <span class='num'>48%</span>（出處：10-Q 2026-10-29，第 10 頁；自算 266.8 ÷ 180.7 − 1）。2025/6 底是 0（出處：10-K 第 83 頁）。要查：是哪類客戶（是否中國客戶或政府補助相關）、付款期多長、有沒有提列呆帳。財報或法說會有說明才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3、應收帳款長得比營收快：</strong>2026 會計年度應收帳款 <span class='num'>+27.6%</span>（<span class='num'>22.64 億</span>到 <span class='num'>28.89 億</span>，出處：10-K 第 67 頁），營收 <span class='num'>+11.7%</span>（出處：10-K 第 68 頁）；同年應收帳款讓售 <span class='num'>5.15 億</span>，前一年 <span class='num'>2.31 億</span>（出處：10-K 第 62 頁）。要查：收款天數（DSO）近三年走勢、讓售擴大的原因，扣掉讓售後的真實應收成長。2026-12-12 Gemini 壓測回饋補：9 月季讓售應收帳款 <span class='num'>31.670 百萬美元</span>，去年同季 106.367 百萬（出處：10-Q 2026-10-29 附註 14 承諾與或有事項 Factoring 表），讓售明顯縮小；還沒解決的：收款天數三年走勢、2027 會計年度全年讓售。長期應收見第 2 題。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5、市占口徑不同：</strong>第三方（semimap 引 TechInsights，2026-10-23 發布）2025 年 KLA <span class='num'>56.8%</span>、第二名 Applied Materials <span class='num'>11.2%</span>，自算 <span class='num'>5.1 倍</span>；公司投資人日（2026-03-12）說約 <span class='num'>7 倍</span>（Gartner 口徑）。要查：Gartner 原始數字與兩家分類差在哪；各細項（光學晶圓檢測、光罩檢查、量測）的市占。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>6、先進封裝收入：</strong>公司說 2026 日曆年 <span class='num'>11 億美元</span>以上、成長七成以上（出處：法說會逐字稿 2026-10-28，第 1 頁），財報沒單獨列。要查：這塊落在哪幾個部門、毛利率高低。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7、第二大客戶是誰：</strong>2026/9 季兩家客戶約 <span class='num'>21%</span>、<span class='num'>13%</span>（出處：10-Q 第 40 頁），10-K 只點名台積電（出處：10-K 第 8 頁）。要查：<span class='num'>13%</span> 那家是誰（推測記憶體廠，未證實）、合約有沒有最低採購量。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>9、內部人質押與 10b5-1 賣股：</strong>10-K Item 9B（第 126 頁）列 Higgins、Khan、Lorig 的 10b5-1 計畫；2026-11-05 有 8 份 Form 4、2026-11-10 有一份 144（出處：SEC 申報清單 data.sec.gov，讀取 2026-11-30）。委託書照規定沒讀，質押未查。要查：委託書的質押規定、這些人實際賣了多少。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12、Applied Materials 檢測量測的真實金額與市占：</strong>AMAT 說 2026 日曆年長 <span class='num'>50%</span> 以上、電子束第一名（出處：AMAT 法說會講稿 2026-11-12，https://ir.appliedmaterials.com/static-files/14fd85ae-ff29-4756-879c-c899da301ae6），問答說是最近對手兩倍（出處：FinKut 問答整理，讀取 2026-11-30）；第三方電子束量測 AMAT <span class='num'>45.1%</span>、整體檢測量測 <span class='num'>11.2%</span>（出處：semimap 引 TechInsights，2026-10-23 發布）。要查：AMAT 這塊營收金額、KLA 電子束約 <span class='num'>4 億美元</span>（出處：KLA 投資人日 Khan 簡報 2026-03-12，第 55 頁）之後成長多少，KLA 財務長說的「有一些市占移動」（出處：KLA 2026-07-28 法說會逐字稿第 20 頁）是哪家拿走、在中國還是哪裡。整理 2026-12-12：AMAT 這塊的財報進展見追蹤清單第 2 件。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text">13、Lasertec ACTIS A200HiT 會不會吃掉 KLA 晶圓廠的光罩檢查：Lasertec 說邏輯晶圓廠評估沒完成就給了多筆重複訂單預測、大概年底年初評估完（出處：Lasertec 法說會逐字稿 2026-11-02，第 12、15 頁）；KLA 晶圓廠用的是查微粒的 Teron SL 系列（出處：KLA 投資人日 Khan 簡報第 50 頁）。要查：KLA 光罩檢查營收（10-Q 只揭露到圖形量測，2026/9 季 <span class='num'>8.62 億</span>，出處：10-Q 2026-10-29 第 50 頁）、兩種機台是互補還是替代、台積電等客戶的採用比例。整理 2026-12-12：Lasertec 評估進展見追蹤清單第 1 件。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>14、KLA Actinic 7xx 時間表：</strong>投資人日簡報寫「Early Demo Stage」（出處：Khan 簡報第 50 頁）；Lasertec 2025 年極紫外光光罩檢查市占 <span class='num'>82.6%</span>（出處：GMI，讀取 2026-11-30）。要查：KLA 何時出貨、有沒有客戶評估，GMI 這個 <span class='num'>82.6%</span> 的分類口徑。整理 2026-12-12：出貨消息見追蹤清單第 3 件。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17、訂單餘額這季沒給數字：</strong>2026/6 底 <span class='num'>125.7 億</span>（出處：10-K 第 11 頁），這季只說「繼續增加」（出處：股東信 2026-10-28 第 8 頁）；合約負債從 1,775.1 降到 <span class='num'>1,707.8 百萬美元</span>、遞延系統收入從 932.9 降到 843.0（出處：10-Q 第 10 頁）。要查：下一份 10-K 或 10-Q 的訂單餘額、合約負債為什麼降（交機多還是新預付少）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19、全球最低稅會不會迴轉：</strong>這季認列 <span class='num'>20.2 百萬美元</span>、全年預估 <span class='num'>94.5 百萬美元</span>，各國採用 Side-by-Side 豁免後可能不用付（出處：10-Q 第 29、55 頁），調整後每股盈餘扣掉它（出處：新聞稿第 8 頁）。要查：哪些國家何時立法；迴轉時帳面盈餘會一次加回多少。2026-12-12 Gemini 壓測回饋補：10-Q 說公司符合 OECD 2026 年 1 月新增的 Side-by-Side 安全港（SBSSH），各國立法採用時預期沒有重大稅務影響（出處：10-Q 2026-10-29 附註 12 所得稅 Legislative Developments 段）；新加坡租稅優惠 2025-07-01 照大致相同條件續約，最晚到 2032 年 12 月，2026 會計年度省稅 <span class='num'>120.9 百萬美元</span>、每股 0.09（出處：10-K 2026-08-06 所得稅附註）。還沒解決的：哪些國家何時立法、迴轉時一次加回多少。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21、印度園區資本支出：</strong>9 月季資本支出 <span class='num'>194.8 百萬美元</span>創新高、多數是印度買地（出處：10-Q 第 7 頁、法說會第 2 頁），之後每年 <span class='num'>6 億</span>到 <span class='num'>8 億</span>（出處：法說會第 3、13 頁）。要查：印度園區總投資額、用途（研發還是製造）、完工時間。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>25、利息收入近四季沒拆：</strong>10-Q 只給業外收支淨額，反推時用 2026 會計年度利息收入 <span class='num'>177.055 百萬美元</span>（出處：10-K 第 90 頁）。要查：最新一季利息收入，現金加有價證券 <span class='num'>47.41 億</span>（出處：10-Q 第 3 頁）一季賺多少利息。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>27、利率交換把 <span class='num'>20 億美元</span>債轉成浮動利率：</strong>公司 2026 會計年度把 2022 年發的公司債其中 <span class='num'>20 億美元</span>（占總債 <span class='num'>59.5 億</span>的 <span class='num'>33.6%</span>，自算 2,000 ÷ 5,950）用利率交換轉成按 SOFR 計息；交換的公允價值 2026/6 底 −0.584 百萬、2026/9 底 −<span class='num'>165.645 百萬美元</span>（出處：10-Q 2026-10-29 附註 7 債務、附註 15 衍生工具）。要查：浮動部分每升一碼一年利息多多少（粗估 2,000 × <span class='num'>0.25%</span> = <span class='num'>5 百萬美元</span>，自算，未對公司揭露）、下一季利息費用實際變化。來源：2026-12-12 Gemini 壓測回饋。<div class='qa-note'>【丙】公司大概不會揭露，不主動查</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>10、執行長接班：</strong>Wallace 66 歲、2006 年 1 月接任（出處：10-K 第 133 頁、官網管理團隊頁），公開資料查不到執行長接班人選。要查：委託書或媒體有沒有提到接班安排。整理 2026-12-12：公司財報與 10-K 不會寫接班人選，降丙。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15、兩家同戰場利潤率口徑：</strong>KLA 製程控制部門利潤率 <span class='num'>47.8%</span>（出處：10-Q 第 39 頁，自算 1,796.1 ÷ 3,754.3），AMAT 半導體設備部門 <span class='num'>38.8%</span>（出處：AMAT 新聞稿 2026-11-12 第 5 頁，自算 3,101 ÷ 7,996），AMAT 部門包含薄膜、蝕刻等，不只檢測量測。要查：AMAT 檢測量測本身的利潤率（查了新聞稿、10-K、10-Q、講稿，沒揭露）。整理 2026-12-12：AMAT 新聞稿、10-K、10-Q、講稿都沒揭露檢測量測利潤率，降丙。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【已結】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8、毛利率回到 <span class='num'>63%</span> 到 <span class='num'>64%</span> 的時間表：</strong>最近四季帳面毛利率 <span class='num'>61.4%</span>、<span class='num'>61.1%</span>、<span class='num'>61.4%</span>、<span class='num'>61.9%</span>（出處：10-Q 第 47 頁），投資人日目標 <span class='num'>63%</span> 到 <span class='num'>64%</span>，財務長說 2027 下半年（出處：法說會第 8、9 頁）。要查：DRAM 成本占機台成本多少、新產品調價幅度。整理 2026-12-12：和第 20 題同一件事，併入第 20 題。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text">11、Rodriguez v. KLA（加州中區 8:25-cv-02555，2025-11-14 提告）：只查到案由是個人財產與詐欺（出處：docketnexus，讀取 2026-11-30）。要查：原告是誰、求償多少、跟 Filmetrics 資料外洩有沒有關。整理 2026-12-12：官司是外面的事件，移追蹤清單第 9 件。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>26、政策對股價的影響沒辦法單獨分出來：</strong>MATCH 法案提出（4/2、4/8）、眾議院外交委員會通過（4/22）那幾天 KLA 和費城半導體指數差不到 <span class='num'>1.7 個百分點</span>；11/5 商務部公布延長關聯企業規則暫停，KLA 跌 <span class='num'>13.35%</span>、指數跌 <span class='num'>12.25%</span>（自算，出處：TradingView 日線，讀取 2026-11-30）。要查：法案定案或暫停到期時，KLA 有沒有比同業多跌；公司或分析師有沒有算出營收影響（補充第 4 題）。2026-12-12 重算已查：12/3（國會領袖同意放進國防授權法）KLA <span class='num'>+4.99%</span>、費城半導體指數 <span class='num'>+3.90%</span>，12/9（前一晚公布國防授權法最終版本）<span class='num'>+2.78%</span>、<span class='num'>+3.29%</span>，12/10（眾議院否決規則）−<span class='num'>5.12%</span>、−<span class='num'>4.69%</span>，差 1.09、0.51、<span class='num'>0.43 個百分點</span>（自算，出處：StockAnalysis KLAC 歷史股價、Yahoo 費城半導體指數，讀取 2026-12-11）；仍分不出政策單獨影響。法案是外面的事件，移追蹤清單第 7 件。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ KLAC（KLA Corporation）下單前反方壓力測試報告（務實風控閘門）</h1>
+          <div class="source-chip">來源：KLAC_反方壓力測試_2026-12-12(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（10 條）</summary>
+          <ul><li>執行日期：2026-12-12（台北）</li><li>參考原報告：KLAC_快速看懂_重算合理價_2026-12-12.txt、第 1～4 階段、追蹤清單與疑問檔</li><li>原基準價 vs 最新收盤價：均為 142.10 美元（2026-12-11 美股收盤，無空窗期偏差）</li><li>離 2026-06-30 歷史高點（301.71 美元）已回檔：−52.9%</li><li>【開頭總評】</li><li>白話結論：原報告的估值尺已經夠嚴格，不必再無條件砍一刀；但 KLA 現價 142.10 美元仍比合理中樞貴了近一成，且 1 月底前卡著「中國以外接棒」、「記憶體見頂雜音」與「美國出口管制法案」三重關卡，現在硬追的賠率不划算，應「等正常回檔小試」。</li><li>・原報告嚴格度評鑑：偏嚴格且合理，中樞直接沿用。原報告已剔除 2026 年 63.32 倍泡沫年，取 2022 至 2025 年中位數 26.17 倍，再照主要對手應用材料（Applied Materials，代號 AMAT，美國最大晶片設備廠）目前跌到自身歷年倍數 79.9% 的幅度打八折，得出中樞 20.90 倍（129.68 美元）。經反查 AMAT 基本面並無踩雷（最新一季營收創紀錄、下一季指引 111 億美元），其倍數壓縮屬於整個半導體設備板塊在聯準會升息與 2027 年景氣見頂擔憂下的集體定價，拿它當錨點並未失真。</li><li>・利空消化程度：股價已從 6 月底高點 301.71 美元腰斬（−52.9%），市場已提前消化「63 倍泡沫破裂」與「部分景氣見頂擔憂」；但現價仍值未來 12 個月調整後每股盈餘 6.20 美元的 22.91 倍，並未把「中國接棒落空」或「毛利率受記憶體漲價壓抑」完全打折進去。</li><li>・賠率對照：從現價 142.10 美元看，漲到過熱區（162～179 美元）空間約 +14%～+26%；但若發生中度反轉（97.71 美元）或標準循環修正（81.55 美元），下跌空間達 −31%～−43%，上檔空間明顯小於下檔風險。</li><li>・四級操作態度：等正常回檔小試（不追現價，等回到 115～125 美元區間小額試單，並嚴守早期紅線）。</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>沿用原報告中樞 <span class='num'>20.90 倍</span>（<span class='num'>129.68 美元</span>），但要看清「分母 <span class='num'>6.20 美元</span>是建立在 2027 年全球晶圓廠設備支出衝破 <span class='num'>2,000 億美元</span>、且單季獲利一路墊高的高峰假設上」；只要市場不買單、分母還沒被砍，光殺倍數就足以跌掉兩到三成。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>中樞倍數校準（沿用 <span class='num'>20.90 倍</span>／<span class='num'>129.68 美元</span>）：</strong>原報告分母 <span class='num'>6.2035 美元</span>（2026 年 12 月季至 2027 年 9 月季）與公司 12 月季財測 <span class='num'>1.44 美元</span>高度貼合，且中樞 <span class='num'>20.90 倍</span>已對歷史中位數 <span class='num'>26.17 倍</span>打了兩成景氣折扣，符合反過度悲觀原則，本次不重複打折。</li>
+<li><strong class='leadin'>同業定錨反查（AMAT 無自身扭曲）：</strong>AMAT 目前預估本益比 <span class='num'>16.03 倍</span>（對照歷年中位數 <span class='num'>20.07 倍</span>打八折），查核 2026 年 11～12 月動態，AMAT 並無擴產失控或財測爆雷，而是隨聯準會 12/9 升息一碼、預告 2027 年再升兩次，加上市場擔憂 2027 年設備支出見頂，與整體晶片設備股同步壓縮估值。</li>
+<li><strong class='leadin'>分母暗藏的後半場加速假設：</strong>未來四季分母 <span class='num'>6.20 美元</span>，是近五年實際調整後每股盈餘中位數 <span class='num'>2.54 美元</span>的 <span class='num'>2.45 倍</span>，且隱含每季獲利從 <span class='num'>1.45 美元</span>一路爬升至 <span class='num'>1.65 美元</span>（完全不允許任何一季停頓）。此外，原報告反推自由現金流需未來十年每年成長 <span class='num'>18.2%</span>，遠高於過去四年平均 <span class='num'>5.8%</span>，凸顯現價仍押注超級循環延續。</li>
+<li><strong class='leadin'>光殺倍數的跌幅試算（假設分母 <span class='num'>6.2035 美元</span>完全沒被砍，純粹市場估值降溫）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>殺回原報告中樞 <span class='num'>20.90 倍</span>：</strong><span class='num'>129.68 美元</span>（較現價 −<span class='num'>8.7%</span>）。</li>
+<li><strong class='leadin'>殺至整數關卡 <span class='num'>20.00 倍</span>：</strong><span class='num'>124.07 美元</span>（較現價 −<span class='num'>12.7%</span>）。</li>
+<li><strong class='leadin'>殺至保守區間 <span class='num'>18.00 倍</span>：</strong><span class='num'>111.66 美元</span>（較現價 −<span class='num'>21.4%</span>）。</li>
+<li><strong class='leadin'>殺回原報告便宜線 <span class='num'>16.56 倍</span>：</strong><span class='num'>102.73 美元</span>（較現價 −<span class='num'>27.7%</span>）。</li>
+<li><strong class='leadin'>殺至與對手 AMAT 同倍數 <span class='num'>16.03 倍</span>：</strong><span class='num'>99.45 美元</span>（較現價 −<span class='num'>30.0%</span>）。</li>
+<li><strong class='leadin'>殺回 2022 年升息低谷 <span class='num'>13.43 倍</span>：</strong><span class='num'>83.31 美元</span>（較現價 −<span class='num'>41.4%</span>）。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1. <span class='badge tone-red'>未爆新地雷</span> 三分之一長債暗藏「固轉浮」利率交換，聯準會升息直接擴大負債與利息</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>表面上 KLA 的 <span class='num'>59.5 億美元</span>長債全是固定利率，但附註顯示公司已把其中 <span class='num'>20 億美元</span>換成浮動利率，聯準會 12 月重啟升息直接打在痛點上。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 會計年度公司對 <span class='num'>20 億美元</span>的 2022 年無擔保公司債簽訂利率交換合約（把固定利率換成跟著市場基準利率 SOFR 浮動），占總借款本金 <span class='num'>33.6%</span>。</li>
+<li>受利率走勢影響，這筆利率交換的公允價值負債在短短一季內，從 2026 年 6 月底的 <span class='num'>58 萬美元</span>暴增至 9 月底的 <span class='num'>1.66 億美元</span>。</li>
+<li>以上數字還是在 12/9 聯準會升息一碼、且預測 2027 年再升兩次之前；若基準利率再升 <span class='num'>0.75 個百分點</span>，這 <span class='num'>20 億美元</span>浮動部位每年將多吃掉約 <span class='num'>1,500 萬美元</span>稅前現金利息，且帳面交換負債會進一步擴大。</li>
+</ul>
+<div class='st-source'>出處：KLAC_2026-10-29_10-Q.pdf p11、p21、p55</div>
+<h3 class='st-subhead'>2. <span class='badge tone-red'>未爆新地雷</span> 採購承諾單季暴增 <span class='num'>29 億美元</span>、存貨堆至 <span class='num'>40.9 億</span>，卻遇客戶無塵室延誤與訂單可取消條款</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司在景氣最熱、記憶體零件最貴的時候向供應商簽下天價採購單，但客戶端卻握有延後或取消訂單的權利，一旦記憶體景氣反轉，跌價與罰款全由 KLA 買單。</div></div>
+<ul class='main-list detail-block'>
+<li>採購承諾從 2026 年 6 月底 <span class='num'>59.7 億美元</span>，一季內暴增 <span class='num'>48.6%</span> 至 9 月底 <span class='num'>88.7 億美元</span>，多數須在 12 個月內履約，金額已是 2026 全年生產成本 <span class='num'>52.55 億美元</span>的 <span class='num'>1.69 倍</span>，且附註明載部分合約設有取消罰款。</li>
+<li>同期存貨也季增 <span class='num'>12.1%</span> 至 <span class='num'>40.90 億美元</span>，其中原料高達 <span class='num'>21.27 億美元</span>（季增 <span class='num'>15.0%</span>）；財務長在法說會坦言，為了搶料不得不「以更高價格買進更多 DRAM」。</li>
+<li>與此同時，執行長在法說會親口承認，已有「幾家客戶」因為無塵室建設或電力還沒準備好而暫停收貨，且 10-K 明寫客戶有權修改、延後甚至取消 <span class='num'>125.7 億美元</span>未出貨訂單。</li>
+</ul>
+<div class='st-source'>出處：KLAC_2026-10-29_10-Q.pdf p14、p33；KLAC_2026-10-28_2027Q1法說會逐字稿.pdf p14、p15、p17</div>
+<h3 class='st-subhead'>3. <span class='badge tone-red'>未爆新地雷</span> 9 月季成長幾乎全靠中國成熟製程，12 月季中國以外要硬跳 6～<span class='num'>7 億</span>，且長期應收帳款暴增 <span class='num'>48%</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>上一季多出來的 <span class='num'>4.78 億</span>營收有 <span class='num'>4.69 億</span>來自中國，接下來若台灣與北美先進製程客戶因廠房延誤接不上，加上美國出口管制法案夾擊，營收跳票風險不小。</div></div>
+<ul class='main-list detail-block'>
+<li>9 月季中國營收季增 <span class='num'>49%</span> 至 <span class='num'>14.26 億美元</span>（占 <span class='num'>34.5%</span>），同期台灣反減 <span class='num'>10%</span>、北美反減 <span class='num'>6%</span>，中國以外合計僅微增 <span class='num'>940 萬美元</span>；12 月季財測 <span class='num'>47 億美元</span>要求中國比重降回 <span class='num'>27%</span>～<span class='num'>29%</span>，等於中國以外必須單季暴衝 6.27～<span class='num'>7.21 億美元</span>（季增 <span class='num'>23%</span>～<span class='num'>27%</span>）。</li>
+<li>帳上「一年以上才收得到的長期應收帳款」從 2025 年 6 月底的 0 元，膨脹至 2026 年 6 月底 <span class='num'>1.81 億美元</span>，9 月底再暴增 <span class='num'>47.6%</span> 至 <span class='num'>2.67 億美元</span>；財報完全未揭露是哪些客戶需要拉長付款期超過一年，亦未說明授信風險。</li>
+<li><strong class='leadin'>監管端雙重夾擊近在眼前：</strong>國防授權法最終版納入 MATCH 設備管制條款（12/14 眾議院規則委員會重排），且美國商務部「關聯企業管制規則」暫停期將於 2027/1/10 到期。</li>
+</ul>
+<div class='st-source'>出處：KLAC_2026-10-29_10-Q.pdf p10、p14、p50、p52；KLAC_2026-10-28_2027Q1法說會逐字稿.pdf p15</div>
+<h3 class='st-subhead'>4. <span class='badge tone-amber'>已知硬傷／已部分反映</span> 毛利率天花板鎖死在 <span class='num'>62.5%</span> 左右，且 12 月季新增營收的邊際獲利明顯變薄</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>營收明明大爆發，毛利率卻漲不動，代表機台記憶體成本飆漲與產品組合稀釋，正在吃掉規模經濟帶來的紅利。</div></div>
+<ul class='main-list detail-block'>
+<li>投資人日喊出的 <span class='num'>63%</span>～<span class='num'>64%</span> 毛利率目標遲遲不到，財務長在法說會坦承「已簽下的現有訂單很難漲價」，新設計省記憶體的工程改造也要時間，12 月研討會更改口稱未來幾年大概就停在 <span class='num'>62.5%</span>～<span class='num'>63%</span>。</li>
+<li>用程式重算 12 月季財測（營收季增 <span class='num'>5.64 億美元</span>、調整後毛利率卻從 <span class='num'>62.7%</span> 降至 <span class='num'>62.5%</span>），新增營收的調整後邊際毛利率驟降至 <span class='num'>61.03%</span>，低於原本平均水準，顯示先進封裝與非半導體業務加上高價 DRAM，確實讓增量毛利變薄。</li>
+<li><strong class='leadin'>競爭面也有長期隱憂：</strong>最尖端的極紫外光（EUV）光罩檢查由日本對手 Lasertec 拿下逾八成市占，並以新機型搶進晶圓廠，KLA 同類產品 Actinic 7xx 仍在早期展示階段。</li>
+</ul>
+<div class='st-source'>出處：KLAC_2026-10-28_2027Q1財報新聞稿.pdf p1、p9；KLAC_2026-10-28_2027Q1法說會逐字稿.pdf p8、p9</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣</span></h3>
+<h3 class='st-subhead'>1. 盈餘口徑極為乾淨，幾乎沒有水分</h3>
+<ul class='main-list detail-block'>
+<li>多數美國科技股的調整後（Non-GAAP）獲利會把龐大的員工股票報酬（SBC）剔除，但 KLA 完全沒有剔除股票報酬，只扣除收購無形資產攤銷與個別稅項。</li>
+<li>目前帳上剩餘的收購無形資產攤銷餘額僅剩 <span class='num'>1.88 億美元</span>，且 2028 會計年度起將從每年約 <span class='num'>1.7 億美元</span>驟降至 <span class='num'>4,912 萬美元</span>；目前帳面（GAAP）與調整後每股盈餘每季僅差 0.03～<span class='num'>0.04 美元</span>，換算未來 12 個月帳面本益比約 <span class='num'>23.40 倍</span>，只比調整後 <span class='num'>22.91 倍</span>多 <span class='num'>0.5 倍</span>。</li>
+</ul>
+<div class='st-source'>出處：KLAC_2026-10-29_10-Q.pdf p21；KLAC_2026-10-28_2027Q1財報新聞稿.pdf p7、p8</div>
+<h3 class='st-subhead'>2. 新加坡低稅優惠已續約至 2032 年底，全球最低稅威脅大幅緩解</h3>
+<ul class='main-list detail-block'>
+<li>10-K 附註確認，KLA 在新加坡製造基地享有的稅務優惠（Tax Holidays，2026 會計年度替公司省下 <span class='num'>1.21 億美元</span>稅金）已於 2025 年 7 月 1 日以實質相同條款續約至 2032 年 12 月。</li>
+<li>同時 2026 年 1 月經合組織（OECD）推出「側並側安全港（SBSSH）」豁免規則，美國總部企業符合資格；原本預估 2027 會計年度須認列的 <span class='num'>9,450 萬美元</span>低稅利潤規則（UTPR）稅負，待各國立法後有望迴轉免付。</li>
+</ul>
+<div class='st-source'>出處：KLAC_2026-08-06_10-K.pdf p109；KLAC_2026-10-29_10-Q.pdf p29、p55</div>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'>1. 自由現金流（FCF）的真實收益率與單季延稅灌水（成長期過渡與資本支出結構上升並存）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>近四季自由現金流 <span class='num'>40.38 億美元</span>看似亮眼，但扣掉員工股票報酬、再加上未來擴廠資本支出墊高後，真實現金收益率只剩不到 <span class='num'>2%</span>；而且最新一季營業現金流裡有超過 <span class='num'>2 億</span>是靠「延後繳稅」撐出來的。</div></div>
+<ul class='main-list detail-block'>
+<li>近四季自由現金流 <span class='num'>40.38 億美元</span>（收益率 <span class='num'>2.18%</span>），扣除同期股票報酬 <span class='num'>3.24 億美元</span>後剩 <span class='num'>37.14 億美元</span>（收益率 <span class='num'>2.01%</span>）。</li>
+<li>財務長預告印度新園區與全球擴產將把年度資本支出從近四季的 <span class='num'>4.75 億美元</span>推升至 6～<span class='num'>8 億美元</span>（取中值 <span class='num'>7 億</span>，每年多吃掉 <span class='num'>2.25 億美元</span>現金），扣完後真實自由現金流降至約 <span class='num'>34.88 億美元</span>，收益率僅 <span class='num'>1.88%</span>。</li>
+<li>最新一季營業現金流 <span class='num'>15.31 億美元</span>，表面上扛住了存貨（−<span class='num'>4.34 億</span>）、應收帳款（−<span class='num'>1.79 億</span>）與遞延系統收入減少（−<span class='num'>0.90 億</span>）合計 −<span class='num'>7.03 億美元</span>的失血；但仔細翻現金流量表，其實是靠應付帳款（<span class='num'>+1.17 億</span>）、其他資產（<span class='num'>+1.77 億</span>）與其他負債（<span class='num'>+2.22 億</span>）合計撐起 <span class='num'>+5.15 億美元</span>。</li>
+<li>其中最明顯的是「實付現金所得稅」單季僅 <span class='num'>6,128 萬美元</span>，遠低於損益表帳面稅費 <span class='num'>2.75 億美元</span>，單季延後繳稅灌水達 <span class='num'>2.14 億美元</span>。</li>
+<li><strong class='leadin'>客觀平衡註記：</strong>查核 2026 全年實付現金稅為 <span class='num'>7.81 億美元</span>（現金稅率 <span class='num'>13.94%</span>），與帳面稅費 <span class='num'>7.75 億美元</span>（帳面稅率 <span class='num'>13.83%</span>）幾乎一致，代表並無長期結構性逃稅，最新一季落差屬「季別繳稅時間差」；存貨增加 <span class='num'>4.34 億</span>亦屬高成長期正常先期備料，但未來幾季的資本支出攀升則是實打實的現金流壓力。</li>
+</ul>
+<div class='st-source'>出處：KLAC_2026-10-29_10-Q.pdf p7；KLAC_2026-08-06_10-K.pdf p71、p110；KLAC_2026-10-28_2027Q1法說會逐字稿.pdf p13</div>
+<h3 class='st-subhead'>2. 應收帳款讓售（Factoring）大起大落與帳款品質（需持續追蹤，尚非結構惡化）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>2026 全年公司靠「把應收帳款賣給銀行提早換現金」美化現金流，讓售金額暴增一倍；雖然最新一季已收斂，但長期應收帳款反而跳增，收款結構仍要盯緊。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 會計年度公司無追索權賣斷應收帳款 <span class='num'>5.15 億美元</span>、信用狀 <span class='num'>0.86 億美元</span>，合計 <span class='num'>6.02 億美元</span>，比 2025 年的 <span class='num'>2.86 億美元</span>暴增 <span class='num'>110.3%</span>，且賣完後帳面應收帳款仍年增 <span class='num'>27.6%</span>（遠快於營收年增 <span class='num'>11.7%</span>）。</li>
+<li><strong class='leadin'>正面抵銷：</strong>最新一季（2026 年 7～9 月）應收讓售大幅降至 <span class='num'>3,167 萬美元</span>（去年同期 <span class='num'>1.06 億美元</span>），應收帳款季增 <span class='num'>6.3%</span> 也慢於營收季增 <span class='num'>13.1%</span>，短期應收壓力明顯舒緩；但一年以上才收得到的長期應收帳款卻逆勢季增 <span class='num'>47.6%</span> 至 <span class='num'>2.67 億美元</span>，顯示部分客戶付款條件正在拉長。</li>
+</ul>
+<div class='st-source'>出處：KLAC_2026-08-06_10-K.pdf p67、p113；KLAC_2026-10-29_10-Q.pdf p10、p31</div>
+<h3 class='st-subhead'>3. 庫藏股高檔買回效率偏低，加上高檔發股鎖死未來股票報酬費用（結構性警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司 7～9 月在均價 <span class='num'>192 美元</span>的高檔大買庫藏股，比現價貴了三成五；扣除員工新發股與代扣稅現金流出後，每淨消滅 1 股的真實現金代價超過 <span class='num'>315 美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>最新一季按交易日買回 <span class='num'>491.4 萬股</span>、花費 <span class='num'>9.43 億美元</span>，均價高達 <span class='num'>191.88 美元</span>（7 月均價更買在 <span class='num'>206.32 美元</span>），比現價 <span class='num'>142.10 美元</span>貴 <span class='num'>35.0%</span>。</li>
+<li>同期因員工股權計畫淨發行 <span class='num'>119.4 萬股</span>，期末流通股僅淨減 <span class='num'>372.0 萬股</span>；單算買回金額除以淨減股數，每淨消滅 1 股成本達 <span class='num'>253.47 美元</span>。</li>
+<li>若加計融資現金流裡「員工限制性股票（RSU）解鎖時公司代墊的現金扣繳稅」<span class='num'>2.39 億美元</span>（合計現金流出 <span class='num'>11.74 億美元</span>），每淨消滅 1 股真實現金代價高達 <span class='num'>315.71 美元</span>。</li>
+<li>此外，公司在 7～9 月高檔（加權平均授予價 <span class='num'>192.90 美元</span>，是先前餘額均價 <span class='num'>77.11 美元</span>的 <span class='num'>2.5 倍</span>）授予 <span class='num'>93.1 萬股</span> RSU，把帳上未認列股票報酬餘額墊高至 <span class='num'>6.58 億美元</span>（未來 1.5 年攤銷，年化約 <span class='num'>4.39 億美元</span>，比 2026 全年 <span class='num'>3.10 億美元</span>大增 <span class='num'>41.4%</span>），將逐步墊高未來幾季的費用基期。</li>
+</ul>
+<div class='st-source'>出處：KLAC_2026-10-29_10-Q.pdf p6、p7、p26、p28、p65</div>
+<h3 class='st-subhead'>4. GAAP 與 Non-GAAP 差距及業外項目檢核（過關，無明顯暗坑）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>最新一季超標來自本業出貨量放大，並非靠業外一次性收益撐出來；反而是業外吞了一筆股權投資評價損失，本業含金量紮實。</div></div>
+<ul class='main-list detail-block'>
+<li>最新一季業外淨收益 <span class='num'>3,034 萬美元</span>，比去年同期少 <span class='num'>1,304 萬美元</span>，主因是認列 <span class='num'>1,510 萬美元</span>的股權投資公允價值損失，並無一次性業外灌水。</li>
+<li>最新一季 GAAP 邊際毛利率年增 <span class='num'>63.87%</span>、季增 <span class='num'>65.58%</span>，表現優異；但如第二段所述，12 月季財測的 Non-GAAP 邊際毛利率已滑落至 <span class='num'>61.03%</span>，須緊盯後續毛利率走勢。</li>
+</ul>
+<div class='st-source'>出處：KLAC_2026-10-29_10-Q.pdf p4、p48、p55</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>原報告的最傷情境 <span class='num'>85.99 美元</span>（−<span class='num'>39.5%</span>）已經相當誠實、不算溫柔，與我們的「標準循環修正」<span class='num'>81.55 美元</span>非常接近；但若極端尾部風險爆發（AI 資本支出急凍＋中國管制卡死＋存貨跌價），仍可能下探 <span class='num'>54 美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史景氣反轉對照：</strong>2009 年金融海嘯營收重挫 <span class='num'>39.7%</span>、股價從高點暴跌 <span class='num'>75.7%</span>；2022 年聯準會暴力升息期間，即使 KLA 營收仍成長 <span class='num'>33%</span>，股價照樣從高點回檔約 <span class='num'>45%</span>、倍數壓至 <span class='num'>13.43 倍</span>；2024 年記憶體寒冬營收小減 <span class='num'>6.5%</span>、每股盈餘小減 <span class='num'>6.4%</span>。而本輪股價已從 2026/6/30 高點 <span class='num'>301.71 美元</span>跌至 <span class='num'>142.10 美元</span>（累計 −<span class='num'>52.9%</span>），提前預演了殺倍數。</li>
+<li><strong class='leadin'>第一層：</strong>中度反轉 → <span class='num'>97.71 美元</span>（較現價 −<span class='num'>31.2%</span>，自高點累計 −<span class='num'>67.6%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>假設與算式：</strong>未來 12 個月每股盈餘下修 <span class='num'>10%</span> 至 <span class='num'>5.58 美元</span>（相當於 3 月季營收放緩至 45～<span class='num'>46 億</span>、毛利率微降），倍數壓至 <span class='num'>17.5 倍</span>（低於中樞、略高於 AMAT）。</li>
+<li><strong class='leadin'>觸發條件：</strong>12 月季中國以外客戶因無塵室延誤僅部分補上，或美光等記憶體廠 2027 年資本支出語氣轉趨保守。</li>
+</ul>
+<li><strong class='leadin'>第二層：</strong>標準循環修正 → <span class='num'>81.55 美元</span>（較現價 −<span class='num'>42.6%</span>，自高點累計 −<span class='num'>73.0%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>假設與算式：</strong>未來 12 個月每股盈餘下修 <span class='num'>18%</span> 至 <span class='num'>5.09 美元</span>（接近 2027 年獲利明顯低於共識、毛利率壓回 <span class='num'>61%</span> 左右），倍數殺至與對手 AMAT 現價相同的 <span class='num'>16.03 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>DRAM 與 HBM 供需於 2027 年中提前反轉導致記憶體廠砍單，或 MATCH 法案落地限制中國出貨與維修。此層與原報告最傷 <span class='num'>85.99 美元</span>（−<span class='num'>39.5%</span>）大致吻合。</li>
+</ul>
+<li><strong class='leadin'>第三層：</strong>戴維斯雙殺（極端尾部） → <span class='num'>54.15 美元</span>（較現價 −<span class='num'>61.9%</span>，自高點累計 −<span class='num'>82.1%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>假設與算式：</strong>未來 12 個月每股盈餘大砍 <span class='num'>35%</span> 至 <span class='num'>4.03 美元</span>（幾乎退回 2026 財年實際獲利水準），倍數殺回 2022 年升息低谷 <span class='num'>13.43 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>AI 資料中心資本支出全面急凍、美國對中管制全面封殺服務收入，且 <span class='num'>88.7 億美元</span>採購承諾被迫認列大額取消罰款與存貨跌價損失。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <h3 class='st-subhead'>1. 現在買不買（賠率與倉位態度）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>操作態度：</strong>等正常回檔小試（不建議在現價 <span class='num'>142.10 美元</span>直接追單）。</li>
+<li><strong class='leadin'>白話理由：</strong>KLA 是全球檢測霸主、盈餘口徑乾淨，但現價比保守中樞 <span class='num'>129.68 美元</span>貴了 <span class='num'>9.6%</span>，上方到過熱區僅 <span class='num'>+14%</span>～<span class='num'>+26%</span>，下方遇到中度反轉卻要扛 −<span class='num'>31%</span>，且 12/14 國防授權法、12/17 美光財報、1/10 商務部規則到期、1 月底 KLA 財報四大關卡密集壓境，沒必要在半山腰硬吃風險。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 壓測後的雙軌進場區（嚴守由下往上順序：</strong>加碼 &lt; 試單 &lt;= 中樞 &lt; 過熱賣）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>可觸及的試單區：</strong>115.0 ～ <span class='num'>125.0 美元</span>（對應未來 12 個月本益比 18.5 ～ <span class='num'>20.1 倍</span>，較現價回檔 −<span class='num'>19.1%</span> ～ −<span class='num'>12.0%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導與可達性：</strong>上緣 <span class='num'>125 美元</span>低於壓測中樞 <span class='num'>129.68 美元</span>，只要晶片股再出現兩次類似 12/4 或 12/10 的單日 <span class='num'>5%</span> 級別回檔就買得到，不需等遙不可及的崩盤價。</li>
+<li><strong class='leadin'>建議倉位與控風險：</strong>進場目標倉位的 1/4 ～ 1/3 即可，把風險交給下方早期紅線把關，而不是一次壓滿。</li>
+<li><strong class='leadin'>防踏空條件（因試單上緣距現價 −<span class='num'>12.0%</span>）：</strong>若股價不回頭，只要 1 月底 12 月季財報同時達標「中國以外營收達 <span class='num'>33.4 億美元</span>以上」且「3 月季營收財測達 <span class='num'>50 億美元</span>以上、調整後毛利率守住 <span class='num'>62.5%</span>」，分母將隨換季自然上移、中樞抬高至 <span class='num'>140 美元</span>以上，屆時再依新中樞重新進場，不會盲目乾等。</li>
+</ul>
+<li><strong class='leadin'>極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>90.0 ～ <span class='num'>102.0 美元</span>（對應 14.5 ～ <span class='num'>16.4 倍</span>，較現價 −<span class='num'>36.7%</span> ～ −<span class='num'>28.2%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應原報告便宜線 <span class='num'>102.73 美元</span>以下、逼近「中度反轉（97.71）」與「標準循環修正（81.55）」之間的大安全邊際區。此區屬於恐慌加碼備案，不當成首次進場前提。</li>
+</ul>
+</ul>
+<h3 class='st-subhead'>3. 兩種賣出時機</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賺錢賣（過熱分批出場區）：</strong>162.0 ～ <span class='num'>179.0 美元</span>（對應 26.1 ～ <span class='num'>28.9 倍</span>，較現價 <span class='num'>+14.0%</span> ～ <span class='num'>+26.0%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>推導：</strong><span class='num'>162.35 美元</span>為不含泡沫年的歷史中位數過熱線，<span class='num'>178.59 美元</span>為最好情境上限；來到此區代表市場已完全不給景氣折扣，應分批獲利了結。</li>
+</ul>
+<li><strong class='leadin'>認錯／避險賣（早期先跑紅線，中線先減碼或走人，不等股價跌爛）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 12/14 國會表決與 2027/1/10 商務部期限：</strong>MATCH 條款成法且明定中國已裝機台維修「原則上不准」，或關聯企業規則暫停到期直接生效且公司坦承衝擊顯著 → 立即降倉或停看。</li>
+<li><strong class='leadin'>2. 12/17 美光財報與 1/14 前後台積電法說：</strong>美光下修 2027 年資本支出或釋出 DRAM 供需提前反轉警訊，或台積電透露先進製程無塵室建置延誤擴大 → 縮減試單規模或暫停加碼。</li>
+<li><strong class='leadin'>3. 2027 年 1 月底 12 月季財報（估 1/27～28）：</strong>3 月季營收財測中值低於 <span class='num'>47 億美元</span>（等同季減，破 <span class='num'>44 億</span>為重擊）、或中國以外營收低於 <span class='num'>33.37 億美元</span>（接棒失敗）、或 3 月季調整後毛利率財測跌破 <span class='num'>62.0%</span> → 確認成長動能受阻，直接減碼走人。</li>
+<li><strong class='leadin'>4. 2027 年 1 月底 10-Q 季報附註：</strong>採購承諾衝破 <span class='num'>95 億美元</span>卻未伴隨營收上修、長期應收帳款突破 <span class='num'>3.5 億美元</span>且未說明原因，或 <span class='num'>20 億</span>利率交換負債續增且單季自由現金流因資本支出與存貨轉弱 → 逢反彈撤退。</li>
+</ul>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_KLAC_qa_v2';
+  const TOTAL_QA = 27;
+  const TICKER = 'KLAC';
+  const VAL_META = {"current": 142.1, "cheap": 102.73, "mid": 129.68, "hot": 162.35, "label": "合理偏貴", "note": "中樞採不含 2026 泡沫年的中位數 26.17 倍再打對手 AMAT 同樣折扣（0.7987）得 20.90 倍；若獲利打七五折，現價落入過熱區", "scenarios": [{"name": "最傷情境 (16.03x)", "price": "$85.99", "diff": "-39.5%", "tone": "red"}, {"name": "便宜線 (16.56x)", "price": "$102.73", "diff": "-27.7%", "tone": "blue"}, {"name": "合理中樞 (20.90x)", "price": "$129.68", "diff": "-8.7%", "tone": "blue"}, {"name": "最好情境 (26.17x)", "price": "$178.59", "diff": "+25.7%", "tone": "green"}, {"name": "華爾街目標中位", "price": "$210.00", "diff": "+47.8%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 142.1, "panic_low": 90, "panic_high": 102, "entry_low": 115, "entry_high": 125, "mid": 129.68, "sell_low": 162, "sell_high": 179};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
