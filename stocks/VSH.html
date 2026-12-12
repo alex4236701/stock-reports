@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>VSH 投資研究閱讀儀表板｜Vishay Intertechnology, Inc.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="AEHR.html" >AEHR — Aehr Test Systems</option><option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="APP.html" >APP — AppLovin Corporation</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="IFNNY.html" >IFNNY — Infineon Technologies AG</option><option value="KLAC.html" >KLAC — KLA Corporation</option><option value="LITE.html" >LITE — Lumentum Holdings Inc.</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MRVL.html" >MRVL — Marvell Technology, Inc.</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="ONTO.html" >ONTO — Onto Innovation Inc.</option><option value="OUST.html" >OUST — Ouster, Inc.</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="RKLB.html" >RKLB — Rocket Lab Corporation</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" >SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="VSH.html" selected>VSH — Vishay Intertechnology, Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">VSH</span>
+        <span class="co-name">Vishay Intertechnology, Inc.</span>
+        <span class="badge tone-amber" id="hdrZoneBadge">合理偏貴</span>
+        <span class="co-sub">電子零件百貨大廠，被動元件穩健但 MOSFET 新廠仍在燒錢｜2026-12-12（含 12-13 反方壓測）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (8)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (33)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">基準股價（12/11 收盤）</div>
+          <div class="kpi-val">$23.52</div>
+          <div class="kpi-sub">距 6 月高點 $69.47 跌 66.1%｜比中樞貴 11.8%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">$9.79 億</div>
+          <div class="kpi-sub">年增 23.8% 創紀錄｜積壓訂單 $21.56 億（+87%）</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">最新季毛利率（GAAP）</div>
+          <div class="kpi-val">25.5%</div>
+          <div class="kpi-sub">連三季上升｜但仍落後國巨 41.0% 逾 15 個百分點</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">近 12 月自由現金流</div>
+          <div class="kpi-val">$1.17 億</div>
+          <div class="kpi-sub">扣應收帳款證券化 $1.34 億後為 -$1,762 萬</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">經銷商庫存週數</div>
+          <div class="kpi-val">18 週</div>
+          <div class="kpi-sub">全球連兩季持平｜但美洲庫存高達 35 週偏高</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">12.85 倍</div>
+          <div class="kpi-sub">分母 EPS $1.83（離過熱線 $23.79 僅差 1.1%）</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$23.52</span>
+            <span class="badge tone-amber" id="valZoneBadge">合理偏貴</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $23.52</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $18.30</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$21.05</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $23.79</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:65.0%">
+          <div class="pin-tag" id="valCurPinTag">現價 $23.52</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:25.2%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:41.9%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:32.9%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:25.2%">$18.30</div>
+        <div class="ruler-tick mid-tick" style="left:46.2%">▲ 中樞 $21.05</div>
+        <div class="ruler-tick" style="left:67.1%">$23.79</div>
+      </div>
+      <div class='val-note'>中樞採歷年正常年 9.45x 與五年中位數 13.70x 中點 11.5 倍；若 2027 獲利打七五折至 $1.37，現價將跳進過熱區</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境下緣 (8.12x)</div>
+              <div class="sc-price">$11.96</div>
+              <div class="sc-diff">-49.2%</div>
+            </div>
+            
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境上緣 (10.0x)</div>
+              <div class="sc-price">$14.73</div>
+              <div class="sc-diff">-37.4%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (11.5x)</div>
+              <div class="sc-price">$21.05</div>
+              <div class="sc-diff">-10.5%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (13.70x)</div>
+              <div class="sc-price">$29.97</div>
+              <div class="sc-diff">+27.4%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位 (21.9x)</div>
+              <div class="sc-price">$40.00</div>
+              <div class="sc-diff">+70.1%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（不追現價 $23.52；回測 $18.30–$19.80 再小倉位試單）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-11 收盤 $23.52｜已自高點 $69.47 回檔 66.1%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$14.5–$16.5</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$18.3–$19.8</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$21.05</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$25–$28+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:63.6%">
+          <div class="pin-tag" id="stCurPinTag">現價 $23.52</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:10.3%"></div>
+          <div class="r-zone r-panic" style="width:11.8%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:10.6%"></div>
+          <div class="r-zone r-cheap" style="width:8.9%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:30.7%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:27.7%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:16.2%">$14.5–16.5</div>
+        <div class="ruler-tick green-tick" style="left:37.2%">$18.3–19.8</div>
+        <div class="ruler-tick red-tick" style="left:72.3%">$25+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:49.0%">▲ 中樞 $21.05</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$14.50 – $16.50</div>
+          <div class="az-sub">貼近 52 週低點 $14.42 與中度反轉價｜撿屍備案</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$18.30 – $19.80</div>
+          <div class="az-sub">10.0–10.8x｜投入 1/4~1/3 倉，低於國巨現價與壓測中樞</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$21.05</div>
+          <div class="az-sub">11.5x｜沿用原報告務實中樞（距現價 -10.5%）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$25.00 – $28.00</div>
+          <div class="az-sub">13.7–15.3x｜逼近歷年中位數與可轉債轉換壓力區</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$16.10</strong>
+          <span class="crash-diff">現價 -31.5%（高點 -76.8%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$13.25</strong>
+          <span class="crash-diff">現價 -43.7%（高點 -80.9%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$8.93</strong>
+          <span class="crash-diff">現價 -62.0%（高點 -87.1%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li><span class='num'>56.9%</span> 現金（<span class='num'>$6.51 億</span>）鎖在海外，美國本土現金僅 <span class='num'>$4.94 億</span>，不足以覆蓋 <span class='num'>$7.5 億</span>可轉債本金，美國母公司實為淨負債 <span class='num'>$2.56 億</span>。</li><li>帳上 <span class='num'>$5.65 億</span>在建工程（占廠房設備淨值 <span class='num'>32.6%</span>）將自 2027 年起陸續轉固折舊，且 2024 年剛買進 Newport 廠同年就將 MOSFET 商譽全數打銷歸零。</li><li>Q3 給經銷商的銷貨退回與折讓單季暴增 <span class='num'>68%</span> 至 <span class='num'>$3,140 萬</span>（營收僅增 <span class='num'>23.8%</span>），且 <span class='num'>30%</span>～<span class='num'>34%</span> 高有效稅率為跨國結構死結。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>本業營運明顯回升：Q3 營收 <span class='num'>$9.79 億</span>創歷史紀錄（年增 <span class='num'>23.8%</span>），毛利率連三季升至 <span class='num'>25.5%</span>，訂單出貨比 1.29、積壓訂單 <span class='num'>$21.56 億</span>年增 <span class='num'>87%</span>。</li><li>高檔增資大幅改善財務結構：7 月以每股 <span class='num'>$50</span> 增資淨得 <span class='num'>$8.30 億</span>，還清循環信貸後帳上現金 <span class='num'>$11.45 億</span>（全公司淨現金約 <span class='num'>$4.10 億</span>），且過渡稅已於 2025 年繳清。</li><li>受惠 Nexperia 斷貨轉單與 AI 需求：客戶不再將 Vishay 列為高風險供應商，AI 相關營收朝 <span class='num'>$2 億</span>邁進（工業年增 <span class='num'>43.4%</span>），新增營收邊際毛利率達 <span class='num'>50.7%</span>。</li><li>華爾街多數看多且 2027 預估上修：財報後 2027 年獲利預估調高 <span class='num'>9.2%</span> 至 <span class='num'>$1.90</span>，7 位分析師中有 5 位看多，目標價中位數 <span class='num'>$40</span>（<span class='num'>+70.1%</span>）。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>MOSFET 部門成吃錢黑洞：前九個月吃掉近八成資本支出（<span class='num'>$2.00 億</span>），Q3 營益率僅 <span class='num'>0.5%</span>；德國 12 吋新廠量產延至 2027 下半年，且 <span class='num'>$5.65 億</span>在建工程將帶來折舊壓力。</li><li>獲利能力與成長全面輸對手：第二階段對國巨與英飛凌 0 勝 1 平 5 輸，毛利率落後國巨逾 <span class='num'>15 個百分點</span>，現價 <span class='num'>12.85 倍</span>卻比國巨（11.15x）和 Diodes（12.52x）還貴。</li><li>經銷商囤貨與折讓暗藏反轉風險：美洲經銷商庫存高達 35 週且訂單可不罰款取消，Q3 給經銷商的銷貨折讓單季暴增 <span class='num'>68%</span> 至 <span class='num'>$3,140 萬</span>。</li><li>現金流品質與稅負結構偏弱：前九個月 FCF 轉正主要靠提前賣出應收帳款（<span class='num'>+$7,220 萬</span>），且 <span class='num'>56.9%</span> 現金鎖在海外、美國母公司實為淨負債，有效稅率長期高於 <span class='num'>30%</span>。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2027-01-03</div><div class="tl-event">美國新國會上任（接手關稅政策，觀察是否衝擊進口電子零件成本）</div></div><div class="tl-item"><div class="tl-date">2027-02-03</div><div class="tl-event">Vishay Q4 財報與 2027 Q1 營收指引（估 2/2～2/3，看是否守住 $9.90 億與 B/B &gt; 1）</div></div><div class="tl-item"><div class="tl-date">2027-02-03</div><div class="tl-event">頭號對手英飛凌 2027 財年 Q1 財報（暫定，觀察功率半導體價格與需求）</div></div><div class="tl-item"><div class="tl-date">2027-02-10</div><div class="tl-event">二極體對手 Diodes 第四季財報（估）</div></div><div class="tl-item"><div class="tl-date">2027-02-26</div><div class="tl-event">被動元件對手國巨第四季法說會（估）</div></div><div class="tl-item"><div class="tl-date">2027 Q1</div><div class="tl-event">印度 Kaynes 封測合資正式合約公布（預計本季底前揭曉）</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Vishay 的生意明顯好轉，但 MOSFET 拖住賺錢能力，股價從 2026 年 6 月高點被 AI 恐慌砍掉近七成。好事是第三季營收創紀錄、年增約 <span class='num'>24%</span>，毛利率連三季往上，第三季新訂單比出貨多約三成，對股價是好事。壞事一是 MOSFET（電子開關晶片）占兩成營收卻幾乎不賺錢，新廠還在花大錢。壞事二是經銷商進貨比賣出快，美洲庫存 35 週，訂單又能不罰錢取消。MOSFET 部門第三季毛利率只有 <span class='num'>14.6%</span>、營業利益率 <span class='num'>0.5%</span>，新廠賺錢以前，算合理價時不該給太高的本益比。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Vishay 拿最大的電阻生意比國巨（台股 2327，美國沒上市），拿資本支出最多的 MOSFET（像電子開關的晶片）比英飛凌（美國代號 IFNNY），對兩家都是 0 勝 1 平 5 輸。最大的壞事是賺得少：同樣賣被動元件，國巨每賣 100 元剩 41 元毛利，Vishay 約 28 元。跟對手比才算壞的事是長得慢：Vishay MOSFET 年增 <span class='num'>16.9%</span> 本身不差，但英飛凌同類部門長 <span class='num'>48%</span>。好事是對手缺貨，Vishay 接到外溢單（對手接不下、流到 Vishay 的訂單）。算合理價時，給 Vishay 的本益比不該比這兩家高。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>第三季財報很好，但市場主要把 Vishay（美國電子零件廠）當半導體景氣股交易。好事一是毛利率從去年同季 <span class='num'>19.5%</span> 升到 <span class='num'>25.5%</span>，多賺的錢來自本業。好事二是還沒出貨的訂單比一年前多 <span class='num'>87%</span>。壞事是德國 MOSFET（電子開關晶片）新廠延後，今年現金流有一塊靠先賣應收帳款。第四階段可用第四季財測核對獲利預估，但訂單有搶貨成分，本益比不該往上加。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>和 2026 年 11 月 23 日那版比，沒有換區，三個價位一分都沒變，因為分析師估的未來一年每股獲利還是 <span class='num'>1.83 美元</span>。三區是便宜低於 18.30、合理 18.30 到不到 23.79（中樞 21.05）、過熱 23.79 以上。現價 <span class='num'>23.52 美元</span>在合理偏貴，離過熱線只差 <span class='num'>1.1%</span>。把三區價格撐住的，是財報後 2027 年獲利預估調高 <span class='num'>9.2%</span>，三區用的 <span class='num'>1.83 美元</span>已經含這次上修。把三區壓低的，是獲利能力輸對手、訂單裡有怕缺貨先排隊的成分，而且 Vishay 是跟著景氣起落的股票，所以中樞只給 <span class='num'>11.5 倍</span>。三區的前提是照 Vishay 自己歷年的倍數，取谷底年和高峰年中間的 <span class='num'>11.5 倍</span>。這是粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">1、B 股占總投票權 49.5%。Rut…</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">2、內部人有沒有質押股票要讀委託書，照你…</a><a class="toc-link" href="#s1-sec-9" data-target="s1-sec-9">1、很多訂單可以不罰錢取消。</a><a class="toc-link" href="#s1-sec-10" data-target="s1-sec-10">2、第三季經銷商（零件批發商）進貨年增 …</a><a class="toc-link" href="#s1-sec-11" data-target="s1-sec-11">3、經銷商庫存平均 18 週，亞洲 12…</a><a class="toc-link" href="#s1-sec-12" data-target="s1-sec-12">1、2025 年底已簽的採購承諾 8,9…</a><a class="toc-link" href="#s1-sec-13" data-target="s1-sec-13">2、在建工程還要花 9,530 萬，MO…</a><a class="toc-link" href="#s1-sec-14" data-target="s1-sec-14">3、未折現租約 1.60 億，退休金負債…</a><a class="toc-link" href="#s1-sec-15" data-target="s1-sec-15">4、第四季要減少賣應收帳款（先把客戶欠款…</a><a class="toc-link" href="#s1-sec-16" data-target="s1-sec-16">1、近三年的併購都付現金：2024 年 …</a><a class="toc-link" href="#s1-sec-17" data-target="s1-sec-17">2、和 Kaynes（印度封測公司）的合…</a><a class="toc-link" href="#s1-sec-18" data-target="s1-sec-18">3、101 Frost Street（紐…</a><a class="toc-link" href="#s1-sec-19" data-target="s1-sec-19">另外查的兩件</a><a class="toc-link" href="#s1-sec-20" data-target="s1-sec-20">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>VSH 快速看懂　第一階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：VSH_快速看懂_第一階段_2026-11-23.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-23，股價用 2026-11-20 收盤）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Vishay 的生意明顯好轉，但 MOSFET 拖住賺錢能力，股價從 2026 年 6 月高點被 AI 恐慌砍掉近七成。好事是第三季營收創紀錄、年增約 <span class='num'>24%</span>，毛利率連三季往上，第三季新訂單比出貨多約三成，對股價是好事。壞事一是 MOSFET（電子開關晶片）占兩成營收卻幾乎不賺錢，新廠還在花大錢。壞事二是經銷商進貨比賣出快，美洲庫存 35 週，訂單又能不罰錢取消。MOSFET 部門第三季毛利率只有 <span class='num'>14.6%</span>、營業利益率 <span class='num'>0.5%</span>，新廠賺錢以前，算合理價時不該給太高的本益比。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>身世是一顆極精準的電阻：</strong>Vishay Intertechnology（代號 VSH）是 Felix Zandman（波蘭出生的物理學家）1962 年借錢創立的公司，靠他發明的「金屬箔電阻」起家（Bulk Metal 金屬箔電阻：極精準、極穩定的電阻，是 Vishay 的創業產品）。1985 年起它靠併購長大，先買被動元件，1990 年代末再買半導體，變成今天的「電子零件百貨公司」；最近一次大的是 2024 年 3 月用現金 <span class='num'>1.77 億美元</span>買下 Nexperia（荷蘭的分離式半導體廠，也是對手）在英國 Newport 的晶圓廠。被動元件（電阻、電容、電感這類只負責限流、儲電、濾波的小零件。Vishay 一半營收靠它）和分離式半導體（一顆只做一件事的小晶片，例如開關或整流。Vishay 另一半營收靠它）它都賣，手機、汽車、家電的電路板上幾乎都有。</li>
+<li><strong class='leadin'>以前被當成慢吞吞的景氣循環老店：</strong>營收從 2023 年 <span class='num'>34.0 億美元</span>掉到 2024 年 <span class='num'>29.4 億</span>，2024、2025 連兩年虧損，股價 2025 年 11 月 21 日只剩 <span class='num'>11.77 美元</span>。</li>
+<li><strong class='leadin'>最大轉折是 2026 年的搶貨潮：</strong>AI 資料中心、工業用電和車廠一起要貨。荷蘭的 Nexperia（另一家大型分離式半導體廠）2025 年 10 月起被荷蘭政府介入、中國廠被限制出貨，客戶開始找 Vishay 替代。第三季營收 <span class='num'>9.79 億美元</span>創公司紀錄，股價 6 月 18 日盤中漲到 69.47，七個月漲成約 <span class='num'>5.9 倍</span>。公司趁高點在 6 月 29 日以每股 <span class='num'>50 美元</span>增發約 <span class='num'>1,725 萬股</span>，拿到 <span class='num'>8.3 億美元</span>；消息一出，股價隔天早上跌 <span class='num'>7.7%</span>。</li>
+<li><strong class='leadin'>之後股價被類股拖下來：</strong>2026 年 11 月 5 日和 11 月 20 日兩次單日跌超過 <span class='num'>10%</span>，都是整個半導體類股跟著 AI 恐慌一起崩。費城半導體指數（美國主要半導體股的指數）11 月 20 日同樣跌 <span class='num'>10.7%</span>。查了 Yahoo Finance、MarketWatch 的報導和 Vishay 新聞稿，沒找到 Vishay 自己的壞消息。</li>
+<li><strong class='leadin'>現價：</strong>查詢日 2026-11-23（台北），最新價是 11 月 20 日收盤 <span class='num'>22.36 美元</span>，盤後約 22.7 到 <span class='num'>23.0 美元</span>。總市值約 <span class='num'>34.3 億美元</span>，比 6 月盤中高點跌掉約 <span class='num'>68%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>六個部門、三個地區都在長，但最大的投資押在最不賺錢的 MOSFET，它什麼時候開始賺，決定這家公司能不能換到更好的估值。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>靠量和種類賺錢：</strong>Vishay 賣的是一顆幾分錢到幾美元的小零件，光第三季就新上架 17,000 個料號。第三季營收（賣東西收到的錢）<span class='num'>9.79 億美元</span>，被動元件占 <span class='num'>52%</span>，半導體占 <span class='num'>48%</span>。六個部門由大到小如下。</li>
+<li><strong class='leadin'>最大的老本行是電阻：</strong>電阻（限制電流大小的零件，Vishay 的起家本業）第三季 <span class='num'>2.31 億美元</span>，占 <span class='num'>23.6%</span>，季增 <span class='num'>7.5%</span>；2025 全年占 <span class='num'>24.7%</span>。部門營業利益率（部門每賣 100 元剩下的本業利潤）<span class='num'>21.5%</span>，穩穩賺。</li>
+<li><strong class='leadin'>沾到 Nexperia 光的二極體：</strong>二極體（只讓電往一個方向走的元件，電源整流必備）第三季 <span class='num'>1.98 億</span>，占 <span class='num'>20.2%</span>，季增 <span class='num'>5.7%</span>；2025 全年占 <span class='num'>19.3%</span>。部門營業利益率 <span class='num'>22.9%</span>，比電阻還好。</li>
+<li><strong class='leadin'>唯一掉隊的口袋是 MOSFET：</strong>MOSFET（像電子開關的晶片，負責把電快速開關，電源轉換一定用到）第三季 <span class='num'>1.95 億</span>，占 <span class='num'>20.0%</span>，季增只有 <span class='num'>3.4%</span>，六個部門最慢。部門營業利益只有 <span class='num'>100 萬美元</span>，利潤率 <span class='num'>0.5%</span>；公司說原因之一是政府補貼入帳時間不平均，第三季比第二季少。2025 全年它的部門毛利率（賣價扣掉直接成本後剩下的比例）只有 <span class='num'>9.8%</span>，六塊最低。</li>
+<li><strong class='leadin'>MOSFET 也是吃掉最多新錢的那塊：</strong>前九個月 <span class='num'>2.53 億美元</span>的資本支出（買廠房和機器的錢），MOSFET 就用掉 <span class='num'>2.00 億</span>，接近八成。錢主要花在德國北部小城 Itzehoe（伊策霍）的 12 吋晶圓廠（用直徑 12 吋的大矽片做晶片，一片切出的晶片比 8 吋多）。全公司最大的賭注，押在最不賺錢的部門。</li>
+<li><strong class='leadin'>被 AI 伺服器拉著跑的電容：</strong>電容（暫時存電、穩住電壓的零件）第三季 <span class='num'>1.66 億</span>，占 <span class='num'>16.9%</span>，季增 <span class='num'>7.9%</span>。法說會說 AI 伺服器要用它的高分子鉭質電容（用金屬鉭做、體積小容量大的電容），10-K 也說它的濕式鉭電容和 MicroTan（Vishay 超小型鉭電容的產品名）系列是市場領先者。</li>
+<li><strong class='leadin'>最會賺的小金雞是電感：</strong>電感（用線圈磁場穩住電流、濾掉雜訊的零件）第三季 <span class='num'>1.15 億</span>，占 <span class='num'>11.7%</span>，季增 <span class='num'>9.9%</span>，六塊最快；部門毛利率 <span class='num'>33.3%</span>，六塊最高。</li>
+<li><strong class='leadin'>光通訊加分的光電元件：</strong>光電元件（把光變成電或電變成光的零件，例如紅外線感測器）第三季 <span class='num'>0.75 億</span>，占 <span class='num'>7.6%</span>，季增 <span class='num'>6.7%</span>，法說會說 AI 機房的高速光模組需求在拉它。</li>
+<li><strong class='leadin'>工業最大最快，車用和歐洲落後：</strong>第三季工業用途占 <span class='num'>39.8%</span>，年增 <span class='num'>43.4%</span>；車用占 <span class='num'>31.4%</span>，年增只有 <span class='num'>7.3%</span>。地區季增是亞洲 <span class='num'>8.5%</span>、美洲 <span class='num'>6.2%</span>、歐洲 <span class='num'>4.4%</span>。公司沒把歐洲和車用拆開講，財報未單獨揭露歐洲車用營收。</li>
+<li><strong class='leadin'>AI 還是小塊：</strong>公司在法說會說，2025 年 AI 相關營收約 <span class='num'>1 億美元</span>，2026 年在衝 <span class='num'>2 億</span>左右。用前三季營收加第四季指引算，2026 年全年約 <span class='num'>37 億</span>，AI 只占約 <span class='num'>5%</span>。</li>
+<li><strong class='leadin'>經銷商占六成，長得比大廠快：</strong>經銷商（電子零件的批發商，先買貨再轉賣給各家工廠）第三季占營收 <span class='num'>59.2%</span>，年增 <span class='num'>30.1%</span>；直接賣給大廠的部分年增只有 <span class='num'>13.7%</span>。</li>
+<li><strong class='leadin'>沒有按月按年固定收的錢：</strong>Vishay 只賣零件，沒有訂閱、維修這種固定收的錢，財報未單獨揭露這類收入。最接近「底」的是積壓訂單（客戶已下單、還沒出貨的訂單）<span class='num'>21.6 億美元</span>，夠出 6.6 個月的貨；但 10-K 說很多訂單可以不罰錢取消，不能當保底。上一輪 2024 年營收一年掉 <span class='num'>13.7%</span>，才是比較實際的壞情況。</li>
+<li><strong class='leadin'>三層生意，公司沒拆毛利：</strong>2025 年營收裡，普通規格品占 <span class='num'>26%</span>，通過客戶認證的占 <span class='num'>48%</span>，客製的占 <span class='num'>26%</span>。MOSFET 的普通規格品占 <span class='num'>35%</span>，比全公司高，比較容易被拿來比價；各層毛利率公司沒揭露。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>它是電路板上的必需配角，不會被單一大客戶綁死；但經銷商景氣好時多囤貨、景氣壞時一起停買，會把營收起伏放大。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游是金屬和矽：</strong>被動元件要用鉭、鈀、金、銅，10-K 說這些金屬價格會大起大落，公司有時先簽約鎖價，價格下跌時要認損失。半導體用矽晶圓（做晶片用的圓形矽片），法說會說約 <span class='num'>35%</span> 的晶圓交給代工廠（替別人生產晶片的工廠）做，包括韓國的代工廠。</li>
+<li><strong class='leadin'>中間自己做大部分：</strong>Vishay 自己有晶圓廠和封測廠（把晶片切開、封裝、測試的工廠）。11 月 12 日它簽約要花 <span class='num'>5,640 萬美元</span>，入股印度 Kaynes（印度電子代工和封測公司。Vishay 要入股它的封測子公司）旗下子公司 <span class='num'>49%</span>，把更多封測搬到印度。</li>
+<li><strong class='leadin'>下游是經銷商和大廠：</strong>約六成賣給經銷商（零件批發商），三成多直接賣給車廠、工業設備廠這類大廠，不到一成賣給電子代工廠。前 30 大客戶合計約占 2025 年營收 <span class='num'>74%</span>，沒有一家超過 <span class='num'>10%</span>。</li>
+<li><strong class='leadin'>比喻是「五金大盤商兼工廠」：</strong>蓋房子的主角是建築師和大樑（像 CPU、GPU），但每棟房子都要成千上萬顆螺絲、鉸鏈、水管接頭。Vishay 就是自己開工廠做這些小東西的大盤商：單價低、種類多，誰蓋房子都要跟它買一點。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Vishay 的優勢是「種類多、交得出貨、不靠單一客戶」，這一輪有事實撐；但它沒有技術獨占，市占小（功率分離式元件 <span class='num'>2.7%</span>），漲價主要靠景氣，不是靠壟斷。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>對手照三個大戰場挑：</strong>占營收兩成以上的戰場有三個，電阻（限流零件，<span class='num'>23.6%</span>，最大）、二極體（單向導電元件，<span class='num'>20.2%</span>）、MOSFET（電子開關晶片，<span class='num'>20.0%</span>）。電阻挑台灣的國巨（全球大型被動元件廠，電阻、電容、電感都做），它在電阻、電容、電感三塊都和 Vishay 打，三塊加起來是 Vishay 一半營收。二極體挑美國的 Diodes Inc.（美國分離式半導體和類比晶片公司），MOSFET 挑德國的英飛凌（全球最大的功率半導體廠），兩家都是 10-K 在該戰場點名的對手。</li>
+<li><strong class='leadin'>三家都不是夥伴：</strong>查了 10-K 和新聞，沒找到 Vishay 和這三家有合資、授權或共同投標。唯一交集是 Kaynes 11 月 15 日的簡報把英飛凌也列為主要客戶，兩家會共用同一家印度封測廠，但彼此沒有直接合作。</li>
+<li><strong class='leadin'>有數字證據的護城河一是交得出貨：</strong>積壓訂單（已下單、還沒出貨）夠出 6.6 個月的貨。荷蘭 Nexperia（荷蘭分離式半導體廠）出事後，零件通路網站 J2 Sourcing 轉述 2026 年 6 月的報導說，Vishay 二極體交期 12 到 20 週，Nexperia 要 52 週。Nexperia 斷貨，客戶急找第二家供應商，Vishay 的二極體部門第三季營業利益率做到 <span class='num'>22.9%</span>。</li>
+<li><strong class='leadin'>有數字證據的護城河二是毛利率連三季往上：</strong>最近四季帳面毛利率（賣價扣掉直接成本後剩下的比例）是 2025 年第四季 <span class='num'>19.6%</span>、2026 年第一季 <span class='num'>21.0%</span>、第二季 <span class='num'>23.3%</span>、第三季 <span class='num'>25.5%</span>，沒有連兩季下滑，第四季指引 <span class='num'>26.0%</span>。</li>
+<li><strong class='leadin'>漲價對得起來，但晚了一季：</strong>法說會說從第一季起每季漲價，第四季還要再漲。拿平均售價（每顆零件平均賣多少錢）對一次：第一季比上一季反而跌 <span class='num'>1.1%</span>，第二季漲 <span class='num'>2.1%</span>，第三季漲 <span class='num'>1.6%</span>。所以照平均售價看，漲價有出現，只是第一季喊漲、第二季才看到。第三季營收年增 <span class='num'>23.8%</span>（兩年的第三季都是 13 週，天數一樣可以直接比），賣得更多貢獻約 <span class='num'>20 個百分點</span>，平均售價比 2025 年同季高 <span class='num'>3.7%</span>，漲價只貢獻約 <span class='num'>3.7 個百分點</span>，主要還是靠量。</li>
+<li><strong class='leadin'>公司自己說的護城河是客戶不再把它當高風險供應商：</strong>執行長在法說會說，各地客戶都告訴他們，這一輪 Vishay 不在「高風險供應商名單」上，以前景氣好時它總是第一個上榜。拿事實對一次：第三季經銷商賣給終端客戶的量年增 <span class='num'>26%</span>，Nexperia 斷貨後也有報導說客戶在找替代供應商，說法有事實撐。但景氣壞時客戶留不留，要到下一輪才知道。</li>
+<li><strong class='leadin'>市占率很小，靠「什麼都有」：</strong>研究機構 Omdia 的資料（英飛凌 2025 年投資人簡報引用）說，2024 年全球功率分離式元件和模組市場 <span class='num'>323 億美元</span>，前三名是英飛凌 <span class='num'>17.7%</span>、onsemi（美國安森美）<span class='num'>8.7%</span>、意法半導體 <span class='num'>7.0%</span>，Vishay 占 <span class='num'>2.7%</span>，約第八名。英飛凌第一，是因為它同時是全球最大的車用晶片廠（2025 年市占 <span class='num'>12.8%</span>），車子和工業設備是功率元件最大的買家。被動元件的市占率，查了 10-K、法說會和網路搜尋，都查不到第三方數字。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>營收和利潤率都在回升，增資後也不缺錢；但自由現金流剛轉正、還靠賣應收帳款撐著，毛利率 <span class='num'>23.4%</span>（前九個月）還沒回到 2023 年的 <span class='num'>28.6%</span>，體質是「從谷底爬起來、還沒爬回去」。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>三年走勢是一個大 V：</strong>下面的帳面毛利率是賣價扣直接成本的比例，帳面營業利益率是營收扣掉成本和營業費用後剩下的比例。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2023 年：</strong>營收 <span class='num'>34.0 億美元</span>，毛利率 <span class='num'>28.6%</span>，營業利益率 <span class='num'>14.3%</span>。</li>
+<li><strong class='leadin'>2024 年：</strong>營收 <span class='num'>29.4 億</span>（年減 <span class='num'>13.7%</span>），毛利率 <span class='num'>21.3%</span>，營業利益率 <span class='num'>0.2%</span>。</li>
+<li><strong class='leadin'>2025 年：</strong>營收 <span class='num'>30.7 億</span>（年增 <span class='num'>4.5%</span>），毛利率 <span class='num'>19.4%</span>，營業利益率 <span class='num'>1.9%</span>。</li>
+<li><strong class='leadin'>2026 年前九個月：</strong>營收 <span class='num'>27.1 億</span>（年增 <span class='num'>19.3%</span>），毛利率 <span class='num'>23.4%</span>，營業利益率 <span class='num'>6.2%</span>；第三季單季營業利益率 <span class='num'>9.4%</span>。</li>
+</ul>
+<li><strong class='leadin'>2024 年谷底有一次性費用：</strong>2024 年認列 MOSFET 部門商譽減損 <span class='num'>6,650 萬美元</span>（以前併購多付的溢價打掉）和重整費用 4,060 萬。扣掉這兩筆，2024 年營業利益率約 <span class='num'>3.8%</span>，谷底沒有帳面上那麼深。</li>
+<li><strong class='leadin'>自由現金流連兩年是負的：</strong>自由現金流（營業賺進的現金扣掉買廠房機器的錢，只扣有形資產）2023 年正 <span class='num'>3,630 萬美元</span>，2024 年負 <span class='num'>1.46 億</span>，2025 年負 8,900 萬，2026 年前九個月正 6,140 萬。負的原因是營業現金流只有 1.7 到 <span class='num'>1.8 億</span>，資本支出（買廠房機器的錢）卻每年 2.7 到 <span class='num'>3.3 億</span>，公司在谷底照樣蓋廠。</li>
+<li><strong class='leadin'>2026 年的正數有一部分是提早收的：</strong>Vishay 把部分海外應收帳款賣給銀行（叫應收帳款證券化，把客戶欠的錢先賣給銀行換現金。Vishay 這筆錢算進營業現金流）。餘額從2025 年底 6,220 萬增加到 <span class='num'>1.34 億</span>，多出 7,210 萬，比前九個月的自由現金流還多。公司說第四季會大幅減少這種做法，第四季自由現金流會是負的，全年大約打平。</li>
+<li><strong class='leadin'>應收帳款沒有異常：</strong>帳上應收帳款從2025 年底 <span class='num'>3.82 億</span>降到 <span class='num'>3.67 億</span>，同期單季營收從 <span class='num'>8.01 億</span>增加到 <span class='num'>9.79 億</span>。把賣給銀行那部分加回去，應收帳款也只多約 <span class='num'>12.9%</span>，比營收的 <span class='num'>22.2%</span> 慢，不列地雷。</li>
+<li><strong class='leadin'>增資後變成淨現金：</strong>10 月 3 日現金加短期投資 <span class='num'>11.45 億美元</span>。借款只有一筆 2030 年 9 月到期的可轉債（可以換成股票的公司債，換股價 <span class='num'>30.16 美元</span>），本金 <span class='num'>7.5 億</span>。扣掉帳上借款（可轉債帳面 <span class='num'>7.36 億</span>，比本金低）後淨現金約 <span class='num'>4.1 億</span>；2025 年底還是淨負債 <span class='num'>4.4 億</span>，翻轉主要來自 6 月增資的 <span class='num'>8.3 億</span>，其中約 <span class='num'>3 億</span>拿去還循環信用額度（銀行給的隨借隨還額度）。<span class='num'>7.5 億</span>的額度到 2028 年 5 月，目前沒動用。</li>
+<li><strong class='leadin'>拖累的主要是 MOSFET：</strong>MOSFET（電子開關晶片）部門毛利率 <span class='num'>14.6%</span>，其他五個部門在 <span class='num'>26.2%</span> 到 <span class='num'>33.3%</span> 之間；把它拿掉，其他五塊合計毛利率約 <span class='num'>28.2%</span>，已經接近 2023 年全公司的 <span class='num'>28.6%</span>。</li>
+<li><strong class='leadin'>股利和買回 2025 年靠借錢發，2026 年約七成：</strong>2025 年發股利 <span class='num'>5,420 萬美元</span>、買回 1,250 萬，同年自由現金流是負 8,900 萬，等於拿借款和存款發。2026 年前九個月只發股利 4,260 萬、沒買回，約是同期自由現金流的 <span class='num'>69%</span>，略低於公司「至少還七成給股東」的政策。流通股沒減少，第三季加權股數反而比 2025 年同季多 <span class='num'>13.1%</span>，原因是增資。</li>
+<li><strong class='leadin'>景氣循環股的壞情況參考：</strong>2001 年營收一年掉約 <span class='num'>33%</span>；2009 年掉 <span class='num'>27.6%</span>，毛利率從 2007 年 <span class='num'>24.5%</span> 掉到 2009 年 <span class='num'>19.0%</span>。最近一輪是 2024 年營收掉 <span class='num'>13.7%</span>，毛利率從 <span class='num'>28.6%</span> 一路掉到 2025 年 <span class='num'>19.4%</span>，股價從 2023 年高點 <span class='num'>28.12 美元</span>（還原權值：把配息加回去調整過的價格，所以和前面的收盤價不同）跌到 2025 年低點 10.25，跌掉約 <span class='num'>64%</span>。這次從 6 月高點到現在已跌約 <span class='num'>68%</span>，比上一輪還深，營收卻還在創新高。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>最大的看點是德國 MOSFET（電子開關晶片）新廠 2027 年開出來，最大的風險是經銷商囤貨變砍單；五項地雷都是「部分有問題」，沒有一項會馬上爆（2026 年 11 月 23 日查）。下一個檢查點是 2026 年 12 月 8 日券商 Raymond James 的投資人會議和 2027 年 2 月初的第四季財報。</div></div>
+<p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<p class='body-para'>三大動能。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>動能一，MOSFET 新廠開出來：</strong>德國 12 吋廠九成設備已開機，2027 年初出工程晶圓，2027 下半年開始量產非車用產品。MOSFET 部門營業利益率（每賣 100 元剩下的本業利潤）只要從 <span class='num'>0.5%</span> 回到其他部門的二十幾 %，全公司利潤就會跳一級。（德國補貼細節見下面「另外查的兩件」）</li>
+<li><strong class='leadin'>動能二，AI 和工業需求：</strong>AI 營收衝向 <span class='num'>2 億</span>左右，AI 伺服器用的鉭質電容（體積小、容量大的電容）和光電元件都在長；工業營收年增 <span class='num'>43.4%</span>，是目前最大的引擎。</li>
+<li><strong class='leadin'>動能三，漲價和訂單：</strong>訂單出貨比 1.29，公司說第四季還要再漲價。第四季只有 12 週、比第三季少約一週，營收指引 <span class='num'>9.9 億美元</span>卻還比第三季高，毛利率指引 <span class='num'>26.0%</span>。</li>
+</ul>
+<p class='body-para'>三大風險。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>風險一，經銷商囤貨變砍單：</strong>經銷商（零件批發商）進貨比賣出快，美洲庫存 35 週，訂單又能不罰錢取消。景氣一轉，Vishay 會比終端需求更早、更重地被砍。（細節見下面地雷健檢「客戶集中」）</li>
+<li><strong class='leadin'>風險二，MOSFET 新廠變錢坑：</strong>公司說 2023 年起幾年下來規劃的擴產資本支出合計約 <span class='num'>26 億美元</span>，MOSFET（電子開關晶片）晶圓廠還要再花 <span class='num'>2.39 億</span>。新廠開出來若碰上景氣往下，折舊會先把利潤吃掉。（細節見下面地雷健檢「借款與資金」）</li>
+<li><strong class='leadin'>風險三，股價跟著 AI 情緒走：</strong>這個月兩次單日跌超過 <span class='num'>10%</span> 都是類股恐慌。Vishay 的 AI 營收只占約 <span class='num'>5%</span>，卻被當成 AI 股一起賣，2026 年 11 月兩次大跌時都沒有 Vishay 自己的壞消息。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>五項都是「部分有問題」，沒有一項會馬上爆；最該盯的是客戶集中那項裡的經銷商庫存（美洲 35 週），其次是借款與資金那項裡 MOSFET 新廠還要花的錢。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（部分有問題）：</strong>2026 年 6 月增資讓股數一次多了一成多，原來的股東每股分到的獲利變少。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>股票報酬費用（發給員工的股票，帳上算費用）前九個月 <span class='num'>2,990 萬美元</span>，只占營收 <span class='num'>1.1%</span>；同類公司的大約範圍這次沒查。可轉債（換股價 <span class='num'>30.16 美元</span>的公司債）只有一批，本金 <span class='num'>7.5 億</span>、2030 年 9 月到期，底層約 <span class='num'>2,487 萬股</span>；本金付現金，超過的部分才給現金或股票。現價低於換股價，照公式實際多出 0 股。公司另外買了上限買權（避險合約，股價到 <span class='num'>43.98 美元</span>以前抵銷換股稀釋）。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>第三季加權流通股 <span class='num'>1.535 億</span>股，比 2025 年同季多 <span class='num'>13.1%</span>，是增資造成的，已經發生。股價漲到 <span class='num'>40 美元</span>時，可轉債照公式大約多 <span class='num'>612 萬股</span>，占現有股數約 <span class='num'>4%</span>；但 <span class='num'>43.98 美元</span>以下上限買權會把這部分抵銷，實際稀釋接近 0，超過 43.98 才會多出股數。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月初第四季財報的流通股數。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>控制權與關係人（部分有問題）：</strong>創辦家族用一股十票的 B 股掌握將近一半投票權，小股東幾乎沒有話語權。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>關係人交易只有 10-K 寫的和 VPG（2010 年從 Vishay 分出去的精密量測公司）的商標授權和供應合約，公司說影響不大。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>1、B 股占總投票權 49.5%。Ruta Zandman（創辦人遺孀）控制約 44.4% 的投票權，2026 年 88 歲；其中約 35% 是她和董事長 Marc Zandman（創辦人的兒子）共同控制的。營運長 Roy Shoshani 是 Ruta Zandman 兄弟姊妹的兒子。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>2、內部人有沒有質押股票要讀委託書，照你的規定沒讀，未查。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>2027 年春天的委託書（你要我讀才讀），看投票權和質押有沒有變。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>客戶集中（部分有問題）：</strong>客戶不集中，但經銷商在囤貨、訂單又能取消，景氣一轉 Vishay 會先被砍。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>前 30 大客戶合計約占 2025 年營收 <span class='num'>74%</span>，沒有一家超過 <span class='num'>10%</span>。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-9" class="panel-card content-panel">
+              <h2>1、很多訂單可以不罰錢取消。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-10" class="panel-card content-panel">
+              <h2>2、第三季經銷商（零件批發商）進貨年增 30.1%，賣給終端客戶只年增 26%，代表經銷商在囤貨。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-11" class="panel-card content-panel">
+              <h2>3、經銷商庫存平均 18 週，亞洲 12 週、歐洲 15 週、美洲 35 週，美洲庫存最高，砍單風險最大。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月初的第四季財報，看訂單出貨比（新接訂單除以出貨，大於 1 代表訂單比出貨多）能不能守在 1 以上，第三季是 1.29。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>借款不用擔心，但不能取消的支出不少，需求放慢時會壓住毛利率。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>唯一一筆借款是 2030 年到期的可轉債，銀行額度沒動用，淨現金約 <span class='num'>4.1 億美元</span>。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-12" class="panel-card content-panel">
+              <h2>1、2025 年底已簽的採購承諾 8,910 萬（2026 年要付 7,180 萬）。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-13" class="panel-card content-panel">
+              <h2>2、在建工程還要花 9,530 萬，MOSFET 晶圓廠還要花 2.39 億。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-14" class="panel-card content-panel">
+              <h2>3、未折現租約 1.60 億，退休金負債 1.65 億。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-15" class="panel-card content-panel">
+              <h2>4、第四季要減少賣應收帳款（先把客戶欠款賣給銀行），現金會先流出一筆。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月初第四季財報的自由現金流，公司說第四季會是負的、全年大約打平。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>重大事件（最近一年，加上還沒結束的舊事）（部分有問題）：</strong>官司和併購都沒有會馬上傷到股東的事，但 2024 年買的英國晶圓廠已經整筆商譽打掉，印度合資也還沒定案。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>美國國際貿易委員會（USITC，可以禁止侵權產品進口美國的機構）查了，只有一件早已結束的舊案 337-640，現在沒有對手告 Vishay。法院方面，10-Q 說沒有重大進展；2026 年 11 月 19 日 Vishay 在德州東區法院告德國電阻廠 Isabellenhütte（德國精密電阻廠）侵犯三項專利，Vishay 是原告。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-16" class="panel-card content-panel">
+              <h2>1、近三年的併購都付現金：2024 年 3 月 1.77 億美元買 Nexperia 英國 Newport 晶圓廠，2024 年 6 月 3,150 萬買 Ametherm（美國突波保護零件廠），2024 年 12 月 1,580 萬買 Birkelbach（德國電容薄膜廠）。2024 年 MOSFET 部門商譽減損 6,650 萬，其中 3,220 萬是 Newport 才剛記的商譽，其餘來自更早的 MOSFET 併購（10-K 沒拆）。當初買 Newport 是為了擴 MOSFET 產能，法說會說 Newport 晶圓產出每季增約 10%，理由還在。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-17" class="panel-card content-panel">
+              <h2>2、和 Kaynes（印度封測公司）的合資：Vishay 出 5,640 萬美元換 49%，8-K 沒寫付現金還是其他方式；只簽了有約束力的條件書，正式合約、印度補助和其他核准都還沒完成。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-18" class="panel-card content-panel">
+              <h2>3、101 Frost Street（紐約州的一處土地污染場址，10-K 列在法律程序）環境案還在進行，紐約東區法院。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>Kaynes 合資的正式合約，公司沒給日期；2027 年 2 月第四季財報和 10-K 的法律程序段。</p>
+            </article>
+            
+            <article id="s1-sec-19" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <p class='lead-para'><strong class='leadin'>政府決定（不算地雷標籤）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>德國補貼 Itzehoe 新廠：</strong>已定案，補的是 MOSFET 的 12 吋晶圓廠（用大矽片做晶片的工廠）。德國聯邦和州政府合計補 <span class='num'>2.15 億</span>歐元，歐盟 7 月 14 日核准，補助書 10 月 30 日交付，產能預計增加超過一倍。下一個決定日查不到，歐盟新聞稿和德國北德廣播（NDR）報導都沒寫分幾次撥款；影響是降低淨資本支出，公司沒算對每股盈餘多少。</li>
+<li><strong class='leadin'>美國關稅：</strong>舊關稅已被判違法，新關稅已宣布。依《國際緊急經濟權力法》（IEEPA，總統用來課緊急關稅的法律）課的關稅，2026 年 2 月 20 日被判違法；Vishay 拿回 <span class='num'>3,000 萬美元</span>退款，全數轉給客戶，第二季營收和成本各減 3,000 萬，約占第二季營收 <span class='num'>3.3 個百分點</span>，對毛利和每股盈餘都沒影響。新關稅的下一個決定日和對 Vishay 的影響金額，查了 10-Q、法說會和新聞都沒有，查不到。</li>
+<li><strong class='leadin'>印度封測合資的補助：</strong>準備申請印度半導體計畫 2.0（印度政府補貼晶片廠的計畫），下一個決定日和金額，8-K 和 Kaynes 簡報都沒寫，查不到。</li>
+<li><strong class='leadin'>新多數黨的立場：</strong>民主黨在 2026 年 11 月 3 日期中選舉拿下參眾兩院，2027 年 1 月 3 日就任。路透社、美國政治新聞網站 The Hill、NPR（美國公共廣播電台） 和稅務基金會報導，民主黨打算推法案撤掉部分關稅，但川普總統可以否決，推翻否決要兩院各三分之二的票。關稅短期不太會因為換黨就消失。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>經營團隊：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>經營團隊與接班：</strong>執行長 Joel Smejkal 2023 年 1 月 1 日上任，快滿四年，1990 年就進公司，做過電阻研發、管過被動元件事業。創辦人已過世，兒子 Marc Zandman 2011 年起當執行董事長，2026 年 64 歲。財務長 David McConnell 2024 年 3 月上任；營運長兼技術長 Roy Shoshani 2025 年 1 月接替離職的前營運長 Jeff Webster。最近一年高管沒換，但 2026 年起簽證會計師從安永換成勤業眾信。接班安排查了 10-K、公司投資人網站和新聞，只有 10-K 一句「人才管理有接班規劃」，具體的執行長接班計畫查不到。更大的懸念是 88 歲的 Ruta Zandman 那 <span class='num'>44%</span> 投票權以後怎麼傳。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-20" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>看多的理由：</strong>這是一輪真實的景氣上升，營收創紀錄、毛利率連三季往上、訂單比出貨多約三成。增資後是淨現金，德國補貼也拿到了。股價從高點跌掉約 <span class='num'>68%</span>，比上一輪谷底跌得還深，營收卻還在長；MOSFET（電子開關晶片）新廠還沒開始賺錢，現在的股價沒有算進它賺錢後的利潤。</li>
+<li><strong class='leadin'>看空的理由：</strong>MOSFET 部門營業利益率只有 <span class='num'>0.5%</span>，漲價主要靠景氣，不是靠獨家技術。自由現金流剛轉正，還靠賣應收帳款撐著。經銷商（零件批發商）在囤貨，訂單又能取消。股本因增資多了 <span class='num'>13%</span>，同樣的獲利分到每股就少一截。</li>
+<li><strong class='leadin'>真正的分歧點：</strong>這一輪需求是「終端客戶要用」，還是「經銷商怕缺貨先囤」。如果是前者，MOSFET 新廠 2027 年開出來剛好接上需求；如果是後者，新廠開出來碰上砍單，2024 年的劇本會重演。</li>
+</ul>
+<p class='lead-para'>想知道 Vishay 和國巨、Diodes、英飛凌這些對手在各方面差多少，請打「對手比較」；不比對手、直接看最新一季財報，請打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">重點卡</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">三家各像什麼</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">0、挑哪兩家，為什麼</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">1、產品與技術</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">3、成長</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">4、賺錢能力</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">5、財務體質與研發花多少</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">6、經營團隊與賺的錢怎麼用</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-11" data-target="s2-sec-11">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>VSH 快速看懂　第二階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：VSH_快速看懂_第二階段_2026-11-23.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-11-23，股價用 2026-11-20 收盤）</li><li>財年對照：</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card content-panel">
+              
+              <p class='lead-para'><strong class='leadin'>Vishay：</strong>財年 1 月到 12 月，這次用 2026 年第三季，2026 年 7 月 5 日到 10 月 3 日。</p>
+<p class='body-para'><strong class='leadin'>國巨：</strong>財年 1 月到 12 月，這次用 2026 年第三季，2026 年 7 到 9 月，和 Vishay 差不到一週。</p>
+<p class='body-para'><strong class='leadin'>英飛凌：</strong>財年 10 月到隔年 9 月，這次用 2026 財年第四季，2026 年 7 到 9 月，和 Vishay 差不到一週。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Vishay 拿最大的電阻生意比國巨（台股 2327，美國沒上市），拿資本支出最多的 MOSFET（像電子開關的晶片）比英飛凌（美國代號 IFNNY），對兩家都是 0 勝 1 平 5 輸。最大的壞事是賺得少：同樣賣被動元件，國巨每賣 100 元剩 41 元毛利，Vishay 約 28 元。跟對手比才算壞的事是長得慢：Vishay MOSFET 年增 <span class='num'>16.9%</span> 本身不差，但英飛凌同類部門長 <span class='num'>48%</span>。好事是對手缺貨，Vishay 接到外溢單（對手接不下、流到 Vishay 的訂單）。算合理價時，給 Vishay 的本益比不該比這兩家高。</p>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">Vishay 是電子零件雜貨店</div>
+              <div class="comp-body">Vishay（美國代號 VSH）什麼都賣，但每樣都不是最大的。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">國巨是同一條街上的連鎖量販店</div>
+              <div class="comp-body">國巨（台股 2327，美國沒上市）是台灣的被動元件大廠。被動元件就是電阻、電容、電感這些不用通電控制、只負責限流、儲電、濾波的小零件。它賣的貨和 Vishay 一半重疊，量更大、賺更多。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">英飛凌是專做電力開關的大工廠</div>
+              <div class="comp-body">英飛凌（德國的功率半導體龍頭，美國代號 IFNNY）。功率半導體就是負責開關和轉換電力的晶片。它單季營收是 Vishay 的五倍多，已經用最新的大尺寸產線在生產。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">三家一起被砍</div>
+              <div class="comp-body">2026 年 11 月 20 日市場擔心 AI 投資過熱、賣掉科技股，三家同一天大跌：Vishay <span class='num'>10.7%</span>、國巨 <span class='num'>8.2%</span>、英飛凌 <span class='num'>7.9%</span>；國巨從 2026 年 7 月高點跌掉約 <span class='num'>76%</span>。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">比下來一句話</div>
+              <div class="comp-body">Vishay 贏在「交得出貨、手上有淨現金」，輸在「每賣一塊錢賺得少、新廠起步晚」。</div>
+            </div>
+            </div>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>0、挑哪兩家，為什麼</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>國巨和英飛凌分別站在 Vishay 最大的戰場和押最多錢的戰場，一個量大賺多、一個口袋深技術先走；比輸這兩家，Vishay 的倍數就沒有理由比它們高。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先找戰場：</strong>Vishay 第三季營收（賣東西收到的錢）裡，超過兩成的有三塊：電阻 <span class='num'>23.6%</span>、二極體 <span class='num'>20.2%</span>、MOSFET <span class='num'>20.0%</span>。MOSFET 是一種像電子開關的晶片，電源轉換一定用到。最大的電阻戰場一定要有一家。</li>
+<li><strong class='leadin'>國巨是同一個貨架上的大哥：</strong>它在電阻、鉭質電容（用金屬鉭做、體積小容量大的電容）、電感三塊都和 Vishay 打。這三塊占國巨第三季營收 <span class='num'>61.3%</span>，也占 Vishay 一半營收。國巨的電阻單季約 <span class='num'>2.37 億美元</span>，和 Vishay 的電阻 <span class='num'>2.31 億美元</span>差不多大，是最直接的對手。</li>
+<li><strong class='leadin'>英飛凌是比 Vishay 大十倍的開關大廠：</strong>MOSFET 是 Vishay 第三大戰場，卻吃掉前九個月近八成的資本支出（買廠房機器的錢）。英飛凌賣功率元件的「電源系統」部門，2026 年 7 到 9 月營收 <span class='num'>17.37 億</span>歐元，占全公司 <span class='num'>36.9%</span>，約是 Vishay MOSFET 部門的十倍。它代表的威脅是口袋深、技術先走一步。</li>
+<li><strong class='leadin'>會計準則和匯率：</strong>Vishay 用美國會計準則；國巨用台灣版國際會計準則，換美元用央行第三季平均匯率 31.986；英飛凌用國際會計準則，第四季是初步數字，換美元用公司揭露的匯率 1.15（第四季）、1.16（全年）。</li>
+<li><strong class='leadin'>英飛凌年報後來出了：</strong>數字用的是 2026 年 11 月 10 日的財報新聞稿和法說簡報；2026 年度年報 11 月 27 日才出（這份 11 月 23 日寫），12 月 9 日修正時補搜過，裡面沒有提到 Vishay，也沒有和 Vishay 的官司。</li>
+<li><strong class='leadin'>這次沒比的：</strong>Diodes Inc.（美國代號 DIOD，美國的二極體和分離式半導體廠，分離式就是一顆晶片只做一件事）是二極體戰場的對手，規模和 Vishay 相近。第一階段已經比過它的毛利率，兩個名額先給最大戰場和 Vishay 押最多錢的戰場。Nexperia（荷蘭的二極體和 MOSFET 廠）沒有單獨上市，沒有自己的季報可比，只當背景。</li>
+<li><strong class='leadin'>三家不是夥伴，只有一個交集：</strong>查了三家的年報、季報和新聞，沒有合資、授權或共同投標。唯一交集是印度 Kaynes（印度的電子代工廠 Kaynes Technology）的封測廠，封測就是把晶片封裝、測試。Vishay 2026 年 11 月 12 日簽了有約束力的條款書（先談定的主要條件），要出 <span class='num'>5,640 萬美元</span>拿這座廠 <span class='num'>49%</span>，英飛凌是這座廠的客戶，兩家彼此沒有直接合作。2026 年 11 月 27 日 Kaynes 那邊的報導說，Vishay 會用新廠 <span class='num'>75%</span> 到 <span class='num'>90%</span> 的產能，之後可能擴到被動元件；正式合約還沒簽。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>1、產品與技術</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Vishay 的產品樣樣有、樣樣不是第一，在兩個戰場都是追趕者，技術上撐不起比對手高的價。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Vishay 什麼都有但都不大：</strong>電阻從普通的晶片電阻（貼在電路板上、像米粒大小的電阻）到起家的金屬箔精密電阻都做。電容以鉭質電容為主。MOSFET 用 8 吋線生產；Itzehoe（德國北部小城）的 12 吋晶圓廠 2027 年才開始量產。12 吋晶圓是直徑 12 吋的大矽片，一片能切的晶片比 8 吋多一倍以上。</li>
+<li><strong class='leadin'>國巨在被動元件排第一：</strong>國巨 2024 年 11 月法說簡報列的市占（公司引用，沒寫是哪家機構算的）：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>晶片電阻：</strong>國巨 <span class='num'>34%</span>、KOA（日本電阻廠）<span class='num'>9%</span>、ROHM（日本半導體廠）和 Panasonic（日本松下）各 <span class='num'>6%</span>，Vishay 只有 <span class='num'>2%</span>。</li>
+<li><strong class='leadin'>鉭質電容：</strong>國巨旗下基美 <span class='num'>46%</span>、京瓷 AVX（日本京瓷旗下的電容廠）<span class='num'>26%</span>、Panasonic <span class='num'>14%</span>，Vishay <span class='num'>10%</span> 排第四。</li>
+<li><strong class='leadin'>為什麼第一：</strong>國巨一路併購（第 6 題），把量做到最大。</li>
+</ul>
+</ul>
+<p class='lead-para'>國巨也賣 Vishay 幾乎沒在做的 MLCC（積層陶瓷電容，AI 伺服器用量最大的電容）。Vishay 的地盤是精密、功率和電流感測電阻（用來量電流大小的電阻）；國巨年報自己寫，薄膜電阻（精密度高的一種晶片電阻）和電流感測電阻「還要技術突破才能拿第一」，沒寫現在第一是誰。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>英飛凌在功率元件排第一：</strong>研究機構 Omdia 算 2025 年全球功率分離式元件和模組（單顆功率晶片加上組好的模組）市場 <span class='num'>325 億美元</span>：</li>
+<ul class='sub-list'>
+<li>英飛凌 <span class='num'>17.3%</span>、onsemi（美國安森美）<span class='num'>7.2%</span>、意法半導體 <span class='num'>4.7%</span>，Vishay 約 <span class='num'>2.8%</span>、排第八。</li>
+<li><strong class='leadin'>為什麼第一：</strong>英飛凌簡報說它的地位來自「系統能力和業界領先的產品組合」，車用晶片它也排第一；這是公司說法。</li>
+</ul>
+</ul>
+<p class='body-para'>英飛凌已經用 12 吋矽晶圓大量做功率元件，還做出全球第一片 12 吋氮化鎵功率晶圓（氮化鎵是比矽更省電的新材料）。Dresden（德國東部城市）的新廠 2026 年夏天開幕。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>專利官司雙向查過：</strong>三家年報、季報都沒點名彼此。法院紀錄只找到 2012 年 Vishay 旗下公司告國巨專利侵權，2013 年雙方撤告了結。美國國際貿易委員會（USITC，可以禁止侵權產品進口美國的機構）也沒有三家互告的案子。Vishay 2026 年 11 月 19 日告的是 Isabellenhütte（德國的精密電阻廠），不是這兩家。</li>
+<li><strong class='leadin'>判決：</strong>對國巨輸，因為 Vishay 只在精密電阻那一小塊站得住，晶片電阻、鉭質電容和 MLCC 都輸。對英飛凌輸，因為市占差六倍，英飛凌已經用 12 吋量產，Vishay 要等到 2027 年下半年。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Vishay 這一輪接單，看得到的是「別人缺貨、Vishay 有貨」，景氣一鬆，這種可以取消的單比長約容易跑掉。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Vishay 交得出貨接外溢單：</strong>前 30 大客戶占約 <span class='num'>74%</span>，沒有一家超過 <span class='num'>10%</span>。第三季訂單出貨比（新接訂單除以出貨，大於 1 代表訂單比出貨多）1.29，被動元件 1.31。法說會說客戶開始下最長 18 個月的訂單，但這是可以取消的訂單，不是長約。長約是簽好量和價、通常附預付款的多年合約。公司自己說市占在提高，沒有第三方數字。</li>
+<li><strong class='leadin'>國巨用長約把客戶綁住：</strong>年報寫沒有單一客戶超過 <span class='num'>10%</span>。第三季訂單出貨比接近 2，工廠稼動率（產能用了幾成）接近 <span class='num'>95%</span>。共同營運長在法說會說，大多數主要客戶的合約都已經簽好。全球經銷商（零件批發商）手上的國巨庫存約 4 個月；Vishay 經銷商平均 18 週，差不多，但美洲 35 週偏高，代表美洲經銷商手上囤的貨比較多。</li>
+<li><strong class='leadin'>英飛凌用產能預訂鎖大客戶：</strong>執行長說，已簽和正在談的多年供貨與產能預訂合約，總金額超過 <span class='num'>100 億</span>歐元，附數量承諾和預付款。2026 年度年報寫，有一家客戶營收 <span class='num'>16.79 億</span>歐元、約占一成（2025 年度還沒有超過一成的客戶），沒寫是誰。但它也坦承 2026 年 AI 電源產品沒辦法滿足所有客戶的需求。</li>
+<li><strong class='leadin'>具名的丟單搶單沒找到：</strong>查了三家法說會和新聞，沒找到三家之間具名的丟單或搶單事件，客戶也不會公開換了誰。</li>
+<li><strong class='leadin'>判決：</strong>對國巨輸，因為國巨訂單比出貨多一倍、還有長約，Vishay 的訂單可以取消。對英飛凌平手，英飛凌贏在用百億歐元長約綁住大客戶；Vishay 贏在英飛凌交不出貨時，客戶能在經銷商貨架上找到 Vishay 的零件。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Vishay 搭到這一輪景氣，但在兩個戰場都長得比對手慢，AI 這塊占比最小。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>同一戰場比，Vishay 都比較慢：</strong>Vishay 電阻第三季季增 <span class='num'>7.5%</span>，國巨電阻季增約 <span class='num'>19.2%</span>（照國巨公布的產品占比算）。Vishay 的 MOSFET 年增 <span class='num'>16.9%</span>，英飛凌電源系統部門同一段 7 到 9 月年增 <span class='num'>48%</span>。</li>
+<li><strong class='leadin'>整家公司比，結果不一樣：</strong>Vishay 第三季營收年增 <span class='num'>23.8%</span>，國巨 <span class='num'>49.7%</span>，英飛凌 <span class='num'>19%</span>。英飛凌整家公司慢，是因為車用和智慧卡業務拖累；賣電源的那塊比 Vishay 快近三倍。</li>
+<li><strong class='leadin'>AI 占比差很多：</strong>Vishay 在法說會說，2026 年 AI 營收在衝 <span class='num'>2 億美元</span>左右，約占全年營收 <span class='num'>5%</span>。國巨第三季 AI 占 <span class='num'>19.8%</span>。英飛凌 2026 年度 AI 資料中心電源賣了 <span class='num'>17 億</span>歐元，略高於全公司一成。</li>
+<li><strong class='leadin'>下一年的目標：</strong>英飛凌給了 2027 財年（2026 年 10 月到 2027 年 9 月）指引，營收約 <span class='num'>200 億</span>歐元、年增兩成以上，電源系統部門長得比全公司快。國巨只給第四季營收小幅季增，另說 2027 年產能再擴 <span class='num'>10%</span> 到 <span class='num'>15%</span>。Vishay 只給第四季營收 <span class='num'>9.9 億美元</span>，還沒給 2027 年目標，下一個檢查點是預估 2027 年 2 月 3 日的第四季財報。</li>
+<li><strong class='leadin'>判決：</strong>對國巨輸，同戰場季增慢一倍以上，AI 占比只有它的四分之一。對英飛凌輸，功率元件成長慢約三倍，而且英飛凌已經給了下一年兩成成長的目標。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>同樣一顆零件，國巨和英飛凌的毛利率比 Vishay 高十幾個百分點，這是第一階段「毛利率後段班」的真正來源，也是六題裡差最多的一題。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率（賣價扣掉直接成本後剩下的比例）：</strong>同一段 7 到 9 月，Vishay <span class='num'>25.5%</span>，國巨 <span class='num'>41.0%</span>，英飛凌帳面 <span class='num'>41.8%</span>。</li>
+<li><strong class='leadin'>營業利益率（扣掉成本和營業費用後剩下的比例）：</strong>Vishay <span class='num'>9.4%</span>，國巨 <span class='num'>29.5%</span>，英飛凌帳面 <span class='num'>16.5%</span>。英飛凌帳面數字被併購攤銷（買公司後分年攤掉的費用）和股票獎勵壓低；不算這些費用的部門利潤率是 <span class='num'>23.8%</span>。</li>
+<li><strong class='leadin'>只看被動元件，Vishay 還是輸十幾個百分點：</strong>Vishay 電阻、電容、電感三個部門合計毛利率約 <span class='num'>28.2%</span>，國巨全公司 <span class='num'>41.0%</span>，差 <span class='num'>12.8 個百分點</span>。國巨說毛利率上升來自漲價和 AI 產品比重提高；它的電阻 2026 年 2 月起漲價一到兩成，Vishay 電阻第三季平均售價（每顆零件平均賣多少錢）年增 <span class='num'>6.9%</span>。</li>
+<li><strong class='leadin'>只看功率元件，差距更大：</strong>Vishay MOSFET 部門營業利益率 <span class='num'>0.5%</span>。英飛凌電源系統部門利潤率 <span class='num'>30.1%</span>；這個數字不算股票獎勵和併購攤銷，Vishay 的部門數字也不分攤總部費用，兩邊算法接近但不完全一樣。即使打折看，也是一個幾乎不賺、一個賺三成。</li>
+<li><strong class='leadin'>判決：</strong>兩家都輸，輸在上面兩條的同戰場利潤率。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三家都不缺錢，但 Vishay 的帳面安全主要來自 2026 年 6 月向股東增資，不是自己賺出來的；現金流和研發規模都輸。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現金與借款：</strong>Vishay 扣掉借款後有約 <span class='num'>4.1 億美元</span>淨現金，但 6 月增資淨得 <span class='num'>8.3 億美元</span>比淨現金還多。國巨淨金融負債約 <span class='num'>130 億</span>台幣（約 <span class='num'>4.1 億美元</span>），只有一年 EBITDA（還沒扣利息、稅、折舊攤銷前的獲利）的 <span class='num'>24%</span>。英飛凌淨負債 <span class='num'>47 億</span>歐元。</li>
+<li><strong class='leadin'>自由現金流（營業賺進的現金扣掉買廠房機器的錢）占營收：</strong>Vishay 前九個月約 <span class='num'>2.3%</span>，其中還有一部分是把應收帳款（客戶還沒付的錢）先賣給銀行換現金；國巨前九個月 <span class='num'>17.2%</span>；英飛凌 2026 年度 <span class='num'>6.1%</span>，不算蓋新廠房的大額投資是 <span class='num'>11.8%</span>。</li>
+<li><strong class='leadin'>研發投入：</strong>英飛凌 2026 年度研發 <span class='num'>25.8 億</span>歐元（約 <span class='num'>30 億美元</span>），占營收 <span class='num'>15.8%</span>。國巨 2025 年研發 <span class='num'>34.2 億</span>台幣（約 <span class='num'>1.1 億美元</span>），占 <span class='num'>2.6%</span>，被動元件本來就不靠研發砸錢。Vishay 2025 年研發 <span class='num'>1.22 億美元</span>，占營收 <span class='num'>4.0%</span>，比國巨高、遠低於英飛凌。</li>
+<li><strong class='leadin'>股票獎勵與股數：</strong>股票獎勵是發給員工的股票，帳上算費用。Vishay 股票獎勵占營收 <span class='num'>1.1%</span>，英飛凌 <span class='num'>2.4%</span>。國巨有發限制型股票（員工要待滿年限才拿得到的股票），但搜了 2025 年報財務段和 2026 年第二、三季法說簡報，都沒找到年度金額。股數一年變化：Vishay 多 <span class='num'>13.1%</span>（增資），國巨少 <span class='num'>0.05%</span>，英飛凌多 <span class='num'>0.5%</span>。</li>
+<li><strong class='leadin'>判決：</strong>對國巨輸，國巨現金流占營收是 Vishay 的七倍多，股數也沒被稀釋。對英飛凌輸，Vishay 雖然沒有淨負債、股票獎勵也比較低，但現金流和研發規模都差太多，股數又一口氣多了一成多。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Vishay 的經營不算差，但治理和擴產資金來源都比英飛凌弱，和國巨各有一招。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Vishay 是家族控制的老店：</strong>執行長 Joel Smejkal 2023 年 1 月上任，快滿四年。創辦人已過世，家族靠一股十票的 B 股握有 <span class='num'>49.5%</span> 投票權。錢主要花在 MOSFET 新廠，也付股利；2026 年 6 月在每股 <span class='num'>50 美元</span>增資，比 2026 年 11 月 20 日收盤 <span class='num'>22.36 美元</span>高一倍多，事後看賣在高價。</li>
+<li><strong class='leadin'>國巨是創辦人還在的併購高手：</strong>創辦人陳泰銘現任董事長，1993 年就當選董事；執行長王淡如 2020 年 5 月上任，約六年半。它靠一連串併購變成今天的龍頭：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>普思（電感和網通元件）：</strong>2018 年 12 月完成，付現 <span class='num'>7.21 億美元</span>。</li>
+<li><strong class='leadin'>基美（鉭質電容）：</strong>2020 年 6 月完成，付現 <span class='num'>16.4 億美元</span>。</li>
+<li><strong class='leadin'>奇力新（電感）：</strong>2022 年 1 月完成，換股發 <span class='num'>4,778 萬股</span>新股，2021 年 6 月宣布時約值 <span class='num'>265 億</span>台幣。</li>
+<li><strong class='leadin'>日本芝浦電子（溫度感測）：</strong>2025 年 10 月公開收購 <span class='num'>87.3%</span>、付現 <span class='num'>189 億</span>台幣，2026 年 1 月買下全部。</li>
+</ul>
+</ul>
+<p class='lead-para'>陳泰銘家族持股約 <span class='num'>6.8%</span>，一股一票，女兒陳少喬也在董事會。2025 年配現金股利約 <span class='num'>123 億</span>台幣，沒有買回庫藏股。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>英飛凌是沒有大股東的專業經理人公司：</strong>1999 年從西門子分出，沒有創辦人。執行長 Jochen Hanebeck 2022 年 4 月上任，合約已提前續到 2032 年 3 月，接班問題暫時沒有。2027 財年要投資 30 到 <span class='num'>35 億</span>歐元擴產，股利每股加到 0.38 歐元。它也在調整業務：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>買進：</strong>ams OSRAM（奧地利感測與光電廠）的感測器業務，2026 年 2 月 3 日宣布、7 月 1 日完成，宣布價 <span class='num'>5.7 億</span>歐元現金。</li>
+<li><strong class='leadin'>賣出：</strong>NOR Flash（一種存程式用的記憶體）業務賣給台灣華邦電，2026 年 9 月 16 日宣布，<span class='num'>11.2 億美元</span>現金，預計 2027 年下半年完成。</li>
+</ul>
+<li><strong class='leadin'>委託書沒讀：</strong>這次沒讀 Vishay 的委託書（公司開股東會前給股東的說明文件），高層拿股票去抵押借錢這類細節沒查。</li>
+<li><strong class='leadin'>判決：</strong>對國巨平手，國巨贏在靠併購把自己變成龍頭、賺得更多；Vishay 贏在增資時點抓得好，用比現在高一倍多的股價拿到錢；但第 5 題說過，這筆錢是向股東拿的，不是自己賺的。對英飛凌輸，英飛凌一股一票、執行長任期到 2032 年、擴產靠自己賺的錢，Vishay 是家族控制、擴產靠增資。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>總分：</strong>對國巨 0 勝 1 平 5 輸，對英飛凌 0 勝 1 平 5 輸。</li>
+<li><strong class='leadin'>Vishay 比得過的兩點（各題裡占上風的地方，不是整題贏）：</strong>第一，交得出貨，經銷商貨架上有庫存，對手缺貨時接得到外溢的單。第二，2026 年 6 月趁股價高增資拿到 <span class='num'>8.3 億美元</span>，帳上變成淨現金，未來擴產不用借錢。</li>
+<li><strong class='leadin'>Vishay 輸的兩點：</strong>第一，賺錢能力，同樣的零件毛利率比國巨低約 <span class='num'>13 個百分點</span>，MOSFET 幾乎不賺錢。第二，規模和技術，電阻、鉭質電容輸國巨，MOSFET 市占和 12 吋量產都落後英飛凌。</li>
+<li><strong class='leadin'>總評：</strong>Vishay 是這兩個戰場的備胎供應商，景氣好時接得到單，但不是客戶第一個想到的那家。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong>賣零件這行不太靠這一類，客戶不會因為別人也買同一家而更離不開。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Vishay 弱：</strong>前面六題沒有這類證據。</li>
+<li><strong class='leadin'>國巨 弱：</strong>前面六題沒有這類證據。</li>
+<li><strong class='leadin'>英飛凌 弱：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Vishay 弱：</strong>這一輪接的多是可以取消的訂單，客戶缺貨才找它（第 2 題）。</li>
+<li><strong class='leadin'>國巨 中：</strong>大多數主要客戶已簽合約、訂單出貨比接近 2（第 2 題）；這是公司說法。</li>
+<li><strong class='leadin'>英飛凌 中：</strong>超過 <span class='num'>100 億</span>歐元的多年供貨和產能預訂合約、附預付款（第 2 題）；這是執行長說法。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Vishay 弱：</strong>功率元件市占約 <span class='num'>2.8%</span>、晶片電阻約 <span class='num'>2%</span>，毛利率比兩家低十幾個百分點（第 1、4 題）。</li>
+<li><strong class='leadin'>國巨 強：</strong>晶片電阻 <span class='num'>34%</span>、鉭質電容 <span class='num'>46%</span>，毛利率 <span class='num'>41.0%</span>（第 1、4 題）。</li>
+<li><strong class='leadin'>英飛凌 強：</strong>功率元件市占 <span class='num'>17.3%</span> 排第一，已用 12 吋線量產（第 1 題）。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Vishay 中：</strong>精密、功率和電流感測電阻站得住，國巨年報自己說這塊還沒拿第一（第 1 題）。</li>
+<li><strong class='leadin'>國巨 中：</strong>前面六題沒有專利或品牌的證據，只有市占；暫判中。</li>
+<li><strong class='leadin'>英飛凌 中：</strong>做出全球第一片 12 吋氮化鎵功率晶圓（第 1 題），只有公司說法。</li>
+</ul>
+</ul>
+<p class='body-para'>比下來 Vishay 沒有一類比對手強。</p>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>倍數該打折，不該加價：</strong>六題沒有一題贏，賺錢能力又差最多，護城河也沒有一類比對手強。拿這兩家的倍數當參考時，Vishay 要往下打折，不是往上。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險一，是新廠撞上大廠擴產：</strong>Vishay 的 12 吋 MOSFET 廠 2027 年下半年量產，剛好碰上英飛凌 Dresden 新廠放量、國巨 2027 年產能再擴 <span class='num'>10%</span> 到 <span class='num'>15%</span>。景氣一轉，大廠用更低的成本搶價，Vishay 最吃虧。</li>
+<li><strong class='leadin'>風險二，是被動元件整個類股在被重新定價：</strong>國巨獲利創新高，股價卻從 2026 年 7 月高點跌掉約 <span class='num'>76%</span>，看起來是市場在砍整個被動元件景氣循環的估值。Vishay 不會只因為基本面好轉就躲過這一波。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Vishay 第四季財報（預估 2027 年 2 月 3 日）：</strong>訂單出貨比能不能守在 1 以上，MOSFET 部門利潤率有沒有起色。</li>
+<li>英飛凌 2027 財年第一季財報（2026 年 10 到 12 月，2027 年 2 月初公布）：產能和價格說法，Dresden 放量到哪裡。</li>
+<li><strong class='leadin'>國巨 2026 年第四季法說（2027 年 2 月底）：</strong>長約和漲價有沒有延續，2027 年擴產的進度。</li>
+<li><strong class='leadin'>Kaynes 封測合資正式合約：</strong>Kaynes 說下一季公布，日期還沒定。</li>
+<li><strong class='leadin'>Vishay 德國 12 吋廠：</strong>2027 年初出工程片（試產給客戶測的樣品），下半年量產。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-11" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>看多的理由：</strong>這一輪是全面缺貨，英飛凌交不出貨、國巨工廠滿載，Vishay 剛好是有貨的那一家，經銷商賣給終端客戶的金額年增 <span class='num'>26%</span> 就是證據。帳上有淨現金，歐盟也已核准德國給 12 吋廠 <span class='num'>2.15 億</span>歐元補貼。如果 MOSFET 新廠開出來，營業利益率能從 <span class='num'>0.5%</span> 拉近其他部門的 <span class='num'>21%</span> 到 <span class='num'>30%</span>，和對手的差距會一口氣縮小。</li>
+<li><strong class='leadin'>看空的理由：</strong>Vishay 在兩個戰場都是比較小、比較不賺錢的那一家，這一輪接單看得到的多半來自對手缺貨。大廠用長約綁住大客戶，Vishay 接的多半是可以取消的訂單；等英飛凌和國巨的新產能 2027 年開出來，外溢單可能最先消失。</li>
+<li><strong class='leadin'>真正的分歧點：</strong>Vishay 這一輪搶到的客戶，是「把它加進設計、以後一直買」，還是「只是暫時找不到別人」。第一個答案會在 2027 年 2 月初出現：Vishay 預估 2 月 3 日的第四季財報看訂單出貨比能不能守在 1 以上，同一週英飛凌公布 2027 財年第一季，看它的產能和價格說法。</li>
+</ul>
+<p class='lead-para'>第三、四階段都做過了。想用最新股價和財報重算三個價位，請打「VSH 重算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、這季每股多賺兩到三成，是本業變強，還…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、訂單多了快九成，是客戶真的要用，還是…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、現金流轉正、新廠卻延後，錢夠不夠用，…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>VSH 快速看懂　第三階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：VSH_快速看懂_第三階段_2026-12-12.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-12，股價用 2026-12-11 收盤 23.52 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>第三季財報很好，但市場主要把 Vishay（美國電子零件廠）當半導體景氣股交易。好事一是毛利率從去年同季 <span class='num'>19.5%</span> 升到 <span class='num'>25.5%</span>，多賺的錢來自本業。好事二是還沒出貨的訂單比一年前多 <span class='num'>87%</span>。壞事是德國 MOSFET（電子開關晶片）新廠延後，今年現金流有一塊靠先賣應收帳款。第四階段可用第四季財測核對獲利預估，但訂單有搶貨成分，本益比不該往上加。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>先丟一個問題：</strong>第三季營收創公司紀錄，每股盈餘比分析師預估高兩到三成，股價當天卻收跌 <span class='num'>5%</span>。市場到底在怕什麼？</li>
+<li><strong class='leadin'>直接回答：</strong>看不出市場在罰這份財報，比較像是把 Vishay（美國的電子零件和功率半導體廠）當成半導體景氣股一起賣。財報當天它比類股多跌約 <span class='num'>2 個百分點</span>，但從財報前一天算到 2026 年 12 月 11 日，它和費城半導體指數幾乎跌一樣多。</li>
+<li><strong class='leadin'>哪一季、什麼時候公布：</strong>2026 年第三季是 7 月 5 日到 10 月 3 日，公司的季度照週數切，不是照月份。公司在 2026 年 11 月 4 日美東開盤前公布，早上 9 點開法說會（公司向分析師報告財報、回答問題的電話會議）。</li>
+<li><strong class='leadin'>財報當天先漲後跌：</strong>Vishay 開盤 <span class='num'>28.19 美元</span>，比前一天收盤 <span class='num'>27.22 美元</span>高 <span class='num'>3.6%</span>。收盤卻跌到 <span class='num'>25.84 美元</span>，全天跌 <span class='num'>5.1%</span>。</li>
+<li><strong class='leadin'>當天大盤漲、類股跌：</strong>標普 500 指數（美國 500 家大公司的股價指數）漲 <span class='num'>1.6%</span>，費城半導體指數（美國 30 家主要半導體公司的股價指數，簡稱費半）跌 <span class='num'>3.1%</span>。</li>
+<li><strong class='leadin'>當天跑輸多少：</strong>Vishay 比標普差 <span class='num'>6.7 個百分點</span>，比費半多跌 <span class='num'>1.9 個百分點</span>。</li>
+<li><strong class='leadin'>當天為什麼跌，查不到確定原因：</strong>公司當天沒有其他消息（查了 SEC 申報和公司新聞稿）。看得到的是同一天費半跌 <span class='num'>3.1%</span>，而第四季營收財測（公司自己給的下一季預測）<span class='num'>9.9 億美元</span>，上下 1,500 萬，只比第三季多約 <span class='num'>1%</span>。</li>
+<li><strong class='leadin'>算到今天的總帳：</strong>從財報前一天 <span class='num'>27.22 美元</span>到 2026 年 12 月 11 日收盤 <span class='num'>23.52 美元</span>，Vishay 跌 <span class='num'>13.6%</span>。</li>
+<li><strong class='leadin'>和類股幾乎一樣：</strong>同一段期間費半跌 <span class='num'>13.5%</span>，標普 500 跌 <span class='num'>6.6%</span>。這份財報沒有讓 Vishay 和半導體類股拉開距離。</li>
+<li><strong class='leadin'>期間公司的新消息：</strong>2026 年 11 月 12 日，Vishay 宣布出 <span class='num'>5,640 萬美元</span>，入股 Kaynes（印度的電子代工公司）旗下的封測子公司 <span class='num'>49%</span>。封測是把做好的晶圓切開、封裝、測試成可以賣的晶片；這家合資廠主要替 Vishay 自己的產品做，可以少付外包廠的錢。目前雙方只簽了主要條件已談定、對雙方有約束力的條件書，細節還要簽正式合約。其餘到 12 月 11 日只有例行股利和新產品新聞稿，沒有發債、增資、換高管、改財測或內部人買賣。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、這季每股多賺兩到三成，是本業變強，還是靠稅和利息撐的？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>主要靠本業。實際比分析師預估多出 0.07 到 <span class='num'>0.09 美元</span>。拿公司自己原本的預測來比，稅率比預測低約多 0.03，毛利率比預測高約多 0.06；分析師各自怎麼算看不到，只能這樣對照。和去年比，大幅成長也是毛利撐起來的，股數變多反而吃掉一截。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收贏過公司預測：</strong>營收（賣東西收到的錢）<span class='num'>9.79 億美元</span>，年增 <span class='num'>23.8%</span>，比公司 2026 年 8 月給的預測上緣 <span class='num'>9.75 億</span>還高。</li>
+<li><strong class='leadin'>每股盈餘贏兩到三成：</strong>每股盈餘（每一股分到的淨利）<span class='num'>0.37 美元</span>。這季沒有任何一次性調整，公司自己算的調整後版本也是 0.37。財報前分析師預估約 0.28 到 <span class='num'>0.30 美元</span>。</li>
+<li><strong class='leadin'>量和價都在長：</strong>和去年同季比，營收年增 <span class='num'>23.8%</span> 裡，賣得多貢獻 <span class='num'>20.0 個百分點</span>，漲價貢獻 <span class='num'>3.7 個百分點</span>。</li>
+<li><strong class='leadin'>剩下的一點點：</strong>匯率和其他項目合計多 <span class='num'>0.1 個百分點</span>。</li>
+<li><strong class='leadin'>毛利率跳了 <span class='num'>6 個百分點</span>：</strong>帳面毛利率（每賣 100 元扣掉直接成本後剩幾元；這季沒有調整項目，帳面和調整後一樣）從去年同季 <span class='num'>19.5%</span> 升到 <span class='num'>25.5%</span>。</li>
+<li><strong class='leadin'>也比公司預測高：</strong>公司原本預測第三季帳面毛利率 <span class='num'>24%</span>，上下 <span class='num'>0.5 個百分點</span>。</li>
+<li><strong class='leadin'>比預測多賺的就在這：</strong>毛利率比預測高約 <span class='num'>1.5 個百分點</span>，照這季營收算，扣稅後約每股多 <span class='num'>0.06 美元</span>，是比公司預測多賺的主力。</li>
+<li><strong class='leadin'>多出的毛利大部分留下來：</strong>帳面毛利多了 <span class='num'>9,550 萬美元</span>，營業費用（業務、管理、研發的開銷）只多 2,250 萬。</li>
+<li><strong class='leadin'>本業利潤翻了好幾倍：</strong>營業利益（本業賺的錢）從去年同季 <span class='num'>1,910 萬美元</span>跳到 9,220 萬。</li>
+<li><strong class='leadin'>漲價是全產業一起漲：</strong>執行長在問答說，2026 年第一季起每季分批漲價，第四季還有新的漲價，原因是金屬成本上升，對手也在漲。季報也寫，毛利率的提升有一部分被金屬和材料成本抵掉。</li>
+<li><strong class='leadin'>利息是小順風：</strong>2026 年 7 月 1 日完成增資，拿到 <span class='num'>8.3 億美元</span>，還清銀行借款，多的錢放著生利息。和去年同季比，利息收入多、利息支出少，稅前合計多約 <span class='num'>790 萬美元</span>，扣稅後約每股 <span class='num'>0.03 美元</span>。這是和去年比；分析師預估有沒有算進增資後的利息看不到，所以沒把它算成贏過預估的原因。</li>
+<li><strong class='leadin'>稅率比預測低一點：</strong>有效稅率（帳上記的所得稅費用除以稅前獲利，不是當季實際付出的現金稅）<span class='num'>32.4%</span>，公司原本預測 <span class='num'>35%</span> 到 <span class='num'>40%</span>。換成預測中間值 <span class='num'>37.5%</span> 試算，每股盈餘約少 <span class='num'>7%</span>，約 <span class='num'>0.03 美元</span>。</li>
+<li><strong class='leadin'>稅率會不會降回來，只有公司說法：</strong>公司說獲利變大後稅率會往歷史平均靠，第四季預測 <span class='num'>30%</span> 到 <span class='num'>35%</span>。季報沒說這季有沒有用到以前虧損留下、可以抵稅的額度。</li>
+<li><strong class='leadin'>股數變多吃掉一截：</strong>2026 年 7 月 1 日完成的增資讓稀釋股數（把可能換成股票的都算進去的股數）從去年同季 <span class='num'>1.366 億</span>股變成 <span class='num'>1.608 億</span>股，多 <span class='num'>17.7%</span>。同樣的淨利用去年的股數算，每股是 <span class='num'>0.43 美元</span>。</li>
+<li><strong class='leadin'>該問卻沒人問的：</strong>分析師沒有問稅率為什麼一直超過三成，也沒問增資後每股被稀釋多少。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、訂單多了快九成，是客戶真的要用，還是怕缺貨先排隊？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>目前的證據偏向客戶有在用，但訂單可以不罰錢取消，執行長也說有一部分客戶是為了確保拿得到貨先下單。這季還分不出兩種各占多少，所以訂單的成長不能直接當成未來營收。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>訂單在堆高：</strong>積壓訂單（客戶已下單、還沒出貨的訂單）2026 年 10 月 3 日是 <span class='num'>21.56 億美元</span>，一年多了 <span class='num'>87.0%</span>，夠出 6.6 個月的貨。</li>
+<li><strong class='leadin'>新訂單還是比出貨多：</strong>訂單出貨比（新接訂單除以出貨，大於 1 代表訂單比出貨多）第三季 1.29，連四季大於 1，但比前兩季的 1.34、1.32 小降。</li>
+<li><strong class='leadin'>電感在降溫：</strong>電感（用線圈穩住電流的零件）訂單出貨比從上一季 1.42 降到 1.07。</li>
+<li><strong class='leadin'>光電也在降溫：</strong>光電元件（把光變成電的零件）從 1.33 降到 1.09。</li>
+<li><strong class='leadin'>兩個部門還很熱：</strong>電阻（限制電流大小的零件）1.45，MOSFET（像電子開關的晶片）1.44。</li>
+<li><strong class='leadin'>有在用的證據：</strong>經銷商（電子零件批發商）賣給終端客戶的金額年增 <span class='num'>26%</span>，件數年增 <span class='num'>57%</span>。件數長得比金額快，代表平均每件賣的金額少了約兩成（1.26 ÷ 1.57 − 1）。是產品組合變了還是價格變了，看不出來，公司也沒解釋。</li>
+<li><strong class='leadin'>庫存週數沒變：</strong>經銷商手上的貨連兩季都夠賣 18 週。賣得變快，庫存金額跟著變多，但用週數算沒有堆高，看得到多出的貨有被拿去用。</li>
+<li><strong class='leadin'>先排隊的證據：</strong>執行長說，很多客戶下單時附上自己估的未來 18 個月需求量，為的是確保 2027 年拿得到貨。季報也寫，積壓訂單很多可以不付違約金取消或延後。</li>
+<li><strong class='leadin'>經銷商進貨比賣出快：</strong>經銷商這季跟 Vishay 進貨的金額年增 <span class='num'>30%</span>，比賣給終端客戶的 <span class='num'>26%</span> 快。</li>
+<li><strong class='leadin'>問答才確認的：</strong>經銷商庫存分地區是亞洲 12 週、歐洲 15 週、美洲 35 週。美洲的貨堆得最多，是最要盯的地方。</li>
+<li><strong class='leadin'>沒答清楚的：</strong>有分析師問，這一輪成長有多少是景氣、有多少是公司自己改革的功勞，執行長當時沒給數字，只說大部分是公司叫「Vishay 3.0」的改革（先擴產、在經銷商架上多放貨、增加料號）。12 月 8 日投資人會議上，執行長才補說：今年的成長約三分之一來自景氣回升，三分之二來自公司自己。另一位問會不會有客戶重複下單，執行長說有在盯，目前看不出有明顯影響。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、現金流轉正、新廠卻延後，錢夠不夠用，MOSFET 什麼時候開始賺？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>錢不用擔心，帳上淨現金約 <span class='num'>4.1 億美元</span>。但今年的現金流有一部分是先把應收帳款賣給銀行換來的，MOSFET（電子開關晶片）新廠的時程也往後推，六個部門裡最不賺錢的 MOSFET 要更晚才能改善。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現金流看起來大翻身：</strong>自由現金流（營業賺進的現金，加上賣掉廠房設備收到的錢，再扣掉買廠房設備的錢；這是公司自己的算法）第三季 <span class='num'>9,850 萬美元</span>，去年同季是負 2,430 萬。前九個月是 6,190 萬，去年同期是負 <span class='num'>1.43 億</span>。</li>
+<li><strong class='leadin'>有一塊是先收的錢：</strong>Vishay 把部分應收帳款（客戶還沒付的貨款）先賣給銀行換現金，這叫應收帳款證券化。餘額從 2025 年 12 月 31 日 <span class='num'>6,220 萬美元</span>增加到 2026 年 10 月 3 日 <span class='num'>1.34 億</span>，多了 7,220 萬，比前九個月的自由現金流還多。</li>
+<li><strong class='leadin'>扣掉先收的錢其實是負的：</strong>前九個月自由現金流扣掉這 7,220 萬，是負 <span class='num'>1,030 萬美元</span>。</li>
+<li><strong class='leadin'>第四季現金會流出：</strong>財務長說第四季要大幅縮減賣應收帳款的規模，第四季自由現金流會是負的，全年接近打平。縮減多少，公司沒說，分析師也沒問。</li>
+<li><strong class='leadin'>股票報酬也該算成本：</strong>發給員工的股票（股票報酬）前九個月 <span class='num'>2,990 萬美元</span>，當成本扣掉後，前九個月自由現金流只剩 3,200 萬。</li>
+<li><strong class='leadin'>新廠時程往後推：</strong>德國 Itzehoe（伊策霍）的 12 吋晶圓廠，是用直徑 12 吋的大矽片做 MOSFET（電子開關晶片）的新廠。2026 年 8 月法說會說，2026 年底開始跑試產用的工程晶圓，2027 年年中量產非車用產品。11 月改成 2027 年初跑工程晶圓、2027 下半年量產非車用。</li>
+<li><strong class='leadin'>延後的原因：</strong>公司說是設備交貨和安裝時間拉長；九成設備已經開機，剩下的還在接線。問答裡執行長說新廠「明年年中」開始幫上忙，和法說會開場報告說的「下半年」不同，這裡照開場較保守的說法。</li>
+<li><strong class='leadin'>先做非車用：</strong>車用晶片要先通過車廠認證，時間更晚，公司沒給車用的量產日期。</li>
+<li><strong class='leadin'>今年買設備的錢也砍了：</strong>2026 年資本支出（買廠房和機器的錢）原本預估 <span class='num'>4.0 億</span>到 <span class='num'>4.4 億美元</span>，調降到 <span class='num'>3.5 億</span>到 <span class='num'>4.0 億</span>。</li>
+<li><strong class='leadin'>明年要花多少沒講：</strong>分析師問 2027 年資本支出，財務長說下次法說會才講，只說可能有政府補貼讓淨支出低很多。</li>
+<li><strong class='leadin'>MOSFET 還在拖：</strong>MOSFET 部門營業利益率（部門每賣 100 元剩下的本業利潤，照公司自己的部門算法，不扣總部費用）從第二季 <span class='num'>1.4%</span> 掉到第三季 <span class='num'>0.5%</span>，季報說是政府補貼入帳時間不平均。其他五個部門在 <span class='num'>21.5%</span> 到 <span class='num'>29.6%</span>。</li>
+<li><strong class='leadin'>帳上不缺錢：</strong>2026 年 10 月 3 日現金加短期投資 <span class='num'>11.45 億美元</span>。唯一的借款是本金 <span class='num'>7.5 億美元</span>、2030 年到期的可轉債（可以換成股票的公司債），帳上記 <span class='num'>7.35 億</span>，扣掉後淨現金約 <span class='num'>4.1 億</span>，銀行借款額度全部沒動用。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>核對獲利預估：</strong>照第四季財測粗算，第四季每股盈餘約 <span class='num'>0.41 美元</span>。財測營收 <span class='num'>9.75 億</span>到 <span class='num'>10.05 億</span>、毛利率 <span class='num'>25.5%</span> 到 <span class='num'>26.5%</span>，只動營收和毛利率兩項，上下限配起來算出 0.38 到 0.45。管銷和稅率也照財測上下限一起動，範圍會放大到 0.35 到 0.48。沒算進匯率和業外變動。</li>
+<li><strong class='leadin'>分析師預估上調：</strong>2026 年 <span class='num'>1.01 美元</span>、2027 年 <span class='num'>1.90 美元</span>（2026 年 12 月 10 日）；2027 年在財報前約 10 月 11 日是 1.74，上調 <span class='num'>9.2%</span>（第 1 題、附錄第 4 題）。</li>
+<li><strong class='leadin'>合理價中間價位往便宜調的理由：</strong>積壓訂單裡有怕缺貨先排隊的成分，又可以不罰錢取消，能見度沒有數字看起來那麼高（第 2 題）。</li>
+<li><strong class='leadin'>新增的風險：</strong>12 吋新廠延到 2027 下半年才量產非車用，MOSFET（電子開關晶片）要更晚才改善；第四季縮減賣應收帳款，現金會先流出一筆（第 3 題）。</li>
+<li><strong class='leadin'>股數：</strong>2026 年 11 月 2 日流通股數 <span class='num'>1.534 億</span>股，是普通股 <span class='num'>1.413 億</span>加 B 股（創辦家族持有、一股十票的股票）1,210 萬；第 1 題的稀釋股數 <span class='num'>1.608 億</span>另含可能換成股票的部分。</li>
+<li><strong class='leadin'>現金和借款：</strong>10 月 3 日淨現金約 <span class='num'>4.1 億美元</span>；財報後沒有新發債或增資，入股 Kaynes（印度電子代工公司）封測子公司的 5,640 萬還沒付（開頭段、第 3 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>營收：</strong>第四季低於 <span class='num'>9.75 億美元</span>，就是沒達到公司財測下限（財測 <span class='num'>9.9 億</span>，上下 1,500 萬）。</li>
+<li><strong class='leadin'>毛利率：</strong>第四季帳面毛利率低於 <span class='num'>25.5%</span>，就是沒達到財測下限（財測 <span class='num'>26%</span>，上下 <span class='num'>0.5 個百分點</span>），也代表從 2025 年第三季 <span class='num'>19.5%</span> 起連升四季的毛利率停下來。</li>
+<li><strong class='leadin'>訂單出貨比：</strong>低於 1，代表新接訂單比出貨少，積壓訂單開始變小（第三季是 1.29）。</li>
+<li><strong class='leadin'>經銷商庫存：</strong>高於 18 週，代表經銷商手上的貨增加得比賣出快，開始在囤貨。</li>
+<li><strong class='leadin'>全年現金：</strong>第四季自由現金流低於負 <span class='num'>6,190 萬美元</span>，2026 全年就會轉負。只差一點點還算接近打平；要是第四季流出遠超過這個數，例如超過 <span class='num'>1 億美元</span>，就跟公司說的接近打平對不上了。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>回到開頭的問題：</strong>看不出市場在罰這份財報。財報當天 Vishay 比費半多跌 <span class='num'>1.9 個百分點</span>，之後跌得比費半少一點，到 2026 年 12 月 11 日兩邊都累計跌約 <span class='num'>13.5%</span>。</li>
+<li><strong class='leadin'>看多的理由：</strong>獲利改善來自本業，賣得多也賣得貴，帳面毛利率第四季財測 <span class='num'>26%</span> 還要更高。經銷商賣出的件數年增 <span class='num'>57%</span>、庫存沒堆高，看起來貨有被實際用掉。</li>
+<li><strong class='leadin'>看空的理由：</strong>訂單可以不罰錢取消，有一部分客戶下單是為了確保 2027 年拿得到貨。今年的現金流有一部分是先賣應收帳款換來的，最需要改善的 MOSFET（電子開關晶片）新廠又往後推。</li>
+<li><strong class='leadin'>真正的分歧點：</strong>這 <span class='num'>21.56 億美元</span>的積壓訂單，有多少是客戶實際要用，有多少是怕缺貨先排隊。第四季的訂單出貨比和經銷商庫存會先給答案。</li>
+<li><strong class='leadin'>要重算的話：</strong>第四階段（算便宜、合理、過熱三個價位）在 2026 年 11 月 23 日做過了。想用這份新的第三階段和最新股價重算，請打「VSH 重算合理價」。</li>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、Vishay 的獲利只是剛回升，還是…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>VSH 快速看懂　重算合理價：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：VSH_快速看懂_重算合理價_2026-12-12.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-12，股價用 2026-12-11（週五）美東收盤 23.52 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>和 2026 年 11 月 23 日那版比，沒有換區，三個價位一分都沒變，因為分析師估的未來一年每股獲利還是 <span class='num'>1.83 美元</span>。三區是便宜低於 18.30、合理 18.30 到不到 23.79（中樞 21.05）、過熱 23.79 以上。現價 <span class='num'>23.52 美元</span>在合理偏貴，離過熱線只差 <span class='num'>1.1%</span>。把三區價格撐住的，是財報後 2027 年獲利預估調高 <span class='num'>9.2%</span>，三區用的 <span class='num'>1.83 美元</span>已經含這次上修。把三區壓低的，是獲利能力輸對手、訂單裡有怕缺貨先排隊的成分，而且 Vishay 是跟著景氣起落的股票，所以中樞只給 <span class='num'>11.5 倍</span>。三區的前提是照 Vishay 自己歷年的倍數，取谷底年和高峰年中間的 <span class='num'>11.5 倍</span>。這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>沒換區、價位沒變：</strong>和 2026 年 11 月 23 日那版比，現價仍在「合理偏貴」，便宜線 18.30、合理中樞 21.05、過熱線 <span class='num'>23.79 美元</span>都沒動，因為分析師估的未來一年每股獲利還是 <span class='num'>1.83 美元</span>。</li>
+<li><strong class='leadin'>先丟一個問題：</strong>從 11 月 23 日到現在，獲利預估沒動，股價卻六次穿過過熱線，Vishay 現在到底算貴還是合理？</li>
+<li><strong class='leadin'>最新股價和市值：</strong>2026 年 12 月 11 日（週五）美東收盤 <span class='num'>23.52 美元</span>，美股週末休市，用這個收盤價。市值約 <span class='num'>36.1 億美元</span>，是 10-Q（公司每季交給美國證管會的財報）封面的 <span class='num'>1.534 億</span>股乘 23.52。</li>
+<li><strong class='leadin'>最近兩週大起大落，最後幾乎回到原點：</strong>從 11 月 27 日收盤 <span class='num'>23.97 美元</span>算到 12 月 11 日，只跌 <span class='num'>1.9%</span>。中間有六天漲跌超過 <span class='num'>5%</span>，每天都和費半（費城半導體指數，美國 30 家主要半導體公司的股價指數）同方向。</li>
+<ul class='sub-list'>
+<li>11 月 30 日 Vishay 漲 <span class='num'>5.1%</span>，費半漲 <span class='num'>2.7%</span>。</li>
+<li>12 月 1 日 Vishay 漲 <span class='num'>6.7%</span>，費半漲 <span class='num'>4.7%</span>。</li>
+<li>12 月 2 日 Vishay 跌 <span class='num'>5.6%</span>，費半跌 <span class='num'>2.6%</span>。</li>
+<li>12 月 4 日 Vishay 跌 <span class='num'>5.3%</span>，費半跌 <span class='num'>6.4%</span>；類股為什麼跌，查了當天財經新聞和 Vishay 的申報，沒找到單一說法。</li>
+<li>12 月 7 日 Vishay 跌 <span class='num'>5.2%</span>，費半跌 <span class='num'>4.0%</span>；上一個交易日 12 月 4 日美股收盤後，Nvidia 申報延後交季報、承認內部控制有缺失，這天是消息出來後第一個交易日，晶片股一起跌。</li>
+<li>12 月 10 日 Vishay 跌 <span class='num'>6.5%</span>，費半跌 <span class='num'>4.7%</span>；前一天聯準會（美國央行）升息一碼、預告 2027 年再升兩次，當天 Nscale（英國 AI 機房業者）又因籌不到錢暫停蓋機房。</li>
+</ul>
+<li><strong class='leadin'>這六天沒有會動到 Vishay 獲利預估的公司消息：</strong>期間美國證管會沒有它的新申報；12 月 4 日公司發了產品得獎新聞稿，其他是新產品新聞稿。12 月 8 日執行長在投資人會議提到，剛做完一筆小收購，買的是 VCSEL（垂直共振腔面射型雷射，一種小型雷射光源，用在感測和光通訊），沒講金額。漲跌的時間點和晶片類股對得上，看不出和這些公司消息有關。</li>
+<li><strong class='leadin'>離高點多遠：</strong>比 2026 年 6 月 18 日盤中高點 <span class='num'>69.47 美元</span>低 <span class='num'>66.1%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>23.52 美元</span>在「合理偏貴」。它比合理中樞貴 <span class='num'>11.8%</span>，再漲 <span class='num'>1.1%</span> 就到過熱線，要跌 <span class='num'>22.2%</span> 才到便宜線。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>18.30 美元</span>（不到 <span class='num'>10 倍</span>）</li>
+<li><strong class='leadin'>合理：</strong>18.30 到不到 <span class='num'>23.79 美元</span>（<span class='num'>10 倍</span>到不到 <span class='num'>13 倍</span>），中樞 <span class='num'>21.05 美元</span>（<span class='num'>11.5 倍</span>）；18.30 到不到 21.05 叫合理偏便宜，21.05 到不到 23.79 叫合理偏貴</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>23.79 美元</span>以上（<span class='num'>13 倍</span>以上）</li>
+<li><strong class='leadin'>用哪把尺：</strong>未來十二個月預估本益比。本益比是股價除以每股一年賺多少，代表照這個獲利要幾年回本；未來十二個月是 2026 年第四季加 2027 年前三季。Vishay 已經穩定賺錢，所以用它。</li>
+<li><strong class='leadin'>現價幾倍：</strong>分母是未來四季每股盈餘（每一股分到的淨利）合計 <span class='num'>1.83 美元</span>，四季都是分析師預估的平均（共識），沒有一季是我拆算的。現價等於 <span class='num'>12.85 倍</span>。</li>
+<li><strong class='leadin'>歷年中位數：</strong>Vishay 2021 到 2025 年五個年底的同一種倍數，中位數（排在正中間的數）是 <span class='num'>13.70 倍</span>。</li>
+<li><strong class='leadin'>便宜線為什麼是 <span class='num'>10 倍</span>：</strong>只比 2021、2022 年景氣最好時的 8.12 到 <span class='num'>9.45 倍</span>高一點。它也比國巨（台灣最大被動元件廠，Vishay 電阻的頭號對手）現在的 <span class='num'>11.15 倍</span>低。</li>
+<li><strong class='leadin'>過熱線為什麼是 <span class='num'>13 倍</span>：</strong>比 Diodes（美國二極體廠，Vishay 長最快的二極體業務的對手）現在的 <span class='num'>12.52 倍</span>還貴，也接近歷年中位數。</li>
+<li><strong class='leadin'>中樞為什麼比中位數便宜：</strong><span class='num'>13.70 倍</span>是 2024、2025 年獲利掉到谷底、分母太小撐高的。拿掉這兩年只剩 <span class='num'>9.45 倍</span>，那又是景氣最好、分母很大時的低倍數。現在的分母在兩者中間，中樞就取中間約 <span class='num'>11.5 倍</span>，這是我的判斷。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、Vishay 的獲利只是剛回升，還是已經回到正常？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三區結論靠「未來一年每股 <span class='num'>1.83 美元</span>只是回升途中」這個判斷撐。獲利要是回到近五年的正常水準，現價反而在合理偏便宜。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>像谷底：</strong>未來十二個月（2026 年第四季到 2027 年第三季）每股 <span class='num'>1.83 美元</span>，比 2021 到 2025 年調整後每股盈餘（扣掉一次性項目的每股淨利）的中位數 <span class='num'>2.32 美元</span>低 <span class='num'>21%</span>。</li>
+<li><strong class='leadin'>會回升：</strong>分析師估 2027 全年每股 <span class='num'>1.90 美元</span>，比 2026 年多 <span class='num'>88%</span>，也比分母高。</li>
+<li><strong class='leadin'>換分母：</strong>倍數不變，分母改用 <span class='num'>2.32 美元</span>，中樞是 <span class='num'>26.68 美元</span>，便宜線 23.20。</li>
+<li><strong class='leadin'>現價落點：</strong><span class='num'>23.52 美元</span>在合理偏便宜，只比這組的便宜線高 <span class='num'>1.4%</span>。</li>
+<li><strong class='leadin'>要打點折扣：</strong><span class='num'>2.32 美元</span>是 2026 年 7 月 1 日增資完成前的股數算的，現在股數多了約一成。換成現在的股數約 <span class='num'>2.10 美元</span>，中樞 24.12，現價仍在合理偏便宜。</li>
+<li><strong class='leadin'>反過來看：</strong>2027 年每股盈餘預估一年要長 <span class='num'>88%</span>，這種成長最容易被砍。要是未來一年獲利只有共識的七成五，分母變 <span class='num'>1.37 美元</span>，現價會落在過熱區。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價賭的不是倍數會變高，是 2027 年的獲利能不能長出來。照下面兩個情境，往下的空間比往上大。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>要讓現價剛好等於中樞，未來四季每股盈餘要 <span class='num'>2.05 美元</span>，比共識多 <span class='num'>11.8%</span>。分析師估一年後的四季（2027 年第四季到 2028 年第三季）每股 <span class='num'>2.71 美元</span>，現價只要求那時給 <span class='num'>8.68 倍</span>。</li>
+<li><strong class='leadin'>目標價：</strong>分析師目標價（預測一年後的股價）中位數 <span class='num'>40 美元</span>，換算一年後四季是 <span class='num'>14.76 倍</span>，比我的中樞高 <span class='num'>28%</span>，等於假設一年後市場仍肯給比歷年中間值高的倍數。</li>
+<li><strong class='leadin'>最傷情境：</strong>2027 年 2 月初的第四季財報，第一季營收財測（公司自己給的下一季預測）中值低於 <span class='num'>9.9 億美元</span>，比第四季財測中值還低，訂單出貨比（新接訂單除以出貨）又掉到 1 以下。分析師會把 2027 年前三季的獲利預估砍到約七成五，分母變 <span class='num'>1.47 美元</span>。倍數掉到歷年最低的 <span class='num'>8.12 倍</span>到 <span class='num'>10 倍</span>。股價約 12 到 <span class='num'>15 美元</span>。</li>
+<li><strong class='leadin'>最好情境：</strong>第一季營收財測中值高於 <span class='num'>10.5 億美元</span>，分析師把 2027 年前三季的預估調高約兩成五，分母變 <span class='num'>2.19 美元</span>。倍數回到拿掉谷底年後的歷年最高，也就是 2023 年底的 <span class='num'>13.70 倍</span>，股價約 <span class='num'>30 美元</span>。</li>
+<li><strong class='leadin'>三個幅度一比：</strong>現價走回中樞要跌 <span class='num'>10.5%</span>；最好情境漲 <span class='num'>27%</span>；最傷情境跌 <span class='num'>37%</span> 到 <span class='num'>49%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2027 年 1 月 3 日：</strong>美國新國會上任，接手關稅政策；新關稅對 Vishay 的影響，公司和分析師都還沒算過金額。</li>
+<li><strong class='leadin'>2027 年 2 月 2 日到 3 日前後：</strong>Vishay 第四季財報（公司還沒公告，日期是網站估的）。最傷門檻是第一季營收財測（公司給的下一季預測）中值低於 <span class='num'>9.9 億美元</span>，最好門檻是高於 <span class='num'>10.5 億美元</span>。也看訂單出貨比（新訂單除以出貨）守不守得住 1，經銷商（零件批發商）庫存有沒有超過 18 週。</li>
+<li><strong class='leadin'>2027 年 2 月 3 日（英飛凌官方行事曆標暫定）：</strong>英飛凌（德國功率晶片大廠，Vishay MOSFET 電子開關晶片的頭號對手）公布 2027 財年第一季（2026 年 10 到 12 月）財報。</li>
+<li><strong class='leadin'>2027 年 2 月 10 日前後：</strong>Diodes（美國二極體廠）第四季財報，日期是估的。</li>
+<li><strong class='leadin'>2027 年 2 月 26 日前後：</strong>國巨（台灣被動元件廠）第四季法說會，日期是估的。</li>
+<li><strong class='leadin'>2027 年第一季：</strong>Vishay 和 Kaynes（印度電子代工公司）的封測合資，Kaynes 說會在這一季公布正式合約。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>回到開頭的問題：</strong>股價穿來穿去，是跟著晶片類股晃，Vishay 自己的獲利預估沒變。照它歷年的倍數，現價還是合理偏貴，離過熱線只差 <span class='num'>1.1%</span>。</li>
+<li><strong class='leadin'>看多的理由：</strong>2027 年每股獲利預估財報後調高 <span class='num'>9.2%</span>，7 位分析師有 5 位看多，目標價中位數 <span class='num'>40 美元</span>。照近五年的正常獲利算，現價在合理偏便宜。</li>
+<li><strong class='leadin'>看空的理由：</strong>現價 <span class='num'>12.85 倍</span>，比成長更快、帳面毛利率更高的 Diodes（美國二極體廠）<span class='num'>12.52 倍</span>還貴。最傷情境跌 <span class='num'>37%</span> 到 <span class='num'>49%</span>，最好情境只漲 <span class='num'>27%</span>。2027 年獲利只要少四分之一，現價就進過熱區。</li>
+<li><strong class='leadin'>真正的分歧點：</strong>2027 年每股 <span class='num'>1.90 美元</span>的獲利，是客戶實際要用的訂單撐的，還是怕缺貨先排隊的訂單撐的。第一個答案在 2027 年 2 月初的第四季財報：第一季營收財測中值有沒有高過 <span class='num'>9.9 億美元</span>。三個價格是粗估，不是買點；財報出來後可以打「VSH 重算合理價」再算一次。</li>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>VSH 快速看懂：追蹤清單（共 8 項）</h1>
+        <div class="source-chip">來源：VSH_快速看懂追蹤清單_2026-11-23.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">對手擴產</span>
+              <h2>1. 英飛凌 12 吋產能放量和 MOSFET 價格</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-23</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>英飛凌 Dresden 新廠 2026 年夏天開幕、2027 年度投資 30～<span class='num'>35 億</span>歐元，執行長說產能仍無法滿足所有客戶；Vishay Itzehoe 12 吋廠 2027 年初工程片、下半年量產。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Vishay MOSFET 部門（第三季營收 <span class='num'>1.95 億美元</span>、營業利益率 <span class='num'>0.5%</span>）與 Itzehoe 12 吋廠</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；競爭與產品（第二動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">價格與長約</span>
+              <h2>2. 國巨長約、漲價與 2027 年擴產</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-23</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>國巨說大多數主要客戶已簽長約、訂單出貨比接近 2，電阻 2026-02-01 起漲一到兩成，2027 年產能再擴 <span class='num'>10%</span>～<span class='num'>15%</span>。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Vishay 電阻、電容、電感三部門（第三季合計營收 <span class='num'>5.11 億美元</span>）的價格與外溢單</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；營收與客戶得失（第一動）、競爭與產品（第二動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">海外擴廠</span>
+              <h2>3. Kaynes 印度後段封測合資</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段重寫 2026-12-12（Kaynes 2026-11-16 說正式合約下一季公布；到 2026-12-11 搜尋沒有簽約新聞，仍未簽）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-11-12 簽具約束力的條款書，Vishay 出 <span class='num'>5,640 萬美元</span>拿 Kaynes 子公司 <span class='num'>49%</span>，要申請印度半導體補助；正式合約與核准還沒完成，Kaynes 說下一季公布正式合約。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Vishay 半導體後段封測（委外轉自有）、現金 <span class='num'>5,640 萬美元</span>、MOSFET 與二極體毛利率</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；融資與現金（第四動）、營收與大合約（第一動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">併購動態</span>
+              <h2>4. 併購在談</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 ChatGPT 檢查 2026-12-12（12-08 Raymond James 投資人會議執行長說剛完成一件 VCSEL 小收購，標的、金額、完成日沒說，沒有 8-K；大型併購仍沒宣布）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Q3 法說會執行長說已和數個潛在標的開會、第四季還會再見，併購是優先事項，還沒宣布任何案子。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>帳上約 <span class='num'>11.4 億美元</span>現金與循環借款額度</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；融資與現金（第四動）、競爭與產品（第二動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">產線升級</span>
+              <h2>5. 碳化矽 8 吋與高分子鉭電容擴產</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-23（第三階段）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Newport 碳化矽產線已改成 8 吋工程晶圓；日本高分子鉭電容擴產，設備 2027 年陸續到位。公司沒給營收或產能數字。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>MOSFET、二極體（碳化矽）與電容部門</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；競爭與產品（第二動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">關稅政策</span>
+              <h2>6. 美國新關稅與新國會</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-23（第四階段）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>依《國際緊急經濟權力法》課的舊關稅 2026-02-20 被判違法，Vishay 拿回 <span class='num'>3,000 萬美元</span>退款全轉給客戶；新關稅已宣布，公司沒量化影響；新國會 2027-01-03 上任，關稅政策可能再變。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Vishay 跨國生產與出口美國的產品成本、轉嫁給客戶的價格</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；監管與政策（第四動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">轉單效應</span>
+              <h2>7. Nexperia 供貨恢復與轉單</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段重寫 2026-12-12（由疑問第 9 題移來）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>荷蘭政府 2025 年 10 月接管 Nexperia 後中國禁止它出口，汽車客戶轉向 Vishay 等供應商；中國 2025 年 11 月起放行部分出口，荷蘭法院的經營權爭議還在打；到 2026-12-11 搜尋沒有新的供貨中斷消息。Vishay 第三季法說會說客戶把它加進物料清單、不再列為高風險供應商。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Vishay MOSFET、二極體與車用客戶的訂單（第三季車用營收年增 <span class='num'>7.3%</span>）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；營收與客戶得失（第一動）、競爭與產品（第二動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">長期目標</span>
+              <h2>8. 長期目標（原 2028 年）還在不在</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 ChatGPT 檢查 2026-12-12（補 12-08 投資人會議重申目標）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>第一季說 2028 年營收 <span class='num'>55 億美元</span>、毛利率約 <span class='num'>31%</span>，第二季重申朝 <span class='num'>30%</span> 毛利率前進，第三季法說會完全沒提；2026-12-08 投資人會議執行長重申營收 <span class='num'>50 億美元</span>以上、毛利率 <span class='num'>30%</span>～<span class='num'>33%</span> 或更高，沒說哪一年達成。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>全公司營收與毛利率目標，Vishay 3.0 擴產計畫的成果</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；營收與客戶得失（第一動）</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>VSH 快速看懂：待查疑問清單（共 33 題）</h1>
+        <div class="source-chip">來源：VSH_快速看懂疑問_2026-11-23.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 33 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (33)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">待查項目 (25)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">已結 (8)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【待查項目】 <span class="count-chip">25 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>1、經銷商是在用還是在囤貨：</strong>第三季經銷商進貨年增 <span class='num'>30.1%</span>（出處：2026 Q3 10-Q 營收拆分附註，2026-11-04），賣給終端客戶金額年增 <span class='num'>26%</span>、件數 <span class='num'>57%</span>（出處：Q3 法說會逐字稿 p3、p4、p9，2026-11-04）；經銷商庫存 18 週連兩季，亞洲 12、歐洲 15、美洲 35 週（出處：同逐字稿 p9、p13）。要查：第四季經銷商庫存週數、終端銷售年增和訂單出貨比（第三季 1.29，出處：Q3 10-Q p30）。美洲庫存降到 20 週以下、訂單出貨比守在 1 以上才算解決。<div class='qa-note'>補（第三階段 2026-11-23）：執行長說看不出有意義的重複下單（出處：Q3 逐字稿 p9）；分部門訂單出貨比電感 1.42→1.07、光電 1.33→1.09（出處：Q3 10-Q p31）。美洲 35 週為什麼特別高，法說會沒人問、公司沒解釋。</div><div class='qa-note'>補（第三階段重寫 2026-12-12）：經銷商進貨 <span class='num'>30%</span> 比賣出 <span class='num'>26%</span> 快，但庫存週數持平，代表賣得變快、庫存金額跟著變多；第三階段「下一季財報看什麼」把 18 週當門檻（出處：Q3 逐字稿 p4）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>2、MOSFET 部門什麼時候開始賺錢：</strong>第三季部門營業利益 <span class='num'>1.0 百萬美元</span>、利潤率 <span class='num'>0.5%</span>（出處：Q3 10-Q p31），2025 年部門毛利率 <span class='num'>9.8%</span>（出處：2025 10-K 部門附註）。要查：Itzehoe 12 吋廠 2027 年工程晶圓與量產進度、補貼認列方式、部門毛利率逐季走勢。部門營業利益率連兩季超過 <span class='num'>10%</span> 才算解決。<div class='qa-note'>補（第三階段 2026-11-23）：部門營業利益率第二季 <span class='num'>1.4%</span>、第三季 <span class='num'>0.5%</span>，公司說是補貼認列時間不平均（出處：Q3 10-Q p33），金額未揭露。要查：每季認列多少補貼、認列在管銷還是成本（併見第 14 題）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3、自由現金流扣掉賣應收帳款後到底多少：</strong>前九個月自由現金流 61.862 百萬（出處：Q3 新聞稿 p10），同期證券化餘額增加 72.174 百萬（自算：134.349 − 62.175，出處：Q3 10-Q p13 附註 1），扣掉後約 −10.3 百萬（自算：61.862 − 72.174）。公司說第四季大幅縮減證券化、全年自由現金流接近打平（出處：Q3 逐字稿 p6、Q3 10-Q p41），等於第四季約 −61.9 百萬（自算：0 − 61.862）。要查：第四季證券化減少多少、全年自由現金流、2027 年資本支出財測。全年自由現金流公布且證券化餘額回到 2025 年底水準附近，才算解決。<div class='qa-note'>補（重算合理價 2026-12-12，12-13 依 ChatGPT 檢查更正）：證券化 2025 年第四季才開辦（2025 年 10-K PDF 第 56、58 頁），近十二個月證券化進帳是整筆 134.349 百萬，不是 72.174；扣掉後近十二個月自由現金流 −17.62 百萬（自算：116.73 − 134.349），反推隱含成長起點 −7.07 百萬、改寫不適用。第四季縮減多少、全年自由現金流仍要等 2027-02 財報。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21、有效稅率何時回落：</strong>第三季 <span class='num'>32.4%</span>、第四季財測 <span class='num'>30%</span>～<span class='num'>35%</span>（出處：Q3 新聞稿 p4、Q3 逐字稿 p6）；10-Q 寫稅率仍會高於美國法定稅率（出處：Q3 10-Q p40）。照 <span class='num'>21%</span> 算第三季多繳約 9.95 百萬（自算：(<span class='num'>32.4%</span> − <span class='num'>21%</span>) × 87.283）。要查：2027 年稅率財測、全球最低稅影響、有沒有用到以前虧損留下的抵稅額度。公司給出 2027 年稅率區間、或稅率連兩季低於 <span class='num'>30%</span>，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22、12 吋廠時程會不會再延：</strong>第二季法說說 2026 年底工程晶圓、2027 年中量產非車用（出處：Q2 法說會逐字稿 p3、p10）；第三季改成 2027 年初工程晶圓、2027 下半年量產，問答又說明年年中（出處：Q3 逐字稿 p6～p7、p14）；2026 年資本支出從 400～440 下修到 350～400 百萬（出處：Q3 10-Q p41）。要查：第四季法說工程晶圓是否已開跑、2027 年資本支出財測與補貼抵減、車用量產日期（公司沒給）。工程晶圓開跑且量產時程不再往後，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>24、積壓訂單的成色：</strong>積壓訂單 2,156.1 百萬、年增 <span class='num'>87.0%</span>（自算：2,156.1 ÷ 1,152.7 − 1，出處：Q3 10-Q p30），多數可不付違約金取消（出處：Q3 10-Q p29）；客戶下單附最長 18 個月預測、為確保 2027 年供貨（出處：Q3 逐字稿 p3）。要查：取消率、2027 年長約或預付款有沒有。第四季訂單出貨比 1 以上且積壓訂單不降，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>27、Vishay 景氣中段的正常每股盈餘是多少：</strong>未來十二個月共識 1.83（出處：BusinessQuant 季度共識，2026-11-20；2026-12-11 仍是 1.83），近五年調整後每股盈餘中位數 2.32（出處：2021～2025 各年第四季財報新聞稿調整表），換算成現在 <span class='num'>1.608 億</span>稀釋股數約 2.10（2026-12-13 依 ChatGPT 檢查更正，自算：2021 年調整後淨利 337.296 百萬 ÷ 160.819 百萬股＝2.0974；出處：2021 年第四季財報新聞稿調整表、Q3 新聞稿 p9 調整表 160,819 千股；原寫 2.09 是用 <span class='num'>1.45 億</span>股四捨五入算的）。要查：2022 高峰和 2024 谷底各年的部門毛利率，推一個景氣中段的毛利率與每股盈餘。查到有根據的正常獲利，才算解決。<div class='qa-note'>補（重算合理價 2026-12-12）：未來十二個月共識仍 1.83（BusinessQuant，報價日 2026-12-11），仍用 2.32 與換股數約 2.10（2.0974）當谷底回升年分母（現價 23.52 兩組都落合理偏便宜）；各年部門毛利率這次沒查，題目留著。</div><div class='qa-note'>【乙】值得知道</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>4、毛利率和對手差距的原因：</strong>第三季帳面毛利率 Vishay <span class='num'>25.5%</span>（出處：Q3 新聞稿 p4）、Diodes <span class='num'>36.1%</span>（出處：Diodes 2026 Q3 新聞稿，2026-11-05）、國巨 <span class='num'>41.0%</span>（出處：國巨 2026 Q3 法說簡報第 10 頁）；被動三部門合計毛利率 <span class='num'>28.2%</span>（自算：（231.152 × <span class='num'>26.2%</span> ＋ 114.479 × <span class='num'>33.3%</span> ＋ 165.572 × <span class='num'>27.5%</span>）÷ 511.2，出處：Q3 10-Q p31）。國巨說毛利上升來自漲價與 AI 產品比重（出處：國巨 2026-10-29 法說會）。要查：被動元件三部門各自和國巨同產品的毛利差距、規模或產品組合哪個是主因。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5、可轉債實際稀釋：</strong>底層約 24.87 百萬股（自算：750 × 33.1609 ÷ 1,000，出處：Q3 10-Q 附註 4），換股價 30.16、上限買權上限 43.98（出處：2025 10-K 長期負債附註）。要查：上限買權實際能抵銷的股數、股價在 30.16～43.98 之間時淨稀釋多少。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8、AI 營收的實際規模和產品：</strong>公司說 2025 年約 100 百萬、2026 年衝近 200 百萬（出處：Q3 逐字稿 p12），約占全年營收 <span class='num'>5.4%</span>（自算：200 ÷ (2,706.8 ＋ 990)）。要查：AI 營收在哪幾個部門、是不是含 AI 機房的電源與光模組、2027 年說法。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12、歐洲和車用為什麼最慢：</strong>第三季歐洲季增 <span class='num'>4.4%</span>（自算：318.5 ÷ 305.0 − 1，出處：Q3 與 Q2 10-Q）、車用年增 <span class='num'>7.3%</span>（出處：Q3 10-Q）；執行長說車用第四季持平（出處：Q3 逐字稿 p8）。要查：第四季財報對歐洲車用的說法。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>14、德國補貼怎麼認列：</strong><span class='num'>2.15 億</span>歐元（出處：歐盟執委會 IP/26/1585，2026-07-14；NDR，2026-10-30）。要查：分幾次撥款、帳上抵資產還是抵費用，對 MOSFET 部門毛利的影響。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16、Vishay 漲價跟不跟得上國巨：</strong>國巨電阻 2026-02-01 起漲價一到兩成（出處：TrendForce 2026-01-22），Vishay 電阻第三季平均售價年增 <span class='num'>6.9%</span>、季增 <span class='num'>3.8%</span>（出處：Q3 法說會逐字稿 2026-11-04）；執行長說第四季還有新漲價（出處：Q3 逐字稿 p10）。要查：Vishay 2027 年有沒有再漲價、有沒有和大客戶簽附價格的長約。Vishay 電阻平均售價連兩季季增 <span class='num'>3%</span> 以上、或公司說已簽長約，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17、外溢單會不會黏住：</strong>公司說客戶把 Vishay 加進物料清單、不再列為高風險供應商（出處：Q3 逐字稿 p3、p10～p11）。要查：新增的設計導入數量、新客戶數；英飛凌和國巨 2027 年擴產後（見追蹤清單第 1、2 件）Vishay 訂單出貨比是否守在 1 以上。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18、MOSFET 和英飛凌的成本差距：</strong>Vishay MOSFET 部門營業利益率 <span class='num'>0.5%</span>（出處：Q3 10-Q p31），英飛凌電源系統部門利潤率 <span class='num'>30.1%</span>（口徑不含股票獎勵與併購攤銷，出處：英飛凌 2026-11-10 財報新聞稿）。要查：Itzehoe 12 吋量產後 Vishay 的單位成本或部門毛利目標。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23、長期 <span class='num'>30%</span> 毛利率目標還在不在：</strong>第二季財務長說會達到投資人日的 <span class='num'>30%</span>（出處：Q2 法說會逐字稿 p11、p13）；第三季法說會沒有提 2028、<span class='num'>30%</span>、Investor Day（出處：Q3 逐字稿搜尋）。要查：第四季法說或投資人簡報是否重申、修改營收與 <span class='num'>30%</span> 毛利率目標。<div class='qa-note'>補（第三階段 ChatGPT 檢查 2026-12-12）：2026-12-08 Raymond James 投資人會議執行長重申營收 <span class='num'>50 億美元</span>以上、毛利率 <span class='num'>30%</span>～<span class='num'>33%</span> 或更高（出處：StockAnalysis 逐字稿，2026-12-08），沒說哪一年。要查：達成年份是否仍是 2028。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>25、存貨報廢變多：</strong>第三季約 11.491 百萬，年增 <span class='num'>40.9%</span>（自算：前九個月 33.374 − 上半年 21.883，對去年 25.614 − 17.456，出處：Q3 新聞稿 p8、Q2 10-Q p10）。要查：是哪些產品、和「自製轉外購」的加速折舊（出處：Q3 逐字稿 p5）有沒有關係。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>31、經銷商賣出件數長得比金額快：</strong>件數年增 <span class='num'>57%</span>、金額年增 <span class='num'>26%</span>（出處：Q3 逐字稿 p3、p4、p9），代表每件平均賣得比較便宜，和公司說漲價（平均售價年增 <span class='num'>3.7%</span>，出處：Q3 10-Q p32）方向不同。要查：是不是產品組合往便宜小零件移、公司有沒有解釋。第四季法說或 10-K 有說明，才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>32、真正能動用的現金有多少：</strong>現金加短期投資 1,145.191 百萬中，美國子公司只有 494.1 百萬，海外約 651.1 百萬、占 <span class='num'>56.9%</span>（自算：1,145.191 − 494.1；出處：Q3 10-Q p42 流動性段、p4 資產負債表 1,139.887＋5.304），海外未匯回盈餘匯回稅已提列 79.3 百萬（出處：Q3 10-Q p42）；2030 年到期可轉債本金 750 百萬轉換時要付現金（出處：Q3 10-Q p23 每股盈餘附註，每 <span class='num'>1 美元</span>本金付 <span class='num'>1 美元</span>現金），美國現金不夠付；退休金與退休後福利負債 164.616 百萬（出處：Q3 10-Q p5 資產負債表）。要查：可轉債到期前怎麼籌本金（匯回、借款或再融資）、匯回稅何時付、退休金每年要補多少現金。公司在年報或法說會說明可轉債本金的資金來源，才算解決。（Gemini 壓測回饋 2026-12-13 提出；企業價值已含可轉債本金、匯回稅已入帳，不影響三個價位。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>33、在建工程轉成設備後的折舊：</strong>在建工程 564.927 百萬、占淨設備 1,732.734 百萬的 <span class='num'>32.6%</span>（自算：564.927 ÷ 1,732.734；出處：Q3 10-Q p4 資產負債表），2025 年底 464.475 百萬。12 吋廠等完工後開始提折舊，會先壓毛利率。要查：主要完工時程、每年新增折舊多少（10-K 折舊年限與公司說法）。公司給 2027 年折舊或毛利率影響數字，才算解決。（Gemini 壓測回饋 2026-12-13 提出。）<div class='qa-note'>【丙】公司大概不會揭露，不主動查</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>6、內部人質押與關係人交易：</strong>委託書依使用者規定沒讀，未查。使用者同意讀委託書時查 Zandman 家族有沒有質押股票、和 VPG 或其他董事相關企業的交易金額。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7、控制權傳承：</strong>Ruta Zandman 控制約 <span class='num'>44.4%</span> 投票權（出處：2025 10-K），88 歲（出處：MarketScreener 董事會頁，2026-11-17）；2026-09-17 設 78,507 股預設賣股計畫（出處：Q3 10-Q p45）。B 股的繼承或信託安排公司大概不會揭露。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11、被動元件市占率：</strong>國巨晶片電阻營收市占逾三成（出處：工商時報 2026-06-20）；鉭質電容 Vishay 約一成、KEMET 逾四成產能（出處：工商時報 2025-11-28，TrendForce 轉載）；功率分離式元件與模組 Vishay <span class='num'>2.7%</span>（2024 年，出處：Omdia，英飛凌 2025 年 11 月法說簡報引用）。電感與精密電阻市占查不到，公司不揭露。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15、執行長接班計畫：</strong>10-K 只寫人才管理含接班規劃（出處：2025 10-K 人力資本段），具體計畫查不到（查投資人網站與新聞，2026-11-23）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20、國巨股票獎勵費用：</strong>國巨 2025 年報與 2026 Q2、Q3 法說簡報沒有年度金額（2026-11-23）。要查時看國巨 2025 年合併財報附註的股份基礎給付費用。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【已結】 <span class="count-chip">8 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19、研發投入：</strong>Vishay 研發金額（2026-11-23 誤記為 10-K 沒揭露）；英飛凌 2026 年度研發 2,583 百萬歐元、占 <span class='num'>15.8%</span>（出處：英飛凌 2026-11-10 財報新聞稿）；國巨 2025 年 3,418.7 百萬台幣、占 <span class='num'>2.6%</span>（出處：國巨 2025 年報）。要查：Vishay 研發費用金額（法說會問答或 10-K）。 已查：2025 年 <span class='num'>122.388 百萬美元</span>、2024 年 120.126、2023 年 99.506（出處：2025 10-K 第 81 頁附註 1 Research and Development Expenses，Gemini 壓測回饋指出、2026-12-13 核對），占營收 <span class='num'>3.99%</span>（自算：122.388 ÷ 3,069.048，營收出處：2025 10-K 損益表）；介於國巨 <span class='num'>2.6%</span> 和英飛凌 <span class='num'>15.8%</span> 之間。第二階段第 5 題已更正。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>9、Nexperia 轉單能留多久：</strong>移追蹤清單第 7 件（2026-12-12 整理）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>10、Kaynes 合資：</strong>移追蹤清單第 3 件（2026-12-12 整理；Kaynes 2026-11-16 說正式合約下一季公布、<span class='num'>49%</span> 放在哪個子公司未定，Vishay 預計用 <span class='num'>75%</span>～<span class='num'>90%</span> 產能，已併進該件現況）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>13、新關稅對 Vishay 的影響：</strong>移追蹤清單第 6 件（2026-12-12 整理）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>26、第四季財報日期：</strong>不屬公司數字謎，列財報行事曆、每週巡查核對（2026-12-12 整理）。已查：公司到 2026-12-12 還沒公告；Q3 逐字稿 p16 寫 2 月 27 日（第三方逐字稿），財報行事曆估 2027-02-03（出處：財報行事曆.txt、ir.vishay.com 2026-12-12 回 403、搜尋無公告）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-31">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-31" onchange="toggleQA('q-31', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>28、歷年年底預估本益比只有一個來源：</strong>不屬公司數字謎，重算合理價時照 規則/網路資料來源.md 第 4 條查（2026-12-12 整理）。原數字：2021 9.45、2022 8.12、2023 13.70、2024 28.51、2025 28.14（出處：StockAnalysis 預測頁，S&amp;P Global，2026-11-09）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-32">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-32" onchange="toggleQA('q-32', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>29、財報後華爾街目標價：</strong>已查：S&amp;P 彙總 7 位，平均 38.67、中位數 40、最低 27、最高 45（出處：StockAnalysis Forecast，目標價更新 2026-11-09，讀取 2026-12-12）；財報後 Needham 45→38（2026-11-05）、美銀 26→27（2026-11-09）、Oppenheimer 維持 45（2026-11-05）。之後沒有新調整（同頁分析師列表）。2026-12-12。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-33">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-33" onchange="toggleQA('q-33', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>30、國巨倍數只有一個來源：</strong>不屬公司數字謎，每週巡查與重算合理價照 規則/網路資料來源.md 第 6 條查（2026-12-12 整理）。原數字：未來十二個月預估約 29.13 元（自算：407 ÷ 13.97，出處：StockAnalysis 統計頁 2026-11-12）；巡查 2026-11-28 用 30.07（出處：VSH_快速看懂巡查紀錄.txt）。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">【開頭總評】</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ VSH（Vishay Intertechnology）下單前反方壓力測試（務實風控閘門）</h1>
+          <div class="source-chip">來源：VSH_反方壓力測試_2026-12-13(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（5 條）</summary>
+          <ul><li>執行日期：2026-12-13（台灣）</li><li>現價基準：23.52 美元（2026-12-11 週五美東收盤；原報告為 2026-12-12 重算，週末休市無空窗期偏離）</li><li>市值：約 36.08 億美元（流通股數 1.534 億股）</li><li>52 週區間：14.42 ～ 69.47 美元（現價距 6 月高點已回檔 -66.1%）</li><li>對照原檔：VSH_快速看懂合理價_2026-12-12.txt、VSH_快速看懂_重算合理價_2026-12-12.txt、VSH_快速看懂_第三階段_2026-12-12.txt</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜【開頭總評】</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告嚴格度評鑑：</strong>中肯偏嚴格，可沿用中樞、不須重複打折。原報告（2026-12-12 版，並於 12-13 經覆核）已剔除 2024～2025 谷底年被小分母灌水的 <span class='num'>28 倍</span>本益比，只給景氣中段 <span class='num'>11.5 倍</span>中樞（<span class='num'>21.05 美元</span>），也抓出應收帳款證券化灌水與美洲經銷商 35 週高庫存，沒有盲目套用華爾街 <span class='num'>40 美元</span>目標價。</li>
+<li><strong class='leadin'>市場已消化與未消化：</strong>股價從 6 月盤中高點 <span class='num'>69.47 美元</span>跌到 <span class='num'>23.52 美元</span>（<span class='num'>-66.1%</span>），已吐出上半年 AI 與被動元件漲價狂潮的大半泡沫；但原報告仍輕描淡寫了四個硬傷——（1）<span class='num'>56.9%</span> 現金鎖在海外且美國母公司實為淨負債、（2）<span class='num'>5.65 億美元</span>在建工程即將轉固引發的折舊海嘯、（3）Q3 給經銷商的銷貨折讓暴增 <span class='num'>68%</span>、（4）<span class='num'>30%</span>～<span class='num'>34%</span> 高稅率是結構性死結而非暫時現象。</li>
+<li><strong class='leadin'>賠率與操作態度：</strong>【等正常回檔小試】。現價 <span class='num'>23.52 美元</span>（<span class='num'>12.85 倍</span>）已逼近原報告過熱線 <span class='num'>23.79 美元</span>，且比毛利率 <span class='num'>41%</span> 的國巨（<span class='num'>11.15 倍</span>）和毛利率 <span class='num'>36.2%</span> 的 Diodes（<span class='num'>12.52 倍</span>）還貴；往上看到過熱賣出區約 <span class='num'>+6%</span>～<span class='num'>+19%</span>，往下遇到中度反轉卻要跌 <span class='num'>-31.5%</span>、標準修正跌 <span class='num'>-43.7%</span>，現價追高賠率不划算，宜等回檔至 18.30～<span class='num'>19.80 美元</span>再小額分批試單並嚴守紅線。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <h3 class='st-subhead'>1、分母與倍數體檢（沿用 <span class='num'>11.5 倍</span>中樞，不重複打折）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>原報告的 <span class='num'>11.5 倍</span>中樞（<span class='num'>21.05 美元</span>）本身夠務實，壓測直接背書沿用，但必須看清分母 <span class='num'>1.83 美元</span>暗藏「2027 年獲利暴增 <span class='num'>88%</span>」的高難度假設。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>分母拆解：</strong>未來四季共識 <span class='num'>1.83 美元</span>（2026 Q4 0.40＋2027 Q1 0.43＋Q2 0.45＋Q3 0.55），對應 2027 全年共識 <span class='num'>1.90 美元</span>，等於要求獲利比 2026 年（<span class='num'>1.01 美元</span>）暴衝 <span class='num'>88%</span>；若改用另一家研究機構 GNG 的前兩季估計，未來四季分母略降至 <span class='num'>1.79 美元</span>，現價倍數立刻跳上 <span class='num'>13.14 倍</span>（跨過過熱線）。</li>
+<li><strong class='leadin'>中樞校準：</strong>Vishay 歷年景氣正常年（2021～2023）年底預估本益比落在 8.12～<span class='num'>13.70 倍</span>，原報告取中間 <span class='num'>11.5 倍</span>已合理，沒有混入 2024～2025 谷底異常值，也不再額外砍倍數。</li>
+</ul>
+<h3 class='st-subhead'>2、同業定錨反查（確認對手倍數無失真）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>主要對手國巨與 Diodes 近期倍數都沒有因自身踩雷而失真，反而是整個元件板塊一起修正本益比，這讓 Vishay 現價 <span class='num'>12.85 倍</span>顯得偏貴。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>國巨（台灣最大被動元件廠）：</strong>2025 年 8 月完成 1 拆 4 股票分割後，2026 年 7 月初炒上 1,220 元台幣高點，12 月 11 日殺到跌停 331 元（從高點跌 <span class='num'>72.9%</span>），主因是 AI 與被動元件板塊估值泡沫全面調節，並非基本面轉虧（Q3 毛利率 <span class='num'>41.0%</span> 創高）；國巨現價僅 <span class='num'>11.15 倍</span>。</li>
+<li><strong class='leadin'>Diodes（美國二極體廠）：</strong>Q3 營收年增 <span class='num'>35.8%</span>、非美國通用會計準則毛利率 <span class='num'>36.2%</span>，Q4 毛利率財測續升至 <span class='num'>37%</span>，成長與獲利體質都明顯優於 Vishay（Q3 毛利率 <span class='num'>25.5%</span>），但市場只給 Diodes <span class='num'>12.52 倍</span>。</li>
+<li><strong class='leadin'>結論：</strong>毛利率與成長都輸對手的 Vishay，現價卻賣 <span class='num'>12.85 倍</span>，沒有理由享更高倍數。</li>
+</ul>
+<h3 class='st-subhead'>3、只殺倍數、不砍獲利的下檔試算（假設分母 <span class='num'>1.83 美元</span>不變）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>殺回壓測中樞 <span class='num'>11.5 倍</span>：</strong><span class='num'>21.05 美元</span>（較現價 <span class='num'>-10.5%</span>）。</li>
+<li><strong class='leadin'>殺到國巨現價 <span class='num'>11.15 倍</span>：</strong><span class='num'>20.40 美元</span>（較現價 <span class='num'>-13.2%</span>）。</li>
+<li><strong class='leadin'>殺到原報告便宜線 <span class='num'>10.0 倍</span>：</strong><span class='num'>18.30 美元</span>（較現價 <span class='num'>-22.2%</span>）。</li>
+<li><strong class='leadin'>殺到景氣高峰折價 <span class='num'>9.0 倍</span>：</strong><span class='num'>16.47 美元</span>（較現價 <span class='num'>-30.0%</span>）。</li>
+<li><strong class='leadin'>殺回歷史最低 <span class='num'>8.12 倍</span>（2022 年底水準）：</strong><span class='num'>14.86 美元</span>（較現價 <span class='num'>-36.8%</span>）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1、<span class='badge tone-red'>未爆新地雷</span> <span class='num'>56.9%</span> 現金鎖在海外，美國母公司其實處於淨負債，未來得靠高利借款兜底</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳面看似有 <span class='num'>11.45 億美元</span>現金、淨現金 <span class='num'>4.10 億美元</span>，但能直接還債與發股息的美國本土現金只有 <span class='num'>4.94 億美元</span>，連 <span class='num'>7.5 億美元</span>必須付現金的可轉債本金都蓋不住。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現金卡海外：</strong>截至 2026-10-03，全球現金加短期投資 <span class='num'>11.45 億美元</span>中，美國子公司僅持有 <span class='num'>4.94 億美元</span>（占 <span class='num'>43.1%</span>），其餘 <span class='num'>6.51 億美元</span>（<span class='num'>56.9%</span>）分散在海外；2025 年底海外現金高度集中在新加坡（<span class='num'>27.3%</span>）、中國（<span class='num'>21.6%</span>）、台灣（<span class='num'>15.0%</span>）、德國（<span class='num'>9.9%</span>）與以色列（<span class='num'>8.6%</span>）。</li>
+<li><strong class='leadin'>匯回要扒一層皮：</strong>光德國與以色列 <span class='num'>5.35 億美元</span>未匯回盈餘，帳上就已預提 <span class='num'>7,930 萬美元</span>匯回稅負債（有效稅率 <span class='num'>14.8%</span>）；其他高稅率與外匯管制國家的未匯回盈餘還沒提列，公司明言若提早匯回可能「不可行且稅負龐大」。</li>
+<li><strong class='leadin'>美國母公司硬負擔：</strong>財報明載，每年約 <span class='num'>6,135 萬美元</span>股息、庫藏股回購，以及 2030 年到期 <span class='num'>7.5 億美元</span>可轉債的「<span class='num'>100%</span> 現金本金償還義務」，全數須由美國母公司支付；以美國本土現金 <span class='num'>4.94 億</span>對 <span class='num'>7.5 億</span>可轉債本金，母公司其實淨負債 <span class='num'>2.56 億美元</span>（覆蓋率僅 <span class='num'>65.9%</span>）。</li>
+<li><strong class='leadin'>隱藏債務沒算進原 EV：</strong>資產負債表上還躺著 <span class='num'>1.65 億美元</span>退休金與退休後福利負債，若把這筆加上 7,930 萬已估列匯回稅從淨現金扣掉，全公司真實淨現金會從 <span class='num'>3.95 億美元</span>（本金口徑）大縮水至 <span class='num'>1.51 億美元</span>。公司已預告，未來美國母公司義務仍得動用浮動利率循環信貸（擔保隔夜融資利率 SOFR 加碼 <span class='num'>1.85%</span>），在 12 月聯準會重啟升息下，利息成本只會更貴。</li>
+</ul>
+<div class='st-source'>出處：VSH_2026-11-04_10-Q.pdf p4、p5、p14、p42、p43；VSH_2026-02-13_10-K.pdf p58、p90、p114</div>
+<h3 class='st-subhead'>2、<span class='badge tone-red'>未爆新地雷</span> <span class='num'>5.65 億美元</span>在建工程排隊轉折舊，MOSFET 部門成吃錢黑洞且 Newport 併購紀錄欠佳</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>全公司將近八成資本支出都砸進最不賺錢的 MOSFET（電子開關晶片）部門，帳上 <span class='num'>5.65 億美元</span>尚未開始折舊的在建工程，2027 年起陸續完工投產後，將對毛利率掀起一波折舊海嘯。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>MOSFET 吃錢不生錢：</strong>2026 前九個月全公司資本支出 <span class='num'>2.53 億美元</span>，MOSFET 單一部門就吃掉 <span class='num'>2.00 億美元</span>（占 <span class='num'>78.9%</span>）；該部門總資產高達 <span class='num'>13.24 億美元</span>（占六大部門總資產 <span class='num'>31.6%</span>，全公司最大），但前九個月部門營業利益僅 <span class='num'>488 萬美元</span>（營益率 <span class='num'>0.9%</span>，Q3 更跌到 <span class='num'>0.5%</span>），年化資產報酬率不到 <span class='num'>0.5%</span>。</li>
+<li><strong class='leadin'>在建工程折舊地雷：</strong>帳上在建工程 9 個月內從 <span class='num'>4.64 億美元</span>暴增 <span class='num'>21.6%</span> 至 <span class='num'>5.65 億美元</span>，占廠房設備淨值 <span class='num'>17.33 億美元</span>高達 <span class='num'>32.6%</span>。依會計政策，在建工程投產前「零折舊」，轉固後機器設備按 7～10 年提列折舊；粗算全數轉固後每年將新增 5,650 萬～<span class='num'>7,060 萬美元</span>折舊（即便假設德國 <span class='num'>2.15 億</span>歐元補貼全數沖減資產帳面值，淨年增折舊仍有約 3,350 萬～<span class='num'>4,190 萬美元</span>），對照目前單季折舊 <span class='num'>5,640 萬美元</span>，壓力不容小覷。</li>
+<li><strong class='leadin'>跨年度併購紀律查核（Newport 廠翻車）：</strong>2024 年 3 月公司砸 <span class='num'>1.77 億美元</span>現金買下 Nexperia 英國 Newport 8 吋廠，記了 <span class='num'>3,224 萬美元</span>商譽進 MOSFET 部門；結果就在買進的同一年（2024 下半年），公司就把整個 MOSFET 部門 <span class='num'>6,649 萬美元</span>商譽「<span class='num'>100%</span> 全部打銷歸零」。兩年半過去，Newport 廠至今仍在每季增產 <span class='num'>10%</span> 與車廠認證階段，對獲利貢獻微弱。如今 MOSFET 商譽已歸零沒有緩衝，未來若 Itzehoe 12 吋廠稼動率不如預期，減損測試將直接撞上 <span class='num'>13.24 億美元</span>的廠房設備，且管理層手握 <span class='num'>8.3 億</span>增資現金後又喊「併購是優先事項」，資本配置紀律堪憂。</li>
+</ul>
+<div class='st-source'>出處：VSH_2026-11-04_10-Q.pdf p4、p20、p21、p33；VSH_2026-02-13_10-K.pdf p60、p82、p87、p123；Vishay (VSH) Q3 2026 Earnings Call Transcript.pdf p7、p16</div>
+<h3 class='st-subhead'>3、<span class='badge tone-red'>未爆新地雷</span> 表面喊漲價，附註裡給經銷商的銷貨折讓單季卻暴增 <span class='num'>68%</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>執行長在法說會上強調每季都在漲價，但財報附註揭露給經銷商的價格保護與折讓金額暴增速度遠超營收，暗示終端定價權沒有口頭說得那麼硬。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>折讓暴衝：</strong>Q3 單季提列的「銷貨退回與折讓」（包含產業常見的 ship-and-debit 經銷商售後補貼與跌價保護）高達 <span class='num'>3,140 萬美元</span>，較去年同季 <span class='num'>1,869 萬美元</span>暴增 <span class='num'>68.0%</span>，幾乎是同期營收年增率 <span class='num'>23.8%</span> 的三倍。</li>
+<li><strong class='leadin'>實發折讓同步大增：</strong>Q3 實際開給經銷商的折讓抵扣金額達 <span class='num'>3,313 萬美元</span>，年增 <span class='num'>47.3%</span>。</li>
+<li><strong class='leadin'>交叉印證：</strong>這正好與法說會裡「經銷商賣給終端客戶的件數年增 <span class='num'>57%</span>、金額卻只年增 <span class='num'>26%</span>（單件均價掉兩成）」的異常現象互相呼應，加上美洲經銷商庫存高達 35 週、Q3 管銷費用附註提到「預期信用損失（呆帳費用）增加」，一旦景氣反轉，經銷商退貨與殺價補貼將快速反噬毛利。</li>
+</ul>
+<div class='st-source'>出處：VSH_2026-11-04_10-Q.pdf p15、p39；VSH_2026-02-13_10-K.pdf p81；Vishay (VSH) Q3 2026 Earnings Call Transcript.pdf p3、p4、p9、p13</div>
+<h3 class='st-subhead'>4、<span class='badge tone-amber'>已知硬傷／已部分反映</span> 高檔發股鎖死未來股票報酬，且 <span class='num'>30%</span>～<span class='num'>34%</span> 高稅率是跨國結構死結</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>原報告已注意到有效稅率偏高，但原檔輕信管理層「獲利變大後稅率會回落」的說法；翻查年報證實 <span class='num'>30%</span> 以上高稅率是長期結構病，且高檔發出的員工股票將推升未來兩年費用。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稅率回不到 <span class='num'>21%</span>：</strong>翻查 2025 年報，Vishay 連續兩年美國本土稅前虧損 <span class='num'>1.73 億美元</span>（總部費用、研發與利息全在美國認列），獲利全在海外（2025 海外賺 <span class='num'>1.98 億美元</span>），導致美國虧損無法抵銷海外稅負，外加中國與以色列股利匯回預扣稅及美國境外所得稅（GILTI／Subpart F）。就算在獲利大爆發的 2023 高峰年（稅前賺 <span class='num'>4.67 億美元</span>），有效稅率依然高達 <span class='num'>30.4%</span>，實付現金稅率（扣一次性過渡稅後）更達 <span class='num'>42.1%</span>。10-Q 也坦承即使獲利拉高，稅率仍將高於美國法定稅率，且全球最低稅（Pillar Two）未來恐進一步侵蝕以色列稅務優惠。</li>
+<li><strong class='leadin'>員工股票報酬暴衝：</strong>2026 前九個月員工股票報酬達 <span class='num'>2,988 萬美元</span>、年增 <span class='num'>69.4%</span>；期間在股價高檔新發 <span class='num'>189.4 萬股</span>限制性股票（平均發放公允價值高達 <span class='num'>33.33 美元</span>，遠高於現價 <span class='num'>23.52 美元</span>），鎖死 <span class='num'>5,890 萬美元</span>未認列費用將於未來 1.8 年攤提，且因績效股預期超標達陣，預計歸屬總股數高達 <span class='num'>580.2 萬股</span>（比帳上流通單位多 <span class='num'>140 萬股</span>）。</li>
+</ul>
+<div class='st-source'>出處：VSH_2026-11-04_10-Q.pdf p18、p19、p40；VSH_2026-02-13_10-K.pdf p90、p91、p92、p93、p95</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣</span></h3>
+<h3 class='st-subhead'>1、纏身八年的美國一次性海外盈餘過渡稅（TCJA）已於 2025 年全數繳清，2026 年起每年實省 <span class='num'>4,700 萬美元</span>現金</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>過去三年壓低營業現金流的最後一大筆稅務包袱已經徹底消失，這是真金白銀入袋的現金流順風。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>硬證據：</strong>2023～2025 年公司分別支付了 2,767 萬、3,762 萬、<span class='num'>4,703 萬美元</span>的美國稅改過渡稅分期款，年報明載 2025 年為最後一期，2026 前九個月此項目已正式歸零。</li>
+</ul>
+<div class='st-source'>出處：VSH_2026-02-13_10-K.pdf p78、p90；VSH_2026-11-04_10-Q.pdf p10</div>
+<h3 class='st-subhead'>2、<span class='num'>50 美元</span>高檔增資換回 <span class='num'>8.30 億美元</span>現金、全數清償銀行借款，且 Q3 展現高達 <span class='num'>50.7%</span> 的本業邊際毛利率</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>雖然高檔增資稀釋老股東股權，但對現在 <span class='num'>23.52 美元</span>進場的新投資人來說，公司已幫你扛過最脆弱的債務危機，且工廠稼動率回升時的賺錢槓桿確實強勁。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>硬證據：</strong>7 月 1 日以每股 <span class='num'>50 美元</span>增資淨拿 <span class='num'>8.30 億美元</span>，全數還清 <span class='num'>2.19 億美元</span>循環信貸（<span class='num'>7.5 億</span>額度全數空出），且 2030 可轉債隨股價跌破 <span class='num'>30.16 美元</span>已回到價外，短期沒有提前轉股現金擠兌風險。同時 Q3 營收年增 <span class='num'>1.88 億美元</span>、毛利年增 <span class='num'>9,553 萬美元</span>，新增營收的邊際毛利率高達 <span class='num'>50.73%</span>，證實景氣上升期的獲利彈性是真的（但也提醒高槓桿為雙面刃，反轉時下殺同樣劇烈）。</li>
+</ul>
+<div class='st-source'>出處：VSH_2026-11-04_10-Q.pdf p6、p14、p15、p42</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'>1、自由現金流（FCF）嚴重依賴賣應收帳款與未扣股票報酬【屬擴張高峰＋融資操作雙重警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳面宣稱前九個月自由現金流轉正 <span class='num'>6,186 萬美元</span>，但扣掉提前把應收帳款賣給銀行換現的 <span class='num'>7,217 萬美元</span>，以及 <span class='num'>2,988 萬美元</span>員工股票報酬後，真實自由現金流其實倒虧 <span class='num'>4,019 萬美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>前九個月（9M26）拆解：</strong>公司口徑自由現金流 6,186 萬 − 應收帳款證券化餘額增量 7,217 萬（由 6,218 萬增至 <span class='num'>1.34 億</span>）＝ <span class='num'>-1,031 萬美元</span>；再扣員工股票報酬 2,988 萬 ＝ <span class='num'>-4,019 萬美元</span>。</li>
+<li><strong class='leadin'>近四季（TTM）拆解：</strong>公司口徑 <span class='num'>1.17 億美元</span> − 近四季證券化全額進帳 <span class='num'>1.34 億美元</span>（2025 Q4 才開辦）＝ <span class='num'>-1,762 萬美元</span>；再扣近四季股票報酬 3,459 萬 ＝ <span class='num'>-5,221 萬美元</span>。</li>
+<li><strong class='leadin'>過渡與警訊區分：</strong>資本支出處於德國 12 吋廠建設高峰（全年 3.5～<span class='num'>4.0 億美元</span>）屬於擴張期過渡現象，但公司靠證券化美化前九個月現金流、又在 Q4 縮減證券化導致全年僅接近打平，在此同時每年還要硬發 <span class='num'>6,135 萬美元</span>現金股息，代表本業現金流目前完全無法覆蓋股息。</li>
+</ul>
+<div class='st-source'>出處：VSH_2026-11-04_10-Q.pdf p10、p13、p27、p41；VSH_2026-02-13_10-K.pdf p56、p58、p78</div>
+<h3 class='st-subhead'>2、GAAP 與 Non-GAAP 口徑差距乾淨，但 2026 前九個月關稅退款造成季增失真【屬一次性噪音】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>Vishay 算老實，調整後每股盈餘沒有把員工股票報酬或無形資產攤銷剔除，Q3 帳面與調整後完全一致（都是 <span class='num'>0.37 美元</span>），沒有常見科技股的口徑灌水問題。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>唯一干擾：</strong>2026 Q2 收到美國政府 <span class='num'>3,001 萬美元</span>關稅退款並全數轉退給客戶，帳上同時沖減 Q2 營收與成本（毛利金額不變，但把 Q2 營收基期壓低），導致 Q3 帳面營收季增 <span class='num'>10.2%</span>，還原後真實季增為 <span class='num'>6.6%</span>。</li>
+</ul>
+<div class='st-source'>出處：VSH_2026-11-04_10-Q.pdf p15、p27、p32</div>
+<h3 class='st-subhead'>3、實付現金稅遠高於帳面稅率，海外賺錢美國繳稅【屬結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>過去三年即便扣除已結束的一次性過渡稅，公司實際掏出去的現金所得稅仍遠超帳面數字，獲利轉現金的折損率比一般美股高出一截。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>實算落差：</strong>2025 年帳面稅前獲利僅 <span class='num'>2,551 萬美元</span>，帳面所得稅費用 <span class='num'>3,449 萬美元</span>，但扣掉過渡稅 4,703 萬後的常態實付現金稅高達 <span class='num'>5,375 萬美元</span>（是稅前獲利的 <span class='num'>210.7%</span>）；2023 高峰年帳面稅率 <span class='num'>30.4%</span>，扣過渡稅後的實付現金稅率高達 <span class='num'>42.1%</span>。</li>
+</ul>
+<div class='st-source'>出處：VSH_2026-02-13_10-K.pdf p91、p95</div>
+<h3 class='st-subhead'>4、庫藏股回購紀錄與增資稀釋【屬資本配置警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>過去三年花了 <span class='num'>1.42 億美元</span>買回庫藏股，結果 2026 年停止回購並一口氣增發 1,725 萬新股，把稀釋股數推升 <span class='num'>17.7%</span>，老股東持股比例反遭大幅稀釋。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>實算紀錄：</strong>2023～2025 年共花 <span class='num'>1.42 億美元</span>回購（7,868 萬＋5,041 萬＋1,253 萬），2026 前九個月回購歸零，卻在 7 月增資 <span class='num'>1,725 萬股</span>（另加員工股票歸屬），讓 Q3 稀釋股數由去年同季 <span class='num'>1.366 億</span>股膨脹至 <span class='num'>1.608 億</span>股（<span class='num'>+17.7%</span>），基本流通股數也增加 <span class='num'>13.1%</span>，每年新增股息現金支出 <span class='num'>690 萬美元</span>。</li>
+</ul>
+<div class='st-source'>出處：VSH_2026-11-04_10-Q.pdf p6、p10、p15；VSH_2026-02-13_10-K.pdf p78</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史景氣反轉對照：</strong>上一輪真實下修週期（2023 下半年～2025 年），Vishay 營收從 <span class='num'>34.0 億美元</span>跌至 <span class='num'>29.4 億美元</span>（<span class='num'>-13.7%</span>），調整後每股盈餘從 2022 高峰 <span class='num'>3.16 美元</span>、2023 年 <span class='num'>2.44 美元</span>崩落至 2024 年 <span class='num'>0.48 美元</span>、2025 年 <span class='num'>-0.05 美元</span>（獲利全數蒸發），股價從 2023 高檔約 28～<span class='num'>30 美元</span>腰斬至 2025 年低檔 12～<span class='num'>14 美元</span>。而本輪 2026 年 6 月盤中衝上 <span class='num'>69.47 美元</span>後，目前已回檔 <span class='num'>-66.1%</span> 至 <span class='num'>23.52 美元</span>。</li>
+<li><strong class='leadin'>原報告最傷檢驗：</strong>原報告設最傷為 11.96～<span class='num'>14.73 美元</span>（<span class='num'>-49.2%</span>～<span class='num'>-37.4%</span>），對應 2027 Q1～Q3 獲利打七五折（分母 <span class='num'>1.4725 美元</span>）配 8.12～<span class='num'>10 倍</span>。這已涵蓋標準循環修正，但若遇到景氣全面反轉、高經營槓桿反向噬咬毛利，極端尾部跌幅還會更深。</li>
+</ul>
+<p class='lead-para'>以下以現價 <span class='num'>23.52 美元</span>為基準（同步標示距 6 月高點 <span class='num'>69.47 美元</span>累計跌幅）：</p>
+<h3 class='st-subhead'><strong class='leadin'>1、中度反轉：</strong><span class='num'>16.10 美元</span>（較現價 <span class='num'>-31.5%</span> ｜ 距高點 <span class='num'>-76.8%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>情境假設：</strong>美洲經銷商 35 週庫存開始去化、訂單出貨比滑落至 1.0 附近，加上 12 吋廠折舊逐步墊高，未來四季每股盈餘由 <span class='num'>1.83 美元</span>下修 <span class='num'>12%</span> 至 <span class='num'>1.61 美元</span>；市場殺回保守折價 <span class='num'>10.0 倍</span>。</li>
+<li><strong class='leadin'>觸發機率：</strong>中等偏高（景氣循環股在擴張中後段極常見的正常修正）。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2、標準循環修正：</strong><span class='num'>13.25 美元</span>（較現價 <span class='num'>-43.7%</span> ｜ 距高點 <span class='num'>-80.9%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>情境假設：</strong>訂單出貨比正式跌破 1.0，客戶因不罰款條款開始取消排隊單，2027 Q1～Q3 獲利如原報告最傷情境打七五折（分母 <span class='num'>1.4725 美元</span>），市場給 <span class='num'>9.0 倍</span>折價。</li>
+<li><strong class='leadin'>觸發機率：</strong>中等（只要 2027 上半年 AI 伺服器拉貨放緩或車用/工業續弱就容易發生）。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3、戴維斯雙殺（極端尾部風險）：</strong><span class='num'>8.93 美元</span>（較現價 <span class='num'>-62.0%</span> ｜ 距高點 <span class='num'>-87.1%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>情境假設：</strong>總經硬著陸加上 12 吋廠與對手（英飛凌、國巨 2027 擴產）新產能同步開出引發價格戰，毛利率從 <span class='num'>25.5%</span> 摔回 <span class='num'>21%</span>～<span class='num'>22%</span>，未來四季每股盈餘砍四成至 <span class='num'>1.10 美元</span>，市場殺回歷史低谷 <span class='num'>8.12 倍</span>。</li>
+<li><strong class='leadin'>觸發機率：</strong>低（屬於景氣全面衰退的極端情境）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <h3 class='st-subhead'>1、現在買不買（賠率與倉位態度）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>態度：</strong>【等正常回檔小試】。</li>
+<li><strong class='leadin'>賠率對比：</strong>現價 <span class='num'>23.52 美元</span>，往上到過熱出場區（25.00～<span class='num'>28.00 美元</span>）空間僅 <span class='num'>+6.3%</span>～<span class='num'>+19.0%</span>；往下到中度反轉（<span class='num'>16.10 美元</span>）要跌 <span class='num'>-31.5%</span>、標準修正（<span class='num'>13.25 美元</span>）跌 <span class='num'>-43.7%</span>。風險報酬比明顯不利，現價不追高；若手中已有持股，目前位置不宜加碼，嚴守紅線觀察 2 月財報即可。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2、壓測後的雙軌進場區（嚴守：</strong>恐慌加碼 &lt; 壓測試單 ≤ 壓測中樞 21.05 &lt; 過熱賣）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>可觸及的試單區（正常震盪買得到）：</strong>18.30 ～ <span class='num'>19.80 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應未來四季共識 <span class='num'>1.83 美元</span>的 10.0～<span class='num'>10.8 倍</span>，正式低於國巨現價 <span class='num'>11.15 倍</span>與原報告中樞 <span class='num'>21.05 美元</span>，距現價回檔 <span class='num'>-15.8%</span>～<span class='num'>-22.2%</span>。考量 Vishay 近期單週動輒隨費半震盪 <span class='num'>5%</span>～<span class='num'>10%</span>，正常類股回檔 1～2 個月內有機會觸及。</li>
+<li><strong class='leadin'>倉位與控險：</strong>限目標倉位的 1/4～1/3 分批小試，不把這裡當成絕對底部，進場後嚴格靠下方「早期先跑紅線」控管下檔。</li>
+<li><strong class='leadin'>防踏空條件（因試單上緣距現價 <span class='num'>-15.8%</span>）：</strong>若股價不回頭、在 2027 年 2 月初 Q4 財報開出「2027 Q1 營收財測中值 &gt;= <span class='num'>10.30 億美元</span>（顯著高於共識 <span class='num'>9.98 億</span>）、Q4 訂單出貨比 &gt;= 1.15、且美洲經銷商庫存明顯降至 28 週以下」，推動未來四季每股盈餘上修至 <span class='num'>2.05 美元</span>以上時，合理中樞將自然上移至 <span class='num'>23.60 美元</span>以上，屆時可依新分母重算進場區，不須盲目乾等舊價位。</li>
+</ul>
+<li><strong class='leadin'>極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>14.50 ～ <span class='num'>16.50 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應中度反轉價（<span class='num'>16.10 美元</span>）至標準修正上緣（<span class='num'>14.73 美元</span>），且貼近 52 週低點 <span class='num'>14.42 美元</span>與 2025 年均價 <span class='num'>15.05 美元</span>；即使 2027 年獲利打七五折剩 <span class='num'>1.47 美元</span>，這區間也只剩 9.8～<span class='num'>11.2 倍</span>，已具備大安全邊際。此為崩盤加碼備案，不作為首次試單前提。</li>
+</ul>
+</ul>
+<h3 class='st-subhead'>3、兩種賣出時機</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賺錢賣（過熱分批出場區）：</strong>25.00 ～ <span class='num'>28.00 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應歷年中位數 <span class='num'>13.7 倍</span>（<span class='num'>25.07 美元</span>）至 <span class='num'>15.3 倍</span>，接近 11 月財報前高點 27.22～<span class='num'>28.19 美元</span>，也是 2030 可轉債轉換價 <span class='num'>30.16 美元</span>開始觸發稀釋前的壓力區，漲到此區應分批減碼鎖利。</li>
+</ul>
+<li><strong class='leadin'>認錯／避險賣（早期先跑紅線，按時間順序，中線就先減碼或走人，不等跌爛）：</strong></li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1、2027-01-03 起／美國新國會與關稅動向：</strong>新國會拍板新一輪針對亞洲／歐洲半導體或電子元件的進口關稅，且公司無法轉嫁給客戶，或發動動用逾 <span class='num'>3 億美元</span>現金的高溢價大併購（重演 Newport 併購減損戲碼）。</p>
+<p class='lead-para'><strong class='leadin'>2、2027-02-02～02-03／Q4 財報與英飛凌法說：</strong>Vishay 給出的 2027 Q1 營收財測中值低於 <span class='num'>9.90 億美元</span>（代表連 Q4 水準都守不住），或 Q4 實際毛利率跌破 <span class='num'>25.5%</span>（財測下限、終結連四季上升）；同時若英飛凌（2/3）證實功率半導體價格轉弱或客戶砍單。</p>
+<p class='lead-para'><strong class='leadin'>3、2027-02-02～02-03／Q4 訂單與經銷商體檢：</strong>全公司訂單出貨比跌破 1.0（原 1.29），或經銷商全球庫存突破 18 週（特別是美洲 35 週持續惡化），或德國 Itzehoe 12 吋廠工程晶圓再度延後（未能於 2027 初開跑）。</p>
+<p class='lead-para'><strong class='leadin'>4、2027 年 2 月中旬／2026 年度 10-K 申報：</strong>Q4 單季自由現金流流出超過 <span class='num'>1 億美元</span>（遠差於公司承諾的全年接近打平）、銷貨折讓單季續破 <span class='num'>3,500 萬美元</span>，或被迫重新動用浮動利率循環信貸來支付股息與日常營運。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_VSH_qa_v2';
+  const TOTAL_QA = 33;
+  const TICKER = 'VSH';
+  const VAL_META = {"current": 23.52, "cheap": 18.3, "mid": 21.05, "hot": 23.79, "label": "合理偏貴", "note": "中樞採歷年正常年 9.45x 與五年中位數 13.70x 中點 11.5 倍；若 2027 獲利打七五折至 $1.37，現價將跳進過熱區", "scenarios": [{"name": "最傷情境下緣 (8.12x)", "price": "$11.96", "diff": "-49.2%", "tone": "red"}, {"name": "最傷情境上緣 (10.0x)", "price": "$14.73", "diff": "-37.4%", "tone": "red"}, {"name": "合理中樞 (11.5x)", "price": "$21.05", "diff": "-10.5%", "tone": "blue"}, {"name": "最好情境 (13.70x)", "price": "$29.97", "diff": "+27.4%", "tone": "green"}, {"name": "華爾街目標中位 (21.9x)", "price": "$40.00", "diff": "+70.1%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 23.52, "panic_low": 14.5, "panic_high": 16.5, "entry_low": 18.3, "entry_high": 19.8, "mid": 21.05, "sell_low": 25.0, "sell_high": 28.0};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
