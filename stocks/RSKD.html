@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>RSKD 投資研究閱讀儀表板｜Riskified Ltd.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="AEHR.html" >AEHR — Aehr Test Systems</option><option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="APP.html" >APP — AppLovin Corporation</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="IFNNY.html" >IFNNY — Infineon Technologies AG</option><option value="KLAC.html" >KLAC — KLA Corporation</option><option value="LITE.html" >LITE — Lumentum Holdings Inc.</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MRVL.html" >MRVL — Marvell Technology, Inc.</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="ONTO.html" >ONTO — Onto Innovation Inc.</option><option value="OUST.html" >OUST — Ouster, Inc.</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="RKLB.html" >RKLB — Rocket Lab Corporation</option><option value="RSKD.html" selected>RSKD — Riskified Ltd.</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" >SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="VSH.html" >VSH — Vishay Intertechnology, Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">RSKD</span>
+        <span class="co-name">Riskified Ltd.</span>
+        <span class="badge tone-red" id="hdrZoneBadge">過熱區</span>
+        <span class="co-sub">大型電商與數位金融的 AI 防盜刷退單保證平台｜2026-12-12（含第四階段與反方壓測）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (7)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (22)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">基準股價（12/11 收盤）</div>
+          <div class="kpi-val">$10.06</div>
+          <div class="kpi-sub">距 52 週高點 $11.13 差 9.6%｜比中樞貴 25%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">$1.152 億</div>
+          <div class="kpi-sub">年增 40.7%｜數位金融帳單年增逾 300%</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">帳面／調整後毛利率（Q3）</div>
+          <div class="kpi-val">42.8% / 43.1%</div>
+          <div class="kpi-sub">連三季下滑｜去年同季為 50.2% / 50.7%</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">自由現金流（前九個月）</div>
+          <div class="kpi-val">$3,713 萬</div>
+          <div class="kpi-sub">年增 66%｜扣股票酬勞後近 12 月約 -$198 萬</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">現金與零借款（9 月底）</div>
+          <div class="kpi-val">$2.35 億</div>
+          <div class="kpi-sub">無金融借款｜另有 $2,865 萬非流動稅務負債</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">28.06 倍</div>
+          <div class="kpi-sub">分母調整後 EPS $0.359｜高於過熱線 24.73 倍</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$10.06</span>
+            <span class="badge tone-amber" id="valZoneBadge">過熱</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $10.06</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $7.26</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$8.07</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $8.87</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:90.2%">
+          <div class="pin-tag" id="valCurPinTag">現價 $10.06</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:28.0%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:35.8%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:36.2%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:28.0%">$7.26</div>
+        <div class="ruler-tick mid-tick" style="left:46.0%">▲ 中樞 $8.07</div>
+        <div class="ruler-tick" style="left:63.8%">$8.87</div>
+      </div>
+      <div class='val-note'>中樞採 2024、2025 年底預估本益比中位數 22.49 倍（分母調整後 EPS $0.359）；若扣掉占營收 10.6% 的股票酬勞，分母降至 $0.055，現價高達 181 倍</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (21.52x)</div>
+              <div class="sc-price">$7.75</div>
+              <div class="sc-diff">-23.0%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (22.49x)</div>
+              <div class="sc-price">$8.07</div>
+              <div class="sc-diff">-19.8%</div>
+            </div>
+            
+            <div class="sc-item tone-amber">
+              <div class="sc-name">換季後中樞 (2027E)</div>
+              <div class="sc-price">$9.62</div>
+              <div class="sc-diff">-4.4%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$10.50</div>
+              <div class="sc-diff">+4.4%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (23.45x)</div>
+              <div class="sc-price">$11.02</div>
+              <div class="sc-diff">+9.6%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（現價 $10.06 絕不追高，等 $7.25–$8.00 再小倉試單）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-11 收盤 $10.06｜距 52 週高點 $11.13 僅回檔 9.6%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$5.4–$6.2</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$7.25–$8</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$8.07</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$10.5–$11.5+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:71.4%">
+          <div class="pin-tag" id="stCurPinTag">現價 $10.06</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:8.7%"></div>
+          <div class="r-zone r-panic" style="width:10.8%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:14.1%"></div>
+          <div class="r-zone r-cheap" style="width:10.1%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:33.6%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:22.7%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:14.1%">$5.4–6.2</div>
+        <div class="ruler-tick green-tick" style="left:38.6%">$7.25–8</div>
+        <div class="ruler-tick red-tick" style="left:77.3%">$10.5+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:44.6%">▲ 中樞 $8.07</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$5.40 – $6.20</div>
+          <div class="az-sub">撿屍備案（-38.4%~-46.3%），對應 1.1–1.35x EV/Sales</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">可觸及試單區</div>
+          <div class="az-price mono">$7.25 – $8.00</div>
+          <div class="az-sub">20.2–22.3x｜先買 1/4~1/3 倉位，嚴守先跑紅線</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$8.07</div>
+          <div class="az-sub">22.49x｜沿用原中樞不重複打折（距現價 -19.8%）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$10.50 – $11.50</div>
+          <div class="az-sub">24.5–26.9x (2027E)｜大股東與高管套現壓力區</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$7.20</strong>
+          <span class="crash-diff">現價 -28.4%（2027E EPS $0.36 × 20x）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$5.40</strong>
+          <span class="crash-diff">現價 -46.3%（2027E EPS $0.30 × 18x）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$3.60</strong>
+          <span class="crash-diff">現價 -64.2%（2027E EPS $0.24 × 15x）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>Q3 新增營收的邊際毛利率暴跌至 <span class='num'>24.5%</span>，且今年成長吃到了世界盃等賽事與預測市場一次性順風，明年面臨高基期考驗。</li><li>帳上非流動負債藏有 <span class='num'>$2,865 萬</span>不確定稅務與罰息準備；Q3 自由現金流近六成靠「晚付應計費用與薪資」撐出，扣 SBC 後近 12 月實質為 <span class='num'>-$198 萬</span>。</li><li>B 股九個月腰斬 <span class='num'>52.3%</span>，大股東 General Atlantic 代表董事於 Q3 財報前辭任，高管與創投於 <span class='num'>$10</span> 附近賣股，公司自己卻幾乎停買庫藏股。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>營收大幅加速且三度調升財測：2026 年年增率從 Q1 的 <span class='num'>7.1%</span> 躍升至 Q3 的 <span class='num'>40.7%</span>（<span class='num'>$1.152 億</span>），全年營收財測中值上調至 <span class='num'>$4.30 億</span>（<span class='num'>+24.8%</span>）。</li><li>多產品滲透與海外拓客見效：前 50 大客戶近半數使用兩種以上產品（年增約 <span class='num'>55%</span>），Q3 新簽前十大客戶有八家在美國以外，並成為 OpenAI ChatGPT 錢包防詐夥伴。</li><li>帳面虧損快速收斂、零負債底氣足：營業利益率從 2023 年 <span class='num'>-25.8%</span> 縮窄至 Q3 的 <span class='num'>-2.2%</span>；手握 <span class='num'>$2.35 億</span>現金且零負債，股票酬勞費用亦結構性遞減。</li><li>低檔庫藏股回購見效：過去兩年花約 <span class='num'>$2 億</span>買回股票，流通股一年減少 <span class='num'>13.1%</span>，目前仍有 <span class='num'>$7,800 萬</span>回購額度。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>帳面毛利率連三季下滑、邊際獲利縮水：從 2025 Q4 的 <span class='num'>57.2%</span> 降至 2026 Q3 的 <span class='num'>42.8%</span>，Q3 新增營收的邊際毛利率僅約 <span class='num'>24.5%</span>，多收的手續費大多被盜刷賠款吃掉。</li><li>估值已入過熱且高基期、監管雙重隱憂：現價 <span class='num'>28.06 倍</span>高於過熱線；今年暴衝吃到了世界盃等賽事與預測市場（傳聞客戶 Polymarket 正被 CFTC 調查）紅利。</li><li>高層與創投密集減持、公司幾乎停買：B 股九個月腰斬 <span class='num'>52.3%</span>，大股東 General Atlantic 董事辭任；創投與高管於 <span class='num'>$10</span> 附近賣股，Q3 庫藏股卻驟減至 <span class='num'>$228 萬</span>。</li><li>雙重結構性暗坑：帳上累積 <span class='num'>$2,865 萬</span>不確定稅務與罰息負債（實付現金稅曾近零）；兩位創辦人僅持 <span class='num'>18.7%</span> 股權卻掌握 <span class='num'>58.5%</span> 投票權。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12</div><div class="tl-event">Agent Identity（辨識 AI 助理背後真人）新產品啟動試用（2027 年正式上市）</div></div><div class="tl-item"><div class="tl-date">2027-03-03</div><div class="tl-event">2026 Q4 財報與 2027 全年財測（估｜檢視毛利率能否重返 50% 與 Q4 營收/毛利門檻）</div></div><div class="tl-item"><div class="tl-date">2027-03 初</div><div class="tl-event">2026 年度 20-F 年報（檢視 2026 年 CTB 賠款比例、前五大客戶占比與 NRR）</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Riskified 營收突然年增四成，但是用毛利率換來的。好消息是 2026 年 7 到 9 月營收 <span class='num'>1.15 億美元</span>、年增 <span class='num'>41%</span>，全年預測今年調高三次。隱憂是帳面毛利率從 2025 年 10 到 12 月的 <span class='num'>57%</span> 連三季下滑到 <span class='num'>43%</span>，新客戶被盜刷多、賠得多。另一件是公司兩年花約 <span class='num'>2 億美元</span>買回股票，兩位創辦人的投票權約 <span class='num'>58.5%</span>，已經過半。毛利率止跌前，第四階段算合理價時不該照最新一季的成長速度給高倍數。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這次比兩家沒上市的對手 Forter 和 Signifyd，三家搶的都是大型網店「放行就保證賠」的防盜刷生意。Riskified 對 Forter 一勝兩平兩輸，對 Signifyd 兩勝三平。好的一面：營收 2026 年 7 到 9 月年增 <span class='num'>41%</span>，而且只有它的營收查過帳。壞的一面：Forter 自稱審單量是它兩倍多，還有專利，它沒有；大客戶 Wayfair 2024 年解約，同年 Forter 說拿下 Wayfair。第四階段算合理價時，倍數照自己歷史平常水準，不該往上加。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>2026 年 7 到 9 月這季考得很好，但沒解決最擔心的毛利問題。營收年增 <span class='num'>41%</span>、比預期多一成，全年財測第三次調高；但比去年同季多做的 <span class='num'>3,332 萬美元</span>營收，只多留下 <span class='num'>817 萬美元</span>毛利，多收的手續費大多被營收成本（主要是賠盜刷）吃掉。第四季財測換算只比第三季多 <span class='num'>11%</span>，是往年旺季的一半。公司幾乎停止買回，說要保留彈性，併購是第一優先。第四階段算合理價時，用股價對毛利的倍數當主要的尺比較穩。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>用 Riskified 自己過去的本益比量，<span class='num'>10.06 美元</span>在過熱區，比合理中樞貴約 <span class='num'>25%</span>。便宜低於 <span class='num'>7.26 美元</span>，合理 <span class='num'>7.26 美元</span>到不到 <span class='num'>8.87 美元</span>（中樞 <span class='num'>8.07 美元</span>），過熱 <span class='num'>8.87 美元</span>以上。撐住價格的是 2026 年 7 到 9 月營收年增 <span class='num'>41%</span>、分析師估 2027 年每股獲利多 <span class='num'>49%</span>，這已算進分母；倍數不往上加，是因為護城河不強、帳面毛利率連三季下滑。下一季財報後最好情境約 <span class='num'>11 美元</span>，只比現價高 <span class='num'>10%</span>；最傷情境約 <span class='num'>7.75 美元</span>，跌 <span class='num'>23%</span>。前提：中樞用它 2024、2025 年底預估本益比的中位數 <span class='num'>22.49 倍</span>。這是粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">1、B 股（每股 10 票，只有上市前的…</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">2、內部人在賣：2026 年 3 月 1…</a><a class="toc-link" href="#s1-sec-9" data-target="s1-sec-9">另外查的兩件</a><a class="toc-link" href="#s1-sec-10" data-target="s1-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>RSKD 快速看懂　第一階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：RSKD_快速看懂_第1階段_2026-12-09.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-09，股價用 2026-12-09 美東上午 11:00 盤中價 $10.57）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Riskified 營收突然年增四成，但是用毛利率換來的。好消息是 2026 年 7 到 9 月營收 <span class='num'>1.15 億美元</span>、年增 <span class='num'>41%</span>，全年預測今年調高三次。隱憂是帳面毛利率從 2025 年 10 到 12 月的 <span class='num'>57%</span> 連三季下滑到 <span class='num'>43%</span>，新客戶被盜刷多、賠得多。另一件是公司兩年花約 <span class='num'>2 億美元</span>買回股票，兩位創辦人的投票權約 <span class='num'>58.5%</span>，已經過半。毛利率止跌前，第四階段算合理價時不該照最新一季的成長速度給高倍數。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>Riskified Ltd.（代號 RSKD）是以色列公司，2012 年 11 月由 Eido Gal（現任執行長）和 Assaf Feldman（當時的技術長，2026 年 8 月 10 日改任技術策略長）創立，主要辦公室在特拉維夫和紐約。</p>
+<p class='body-para'>兩人創業前都在 BillGuard（幫人檢查信用卡帳單的新創）工作，執行長 Gal 更早在 PayPal（線上支付公司）當分析師。</p>
+<p class='body-para'>它替網路商店判斷一筆訂單是不是盜刷。顧客按下結帳，Riskified 的系統即時回「放行」或「擋下」。</p>
+<p class='body-para'>放行的訂單如果後來被認定是盜刷，銀行會把錢從商店扣回去，這叫「退單」（chargeback，持卡人向銀行申訴後被扣回的款項）。這筆損失由 Riskified 賠。</p>
+<p class='body-para'>它收的手續費是放行訂單金額的一小部分，賺的是手續費減掉理賠的差額。</p>
+<p class='body-para'>2021 年 7 月它在紐約證交所上市，每股 <span class='num'>21 美元</span>。上市後不久就出事：2021 年 7 到 9 月它收進更多高風險商家，退單變多、帳面毛利率下滑。</p>
+<p class='body-para'>2022 年 5 月有股東告它上市文件沒講清楚這個風險，法院 2023 年 6 月駁回，判決已確定。</p>
+<p class='body-para'><strong class='leadin'>之後營收成長慢下來：</strong>2024 年年增 <span class='num'>10.0%</span>，2025 年只剩 <span class='num'>5.2%</span>。股價在 2026 年 3 月底收 <span class='num'>3.92 美元</span>，比上市價少了八成多。</p>
+<p class='body-para'><strong class='leadin'>最近最大的轉折在 2026 年：</strong>營收年增率從 1 到 3 月的 <span class='num'>7.1%</span>，加速到 4 到 6 月的 <span class='num'>21.8%</span>，再到 7 到 9 月的 <span class='num'>40.7%</span>。</p>
+<p class='body-para'>全年營收預測 2026 年 3 月給 <span class='num'>3.72 億</span>到 <span class='num'>3.84 億美元</span>。之後今年調高三次，11 月變成 <span class='num'>4.27 億</span>到 <span class='num'>4.33 億美元</span>。</p>
+<p class='body-para'>主因是「數位金融」類的新客戶，包括事件合約（押注某件事會不會發生的交易，也就是預測市場）和博弈平台。</p>
+<p class='body-para'>華爾街日報 2026 年 9 月報導，預測市場 Polymarket（美國最大的預測市場平台之一）在 2026 年 2 月遭盜刷集團攻擊，之後請 Riskified 來防詐，到 5 月盜刷比例回到業界正常水準；Riskified 沒證實。</p>
+<p class='body-para'><strong class='leadin'>股價跟著翻身：</strong>2026 年 12 月 9 日美東上午 11 點盤中 <span class='num'>10.57 美元</span>，是 3 月底的 <span class='num'>2.7 倍</span>，但仍只有上市價的一半。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>營收幾乎都來自同一個產品，這季的成長集中在數位金融和美國，老本行反而在放慢，成長很靠少數新客戶繼續放量。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>幾乎只賣一個產品：</strong>退單保證（Chargeback Guarantee，商店用它審單，放行的單被盜刷由它賠）是主力。財報沒有分產品列營收，下面其他產品的數字是執行長在法說會口頭說的。</li>
+<li><strong class='leadin'>其他產品還很小：</strong>Policy Protect（抓濫用退貨、退款的顧客）、Account Secure（防止顧客帳號被盜用）、Dispute Resolve（幫商店整理證據跟銀行爭回退單）。</li>
+</ul>
+<p class='lead-para'>執行長在 2026 年 3 月的法說會說，三樣合計 2025 年營收將近 <span class='num'>1,000 萬美元</span>，約占全年營收 <span class='num'>3%</span>。</p>
+<p class='body-para'>他也說，2026 年要做到 1,500 萬到 <span class='num'>2,000 萬美元</span>；到 9 月底做到多少，公司沒揭露。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>各產業的錢公司不公布：</strong>20-F（外國公司交給美國證管會的年報）只用圖表畫各產業的帳單金額（billings，向商家開出的帳款），沒寫數字，財報未單獨揭露占比。</li>
+</ul>
+<p class='body-para'>公司在 2026 年 8 月說，票務與旅遊、數位金融、時尚與精品三類合計約占全年帳單金額八成。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>成長最快的是數位金融：</strong>這類客戶是交易所（含數位資產）、匯款公司、運動博弈和事件合約平台。</li>
+</ul>
+<p class='body-para'>它的帳單金額 2026 年 4 到 6 月年增約 <span class='num'>180%</span>，7 到 9 月年增超過 <span class='num'>300%</span>，主要是第二季簽進來的新客戶在放量。</p>
+<p class='body-para'>2026 年 4 到 6 月經它審核的 ACH（美國銀行間轉帳）交易金額是去年同季的 <span class='num'>19 倍</span>，代表它開始替這類平台審「轉帳入金」，不只審信用卡。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>老本行在放慢：</strong>票務與旅遊的帳單金額 7 到 9 月只年增約 <span class='num'>5%</span>，4 到 6 月還有 <span class='num'>23%</span>；7 到 9 月裡旅遊略為衰退。</li>
+</ul>
+<p class='body-para'>時尚與精品年增 <span class='num'>4%</span>；電子、一般零售和居家三類合計年增 <span class='num'>12%</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>2026 年美國在衝、歐洲在退：</strong>2025 年全年美國客戶貢獻營收 <span class='num'>1.87 億美元</span>、占 <span class='num'>54%</span>，比 2024 年的 <span class='num'>61%</span> 低。</li>
+</ul>
+<p class='body-para'>到了 2026 年 7 到 9 月，帳單金額美國年增約 <span class='num'>69%</span>、亞太約 <span class='num'>14%</span>。</p>
+<p class='body-para'>其他美洲年增約 <span class='num'>17%</span>，歐洲中東非洲反而年減 <span class='num'>3%</span>，公司說是去年同季數位資產客戶的基期高。</p>
+<p class='body-para'>各地區差這麼多，代表這季的加速主要來自美國的數位金融新客戶，不是全面變好。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>季增只有全公司數字：</strong>7 到 9 月營收比 4 到 6 月多 <span class='num'>16.7%</span>；各產業、各地區公司只給年增，季增沒揭露。</li>
+<li><strong class='leadin'>沒有按月按年的固定收入：</strong>它是審過、放行一筆收一筆，沒有訂閱制撐底。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>最接近的數字是淨金額留存率（老客戶今年付的錢除以去年付的錢）：</strong>2025 年是 <span class='num'>105%</span>，2024 年只有 <span class='num'>96%</span>。</p>
+<p class='body-para'>也就是 2024 年付 100 元的老客戶，2025 年付 105 元；2026 年的數字還沒公布。網購金額一少，它的收入就直接跟著少。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>點名過的客戶：</strong>年報點名 Ring（亞馬遜旗下門鈴攝影機品牌）、Lastminute.com（歐洲旅遊訂房網站）、SHEIN（中國起家的快時尚電商）、梅西百貨（Macy&#x27;s）。</li>
+</ul>
+<p class='body-para'>今年最大的新客戶公司沒具名。華爾街日報報導 Polymarket（預測市場平台）2026 年 2 月被盜刷後請 Riskified 防詐，時間和數位金融從第二季開始暴衝對得上，所以推論它是成長主力之一；這是推論，公司沒證實。</p>
+<p class='body-para'>要注意的是 Polymarket 自己正被美國商品期貨交易委員會（CFTC，管期貨和事件合約的主管機關）調查，這層關係也可能變成風險。</p>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Riskified 站在網路商店和發卡銀行中間，用自己的錢扛盜刷風險；位置好，但賺的是審對單的錢，審錯就自己賠。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游是雲端：</strong>它把系統放在 Amazon Web Services（亞馬遜的雲端服務）這類公有雲上，自己不做硬體，2025 年資本支出只有 <span class='num'>81 萬美元</span>。</li>
+<li><strong class='leadin'>下游是大型網路商店：</strong>九成以上帳單金額來自大型企業商家。</li>
+</ul>
+<p class='lead-para'>2025 年審過的訂單總金額（GMV，Riskified 審過的訂單金額加總）<span class='num'>1,551 億美元</span>，公司估計約占全球電商成交金額的 <span class='num'>2.5%</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>旁邊是發卡銀行：</strong>它和 Capital One（美國信用卡大銀行）、Discover（美國發卡公司）、美國銀行串接，把訂單資料傳給銀行，讓銀行比較敢核准。這個功能叫 Auth Rate Enhance（提高刷卡核准率的加值設定）。</li>
+<li><strong class='leadin'>比喻：</strong>Riskified 像店門口「保證支票不跳票」的收票員，收了跳票就自己賠。它收的費用約是票面的千分之二到三；遇到騙子多的新客群，費用收高一點，但要賠的也多。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Riskified 有數字證明看得準，卻沒有證據證明能漲價；這一年每筆收的手續費比例上升，多收的錢幾乎都被盜刷理賠吃掉。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>主要對手都沒上市：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Forter：</strong>同樣賣「放行就保證」的防詐服務給大型網路商店，戰場和 Riskified 完全重疊，不是夥伴。</li>
+<li><strong class='leadin'>Signifyd：</strong>同樣賣退單保證，官網直接放「Signifyd 對 Riskified」比較頁，強調自己連「沒收到貨」「貨不對」這類非盜刷退單也賠，不是夥伴。</li>
+<li><strong class='leadin'>Stripe Radar：</strong>線上收款公司 Stripe 內建的防詐工具，沒有賠償保證，搶的是用 Stripe 收款的商店；Riskified 2026 年 6 月在官網寫了一篇和它的比較文。Stripe 同時是夥伴：Riskified 的爭議處理產品直接串接 Stripe 的退單資料。</li>
+</ul>
+</ul>
+<p class='lead-para'>年報的競爭段沒點名對手，只寫付款業者能提供更完整的產品組合。三家主要對手都沒上市，找不到可以直接比股價倍數的上市同業。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>有數字證據的護城河一，賠款控制得住：</strong>2025 年退單理賠占帳單金額的比例（CTB，每開 100 元帳單要賠多少）是 <span class='num'>42%</span>，2024 年 <span class='num'>40%</span>。</li>
+</ul>
+<p class='body-para'>收 100 元、賠掉 40 多元還有毛利，代表挑單和定價算得過來；但比例從 <span class='num'>40%</span> 升到 <span class='num'>42%</span>，新客戶賠得比較多，這一項是在變差。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>有數字證據的護城河二，比稿勝率：</strong>公司說 2026 年 4 到 6 月跟對手同場比稿，贏的比例超過 <span class='num'>75%</span>；這是公司自報，沒有第三方查核。</li>
+<li><strong class='leadin'>公司自己說的護城河，網路效應：</strong>公司說審過的訂單越多、模型越準。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>用一件事實對一次：</strong>大客戶 Wayfair（美國家具電商）2024 年 10 到 12 月終止合約，2025 年「居家」類營收因此少了 <span class='num'>1,910 萬美元</span>。</p>
+<p class='body-para'>但 2025 年淨金額留存率（只算老客戶）還是回到 <span class='num'>105%</span>，代表其他老客戶加買，補回了 Wayfair 的缺口。這說明網路效應綁不住個別大客戶，但老客戶整體還在多買。</p>
+<ul class='main-list detail-block'>
+<li>漲價能力用帳面毛利率（照會計準則算、沒做任何調整的毛利率，也就是營收減掉理賠等直接成本後剩下的比例）檢查，結果是連續下滑：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2025 年 10 到 12 月：</strong><span class='num'>57.2%</span>（旺季，通常最高）</li>
+<li><strong class='leadin'>2026 年 1 到 3 月：</strong><span class='num'>52.0%</span></li>
+<li><strong class='leadin'>2026 年 4 到 6 月：</strong><span class='num'>45.6%</span>，去年同季 <span class='num'>49.0%</span></li>
+<li><strong class='leadin'>2026 年 7 到 9 月：</strong><span class='num'>42.8%</span>，去年同季 <span class='num'>50.2%</span></li>
+</ul>
+</ul>
+<p class='body-para'>逐季看是連三季下滑；但第一季本來就比旺季低，和去年同季比較公平，這樣比是連續兩季下滑。財務長說新客戶剛上線時毛利率比較低，這季新上線商家占比上升，所以毛利率掉。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>用實際單價對一次：</strong>每 <span class='num'>100 美元</span>訂單收的手續費，2025 年 7 到 9 月約 <span class='num'>0.217 美元</span>，2026 年同季約 <span class='num'>0.258 美元</span>。</li>
+</ul>
+<p class='body-para'>也就是同樣的訂單金額，手續費多收 <span class='num'>19%</span>。</p>
+<p class='body-para'>每 <span class='num'>100 美元</span>訂單留下的毛利，卻只從約 <span class='num'>0.109 美元</span>變成約 <span class='num'>0.111 美元</span>，幾乎沒動。多收的錢是因為新客戶風險高、費率本來就高，不是漲價成功。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>市占率：</strong>公司估 2025 年約占全球電商成交金額 <span class='num'>2.5%</span>，沒有第三方的防詐市占排名。</li>
+</ul>
+<p class='body-para'>Brandwave（品牌搜尋量統計公司）算 2026 年 10 月八個防詐品牌的全球英文搜尋量占比：Forter <span class='num'>24.5%</span> 第一、Riskified <span class='num'>19.5%</span> 第二、Signifyd <span class='num'>15.9%</span> 第三。</p>
+<p class='body-para'>這是搜尋熱度，不是營收市占。Stripe Radar 排第五（<span class='num'>10.6%</span>），它是 Stripe 內建功能，只算它自己名字的搜尋。</p>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>營收加速、帳面虧損快收斂、自由現金流變好，零負債也有現金；但帳面毛利率連續下滑，買回股票的錢遠超過自由現金流，差額是用上市時募來的現金補。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>三年營收和帳面毛利率（毛利除以營收）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2023 年：</strong>營收 <span class='num'>2.976 億美元</span>，帳面毛利率 <span class='num'>51.2%</span></li>
+<li><strong class='leadin'>2024 年：</strong>營收 <span class='num'>3.275 億美元</span>，年增 <span class='num'>10.0%</span>，帳面毛利率 <span class='num'>52.2%</span></li>
+<li><strong class='leadin'>2025 年：</strong>營收 <span class='num'>3.446 億美元</span>，年增 <span class='num'>5.2%</span>，帳面毛利率 <span class='num'>51.7%</span></li>
+<li><strong class='leadin'>2026 年 7 到 9 月：</strong>營收 <span class='num'>1.152 億美元</span>，年增 <span class='num'>40.7%</span>，帳面毛利率 <span class='num'>42.8%</span></li>
+</ul>
+<li><strong class='leadin'>帳面營業利益率（扣掉所有營業費用後的利潤除以營收）一路改善：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2023 年：</strong>−<span class='num'>25.8%</span></li>
+<li><strong class='leadin'>2024 年：</strong>−<span class='num'>14.6%</span></li>
+<li><strong class='leadin'>2025 年：</strong>−<span class='num'>9.9%</span></li>
+<li><strong class='leadin'>2026 年 7 到 9 月：</strong>−<span class='num'>2.2%</span>，同季帳面淨虧損 <span class='num'>131 萬美元</span>，去年同季虧 <span class='num'>781 萬美元</span></li>
+</ul>
+<li><strong class='leadin'>虧損收斂的主因之一是股票酬勞變少：</strong>股票酬勞（用股票代替現金發給員工的薪酬，帳上算費用但不花現金）2023 年 <span class='num'>6,241 萬美元</span>，2025 年 <span class='num'>5,163 萬美元</span>。</li>
+</ul>
+<p class='lead-para'>2026 年前九個月 <span class='num'>3,103 萬美元</span>；公司說 2021、2022 年發的大批股票，費用在 2026 年陸續認列完，全年約 <span class='num'>4,000 萬美元</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>自由現金流（營業賺進的現金減掉資本支出）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2023 年：</strong><span class='num'>592 萬美元</span></li>
+<li><strong class='leadin'>2024 年：</strong><span class='num'>3,906 萬美元</span></li>
+<li><strong class='leadin'>2025 年：</strong><span class='num'>3,307 萬美元</span></li>
+<li><strong class='leadin'>2026 年前九個月：</strong><span class='num'>3,713 萬美元</span>，這個數已經扣掉資本化的軟體開發費 <span class='num'>95 萬美元</span>（記成無形資產的開發支出）</li>
+</ul>
+</ul>
+<p class='body-para'>公司預估 2026 全年約 <span class='num'>4,500 萬美元</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現金和借款：</strong>2026 年 9 月底現金 <span class='num'>1.889 億美元</span>、定存 <span class='num'>500 萬美元</span>。</li>
+</ul>
+<p class='body-para'>另有短期投資 <span class='num'>4,108 萬美元</span>，合計約 <span class='num'>2.35 億美元</span>，沒有借款。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>應收帳款沒有異常：</strong>2026 年 9 月底 <span class='num'>4,158 萬美元</span>，比 2025 年 9 月底多 <span class='num'>34.8%</span>，比 7 到 9 月營收年增 <span class='num'>40.7%</span> 慢。</li>
+</ul>
+<p class='body-para'>和 2025 年底的 <span class='num'>4,845 萬美元</span>比反而少了 <span class='num'>14.2%</span>（年底剛過旺季本來就高），沒有「賣了收不到錢」的跡象。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>買回股票花得比賺得多：</strong>2025 年買回約 <span class='num'>2,200 萬股</span>、花 <span class='num'>1.059 億美元</span>，是同年自由現金流的 <span class='num'>3.2 倍</span>。</li>
+</ul>
+<p class='body-para'>2026 年前九個月又花 <span class='num'>9,412 萬美元</span>，是同期自由現金流的 <span class='num'>2.5 倍</span>；兩年合計約 <span class='num'>2 億美元</span>。不發股利。</p>
+<p class='body-para'>流通股從 2025 年 9 月底 <span class='num'>1.538 億</span>股降到 2026 年 9 月底 <span class='num'>1.336 億</span>股，一年少 <span class='num'>13.1%</span>。</p>
+<p class='body-para'><strong class='leadin'>差額用上市時募到的現金補：</strong>現金加定存加短期投資，2025 年底 <span class='num'>2.976 億美元</span>，2026 年 9 月底剩 <span class='num'>2.35 億美元</span>。</p>
+<p class='body-para'>買回額度剩 <span class='num'>7,800 萬美元</span>。公司 2026 年 7 到 9 月只買了約 <span class='num'>50 萬股</span>，說要保留彈性，也在評估併購。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>跟網購景氣連動：</strong>收入跟商家網路成交金額走，旺季第四季占全年營收約 <span class='num'>29%</span>（2025 年是 <span class='num'>9,933 萬美元</span>）。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>最大的動能和最大的風險是同一群人，就是數位金融新客戶；它們讓營收衝上去，也讓毛利率掉下來，而且這群客戶的生意本身還在被監管機關盯。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>動能一，數位金融繼續放量：</strong>公司 2026 年 11 月給的全年預測中值，換算第四季營收約 <span class='num'>1.28 億美元</span>，比去年同季多 <span class='num'>28.7%</span>；成長還很快，但比第三季的 <span class='num'>40.7%</span> 慢。2027 年的預測要到公布 2026 年第四季財報時才給。</li>
+<li><strong class='leadin'>動能二，多產品客戶：</strong>同時用兩種以上產品的商家數年增約 <span class='num'>55%</span>，前 50 大客戶有將近一半是多產品客戶。</li>
+</ul>
+<p class='body-para'>2026 年 11 月推出 Agent Identity（辨識幫人下單的 AI 助理背後是哪位真人），12 月試用、2027 年正式上市；也和客服軟體 Zendesk 合作，客人申請退貨退款時先查是不是同一個濫用的人。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>動能三，美國以外的新客戶：</strong>這季的加速主要靠美國，但新簽的客戶開始分散到海外。2026 年 7 到 9 月新簽的前十大客戶有八家總部在美國以外，前兩季都只有五家。</li>
+<li><strong class='leadin'>風險一，帳面毛利率能不能回升：</strong>7 到 9 月帳面毛利率 <span class='num'>42.8%</span>，比去年同季少 <span class='num'>7.4 個百分點</span>。公司預估全年毛利成長 <span class='num'>14%</span> 到 <span class='num'>16%</span>，比營收成長慢。</li>
+</ul>
+<p class='body-para'>如果新客戶熟了、退單比例還是降不下來，毛利金額雖然會跟著訂單量長，但會比營收慢很多，利潤率撐不起來。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>風險二，數位金融客戶的監管風險：</strong>預測市場和運動博弈在美國多州有爭議，Polymarket（預測市場平台）正被 CFTC（美國管期貨和事件合約的機關）調查。這類客戶一旦被限縮，Riskified 的新營收來源會一起縮。</li>
+<li><strong class='leadin'>風險三，客戶集中：</strong>2025 年前三大客戶占營收 <span class='num'>25%</span>、前五大占 <span class='num'>32%</span>。</li>
+</ul>
+<p class='body-para'>執行長 2026 年 11 月說前三、前五大的占比和過去幾年差不多，但名單有換人。年報沒寫合約多長、能不能提前解約，只寫商家有不續約的風險。</p>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>五項裡兩項部分有問題，就是控制權集中在兩位創辦人、客戶集中；最該盯的是控制權，因為買回股票讓創辦人的投票權越來越大。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（沒問題）：</strong>流通股一年少 <span class='num'>13.1%</span>，沒有可轉債，也沒有市價增發（公司在市場上陸續賣新股籌錢）。</li>
+</ul>
+<p class='body-para'>股票酬勞占營收從 2025 年的 <span class='num'>15.0%</span> 降到 2026 年前九個月的 <span class='num'>10.3%</span>；美國 128 家年營收破億的軟體公司，2025 會計年度中位數是 <span class='num'>12.0%</span>，Riskified 已低於中位數。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>控制權與關係人交易（部分有問題）：</strong>兩位創辦人只持有約 <span class='num'>18.7%</span> 的股份，卻握有約 <span class='num'>58.5%</span> 的投票權，其他股東投票改變不了結果。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>關係人交易只有向大股東 Pitango（以色列創投）買回股票，價格低於市價、經審計委員會同意；財報沒寫內部人質押股票。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>1、B 股（每股 10 票，只有上市前的股東持有）一賣出就自動變成 A 股（每股 1 票）。創投陸續賣、公司又在市場上買回 A 股，兩位創辦人的投票權占比就一路往上。</h2>
+              <p class='lead-para'>2026 年 9 月底 B 股有 <span class='num'>2,105.7 萬股</span>，兩位創辦人各持有 <span class='num'>911.3 萬股</span>。年報寫 B 股只要還有 <span class='num'>1,346.8 萬股</span>，B 股股東合計就過半；光兩位創辦人的 B 股就超過這條線，而且 A 股被買回越多，這條線越低。</p>
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>2、內部人在賣：2026 年 3 月 18 日到 12 月 7 日，申報的賣股合計約 5,938 萬美元，沒有人在市場上買。</h2>
+              <p class='lead-para'>最大的是董事 Erez Shachar（創投 Qumra 的合夥人，申報含基金持股），賣了約 <span class='num'>676 萬股</span>、<span class='num'>3,785 萬美元</span>。</p>
+<p class='body-para'>創辦人 Feldman 賣了約 <span class='num'>100 萬股</span>、<span class='num'>582 萬美元</span>；執行長 Gal 賣了 <span class='num'>15 萬股</span>、<span class='num'>97 萬美元</span>。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 3 月的 20-F 會更新董事、高管合計投票權。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>客戶集中（部分有問題）：</strong>前三大客戶占 <span class='num'>25%</span>、前五大占 <span class='num'>32%</span>，任一家走掉都會有感。2024 年 Wayfair（美國家具電商）終止合約，就讓居家類營收在 2025 年少了 <span class='num'>1,910 萬美元</span>。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>前五大占比從 2023 年 <span class='num'>38%</span> 降到 2025 年 <span class='num'>32%</span>。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>今年加速靠少數數位金融新客戶，公司說占比和過去差不多，但沒給 2026 年的數字。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 3 月的 20-F 會公布 2026 年前三、前五大占比。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>借款與資金（查過的沒問題，部分未查）：</strong>借款和現金查過沒問題；現金放在哪些國家的子公司沒查，因為季報沒寫，而且它沒有借款要還，現金放哪國不影響還債。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>表外承諾（不在資產負債表上、但已簽約要付的錢）：</strong>2025 年底不可取消的雲端和軟體採購承諾 <span class='num'>5,890 萬美元</span>，其中一年內要付 <span class='num'>3,000 萬美元</span>。</p>
+<p class='body-para'>租約負債 <span class='num'>2,760 萬美元</span>，一年內要付 <span class='num'>620 萬美元</span>。</p>
+<p class='body-para'>這些是固定支出，網購量放慢時不會跟著減；但一年內要付的合計 <span class='num'>3,620 萬美元</span>，只占現金加投資的 <span class='num'>15.4%</span>，撐得住。</p>
+<p class='body-para'><strong class='leadin'>怎麼補查：</strong>看 2027 年 3 月 20-F 的流動性段。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>重大事件（沒問題）：</strong>最近三年沒有併購。唯一的股東集體訴訟（2022 年 5 月告上市文件誤導）2023 年 6 月被紐約南區聯邦法院駁回，期限內沒上訴，已結案。</li>
+</ul>
+<p class='body-para'>年報寫目前沒有會重大影響財務的官司。照例也查了對手有沒有告它：2026 年 12 月用搜尋引擎查美國國際貿易委員會（USITC，處理進口侵權的機關）的 337 調查（對手常用來擋侵權產品進口的程序）和法院案件資料庫，只找到那一件已結案的集體訴訟，沒有對手告它；沒有登入 USITC 案件系統逐案查。</p>
+            </article>
+            
+            <article id="s1-sec-9" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>政府決定：</strong>這一項檢查補貼、關稅、法規這類政府決定會不會大幅影響營收；Riskified 不用細算。它的收入是商家付的手續費，不是政府付的，公司也沒在財報或法說會量化任何政府決定的影響。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>和政府最相關的是客戶端：</strong>預測市場、博弈的州法和 CFTC 監管，會影響數位金融客戶的生意（上面風險二）。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>經營團隊：</strong>執行長 Eido Gal（40 歲，同時是董事長）和共同創辦人 Assaf Feldman（54 歲）從 2012 年創業做到現在，約 14 年。Feldman 原本是技術長，2026 年 8 月 10 日改任技術策略長（負責大客戶的技術難題和長期技術方向），技術長由原工程資深副總 Avi Shauli 接任。</li>
+</ul>
+<p class='body-para'>財務長 Aglika Dotcheva 2015 年起當財務長，全球業務總裁 Ravi Kumaraswami 2022 年 5 月加入。</p>
+<p class='body-para'>2025 年 12 月到 2026 年 12 月的 6-K 申報（外國公司的臨時公告）只有上面這一次高管異動，寫在 2026 年 8 月 12 日第二季財報 6-K 的封面說明。</p>
+<p class='body-para'><strong class='leadin'>董事會有換人：</strong>Pitango 創投的合夥人 Aaron Mankovski 2026 年 3 月辭任董事，同月補進 Samer Haj-Yehia（獨立董事）；6 月再加入 eToro（網路券商）共同創辦人 Ronen Assia；11 月 5 日董事 Tanzeen Syed（薪酬委員會成員）辭任，公司說不是因為意見不合。</p>
+<p class='body-para'><strong class='leadin'>接班安排：</strong>查了 20-F 全文、2026 年三份財報新聞稿和兩場法說會逐字稿，都沒寫，查不到。</p>
+            </article>
+            
+            <article id="s1-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到：</strong>營收年增從 2026 年 1 到 3 月的 <span class='num'>7.1%</span> 加速到 7 到 9 月的 <span class='num'>40.7%</span>，全年預測調高三次。</p>
+<p class='body-para'>帳面營業利益率從 2023 年的 −<span class='num'>25.8%</span>，縮到 2026 年前九個月的 −<span class='num'>5.2%</span>，7 到 9 月單季只剩 −<span class='num'>2.2%</span>；自由現金流 2026 年預估約 <span class='num'>4,500 萬美元</span>。AI 助理代人下單讓盜刷更複雜，防詐需求只會更多。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到：</strong>7 到 9 月帳面毛利率 <span class='num'>42.8%</span>，去年同季是 <span class='num'>50.2%</span>，多收的手續費被理賠吃掉；成長集中在預測市場、博弈這類監管未定的新客戶。</p>
+<p class='body-para'>兩位創辦人握有約 <span class='num'>58.5%</span> 投票權、內部人只賣不買；股價從 3 月底的 <span class='num'>3.92 美元</span>漲到 <span class='num'>10.57 美元</span>，好消息有一部分已經反映在股價，貴不貴要等第四階段算。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點是：</strong>數位金融新客戶熟了以後，帳面毛利率會不會回到 <span class='num'>50%</span> 左右。會，今年的營收加速就是真成長；不會，營收雖然長，毛利和利潤會長得比營收慢很多。</p>
+<p class='body-para'>要知道 Riskified 跟對手比起來處境如何，打「對手比較」；不比對手就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、挑哪兩家、為什麼</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與研發花多少</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營團隊與賺的錢怎麼用</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">結算</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-11" data-target="s2-sec-11">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>RSKD 快速看懂　第二階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：RSKD_快速看懂_第2階段_2026-12-10.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-10，本階段不比股價，沒有用到股價）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這次比兩家沒上市的對手 Forter 和 Signifyd，三家搶的都是大型網店「放行就保證賠」的防盜刷生意。Riskified 對 Forter 一勝兩平兩輸，對 Signifyd 兩勝三平。好的一面：營收 2026 年 7 到 9 月年增 <span class='num'>41%</span>，而且只有它的營收查過帳。壞的一面：Forter 自稱審單量是它兩倍多，還有專利，它沒有；大客戶 Wayfair 2024 年解約，同年 Forter 說拿下 Wayfair。第四階段算合理價時，倍數照自己歷史平常水準，不該往上加。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">Riskified（代號 RSKD）像替網店把關的「刷卡保全」</div>
+              <div class="comp-body">放行的單如果後來被認定是盜刷，由它賠；審對了就賺手續費，帳本每季攤開。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">Forter（沒上市）像規模最大的同業</div>
+              <div class="comp-body">一樣賣審單加賠償，自稱審的量是 Riskified 兩倍多，手上有專利。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">Signifyd（沒上市）像北美零售商最常用的那家</div>
+              <div class="comp-body">賠的範圍最廣，連「沒收到貨」「貨不對」也賠。</div>
+            </div>
+            </div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、挑哪兩家、為什麼</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Riskified 只有一個戰場，替大型網店審訂單並保證賠退單；兩家對手都是這門生意的主角，都沒上市，只能比業務，不能比股價倍數。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>只有一個戰場：</strong>退單保證（商店用它審訂單，放行的單後來被認定是盜刷，由 Riskified 賠）幾乎是 Riskified 全部的營收。第一階段寫過，其他產品 2025 年合計約占營收 <span class='num'>3%</span>。</li>
+<li><strong class='leadin'>Forter 代表「比你大」：</strong>主業是同一門生意，營收不公布。執行長 2025 年 6 月受訪說，一年審核並核准超過 <span class='num'>3,500 億美元</span>的訂單。</li>
+</ul>
+<p class='lead-para'>Riskified 2025 年審過的訂單總額（GMV，送來審的訂單金額加總，含擋下的）是 <span class='num'>1,551 億美元</span>。算法不同，只能說 Forter 自稱的量是兩倍多。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Signifyd 代表「賠得比你多」：</strong>主業也是同一門生意，營收不公布。它的保證可以擴大到所有種類的退單，Riskified 只賠盜刷。</li>
+<li><strong class='leadin'>這次沒比的：</strong>線上收款公司 Stripe 內建的防詐功能、Sift（只給風險分數的防詐公司）都不保證賠；NoFraud（防詐公司）主攻中小網店；Kount（防詐公司）2021 年被信用機構 Equifax 收購，數字沒拆開。</li>
+<li><strong class='leadin'>數位金融不另挑：</strong>交易所、匯款、博弈這群客戶是 Riskified 2026 年長最快的一塊，但查了兩次法說會、2026 年 11 月投資會議報導和業界比較文，沒人點名誰搶這群客戶。</li>
+<li><strong class='leadin'>換題與期間：</strong>這門生意接近軟體，第 1、2 題照軟體的題目比（功能、留存、轉換成本）。Riskified 最新一季是 2026 年 7 到 9 月；兩家對手沒有公開財報，下面用的是它們自報、沒查帳的業務數字。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三家賣的東西幾乎一樣，Riskified 看不出別人做不到的技術，反而在專利和賠償範圍上落後。對 Forter 判輸，對 Signifyd 判平手。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Riskified：</strong>保證只賠盜刷。它和三家美國大發卡銀行（發信用卡給消費者的銀行）直接串接，把訂單資料傳過去，讓銀行比較敢核准。</li>
+</ul>
+<p class='lead-para'>前 50 大客戶有將近一半用兩種以上產品。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Riskified 沒有任何專利：</strong>年報寫它沒有專利、也沒有申請中的專利，靠營業秘密保護技術；年報也寫過有對手或第三方主張它侵權，沒點名是誰。</li>
+<li><strong class='leadin'>Forter：</strong>除了審單和賠盜刷，還賣付款路由（幫商店決定每筆刷卡走哪家收款商，提高刷卡成功率）。</li>
+</ul>
+<p class='body-para'>PitchBook（私人公司資料庫）列它 8 項專利已核准、13 項申請中，2026 年 9 月才又拿到一項付款路由專利。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Signifyd：</strong>保證可以從只賠盜刷，一路調到所有退單都賠。它自稱和美國前十大發卡銀行裡的五家串接，這是它自己的行銷說法。</li>
+<li><strong class='leadin'>第三方看法：</strong>美國電商研究機構 Digital Commerce 360 依「北美前 1000 大網路零售商裡有幾家客戶」排名，2025 年報告防詐類第一是 Signifyd，Forter、Riskified 都不在前十。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>Brandwave（統計品牌搜尋量的公司）算 2026 年 10 月英文搜尋占比：</strong>Forter <span class='num'>24.5%</span> 第一、Riskified <span class='num'>19.5%</span> 第二、Signifyd <span class='num'>15.9%</span> 第三，這是知名度，不是營收市占。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>AI 代購（AI 助理替消費者下單）：</strong>OpenAI 2026 年 11 月推出讓 AI 助理代付款的錢包時，三家都說自己是防詐合作夥伴，沒有人獨占。</li>
+<li><strong class='leadin'>判決：</strong>對 Forter 輸，輸在規模和專利。對 Signifyd 平手：Signifyd 贏在賠得廣、北美大零售商用得多；Riskified 贏在多產品和知名度。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>Riskified 的產品不差，但沒有獨門技術；沒有專利，被告侵權時沒有反告的籌碼。</div></div>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>最近兩年最大的一次丟單是 Wayfair（美國家具電商），時間點和 Forter 拿下 Wayfair 對得上；和 Signifyd 之間只有零星換來換去。對 Forter 判輸，對 Signifyd 判平手。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Wayfair 走了：</strong>Wayfair 2021 年和 Riskified 簽五年約，滿三年可以解約，2024 年 10 到 12 月合約終止，讓「居家」類營收 2025 年少了 <span class='num'>1,910 萬美元</span>。</li>
+<li><strong class='leadin'>Forter 說 2024 年拿下 Wayfair：</strong>Forter 2025 年 9 月新聞稿寫，2024 年新增 Wayfair 等客戶。兩邊都沒說是從 Riskified 換過去、為什麼換；查了兩家新聞稿和年報都沒寫，只能說時間對得上。</li>
+<li><strong class='leadin'>和 Signifyd 互有輸贏，數字很小：</strong>TechnologyChecker（掃描網站程式碼看用哪家服務的公司）算 2026 年 3 到 10 月，27 個網站從 Signifyd 換成 Riskified，10 個反方向；很多是兩家並用比較，只能當參考。</li>
+<li><strong class='leadin'>留存：</strong>Riskified 2025 年淨金額留存率（老客戶今年付的錢除以去年付的錢）<span class='num'>105%</span>，老客戶整體多付 <span class='num'>5%</span>。Forter 自稱客戶留存率 <span class='num'>99%</span>，算的是家數、公司自報，不能直接比。Signifyd 沒公布。</li>
+<li><strong class='leadin'>客戶集中：</strong>第一階段寫過，Riskified 前五大客戶占營收 <span class='num'>32%</span>；兩家對手沒揭露。</li>
+<li><strong class='leadin'>判決：</strong>對 Forter 輸，輸在最大客戶流失那一年，Forter 正好把同一家列為新客戶。對 Signifyd 平手：Signifyd 贏在北美大零售商家數多；Riskified 贏在 2026 年 3 到 10 月小網站淨流入 17 個（兩家並用的多，只能參考）。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>這一行大客戶會同時試兩家、到約就比價，Riskified 的客戶沒有被綁死。</div></div>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Riskified 是三家裡唯一有查帳營收的，也長得最快；兩家對手只公布審單量，算法不同，但 Riskified 的量也沒輸。兩家都判贏。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Riskified：</strong>2026 年 7 到 9 月營收年增 <span class='num'>40.7%</span>，審過的訂單金額年增 <span class='num'>17.9%</span>。營收比審單量長得快，第一階段看到的是每 <span class='num'>100 美元</span>訂單收的費用變高，時間和新收數位金融客戶對得上。</li>
+</ul>
+<p class='lead-para'>全年營收預測中值 <span class='num'>4.30 億美元</span>，比 2025 年多 <span class='num'>24.8%</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>黑色星期五：</strong>執行長 2026 年 11 月 30 日說，2026 年黑色星期五當天，Riskified 審的訂單金額年增 <span class='num'>30%</span>。</li>
+<li><strong class='leadin'>Forter 只給量：</strong>官網寫 2026 年感恩節到網購星期一那幾天，核准的訂單比 2025 年同幾天多 <span class='num'>21%</span>；最後一次講營收是 2020 年，說一年翻倍。</li>
+<li><strong class='leadin'>Signifyd 連量都不給：</strong>自己審的量沒公布，最後一次講營收是 2021 年，說一年翻倍。</li>
+<li><strong class='leadin'>AI 代購還很小：</strong>Forter 說旺季 AI 助理下的單是 2025 年的 <span class='num'>205 倍</span>，但起點很小；Riskified 辨識 AI 助理身分的產品 2027 年正式上市。</li>
+<li><strong class='leadin'>判決：</strong>對 Forter 贏，但贏得不多，Riskified 黑色星期五當天量年增 <span class='num'>30%</span>，Forter 旺季年增 <span class='num'>21%</span>，期間和算法都不一樣。對 Signifyd 贏：Signifyd 連自己的量都沒公布。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>成長是 Riskified 證據最多的優勢；營收長得比審單量快，要看毛利率才知道成長品質好不好。</div></div>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>兩家對手完全沒公布毛利率和營業利益率，這題沒辦法比，不計分。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Riskified：</strong>第一階段算過，帳面毛利率（營收減掉理賠等直接成本後剩下的比例）2026 年 7 到 9 月 <span class='num'>42.8%</span>，去年同季 <span class='num'>50.2%</span>；帳面營業利益率前九個月 −<span class='num'>5.2%</span>，還在虧。</li>
+<li><strong class='leadin'>Forter：</strong>執行長 2020 年說有了第一個現金流為正的季度，2021 年受訪說「想賺錢一天就能做到」，之後沒有任何獲利數字。</li>
+<li><strong class='leadin'>Signifyd：</strong>查了官網新聞稿和兩個私人公司資料庫，沒公布過毛利率或獲利。</li>
+<li><strong class='leadin'>判決：</strong>對手未揭露，兩家都不計分。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>外人只看得到 Riskified 的帳面毛利率從 <span class='num'>50.2%</span> 掉到 <span class='num'>42.8%</span>，對手有沒有一樣掉，沒人知道。</div></div>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Riskified 的家底攤在陽光下；兩家對手 2021 年後都沒再募資，Signifyd 還有縮編的跡象。對 Forter 判平手，對 Signifyd 判贏。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Riskified 家底：</strong>第一階段寫過，2026 年 9 月底現金加短期投資約 <span class='num'>2.35 億美元</span>，沒有借款，前九個月自由現金流為正。季底後查了 SEC（美國證管會）申報清單到 12 月 9 日，沒有增資或借錢。</li>
+<li><strong class='leadin'>Riskified 研發（第一階段沒算）：</strong>前九個月研發費用 <span class='num'>5,251 萬美元</span>，占營收 <span class='num'>17.4%</span>。2025 年全年 <span class='num'>6,941 萬美元</span>，只比 2024 年多 <span class='num'>2%</span>。</li>
+<li><strong class='leadin'>Forter：</strong>累計募資約 <span class='num'>5.25 億美元</span>，最後一輪是 2021 年 5 月，估值 <span class='num'>30 億美元</span>。現金和研發金額都沒公布；人力資料網站估計它的人數 2024 年 1 月到 2026 年 9 月多了約 <span class='num'>8%</span>。</li>
+<li><strong class='leadin'>Signifyd：</strong>最後一輪是 2021 年 4 月，估值 <span class='num'>13.4 億美元</span>；私人股票交易平台 Caplight 估 2024 年 10 月只值約 <span class='num'>5.9 億美元</span>，只當氣氛參考。</li>
+</ul>
+<p class='lead-para'>人力資料網站估計，它的人數從 2023 年 569 人降到 2026 年 6 月 518 人。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>兩家對手 2025 到 2026 年有沒有募資或借錢：</strong>沒上市不必申報，查了新聞和兩家官網，都沒有消息。</li>
+<li><strong class='leadin'>判決：</strong>對 Forter 平手。Riskified 贏在家底有查帳；Forter 贏在募過的錢多、人還在加。對 Signifyd 贏：Signifyd 五年沒募資、人變少。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>真打起價格戰，Riskified 是唯一能證明自己撐得住的；但研發一年只多 <span class='num'>2%</span>，給了對手追上的空間。</div></div>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三家都還是創辦人當執行長，差別在錢怎麼花：Riskified 拿去買回股票，Forter 拿去買公司、申請專利。兩家都判平手。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Riskified：</strong>第一階段寫過，創辦人 2012 年創業做到現在，兩年花約 <span class='num'>2 億美元</span>買回股票，買回額度還剩 <span class='num'>7,800 萬美元</span>，公司說也在評估併購。</li>
+<li><strong class='leadin'>Forter：</strong>執行長是 2013 年的共同創辦人。2023 年 1 月買下一家以色列擋機器人公司，是第一次併購，價格沒公布。</li>
+</ul>
+<p class='lead-para'>2025 年 3 月找來帶過公司上市的新財務長，但 Forter 沒宣布上市計畫。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Signifyd：</strong>執行長是 2011 年的共同創辦人，另一位創辦人 2023 年退居二線，錢怎麼用沒公布。</li>
+<li><strong class='leadin'>接班安排：</strong>三家都沒公布。</li>
+<li><strong class='leadin'>判決：</strong>對 Forter 平手。Forter 贏在把錢投進產品、專利和併購；Riskified 贏在帳目透明、股數一直變少。對 Signifyd 平手：都是創辦人掌舵，Signifyd 的錢怎麼用完全看不到。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>Riskified 的錢主要回饋股東，不是用來拉開技術差距；如果拿剩下的錢併購，要看買什麼、花多少。</div></div>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>結算</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>贏在哪兩點：</strong>一是成長最快又有查帳，營收 2026 年 7 到 9 月年增 <span class='num'>40.7%</span>，兩家對手連營收都不公布。二是家底看得到，現金約 <span class='num'>2.35 億美元</span>、沒有借款，兩家對手 2021 年後都沒再募資。</li>
+<li><strong class='leadin'>輸在哪兩點：</strong>一是規模和專利都輸 Forter，Forter 自稱的量是兩倍多，Riskified 一項專利都沒有。二是大客戶綁不住：老客戶整體多付 <span class='num'>5%</span>，但最大客戶 Wayfair 一到可以解約就走，同年 Forter 說拿下它；Signifyd 賠的範圍又比 Riskified 廣。</li>
+<li><strong class='leadin'>總分：</strong>對 Forter 一勝兩平兩輸，對 Signifyd 兩勝三平零輸，賺錢能力那題不計分。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>總評：</strong>Riskified 不是最大、也不是技術最強，但它是唯一把帳攤開、正在加速的那家；贏在執行，不是護城河。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（用的商店越多，資料越準，越離不開）：</strong>三家都靠這個說故事，證據都是公司自己說的。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Riskified 中：</strong>審單量約占全球電商成交金額 <span class='num'>2.5%</span>，老客戶整體多付 <span class='num'>5%</span>，但 Wayfair 還是走了。</li>
+<li><strong class='leadin'>Forter 中：</strong>自稱有 <span class='num'>20 億</span>個消費者身分、25 萬個網路商店，公司說法。</li>
+<li><strong class='leadin'>Signifyd 中：</strong>自稱有 <span class='num'>9.5 億</span>個數位錢包身分，公司說法。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong>這行換供應商不難，TechnologyChecker 2026 年 10 月掃到約 100 個網站同時掛 Riskified 和 Forter（只算掃得到的網站），大商家常兩家並用、比完再選。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Riskified 中：</strong>老客戶整體多付 <span class='num'>5%</span>，但 Wayfair 一到可以解約就走。</li>
+<li><strong class='leadin'>Forter 中：</strong>自稱客戶留存率 <span class='num'>99%</span>，公司說法。</li>
+<li><strong class='leadin'>Signifyd 中：</strong>沒看到它丟大客戶，小網站有少量流向 Riskified。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Riskified 中：</strong><span class='num'>1,551 億美元</span>的審單量寫在 SEC 申報裡，但不到 Forter 自稱數字的一半。</li>
+<li><strong class='leadin'>Forter 中：</strong>自稱量最大，公司說法，最多判中。</li>
+<li><strong class='leadin'>Signifyd 中：</strong>北美前 1000 大零售商的客戶家數第一，但家數不等於量。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Riskified 弱：</strong>一項專利都沒有，搜尋量排第二。</li>
+<li><strong class='leadin'>Forter 中：</strong>8 項專利核准，搜尋量第一；專利還沒在法院測試過。</li>
+<li><strong class='leadin'>Signifyd 中：</strong>連續幾年是北美大零售商最常用的；專利數查了 PitchBook 和網路搜尋都查不到。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>沒有上市對手可以比倍數：</strong>第四階段改用 Riskified 自己過去的股價倍數當主要的尺；兩家對手 2021 年的估值是少數投資人談的價，不拿來推價格。</li>
+<li><strong class='leadin'>倍數用自己歷史的平常水準：</strong>第四階段算合理價時，成長和現金撐得住，不必打折；護城河四類沒有一類是強，規模又輸 Forter，就算營收年增約 <span class='num'>40%</span>，也不該往上加。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>Signifyd 連「沒收到貨」「貨不對」都賠，等於拿更寬的保證搶客戶。Riskified 如果跟進，每向商店開 <span class='num'>100 美元</span>帳單要拿多少去賠（第一階段算過 2025 年是 <span class='num'>42 美元</span>）會再往上，帳面毛利率更難回到 <span class='num'>50%</span>。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Riskified 2026 年第四季財報和 2027 年全年預測：</strong>日期還沒公布，2026 年是 3 月 4 日公布前一年第四季。看帳面毛利率有沒有止跌。</li>
+<li><strong class='leadin'>2027 年 3 月的年報：</strong>看前五大客戶占比、淨金額留存率，有沒有再丟大客戶。</li>
+<li><strong class='leadin'>Forter 有沒有上市或新一輪募資：</strong>日期不知道。上市了就有第一個可比的上市對手。</li>
+<li><strong class='leadin'>辨識 AI 助理的產品 2027 年正式上市：</strong>看有沒有收費、收多少。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-11" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到：</strong>三家裡只有 Riskified 有查帳營收，2026 年 7 到 9 月年增 <span class='num'>40.7%</span>，黑色星期五當天的量年增 <span class='num'>30%</span>，比 Forter 自報的旺季 <span class='num'>21%</span> 高（算法不同，只能參考）。</p>
+<p class='body-para'>兩家對手 2021 年後沒再募資，Riskified 現金約 <span class='num'>2.35 億美元</span>、沒有借款。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到：</strong>Forter 自稱的量是 Riskified 兩倍多，還有專利；Riskified 一項專利都沒有，最大的丟單 Wayfair 同一年成了 Forter 的新客戶。</p>
+<p class='body-para'>Signifyd 賠得更廣，Riskified 的帳面毛利率又在掉，跟進擴大賠償只會更痛。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點是：</strong>Riskified 的成長是靠產品贏來的，還是靠收交易所、匯款、博弈這類盜刷比較多的數位金融客戶換來的；這類客戶收費高、要賠的也多，帳面毛利率從 <span class='num'>50.2%</span> 掉到 <span class='num'>42.8%</span>，和這群客戶變多的時間對得上。2027 年 3 月的第四季財報和年報會給答案：帳面毛利率回升、大客戶沒再流失，就是前者。</p>
+<p class='body-para'>下一步打「繼續看最新一季財報」，看 Riskified 2026 年 7 到 9 月的財報和法說會細節。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、營收多四成、毛利只多兩成：多做的生意…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、第三季成長 41%，第四季財測卻只剩…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、買回股票幾乎停了：公司手上 2.35…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>RSKD 快速看懂　第三階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：RSKD_快速看懂_第3階段_2026-12-10.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-10，股價用 2026-12-09 美東收盤 10.31 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>2026 年 7 到 9 月這季考得很好，但沒解決最擔心的毛利問題。營收年增 <span class='num'>41%</span>、比預期多一成，全年財測第三次調高；但比去年同季多做的 <span class='num'>3,332 萬美元</span>營收，只多留下 <span class='num'>817 萬美元</span>毛利，多收的手續費大多被營收成本（主要是賠盜刷）吃掉。第四季財測換算只比第三季多 <span class='num'>11%</span>，是往年旺季的一半。公司幾乎停止買回，說要保留彈性，併購是第一優先。第四階段算合理價時，用股價對毛利的倍數當主要的尺比較穩。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>營收暴增 <span class='num'>41%</span>、股價當天漲 <span class='num'>22%</span>，為什麼一個月後股價還停在財報當天的價位？</p>
+<p class='body-para'><strong class='leadin'>答案是：</strong>財報當天市場就把好消息算進去了，之後一個月沒有再加碼；我的推論是市場在等毛利率止跌的證據。</p>
+<p class='body-para'>Riskified（代號 RSKD，替網路商店判斷訂單是不是盜刷、放行的單被盜刷就由它賠的以色列公司）在 2026 年 11 月 11 日美股開盤前公布 7 到 9 月財報。</p>
+<p class='body-para'>當天股價從 <span class='num'>8.48 美元</span>漲到 <span class='num'>10.37 美元</span>，漲 <span class='num'>22.3%</span>。</p>
+<p class='body-para'>同一天追蹤標普 500 指數（美國 500 家大公司的股價指數）的基金 SPY 漲 <span class='num'>1.3%</span>，軟體類股基金 IGV 漲 <span class='num'>1.9%</span>。</p>
+<p class='body-para'>隔天股價跌 <span class='num'>9.2%</span>，那天公司只交了例行的財報申報（裡面附帶一位董事辭任），沒有營運新消息，之後再慢慢漲回。</p>
+<p class='body-para'>從財報前一天算到 12 月 9 日收盤 <span class='num'>10.31 美元</span>，Riskified 漲 <span class='num'>21.6%</span>，同期 SPY 跌 <span class='num'>3.4%</span>，跑贏大盤 <span class='num'>25 個百分點</span>。</p>
+<p class='body-para'>但漲幅全是財報當天拿到的，12 月 9 日收盤比財報當天還低 <span class='num'>0.6%</span>。</p>
+<p class='body-para'>這段期間只有合作類和出席投資人會議的消息（例如 11 月 13 日 OpenAI 推出 ChatGPT 錢包，也就是在 ChatGPT 裡付款的功能，點名它是防詐夥伴），沒有發債、增資或改財測。</p>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、營收多四成、毛利只多兩成：多做的生意到底賺不賺錢？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>多收的手續費幾乎都被營收成本（主要是賠盜刷）吃掉，每 <span class='num'>100 美元</span>訂單留下的毛利沒變；公司說新客戶熟了會改善，但沒給數字。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收多四成，主要是每筆收得比較貴：</strong>7 到 9 月營收（公司收的手續費總額）<span class='num'>1.152 億美元</span>，年增 <span class='num'>40.7%</span>。審單金額（GMV，經 Riskified 審過的訂單總金額）只年增 <span class='num'>17.9%</span>。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>差距來自費率：</strong>每 <span class='num'>100 美元</span>訂單收的手續費，從去年同季約 <span class='num'>0.217 美元</span>提高到約 <span class='num'>0.258 美元</span>。財務長 8 月說，這主要是因為新客戶的風險比較高。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賠的錢長得更快：</strong>營收成本（主要是賠給商店的盜刷損失）年增 <span class='num'>61.5%</span>，比營收快很多。</li>
+</ul>
+<p class='body-para'>調整後毛利率（毛利除以營收，調整後是不把股票酬勞、折舊這類不花現金的費用算進成本的算法）一路往下：</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>2025 年 10 到 12 月：</strong><span class='num'>57.7%</span></li>
+<li><strong class='leadin'>2026 年 1 到 3 月：</strong><span class='num'>52.5%</span></li>
+<li><strong class='leadin'>2026 年 4 到 6 月：</strong><span class='num'>46.0%</span></li>
+<li><strong class='leadin'>2026 年 7 到 9 月：</strong><span class='num'>43.1%</span>，去年同季 <span class='num'>50.7%</span></li>
+</ul>
+<li><strong class='leadin'>每 <span class='num'>100 美元</span>留下的毛利沒動：</strong>調整後毛利從去年同季約 <span class='num'>0.110 美元</span>變成約 <span class='num'>0.112 美元</span>；手續費多收約 4 美分，營收成本（主要是賠款，也含資料、主機等費用）也多約 4 美分。</li>
+<li><strong class='leadin'>公司說法，新客戶一開始一定賠比較多：</strong>執行長在法說會說，各產業毛利結構沒有天生不同，新客戶剛上線時退單（被盜刷後銀行把錢扣回）比較多，之後會下降。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>他在 11 月 30 日瑞銀科技大會舉例：</strong>收 <span class='num'>0.2%</span> 的手續費，一開始要賠 <span class='num'>0.15%</span>，熟了降到 <span class='num'>0.1%</span>；今年這批新客戶特別大，所以毛利率掉得特別多。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>問答沒說清楚的，明年改善多少：</strong>分析師問 2027 年毛利成長會不會追上營收，執行長只說會和過去一樣改善、延續到 2027 年，沒給數字。</li>
+<li><strong class='leadin'>該問卻沒人問的，第四季毛利率：</strong>公司另給全年調整後毛利成長 <span class='num'>14%</span> 到 <span class='num'>16%</span> 的財測，倒算第四季調整後毛利率約 <span class='num'>51.5%</span>（照財測粗算），比去年同季 <span class='num'>57.7%</span> 低約 <span class='num'>6 個百分點</span>，新客戶拉低毛利的狀況還在。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、第三季成長 41%，第四季財測卻只剩 29%：是保守，還是新客戶不跟著旺季走？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>財測換算第四季只比第三季多 <span class='num'>11%</span>，往年多約兩成；公司常超標，財測有偏保守的空間，但分析師給 2027 年的營收成長只有 <span class='num'>13%</span>，已假設爆發不會延續。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第四季財測換算：</strong>全年營收財測（公司自己給的預測）調高到 <span class='num'>4.27 億</span>到 <span class='num'>4.33 億美元</span>。</li>
+</ul>
+<p class='lead-para'>扣掉前三季的 <span class='num'>3.021 億美元</span>，第四季中間值 <span class='num'>1.279 億</span>，年增約 <span class='num'>28.7%</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>成長從哪來：</strong>公司只給各類帳單金額的年增，數位金融超過 <span class='num'>300%</span>，其他類別在 <span class='num'>4%</span> 到 <span class='num'>12%</span>。</li>
+<li><strong class='leadin'>第四季季增特別小：</strong>照中間值，第四季只比第三季多 <span class='num'>11.0%</span>。2025 年第四季比第三季多 <span class='num'>21.3%</span>，2024 年多 <span class='num'>18.6%</span>。</li>
+<li><strong class='leadin'>公司說法，新客戶的旺季不一樣：</strong>被問到季增為什麼變慢，財務長說傳統網購照樣受惠於節慶，但數位金融（交易所、匯款、運動博弈和事件合約，事件合約就是押注某件事會不會發生的預測市場）、票務和旅遊的季節性不同；她沒說財測是不是保守。</li>
+<li><strong class='leadin'>超標紀錄：</strong>公司 8 月說第三季營收約年增 <span class='num'>27%</span>，結果是 <span class='num'>40.7%</span>。第三季營收比財報前分析師共識（多位分析師預估的平均）<span class='num'>1.034 億美元</span>多 <span class='num'>11.4%</span>，第二季也多約 <span class='num'>11%</span>。</li>
+<li><strong class='leadin'>旺季開頭：</strong>執行長 11 月 30 日說黑色星期五審單金額年增 <span class='num'>30%</span>，比第三季的 <span class='num'>17.9%</span> 快，但只是一天。</li>
+<li><strong class='leadin'>問答閃避的，成長靠誰：</strong>分析師問數位金融的成長是不是主要來自預測市場，執行長只說前三大、前五大客戶占比和過去差不多、只是換人，沒回答預測市場占多少。</li>
+</ul>
+<p class='body-para'>另一位分析師問新客戶要多久才會把訂單全部交給 Riskified 審，他說每家不同。被問到 2027 年，財務長說要先看旺季結果、做完預算再說。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>該問卻沒人問的，預測市場的監管：</strong>第一階段提過的 Polymarket（預測市場平台，媒體報導是 Riskified 客戶、公司沒證實）11 月 28 日仍被美國商品期貨交易委員會（CFTC）調查，法說會上沒人問這類客戶被限縮的影響。</li>
+<li><strong class='leadin'>分析師的看法，明年明顯放慢：</strong>財報後共識的 2027 年營收 <span class='num'>4.859 億美元</span>，只比今年財測中間值多 <span class='num'>13.0%</span>；今年財測中間值比 2025 年多約 <span class='num'>25%</span>，明年約是今年成長的一半。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、買回股票幾乎停了：公司手上 2.35 億美元現金準備怎麼花？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>7 到 9 月只買回約 <span class='num'>45.5 萬股</span>，前一季花了 <span class='num'>6,390 萬美元</span>；流通股反而從 <span class='num'>1.320 億</span>股增加到 <span class='num'>1.336 億</span>股；公司說要保留彈性、併購是第一優先，但還沒有對象。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>買回幾乎停了：</strong>買回是公司拿現金從市場買回自己的股票，股數變少，每股獲利就變多。4 到 6 月公司以平均 <span class='num'>4.67 美元</span>買回約 <span class='num'>1,370 萬股</span>，7 到 9 月只花約 <span class='num'>228 萬美元</span>。買回額度還剩 <span class='num'>7,800 萬美元</span>。</li>
+<li><strong class='leadin'>股數又開始增加：</strong>員工股票酬勞（用股票代替現金發的薪水）照常發、買回又停，9 月底流通股比 6 月底多 <span class='num'>1.2%</span>。</li>
+<li><strong class='leadin'>公司說法，併購第一優先：</strong>財務長說這季少買是為了保留資金運用的彈性。執行長說正在找併購對象，想把產品從結帳延伸到整個購物過程和結帳後的服務；11 月 30 日說到目前沒有一個案子過關，時機對仍會積極買回。</li>
+<li><strong class='leadin'>現金還很多，利息收入在減少：</strong>9 月底現金、定存和短期投資合計 <span class='num'>2.349 億美元</span>，沒有借款。過去兩年買回花了約 <span class='num'>2 億美元</span>，7 到 9 月利息收入比去年同季少 <span class='num'>41%</span>。</li>
+<li><strong class='leadin'>內部人在 <span class='num'>10 美元</span>附近賣：</strong>財報後 11 月 16 日到 12 月 4 日，董事 Erez Shachar 管理的創投基金 Qumra 賣了約 <span class='num'>402 萬美元</span>，平均約 <span class='num'>10.20 美元</span>，申報沒有勾選照事先排好的計畫（照計畫是幾個月前排好、到時自動賣）。</li>
+</ul>
+<p class='lead-para'>另一位董事 Eyal Kishon 的家族公司照計畫在 12 月 2 日到 7 日賣了約 <span class='num'>1,004 萬美元</span>。近六個月沒有內部人在市場上買進。</p>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>明年預估（合理價要拿來除的數）：</strong>2027 年營收共識 <span class='num'>4.859 億美元</span>（第 2 題）；2027 年調整後每股盈餘共識 <span class='num'>0.428 美元</span>（2026-12-08 讀），財報前約 <span class='num'>0.39 美元</span>（附錄第 4 題）。</li>
+<li><strong class='leadin'>合理價中間值往便宜調的理由：</strong>調整後毛利率連三季下滑、沒給回升數字，改用股價對毛利的倍數當主要的尺（第 1 題）。</li>
+<li><strong class='leadin'>合理價中間值往貴調的理由：</strong>公司這兩季都比共識多一成以上，第四季財測季增只有往年一半，有再超標的空間（第 2 題）。</li>
+<li><strong class='leadin'>風險：</strong>公司說成長主要靠新客戶，數位金融帳單金額年增超過 <span class='num'>300%</span>，但沒公布占營收多少；其中可能包括監管未定的預測市場客戶（第 2 題）。</li>
+<li><strong class='leadin'>現金、借款和股數：</strong>9 月底現金加投資 <span class='num'>2.349 億美元</span>、沒有借款，流通股 <span class='num'>1.336 億</span>股（第 3 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <p class='lead-para'>2026 年 10 到 12 月的財報，照往年大約在 2027 年 3 月初公布，看這五個數字：</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收：</strong>低於 <span class='num'>1.249 億美元</span>就是沒達財測下限；高於 <span class='num'>1.2936 億美元</span>才算超過財報後共識。</li>
+<li><strong class='leadin'>調整後毛利：</strong>照全年毛利成長 <span class='num'>14%</span> 下限倒算，第四季要有 <span class='num'>6,408 萬美元</span>（照財測粗算），低於就是全年沒達標。</li>
+<li>調整後 EBITDA（扣利息、稅、折舊、股票酬勞和其他業外收支前的獲利，是公司主要的獲利財測）：第四季要有 <span class='num'>2,075 萬美元</span>，全年才達財測下限 <span class='num'>3,900 萬美元</span>。</li>
+<li><strong class='leadin'>2027 年財測：</strong>營收財測中間值低於共識 <span class='num'>4.859 億美元</span>，代表公司看明年比分析師保守。</li>
+<li><strong class='leadin'>2027 年 3 月的年報：</strong>2026 年賠款占帳單比例（CTB，公司每向商店開 100 元手續費帳單要賠多少；營收成本除了賠款還有資料、主機等費用）高於 2025 年的 <span class='num'>42%</span>，就是又賠得更多。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>股價財報當天漲 <span class='num'>22%</span> 後停在原地。我的推論是市場在等調整後毛利率止跌，這是推論，沒有資料能證實。</p>
+<p class='body-para'><strong class='leadin'>看多的人會說：</strong>新客戶第一年本來就賠比較多，執行長說過去每一批客戶都有改善；公司這兩季都超標一成，第四季財測有偏保守的空間；黑色星期五審單金額年增 <span class='num'>30%</span>，需求還在。</p>
+<p class='body-para'><strong class='leadin'>看空的人會說：</strong>多收的手續費幾乎全被營收成本吃掉；成長最快的是數位金融，可能包括監管未定的預測市場、博弈客戶；公司在 4 到 <span class='num'>5 美元</span>大買後幾乎停手，股價到 <span class='num'>10 美元</span>左右，內部人在賣。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在於：</strong>你相信營收年增 <span class='num'>41%</span>，還是每 <span class='num'>100 美元</span>訂單只多賺 <span class='num'>0.002 美元</span>的毛利。新客戶熟了以後調整後毛利率會不會回升，2027 年 3 月的第四季財報和年報會給第一個答案。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、市場會不會給 Riskified 比…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>RSKD 快速看懂　第四階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：RSKD_快速看懂_第4階段_2026-12-12.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-12，股價用 2026-12-11 美東收盤 10.06 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>用 Riskified 自己過去的本益比量，<span class='num'>10.06 美元</span>在過熱區，比合理中樞貴約 <span class='num'>25%</span>。便宜低於 <span class='num'>7.26 美元</span>，合理 <span class='num'>7.26 美元</span>到不到 <span class='num'>8.87 美元</span>（中樞 <span class='num'>8.07 美元</span>），過熱 <span class='num'>8.87 美元</span>以上。撐住價格的是 2026 年 7 到 9 月營收年增 <span class='num'>41%</span>、分析師估 2027 年每股獲利多 <span class='num'>49%</span>，這已算進分母；倍數不往上加，是因為護城河不強、帳面毛利率連三季下滑。下一季財報後最好情境約 <span class='num'>11 美元</span>，只比現價高 <span class='num'>10%</span>；最傷情境約 <span class='num'>7.75 美元</span>，跌 <span class='num'>23%</span>。前提：中樞用它 2024、2025 年底預估本益比的中位數 <span class='num'>22.49 倍</span>。這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>股價一年從 <span class='num'>4.99 美元</span>漲到 <span class='num'>10.06 美元</span>，漲了一倍，分析師預估明年獲利也多四成九，現在到底還貴不貴？</p>
+<p class='body-para'>Riskified（代號 RSKD，替網路商店判斷訂單是不是盜刷、放行的訂單被盜刷就由它賠的以色列公司）2026 年 12 月 11 日收盤 <span class='num'>10.06 美元</span>。</p>
+<p class='body-para'>市值約 <span class='num'>13.44 億美元</span>，就是 9 月底流通股 <span class='num'>1.336 億</span>股乘上股價。</p>
+<p class='body-para'>最近兩週，股價從 11 月 27 日的 <span class='num'>10.48 美元</span>跌到 <span class='num'>10.06 美元</span>，跌 <span class='num'>4.0%</span>。</p>
+<p class='body-para'>12 月 8 日漲 <span class='num'>5.3%</span>，查了 GuruFocus、MarketBeat（兩個財經新聞網站）和 Gekko（股票資料網站）的當天報導，都沒找到公司消息。</p>
+<p class='body-para'><strong class='leadin'>12 月 9 日跌 <span class='num'>5.9%</span>：</strong>當天美國聯準會（美國的央行）宣布升息一碼，軟體股一起跌，公司沒有新消息。</p>
+<p class='body-para'><strong class='leadin'>同一段時間內部人在賣：</strong>12 月 8 日到 11 日，執行長等四人成交賣出約 <span class='num'>1,494 萬美元</span>，大多照幾個月前排好的自動賣出計畫，通常不算看壞。</p>
+<p class='body-para'>現價離 52 週高點 <span class='num'>11.13 美元</span>（11 月 11 日財報當天盤中）還低 <span class='num'>9.6%</span>。</p>
+<p class='body-para'>用下面算的三區，現價落在過熱區。</p>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>10.06 美元</span>在過熱區，比過熱線 <span class='num'>8.87 美元</span>高 <span class='num'>13%</span>，比中樞 <span class='num'>8.07 美元</span>高 <span class='num'>25%</span>，比便宜線 <span class='num'>7.26 美元</span>高 <span class='num'>39%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>7.26 美元</span>（不到 <span class='num'>20.24 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong><span class='num'>7.26 美元</span>到不到 <span class='num'>8.07 美元</span>（<span class='num'>20.24 倍</span>到不到 <span class='num'>22.49 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong><span class='num'>8.07 美元</span>到不到 <span class='num'>8.87 美元</span>（<span class='num'>22.49 倍</span>到不到 <span class='num'>24.73 倍</span>）</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>8.87 美元</span>以上（<span class='num'>24.73 倍</span>以上）</li>
+<li><strong class='leadin'>用哪把尺，預估本益比：</strong>本益比是股價除以每股盈餘（每一股分到的年度獲利），代表買一股要付幾年的獲利。Riskified 照會計準則算還小虧，但調整後的獲利 2024、2025 年都是正的，2026 年已公布的前三季也都是正的，所以用調整後本益比。</li>
+</ul>
+<p class='lead-para'>調整後是公司自己的算法，不把股票酬勞、折舊這類不用付現金的費用算進成本。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>分母，未來十二個月每股盈餘約 <span class='num'>0.359 美元</span>：</strong>期間是 2026 年 10 月到 2027 年 9 月。其中 2026 年 10 到 12 月、2027 年 1 到 3 月兩季是分析師共識（多位分析師預估的平均），2027 年 4 到 9 月兩季是我用分析師的 2027 全年預估拆出來的。</li>
+</ul>
+<p class='body-para'>現價 <span class='num'>10.06 美元</span>除以 <span class='num'>0.359 美元</span>，是 <span class='num'>28.06 倍</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>自己過去的倍數：</strong>2024 年底 <span class='num'>23.45 倍</span>、2025 年底 <span class='num'>21.52 倍</span>，中位數 <span class='num'>22.49 倍</span>。2021、2022 年底市場預估隔年還會虧，沒有本益比；2023 年底是 <span class='num'>62.57 倍</span>，因為那時預估 2024 年每股只賺約 <span class='num'>0.07 美元</span>，獲利太薄，也不算。所以正常年份只剩兩年。</li>
+<li><strong class='leadin'>便宜和過熱線怎麼定：</strong>正常年份太少，另外拿分析師目標價換算的倍數 <span class='num'>24.53 倍</span>對照（第 2 題細講）。它和中樞只差 <span class='num'>9%</span>，不到一成，所以便宜線、過熱線就照中樞上下各一成定。</li>
+<li><strong class='leadin'>中樞為什麼就用中位數：</strong>分析師估 2027 年每股獲利多 <span class='num'>49%</span>，這已經放在分母裡，倍數不再加一次；帳面毛利率三季下滑、護城河不強，也沒理由往上加。不往下壓，是因為未來十二個月營收預估比過去十二個月多 <span class='num'>17.5%</span>，比過去各年隔年實際成長的中位數 <span class='num'>13.9%</span> 快。</li>
+<li><strong class='leadin'>帳面毛利率怎麼掉：</strong>毛利率是營收扣掉營收成本（主要是賠給商店的盜刷損失）後留下的比例。帳面毛利率從 2025 年 10 到 12 月的 <span class='num'>57.2%</span>，降到 2026 年 7 到 9 月的 <span class='num'>42.8%</span>。</li>
+<li><strong class='leadin'>股票酬勞要不要算成本：</strong>股票酬勞是公司用股票代替現金發給員工的薪水，近十二個月 <span class='num'>4,254 萬美元</span>，占營收 <span class='num'>10.6%</span>。</li>
+</ul>
+<p class='body-para'>除以含員工股票的稀釋股數 <span class='num'>1.403 億</span>股，每股約 <span class='num'>0.30 美元</span>；從未來十二個月的 <span class='num'>0.359 美元</span>扣掉，只剩約 <span class='num'>0.055 美元</span>，現價等於 <span class='num'>181 倍</span>。</p>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、市場會不會給 Riskified 比過去更貴的倍數？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三區建立在「倍數回到自己的歷史水準」這個判斷上；現價要站得住，市場得一直給它比 2024、2025 年底更高的倍數。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>換另一把尺看，更貴：</strong>企業價值營收比是公司整體的價錢（市值加借款、減掉現金）除以營收，虧錢的公司常用它比。</li>
+</ul>
+<p class='lead-para'>Riskified 現在是 <span class='num'>2.40 倍</span>，過去 5 個年底有 4 個在 <span class='num'>1.08 倍</span>到 <span class='num'>1.27 倍</span>之間，只有 2021 年剛上市那年是 <span class='num'>2.89 倍</span>。</p>
+<p class='body-para'>照不含 2021 年的中位數 <span class='num'>1.17 倍</span>算，股價只值約 <span class='num'>6 美元</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>那幾年和現在不一樣：</strong>2022 到 2025 年營收每年只長 <span class='num'>5%</span> 到 <span class='num'>14%</span>，2023 年調整後還在虧；現在營收年增 <span class='num'>41%</span>，所以營收倍數只拿來對照，不拿來定價。</li>
+<li><strong class='leadin'>分析師給的倍數：</strong>分析師目標價中位數是 <span class='num'>10.5 美元</span>。目標價是一年後的價格，所以除以一年後的獲利，也就是 2027 年每股盈餘預估 <span class='num'>0.428 美元</span>，得 <span class='num'>24.53 倍</span>。</li>
+</ul>
+<p class='body-para'>這比正常年份最高的 <span class='num'>23.45 倍</span>再貴一點。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>會改變區位的一件事：</strong>要是帳面毛利率回到五成左右，證明成長不是靠多賠錢換來的，市場就有理由給接近 <span class='num'>24.53 倍</span>，過熱線會往上移；毛利率繼續掉，就沒有理由比歷史貴。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價等於賭 2027 年獲利照分析師預估多四成九、一年後市場還給到正常年份最高的倍數；下一季財報後最好情境只漲一成，最傷情境跌兩成多。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推，一年後：</strong>2027 年每股盈餘要做到 <span class='num'>0.428 美元</span>，一年後市場還要給 <span class='num'>23.51 倍</span>，股價才守得住 <span class='num'>10.06 美元</span>；<span class='num'>23.51 倍</span>剛好碰到正常年份最高的 <span class='num'>23.45 倍</span>。</li>
+</ul>
+<p class='lead-para'>用現金流反推（把未來現金流用每年 <span class='num'>10%</span> 折回今天），現在的價格等於要它的自由現金流未來十年每年長約 <span class='num'>11%</span>，不算激進。但這是不把股票酬勞當成本的算法；扣掉股票酬勞，起點變成負的，算不出來。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>目標價：</strong>分析師目標價中位數 <span class='num'>10.5 美元</span>，比現價高 <span class='num'>4%</span>，換算 <span class='num'>24.53 倍</span>，比正常年份最高再貴一點。</li>
+</ul>
+<p class='body-para'>本來要除以一年後四季的預估，但 2028 年的預估太少家，用 2027 全年代替。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>兩個情境怎麼算：</strong>算的是 2027 年 3 月財報後的價。那時 2026 年 10 到 12 月已經公布，未來四季換成 2027 年全年，所以分母直接用 2027 年每股盈餘。就算預估都不變，換季後中樞也會升到約 <span class='num'>9.62 美元</span>。</li>
+<li><strong class='leadin'>最傷情境：</strong>2027 年 3 月初公布 2026 年 10 到 12 月財報，調整後毛利低於 <span class='num'>6,408 萬美元</span>。這是照全年毛利財測（公司自己給的預測）下限扣掉前三季算出的第四季門檻。</li>
+</ul>
+<p class='body-para'>分析師再把 2027 年每股盈餘砍到目前最低的 <span class='num'>0.36 美元</span>以下。倍數回到 2025 年底的 <span class='num'>21.52 倍</span>，股價約 <span class='num'>7.75 美元</span>，跌 <span class='num'>23%</span>；照新分母重算三區，落在合理偏便宜。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最好情境：</strong>同一季營收超過 <span class='num'>1.3086 億美元</span>，這是照全年營收財測上限扣掉前三季算出的門檻。</li>
+</ul>
+<p class='body-para'>分析師把 2027 年每股盈餘調到目前最高的 <span class='num'>0.47 美元</span>。倍數用 2024 年底的 <span class='num'>23.45 倍</span>，股價約 <span class='num'>11 美元</span>，比現價高 <span class='num'>10%</span>；照新分母重算三區，落在合理偏貴。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>三個幅度：</strong>現價跌到中樞是 −<span class='num'>20%</span>、最好情境 ＋<span class='num'>10%</span>、最傷情境 −<span class='num'>23%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2027 年 3 月 3 日前後（估）：</strong>Riskified 公布 2026 年 10 到 12 月財報和 2027 年全年財測。公司還沒公布日期，Kaplio（股票資料網站）、Gekko（股票資料網站）都寫 3 月 3 日，2026 年是 3 月 4 日公布。最傷門檻：調整後毛利低於 <span class='num'>6,408 萬美元</span>；最好門檻：營收超過 <span class='num'>1.3086 億美元</span>。</li>
+<li><strong class='leadin'>2027 年 3 月初的年報（20-F，外國公司交給美國證管會的年報）：</strong>看 2026 年的賠款比例，也就是每向商店開 <span class='num'>100 美元</span>手續費帳單要賠多少（2025 年是 <span class='num'>42 美元</span>），再高就代表賠得更多；也看前五大客戶占比。</li>
+<li><strong class='leadin'>對手：</strong>Forter（以色列的防盜刷公司）、Signifyd（美國的防盜刷公司）都沒上市，沒有財報日可排。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>明年獲利預估多四成九，股價還算貴嗎？用它自己的歷史量，還是貴。</p>
+<p class='body-para'><strong class='leadin'>看多的人說：</strong>營收年增 <span class='num'>41%</span>，全年財測調高三次；只要 2027 年獲利做到、市場一年後還給 <span class='num'>23.5 倍</span>，股價就守得住 <span class='num'>10 美元</span>。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>中樞只有 <span class='num'>8.07 美元</span>，最好情境約 <span class='num'>11 美元</span>也只多 <span class='num'>10%</span>，最傷跌 <span class='num'>23%</span>；扣掉占營收 <span class='num'>10.6%</span> 的股票酬勞，現價是 <span class='num'>181 倍</span>；內部人還在賣。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在於：</strong>數位金融（交易所、匯款、運動博弈這類今年才大量進來的新客戶）一開始被盜刷多、賠得多，熟了以後帳面毛利率能不能回到五成，讓 2027 年獲利做到多四成九，市場才會給比過去更高的倍數。2027 年 3 月初的第四季財報和 2027 年財測會給第一個答案。財報出來後想重算，打「RSKD 重算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>RSKD 快速看懂：追蹤清單（共 7 項）</h1>
+        <div class="source-chip">來源：RSKD_快速看懂追蹤清單_2026-12-09.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">對手動態</span>
+              <h2>1. Forter 上市或新一輪募資</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>最大對手 Forter 2021 年 5 月後沒再募資，2025 年 3 月找來有上市經驗的財務長，還沒宣布上市（查到 2026-12-10）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>對手比較、第四階段能不能拿上市對手倍數比；對手募到大錢可能降價搶客</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">客戶流失</span>
+              <h2>2. 大客戶流失（前例 Wayfair）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Wayfair 2024 年第四季解約，2025 年居家類營收少 <span class='num'>1,910 萬美元</span>，同年 Forter 說拿下 Wayfair；2025 年前五大客戶占營收 <span class='num'>32%</span></div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>營收、淨金額留存率；2027 年 3 月 20-F 公布 2026 年客戶集中度</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">併購與回購</span>
+              <h2>3. 併購（買回改留錢給併購）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>公司說併購是第一優先、要把產品從結帳延伸到整個購物過程，2026-11-30 說還沒有案子過關；買回額度剩 <span class='num'>7,800 萬美元</span>，7 到 9 月幾乎停買（查到 2026-12-10）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>現金 <span class='num'>2.349 億美元</span>、股數、產品範圍</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">監管風險</span>
+              <h2>4. 預測市場與博弈客戶的監管</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>數位金融帳單金額 2026 年 7 到 9 月年增超過 <span class='num'>300%</span>，是成長主力；媒體報導的客戶 Polymarket（公司沒證實）2026-11-28 仍被 CFTC 調查（查到 2026-12-10）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>營收成長、客戶集中度、2027 年財測</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">AI 新產品</span>
+              <h2>5. AI 代理人購物</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-11-13 OpenAI 推出 ChatGPT 錢包，點名 Riskified 和 Forter、Signifyd 等為防詐夥伴；11-17 和 Spreedly 串接、11-25 和日本 DGBT 合作；執行長說代理人下單目前量還小（查到 2026-12-10）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>新產品、和 Forter、Signifyd 的競爭</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">大股東減持</span>
+              <h2>6. 大股東 General Atlantic 減持</h2>
+            </div>
+            <span class='upd-chip'>更新：Gemini 回饋 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>General Atlantic 派的董事 Tanzeen Syed 2026-11-05 辭任；同一家持股從 <span class='num'>532.5 萬股</span> A 股加 <span class='num'>1,065.0 萬股</span> B 股（投票權 <span class='num'>20.5%</span>，2025 年 20-F 第 121 頁），變成 2026 年 9 月底只剩 <span class='num'>1,065.0 萬股</span> A 股、占 A 股 <span class='num'>9.5%</span>（2026-11-13 申報 13G/A）：B 股全轉 A 股、總股數少三分之一，不是全部退場；剩下約 <span class='num'>1.07 億美元</span>（以 2026-12-11 收盤 10.06 算）之後可能再賣。B 股總數 2025 年底 4,411.8 萬 → 2026 年 9 月底 <span class='num'>2,105.7 萬股</span>，少 <span class='num'>52.3%</span>，General Atlantic 占少掉的約 <span class='num'>46%</span>（查到 2026-12-13）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>股價賣壓、創辦人投票權（疑問檔第 8 題）、董事會組成</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">高基期考驗</span>
+              <h2>7. 2026 年大型賽事墊高的基期</h2>
+            </div>
+            <span class='upd-chip'>更新：Gemini 回饋 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>公司說 2026 年 4 到 6 月世界盃、NBA 總冠軍賽讓票務和數位金融（含預測市場、博弈）交易量變多，票務與旅遊年增 <span class='num'>23%</span>（2026-08-12 財報新聞稿第 1 頁、法說會）；公司沒說多出多少。Gemini 認為 2026 年 11 月美國期中選舉也可能墊高預測市場量，公司沒講過，算可能。2027 年同期沒有世界盃，要看 2027 年 4 到 6 月這兩類年增掉多少（查到 2026-12-13）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>2027 年營收成長、2027 年財測、客戶集中度</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>RSKD 快速看懂：待查疑問清單（共 22 題）</h1>
+        <div class="source-chip">來源：RSKD_快速看懂疑問_2026-12-09.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 22 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (22)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">待查項目 (18)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">已結 (4)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【待查項目】 <span class="count-chip">18 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>1、帳面毛利率能不能止跌：</strong>2025 年 10 到 12 月 <span class='num'>57.2%</span> → 2026 年 7 到 9 月 <span class='num'>42.8%</span>，去年同季 <span class='num'>50.2%</span>（出處：RSKD_2026-11-11_財報新聞稿.pdf 第 12 頁、RSKD_2026-03-04_財報新聞稿.pdf 第 3 頁；自算：49,277 ÷ 115,181、41,063 ÷ 81,862、56,805 ÷ 99,329）。要查：2026 年 10 到 12 月帳面毛利率是否回到去年同季 <span class='num'>57.2%</span> 附近，以及 2027 年 3 月 20-F 的 2026 年 CTB（2025 年 <span class='num'>42%</span>，出處：RSKD_2026-03-06_20-F.pdf 第 86 頁）。回到 <span class='num'>50%</span> 以上或 CTB 不再升才算解決。第三階段補：調整後毛利率同樣一路降，2025 年 10 到 12 月 <span class='num'>57.7%</span> → 2026 年 7 到 9 月 <span class='num'>43.1%</span>（自算：57,289 ÷ 99,329、49,698 ÷ 115,181；出處：RSKD_2026-03-04_財報新聞稿.pdf 第 16 頁、RSKD_2026-11-11_財報新聞稿.pdf 第 15 頁）；照全年毛利財測倒算第四季調整後約 <span class='num'>51.5%</span>（見第 17 題）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>2、每 <span class='num'>100 美元</span>訂單的毛利幾乎沒變：</strong><span class='num'>0.1086%</span> → <span class='num'>0.1106%</span>（自算：41,063 千 ÷ 37,805 百萬、49,277 千 ÷ 44,564 百萬；出處：RSKD_2026-11-11_財報新聞稿.pdf 第 2、12 頁）。要查下一季同口徑有沒有上升，上升才代表新客戶開始賺錢。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3、2026 年第四季營收：</strong>全年預測中值 <span class='num'>4.30 億美元</span>換算第四季約 <span class='num'>1.279 億</span>，年增 <span class='num'>28.7%</span>（自算：430,000 − 302,140 ＝ 127,860；127,860 ÷ 99,329 − 1；出處：RSKD_2026-11-11_財報新聞稿.pdf 第 3 頁）。2027 年 3 月第四季財報出來對實際數，並看 2027 年全年預測（出處：RSKD_2026-11-11_法說會逐字稿.pdf 第 8 頁說隨第四季財報給）。第三階段補：2027 年財測財務長說要先看旺季、做完預算再給（出處：RSKD_2026-11-11_法說會逐字稿.pdf 第 8 頁 still working through our budgeting process）；財報後共識 2027 年營收 <span class='num'>4.8588 億</span>、調整後每股盈餘 0.428（出處：Finabase，讀取 2026-12-10），第四季營收共識 <span class='num'>1.2936 億</span>。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7、2026 年淨金額留存率：</strong>2025 年 <span class='num'>105%</span>、2024 年 <span class='num'>96%</span>（出處：RSKD_2026-03-06_20-F.pdf 第 86 頁）。2027 年 3 月 20-F 公布。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17、第四季調整後毛利率能不能到財測倒算的約 <span class='num'>51.5%</span>：</strong>全年調整後毛利成長 <span class='num'>14%</span> 到 <span class='num'>16%</span>（出處：RSKD_2026-11-11_法說會逐字稿.pdf 第 7 頁），以 2025 年 180,276 千算，第四季 64,082 到 67,687 千（自算：180,276 × 1.14 − 141,433；180,276 × 1.16 − 141,433；前三季 141,433 千出處：RSKD_2026-11-11_財報新聞稿.pdf 第 15 頁）；去年同季 <span class='num'>57.7%</span>。2027 年 3 月第四季財報對實際數；低於 64,082 千就是全年沒達標。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20、2027 年費用：</strong>執行長說 2027 年費用大約照第四季水準加一般通膨（出處：StockAnalysis 收錄 2026-11-30 瑞銀大會逐字稿），第四季調整後營業費用財測 42,000 到 43,000 千（出處：RSKD_2026-11-11_法說會逐字稿.pdf 第 7 頁）。2027 年財測出來時對照，以色列幣匯率（第三季讓費用多 2,245 千，出處：同新聞稿第 17 頁）是變數。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21、預測市場占營收多少：</strong>Truist 在法說會直接問，執行長沒回答，只說前三、前五大客戶占比和過去差不多（出處：RSKD_2026-11-11_法說會逐字稿.pdf 第 8 頁）。2027 年 3 月 20-F 的客戶集中度和產業別揭露才算解決（併第 4 題看）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22、股票酬勞占營收 <span class='num'>10.6%</span>：</strong>近十二個月 42.536 百萬（自算：51.626 ＋ 31.030 − 40.120；出處：RSKD_2026-03-04_財報新聞稿.pdf 第 14 頁、RSKD_2026-11-11_財報新聞稿.pdf 第 13 頁），扣掉後未來十二個月每股盈餘只剩約 0.055（自算 0.358561 − 0.303130）。要查：2027 年 3 月 20-F 還沒認列的股票酬勞餘額與攤銷年數（6-K 沒揭露），和 2027 年股票酬勞財測；占營收降到 <span class='num'>5%</span> 以下才算解決。 Gemini 回饋補（2026-12-13 自己對過）：2025 年底還沒認列的限制股酬勞約 <span class='num'>6,200 萬美元</span>、平均 2.8 年攤完（出處：RSKD_2026-03-06_20-F.pdf 第 189 頁），光舊授予每年約 2,214 萬（自算：62.0 ÷ 2.8），近十二個月 4,254 萬比它多的部分來自每年新發；執行長 2021 年 <span class='num'>399.344 萬股</span>長期獎酬要股價 26.67 到 <span class='num'>106.67 美元</span>才發，費用 2023 年 860 萬、2024 年 700 萬、2025 年 520 萬（前面攤得多，出處：同 20-F 第 189 頁），現價 10.06 離最低一檔還遠。2026 年底餘額仍要等 2027 年 3 月 20-F。<div class='qa-note'>【乙】值得知道</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>4、Polymarket 是不是客戶、占多少：</strong>只有華爾街日報 2026-09-19 報導（Investing.com 轉述）說 Polymarket 請 Riskified 防詐，公司沒證實。要查 2026 年前三、前五大客戶占比（2025 年 <span class='num'>25%</span>、<span class='num'>32%</span>，出處：RSKD_2026-03-06_20-F.pdf 第 21 頁），2027 年 3 月 20-F 公布；占比明顯上升就代表依賴單一新客戶。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>6、其他產品營收：</strong>2025 年近 <span class='num'>1,000 萬美元</span>，2026 年目標 1,500 萬到 2,000 萬（出處：Riskified 2025 年第四季法說會講稿與 Fintool 逐字稿，2026-03-04）。2027 年 3 月法說會有沒有說 2026 年實際做到多少。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8、創辦人投票權約 <span class='num'>58.5%</span>（自算：</strong>總票數 112,550,023 ＋ 21,056,650 × 10 ＝ 323,116,523；創辦人 189,052,467 票；出處：RSKD_2026-11-11_財報新聞稿.pdf 第 11 頁、SEC Form 4 2026-09-02 與 09-04 申報）。要查 2027 年 3 月 20-F Item 7 的投票權表，確認數字。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text">9、2026 年 4 到 6 月買回 <span class='num'>1,370 萬股</span>、平均 <span class='num'>4.67 美元</span>、<span class='num'>6,390 萬美元</span>（出處：RSKD_2026-08-19_法說會逐字稿.pdf 第 8 頁），賣方是誰？是否向創投大額買回（關係人交易）。查 2026 年 4 到 8 月 6-K、13G/A；找到賣方才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text">10、內部人賣股 2026-03-18 到 12-07 約 <span class='num'>5,938 萬美元</span>、沒有人買（自算：SEC Form 4 交易代碼 S 合計 <span class='num'>59,377,027 美元</span>）。之後每次巡查補新 Form 4；出現市場買進（代碼 P）要記。第三階段補：財報後 2026-11-16 到 12-04 董事 Shachar（Qumra）不照計畫賣 394,419 股、<span class='num'>4,022,412 美元</span>，平均 10.20；董事 Kishon 12-02 到 12-07 照計畫賣 965,678 股、<span class='num'>10,037,243 美元</span>（出處：SEC Form 4，讀取 2026-12-10）；仍沒有代碼 P。 第四階段補：2026-12-08 到 12-11 申報賣出合計 <span class='num'>14,943,398 美元</span>（Feldman 8,213,107、執行長 Eido Gal 2,668,843、Kishon 3,523,283，三人照 10b5-1；Shachar 538,165 沒照計畫），仍沒有市場買進（出處：SEC Form 4 0001907705-26-000023、0001907735-26-000022、0001899771-26-000012、0001601099-26-000082，讀取 2026-12-12）。要查：2027 年 3 月 20-F 的董事與高管持股表，持股降多少；出現代碼 P 才算轉向。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text">14、Riskified 會不會跟進 Signifyd 擴大保證範圍（賠「沒收到貨」「貨不對」）：Riskified 保證只賠盜刷（出處：RSKD_2026-03-06_20-F.pdf 第 22 頁），Signifyd 可賠所有退單（出處：signifyd.com Signifyd vs Riskified 頁，2026-09-02）。看 2027 年 3 月 20-F 的保證範圍描述和 2026 年 CTB（2025 年 <span class='num'>42%</span>，出處：同 20-F 第 86 頁）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15、研發投入跟不跟得上：</strong>2025 年研發 69,413 千美元，比 2024 年 68,065 千多 <span class='num'>2.0%</span>（出處：RSKD_2026-03-06_20-F.pdf 第 86 頁；自算：69,413 ÷ 68,065 − 1）；2026 年前九個月 52,507 千美元，占營收 <span class='num'>17.4%</span>（出處：RSKD_2026-11-11_財報新聞稿.pdf 第 12 頁；自算：52,507 ÷ 302,140）。看 2026 年全年研發和研發人數（2025 年底 254 人，出處：同 20-F 第 119 頁）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16、專利：</strong>Riskified 沒有專利也沒有申請中（出處：RSKD_2026-03-06_20-F.pdf 第 68 頁），Forter 8 項核准、13 項申請中（出處：PitchBook Forter 頁，讀取 2026-12-10）。看 2027 年 3 月 20-F 智慧財產權段有沒有改變、有沒有被告侵權（第 40 頁寫過有人主張，沒點名）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18、黑色星期五審單金額 <span class='num'>13 億美元</span>、年增 <span class='num'>30%</span>（出處：</strong>StockAnalysis 收錄 2026-11-30 瑞銀大會逐字稿）能不能變成第四季審單金額加速（第三季年增 <span class='num'>17.9%</span>，自算：44,564 ÷ 37,805 − 1，出處：RSKD_2026-11-11_財報新聞稿.pdf 第 2 頁），以及每 <span class='num'>100 美元</span>手續費是否仍約 <span class='num'>0.258 美元</span>。第四季財報公布 GMV 才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19、稅費異常：</strong>2026 年 7 到 9 月稅前獲利 131 千、稅費 1,444 千（出處：RSKD_2026-11-11_財報新聞稿.pdf 第 12 頁），公司沒說原因。查 2027 年 3 月 20-F 所得稅附註，看是不是以色列子公司按成本加成課稅、會不會持續。 Gemini 回饋補（2026-12-13 自己對過 2025 年 20-F）：可能原因是不確定稅負準備（公司自估可能被稅局不認的稅）一直往上加，而且利息罰款也算進稅費：未認列稅務利益 2022 年底 1,125.2 萬 → 2025 年底 <span class='num'>2,095.4 萬美元</span>，累計利息罰款 2024 年底 290 萬 → 2025 年底 510 萬（出處：RSKD_2026-03-06_20-F.pdf 第 196 頁）；長期「其他負債」全部是稅務負債，2,107.8 萬 → 2,614.5 萬（出處：同 20-F 第 183 頁），2026 年 9 月底 2,864.5 萬（出處：RSKD_2026-11-11_財報新聞稿.pdf 第 11 頁，未拆項目）；2025 年實際付現稅只有 21 萬（出處：同 20-F 第 162 頁）。所以稅費大多是帳上提列、不是付現。20-F 也寫目前沒有被查稅（第 196 頁），以色列 2021 年起、美國 2022 年起的年度還可被查。要查：2027 年 3 月 20-F 的 2026 年未認列稅務利益與利息罰款增加多少；之後真的被查、要付現才會變成甲級。<div class='qa-note'>【丙】公司大概不會揭露，不主動查</div><div class='qa-note'>（目前沒有）</div></span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【已結】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5、Polymarket 的 CFTC 調查和預測市場州法官司進度：</strong>影響數位金融客戶（帳單金額 2026 年 7 到 9 月年增超過 <span class='num'>300%</span>，出處：RSKD_2026-11-11_財報新聞稿.pdf 第 1 頁）。查到調查結果或重大州法判決才算解決。 移追蹤清單第 4 件（疑問檔整理 2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11、買回額度剩 <span class='num'>7,800 萬美元</span>，7 到 9 月只買約 <span class='num'>50 萬股</span>（出處：</strong>RSKD_2026-11-11_法說會逐字稿.pdf 第 7 頁），公司說在評估併購。有沒有宣布併購、價格多少、付現金還是股票。第三階段補：精確是 454,775 股、現金 2,279 千美元（自算：庫藏股 72,379,393 − 71,924,618；出處：RSKD_2026-11-11_財報新聞稿.pdf 第 11、13 頁）；執行長 2026-11-30 瑞銀大會說併購第一優先、還沒有案子過關（出處：StockAnalysis 收錄逐字稿）。 移追蹤清單第 3 件（疑問檔整理 2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12、Forter 會不會上市或再募資：</strong>最後一輪 2021 年 5 月 <span class='num'>3 億美元</span>、估值 <span class='num'>30 億美元</span>（出處：Forbes 2021-05-25）；2025-03-28 找來有上市經驗的財務長 Jim Lejeal（出處：PR Newswire 2025-03-28、Equilar Forter 高管頁）。要查 SEC 有沒有 Forter 的 F-1 或 S-1、或新一輪募資新聞；有招股書就能拿它的營收、毛利率直接比，第四階段多一把尺。 移追蹤清單第 1 件（疑問檔整理 2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>13、Wayfair 為什麼走、是不是換到 Forter：</strong>Riskified 合約 2024 年第四季終止，居家類營收 2025 年少 <span class='num'>1,910 萬美元</span>（出處：RSKD_2026-03-06_20-F.pdf 第 86、125 頁）；Forter 說 2024 年新增 Wayfair（出處：PR Newswire 2025-09-03 Forbes Cloud 100 新聞稿）。兩邊都沒說原因。找到原因（價格、核准率、產品範圍）才算解決。 移追蹤清單第 2 件（疑問檔整理 2026-12-12）。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">開頭總評</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a><a class="toc-link" href="#stress-sec-6" data-target="stress-sec-6">【Gemini 壓測審稿回饋：RSKD（…</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ RSKD（Riskified Ltd.）下單前反方壓力測試報告（務實風控閘門・Gemini 版）</h1>
+          <div class="source-chip">來源：RSKD_反方壓力測試_2026-12-12(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（4 條）</summary>
+          <ul><li>壓測日期：2026-12-12</li><li>基準現價：10.06 美元（2026-12-11 美東收盤；與 Claude 第 4 階段同日，無空窗期偏離）</li><li>對照原檔：RSKD_快速看懂合理價_2026-12-12.txt、第 1～4 階段、疑問與追蹤清單</li><li>核對原件：RSKD_2026-03-06_20-F.pdf、2026 Q2/Q3 財報新聞稿、法說會逐字稿與 6-K 公告</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜開頭總評</div>
+              <p class='lead-para'><strong class='leadin'>先給結論：</strong>Claude 原報告已經算得相當保守、沒有盲目追高。原報告把 <span class='num'>10.06 美元</span>直接判定在「過熱區」（比合理中樞 <span class='num'>8.07 美元</span>貴 <span class='num'>25%</span>），並且忠實保留了毛利率連三季下滑、扣掉股票酬勞後本益比高達 <span class='num'>181 倍</span>等核心警訊。因此本次壓測不為了演黑臉而無條件亂砍中樞，直接沿用原中樞 <span class='num'>22.49 倍</span>（<span class='num'>8.07 美元</span>）。</p>
+<p class='lead-para'>但翻完 20-F 年報附註與 Q2／Q3 財報原文後，我們抓出三個原報告講得太客氣、市場也還沒完全反映的真實漏洞：</p>
+<p class='lead-para'>第一，今年 Q2～Q3 營收暴衝（年增 <span class='num'>22%</span> → <span class='num'>41%</span>），一部分吃到了「2026 美加墨世界盃足球賽＋大型賽事與預測市場」的一次性紅利，明年沒有世界盃，面臨高基期考驗，而且 Q3 多賺進來的營收，邊際毛利率竟暴跌到只剩 <span class='num'>24.5%</span>（幾乎是去年同季毛利率的一半）。</p>
+<p class='lead-para'>第二，帳上掛著高達 <span class='num'>2,865 萬美元</span>的「不確定稅務與罰息準備」（藏在非流動其他負債裡），同時 Q3 號稱創紀錄的自由現金流，有近六成靠的是「還沒付出去的應計費用與薪資」撐出來的。</p>
+<p class='lead-para'>第三，過去九個月具有十倍投票權的 B 股直接腰斬（少了 <span class='num'>2,306 萬股</span>），而持股超過兩成投票權的大股東 General Atlantic（美國大型私募股權基金）派駐的代表董事剛在 11 月財報前辭任，搭配高管與創投在 <span class='num'>10 美元</span>附近密集賣股、公司自己卻幾乎停買庫藏股，籌碼訊號非常刺眼。</p>
+<p class='lead-para'><strong class='leadin'>賠率與操作態度：</strong></p>
+<p class='lead-para'>現價 <span class='num'>10.06 美元</span>距離 52 週高點 <span class='num'>11.13 美元</span>不到一成，這一年已經翻倍，完全沒有先消化利空。往上到過熱目標區（10.50～<span class='num'>11.50 美元</span>）空間僅約 ＋<span class='num'>4%</span>～＋<span class='num'>14%</span>，往下只要碰到中度反轉就跌 <span class='num'>28%</span>（<span class='num'>7.20 美元</span>），標準修正更可能跌 <span class='num'>46%</span>（<span class='num'>5.40 美元</span>），賠率明顯倒掛。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>四級操作態度：</strong>【等正常回檔小試】（現價絕不追高，耐心等回落至 7.25～<span class='num'>8.00 美元</span>再小倉試單，並嚴守紅線）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原中樞校準：</strong>沿用原中樞 <span class='num'>22.49 倍</span>（<span class='num'>8.07 美元</span>），不重複打折。</li>
+<ul class='sub-list'>
+<li>原報告剔除了獲利太薄的 2023 年底（<span class='num'>62.57 倍</span>），取 2024 年底（<span class='num'>23.45 倍</span>）與 2025 年底（<span class='num'>21.52 倍</span>）的中位數 <span class='num'>22.485 倍</span>，乘上未來十二個月調整後每股盈餘 <span class='num'>0.3586 美元</span>，得出中樞 <span class='num'>8.07 美元</span>、便宜線 <span class='num'>7.26 美元</span>、過熱線 <span class='num'>8.87 美元</span>。</li>
+<li>這個倍數沒有混入 2021 年泡沫年，也沒有因為今年營收暴衝就亂加倍數，屬於合理偏嚴格的定錨，壓測直接背書，不額外亂砍。</li>
+<li><strong class='leadin'>同業定錨反查：</strong>主要防詐對手 Forter 與 Signifyd 皆未上市，原報告沒有拿失真的上市同業硬套倍數，避免掉同業定錨扭曲的陷阱。</li>
+</ul>
+<li><strong class='leadin'>分母暗藏的兩大風險（為什麼不能因為換季就先幫它加價）：</strong></li>
+<ul class='sub-list'>
+<li>原報告提到，明年 3 月財報後分母換成 2027 年全年共識 <span class='num'>0.428 美元</span>，中樞會自動升到 <span class='num'>9.62 美元</span>。但要小心：2027 年每股盈餘年增 <span class='num'>48.6%</span> 的共識，建立在「新客戶熟了之後毛利率快速彈回 <span class='num'>50%</span> 以上、且 2027 年營業費用只照通膨微增」的樂觀假設上。</li>
+<li>公司至今完全沒給 2027 年財測，財務長在法說會明說要先看旺季與做完預算；如果明年 3 月開出的 2027 年毛利或費用不如預期，這個 <span class='num'>0.428 美元</span>的分母很容易被直接下修。</li>
+</ul>
+<li>不砍分母、光殺倍數會跌到哪裡（以現價 <span class='num'>10.06 美元</span>、未來十二個月 EPS <span class='num'>0.3586 美元</span>算）：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>跌回原過熱線 <span class='num'>24.73 倍</span>：</strong><span class='num'>8.87 美元</span>（跌 <span class='num'>11.9%</span>）。</li>
+<li><strong class='leadin'>跌回歷史中樞 <span class='num'>22.49 倍</span>：</strong><span class='num'>8.06 美元</span>（跌 <span class='num'>19.9%</span>）。</li>
+<li><strong class='leadin'>跌回 2025 年底 <span class='num'>21.52 倍</span>：</strong><span class='num'>7.72 美元</span>（跌 <span class='num'>23.3%</span>）。</li>
+<li><strong class='leadin'>市場對毛利起疑殺到 <span class='num'>20.0 倍</span>：</strong><span class='num'>7.17 美元</span>（跌 <span class='num'>28.7%</span>）。</li>
+<li><strong class='leadin'>殺到成長放緩折價 <span class='num'>18.0 倍</span>：</strong><span class='num'>6.45 美元</span>（跌 <span class='num'>35.8%</span>）。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1、<span class='badge tone-red'>未爆新地雷</span> 2026 營收暴衝吃到了「世界盃與預測市場」一次性大浪，明年面臨高基期反噬</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>今年 Q2～Q3 創下四年來最強成長，但裡頭混了四年一度的美加墨世界盃與美國期中選舉預測市場狂潮，2027 年沒有這些大賽事，成長隨時可能驟降。</div></div>
+<ul class='main-list detail-block'>
+<li>Q2 新聞稿直接點名，2026 年夏季密集的全球賽事（包含世界盃足球賽與 NBA 總決賽）推升了票務與數位金融的交易量；同期透過美國銀行轉帳系統（ACH）處理的交易金額暴增 <span class='num'>19 倍</span>。</li>
+<li>到了 Q3，數位金融帳單金額年增超過 <span class='num'>300%</span>，把單季營收推高 <span class='num'>41%</span>，但公司給的 Q4 營收財測季增只剩 <span class='num'>11%</span>（往年電商旺季 Q4 都季增 <span class='num'>19%</span>～<span class='num'>21%</span>），法說會上財務長也坦承數位金融與票務的季節性跟傳統網購不同。</li>
+<li>更關鍵的是，面對分析師追問預測市場（如被美國商品期貨交易委員會 CFTC 調查中的 Polymarket）占營收多少，執行長直接閃避不答；一旦賽事退燒或監管落地，高基期反噬會非常痛。</li>
+</ul>
+<div class='st-source'>出處：RSKD_2026-08-12_財報新聞稿.pdf p1；RSKD_2026-11-11_法說會逐字稿.pdf p6、p8～p9</div>
+<h3 class='st-subhead'>2、<span class='badge tone-red'>未爆新地雷</span> 帳上藏著 <span class='num'>2,865 萬美元</span>查稅準備與罰息，實付稅幾乎為零的紅利恐反轉</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司每季帳面虧錢卻都要認列 140～<span class='num'>180 萬美元</span>所得稅費用，真相是帳上累積了龐大的跨國查稅準備金與滯納金罰息，一旦以色列或美國稅局開查定案，將爆發一次性大額現金流出。</div></div>
+<ul class='main-list detail-block'>
+<li>20-F 附註揭露，資產負債表上「其他非流動負債」在 2025 年底高達 <span class='num'>2,614.5 萬美元</span>（2026 年 9 月底已進一步膨脹至 <span class='num'>2,864.5 萬美元</span>），裡頭 <span class='num'>100%</span> 全是「其他稅務負債」。</li>
+<li><strong class='leadin'>拆開內容：</strong>截至 2025 年底包含 <span class='num'>2,095.4 萬美元</span>的「不確定稅務部位（報稅立場有爭議、先提列防被追稅的準備金）」與 <span class='num'>510 萬美元</span>的累積罰款與利息（一年內罰息就暴增 <span class='num'>220 萬美元</span>）。</li>
+<li>公司 2025 全年實際掏現金繳的所得稅只有 <span class='num'>21 萬美元</span>（2024 年 4.1 萬、2023 年 0 元），讓自由現金流看起來很漂亮；但以色列 2021 年起、美國 2022 年起的稅務年度全都在核課期內，這顆 <span class='num'>2,865 萬美元</span>的未爆彈約占公司淨現金的 <span class='num'>12%</span>。</li>
+</ul>
+<div class='st-source'>出處：RSKD_2026-03-06_20-F.pdf p183、p192～p196；RSKD_2026-11-11_財報新聞稿.pdf p11</div>
+<h3 class='st-subhead'>3、<span class='badge tone-amber'>已知硬傷／已部分反映</span> B 股九個月腰斬、大股東 General Atlantic 董事辭任，籌碼集體逢高獲利了結</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>原報告只看到高管照計畫賣股，但把資產負債表與 6-K 連起來看，真正的大賣壓是早期創投大股東趁股價翻倍大舉撤退，而公司自己也幾乎停止回購護盤。</div></div>
+<ul class='main-list detail-block'>
+<li>具有 <span class='num'>10 倍</span>投票權的 B 股，從 2025 年底的 <span class='num'>4,412 萬股</span>，到 2026 年 9 月底暴減至 <span class='num'>2,106 萬股</span>（少了 <span class='num'>2,306 萬股</span>，直接砍半 <span class='num'>－52.3%</span>），代表大量早期大股東把 B 股轉成 A 股賣出或變現。</li>
+<li>2026 年 11 月 5 日（就在 Q3 財報公布前六天），董事 Tanzeen Syed 辭任；翻查 20-F 大股東名冊，他正是原本握有 <span class='num'>20.5%</span> 投票權的最大機構股東 General Atlantic（美國大型私募股權基金）的董事總經理。</li>
+<li>同期（11 月中到 12 月中），另一家創投 Qumra 的代表董事 Shachar 沒照預排計畫直接賣股約 <span class='num'>456 萬美元</span>，加上執行長等高管持續套現；反觀公司 Q3 庫藏股買回驟降至僅 <span class='num'>228 萬美元</span>（Q2 曾狂買 <span class='num'>6,390 萬美元</span>），並改口稱要留現金做「併購」，過去沒做過大型併購卻在高檔喊併購，往往是資本配置風險的起點。</li>
+</ul>
+<div class='st-source'>出處：RSKD_2026-03-06_20-F.pdf p121；RSKD_2026-11-11_財報新聞稿.pdf p11、p13；RSKD_2026-11-12_6-K董事辭任.pdf p2</div>
+<h3 class='st-subhead'>4、<span class='badge tone-amber'>已知硬傷／已部分反映</span> 以色列總部匯率升值與 <span class='num'>5,890 萬美元</span>剛性雲端保底承諾</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司主要研發與營運基地在以色列，當以色列謝克爾升值時，營業費用會直接膨脹，加上簽了不可取消的雲端機房保底合約，萬一營收降速，獲利會被雙面夾殺。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年前九個月，以色列謝克爾升值讓公司非會計準則營業費用多出 <span class='num'>932 萬美元</span>（Q3 單季多出 <span class='num'>224.5 萬美元</span>），而外匯避險收益卻從去年同期的 255 萬縮水到 <span class='num'>88.3 萬美元</span>。</li>
+<li>截至 2025 年底，公司簽有 <span class='num'>5,894 萬美元</span>的不可取消採購承諾（主要是第三方資料中心雲端託管），其中 2026 年到期 3,001 萬、2027 年到期 2,801 萬，這是一塊不管訂單多寡都得付的剛性成本。</li>
+</ul>
+<div class='st-source'>出處：RSKD_2026-11-11_財報新聞稿.pdf p17；RSKD_2026-03-06_20-F.pdf p92、p185</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣</span></h3>
+<h3 class='st-subhead'>1、股票酬勞（SBC）絕對金額正在結構性下降，裡頭包含 CEO 至今一股沒領到的天價門檻獎酬</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>雖然扣掉股票酬勞後獲利很薄，但這筆費用並不是越滾越大，而是正在明顯縮水，而且有一塊只是「看得到吃不到」的帳面攤提。</div></div>
+<ul class='main-list detail-block'>
+<li>20-F 附註載明，執行長 Eido Gal 在 2021 年上市時獲配 <span class='num'>399.3 萬股</span>多年期獎酬，必須股價連續 60 個交易日達到 <span class='num'>26.67 美元</span>到 <span class='num'>106.67 美元</span>才能分批領取，至今 1 股都沒達標；該獎酬採加速攤提，帳面費用已從 2023 年 860 萬、2024 年 700 萬降至 2025 年 <span class='num'>520 萬美元</span>。</li>
+<li>加上 2025 年底全公司未認列限制型股票餘額為 <span class='num'>6,200 萬美元</span>（未來 2.8 年攤完，平均每年約 2,214 萬），2026 Q3 單季股票酬勞已年減 <span class='num'>25.3%</span> 至 <span class='num'>967.6 萬美元</span>（占營收比率從去年同季 <span class='num'>15.8%</span> 降到 <span class='num'>8.4%</span>）。</li>
+</ul>
+<div class='st-source'>出處：RSKD_2026-03-06_20-F.pdf p189；RSKD_2026-11-11_財報新聞稿.pdf p12、p18</div>
+<h3 class='st-subhead'>2、帳上零負債且現金充沛，低檔激進回購確實替留下的股東賺到價差</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>就算發生極端景氣反轉，公司也沒有倒債危機，且過去兩年在 4～<span class='num'>5 美元</span>狂買庫藏股，以現價來看確實做對了資本配置。</div></div>
+<ul class='main-list detail-block'>
+<li>截至 2026 年 9 月底，公司手握現金、定存與短期投資共 <span class='num'>2.349 億美元</span>，金融借款為 0；即使扣除全部租賃負債 2,174 萬與前述非流動稅務負債 2,865 萬，每股仍有約 <span class='num'>1.38 美元</span>的紮實淨現金底氣。</li>
+</ul>
+<div class='st-source'>出處：RSKD_2026-11-11_財報新聞稿.pdf p2、p11</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'>1、新增營收的「邊際毛利率」暴跌至 <span class='num'>24.5%</span>，新業務含金量大幅縮水【結構性警訊，需看 Q4 驗證】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>Q3 營收比去年同季多做 <span class='num'>3,332 萬美元</span>，但多留下來的毛利只有 <span class='num'>817 萬美元</span>，等於每多做 100 元生意，有 75.5 元全拿去賠盜刷與付成本了。</div></div>
+<ul class='main-list detail-block'>
+<li>Q3 帳面邊際毛利率（新增毛利 821.4 萬 ÷ 新增營收 3,331.9 萬）僅 <span class='num'>24.65%</span>，調整後邊際毛利率僅 <span class='num'>24.51%</span>，對比去年同季整體毛利率 <span class='num'>50.16%</span> 直接腰斬。</li>
+<li>拉長看前九個月，新增營收 <span class='num'>5,683 萬美元</span>的調整後邊際毛利率也只有 <span class='num'>32.46%</span>（去年同期整體為 <span class='num'>50.14%</span>）。</li>
+<li>管理層說新客戶剛上線盜刷本來就比較多、熟了會改善，這確實可能是「成長期過渡現象」，但在實際看到毛利率止跌回升到 <span class='num'>50%</span> 以上之前，絕不能當成理所當然。</li>
+</ul>
+<div class='st-source'>出處：RSKD_2026-11-11_財報新聞稿.pdf p12、p15</div>
+<h3 class='st-subhead'><strong class='leadin'>2、自由現金流（FCF）灌水嚴重：</strong>Q3 近六成靠「晚付帳款」撐出來，扣完股票酬勞近十二個月仍微負【部分過渡、部分結構性】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司大肆宣傳 Q3 自由現金流 <span class='num'>1,518 萬美元</span>創歷史新高，但掀開底稿，裡面有 933 萬是「先記帳還沒付現金的應計費用與薪資」，而且還沒算員工股票酬勞的真實稀釋代價。</div></div>
+<ul class='main-list detail-block'>
+<li>Q3 營業現金流 <span class='num'>1,585 萬美元</span>中，應計費用及其他負債貢獻 ＋546.8 萬、應計薪酬貢獻 ＋386.2 萬，兩項合計 <span class='num'>933 萬美元</span>，占單季營業現金流高達 <span class='num'>58.9%</span>。</li>
+<li>前九個月資產負債表上「應計費用及其他流動負債」從 1,247 萬暴增 <span class='num'>77.9%</span> 到 <span class='num'>2,218 萬美元</span>，單這一項就替前九個月貢獻了 <span class='num'>1,224 萬美元</span>現金流（占營業現金流 <span class='num'>31.6%</span>）；加上應收帳款收現 679 萬，兩項營運資金就占了前九個月營業現金流近半（<span class='num'>49.1%</span>）。</li>
+<li>此外，公司把替員工代繳股票稅的 <span class='num'>665 萬美元</span>（前九個月）藏在籌資現金流裡；若以近十二個月自由現金流 <span class='num'>4,784 萬美元</span>，扣除稅後利息收入 <span class='num'>729 萬美元</span>與股票酬勞 <span class='num'>4,254 萬美元</span>（注意：不重複同時扣除代繳稅），真實本業股東現金流為 <span class='num'>－198 萬美元</span>，實質上才剛摸到損益兩平邊緣。</li>
+</ul>
+<div class='st-source'>出處：RSKD_2026-11-11_財報新聞稿.pdf p11、p13、p17</div>
+<h3 class='st-subhead'><strong class='leadin'>3、庫藏股回購真實效率：</strong>每「淨消滅 1 股」真實代價 <span class='num'>7.60 美元</span>，比帳面買回均價貴 <span class='num'>54%</span>【結構性稀釋】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司標榜低檔大買庫藏股，但因為一邊買回、一邊發股票酬勞給員工，過去近三年花掉 <span class='num'>3.41 億美元</span>買回 <span class='num'>6,934 萬股</span>，實際上總股數只淨減少 <span class='num'>4,495 萬股</span>，超過三分之一的買回銀彈被員工新發股吃掉。</div></div>
+<ul class='main-list detail-block'>
+<li>2023 年底至 2026 年 9 月底，公司累計買回 <span class='num'>6,934 萬股</span>、花費 <span class='num'>3.414 億美元</span>，帳面買回均價僅 <span class='num'>4.92 美元</span>。</li>
+<li>但扣除員工認股與限制型股票歸屬後，流通總股數從 <span class='num'>1.786 億</span>股淨減至 <span class='num'>1.336 億</span>股（淨消滅 <span class='num'>4,495 萬股</span>，減幅 <span class='num'>25.2%</span>），換算「每淨消滅 1 股」的真實買回成本高達 <span class='num'>7.60 美元</span>（若計入 2025～2026 前九月為減少稀釋付出的 1,615 萬代繳員工稅，真實成本為 <span class='num'>7.96 美元</span>）。</li>
+<li>客觀而言，以現價 <span class='num'>10.06 美元</span>來看，過去花 7.60～<span class='num'>7.96 美元</span>淨消滅股份仍算划算；但隨著 Q3 幾乎停止回購，總股數單季立刻反彈 ＋<span class='num'>1.2%</span>，未來稀釋壓力會重新浮現。</li>
+</ul>
+<div class='st-source'>出處：RSKD_2026-03-06_20-F.pdf p155、p159、p162；RSKD_2026-11-11_財報新聞稿.pdf p11、p13</div>
+<h3 class='st-subhead'>4、GAAP 與 Non-GAAP 獲利鴻溝依然巨大，調整後 EPS 靠利息與業外撐住一部分【結構性特徵】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司 2026 年前九個月帳面仍虧損 <span class='num'>1,485 萬美元</span>（每股虧 <span class='num'>0.11 美元</span>），調整後淨利 <span class='num'>1,920 萬美元</span>有 <span class='num'>3,103 萬美元</span>靠排除股票酬勞轉正；且隨現金拿去買回，利息收入已比去年同期大減 <span class='num'>40%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>Q3 帳面本業其實還虧損 <span class='num'>249.4 萬美元</span>，靠 191.7 萬利息收入與 70.8 萬匯兌等業外收入才讓稅前勉強小賺 13.1 萬；若照近十二個月扣完股票酬勞後的實質每股盈餘 <span class='num'>0.055 美元</span>算，現價實質本益比高達 <span class='num'>181 倍</span>。</li>
+</ul>
+<div class='st-source'>出處：RSKD_2026-11-11_財報新聞稿.pdf p12、p18</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <p class='lead-para'><strong class='leadin'>檢驗原報告的最傷情境：</strong>Claude 把最傷設在「2027 年 EPS 砍到 <span class='num'>0.36 美元</span> × <span class='num'>21.52 倍</span> ＝ <span class='num'>7.75 美元</span>（跌 <span class='num'>23%</span>）」。這個設定明顯太溫柔了！原因是它只假設倍數回到 2025 年底的 <span class='num'>21.52 倍</span>，卻沒考慮到：一旦 2026 Q4 毛利踩雷且 2027 年成長驟降，市場根本不會給它 <span class='num'>21.5 倍</span>，而是會殺破 <span class='num'>20 倍</span>甚至回到過去四年常態的 1.1～<span class='num'>1.2 倍</span>企業價值營收比。</p>
+<p class='lead-para'><strong class='leadin'>歷史真實跌幅對照：</strong></p>
+<ul class='main-list detail-block'>
+<li>2021 年上市高點 <span class='num'>36.92 美元</span>，在 2022～2023 年成長放緩與虧損期一路崩跌到 <span class='num'>3.48 美元</span>（累計暴跌 <span class='num'>90.6%</span>）。</li>
+<li>2024～2025 年因大客戶 Wayfair 解約導致營收年增率掉回 <span class='num'>5.2%</span>，股價從 <span class='num'>6.64 美元</span>回落到 <span class='num'>3.94 美元</span>（波段跌幅 <span class='num'>40.7%</span>）。</li>
+<li>目前現價 <span class='num'>10.06 美元</span>離 52 週高點 <span class='num'>11.13 美元</span>僅跌 <span class='num'>9.6%</span>，幾乎還站在山頂上，以下三層跌幅皆以現價 <span class='num'>10.06 美元</span>為基準重算：</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>1、中度反轉：</strong><span class='num'>7.20 美元</span>（跌 <span class='num'>28.4%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算式：</strong>2027 年調整後 EPS 下修至 <span class='num'>0.36 美元</span>（華爾街最低預估）× <span class='num'>20.0 倍</span>本益比。</li>
+<li><strong class='leadin'>觸發條件：</strong>2026 Q4 毛利率反彈不如預期（停在 <span class='num'>46%</span>～<span class='num'>48%</span>），2027 年財測顯示世界盃後成長放緩，市場把倍數小幅打折到略低於 2025 年底的水準。這是最容易發生的正常修正劇本。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2、標準循環修正：</strong><span class='num'>5.40 美元</span>（跌 <span class='num'>46.3%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算式：</strong>2027 年調整後 EPS 砍至 <span class='num'>0.30 美元</span> × <span class='num'>18.0 倍</span>本益比（換算企業價值營收比約 <span class='num'>1.10 倍</span>，剛好回到 2022～2025 年歷史中位數 <span class='num'>1.17 倍</span>附近）。</li>
+<li><strong class='leadin'>觸發條件：</strong>數位金融新客戶受 CFTC 監管限縮或流量退潮，2027 年營收成長跌回高個位數（約 <span class='num'>7%</span>），同時以色列幣升值與毛利率卡在 <span class='num'>45%</span> 壓抑獲利，市場收回今年給的成長股溢價。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3、戴維斯雙殺（極端尾部風險）：</strong><span class='num'>3.60 美元</span>（跌 <span class='num'>64.2%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算式：</strong>2027 年調整後 EPS 縮回 <span class='num'>0.24 美元</span> × <span class='num'>15.0 倍</span>本益比（對應 2023～2025 年歷史低點 3.48～<span class='num'>3.94 美元</span>區間）。</li>
+<li><strong class='leadin'>觸發條件：</strong>預測市場大客戶遭監管重擊，或再度流失前五大客戶（重演 Wayfair 事件），同時公司動用現金做了一筆高價踩雷併購，耗損淨現金保護墊（目前扣租賃與稅負後每股淨現金約 <span class='num'>1.38 美元</span>，若無併購踩雷，3.60～<span class='num'>4.00 美元</span>會有極強現金底支撐）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>現在買不買（賠率與倉位態度）：</strong></li>
+<ul class='sub-list'>
+<li>現價 <span class='num'>10.06 美元</span>往上到過熱賣出區（10.50～<span class='num'>11.50 美元</span>）僅剩 ＋<span class='num'>4%</span>～＋<span class='num'>14%</span> 空間，往下中度反轉卻要承擔 <span class='num'>－28.4%</span> 風險，標準修正更達 <span class='num'>－46.3%</span>，屬於「賺小錢、賠大錢」的追高位置。</li>
+<li><strong class='leadin'>操作態度：</strong>【等正常回檔小試】。現在完全不追單，空手者設好鬧鐘等拉回；若已持有者，<span class='num'>10.50 美元</span>以上應逢高分批減碼鎖利。</li>
+</ul>
+<li><strong class='leadin'>壓測後的雙軌進場區（嚴守：</strong>恐慌加碼 ＜ 壓測試單 ≦ 壓測中樞 ＜ 過熱賣）：</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1、可觸及的試單區（正常震盪買得到）：</strong>7.25 ～ <span class='num'>8.00 美元</span>（較現價回檔 <span class='num'>－20.5%</span> ～ <span class='num'>－27.9%</span>）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>白話推導：</strong>對應未來十二個月調整後本益比 20.2 ～ <span class='num'>22.3 倍</span>，正好落在 Claude 的合理偏便宜區（7.26～<span class='num'>8.07 美元</span>）與壓測中樞 <span class='num'>8.07 美元</span>下方，也接近財報大漲前的起漲平台（11 月財報前一日收盤為 <span class='num'>8.48 美元</span>）。</li>
+<li><strong class='leadin'>建議倉位：</strong>目標倉位的 1/4～1/3（小倉試單），進場後完全靠下方早期紅線做紀律停損，絕不凹單。</li>
+<li><strong class='leadin'>遠距試單防踏空說明：</strong>試單區上緣 <span class='num'>8.00 美元</span>比現價低 <span class='num'>20.5%</span>，落差主因是現價本身已經比基本面中樞過熱 <span class='num'>25%</span>。為了避免股價一路不回頭而乾等，設下明確防踏空出口：若 2027 年 3 月初 Q4 財報交出「調整後毛利率站回 <span class='num'>51.5%</span> 以上＋2027 年營收財測中值超過 <span class='num'>4.95 億美元</span>＋推算 2027 年調整後 EPS 站上 <span class='num'>0.45 美元</span>以上」，換季後基本面中樞將自然上移至 9.60～<span class='num'>10.10 美元</span>附近，屆時再依新分母上調試單區進場。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>2、極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>5.40 ～ <span class='num'>6.20 美元</span>（較現價回檔 <span class='num'>－38.4%</span> ～ <span class='num'>－46.3%</span>）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>白話推導：</strong>對應標準循環修正價位（<span class='num'>5.40 美元</span>）與 1.1～<span class='num'>1.35 倍</span>企業價值營收比，等於市場已經提前把 2027 年成長驟降算進去，且距離每股淨現金保護底不遠，安全邊際足夠才適合分批加碼（不當成首次進場前提）。</li>
+<li><strong class='leadin'>兩種賣出時機：</strong></li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1、賺錢賣（過熱分批出場區）：</strong>10.50 ～ <span class='num'>11.50 美元</span></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>白話推導：</strong>對應華爾街目標價中位數 <span class='num'>10.50 美元</span>、2027 年預估本益比 24.5 ～ <span class='num'>26.9 倍</span>（已高於公司正常年份最高 <span class='num'>23.45 倍</span>），也貼近 52 週前高 <span class='num'>11.13 美元</span>，屬於大股東與高管正在套現的壓力區，到達應分批獲利了結。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>2、認錯／避險賣（早期先跑紅線，中線就減碼或走人，不等股價跌爛）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>紅線一（隨時／美國監管與 6-K 公告）：</strong>美國商品期貨交易委員會（CFTC）對預測市場（如 Polymarket）祭出禁令或重大裁罰，或公司宣布動用超過 <span class='num'>1 億美元</span>現金／大量發股進行非核心高價併購 → 直接減碼或清倉。</li>
+<li><strong class='leadin'>紅線二（2027-03-03 前後・Q4 財報）：</strong>Q4 調整後毛利低於 <span class='num'>6,408 萬美元</span>（調整後毛利率低於 <span class='num'>50%</span>），或 Q4 營收低於 <span class='num'>1.249 億美元</span> → 代表新客戶「熟了會變賺錢」的劇本跳票，立刻先跑。</li>
+<li><strong class='leadin'>紅線三（2027-03-03 前後・2027 全年財測）：</strong>公司給出的 2027 年營收財測中值低於 <span class='num'>4.70 億美元</span>（年增不到 <span class='num'>10%</span>），或 2027 年調整後營業費用受以色列匯率影響失控、導致調整後 EBITDA 率停滯在 <span class='num'>10%</span> 以下 → 下修分母與倍數，減碼退場。</li>
+<li><strong class='leadin'>紅線四（2027 年 3 月初・2026 年報 20-F）：</strong>2026 全年賠款占帳單比例（CTB）惡化超過 <span class='num'>45%</span>（2025 年為 <span class='num'>42%</span>）、淨金額留存率（NDR）跌破 <span class='num'>100%</span>、前五大客戶占比飆破 <span class='num'>38%</span>，或遭以色列／美國稅局正式立案追稅 → 結構轉壞，果斷停損。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>驗算紀錄：</strong>已用程式重算，共 9 條，修正 0 處（原報告核心算式正確，壓測補強邊際毛利、FCF 應計水分、淨消滅股數真實成本與三層真實跌幅）。</p>
+            </article>
+            
+            <article id="stress-sec-6" class="panel-card content-panel">
+              <h2>【Gemini 壓測審稿回饋：RSKD（2026-12-12）】</h2>
+              <p class='lead-para'>本次跨模型查核確認原第 4 階段合理價算式與輕量流程均嚴謹正確，以下 3 點高性價比發現供 Claude 專案直接補齊疑問檔與追蹤清單（不需把壓測深挖全塞回快速看懂，避免拖慢速度）：</p>
+<h3 class='st-subhead'><strong class='leadin'>1、直接解開待查疑問第 19 題（稅費異常）與第 22 題部分細節：</strong></h3>
+<ul class='main-list detail-block'>
+<li>翻查 RSKD_2026-03-06_20-F.pdf 第 183、192～196 頁確認：資產負債表「Other liabilities, noncurrent」（2025 年底 2,614.5 萬、2026 Q3 升至 <span class='num'>2,864.5 萬美元</span>）<span class='num'>100%</span> 為其他稅務負債，主因是帳上累積了 <span class='num'>2,095.4 萬美元</span>不確定稅務部位（Uncertain Tax Positions）與 <span class='num'>510 萬美元</span>罰款利息（公司把罰息計入所得稅費用），這就是帳面虧損卻每季認列約 140～180 萬稅費的真相；同時 2025 全年實付現金稅僅 <span class='num'>21 萬美元</span>。</li>
+<li>20-F 第 189 頁已揭露 2025 年底未認列 RSU 股票酬勞餘額為 <span class='num'>6,200 萬美元</span>（加權平均攤銷 2.8 年），且執行長 2021 年獲配的 <span class='num'>399.3 萬股</span>多年期獎酬歸屬門檻高達 26.67～<span class='num'>106.67 美元</span>、至今未領且加速攤提費用逐年遞減（2023 年 860 萬 → 2025 年 520 萬），可先註記於疑問第 22 題。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2、高性價比通用盲點（2026 賽事一次性順風＋B 股腰斬與創投董事退場）：</strong></h3>
+<ul class='main-list detail-block'>
+<li>RSKD_2026-08-12_財報新聞稿.pdf 第 1 頁明載「World Cup and NBA Finals」推升票務與數位金融量能，2027 年無世界盃存在高基期風險。</li>
+<li>20-F 第 121 頁顯示 2026-11-05 辭任的董事 Tanzeen Syed 正是持股 <span class='num'>20.5%</span> 投票權的大股東 General Atlantic 代表；對照 2026 前九個月 Class B 股數從 4,412 萬腰斬至 2,106 萬（<span class='num'>－52.3%</span>），建議將「大股東退場／B 股轉換減持」納入籌碼追蹤。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3、建議補入追蹤清單之現有追蹤延伸：</strong></h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>事件名稱：</strong>2026 世界盃與選舉後的高基期檢驗＋<span class='num'>2,865 萬美元</span>查稅準備金</li>
+<li><strong class='leadin'>現況：</strong>2026 Q2～Q3 受惠世界盃與數位金融暴衝，2027 年無大型國際賽事；另非流動稅務負債已增至 <span class='num'>2,864.5 萬美元</span>（以色列 2021 起、美國 2022 起仍在核課期）。</li>
+<li><strong class='leadin'>牽涉：</strong>2027 年營收成長續航力、帳上淨現金保護墊與一次性現金稅流出風險。</li>
+<li><strong class='leadin'>影響：</strong>合理價（分母與安全邊際）。</li>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_RSKD_qa_v2';
+  const TOTAL_QA = 22;
+  const TICKER = 'RSKD';
+  const VAL_META = {"current": 10.06, "cheap": 7.26, "mid": 8.07, "hot": 8.87, "label": "過熱", "note": "中樞採 2024、2025 年底預估本益比中位數 22.49 倍（分母調整後 EPS $0.359）；若扣掉占營收 10.6% 的股票酬勞，分母降至 $0.055，現價高達 181 倍", "scenarios": [{"name": "最傷情境 (21.52x)", "price": "$7.75", "diff": "-23.0%", "tone": "red"}, {"name": "合理中樞 (22.49x)", "price": "$8.07", "diff": "-19.8%", "tone": "blue"}, {"name": "換季後中樞 (2027E)", "price": "$9.62", "diff": "-4.4%", "tone": "amber"}, {"name": "華爾街目標中位", "price": "$10.50", "diff": "+4.4%", "tone": "green"}, {"name": "最好情境 (23.45x)", "price": "$11.02", "diff": "+9.6%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 10.06, "panic_low": 5.4, "panic_high": 6.2, "entry_low": 7.25, "entry_high": 8.0, "mid": 8.07, "sell_low": 10.5, "sell_high": 11.5};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
