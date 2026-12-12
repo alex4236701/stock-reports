@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>OUST 投資研究閱讀儀表板｜Ouster, Inc.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="AEHR.html" >AEHR — Aehr Test Systems</option><option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="APP.html" >APP — AppLovin Corporation</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="KLAC.html" >KLAC — KLA Corporation</option><option value="LITE.html" >LITE — Lumentum Holdings Inc.</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="ONTO.html" >ONTO — Onto Innovation Inc.</option><option value="OUST.html" selected>OUST — Ouster, Inc.</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="RKLB.html" >RKLB — Rocket Lab Corporation</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" >SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">OUST</span>
+        <span class="co-name">Ouster, Inc.</span>
+        <span class="badge tone-red" id="hdrZoneBadge">過熱區</span>
+        <span class="co-sub">美國製數位光達與立體相機感測器廠｜2026-12-12（壓測＋重算合理價）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (10)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (32)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">基準股價（12/11 收盤）</div>
+          <div class="kpi-val">$27.84</div>
+          <div class="kpi-sub">離高點 $62.52 跌 55.5%｜比過熱線貴 16.3%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">$5,933 萬</div>
+          <div class="kpi-sub">年增 50.1%｜扣併購約 +36.4%，光達僅 7,300 顆</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">毛利率（帳面 / 扣權利金硬體）</div>
+          <div class="kpi-val">42.6% / 39.2%</div>
+          <div class="kpi-sub">調整後硬體毛利率 43.5%（年減 3.9 個百分點）</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">單季自由現金流</div>
+          <div class="kpi-val">-$3,502 萬</div>
+          <div class="kpi-sub">前九月燒 $6,027 萬｜商業應收單季暴增 +92.3%</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">現金與短期投資（零借款）</div>
+          <div class="kpi-val">$4.20 億</div>
+          <div class="kpi-sub">淨現金 $4.04 億（每股 $5.54）｜一年股數增 21.7%</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">預估企業價值營收比（EV/Sales）</div>
+          <div class="kpi-val">5.76 倍</div>
+          <div class="kpi-sub">分母 $2.83 億｜高於 2022–2025 每個年底</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$27.84</span>
+            <span class="badge tone-amber" id="valZoneBadge">過熱區</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $27.84</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $16.50</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$20.22</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $23.94</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:97.6%">
+          <div class="pin-tag" id="valCurPinTag">現價 $27.84</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:20.4%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:50.6%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:29.0%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:20.4%">$16.50</div>
+        <div class="ruler-tick mid-tick" style="left:45.7%">▲ 中樞 $20.22</div>
+        <div class="ruler-tick" style="left:71.0%">$23.94</div>
+      </div>
+      <div class='val-note'>中樞採併購 Velodyne 後 2024–2025 年底中位數 3.79 倍；若營收只做到預估七五折，中樞降至 $16.55</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">極端對標禾賽 (1.75x)</div>
+              <div class="sc-price">$12.30</div>
+              <div class="sc-diff">-55.8%</div>
+            </div>
+            
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (2.22–2.83x)</div>
+              <div class="sc-price">$13.54–15.74</div>
+              <div class="sc-diff">-43.5%~-51.4%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (3.79x)</div>
+              <div class="sc-price">$20.22</div>
+              <div class="sc-diff">-27.4%</div>
+            </div>
+            
+            <div class="sc-item tone-amber">
+              <div class="sc-name">最好情境 (4.75x)</div>
+              <div class="sc-price">$25.18</div>
+              <div class="sc-diff">-9.6%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$51.50</div>
+              <div class="sc-diff">+85.0%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（現價賠率極差嚴禁追高；等回測 $17.00–$19.50 再 1/4 倉試單）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-11 收盤 $27.84｜已自 6 月高點 $62.52 回檔 55.5%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$13–$15.5</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$17–$19.5</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$19.50</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$25–$28+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:88.0%">
+          <div class="pin-tag" id="stCurPinTag">現價 $27.84</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:8.4%"></div>
+          <div class="r-zone r-panic" style="width:13.4%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:8.1%"></div>
+          <div class="r-zone r-cheap" style="width:13.4%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:29.5%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:27.2%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:15.1%">$13–15.5</div>
+        <div class="ruler-tick green-tick" style="left:36.6%">$17–19.5</div>
+        <div class="ruler-tick red-tick" style="left:72.8%">$25+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:43.3%">▲ 中樞 $19.50</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$13.00 – $15.50</div>
+          <div class="az-sub">2.05–2.72x｜恐慌撿屍備案（-44%~-53%），逼近禾賽成長換算價</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$17.00 – $19.50</div>
+          <div class="az-sub">3.12–3.79x｜限 1/4 倉位試單（-30%~-39%），嚴守四條紅線</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$19.50</div>
+          <div class="az-sub">3.79x｜計入 1 年必發稀釋股數 7,572 萬股（原 $20.22）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$25.00 – $28.00</div>
+          <div class="az-sub">5.26–6.07x｜高於過熱線與最好情境，持有者應分批獲利了結</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$15.17</strong>
+          <span class="crash-diff">現價 -45.5%（距高點 -75.7%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$12.39</strong>
+          <span class="crash-diff">現價 -55.5%（距高點 -80.2%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$9.19</strong>
+          <span class="crash-diff">現價 -67.0%（距高點 -85.3%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>扣除授權未開票款後，已開票商業應收帳款單季暴增 <span class='num'>+92.3%</span>（收款天數拉長至 <span class='num'>60 天</span>），前兩大客戶卡住近半應收。</li><li>不可取消採購承諾九個月暴增 <span class='num'>+64.6%</span> 至 <span class='num'>$5,020 萬</span>美元，原物料存貨暴增近 <span class='num'>4 倍</span>，重押 Rev8 產能已無退路。</li><li>新增硬體營收邊際毛利率僅剩 <span class='num'>34.3%</span>（遠低於舊業務 <span class='num'>47.4%</span>），且帳上未認列股票報酬高達 <span class='num'>$9,080 萬</span>美元。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>美國製政策護城河明確：兩大中國對手禾賽與速騰皆在美國國防部 1260H 名單上，美國國防部及聯邦交通工程（BABA）僅剩 Ouster 可賣，2027 年 6 月底起承包商也全面禁用名單產品。</li><li>虧損率持續收斂且費用控管佳：帳面營業虧損率從 2024 年 <span class='num'>-93.8%</span> 降至 2026 前三季 <span class='num'>-36.0%</span>，第三季調整後營業費用僅年增 <span class='num'>15.3%</span>（遠低於營收 <span class='num'>+50.1%</span>），分析師預估 2027 年調整後 EPS 轉正。</li><li>現金充沛且無借款壓力：帳上現金與短期投資約 <span class='num'>4.20 億美元</span>（<span class='num'>95%</span> 位於美國本土）、零借款，照目前燒錢速度可撐多年，管理層稱短期不需再籌資。</li><li>新產品線放量潛力：彩色光達 Rev8 手握數千顆訂單（Benchmark 產能目標 2027 年底達年產 10 萬顆以上），Stereolabs 立體相機單季出貨破 20,000 台且持續季增。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>光達本業停滯且單價承壓：第三季光達出貨僅約 7,300 顆（季減約兩成、年持平），成長主要靠併購相機與權利金；扣權利金後調整後硬體毛利率年減 <span class='num'>3.9 個百分點</span>至 <span class='num'>43.5%</span>。</li><li>現金消耗加速與應收異常：單季自由現金流 <span class='num'>-$3,502 萬</span>美元，應收帳款單季暴增 <span class='num'>+77.7%</span> 至 <span class='num'>$3,927 萬</span>（收款天數由 <span class='num'>37 天</span>拉長至 <span class='num'>60 天</span>），且 2023 年老合約僅剩 <span class='num'>$90 萬</span>待認列。</li><li>嚴重股權稀釋與高額股票酬勞：一年內流通股數大增 <span class='num'>21.65%</span>，第三季股票酬勞占營收高達 <span class='num'>19.4%</span>，尚未認列總額達 <span class='num'>$9,080 萬</span>美元，每年持續稀釋股東權益。</li><li>中國對手規模與價格碾壓且估值過熱：禾賽已獲利且單季機器人光達出貨為 Ouster <span class='num'>12.5 倍</span>，估值僅 <span class='num'>1.75 倍</span>營收；Ouster 現價 <span class='num'>5.76 倍</span>連最好情境（<span class='num'>$25.18</span>）都比現價低。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2027-01-05</div><div class="tl-event">美國貿易代表署（USTR）對泰國 301 關稅新提案收意見截止</div></div><div class="tl-item"><div class="tl-date">2027-01-25</div><div class="tl-event">泰國 301 關稅（最高 18%）聽證會</div></div><div class="tl-item"><div class="tl-date">2027-03-02</div><div class="tl-event">Ouster 2026 Q4 財報與 2027 Q1 財測指引（估，關鍵驗證點）</div></div><div class="tl-item"><div class="tl-date">2027-03-11</div><div class="tl-event">泰國 301 關稅最晚決定期限（泰媒估）</div></div><div class="tl-item"><div class="tl-date">2027-03-23</div><div class="tl-event">禾賽 2026 全年財報（估）；約 03-25 速騰全年業績（估）</div></div><div class="tl-item"><div class="tl-date">2027-06-30</div><div class="tl-event">美國國防部全面禁止承包商新簽／續簽含 1260H 名單產品合約</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>OUST 營收長得快，但成長靠併購來的相機，光達本身沒多賣，過去缺的錢靠一直發新股補。好事：第三季營收年增 <span class='num'>50%</span>，帳上約 <span class='num'>4.2 億美元</span>現金、零借款，照第三季的燒錢速度約可撐三年。壞事：光達只賣出 7,000 多顆，和一年前差不多；一年內股數多了 <span class='num'>21.65%</span>，產品毛利率一年掉了 <span class='num'>2.9 個百分點</span>；泰國代工的關稅，美國又提案拉到最高 <span class='num'>18%</span>，還沒定案。12 月 4 日股價反彈到 <span class='num'>31.49 美元</span>，沒找到公司自己的消息。所以之後算合理價時，不該給太高的「股價對營收」倍數。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這次比禾賽（HSAI）和速騰聚創（美國沒上市，在香港上市），兩家都跟 Ouster 搶工業和機器人用的光達。Ouster 最大的贏點是「美國製」，數量、成長和賺錢都輸。好事：兩家都在美國國防部的中國軍方企業名單上，美國國防生意進不來；但名單沒擋住速騰在海外賣。壞事：2026 年第三季機器人光達禾賽賣 91,618 顆、速騰 14.52 萬顆，Ouster 全部光達只有 7,000 多顆。禾賽已經賺錢，研發是 Ouster 兩倍，還宣布買回 <span class='num'>1 億美元</span>股票。第四階段（算合理價）能給比對手高的估值，只因為「政策保護」，不是因為成長或獲利。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Ouster（做光達的美國公司）第三季營收比預期好，但光達本身少賣了，現金也燒得比上一季快一倍多。好事：營收 <span class='num'>5,933 萬美元</span>，比公司自己預估的上限多約 180 萬。壞事：光達只出貨約 7,300 顆，比上一季少約兩成，Rev8（新一代光達）只交了幾百顆，比公司 8 月說的慢。也是壞事：比公司預估中間值多出來的錢，約六成是專利權利金；硬體毛利率一年掉約 <span class='num'>4 個百分點</span>，應收帳款一季多近八成。這些讓第四階段（算合理價）不該假設毛利率往上，合理價不該抓太高。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Ouster 還在過熱區，三個價位只小幅上調。第一，股價三週漲 <span class='num'>17%</span> 到 <span class='num'>27.84 美元</span>，公司沒有新財報、沒有增資。第二，分析師預估沒動，倍數從 4.77 升到 <span class='num'>5.76 倍</span>，比 2022 到 2025 年每個年底都貴。第三，中國對手禾賽只值 <span class='num'>1.75 倍</span>營收。三區：便宜低於 <span class='num'>16.50 美元</span>，合理 16.50 到不到 <span class='num'>23.94 美元</span>（中樞 20.22），過熱 <span class='num'>23.94 美元</span>以上。往上推的是虧損縮小，往下壓的是光達數量沒長、對手便宜。前提：中樞用 Ouster 自己 2024、2025 年底倍數的中位數。如果分析師看法對，三區偏低：目標價換算約 <span class='num'>11 倍</span>，是中樞的近三倍。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">1. 表外承諾（沒列成負債、但已經答應要…</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">2. 存貨從去年底 2,360 萬美元增…</a><a class="toc-link" href="#s1-sec-9" data-target="s1-sec-9">3. Stereolabs 有一筆 63…</a><a class="toc-link" href="#s1-sec-10" data-target="s1-sec-10">1. 專利上訴：Ouster 一項專利被…</a><a class="toc-link" href="#s1-sec-11" data-target="s1-sec-11">2. 併購整合：2 月買 Stereol…</a><a class="toc-link" href="#s1-sec-12" data-target="s1-sec-12">另外查的兩件</a><a class="toc-link" href="#s1-sec-13" data-target="s1-sec-13">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>OUST 快速看懂　第一階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：OUST_快速看懂_第1階段_2026-11-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-22，股價用 2026-11-20 收盤）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>OUST 營收長得快，但成長靠併購來的相機，光達本身沒多賣，過去缺的錢靠一直發新股補。好事：第三季營收年增 <span class='num'>50%</span>，帳上約 <span class='num'>4.2 億美元</span>現金、零借款，照第三季的燒錢速度約可撐三年。壞事：光達只賣出 7,000 多顆，和一年前差不多；一年內股數多了 <span class='num'>21.65%</span>，產品毛利率一年掉了 <span class='num'>2.9 個百分點</span>；泰國代工的關稅，美國又提案拉到最高 <span class='num'>18%</span>，還沒定案。12 月 4 日股價反彈到 <span class='num'>31.49 美元</span>，沒找到公司自己的消息。所以之後算合理價時，不該給太高的「股價對營收」倍數。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>Ouster, Inc.（代號 OUST）是現任執行長 Angus Pacala 和技術長 Mark Frichtl 在 2015 年 6 月創立的光達公司，總部在舊金山；兩人創業前都在另一家光達公司 Quanergy 工作。光達（用雷射往四周打、量回來的時間，算出每個點有多遠的感測器）就是機器的「眼睛加捲尺」：相機看得到顏色，光達量得出距離。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>以前被當成自駕車概念股：</strong>Ouster 在 2021 年 3 月透過 SPAC（特殊目的收購公司，一個先上市、再找公司合併的空殼）上市。2021 年股價最高約 <span class='num'>153.90 美元</span>（換算成現在的股數），2023 年最低只剩 <span class='num'>3.24 美元</span>，跌掉約 <span class='num'>98%</span>。那幾年虧損很重：2023 年營收 <span class='num'>8,328 萬美元</span>，營業虧損卻有 <span class='num'>3.73 億美元</span>，虧掉的錢是營收的四倍多。</li>
+<li><strong class='leadin'>靠合併長大：</strong>2021 年 10 月用股票加約 <span class='num'>1,170 萬美元</span>現金、合計約 <span class='num'>7,245 萬美元</span>，買下做固態光達（沒有轉動零件的光達）的新創公司 Sense Photonics；2023 年 2 月用股票換股、作價約 <span class='num'>3.07 億美元</span>，和老牌光達公司 Velodyne 合併，同年把 10 股併成 1 股（反向分割，讓每股價格變高）。和 Velodyne 合併帶來一個意外的收穫：中國光達廠禾賽（2025 年中國車用光達裝機量，研究機構蓋世汽車排華為 <span class='num'>41.5%</span> 第一、禾賽 <span class='num'>33.8%</span> 第二、速騰聚創 <span class='num'>17.0%</span> 第三；禾賽上市文件引用顧問公司 CIC 說它 2024 年按營收是全球第一大光達廠，車用和機器人兩邊都賣，其他名次沒列）要照 Velodyne 2020 年簽的專利合約付權利金給 Ouster（權利金就是別人用你的專利，照它賣多少付給你的錢）。</li>
+<li><strong class='leadin'>最近最大的轉折：</strong>2026 年它從「賣光達」變成「賣機器整套的眼睛」。2 月買下法國立體相機公司 Stereolabs（立體相機用兩個鏡頭像人眼一樣算出距離），5 月開始出貨第一款能直接拍出彩色的光達 Rev8。同時美國開始限制中國光達：國防部 6 月 30 日起不准買禾賽這類中國軍方關係名單上的光達，聯邦出錢的交通工程 10 月 1 日起要用美國製產品。6 月 29 日公司沒有新消息，股價卻漲 <span class='num'>28.68%</span>，財經媒體 Benzinga 說投資人還在反應前幾天和 AIM Intelligent Machines（把工程機械改成自動駕駛的公司）擴大的供貨合約；30 日公司宣布 Rev8 符合美國製規定，再漲 <span class='num'>15.63%</span>。7 月 2 日公司趁高價以每股 <span class='num'>55.22 美元</span>增資，股價當天跌 <span class='num'>16.96%</span>。</li>
+<li><strong class='leadin'>現在的股價：</strong>查詢日是 2026 年 11 月 22 日（星期日），用 11 月 20 日收盤價 <span class='num'>23.80 美元</span>，市值約 <span class='num'>17.4 億美元</span>。11 月初第三季財報後，股價一週在 30 到 <span class='num'>39 美元</span>間上下震盪（財報當天的股價反應留到第三階段講）。11 月 13 日起連跌六天，光是 16 日到 20 日這一週就跌了 <span class='num'>28.9%</span>：16 日那天是科技股在 Nvidia 財報前一起被賣，20 日是 AI 和半導體股大跌、大盤也跌超過 <span class='num'>3%</span>，單日跌 <span class='num'>15.48%</span>；13 日那天跌 <span class='num'>8.52%</span> 查不到原因。財報後公司反而發了兩則接單新聞，所以這一跌主要是跟著整個 AI 類股，不是公司出事。股價離 6 月 30 日收盤高點 <span class='num'>62.52 美元</span>已經跌掉約六成，代表市場對它的期待降溫很快，但還沒回到 3 月 30 日 <span class='num'>16.40 美元</span>的低點。寫完後股價又反彈：12 月 4 日收盤 <span class='num'>31.49 美元</span>，比 11 月 20 日高 <span class='num'>32.3%</span>；12 月 5 日每週巡查查了 SEC（美國證管會）申報和新聞，沒找到公司自己的大消息。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現在的成長大半是「相機加併購」，光達這個本業要等 Rev8 放量才會再長。股價如果要回到高檔，市場要先看到光達數量重新往上。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最大的引擎是賣硬體（光達是量距離的雷射感測器，加上相機）：</strong>2026 年第三季產品營收 <span class='num'>5,603 萬美元</span>，占全公司 <span class='num'>94.4%</span>，年增 <span class='num'>41.9%</span>，季增 <span class='num'>6.2%</span>。2025 全年產品營收 <span class='num'>1.47 億美元</span>，占 <span class='num'>86.5%</span>。它賣的是轉動式數位光達產品 OS 系列（頭會旋轉、一次掃一整圈；數位是指感光和雷射都做在自家晶片上）（Rev7 是上一代，Rev8 是新一代）、Velodyne 留下來的舊型號、Stereolabs 的立體相機產品 ZED，再加上 Gemini、BlueCity 這類軟體。軟體一起算在產品營收裡，財報沒有單獨揭露。</li>
+<li><strong class='leadin'>真實客戶長這樣：</strong>國防自駕車公司 Forterra 用 Ouster 的光達，公司說 Forterra 在烏克蘭用過 Rev7，之後要換裝 Rev8；農機大廠 John Deere 的子公司 GUSS 做自動駕駛的果園噴藥車；西班牙做交通和國防系統的公司 Indra 11 月 10 日宣布全球收費站系統選用 Ouster，美洲和歐洲已經裝了幾百台 Rev7。一般人最容易碰到的是路口：美國田納西州納許維爾市 11 月 17 日再加 100 個路口用 BlueCity（裝在路口、即時算車流和行人的光達系統），總共超過 200 個路口。</li>
+<li><strong class='leadin'>光達本身沒賣得更多：</strong>執行長說第三季交了超過 7,000 顆光達和 20,000 台相機。一年前的第三季，光達就已經超過 7,200 顆；上一季（第二季）光達約 9,000 顆、相機約 8,000 台。換句話說，光達的數量一年沒長，還比上一季少約兩千顆，這季多出來的出貨幾乎都是相機。光達和相機各賣多少錢，財報未單獨揭露。</li>
+<li><strong class='leadin'>扣掉併購後還有三成多，但不是光達長的：</strong>營收年增 <span class='num'>50%</span> 裡面，有一塊是 2 月才併進來的 Stereolabs。公司算過，如果去年同季也把 Stereolabs 算進來，年增約 <span class='num'>36.4%</span>；這個數字還包含 Stereolabs 相機自己的成長，也包含權利金從 4 萬增加到 <span class='num'>329 萬美元</span>，光權利金就貢獻約 <span class='num'>8.2 個百分點</span>。10-Q（美國上市公司每季交給證管會的季報）說這季成長來自 Stereolabs 和客戶買得更多，但平均單價下降抵掉一部分。</li>
+<li><strong class='leadin'>快用完的老合約：</strong>這季產品營收裡有 <span class='num'>540 萬美元</span>來自 2023 年和某客戶簽的多年合約（客戶先付錢，貨出了才算營收），今年前三季靠它認了 <span class='num'>1,160 萬美元</span>，9 月底只剩 <span class='num'>90 萬美元</span>還沒認。這等於這季產品營收約一成是「舊錢轉營收」，下一季起要靠新訂單把這個洞補上。</li>
+<li><strong class='leadin'>最穩的一塊是權利金，但金額會跳：</strong>第三季權利金 <span class='num'>329 萬美元</span>，占 <span class='num'>5.6%</span>；上一季 186 萬，去年同季只有 4 萬。權利金主要是禾賽付的，依據是 2020 年 Velodyne 和禾賽簽的專利交叉授權（兩家互相讓對方用自己的專利）：2023 到 2029 年，禾賽每年付 <span class='num'>300 萬美元</span>，或禾賽自己轉動式光達營收的 <span class='num'>4%</span>（超過 <span class='num'>4.25 億美元</span>的部分降到 <span class='num'>3%</span>），兩個算法取金額高的；2030 年保底降為 <span class='num'>30 萬美元</span>。2025 全年權利金 <span class='num'>2,281 萬美元</span>，其中 <span class='num'>1,610 萬美元</span>是第四季一次補認以前的權利金，不是每季都有。</li>
+<li><strong class='leadin'>景氣變差時的底很薄：</strong>權利金保底一年只有 <span class='num'>300 萬美元</span>，不到近十二個月營收的 <span class='num'>2%</span>。剩下九成多是硬體，10-K（年報）寫客戶合約大多沒有約束力、也沒有最低採購量。景氣一冷，營收可以掉得很快。</li>
+<li><strong class='leadin'>美洲是唯一季減的地區：</strong>第三季美洲營收 <span class='num'>3,477 萬美元</span>，占 <span class='num'>58.6%</span>，季減 <span class='num'>1.9%</span>（年增 <span class='num'>31.9%</span>）。2025 全年美洲占 <span class='num'>54.4%</span>。美國剛開始限制中國光達，最該受惠的美洲這季反而季減，看得到的是政策好處還沒出現在美洲營收。</li>
+<li><strong class='leadin'>亞太和歐洲長得快：</strong>第三季亞太營收 <span class='num'>1,531 萬美元</span>，占 <span class='num'>25.8%</span>，季增 <span class='num'>21.8%</span>；權利金也算在亞太，亞太多出來的 <span class='num'>274 萬美元</span>裡，權利金就占 143 萬，超過一半。歐洲、中東、非洲 <span class='num'>925 萬美元</span>，占 <span class='num'>15.6%</span>，季增 <span class='num'>39.5%</span>。2025 全年亞太占 <span class='num'>32.0%</span>，歐中非占 <span class='num'>13.6%</span>。</li>
+<li><strong class='leadin'>用途別沒拆數字：</strong>工業、機器人、智慧基礎建設、國防各占多少，財報未單獨揭露；財務長只說這季工業最多，其次是機器人。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>它在產業鏈的中間，上游靠泰國代工，下游客戶合約沒有保障；整套方案做得起來，才有機會讓客戶難換人。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Ouster 像「幫機器做眼睛的眼科器材廠」：</strong>光達（量距離的雷射感測器）最核心的感光晶片和雷射晶片自己設計，組裝交給泰國的代工廠 Benchmark 和 Fabrinet（代工就是照別人的設計幫忙生產），做好賣給做機器人、無人農機、國防無人車、收費站和路口系統的公司裝上去。</li>
+<li><strong class='leadin'>上游集中：</strong>2025 年最大的一家供應商（財報不寫名字，用代號叫供應商 B）占採購金額 <span class='num'>26%</span>。工廠主要在泰國，所以泰國的關稅直接打到它的成本；10-Q 說合約一般寫明關稅由客戶付，但客戶多付錢，可能就少買。</li>
+<li><strong class='leadin'>最大客戶的訂單忽大忽小：</strong>最大一家（財報叫客戶 E）占營收的比例一年內從 <span class='num'>36%</span> 掉到 <span class='num'>15%</span>，代表單一客戶的訂單起伏很大；同一時間它占應收帳款 <span class='num'>26%</span>，大客戶少買，營收和收款都會跟著動。</li>
+<li><strong class='leadin'>往上游爬一點：</strong>它不只賣一顆感測器，也賣路口系統 BlueCity、能同時處理 100 顆光達的工業軟體 Gemini，還有內建 Nvidia Jetson（Nvidia 給機器人用的小型 AI 晶片）的運算盒產品 ZBox 2，想變成「眼睛加大腦」整套賣。軟體和整套方案賣了多少，公司沒揭露。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Ouster 的護城河是「美國製」，專利只帶來權利金、擋不住對手，也不是靠價格；2024 年它在機器人光達的營收和禾賽差不多，現在一季的數量卻差十幾倍，代表它靠每顆賣得比較貴撐營收，而單價還在被壓。股價要撐住，需要政策紅利變成美洲的訂單。</div></div>
+<p class='lead-para'>先講對手。照 10-K 的業務介紹，Ouster 的錢主要來自工業和機器人用的光達，再加上機器人用的立體相機。最大戰場是工業與機器人光達，所以挑這幾家：</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>禾賽（HSAI）是最大戰場的頭號對手，也是付權利金（專利使用費）的合作方：</strong>禾賽在中國，美國那斯達克和香港都有上市。它兩頭都打，車用光達之外，機器人光達第三季賣了 91,618 顆，年增 <span class='num'>51.1%</span>；同一季 Ouster 的光達只賣出 7,000 多顆，禾賽在機器人這塊的數量約是 Ouster 的 <span class='num'>13 倍</span>。2026 年第三季（和 Ouster 同一季）禾賽營收 <span class='num'>10.68 億人民幣</span>，年增 <span class='num'>34.3%</span>，毛利率（賣東西賺的錢占營收的比例）<span class='num'>41.0%</span>，營業利益率（扣掉研發、業務、管理費用後還賺多少）<span class='num'>5.9%</span>，已經賺錢。</li>
+<li><strong class='leadin'>速騰聚創（2498.HK）在機器人光達和 Ouster 搶客戶：</strong>它也是中國光達廠，2026 年上半年（1 到 6 月，比 Ouster 最新一季早三個月結束）營收 <span class='num'>10.20 億人民幣</span>，年增 <span class='num'>30.2%</span>，機器人光達賣了 28.26 萬顆，機器人相關約占產品營收一半；它 2026 年 6 月也被列進國防部的中國軍方企業名單（1260H 名單），2026 年 6 月 30 日起國防部不能買名單上公司的光達。毛利率 <span class='num'>21.8%</span>，還在虧錢，營業虧損率 <span class='num'>16.8%</span>。</li>
+<li><strong class='leadin'>奧比中光（688322，上海科創板）在機器人立體相機和 Stereolabs 打：</strong>2026 年前三季營收 <span class='num'>7.11 億人民幣</span>，年減 <span class='num'>0.43%</span>，毛利率 <span class='num'>49.09%</span>；公司說機器人視覺營收比去年多一倍以上。公司 2026 年 9 月的香港上市申請文件引用顧問公司 Frost &amp; Sullivan（市場研究公司）的報告，2025 年按營收算全球機器人 3D 視覺，奧比中光第一，占 <span class='num'>29.0%</span>；第二名 <span class='num'>27.9%</span>，文件只寫是 2025 年成立、總部在美國庫比蒂諾、沒上市的公司，和 2025 年 7 月從英特爾分拆出來的深度相機公司 RealSense 對得上（推論，文件沒點名）；第三、四名是兩家深圳公司，各 <span class='num'>6.6%</span>。前兩名只差 <span class='num'>1.1 個百分點</span>，奧比中光說它贏在晶片、演算法都自己做，量產規模大。照這份排名，Ouster 的 Stereolabs 不在前五名。</li>
+<li><strong class='leadin'>西克 SICK（德國，沒上市）在工廠安全光達打：</strong>工廠裡防止機器撞到人的安全光達，是它的老本行之一，2025 年營收 <span class='num'>18.5 億</span>歐元，光達沒單獨拆。</li>
+<li><strong class='leadin'>只是參照，不是對手：</strong>Aeva（美國光達公司）、Innoviz（以色列光達公司）主要做車用光達，執行長在法說會說「不打算做中國的車用市場」，Ouster 汽車營收也沒單獨揭露，所以這兩家只當行情對照。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>有數字證據的護城河：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>機器人光達營收前三名：</strong>禾賽 2025 年 9 月香港上市文件引用顧問公司 CIC 的報告，2024 年全球機器人光達營收（不含 16 線以下的低階光達），禾賽第一，占 <span class='num'>16.2%</span>；第二名「公司 E」約 <span class='num'>15.6%</span>（招股書的代稱，和下面 Ouster 財報裡的「客戶 E」無關）；第三名「公司 B」<span class='num'>4.8%</span>，文件沒點名。禾賽說它第一，是因為很早就用多款轉動式光達打進機器人市場，2024 年 12 月成為第一家機器人用光達單月出貨 2 萬台的公司。文件沒點名公司 E，但描述是「2015 年成立、總部在美國、那斯達克上市的數位光達公司」，就是 Ouster。兩家只差 <span class='num'>0.6 個百分點</span>，Ouster 在這塊有一席之地。</li>
+<li><strong class='leadin'>專利收得到錢，但擋不住禾賽：</strong>Ouster 2023 年在美國國際貿易委員會和德拉瓦州法院告禾賽侵權。禾賽反過來申請仲裁，說 Ouster 併了 Velodyne，就要遵守 Velodyne 和禾賽 2020 年的交叉授權。仲裁 2025 年 9 月最後判定 Ouster 受這份合約約束、禾賽要照約付權利金，Ouster 另外付了約 <span class='num'>640 萬美元</span>費用。禾賽也向美國專利局的審查委員會挑戰 Ouster 拿來告它的五項專利，結果三項專利被挑戰的部分判無效、一項維持有效、一項沒受理；Ouster 對其中一項判無效的結果上訴。所以專利沒把禾賽擋在美國外面，只變成一年至少 <span class='num'>300 萬美元</span>的收入。</li>
+<li><strong class='leadin'>換供應商的真實例子：</strong>西班牙客戶 Indra 11 月 10 日宣布，美洲和歐洲收費站裡的舊型平面雷射掃描器（只掃一條線的雷射感測器）換成了 Ouster 的 Rev7，Indra 的人在新聞稿裡說，Ouster 的表現「贏過我們評估過的每一套系統」。這是公司新聞稿引的客戶說法，合約金額沒揭露。</li>
+<li><strong class='leadin'>不是中國貨這件事有政策撐：</strong>美國國防部的禁令和交通工程的美國製規定，把禾賽擋在國防客戶外面，聯邦出錢的交通工程 2026 年 10 月 1 日起也只能用美國製的產品。這是 Ouster 目前最實在的優勢，但第 1 題看到美洲營收這季季減，優勢還沒變成數字。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>公司自己說的護城河：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>數位光達比較簡單、比較耐用：</strong>公司說它的光達用自己設計的晶片，構造比較簡單，量做大以後成本降得快；執行長在法說會說，人形機器人常常摔倒，Ouster 的光達特別耐摔。這兩點目前只有公司說法，沒有第三方的數字對照。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>漲價能力，看最近四季的帳面毛利率：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率看起來忽高忽低，其實是一次性項目在搗亂：</strong>最近四季帳面毛利率依序是 2025 年第四季 <span class='num'>60.2%</span>、2026 年第一季 <span class='num'>42.9%</span>、第二季 <span class='num'>48.9%</span>、第三季 <span class='num'>42.6%</span>。2025 年第四季有 <span class='num'>1,610 萬美元</span>補認的權利金，第二季有約 <span class='num'>540 萬美元</span>的關稅退款（約拉高 <span class='num'>10 個百分點</span>）。</li>
+<li><strong class='leadin'>扣掉權利金，產品毛利率在往下：</strong>權利金幾乎沒有成本，扣掉以後只看賣硬體的毛利率，四季依序是 <span class='num'>39.6%</span>、<span class='num'>42.5%</span>、<span class='num'>36.8%</span>（扣掉關稅退款）、<span class='num'>39.2%</span>；去年同季是 <span class='num'>42.1%</span>，一年掉了 <span class='num'>2.9 個百分點</span>。10-Q 給的原因是平均單價下降、併購來的無形資產攤銷變多（買公司時估的技術和客戶價值，分年攤成成本），還有呆滯存貨（放太久、可能賣不掉的料）的損失。</li>
+<li><strong class='leadin'>公司說法和單價對不上，沒有漲價能力：</strong>公司說長期毛利率目標是 <span class='num'>35%</span> 到 <span class='num'>40%</span>，也說它有辦法維持甚至提高毛利率。可是同一份 10-Q 寫，光達對手很多，單價一直被往下壓，接下來幾年還會繼續降，簽大的多年合約也會再壓價。各產品的實際單價公司沒揭露。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現金夠撐好幾年，但費用太重，離賺錢還遠。對股東來說，最大的成本不是虧損本身，而是為了補虧損一直增發的股票。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>三年加最新一季，營收一路長：</strong>2023 年營收 <span class='num'>8,328 萬美元</span>，年增 <span class='num'>103%</span>，主要是併進 Velodyne，公司沒拆 Velodyne 貢獻多少，自己長的部分查不到。2024 年 <span class='num'>1.11 億美元</span>，年增 <span class='num'>33.4%</span>。2025 年 <span class='num'>1.69 億美元</span>，年增 <span class='num'>52.5%</span>；但其中 <span class='num'>1,610 萬美元</span>是補認的權利金（禾賽付的專利費），只算產品營收年增 <span class='num'>31.9%</span>。2026 年第三季 <span class='num'>5,933 萬美元</span>，年增 <span class='num'>50.1%</span>，扣掉 Stereolabs 約 <span class='num'>36.4%</span>。</li>
+<li><strong class='leadin'>毛利率從谷底爬上來：</strong>帳面毛利率（賣東西賺的錢占營收的比例） 2023 年 <span class='num'>10.0%</span>、2024 年 <span class='num'>36.4%</span>、2025 年 <span class='num'>49.3%</span>（扣掉補認的權利金約 <span class='num'>43.9%</span>）、2026 年第三季 <span class='num'>42.6%</span>。2023 年是剛併進 Velodyne 那年，毛利率為什麼這麼低，手上這份年報只比 2025 和 2024 年，查不到。</li>
+<li><strong class='leadin'>虧損縮小，但還是虧很多：</strong>帳面營業利益率（扣掉各種費用後還賺多少） 2023 年負 <span class='num'>448%</span>（裡面有 <span class='num'>1.67 億美元</span>商譽減損，就是把帳上全部的併購溢價打掉：2023 年買 Velodyne 記的 <span class='num'>1.16 億</span>，加上 2021 年買 Sense Photonics 記的 5,115 萬；另有 <span class='num'>2,310 萬美元</span>重組費用），2024 年負 <span class='num'>93.8%</span>，2025 年負 <span class='num'>43.7%</span>，2026 年第三季負 <span class='num'>32.5%</span>。第三季營業費用 <span class='num'>4,450 萬美元</span>，等於營收的 <span class='num'>75%</span>；其中研發 1,860 萬、管理 1,630 萬、業務 <span class='num'>960 萬美元</span>。公司自己算的調整後 EBITDA（不算股票酬勞、折舊等的獲利）只虧 <span class='num'>339 萬美元</span>，和帳面差這麼多，主要是發給員工的股票酬勞，這季就有 <span class='num'>1,149 萬美元</span>。</li>
+<li><strong class='leadin'>自由現金流一直是負的：</strong>自由現金流（營業現金流減掉買設備的錢，Ouster 的資本支出裡沒有專利）2023 年負 <span class='num'>1.41 億美元</span>、2024 年負 3,745 萬、2025 年負 <span class='num'>6,485 萬美元</span>。2025 年多燒的錢裡，有 <span class='num'>1,820 萬美元</span>是 12 月買下舊金山一棟大樓。2026 年第三季負 <span class='num'>3,502 萬美元</span>，比第一季的負 984 萬、第二季的負 1,541 萬都多，執行長說是因為 Rev8 需求很強，加速買料。</li>
+<li><strong class='leadin'>現金很厚，零借款：</strong>9 月底現金加短期投資（債券型）約 <span class='num'>4.20 億美元</span>，受限現金 <span class='num'>144 萬美元</span>沒算進去；沒有借款，2024 年已經還掉 <span class='num'>4,400 萬美元</span>的貸款。現金比去年底的 <span class='num'>2.09 億美元</span>多一倍，主要靠今年發新股籌來的錢：7 月增資淨拿 <span class='num'>1.92 億美元</span>，市價增發淨拿 <span class='num'>9,800 萬美元</span>。</li>
+<li><strong class='leadin'>應收帳款沒有比營收長得快：</strong>應收帳款（貨交了、錢還沒收到）從去年底 <span class='num'>2,775 萬美元</span>增加到 9 月底 <span class='num'>3,927 萬美元</span>，多 <span class='num'>41.5%</span>；扣掉 Stereolabs 帶進來的 <span class='num'>159 萬美元</span>，約多 <span class='num'>35.8%</span>。同一段時間產品營收從 4,097 萬增加到 <span class='num'>5,603 萬美元</span>，多 <span class='num'>36.8%</span>，兩邊差不多，不算地雷。要注意的是，最大兩家客戶就占了應收帳款的 <span class='num'>47%</span>。</li>
+<li><strong class='leadin'>虧損的原因在費用：</strong>帳面毛利率 <span class='num'>42.6%</span> 含幾乎沒有成本的權利金，只看賣硬體的產品毛利率是 <span class='num'>39.2%</span>；營業利益率負 <span class='num'>32.5%</span>。Ouster 只有一個營運部門，沒有部門利潤率可拆；虧損的原因在費用，營業費用占營收 <span class='num'>75%</span>，規模還不夠大。和禾賽、速騰逐項比，留到第二階段。</li>
+<li><strong class='leadin'>不配息、不買回，反而一直發股：</strong>最近一個完整年度和今年都沒有發股利，也沒有買回股票；流通股一年多了 <span class='num'>21.65%</span>。</li>
+<li><strong class='leadin'>不是景氣循環股，但股價像雲霄飛車：</strong>2022 到 2025 年營收每年都成長，還沒經歷過一輪營收衰退，所以沒有上一輪景氣谷底可以參考。股價就不一樣：2021 年高點到 2023 年低點跌掉約 <span class='num'>98%</span>，2026 年 6 月高點到現在又跌掉約六成。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>最大看點是 Rev8 能不能讓光達數量重新長起來；最該盯的地雷是一直發新股。</div></div>
+<p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<p class='body-para'><strong class='leadin'>3 大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Rev8 彩色光達開始放量：</strong>2026 年 5 月開始出貨。執行長在法說會說，Rev8 這季交了幾百顆，下一季要到幾千顆，2027 年底一季要到幾萬顆；手上還有幾千顆的訂單沒交，已經有幾百家客戶選它。代工廠 Benchmark 要在 2027 年底前把光達產能做到一年 10 萬顆以上，這是產能，不是保證賣得掉。12 月 2 日Exyn（做自動測繪設備的公司）宣布把 Rev8 整合進它的測繪平台，沒有金額。如果 Rev8 照公司說的速度放量，光達數量從一季 7,000 顆往上翻，就是第 1 題「光達沒長」的解藥。</li>
+<li><strong class='leadin'>Stereolabs 相機一季比一季多：</strong>相機出貨從第一季約 4,300 台、第二季約 8,000 台，到第三季超過 20,000 台。財務長說，Stereolabs 讓 Ouster 在機器手臂、人形機器人和工業移動機器人這些用途更有競爭力。相機單價低，量長得快不代表營收長得一樣快，相機營收公司沒揭露。</li>
+<li><strong class='leadin'>美國路口、收費站和國防開始用美國製：</strong>國防部禁買中國光達、交通工程要用美國製，Ouster 第三季在猶他州、華盛頓州、佛州和加拿大安大略省接到 BlueCity 新案，納許維爾 11 月 17 日也在美國製規定下擴大到 200 多個路口。這塊能不能變成美洲營收的成長，是下一季要看的。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>3 大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>光達量不長、單價往下：</strong>光達一季 7,000 多顆，一年沒長、還比上一季少；禾賽機器人光達一季 9 萬多顆，還在賺錢。10-Q 說單價會繼續被壓，扣掉權利金的產品毛利率（賣硬體賺的比例）一年掉了 <span class='num'>2.9 個百分點</span>。Rev8 放量太慢，這個風險就會變成營收和毛利率一起往下。</li>
+<li><strong class='leadin'>一直燒錢、一直發股：</strong>第三季營業虧損 <span class='num'>1,926 萬美元</span>，自由現金流負 <span class='num'>3,502 萬美元</span>；為了補這個洞，一年股數多了兩成。員工股票每年還能自動多加最多 <span class='num'>5%</span>。就算公司營收再長三成，每股分到的可能只多一點點。</li>
+<li><strong class='leadin'>營收品質不穩：</strong>客戶 E 一年內占比從 <span class='num'>36%</span> 掉到 <span class='num'>15%</span>，2023 年那份老合約只剩 <span class='num'>90 萬美元</span>，權利金（禾賽付的專利費）有時候會一次補認一大筆。公司給的第四季營收預估是 6,100 萬到 <span class='num'>6,400 萬美元</span>（含約 <span class='num'>300 萬美元</span>權利金），等於要靠新訂單補上老合約的缺口。再加上泰國的關稅還沒談定（下面政府決定第一項），成本有變數。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>稀釋有問題；客戶集中、借款與資金、最近一年的重大事件部分有問題；控制權查過的沒問題，只有質押沒查到。最該盯的是稀釋。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（有問題）：</strong>股數一直變多，老股東每股分到的公司變少。流通股從 2025 年 10 月底的 <span class='num'>6,000.5 萬股</span>，增加到 2026 年 10 月底的 <span class='num'>7,299.7 萬股</span>，一年多 <span class='num'>21.65%</span>。10-Q 沒有逐項拆，看得到的有三個：7 月以每股 <span class='num'>55.22 美元</span>增資 <span class='num'>362 萬股</span>，淨拿 <span class='num'>1.92 億美元</span>。市價增發（ATM，在市場上隨時分批賣新股）5 月簽了 <span class='num'>1 億美元</span>額度，到 9 月底以平均 <span class='num'>27.40 美元</span>賣了 <span class='num'>365 萬股</span>、額度全部用完，淨拿 <span class='num'>9,800 萬美元</span>。買 Stereolabs 付了 <span class='num'>185 萬股</span>。這三項合計約 <span class='num'>912 萬股</span>，其餘約 <span class='num'>387 萬股</span>來自員工股票，以及 2026 年 5 月結束的上一份市價增發額度。股票酬勞費用（發給員工的股票，算成費用）近十二個月 <span class='num'>3,764 萬美元</span>，占營收 <span class='num'>16.7%</span>。</li>
+<li><strong class='leadin'>還沒發出去的股票：</strong>另外還有約 <span class='num'>942 萬股</span>潛在股數（選擇權、限制型股票、認股權證等），等於現有股數的 <span class='num'>12.9%</span>；其中認股權證（用約定價格買股的權利）<span class='num'>329 萬股</span>，主要是給 Amazon 的，履約價 <span class='num'>50.30 美元</span>，現價遠低於它，暫時不會變成新股。員工股票計畫每年 1 月 1 日可以自動加最多 <span class='num'>5%</span> 的股數，到 2031 年。沒有可轉債。</li>
+<li><strong class='leadin'>控制權與關係人交易（查過的沒問題，部分未查）：</strong>股權結構和關係人交易查過沒問題；內部人有沒有拿股票去質押借錢沒查到，因為委託書（股東會開會前公司寄給股東的說明書）沒寫。只有一種普通股，一股一票，沒有創辦人超級投票權。最大股東是貝萊德（美國大型資產管理公司）<span class='num'>6.98%</span>，兩位創辦人合計約 <span class='num'>4.3%</span>，董事和高管合計 <span class='num'>5.72%</span>。關係人交易只有一份 2021 年的股票登記權協議，已在 2026 年 3 月到期；公司禁止內部人做避險交易。內部人交易：兩位董事 11 月小量賣股，董事 Skaggs 11 月 6 日照事先約好的賣股計畫（10b5-1 計畫，事先排好、不能臨時改）以 <span class='num'>34.00 美元</span>賣 5,000 股，董事 Heystee 11 月 10 日以 <span class='num'>37.44 美元</span>賣 7,551 股，數量都不大。補查方法是看 2027 年 4 月左右的委託書。</li>
+<li><strong class='leadin'>客戶集中（部分有問題）：</strong>大客戶合約沒有最低採購量，少買時營收會跟著掉，吃虧的是股東。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>最大客戶的比例在下降。客戶 E 占營收的比例，去年第三季 <span class='num'>36%</span>、今年第二季 <span class='num'>32%</span>、第三季 <span class='num'>15%</span>，今年前三季合計 <span class='num'>25%</span>；2025 全年客戶 E 占 <span class='num'>21%</span>、客戶 A 占 <span class='num'>11%</span>。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>10-K 寫客戶合約大多沒有約束力、沒有最低採購量，大客戶隨時可以少買；9 月底客戶 E 占應收帳款 <span class='num'>26%</span>、客戶 A 占 <span class='num'>21%</span>。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 3 月的年報。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>沒有借款，但已經答應要付的錢和越堆越多的存貨，在 Rev8 賣不動時會吃掉現金。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>沒有借款，現金加短期投資 <span class='num'>4.20 億美元</span>。照第三季自由現金流（營業現金流減設備支出）燒掉 <span class='num'>3,502 萬美元</span>的速度，大約撐 12 季、三年；照今年前三季平均每季燒 <span class='num'>2,009 萬美元</span>算，可以撐五年多。財務長在法說會說，公司不預期需要再籌資。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>1. 表外承諾（沒列成負債、但已經答應要付的錢）：不能取消的採購承諾 5,020 萬美元（給代工廠 2,640 萬、其他 2,380 萬），加上去年底算的、未來要付的租金總額 2,090 萬美元（2026 年付 499 萬、2027 年付 551 萬），合計約 7,100 萬美元。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>2. 存貨從去年底 2,360 萬美元增加到 3,650 萬美元，第三季還認了呆滯存貨（放太久、可能賣不掉的料）損失；10-Q 沒寫 Rev8 賣不好時要打多少折。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-9" class="panel-card content-panel">
+              <h2>3. Stereolabs 有一筆 630 萬美元的稅務負債，賣方在託管帳戶放了 190 萬美元擔保。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>第四季財報的現金流和存貨。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最近一年的重大事件（部分有問題）：</strong>官司大致了結，但併購記錄不好，今年買的 Stereolabs 又記了 <span class='num'>3,850 萬美元</span>溢價在帳上。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>查過美國國際貿易委員會（USITC，管進口侵權的機關）和法院，沒找到對手告 Ouster 侵權的案子。Ouster 告禾賽的 USITC 案 2023 年 10 月終止，德拉瓦州法院的案子 Ouster 2025 年 4 月照仲裁結果自己撤回，仲裁費用約 <span class='num'>640 萬美元</span>已在 2025 年第四季付掉；Velodyne 留下的舊官司在 2024 到 2025 年都和解了。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-10" class="panel-card content-panel">
+              <h2>1. 專利上訴：Ouster 一項專利被專利局審查委員會判無效，Ouster 上訴，12 月 8 日開庭。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-11" class="panel-card content-panel">
+              <h2>2. 併購整合：2 月買 Stereolabs 花了 3,240 萬美元現金加 185 萬股（合計作價 5,517 萬美元），帳上記了 3,850 萬美元商譽（多付的溢價）。Ouster 2023 年已經把買 Velodyne 和 Sense Photonics 的商譽共 1.67 億美元全部打掉。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>12 月 8 日的開庭結果，和第四季財報有沒有商譽減損。</p>
+            </article>
+            
+            <article id="s1-sec-12" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <p class='lead-para'><strong class='leadin'>政府決定（關稅和國防禁令，直接影響成本和訂單）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>泰國關稅還沒定案：</strong>最高法院 2026 年 2 月 20 日判定川普用緊急經濟權力法（IEEPA）課的關稅違法，Ouster 第二季因此認了約 <span class='num'>540 萬美元</span>退款，拉高毛利率約 <span class='num'>10 個百分點</span>，這是一次性的。2 月 24 日到 7 月 24 日改課 <span class='num'>10%</span> 的臨時關稅，已經到期。7 月 24 日起，美國以「強迫勞動」為由，依 301 條款（美國貿易法讓政府對不公平貿易國家加稅的條款）對泰國商品課 <span class='num'>12.5%</span> 關稅，已經生效，也有兩件官司在美國國際貿易法院打。美國和泰國 11 月 17 日發了聯合聲明，泰國爭取降到 <span class='num'>10%</span>，最終協議和日期還沒公布。11 月 25 日美國貿易代表署又以「產能過剩」提案，總關稅最高 <span class='num'>18%</span>（包含 <span class='num'>12.5%</span>，不疊加），談不攏最高 <span class='num'>25%</span>；12 月 3 日已刊登在聯邦公報（美國政府公告法規的刊物），2027 年 1 月 5 日前收意見、1 月 25 日聽證，還沒定生效日。Ouster 說合約一般由客戶付關稅，對營收和每股盈餘的影響金額查不到。</li>
+<li><strong class='leadin'>國防部禁買中國光達：</strong>2025 年度國防授權法第 164 條規定，2026 年 6 月 30 日起國防部不能買國防部「中國軍方企業」名單（1260H 名單）上公司的光達，已經生效。禾賽在名單上，它告國防部，美國上訴法院 2026 年 8 月 18 日判國防部要重新審理，但沒有把禾賽從名單拿掉；國防部 6 月 10 日更新的名單還有禾賽，而且新加了另一家中國光達廠速騰聚創，理由是它和解放軍有關的「軍民融合」，第 3 題列的兩家中國光達對手都在名單上了。2027 年 6 月 30 日起，替國防部做事的承包商也不能用名單公司的產品。下一次名單更新日期查不到，對 Ouster 營收的影響查不到。</li>
+<li><strong class='leadin'>聯邦補助的交通工程要用美國製：</strong>2026 年 10 月 1 日起，聯邦出錢的交通工程要符合「買美國貨」法（BABA），已經生效。Rev8 在 6 月 30 日宣布符合規定，納許維爾第二期擴大就是在這個規定下做的。影響金額查不到。</li>
+<li><strong class='leadin'>還在國會的法案和新多數黨：</strong>《安全光達法案》（SAFE LiDAR Act，限制中國光達的法案）由民主黨眾議員 Krishnamoorthi 提出、共和黨眾議員 Moolenaar 共同提出，6 月 29 日提案，只是提案；參議院的《聯網車輛安全法》由共和黨參議員 Moreno 和民主黨參議員 Slotkin 提出，9 月 22 日排上參議院議程。11 月 3 日期中選舉民主黨拿下眾議院和參議院，2027 年 1 月 3 日就任。兩個法案都有民主黨議員帶頭，看起來限制中國光達是兩黨共識，換黨不太會改方向；民主黨對泰國 301 關稅的公開立場查不到。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>經營團隊：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>創辦人當家十一年：</strong>執行長 Pacala 從 2015 年創立起就當執行長，今年 38 歲；另一位創辦人 Frichtl 是技術長，37 歲。財務長 Gianella 是 2025 年 5 月才上任的，之前是儲存公司 Quantum 的財務長兼營運長；營運長 Spencer 和法務長 Chung 都是 2023 年 2 月上任。董事會的提名委員會負責執行長接班規劃，但具體接班人選查不到。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-13" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>Ouster 是 2024 年全球機器人光達營收第二名的美國公司（禾賽 <span class='num'>16.2%</span> 第一、Ouster <span class='num'>15.6%</span>，細節見第 3 題），現金 <span class='num'>4.2 億美元</span>、零借款，賣硬體的毛利率 <span class='num'>39.2%</span>，和禾賽的 <span class='num'>41.0%</span> 差不多；美國剛把中國光達擋在國防和交通工程外面，Rev8 又剛開始放量，Stereolabs 相機一季多一倍以上，加上 ZBox 2 運算盒和軟體，等於同時賣機器的「眼睛」（光達加相機）和「大腦」（運算盒加軟體）。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>光達一季只賣 7,000 多顆，一年沒長，禾賽機器人光達一季 9 萬多顆還在賺錢；Ouster 單價一直被壓，營業利益率（扣掉費用後的獲利率）還是負三成，一年股數多兩成。成長靠併購和相機，美洲營收這季反而季減，政策紅利還沒出現在數字上。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點只有一個：</strong>Rev8 能不能讓光達從一季 7,000 顆，在 2027 年底前長到一季幾萬顆，而且美洲的政策訂單跟上。下一個檢查點是 2027 年 3 月左右的第四季財報：看 Rev8 有沒有到幾千顆、光達總數有沒有回到一季 9,000 顆以上、賣硬體的產品毛利率能不能守在 <span class='num'>39%</span> 左右（公司長期目標 <span class='num'>35%</span> 到 <span class='num'>40%</span>），不再往下掉。</p>
+<p class='body-para'>想看 Ouster 和禾賽、速騰兩家對手逐項比，打「對手比較」；不比對手，就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、這次挑誰比、為什麼</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術：誰的眼睛比較好</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單：誰抓得住客戶</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長：誰長得快</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力：誰賺得到錢</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與研發花多少</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營團隊與賺的錢怎麼用</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>OUST 快速看懂　第二階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：OUST_快速看懂_第二階段_2026-11-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-22，2026-12-09 依新規則修正並補查對手新公告；這一階段不用股價）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這次比禾賽（HSAI）和速騰聚創（美國沒上市，在香港上市），兩家都跟 Ouster 搶工業和機器人用的光達。Ouster 最大的贏點是「美國製」，數量、成長和賺錢都輸。好事：兩家都在美國國防部的中國軍方企業名單上，美國國防生意進不來；但名單沒擋住速騰在海外賣。壞事：2026 年第三季機器人光達禾賽賣 91,618 顆、速騰 14.52 萬顆，Ouster 全部光達只有 7,000 多顆。禾賽已經賺錢，研發是 Ouster 兩倍，還宣布買回 <span class='num'>1 億美元</span>股票。第四階段（算合理價）能給比對手高的估值，只因為「政策保護」，不是因為成長或獲利。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">光達是機器的眼睛，三家就像眼鏡行。Ouster（OUST）像美國本土的精品店</div>
+              <div class="comp-body">2026 年第三季只賣 7,000 多顆光達，賣高階轉動式光達加相機，最大的賣點是美國製，能賣給美國政府和國防。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">禾賽（HSAI）像已經賺錢的連鎖大廠</div>
+              <div class="comp-body">2025 年中國車用光達裝機量排第二（華為 <span class='num'>41.5%</span>、禾賽 <span class='num'>33.8%</span>、速騰 <span class='num'>17.0%</span>，蓋世汽車研究院）。2026 年第三季營收 <span class='num'>1.593 億美元</span>，是 Ouster <span class='num'>5,933 萬美元</span>的 <span class='num'>2.7 倍</span>，財報上連續六季賺錢。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">速騰聚創（美國沒上市）像拚量的平價量販店</div>
+              <div class="comp-body">賣給機器人的光達一顆平均約 1,600 到 2,300 人民幣，主要賣給割草機器人和送貨機器人，2026 年第三季賣出 14.52 萬顆，但還在虧錢。</div>
+            </div>
+            </div><div class='takeaway'><span class='tk-icon'>◆</span><div>三家都賣光達（用雷射往四周打、量回來的時間，算出每個點有多遠的感測器），也都想從車子走向機器人，但長得很不一樣。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，Ouster 贏在美國製和公司治理乾淨，輸在數量、成長、賺錢和研發規模。</div></div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、這次挑誰比、為什麼</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>兩家對手的機器人業務都占一半上下，是真對手；一家比 Ouster 大又賺錢，一家比 Ouster 便宜又量大。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先找戰場：</strong>第一階段看到，Ouster 2026 年第三季 <span class='num'>94.4%</span> 營收是賣硬體，財務長說工業用途最多、其次是機器人。所以最大戰場是「工業與機器人光達」，兩家都從這裡挑。相機營收公司沒揭露，這次不單獨比。</li>
+<li><strong class='leadin'>禾賽是比你大、口袋深的對手：</strong>禾賽財務長在 2026 年 11 月 10 日的法說會說，2026 年機器人光達約占禾賽光達營收一半。它也是付 Ouster 權利金（別人用你的專利，照它賣多少付給你的錢）的交叉授權方，兩家互相讓對方用自己的專利，所以同時算合作方。</li>
+<li><strong class='leadin'>速騰是便宜、量大的對手：</strong>公司說 2026 年上半年和第三季，機器人產品營收都接近產品營收一半。</li>
+<li>速騰也付錢給前 Velodyne（2023 年併進 Ouster 的老牌光達公司）：速騰 2020 年 9 月和 Velodyne 簽專利交叉授權，照銷售額付授權費到 2030 年 2 月，2025 年付了約 <span class='num'>82 萬美元</span>。2025 年報把合約對方改寫成「Adapt Vision Holdings（年報說前稱 Velodyne）」，很可能還是 Ouster 在收；這個新名字我查了美國證管會全文搜尋、網路和 Ouster 子公司名單都沒有，合約有沒有轉手還不確定。</li>
+<li><strong class='leadin'>這次沒比的：</strong>奧比中光（中國做機器人 3D 相機的公司）2026 年前三季營收年減 <span class='num'>0.43%</span>，只當對照；德國 SICK（做工廠安全感測器的公司）沒上市；Aeva（美國車用光達公司）、Innoviz（以色列車用光達公司）主做車用。</li>
+<li><strong class='leadin'>速騰的大動作（要盯）：</strong>2026 年 9 月宣布把人形機器人整機業務賣給董事長持股 <span class='num'>35%</span> 的公司，11 月 3 日完成（細節見第 6 題）。</li>
+<li><strong class='leadin'>記帳規則：</strong>禾賽用美國會計準則（美國上市公司記帳的規則），速騰用國際會計準則（香港等多數地方用的規則），三家最新都是 2026 年第三季（7 到 9 月）。人民幣換美元用禾賽新聞稿的 6.7045，速騰第二季以前的數字用 6 月 30 日的 6.7851。算法不同的數字只當對照。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術：誰的眼睛比較好</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>技術上 Ouster 沒落後，但也沒甩開；「數位」和「彩色」對手都在追，能長期守住的只剩「美國製」。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Ouster 靠數位加彩色：</strong>最核心的感光晶片 SPAD（能感應單一光子的晶片）Ouster 自己設計，感光和雷射都做在晶片上的叫數位光達，就像相機從底片換成數位，量越大越便宜。2026 年 5 月開始出貨的 Rev8（Ouster 新一代光達）能直接拍出彩色。</li>
+<li><strong class='leadin'>機器人光達營收前三名：</strong>禾賽香港上市文件引用顧問公司 CIC 的報告，2024 年全球機器人光達營收（不含一次只掃 16 條線以下的低階光達），禾賽第一 <span class='num'>16.2%</span>、Ouster 第二約 <span class='num'>15.6%</span>、第三名是文件沒點名的「公司 B」<span class='num'>4.8%</span>。文件沒寫禾賽為什麼排第一。</li>
+<li><strong class='leadin'>禾賽的彩色晶片在驗證：</strong>禾賽說它自己設計的 Picasso（禾賽的彩色感光晶片）晶片能在同一顆晶片上同時抓到距離和顏色，裝這顆晶片的光達正在給自駕計程車業者和車廠驗證（2026-11-10 第三季財報）。Rev8（Ouster 的彩色光達）會拍彩色的賣點，禾賽量產後就不再獨有；量產時間禾賽沒說。</li>
+<li><strong class='leadin'>禾賽的第三方證據多：</strong>禾賽引市調公司 Yole 說，2025 年全球自駕計程車光達它占 <span class='num'>62%</span>，比其他家加起來還多（第二、三名和原因，禾賽新聞稿和網路上的 Yole 摘要都沒寫）。禾賽另說它有 2,071 項光達專利。</li>
+<li><strong class='leadin'>速騰也走數位，而且便宜：</strong>速騰說它三種光達核心晶片都自己做（公司說法），E2（速騰的全固態光達，沒有轉動零件）2026 年 9 月量產。機器人光達一顆平均從 2024 年約 8,100 人民幣，降到 2025 全年約 2,300、2025 年第四季約 1,600（約 <span class='num'>230 美元</span>）。Ouster 沒揭露單價。</li>
+<li><strong class='leadin'>速騰的出貨排名：</strong>速騰 2026 年 1 月新聞稿引高工機器人產業研究所，2025 年中國機器人 3D 光達銷量速騰第一、約 30.3 萬台；第二、三名和為什麼第一都沒寫。</li>
+<li><strong class='leadin'>專利糾紛雙向查過：</strong>Ouster 告禾賽的案子 2025 年以仲裁收場，禾賽照約付權利金。還剩一件：美國專利審查委員會判 Ouster 一項專利部分無效，Ouster 上訴，2026 年 12 月 8 日（美國時間）開庭，判決還沒出。速騰年報、中期報告和網路上都沒有它和 Ouster 互告的案子。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>對禾賽判平手：</strong>Ouster 贏在彩色光達已經出貨，而且是美國製；禾賽贏在專利數和第三方市占，彩色晶片也在驗證。</li>
+<li><strong class='leadin'>對速騰判平手：</strong>Ouster 贏在高階、能拍彩色；速騰贏在便宜和量產規模，數位路線已不是 Ouster 獨有。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單：誰抓得住客戶</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Ouster 的客戶優勢是政策給的，不是搶單搶來的：美國國防和聯邦出錢的採購只剩它能賣，其他市場沒有它搶贏對手的公開案例。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>兩家都在國防部名單上：</strong>美國國防部的「中國軍方企業名單」（1260H 名單，第一階段已講），禾賽 2024 年就在上面，速騰 2026 年 6 月 8 日加進去。上了名單不能和國防部簽約，2027 年 6 月 30 日起國防承包商也不能用它們的產品；聯邦出錢的交通工程 2026 年 10 月起也要用美國製（第一階段）。</li>
+<li><strong class='leadin'>美國一般市場沒關門：</strong>2025 年禾賽北美營收約 <span class='num'>6,459 萬美元</span>，是同年 Ouster 美洲（含拉丁美洲）營收 <span class='num'>9,210 萬美元</span>的七成，範圍不完全一樣；名單只管國防部和聯邦採購。速騰 2026 年第三季中國以外營收 8,138 萬人民幣，占 <span class='num'>12.1%</span>，比 2025 年第三季多 <span class='num'>184%</span>（2025 全年才占 <span class='num'>6.7%</span>）；公告沒拆出美國多少，也完全沒提名單。</li>
+<li><strong class='leadin'>丟單搶單：</strong>查了三家 2025 到 2026 年的新聞稿、法說會逐字稿和網路新聞（2026-11-22），沒有客戶在禾賽和 Ouster 之間換來換去的公開案例，也沒有搶單傳聞。看得到的是：西班牙交通與國防系統公司 Indra 2026 年 11 月 10 日宣布，收費站的舊型雷射掃描器換成 Rev7（Ouster 上一代光達），理由是 Ouster「贏過我們評估過的每一套系統」（Ouster 新聞稿裡的客戶說法，沒說比過哪幾家）。</li>
+<li><strong class='leadin'>對手的客戶：</strong>禾賽 2026 年第三季有一家割草機器人客戶自己出問題，機器人光達出貨比第二季少 <span class='num'>35.6%</span>。禾賽 2026 年第一季拿到無人送貨車公司 Zelos 20 萬顆的獨家定點（客戶選定它當某款產品的供應商）。禾賽也是 Nvidia 自駕平台的主要光達夥伴、供貨賓士（禾賽新聞稿）。速騰 2026 年 10 月說機器人客戶超過 3,400 家。</li>
+<li><strong class='leadin'>綁客戶的方法都不強：</strong>Ouster 有幾千顆 Rev8 訂單還沒交，但客戶合約大多沒有最低採購量。禾賽 100 萬顆以上的定點是車用，不是機器人。速騰沒揭露訂單餘額（已簽約、還沒出貨的訂單）。</li>
+<li><strong class='leadin'>客戶集中：</strong>Ouster 最大客戶 2026 年第三季占營收 <span class='num'>15%</span>、2025 年 <span class='num'>21%</span>。禾賽最大客戶是一家中國電動車廠，2025 年占 <span class='num'>14.7%</span>。速騰 2025 年最大客戶占 <span class='num'>26.7%</span>、前五大占 <span class='num'>59.7%</span>，最集中。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>對禾賽判平手：</strong>Ouster 贏在美國政府、國防和聯邦出錢的交通工程只能買它；禾賽贏在自駕計程車和大合作夥伴（Nvidia 自駕平台的主要光達夥伴、賓士），客戶集中度差不多。</li>
+<li><strong class='leadin'>對速騰判 Ouster 贏：</strong>速騰客戶最集中，又剛上國防部名單，美國國防和聯邦工程進不去。這一贏只限美國政府這塊，名單沒擋住它在美國以外賣。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長：誰長得快</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>機器人光達的需求在長，禾賽一年多五成、速騰多三倍，但數量長在兩家中國對手身上；Ouster 要靠 Rev8 證明自己也分得到。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Ouster 整體快、光達沒長：</strong>2026 年第三季營收年增 <span class='num'>50.1%</span>，扣掉 2026 年 2 月買的法國立體相機公司 Stereolabs，還多約 <span class='num'>36.4%</span>；但光達 7,000 多顆，和 2025 年第三季的 7,200 多顆差不多。公司沒拆這 <span class='num'>36.4%</span> 是單價、權利金還是其他產品撐起來的。</li>
+<li><strong class='leadin'>禾賽機器人光達還在長：</strong>2026 年第三季機器人光達 91,618 顆，年增 <span class='num'>51.1%</span>；前三季比 2025 年同期多一倍以上。整家營收年增 <span class='num'>34.3%</span>，光達部門 <span class='num'>22.9%</span>。</li>
+<li><strong class='leadin'>禾賽新業務靠關係人：</strong>新業務（機器人關節模組和 Kosmo 3D 掃描相機）2026 年第三季營收 9,050 萬人民幣，其中 9,032 萬來自關係人（和公司或創辦人有特殊關係的對象）Sharpa。Sharpa 是禾賽三位創辦人一起創立的機器人公司（細節見第 6 題）。</li>
+<li><strong class='leadin'>速騰數量爆衝、單價崩：</strong>2026 年第三季營收 <span class='num'>6.727 億人民幣</span>，年增 <span class='num'>65.2%</span>；機器人光達 14.52 萬顆，年增 <span class='num'>309%</span>。但機器人光達單價 2025 年一年就掉了七成多，是靠便宜貨衝量。</li>
+<li><strong class='leadin'>對手長的市場，Ouster 有沒有賣：</strong>兩家對手的機器人光達量很大一塊來自割草機器人，禾賽新業務賣機器人關節。Ouster 沒公布在割草機器人有賣，也不賣機器人關節；它公開的機器人客戶是倉儲搬運、農機和國防無人車這類（第一階段）。</li>
+<li><strong class='leadin'>下一年的目標：</strong>三家都還沒給 2027 年營收指引（公司自己給的營收預估）。Ouster 說 2027 年底 Rev8 一季要幾萬顆；禾賽說 2027 年新業務營收約 <span class='num'>1 億美元</span>、損益兩平；速騰說 2026 年第四季光達總銷量預計破 100 萬顆。下一個檢查點是全年財報：Ouster 約 2027 年 3 月初、禾賽約 3 月 24 日、速騰約 3 月 25 日（照前一年推估）。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>對禾賽判輸：</strong>Ouster 帳面成長快，是靠相機和併購；同戰場的光達數量，禾賽年增五成，Ouster 沒長。</li>
+<li><strong class='leadin'>對速騰判輸：</strong>速騰 2025 年機器人產品營收年增 <span class='num'>257.7%</span>、2026 年第三季機器人光達數量年增 <span class='num'>309%</span>，Ouster 光達數量持平。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力：誰賺得到錢</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Ouster 的問題不在產品不賺錢，而在規模太小；營收不長大，獲利就出不來。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率 Ouster 最高：</strong>毛利率（賣東西賺的錢占營收的比例），2026 年第三季 Ouster <span class='num'>42.6%</span>、禾賽 <span class='num'>41.0%</span>、速騰 <span class='num'>3.7%</span>。速騰這季替一家車廠客戶換新光達，一次認列約 <span class='num'>1.187 億人民幣</span>的換貨成本；加回去約 <span class='num'>21.3%</span>，還是比 2025 年第三季的 <span class='num'>23.9%</span> 低。</li>
+<li><strong class='leadin'>同戰場毛利率差不多：</strong>2025 年速騰機器人光達毛利率 <span class='num'>39.7%</span>，Ouster 扣掉權利金只算硬體是 <span class='num'>41.4%</span>；禾賽沒拆。</li>
+<li><strong class='leadin'>營業利益率 Ouster 最差：</strong>營業利益率（扣掉研發、業務、管理費用後還賺多少），2026 年第三季 Ouster 負 <span class='num'>32.5%</span>、禾賽正 <span class='num'>5.9%</span>、速騰負 <span class='num'>22.7%</span>。禾賽光達部門的部門利潤率（只算這個部門自己的收入和費用）是 <span class='num'>14.9%</span>，是虧錢的新業務拉低整體。</li>
+<li><strong class='leadin'>差在規模：</strong>Ouster 營業費用等於營收的 <span class='num'>75%</span>（第一階段），2026 年第三季 <span class='num'>5,933 萬美元</span>營收撐不起研發和業務費用。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>對禾賽判輸：</strong>毛利率差不多，禾賽已經賺錢，Ouster 還虧三成。</li>
+<li><strong class='leadin'>對速騰判平手：</strong>Ouster 贏在毛利率高（<span class='num'>42.6%</span> 對 <span class='num'>3.7%</span>，扣掉換貨也只有約 <span class='num'>21.3%</span>）；速騰贏在營業虧損率 <span class='num'>22.7%</span>，比 Ouster 的 <span class='num'>32.5%</span> 少約 <span class='num'>10 個百分點</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Ouster 現金夠用、零借款，但錢是發股票籌來的；禾賽口袋最深，還開始買回股票。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Ouster 現金：</strong>2026 年 9 月底現金加短期投資 <span class='num'>4.20 億美元</span>、零借款。</li>
+<li><strong class='leadin'>禾賽現金：</strong>2026 年 9 月底現金、定存和短期投資 <span class='num'>10.4 億美元</span>、借款約 <span class='num'>1.4 億</span>，扣掉借款約 <span class='num'>9.0 億美元</span>。</li>
+<li><strong class='leadin'>速騰現金：</strong>2026 年 9 月底現金加定存等 <span class='num'>15.99 億人民幣</span>（約 <span class='num'>2.39 億美元</span>），比 2025 年底的 <span class='num'>26.19 億</span>少約四成；借款 <span class='num'>7.62 億</span>（約 <span class='num'>1.14 億美元</span>），比 2025 年底的 <span class='num'>4.47 億</span>多七成。扣掉借款約 <span class='num'>1.25 億美元</span>。</li>
+<li><strong class='leadin'>燒錢速度：</strong>自由現金流（營業現金流減掉買設備的錢）占營收，2026 年上半年 Ouster 負 <span class='num'>24.5%</span>、速騰負 <span class='num'>64.6%</span>；禾賽季報沒給，2025 全年負 <span class='num'>6.4%</span>，同年 Ouster 負 <span class='num'>38.3%</span>。</li>
+<li><strong class='leadin'>研發：</strong>2026 年第三季禾賽研發 <span class='num'>3,790 萬美元</span>、占營收 <span class='num'>23.8%</span>，金額是 Ouster <span class='num'>1,860 萬美元</span>的 <span class='num'>2.0 倍</span>。同一季速騰研發 <span class='num'>1.846 億人民幣</span>（約 <span class='num'>2,753 萬美元</span>），占營收 <span class='num'>27.4%</span>。</li>
+<li><strong class='leadin'>股票獎勵：</strong>股票獎勵（發給員工的股票，算成費用）占營收，2026 年第三季 Ouster <span class='num'>19.4%</span>、禾賽 <span class='num'>3.6%</span>、速騰 <span class='num'>2.0%</span>。</li>
+<li><strong class='leadin'>股數一年變化（股數變多，老股東每股分到的公司變少，叫稀釋）：</strong>Ouster 多 <span class='num'>21.65%</span>；禾賽多 <span class='num'>15.1%</span>，主要是 2025 年 9 月香港上市發新股；速騰只多 <span class='num'>0.3%</span>。</li>
+<li><strong class='leadin'>季底後的增資發債：</strong>9 月底到 2026 年 12 月 9 日，三家都沒有增資或發債（查美國證管會和港交所公告）。禾賽 2026 年 11 月 18 日宣布 12 個月內最多買回 <span class='num'>1 億美元</span>股票、買回就註銷，隔天就開始買。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>對禾賽判輸：</strong>禾賽淨現金兩倍多、燒錢慢、研發花兩倍、稀釋也少，還開始買回。</li>
+<li><strong class='leadin'>對速騰判平手：</strong>Ouster 贏在淨現金多、燒錢比例低，速騰現金九個月少了四成；速騰贏在幾乎沒稀釋，研發金額也比 Ouster 多約五成。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Ouster 治理最乾淨，但花錢的方式最傷股東：用發新股換成長；兩家中國對手都和創辦人自己的公司做生意。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>三家都是創辦人在管：</strong>Ouster 執行長 Pacala 創立起就當執行長，11 年；禾賽執行長李一帆是共同創辦人，2014 年創立；速騰也是 2014 年創立，董事長邱純鑫是共同創辦人，三位創辦人簽了一致行動協議（投票時同進同出）。三家都沒公開接班人選。</li>
+<li><strong class='leadin'>禾賽創辦人一股十票：</strong>Ouster 一股一票。禾賽是雙層股權（創辦人持有的那類股票一股十票），創辦人合計持股 <span class='num'>17.4%</span>，卻握有 <span class='num'>67.6%</span> 的投票權。速騰 2025 年報搜「不同投票權」沒有結果；三位創辦人合計持股 <span class='num'>20.04%</span>（2025 年底）。</li>
+<li><strong class='leadin'>禾賽和創辦人的公司做生意：</strong>禾賽年報寫，Sharpa 是三位創辦人一起創立的機器人公司，李一帆擔任董事。這不代表有問題，但禾賽新業務的成長，現在幾乎全靠創辦人的另一家公司在買。</li>
+<li><strong class='leadin'>速騰也和董事長的公司做生意：</strong>2026 年 9 月宣布把人形機器人整機業務以 5,988 萬人民幣現金，賣給董事長邱純鑫持股 <span class='num'>35%</span> 的深圳曦元機器人，11 月 3 日完成。公司說是為了專心做光達和機器人零件，之後會賣零件給曦元。10 月 21 日速騰還借給董事長和技術長各最多 1,000 萬人民幣，年息 <span class='num'>3%</span>、沒有擔保，用來繳個人稅。</li>
+<li><strong class='leadin'>錢花在哪：</strong>Ouster 買公司（Stereolabs 付現金 <span class='num'>3,240 萬美元</span>加 <span class='num'>185 萬股</span>）、買舊金山大樓，缺的錢靠發新股。禾賽 2025 年買設備 <span class='num'>3.09 億人民幣</span>，包括泰國新廠；2026 年 11 月起買回股票（見第 5 題）。速騰擴產到一年 400 萬台產能，2025 年買回 <span class='num'>123 萬股</span>、花 3,720 萬港元。三家都不配息。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>對禾賽判 Ouster 贏：</strong>Ouster 一股一票，沒有大筆關係人營收；禾賽小股東投票權只有三成多。</li>
+<li><strong class='leadin'>對速騰判平手：</strong>Ouster 贏在沒有和董事的交易（速騰把業務賣給董事長的公司、借錢給董事）；速騰贏在花錢不靠發股，還小量買回。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏的第一點是美國製：</strong>兩家中國對手都在國防部名單上，美國政府、國防和聯邦出錢的交通工程只剩 Ouster 能賣。</li>
+<li><strong class='leadin'>贏的第二點是治理乾淨：</strong>一股一票，也沒有和創辦人公司的交易；禾賽兩樣都有，速騰有關係人交易。</li>
+<li><strong class='leadin'>輸的第一點是量和成長：</strong>2026 年第三季機器人光達，禾賽是 Ouster 全部光達的 <span class='num'>13 倍</span>、速騰是 <span class='num'>21 倍</span>，而且還在長。</li>
+<li><strong class='leadin'>輸的第二點是賺錢和投入：</strong>禾賽已經賺錢、研發花兩倍；Ouster 營業虧損三成，靠一年兩成的稀釋補錢。</li>
+<li><strong class='leadin'>總分：</strong>對禾賽 1 勝 2 平 3 輸；對速騰 1 勝 4 平 1 輸。</li>
+<li><strong class='leadin'>護城河（讓對手很難搶走生意的優勢）：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong>光達是賣給機器廠商的零件，這行不太靠這個。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Ouster、禾賽、速騰：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Ouster 中：</strong>美國國防和聯邦出錢的工程換不成中國貨，但這是政策給的；一般客戶合約大多沒有最低採購量，Indra 也是從別家換過來。</li>
+<li><strong class='leadin'>禾賽 中：</strong>車廠定點綁好幾年，機器人這塊沒有綁約證據。</li>
+<li><strong class='leadin'>速騰 弱：</strong>機器人光達單價一年掉七成多，靠降價搶量，客戶跟著價格走。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>禾賽 強：</strong>機器人光達一季 91,618 顆，已經賺錢，營業利益率 <span class='num'>5.9%</span>。</li>
+<li><strong class='leadin'>速騰 中：</strong>機器人光達一季 14.52 萬顆最多，但營業利益率負 <span class='num'>22.7%</span>，量大還沒換成獲利。</li>
+<li><strong class='leadin'>Ouster 弱：</strong>一季光達 7,000 多顆，營業費用等於營收的 <span class='num'>75%</span>。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Ouster 強：</strong>「美國製」像一張政策發的執照，兩家對手都在國防部名單上；還收禾賽的專利權利金。</li>
+<li><strong class='leadin'>禾賽 中：</strong>專利多、自駕計程車市占高，但上了國防部名單，美國國防市場用不上。</li>
+<li><strong class='leadin'>速騰 弱：</strong>上了國防部名單，晶片自研只有公司說法。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>總評：</strong>Ouster 是被美國政策保護的小眾高階選手，離開美國政府市場，它打不贏兩家中國對手。</p>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住溢價的只有政策：</strong>護城河四類裡 Ouster 只有「無形資產」（美國製）判強，2027 年 6 月 30 日的承包商禁令對 Ouster 有利；但國防部名單只擋美國國防和聯邦工程，一般市場的價格壓力沒少。</li>
+<li><strong class='leadin'>該打折的是成長、獲利和稀釋：</strong>Ouster 一季營收不到禾賽四成、還在虧錢，規模優勢三家最弱。第四階段不該拿禾賽的倍數往上加，反而要檢查現價是不是已經把政策紅利算進去了。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>禾賽的彩色晶片會削弱 Rev8 的賣點；美國一般市場也沒對禾賽關門。</li>
+<li><strong class='leadin'>第四階段已經做過（2026-11-23）：</strong>這次補的速騰第三季、禾賽買回和速騰關係人交易，都不改合理價的中間值，因為它用的是 Ouster 自己過去估值倍數（企業價值是營收幾倍）的中位數，對手只當對照。速騰授權費一年約 <span class='num'>82 萬美元</span>，很可能已算在 Ouster 權利金裡，影響很小。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>禾賽 Picasso 彩色光達：</strong>看有沒有宣布量產或拿到定點，下一個檢查點是禾賽 2026 年第四季財報，約 2027 年 3 月 24 日。</li>
+<li><strong class='leadin'>國防部名單和承包商禁令：</strong>看名單有沒有改、禾賽告國防部，法院 2026 年 8 月判國防部重審，看重審結果；承包商禁令 2027 年 6 月 30 日生效。</li>
+<li><strong class='leadin'>Ouster 專利上訴：</strong>2026 年 12 月 8 日（美國時間）開庭，判決日法院沒公布。</li>
+<li><strong class='leadin'>速騰授權費和它跟董事長公司的零件交易：</strong>看速騰 2026 年報寫的合約對方和交易金額，約 2027 年 4 月。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>美國把兩家最大的中國對手擋在國防和聯邦工程外面，2027 年中起連國防承包商都不能用，Ouster 是唯一有量的美國製選擇。它毛利率不輸禾賽，有 <span class='num'>4.2 億美元</span>現金、零借款，Rev8 彩色光達已經出貨，量一起來費用就攤得開。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>機器人光達這塊餅在變大，卻被禾賽和速騰吃走，一季數量差十幾、二十倍。禾賽已經賺錢、研發花兩倍、還買回股票，彩色晶片也在驗證；美國一般市場沒關門。他們認為股價已經提前反映政策紅利（貴不貴第四階段才比）。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>美國政策能不能變成 Ouster 自己的訂單，而且 Rev8 要在禾賽彩色晶片量產前把量做出來。會給答案的是 2027 年 3 月初 Ouster 的第四季財報（看美洲營收和 Rev8 數量），以及 3 月下旬禾賽、速騰的全年財報（看機器人光達還長多少）。</p>
+<p class='body-para'>四個階段都做過了；想用最新股價重算三個價位，打「OUST 重算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、營收創新高，為什麼光達反而少賣兩成？</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、多出來的營收，有多少是賣硬體賺來的？</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、硬體毛利率往下、現金燒得更快，是一次…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>OUST 快速看懂　第3階段：最新一季財報與法說會拆解</h1>
+          <div class="source-chip">來源：OUST_快速看懂_第3階段_2026-11-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-22，2026-12-09 照新規則重寫並補查；股價用 2026-12-08 收盤）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Ouster（做光達的美國公司）第三季營收比預期好，但光達本身少賣了，現金也燒得比上一季快一倍多。好事：營收 <span class='num'>5,933 萬美元</span>，比公司自己預估的上限多約 180 萬。壞事：光達只出貨約 7,300 顆，比上一季少約兩成，Rev8（新一代光達）只交了幾百顆，比公司 8 月說的慢。也是壞事：比公司預估中間值多出來的錢，約六成是專利權利金；硬體毛利率一年掉約 <span class='num'>4 個百分點</span>，應收帳款一季多近八成。這些讓第四階段（算合理價）不該假設毛利率往上，合理價不該抓太高。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'><strong class='leadin'>先丟一個問題：</strong>營收比公司自己預估的上限多約 <span class='num'>180 萬美元</span>，股價隔天大漲 <span class='num'>15.7%</span>，一個多月後卻回到財報前的價位，市場到底買不買帳？</p>
+<p class='body-para'><strong class='leadin'>答案是：</strong>第一天買帳；之後的大起大落，媒體說主要是跟著 AI 類股走（公司自稱做「實體 AI」的感測器，市場把它當 AI 相關股），公司沒有新消息。但財報裡確實有三件追漲時沒人細看的事，就是下面三題。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>這是哪一份財報：</strong>Ouster 是做光達的美國公司。光達是用雷射掃描、算出周圍東西距離和形狀的感測器，裝在機器人、無人農機、路口號誌上。它在 2026 年 11 月 3 日美股收盤後公布第三季（7 到 9 月）財報，當天傍晚開法說會（公司向分析師說明財報、回答提問的電話會議）。Ouster 的會計年度就是日曆年。</li>
+<li><strong class='leadin'>第一天是被財報推上去的：</strong>11 月 4 日 Ouster 收 <span class='num'>33.54 美元</span>，漲 <span class='num'>15.7%</span>。同一天那斯達克指數（美國科技股為主的指數）只漲 <span class='num'>1.4%</span>，Ouster 多漲約 <span class='num'>14.3 個百分點</span>。</li>
+<li><strong class='leadin'>同業那天也漲，但漲得少：</strong>美國光達公司 Aeva（做車用和工業光達）漲 <span class='num'>6.2%</span>，中國光達大廠禾賽漲 <span class='num'>8.4%</span>。</li>
+<li><strong class='leadin'>之後一個多月是雲霄飛車：</strong>11 月 9 日最高收 <span class='num'>38.57 美元</span>，11 月 20 日最低收 <span class='num'>23.80 美元</span>，12 月 3 日又回到 <span class='num'>34.11 美元</span>。媒體說主要是 AI 類股一起大跌又反彈；這段期間 Ouster 沒有向美國證管會申報重大事件，也沒有增資。</li>
+<li><strong class='leadin'>總帳是原地踏步：</strong>12 月 8 日收 <span class='num'>28.94 美元</span>，和財報當天收盤 <span class='num'>28.98 美元</span>幾乎一樣（−<span class='num'>0.1%</span>）。同期那斯達克跌 <span class='num'>5.3%</span>，Ouster 跑贏約 <span class='num'>5.2 個百分點</span>。</li>
+<li><strong class='leadin'>但輸給同業：</strong>同期 Aeva 漲 <span class='num'>6.2%</span>（12 月 8 日剛好和 11 月 4 日一樣收 <span class='num'>9.49 美元</span>）、禾賽漲 <span class='num'>4.3%</span>。</li>
+<li><strong class='leadin'>財報後的新消息都沒有金額，沒有一件會改第三季的數字：</strong></li>
+<ul class='sub-list'>
+<li>11 月 10 日西班牙交通國防公司 Indra 的收費站專案選用 Ouster 光達。</li>
+<li>11 月 17 日美國納許維爾市再加 100 個路口用 BlueCity（Ouster 裝在路口、即時算車流和行人的光達系統）。</li>
+<li>12 月 2 日 Exyn（做機器人測繪軟體的美國公司）把 Rev8（Ouster 2026 年 5 月開賣的新一代光達，一顆能同時抓距離和顏色）整合進它的平台，2027 年才陸續上線。</li>
+<li>12 月 8 日 Stereolabs（Ouster 2026 年 2 月買下的法國立體相機公司）推出一系列給越野車和工業機械用的耐用型新相機。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、營收創新高，為什麼光達反而少賣兩成？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>光達卡在新舊換代的空窗，Rev8（新一代彩色光達）交貨比公司 8 月說的慢；第四季要靠 Rev8 跳到幾千顆，才做得到公司自己的預估。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>光達這季少賣了：</strong>公司說這季出貨超過 27,000 台感測器，光達約占 <span class='num'>27%</span>，算起來約 7,300 顆；執行長在法說會說的是「超過 7,000 顆光達、20,000 台相機」。</li>
+<li><strong class='leadin'>對照前兩個時間點：</strong>上一季光達約 9,000 顆，這季少約兩成；去年同季超過 7,200 顆，一年幾乎沒長。</li>
+<li><strong class='leadin'>Rev8 比公司說的慢：</strong>2026 年 8 月第二季法說會，管理層說預計第三季底 Rev8 達到量產規模。這次財務長說，Rev8 第三季只交了「幾百顆」，第四季到「幾千顆」，2027 年底到「幾萬顆」。</li>
+<li><strong class='leadin'>慢的原因是產線，不是沒人買：</strong>執行長說新產線正在換裝、加自動化和測試，手上還有好幾千顆 Rev8 訂單沒交，已經有幾百家客戶選了 Rev8。</li>
+<li><strong class='leadin'>推估是客戶在等新一代：</strong>財務長說第三季客戶需求開始轉向 Rev8。照這個說法推，客戶少買 Rev7（Ouster 上一代光達），Rev8 又還交不出來，光達數量就掉進空窗。法說會上沒有分析師問光達為什麼季減兩成。</li>
+<li><strong class='leadin'>第四季的壓力比表面大：</strong>公司預估第四季營收 6,100 萬到 <span class='num'>6,400 萬美元</span>，其中權利金約 300 萬，中間值只比第三季多約 <span class='num'>5%</span>。但第三季有 540 萬來自一份快交完貨的老合約（細節見第 2 題），第四季最多剩 90 萬。</li>
+<li><strong class='leadin'>新生意要長一成多：</strong>「新生意」指扣掉權利金和老合約後的產品營收。照公司預估算，它第四季要比第三季多 <span class='num'>13%</span> 到 <span class='num'>19%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、多出來的營收，有多少是賣硬體賺來的？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>超出公司預估中間值的錢，照下半年兩季平分算，約六成是專利權利金；硬體成長主要靠併購來的相機，光達本身沒長，這季「超預期」的品質比數字看起來差。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>權利金收得比預期多：</strong>權利金是別家公司用 Ouster（本股）的專利，照約定付的錢，幾乎沒有成本，收多少就幾乎全變成毛利。季報只說主要來自亞太地區的授權合約；仲裁判了中國光達大廠禾賽要付權利金，所以推估禾賽是大頭，公司沒點名。第三季收 <span class='num'>329 萬美元</span>，上一季 186 萬，第一季 35 萬。</li>
+<li><strong class='leadin'>比公司 8 月說的多：</strong>財務長 8 月說全年權利金約 <span class='num'>500 萬美元</span>，等於下半年只剩約 279 萬，結果第三季就收了 329 萬。</li>
+<li><strong class='leadin'>照下半年兩季平分算：</strong>下半年剩的約 279 萬平分到兩季，第三季原本約 140 萬，實際收了 329 萬，多了約 190 萬。營收比公司預估的中間值多了 <span class='num'>333 萬美元</span>，扣掉這 190 萬，賣硬體只多約 140 萬。權利金為什麼一季比一季高，公司沒解釋，分析師也沒問。</li>
+<li><strong class='leadin'>營收一年多 <span class='num'>1,980 萬美元</span>，誰貢獻的：</strong></li>
+<ul class='sub-list'>
+<li>產品（光達、相機、運算盒和軟體）多 1,655 萬，占 <span class='num'>84%</span>。</li>
+<li>權利金多 326 萬，占 <span class='num'>16%</span>。</li>
+</ul>
+<li><strong class='leadin'>併購占了一塊：</strong>去年同季 Stereolabs（2 月買下的法國相機公司）還不在帳上。公司算過，如果去年同季也算進它，營收年增會從 <span class='num'>50.1%</span> 降到 <span class='num'>36.4%</span>。</li>
+<li><strong class='leadin'>光達沒長，錢大半來自相機：</strong>光達數量一年持平，季報（每季向證管會交的報告）又寫平均單價下降，所以推估產品營收多出來的錢大半來自相機。光達和相機各賣多少錢，公司沒拆。</li>
+<li><strong class='leadin'>相機的數字不給：</strong>一位分析師問 Stereolabs 是不是已經達成今年營收目標、第四季能不能維持，財務長說各季的細節不會講。相機是這季成長最大的來源，卻連約多少錢都不給。</li>
+<li><strong class='leadin'>老合約快交完：</strong>產品營收裡有 <span class='num'>540 萬美元</span>，來自 2023 年和某客戶簽的多年合約。客戶以前就先付了錢，但會計上要等貨交了才能算成營收，所以這季交貨才算進這季營收；9 月底只剩 90 萬的貨沒交。這筆沒帶進新現金，下一季也幾乎沒了；老合約認完後這位客戶還買不買，沒人問。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、硬體毛利率往下、現金燒得更快，是一次性還是趨勢？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>費用控制得好，但扣掉權利金的硬體毛利率一年從 <span class='num'>47.4%</span> 掉到 <span class='num'>43.5%</span>，應收帳款一季多近八成，現金燒得比上一季快一倍多；目前看不出是一次性，第四階段不能假設毛利率往上。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>硬體毛利率在往下：</strong>毛利率是每賣 100 元剩多少毛利。用調整後口徑（拿掉股票酬勞、收購攤銷這些不付現金或一次性的項目）、再扣掉權利金算，硬體毛利率從去年同季 <span class='num'>47.4%</span> 掉到 <span class='num'>43.5%</span>。</li>
+<li><strong class='leadin'>成本長得比營收快：</strong>調整後營業成本一年多 <span class='num'>52.3%</span>，產品營收只多 <span class='num'>41.9%</span>。季報解釋帳面成本變高，原因有平均單價下降、收購攤銷變多、放太久賣不掉的存貨損失增加；調整後已拿掉攤銷，剩下的是單價和存貨損失。</li>
+<li><strong class='leadin'>扣掉一次性後沒往上走：</strong>同樣扣掉權利金、再扣掉第二季那筆關稅退款，今年三季硬體調整後毛利率依序約 <span class='num'>46.0%</span>、<span class='num'>41.6%</span>、<span class='num'>43.5%</span>，在 <span class='num'>41%</span> 到 <span class='num'>46%</span> 之間跳，沒有往上。</li>
+<li><strong class='leadin'>公司的長期目標：</strong>管理層說長期帳面毛利率目標仍是 <span class='num'>35%</span> 到 <span class='num'>40%</span>，近幾季實際都高於目標。</li>
+<li><strong class='leadin'>新一代光達賺不賺錢沒答：</strong>一位分析師問 Rev8（新一代光達）和 Rev7（上一代）毛利率是不是差不多，財務長只回答數量時程，毛利率沒回答。Rev8 是之後的主力，這是整場最該追問的一題。</li>
+<li><strong class='leadin'>關稅還沒定案：</strong>Ouster（本股）的光達在泰國組裝。泰國 2026 年 7 月 24 日起被課 <span class='num'>12.5%</span> 的 301 關稅（美國對它認為貿易不公平的國家加課的稅）。11 月 25 日美國又提案最高到 <span class='num'>18%</span>（不和 <span class='num'>12.5%</span> 疊加），2027 年 1 月 25 日開聽證會。公司說合約一般由客戶付關稅，影響多少沒揭露。</li>
+<li><strong class='leadin'>費用倒是真進步：</strong>調整後營業費用 <span class='num'>3,197 萬美元</span>，年增 <span class='num'>15.3%</span>，遠慢於營收的 <span class='num'>50.1%</span>。費用占營收從 <span class='num'>70.2%</span> 降到 <span class='num'>53.9%</span>。</li>
+<li><strong class='leadin'>現金燒得更快：</strong>自由現金流（營業現金流減掉買設備的錢）這季負 <span class='num'>3,502 萬美元</span>，上一季負 1,541 萬。如果不算營運資金（應收、存貨、預收款這些做生意被卡住的錢）的變動，營業現金流大約打平，所以錢主要卡在做生意的周轉。</li>
+<li><strong class='leadin'>存貨變多：</strong>執行長說為了 Rev8 加快買料；存貨一季多約 <span class='num'>510 萬美元</span>。</li>
+<li><strong class='leadin'>應收帳款要盯：</strong>應收帳款（貨交了、錢還沒收到）9 月底 <span class='num'>3,927 萬美元</span>，一季多 <span class='num'>77.7%</span>，同期營收只多 <span class='num'>8.6%</span>。</li>
+<li><strong class='leadin'>收錢變慢：</strong>平均收錢天數從約 <span class='num'>37 天</span>拉長到約 <span class='num'>60 天</span>。公司沒解釋，分析師也沒問。第四季收回來，現金流會好看很多；收不回來就是警訊。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母（第四階段算合理價用的「未來一年營收」）：</strong>2026 年第四季公司預估營收中間值 <span class='num'>6,250 萬美元</span>，比 11 月 22 日的共識（多位分析師預估的平均）6,277 萬低 <span class='num'>0.4%</span>，差很小（第 1 題、附錄第 4 題）。</li>
+<li><strong class='leadin'>2027 年全年營收共識：</strong>財報後比財報前多約 <span class='num'>2%</span>，分析師沒有因為這份財報下修（附錄第 4 題）。</li>
+<li><strong class='leadin'>合理價中間值往便宜調的理由：</strong>光達一年沒長，超預期約六成靠權利金，硬體毛利率往下（第 1、2、3 題）。</li>
+<li><strong class='leadin'>新增或變大的風險：</strong>Rev8（新一代光達）交貨比公司說的慢；應收帳款一季多近八成（第 1、3 題）。</li>
+<li><strong class='leadin'>現金、借款和股數（股數越多，每股分到的價值越少）：</strong>9 月底現金加短期投資 <span class='num'>4.198 億美元</span>，沒有借款；流通股數 72,997,169 股（2026 年 10 月 30 日，第三季季報封面）。財報後沒有增資或借款（附錄第 4 題、其他查過的）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <p class='lead-para'>2026 年第四季財報，公司還沒公布日期，第四階段估約 2027 年 3 月初。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收：</strong>照公司預估，低於 <span class='num'>6,100 萬美元</span>就是沒達下限。</li>
+<li><strong class='leadin'>2027 年第一季預估：</strong>分析師平均預估 <span class='num'>6,514 萬美元</span>，最低的一位是 6,300 萬。照這個算，公司給的中間值如果比最低的還低，第四階段用的未來一年營收就要往下修。</li>
+<li><strong class='leadin'>光達數量：</strong>照第二季約 9,000 顆和公司說法算，光達回到約 9,000 顆以上、Rev8（新一代光達）至少 2,000 顆算符合；光達低於 8,000 顆或 Rev8 不到 1,000 顆是警訊。</li>
+<li><strong class='leadin'>硬體毛利率：</strong>照第四階段設的門檻算，扣掉權利金的調整後產品毛利率低於 <span class='num'>40%</span>（第三季 <span class='num'>43.5%</span>），代表比公司長期目標上緣多出來的那段沒了，Rev8 量產在壓毛利。</li>
+<li><strong class='leadin'>應收帳款：</strong>照第三季 9 月底 <span class='num'>3,927 萬美元</span>算，應收再多三成以上、或長得比營收快，就是收錢問題沒解決。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>市場第一天買帳，Ouster（本股）比大盤多漲約 <span class='num'>14.3 個百分點</span>；之後跟著 AI 類股大起大落，到 12 月 8 日股價回到財報前的 <span class='num'>28.98 美元</span>附近，期間公司沒有會改數字的消息。</p>
+<p class='body-para'><strong class='leadin'>看多的人說：</strong>營收又打敗公司自己的預估；營收年增 <span class='num'>50.1%</span>，調整後費用只長 <span class='num'>15.3%</span>，多賣的錢大部分留下來。手上還有好幾千顆 Rev8（新一代光達）訂單，第四季要交幾千顆；手上 <span class='num'>4.198 億美元</span>現金、零借款，公司說不需要再籌錢。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>光達一季從約 9,000 顆掉到約 7,300 顆，成長靠相機和權利金；硬體毛利率一年從 <span class='num'>47.4%</span> 掉到 <span class='num'>43.5%</span>。應收帳款一季多 <span class='num'>77.7%</span>，現金燒得比上一季快一倍多；Rev8 賺不賺錢也問不出來。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧：</strong>第四季 Rev8 能不能交出幾千顆、讓光達回到 9,000 顆以上，同時硬體毛利率不再往下。答案在 2027 年 3 月初左右的第四季財報。</p>
+<p class='body-para'>第四階段已經在 2026-11-23 做過；要用最新股價和這份更新重算，打「OUST 重算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、真正的分歧：Ouster 值得比自己…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>OUST 快速看懂　重算合理價：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：OUST_快速看懂_重算合理價_2026-12-12.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-12 台灣時間，股價用 2026-12-11 美股收盤 27.84 美元；當天盤後 28.06 美元另註）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Ouster 還在過熱區，三個價位只小幅上調。第一，股價三週漲 <span class='num'>17%</span> 到 <span class='num'>27.84 美元</span>，公司沒有新財報、沒有增資。第二，分析師預估沒動，倍數從 4.77 升到 <span class='num'>5.76 倍</span>，比 2022 到 2025 年每個年底都貴。第三，中國對手禾賽只值 <span class='num'>1.75 倍</span>營收。三區：便宜低於 <span class='num'>16.50 美元</span>，合理 16.50 到不到 <span class='num'>23.94 美元</span>（中樞 20.22），過熱 <span class='num'>23.94 美元</span>以上。往上推的是虧損縮小，往下壓的是光達數量沒長、對手便宜。前提：中樞用 Ouster 自己 2024、2025 年底倍數的中位數。如果分析師看法對，三區偏低：目標價換算約 <span class='num'>11 倍</span>，是中樞的近三倍。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>和 11 月 23 日那一版比沒有換區，還是過熱區；便宜線多 <span class='num'>0.19 美元</span>、中樞多 0.43、過熱線多 0.66。先丟一個問題：股價三週漲了 <span class='num'>17%</span>，公司卻沒有新財報，Ouster 是變好了，還是又變貴了？</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>股價和市值：</strong>Ouster 是做光達的美國公司。光達是用雷射掃描、算出周圍東西距離和形狀的感測器，裝在機器人、無人農機、路口號誌上。12 月 11 日收 <span class='num'>27.84 美元</span>，市值（股價乘股數）約 <span class='num'>20.32 億美元</span>。</li>
+<li><strong class='leadin'>最近兩週大致持平：</strong>11 月 27 日收 <span class='num'>28.23 美元</span>，到 12 月 11 日跌 <span class='num'>1.4%</span>；同期那斯達克指數（美國科技股為主的指數）跌 <span class='num'>2.2%</span>。</li>
+<li><strong class='leadin'>五天單日漲跌超過 <span class='num'>5%</span>，都是跟著同類股：</strong>Aeva（美國做車用和工業光達的小型股）每次同方向。查了 Google 新聞和美國證管會申報，查不到 Ouster 自己的原因。</li>
+<ul class='sub-list'>
+<li>11 月 27 日漲 <span class='num'>9.6%</span>、12 月 1 日漲 <span class='num'>11.8%</span>。</li>
+<li>12 月 4 日跌 <span class='num'>7.7%</span>、12 月 7 日跌 <span class='num'>5.9%</span>，媒體標題寫它跟著 AI 股跌。</li>
+<li>12 月 10 日跌 <span class='num'>6.8%</span>，那天那斯達克跌 <span class='num'>3.0%</span>。</li>
+</ul>
+<li><strong class='leadin'>12 月 10 日其實有好消息：</strong>密西根大學拿到美國運輸部路口安全補助，核心用 Ouster 的 BlueCity（裝在路口、算車流和行人的光達系統），沒寫 Ouster 拿多少錢。</li>
+<li><strong class='leadin'>離高點還遠：</strong>比 52 週最高收盤 <span class='num'>62.52 美元</span>（2026 年 6 月 30 日）低 <span class='num'>55.5%</span>。現價比過熱線 <span class='num'>23.94 美元</span>高 <span class='num'>16.3%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>27.84 美元</span>在過熱區。它比過熱線高 <span class='num'>16.3%</span>、比中樞高 <span class='num'>37.7%</span>，比便宜線高 <span class='num'>68.7%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>16.50 美元</span>（不到 <span class='num'>2.83 倍</span>）</li>
+<li><strong class='leadin'>合理：</strong>16.50 到不到 <span class='num'>23.94 美元</span></li>
+<li><strong class='leadin'>合理偏便宜：</strong>16.50 到不到 <span class='num'>20.22 美元</span></li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>20.22 美元</span>（<span class='num'>3.79 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong>20.22 到不到 <span class='num'>23.94 美元</span></li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>23.94 美元</span>以上（<span class='num'>4.75 倍</span>以上）</li>
+<li><strong class='leadin'>用營收倍數量的 Ouster 還在虧錢：</strong>本益比（股價除以每股一年賺多少）要有穩定獲利，所以改用「企業價值營收比」。企業價值是把公司整個買下來要付的錢，等於市值減現金、加上還沒付的租金；Ouster 沒有借款。企業價值除以一年營收，就是市場替每 <span class='num'>1 美元</span>營收付幾美元。</li>
+<li><strong class='leadin'>現價 <span class='num'>5.76 倍</span>：</strong>企業價值約 <span class='num'>16.28 億美元</span>，未來十二個月（2026 年第四季到 2027 年第三季）營收預估 <span class='num'>2.83 億美元</span>。前兩季是分析師平均預估（叫「共識」），2027 年第二、三季是我用 2027 全年共識照今年同季比重拆的。</li>
+<li><strong class='leadin'>自己的歷史中位數 <span class='num'>2.83 倍</span>：</strong>2021 到 2025 年五個年底的倍數，排在正中間的是 <span class='num'>2.83 倍</span>。這是用「年底企業價值除以下一年實際營收」算的近似值；和 TradingView（看盤網站）當時的預估倍數比，2024、2025 年只差不到 <span class='num'>3%</span>（這邊略高），2021 到 2023 年差一成以上。</li>
+<li><strong class='leadin'>便宜線和過熱線：</strong>便宜線就是這個中位數；過熱線是 2025 年底的 <span class='num'>4.75 倍</span>，2021 年上市熱潮以外最貴的一年。</li>
+<li><strong class='leadin'>中樞比中位數貴，因為虧損在縮小：</strong>中樞只看併完 Velodyne（2023 年併進來的老牌光達公司）之後的 2024、2025 年底，中位數 <span class='num'>3.79 倍</span>。帳面營業虧損占營收，2024 年約 <span class='num'>94%</span>、2025 年約 <span class='num'>44%</span>，2026 年前三季約 <span class='num'>36%</span>。成長沒有比較好：未來一年營收預估長 <span class='num'>35.6%</span>（扣掉 2025 年一次補認的權利金），和 2024 年的 <span class='num'>33.4%</span> 差不多。</li>
+<li><strong class='leadin'>不再往上加：</strong>禾賽（中國最大的光達廠）只值 <span class='num'>1.75 倍</span>，Ouster 光達一年沒長；這只用來支持「不比 2024、2025 年更貴」，不再各扣一次。</li>
+<li><strong class='leadin'>股票酬勞的代價在股數：</strong>股票酬勞是發給員工的股票，不付現金但股數會變多。第三季占營收 <span class='num'>19.4%</span>。假設全部照現價發股粗估，一年約多 <span class='num'>2.3%</span> 股數；這是費用換算，不是實際發股數，每股價值每年少一點。</li>
+<li><strong class='leadin'>營收只做到預估七五折時：</strong>現價等於 <span class='num'>7.68 倍</span>。三區降到便宜 <span class='num'>13.76 美元</span>、中樞 16.55，過熱線 19.34。這是粗估，不是買點。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、真正的分歧：Ouster 值得比自己的歷史和中國對手貴這麼多嗎？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三區靠「虧損收斂值得多付錢」撐著；最能改變區位的，是 Rev8（新一代光達）能不能讓光達數量回升，把政策紅利變成訂單。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>對手便宜很多：</strong>禾賽 <span class='num'>1.75 倍</span>，三週前 <span class='num'>1.40 倍</span>，變高幾乎全是股價漲（預估營收只少 <span class='num'>0.4%</span>）；速騰（香港上市的機器人光達廠）約 <span class='num'>1.07 倍</span>。照禾賽每 <span class='num'>1%</span> 營收成長付的價錢，Ouster 只值 <span class='num'>2.42 倍</span>、約 <span class='num'>14.93 美元</span>，比便宜線還低。</li>
+<li><strong class='leadin'>貴出來的部分靠「美國製」：</strong>國防部 2026 年起不買中國光達，聯邦出錢的交通工程要用美國製產品（BABA，買美國貨法）。但公司和分析師都沒算過這會帶來多少營收，第三季美洲營收還比上一季少 <span class='num'>1.9%</span>。</li>
+<li><strong class='leadin'>關鍵是 Rev8：</strong>Rev8 是 2026 年 5 月開賣、能同時抓距離和顏色的光達。第三季光達約 7,300 顆，比上一季約 9,000 顆少兩成。財務長說第三季客戶需求開始轉向 Rev8，所以我推估客戶在等 Rev8，公司沒直接這樣說。光達回到 9,000 顆以上，分母會往上修；做不到，倍數會往 2.22 到 <span class='num'>2.83 倍</span>靠。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價要市場一直付熱潮以外沒出現過的倍數；就算下一季交出好成績，照歷史最高倍數也只到 <span class='num'>25.18 美元</span>，比現價低。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>一年後分母如果是 2027 全年共識 <span class='num'>3.05 億美元</span>，再算進一年燒掉的現金，倍數要守在 <span class='num'>5.66 倍</span>以上才不跌。倍數退回中樞 <span class='num'>3.79 倍</span>，一年後營收要 <span class='num'>4.55 億美元</span>，比現在多 <span class='num'>61%</span>；公司長期目標是一年長 <span class='num'>30%</span> 到 <span class='num'>50%</span>。</li>
+<li><strong class='leadin'>華爾街：</strong>目標價中位數 <span class='num'>51.5 美元</span>（11 月 4 日彙總），換算一年後營收約 <span class='num'>11 倍</span>，等於假設熱潮級的價錢一直在。六家裡四家是 Ouster 2026 年 5 月增資的承銷券商，其中 Northland（美國券商）也獨家承銷 7 月那次 <span class='num'>1.92 億美元</span>增資。</li>
+<li><strong class='leadin'>最傷情境：</strong>3 月初第四季財報，第一季營收預測中間值低於 <span class='num'>6,300 萬美元</span>（分析師最低值）。照 6,100 萬、之後兩季少一成算，分母降到 <span class='num'>2.63 億美元</span>。倍數回到 2.22 到 <span class='num'>2.83 倍</span>時，股價約 13.54 到 <span class='num'>15.74 美元</span>。</li>
+<li><strong class='leadin'>最好情境：</strong>第一季營收預測中間值 <span class='num'>6,870 萬美元</span>以上（分析師最高值），之後兩季多一成，分母升到 <span class='num'>3.02 億美元</span>。倍數給到 2025 年底的 <span class='num'>4.75 倍</span>，股價約 <span class='num'>25.18 美元</span>。</li>
+<li><strong class='leadin'>三個幅度：</strong>跌回中樞 −<span class='num'>27.4%</span>，最好情境 −<span class='num'>9.6%</span>。</li>
+<li><strong class='leadin'>最傷情境：</strong>−<span class='num'>43.5%</span> 到 −<span class='num'>51.4%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2027 年 1 月 5 日、1 月 25 日：</strong>美國對泰國的 301 關稅（對不公平貿易國家加稅的條款）新提案最高 <span class='num'>18%</span>，前者收意見截止、後者聽證。Ouster 光達在泰國代工；泰國媒體說美國最晚 3 月 11 日決定。</li>
+<li><strong class='leadin'>約 2027 年 3 月 2 日（估，公司還沒公布，照去年推）：</strong>Ouster 第四季財報。最傷：第一季營收預測中間值低於 <span class='num'>6,300 萬美元</span>；最好：<span class='num'>6,870 萬美元</span>以上。也看光達回不回到 9,000 顆、Rev8（新一代光達）有沒有到幾千顆。</li>
+<li><strong class='leadin'>對手財報：</strong>約 2027 年 3 月 23 日（估）禾賽全年財報，約 3 月 25 日（估）速騰全年業績。</li>
+<li><strong class='leadin'>2027 年 6 月 30 日：</strong>國防部不能再新簽、續簽或延長含 1260H 名單（國防部列的中國軍方企業名單）公司產品的合約，可申請豁免；禾賽、速騰都在名單上。</li>
+<li><strong class='leadin'>日期沒定：</strong>專利上訴 IPR2023-01421（Ouster 一項專利被判部分無效後的上訴）12 月 8 日已開庭，判決日沒公布。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>股價三週漲 <span class='num'>17%</span>，是變好還是變貴？是變貴。分母只多 <span class='num'>1.1%</span>，還是拆季方法不同造成的；倍數從 4.77 升到 <span class='num'>5.76 倍</span>，主要是股價推的。</p>
+<p class='body-para'><strong class='leadin'>看多的人說：</strong>虧損是歷年最小，2027 年調整後每股預估開始賺錢；Rev8（新一代光達）有好幾千顆訂單；美國把禾賽、速騰擋在國防外面。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>禾賽只值 <span class='num'>1.75 倍</span>，而且已經賺錢；Ouster 光達一年沒長。扣掉權利金的調整後產品毛利率，一年掉約 <span class='num'>4 個百分點</span>。就算下一季交出好成績，照歷史最高倍數也比現價低 <span class='num'>9.6%</span>。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>Rev8 能不能在 2027 年上半年把光達數量拉起來，讓政策紅利變成美洲的訂單。3 月初的第四季財報會給第一個答案。在那之前，<span class='num'>16.50 美元</span>以下才算便宜，<span class='num'>20.22 美元</span>附近才算合理。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>OUST 快速看懂：追蹤清單（共 10 項）</h1>
+        <div class="source-chip">來源：OUST_快速看懂追蹤清單_2026-11-22.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">產品競爭</span>
+              <h2>1. 禾賽彩色光達晶片 Picasso 驗證與量產</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>禾賽說裝 Picasso 晶片（同時抓距離和顏色）的光達正在給自駕計程車業者和車廠驗證，還沒量產（2026-11-10 第三季財報）。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Ouster Rev8 彩色光達的賣點、工業與機器人光達</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價、第二動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">監管／國防</span>
+              <h2>2. 國防部 1260H 名單變化與 2027-06-30 承包商禁令</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂對手財報提醒 2026-11-26；疑問第 13、18 題併入（疑問檔整理 2026-12-12：要看禾賽重審後有沒有被移出名單、速騰有沒有提告或申請移出、2027-06-30 禁令會不會延後）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>速騰 2026-06-08 加進名單，禾賽 2024 年起在名單、發回重審中；2027-06-30 起國防部不能新簽、續簽或延長含名單公司產品的合約（可申請豁免）。速騰第三季公告（2026-11-25）完全沒提名單，中國以外營收反而年增 <span class='num'>184%</span>（8,138 萬人民幣，占 <span class='num'>12%</span>），名單還沒擋住它在海外賣。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Ouster 美國政府、國防與聯邦出錢的交通工程營收</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價、第四動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">專利權利金</span>
+              <h2>3. 速騰付給前 Velodyne 的專利授權費</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-22；疑問第 15 題併入（疑問檔整理 2026-12-12）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>速騰付授權費到 2030 年 2 月，合約原本是和 Velodyne 簽的，八成是 Ouster 在收（2025 年付約 <span class='num'>82 萬美元</span>）；但 2025 年報把對方改叫 Adapt Vision Holdings, LLC，這個名字查不到。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Ouster 權利金收入</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價、第一動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">核心產能</span>
+              <h2>4. Rev8 量產爬坡與光達數量回升</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>第三季 Rev8 只交幾百顆，公司說第四季到幾千顆、2027 年底到幾萬顆；光達總數第三季約 7,300 顆，比上一季約 9,000 顆少約兩成；Benchmark 產能 2027 年底一年 10 萬顆以上（2026-11-03 第三季財報）。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Ouster 光達本業、產品毛利率、第四季營收指引</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價、第一動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">長期題材</span>
+              <h2>5. 沒數字的長期題材：人形機器人、無人機、自駕計程車、ZBox 2 運算盒</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>執行長在第三季法說會說人形機器人和無人機成長最快，也準備好做自駕計程車；ZBox 2 用 Nvidia Thor 晶片，都沒有營收或訂單數字（2026-11-03）。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Ouster 相機、光達與運算產品的新市場</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價、第二動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">關稅風險</span>
+              <h2>6. 泰國 301 關稅與美泰最終協議</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>7 月 24 日起泰國商品課 <span class='num'>12.5%</span> 關稅已生效；美泰 11 月 17 日發聯合聲明，最終協議和稅率還沒公布。11 月 25 日美國貿易代表署另提案：因製造產能過剩調查，對泰國總稅率最高 <span class='num'>18%</span>（扣掉已有的 <span class='num'>12.5%</span>，不疊加），談不攏最高 <span class='num'>25%</span>；2027-01-05 前收意見、2027-01-25 聽證；12 月 3 日正式刊登聯邦公報，還沒定生效日，泰國媒體說最晚 2027-03-11 前決定。12 月 8 日泰國貿易談判廳說美泰對等貿易協定實質談判已完成、正在法律審查，預計 2027 年 3 到 4 月簽署，簽之前稅率不變（The Nation 2026-12-08）。Ouster 說合約一般由客戶付關稅，影響金額查不到。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Ouster 泰國代工的光達成本與產品毛利率</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價、第四動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">專利訴訟</span>
+              <h2>7. 專利上訴 IPR2023-01421</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂重算合理價 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-12-08（美國時間）已開庭，到 2026-12-12 查網路仍沒有判決、判決日法院沒公布；先前專利審查委員會判 Ouster 部分專利請求項無效，Ouster 上訴中（2026-11-03 第三季 10-Q）。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Ouster 專利與權利金收入</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價、第四動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">對手治理</span>
+              <h2>8. 速騰和董事長公司的關係人交易</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第二階段問答 2026-12-09；疑問第 19 題（禾賽新業務第三季 9,050 萬人民幣幾乎全來自關係人 Sharpa）併入（疑問檔整理 2026-12-12）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>速騰 2026-09-10 宣布把人形機器人整機業務以 5,988 萬人民幣賣給董事長邱純鑫持股 <span class='num'>35%</span> 的深圳曦元機器人，11-03 完成，之後會賣零件給曦元；10-21 另借給董事長和技術長各最多 1,000 萬人民幣繳個人稅。禾賽也有類似的 Sharpa 關係人營收。看速騰 2026 年報（約 2027 年 4 月）的關連交易金額。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>對手治理、Ouster「治理乾淨」這個贏點</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>第二階段第 6 題</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">股權稀釋</span>
+              <h2>9. Ouster 再增資或新 ATM</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-12（原疑問第 26 題）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 年 5 月 <span class='num'>1 億美元</span> ATM 已用完、7 月公開增資約 <span class='num'>1.92 億美元</span>；6 月股東會把可發行股數上限從 <span class='num'>1 億</span>提高到 <span class='num'>2 億</span>股。到 2026-12-11 EDGAR 沒有新的 S-3、424B，財務長說不預期需要再籌資（第三季法說會）。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Ouster 股數、現金</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">市場目標價</span>
+              <h2>10. 華爾街目標價與承銷券商</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-12（原疑問第 25、31 題）；Gemini 回饋 2026-12-12 補 7 月承銷商</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>S&amp;P 彙總 6 位全強力買進、目標價中位數 <span class='num'>51.5 美元</span>，頁面停在 2026-11-04；財報後只有 Roth 50 → 75、Cantor 升加碼 45（2026-11-04），Oppenheimer、Northland、Rosenblatt 還是 7、8 月訂的。Oppenheimer、Northland、Rosenblatt、Roth 是 2026 年 5 月 ATM 承銷商；7 月 6 日 <span class='num'>1.92 億美元</span>公開增資的唯一承銷商是 Northland（第三季 10-Q 股東權益附註）。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>市場看法、目標價可信度</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>OUST 快速看懂：待查疑問清單（共 32 題）</h1>
+        <div class="source-chip">來源：OUST_快速看懂疑問_2026-11-22.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 32 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (32)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">待查項目 (20)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">已結 (12)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【待查項目】 <span class="count-chip">20 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>1、光達數量一年沒長：</strong>第三季光達超過 7,000 顆（出處：第三季法說會逐字稿，2026-11-03），去年第三季超過 7,200 顆（出處：2025 年第三季財報新聞稿，2025 年 11 月），第二季約 9,000 顆（出處：第二季法說會逐字稿，2026-08-05）。要查：光達少掉的兩千顆是哪個用途、哪個客戶少買，Rev7 是不是因為等 Rev8 而延後下單。查到第四季光達總數與 Rev8 數量（公司說「幾千顆」）才算解決。<div class='qa-note'>2026-12-12 重算合理價已查：財報後到 2026-12-11 沒有新申報或新聞稿給數量（出處：EDGAR submissions、Google 新聞 RSS，2026-12-12 查）；仍等第四季財報（約 2027-03-02，估）。第 20 題已併進來。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3、2023 年多年合約快認完：</strong>第三季認 540 萬、前三季 1,160 萬、9 月底剩 <span class='num'>90 萬美元</span>（出處：第三季 10-Q 合約負債附註）。自算：5.4 ÷ 56.032 ＝ <span class='num'>9.6%</span>。要查：這是不是客戶 E、合約認完後該客戶還會不會續買。第四季 10-K 客戶集中附註與合約負債餘額出來才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>6、一年股數多 <span class='num'>21.65%</span>（6,000.5 萬到 <span class='num'>7,299.7 萬股</span>；出處：</strong>2025、2026 年第三季 10-Q 封面）。要查：2027 年 1 月 1 日員工股票計畫自動增加多少股（上限 <span class='num'>5%</span>，出處：10-K 股票酬勞附註），新 ATM 額度還剩多少、會不會再開。<div class='qa-note'>2026-12-12 重算合理價已查：股數仍用 72,997,169（第三季 10-Q 封面），之後 EDGAR 只有 Form 4、144，沒有 S-3、424B、8-K（出處：EDGAR submissions，2026-12-12）。另：未認列 RSU 費用 <span class='num'>80.2 百萬美元</span>（2026-09-30，剩 2.1 年；第三季 10-Q PDF 第 31 頁）對 39.5 百萬（2025-12-31；10-K PDF 第 98 頁），一年多 <span class='num'>103%</span>，2027 年新股數要看 10-K。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>9、權利金：</strong>第三季 <span class='num'>329 萬美元</span>，禾賽保底每年 300 萬或轉動式光達營收 <span class='num'>4%</span>（出處：第三季 10-Q；禾賽 2025 年 20-F 承諾段）。要查：除了禾賽，還有哪些亞太授權方；禾賽轉往非轉動式產品後權利金會不會降。<div class='qa-note'>（第 23 題「權利金突然變多」併看）</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>10、Rev8 訂單：</strong>公司說幾千顆訂單、幾百家客戶（出處：第三季法說會逐字稿）。要查：訂單金額、Benchmark 10 年、一年 10 萬顆以上產能協議有沒有最低採購承諾（出處：Ouster 2026 年 6 月新聞稿）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21、應收帳款一季多七成八：</strong>9 月底 <span class='num'>3,927 萬美元</span>、6 月底 2,210 萬（出處：第三季財報新聞稿資產負債表、第二季 10-Q）；自算收款天數約 <span class='num'>37 天</span>→約 <span class='num'>60 天</span>（22.096 ÷ 54.626 × 91；39.269 ÷ 59.325 × 91）。公司沒解釋，法說沒人問。要查：是不是 9 月出貨集中、哪個客戶、有沒有放寬付款條件。第四季 10-K 應收帳款與營業現金流出來才算解決。2026-12-12 補：扣掉應收裡還沒開發票的多年授權款（9 月底 6.4 百萬、6 月底 5.0 百萬），已開票應收 32.869 對 17.096，一季多 <span class='num'>92.3%</span>，比帳上的 <span class='num'>77.7%</span> 還快（出處：第三季 10-Q PDF 第 36 頁、第二季 10-Q PDF 第 33 頁未開票應收段；自算：39.269 − 6.4 ＝ 32.869；22.096 − 5.0 ＝ 17.096；32.869 ÷ 17.096 − 1 ＝ <span class='num'>92.3%</span>）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22、扣權利金的調整後產品毛利率一年掉 <span class='num'>3.9 個百分點</span>：</strong><span class='num'>43.5%</span> 對 <span class='num'>47.4%</span>（自算：（27.674 − 3.293）÷ 56.032；（18.744 − 0.038）÷ 39.487；出處：第三季財報新聞稿調節表）。直接製造成本年增 <span class='num'>49.6%</span>、其他成本 <span class='num'>67.5%</span>（出處：第三季 10-Q Note 13）。要查：相機和光達毛利率各多少、Rev8 對 Rev7 毛利率（法說會被問、沒答）。公司揭露分項毛利率或 Rev8 毛利率才算解決。（補第 5 題）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>28、國防禁令與 BABA 帶來多少營收：</strong>第一到三季法說會只講 NDAA 合規、Rev7 有 Blue UAS 認證、Rev8 適合無人機測繪，沒有金額（出處：2026 年第一、二、三季法說會逐字稿，搜 BABA、defense、DoD）；第三季 10-Q 也沒有。美洲第三季 <span class='num'>3,477 萬美元</span>、季減 <span class='num'>1.9%</span>（出處：第三季 10-Q）。要查：政府與國防營收占比、BlueCity 合約金額。公司或分析師量化才算解決。<div class='qa-note'>2026-12-12 重算合理價已查：2026-12-10 新聞稿說密西根大學交通研究所 SAFETI 系統以 BlueCity 為核心、獲美國運輸部路口安全計畫補助（三隊之一），沒寫 Ouster 金額（出處：Ouster 新聞稿 Business Wire，2026-12-10）。仍查不到國防與 BABA 營收。</div><div class='qa-note'>【乙】值得知道</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>2、光達和相機各賣多少錢沒揭露：</strong>產品營收 <span class='num'>5,603 萬美元</span>（出處：第三季 10-Q，2026-11-03），相機出貨超過 20,000 台（出處：第三季法說會逐字稿）。要查：Stereolabs 營收或相機占產品營收比例、光達平均單價走勢。法說會或 10-K 揭露才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>4、美洲季減：</strong>美洲 <span class='num'>3,477 萬美元</span>，第二季 3,543 萬（出處：第三季、第二季 10-Q 地區營收表）；自算季減 <span class='num'>1.9%</span>。要查：政策（國防部禁令、BABA）帶來的訂單什麼時候會出現在美洲營收，公司有沒有量化 BlueCity 或國防營收。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5、產品毛利率一年掉 <span class='num'>2.9 個百分點</span>：</strong><span class='num'>39.2%</span> 對 <span class='num'>42.1%</span>（自算：（25.259 − 3.293）÷ 56.032；（16.659 − 0.038）÷ 39.487；出處：第三季 10-Q 損益表）。要查：單價下降、攤銷、呆滯存貨各拉低多少，Rev8 毛利率是否比 Rev7 高。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8、客戶 E 是誰：</strong>占營收 <span class='num'>15%</span>（第三季）到 <span class='num'>36%</span>（去年第三季），占應收帳款 <span class='num'>26%</span>（出處：第三季 10-Q 集中度附註）。要查：媒體或供應鏈有沒有指出是哪家、合約到期日。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>14、禾賽機器人光達 91,618 顆、毛利率 <span class='num'>41.0%</span>（出處：</strong>禾賽 2026 年第三季財報）；速騰 2026 年上半年機器人光達 28.26 萬顆、毛利率 <span class='num'>21.8%</span>（出處：速騰 2026 年中期報告）。要查：速騰第三季數字、兩家在美國的營收占比。<div class='qa-note'>（第 14 題已部分回答：速騰第三季機器人光達 145,200 顆（出處：速騰自願性營運更新，2026-10-09）；禾賽 2025 年北美占 <span class='num'>14.9%</span>、速騰中國以外占 <span class='num'>6.7%</span>（出處：禾賽 2025 年 20-F、速騰 2025 年報）。美國單獨占比仍查不到。）</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16、禾賽機器人光達營收和北美占比：</strong>禾賽財務長說機器人光達約占光達營收一半（出處：禾賽 2026 年第三季法說會，2026-11-10），沒有確切金額；北美營收 <span class='num'>4.51689 億人民幣</span>、占 <span class='num'>14.9%</span>（出處：禾賽 2025 年 20-F，2026-04-24）。要查：機器人光達的確切營收與毛利率、北美營收裡有多少是機器人光達。禾賽 2026 年 20-F（約 2027 年 4 月）揭露才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17、Ouster 和對手單價比：</strong>速騰機器人光達平均單價 2025 年約 2,300 人民幣、第四季約 1,600（出處：速騰 2025 年年度業績公告）；Ouster 沒揭露單價（第一階段疑問 2）。要查：Ouster 光達平均單價，與禾賽 JT 系列、速騰 E 系列的價差。Ouster 揭露平均單價或光達營收才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23、權利金突然變多：</strong>第一季約 35 萬、第二季 186 萬、第三季 <span class='num'>329 萬美元</span>，第四季指引含約 300 萬（出處：各季新聞稿、第三季法說會）；第二季說全年約 500 萬（出處：第二季法說會）。要查：是禾賽轉動式光達營收變多、補認，還是新授權方；2027 年會不會維持。10-K 營收附註或法說會說明才算解決。（補第 9、15 題）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>24、Stereolabs 營收：</strong>公司說相機一季多一倍多、超過 20,000 台，但營收沒揭露；法說會被問今年目標是否達成，財務長拒答（出處：第三季法說會逐字稿）。併入前的去年同季模擬營收自算 43.490 − 39.525 ＝ 3.965 百萬（出處：第三季 10-Q 模擬營收附註）。要查：2026 年 Stereolabs 營收與毛利率。10-K 或法說會揭露才算解決。（補第 2 題）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>29、2027 年第二、三季營收共識沒有直接來源：</strong>Yahoo 只有到 2027 年第一季（<span class='num'>65.14 百萬美元</span>）與 2027 全年（305.32 百萬），Finabase 403，BusinessQuant 有各季但 2026 年第四季 59.33 百萬低於公司指引下限 61 百萬，像沒更新（2026-11-22 查）。自算：（305.32 − 65.14）× BusinessQuant 第二、三季占後三季比例 0.63187 ＝ 151.76。要查：能直接讀到逐季共識的來源。<div class='qa-note'>2026-12-12 重算合理價：仍沒有直接來源（Finabase 403；BusinessQuant 第四季 59.33 比指引中間值低 <span class='num'>5.07%</span> 驗不過；GNG 只有到 2027 Q1；Kaplio 2026–2027 只有 3 位不列）。改照規則用 2027 全年共識 305.32 按 2026 同季比重 0.64480735 拆，得 154.8698（自算，2026-12-12）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>32、不可取消採購承諾九個月多 <span class='num'>64.6%</span>：</strong>9 月底 50.2 百萬（代工 26.4、其他廠商 23.8），去年底 30.5 百萬（代工 19.2、其他 11.3）（出處：第三季 10-Q PDF 第 27 頁承諾附註；2025 年 10-K 承諾附註；自算：50.2 ÷ 30.5 − 1 ＝ <span class='num'>64.6%</span>）。要查：是不是替 Rev8 備料、第四季存貨和承諾有沒有跟著營收消化；10-K 承諾附註出來，承諾增幅不再大於營收增幅才算解決。<div class='qa-note'>【丙】公司大概不會揭露，不主動查</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7、內部人質押：</strong>委託書沒寫（出處：DEF 14A，2026-04-28）。要查：內部人交易政策全文有沒有禁止質押。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【已結】 <span class="count-chip">12 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11、專利上訴 IPR2023-01421，2026-12-08 開庭（出處：</strong>第三季 10-Q 法律程序段）。要查：結果與對權利金有沒有影響。<div class='qa-note'>移追蹤清單第 7 件（2026-12-12 疑問檔整理）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12、泰國 301 關稅 <span class='num'>12.5%</span>（2026-07-24 起；出處：</strong>Tilleke &amp; Gibbins、Swanum，2026-11-22 查）與美泰協議（2026-11-17 聯合聲明；出處：EBC、Khaosod English 2026-11-18）。要查：最終稅率、Ouster 實際由客戶負擔多少。<div class='qa-note'>移追蹤清單第 6 件（2026-12-12 疑問檔整理）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text">13、國防部 1260H 名單下一次更新日、禾賽發回重審結果（DC 巡迴上訴法院 No. 25-5256，2026-08-18）。要查：禾賽有沒有被移出名單。<div class='qa-note'>移追蹤清單第 2 件（2026-12-12 疑問檔整理）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15、速騰付給前 Velodyne 的授權費給了誰：</strong>速騰 2020 年 9 月和「Adapt Vision Holdings, LLC（前稱 Velodyne Lidar Inc.）」交叉授權，2021 年 2 月到 2030 年 2 月，最低付款加分級比例；2025 年變動費用 1,756.2 萬人民幣、付款 573.6 萬人民幣（出處：速騰 2025 年報附註 35(b)，2026-04-24）。Ouster 子公司名單沒有這個名字（出處：Ouster 2025 年 10-K 附件 21，2026-03-02），Ouster 也沒點名授權方。2026-11-22 補查：速騰 2023、2024 年報寫的對方是 Velodyne Lidar Inc.（出處：速騰 2023、2024 年報附註 30）；Velodyne Lidar Inc. 2023-02-10 併入 Ouster 子公司 Velodyne, LLC（出處：Velodyne 8-K、Form 15，2023-02）；Ouster 說公司授權專利、每年收權利金（出處：Ouster 2025 年 10-K Item 1），所以八成是 Ouster 在收；但美國證管會全文搜尋「Adapt Vision」0 筆（2026-11-22 查）。速騰 2025 年支付許可費 573.6 萬人民幣（自算：5.736 ÷ 6.9931 ≈ <span class='num'>82 萬美元</span>）。要查：Adapt Vision 是不是 Velodyne 併購前分出去的專利公司；Ouster 2025 年權利金營收 <span class='num'>2,280 萬美元</span>（出處：Ouster 2025 年 10-K 營收附註，2026-03-02）裡有沒有速騰。Ouster 10-K、法說會或速騰文件點名才算解決。<div class='qa-note'>移追蹤清單第 3 件（2026-12-12 疑問檔整理）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18、速騰 1260H 名單：</strong>2026-06-08 列入（出處：美國聯邦公報，2026-06-10）。要查：速騰有沒有提告或申請移出；2027-06-30 承包商禁令會不會延後（出處：2024 會計年度國防授權法第 805 條；Holland &amp; Knight 整理）。和第 13 題一起看。<div class='qa-note'>移追蹤清單第 2 件（2026-12-12 疑問檔整理）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19、禾賽新業務靠 Sharpa：</strong>第三季新業務營收 9,050 萬人民幣，其中關係人 Sharpa 9,032.3 萬（出處：禾賽 2026 年第三季 6-K，2026-11-10）；Sharpa 由禾賽創辦人共同創立、李一帆是董事（出處：禾賽 2025 年 20-F）。要查：交易價格是否公允、2027 年新業務約 <span class='num'>1 億美元</span>目標裡 Sharpa 占多少。<div class='qa-note'>移追蹤清單第 8 件（2026-12-12 疑問檔整理）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20、光達數量季減兩成：</strong>第三季出貨超過 27,000 顆、光達約 <span class='num'>27%</span>（自算約 7,290 顆），第二季超過 17,000 顆、光達約 <span class='num'>53%</span>（自算約 9,010 顆，年增 <span class='num'>70%</span>）（出處：第三季、第二季財報新聞稿與法說會逐字稿）。自算季減約 <span class='num'>19%</span>、年增約 <span class='num'>1%</span>。要查：是不是客戶等 Rev8、少買 Rev7（財務長只說需求轉向 Rev8），Rev7 減少多少顆。第四季光達總數回到 9,000 顆以上、Rev8 到幾千顆才算解決。（補第 1 題）<div class='qa-note'>併第 1 題（同一件：光達數量季減），2026-12-12 疑問檔整理。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>25、法說會分析師與承銷關係：</strong>Oppenheimer、Northland、Rosenblatt、Roth 是 2026 年 5 月 <span class='num'>1 億美元</span> ATM 的承銷券商（出處：第三季 10-Q 股東權益附註），也是法說會 6 位提問分析師中的 4 位（出處：第三季法說會逐字稿）。7 月 <span class='num'>1.92 億美元</span>公開增資唯一承銷商是 Northland（出處：第三季 10-Q PDF 第 29 頁股東權益附註；2026-12-12 Gemini 回饋後補，原寫未查是沒翻 10-Q）。<div class='qa-note'>移追蹤清單第 10 件（2026-12-12 疑問檔整理）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>26、可發行股數上限提高到 <span class='num'>2 億</span>股（2026-06-17 股東會；出處：</strong>第三季 10-Q）；ATM 額度 <span class='num'>1 億</span>已用完（出處：同）。要查：有沒有新的儲架登記（S-3）或新 ATM。財報後到 2026-11-22 EDGAR 沒有新的 S-3、424B（2026-11-22 查）。<div class='qa-note'>移追蹤清單第 9 件（2026-12-12 疑問檔整理）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>27、歷年年底預估企業價值營收比只有一個來源：</strong>2021 年 11.54、2022 年 1.04、2023 年 1.47、2024 年 2.81、2025 年 <span class='num'>4.63 倍</span>（出處：TradingView 統計頁「Enterprise value to revenue forward」，使用者 2026-11-04 截圖）。StockAnalysis Ratios 頁只有預估本益比，沒有預估企業價值營收比（2026-11-22 查）。要查：第二個來源（例如券商報告或 Koyfin）的歷年年底同口徑倍數，差一成以上要重看中位數。<div class='qa-note'>已查：第二來源改用 StockAnalysis Ratios 年底企業價值 ÷ 下一年度實際營收（規則指定的近似），2021–2025 為 16.6707、0.7565、1.6112、2.8280、4.7492；和 TradingView 比 2024 差 <span class='num'>0.6%</span>、2025 差 <span class='num'>2.6%</span>（中樞用的兩年），2021–2023 差一成以上（出處：StockAnalysis Ratios 頁，2026-12-12 讀；自算見 OUST_快速看懂_重算合理價_2026-12-12.txt 附 2）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-31">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-31" onchange="toggleQA('q-31', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>30、對手未來十二個月營收是自己拆季推的：</strong>禾賽用第四季指引中間值 <span class='num'>11.25 億人民幣</span>加 2027 共識（StockAnalysis <span class='num'>50.2 億</span>，2026-10-27；Zacks <span class='num'>7.224 億美元</span>）× 2026 前三季占比 0.6988；速騰用 2025 年季節分布推 2026 年第四季（出處：StockAnalysis、Zacks、禾賽第三季 6-K、速騰中期報告，2026-11-22 查）。要查：速騰 2026-11-25 第三季財報（StockAnalysis 列確定，港交所公告沒查到）出來後重算；禾賽財報後的 2027 共識。<div class='qa-note'>已查（2026-11-26）：速騰第三季已公布（港交所 2026-11-25 業績公告），重算為 <span class='num'>1.06 倍</span>：企業價值 <span class='num'>45.4 億</span>港元（StockAnalysis，現金已更新到 9 月底，股價 13.02 港元，2026-11-26 香港 9:29）× 0.8504（Yahoo 匯率 6.6651 ÷ 7.8375）＝ <span class='num'>38.61 億人民幣</span>，÷ 未來十二個月 <span class='num'>36.29 億</span>（2026 第四季＝全年共識 28.1 − 前三季實際 16.92 ＝ 11.18；2027 前三季＝ 41.7 × 前三季占比 <span class='num'>60.2%</span> ＝ 25.12；共識是 StockAnalysis 2026-11-14 財報前版本）；成長 <span class='num'>48.6%</span>（÷ 過去十二個月 <span class='num'>24.42 億</span>），每 <span class='num'>1%</span> 成長 <span class='num'>0.022 倍</span>。禾賽 2027 共識還沒查。</div><div class='qa-note'>已查（2026-11-26 速騰；2026-12-12 重算禾賽）：禾賽 <span class='num'>1.7456 倍</span>＝企業價值 <span class='num'>1,184.99 百萬美元</span> ÷ 未來十二個月 <span class='num'>678.86 百萬美元</span>（第四季指引中間值 1,125 百萬人民幣 ＋ 2027 共識 4,880 × 0.69876897，÷ 6.6803；出處：StockAnalysis HSAI 統計與預測頁、禾賽第三季 6-K，2026-12-12）；速騰 <span class='num'>1.0748 倍</span>（StockAnalysis 2498 預測頁已是財報後 2026-12-07 更新，2026-12-12）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-32">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-32" onchange="toggleQA('q-32', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>31、華爾街目標價多數是 7、8 月訂的：</strong>Oppenheimer 57（2026-08-07 重申）、Northland 60（2026-08-07 重申）、Rosenblatt 53（2026-08-26 重申）；財報後只有 Roth 50 → 75、Cantor 升加碼 45（2026-11-04）（出處：StockAnalysis Forecast 頁 TipRanks 資料，2026-11-22 查）。四家是 2026 年 5 月 ATM 承銷券商（見第 25 題）。要查：三家財報後有沒有調整、目標價用的倍數假設。<div class='qa-note'>移追蹤清單第 10 件（2026-12-12 疑問檔整理）。</div></span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">【開頭總評】</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ OUST（Ouster, Inc.）下單前反方壓力測試（Gemini 務實風控閘門）</h1>
+          <div class="source-chip">來源：OUST_反方壓力測試_2026-12-12(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（3 條）</summary>
+          <ul><li>執行日期：2026-12-12（台灣時間）</li><li>股價基準：27.84 美元（2026-12-11 美股收盤；與 Claude 2026-12-12 重算合理價檔基準一致，空窗期無偏離）</li><li>52 週最高收盤：62.52 美元（2026-06-30；現價已自高點回檔 -55.5%）</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜【開頭總評】</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告嚴格度評估：</strong>Claude 2026-12-12 重算合理價檔已經相當保守且紀律嚴明。原報告排除 2021 年 SPAC 泡沫，只取併購 Velodyne 後的 2024–2025 年底中位數 <span class='num'>3.79 倍</span>預估企業價值營收比（EV/Sales）當作中樞（對應 <span class='num'>20.22 美元</span>），並明確判定現價 <span class='num'>27.84 美元</span>（<span class='num'>5.76 倍</span>）處於過熱區，甚至連最好情境 <span class='num'>25.18 美元</span>都低於現價。我們不為了演黑臉而重複砍倍數，中樞倍數沿用 <span class='num'>3.79 倍</span>。</li>
+<li><strong class='leadin'>本次壓測補齊的實質盲點：</strong>直翻 Q3 10-Q 與 10-K 附註後，我們抓到三個原報告沒算進去或講太輕的硬風險：第一，未計入「深度價內選擇權與即將歸屬股票」的 1 年期必發稀釋（約 <span class='num'>+3.7%</span> 股數，使 <span class='num'>3.79 倍</span>中樞從 <span class='num'>20.22 美元</span>微調至 <span class='num'>19.50 美元</span>）；第二，扣除授權合約「未開票應收」後，純商業應收帳款單季暴增 <span class='num'>+92.3%</span>；第三，不可取消採購承諾九個月暴增 <span class='num'>+64.6%</span> 至 <span class='num'>5,020 萬美元</span>，加上新硬體營收的邊際毛利率掉到僅 <span class='num'>34.3%</span>。</li>
+<li><strong class='leadin'>股價是否已消化利空：</strong>雖然股價已從 6 月底 <span class='num'>62.52 美元</span>腰斬逾半（<span class='num'>-55.5%</span>），但這只是吐回今年夏天「國防法案＋Rev8 發表」的過度泡沫，現價 <span class='num'>5.76 倍</span>仍比 2022–2025 每個年底都貴，並未充分定價「光達出貨停滯」與「毛利結構變薄」的風險。</li>
+<li><strong class='leadin'>操作態度：</strong>【等正常回檔小試】</li>
+</ul>
+<p class='lead-para'>現價 <span class='num'>27.84 美元</span>上漲賠率明顯不利（連最好情境都比現價低 <span class='num'>9.6%</span>，中度反轉就要跌 <span class='num'>45.5%</span>），但公司坐擁 <span class='num'>4.20 億美元</span>純美國本土現金、零負債且虧損收斂，並非爛公司。不追高、不急著上車，耐心等高波動回測 17.00～<span class='num'>19.50 美元</span>再小倉位（1/4 倉）試單，並嚴守紅線。</p>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原中樞倍數（<span class='num'>3.79 倍</span>）檢驗：</strong>沿用，不重複打折。</li>
+</ul>
+<p class='lead-para'>Ouster 2021–2025 年底預估 EV/Sales 依序為 <span class='num'>16.67 倍</span>（SPAC 熱潮）、<span class='num'>0.76 倍</span>、<span class='num'>1.61 倍</span>、<span class='num'>2.83 倍</span>、<span class='num'>4.75 倍</span>。Claude 剔除 2021 泡沫與 2022–2023 併購求生期，取 2024–2025 中位數 <span class='num'>3.79 倍</span>（對應虧損率由 <span class='num'>93.8%</span> 收斂至 <span class='num'>36.0%</span>），邏輯站得住腳，壓測不再無條件硬砍倍數。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋股數校準（原報告微調點）：</strong>壓測中樞由 <span class='num'>20.22 美元</span>微調至 <span class='num'>19.50 美元</span>。</li>
+</ul>
+<p class='lead-para'>原報告以基本流通股 <span class='num'>7,300 萬股</span>計算，但 Q3 10-Q 附註顯示，帳上還有 <span class='num'>942 萬股</span>潛在稀釋證券（占股本 <span class='num'>12.9%</span>）。即使扣除目前價外（履約價 <span class='num'>50.30 美元</span>）的亞馬遜認股權證 <span class='num'>329 萬股</span>，其餘 <span class='num'>613 萬股</span>全是員工未歸屬股票（<span class='num'>414 萬股</span>）、平均履約價僅 <span class='num'>8.12 美元</span>的深度價內選擇權（<span class='num'>115 萬股</span>）、Stereolabs 留任鎖股（<span class='num'>66 萬股</span>）與員工認股計畫（<span class='num'>18 萬股</span>）。計入未來一年高機率發出的約 <span class='num'>272 萬股</span>（<span class='num'>+3.73%</span>，稀釋後股數 <span class='num'>7,572 萬股</span>），同樣 <span class='num'>3.79 倍</span>中樞對應股價為 <span class='num'>19.49 美元</span>（取整 <span class='num'>19.50 美元</span>）；若一次算入全部不含亞馬遜權證的稀釋股數（<span class='num'>7,879 萬股</span>），中樞更降至 <span class='num'>18.73 美元</span>。</p>
+<div class='st-source'>出處：OUST_2026-11-03_10-Q.pdf p31、p33、p35</div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>同業定錨反查（禾賽 <span class='num'>1.75 倍</span>與速騰 <span class='num'>1.07 倍</span>是否失真？）：</strong></li>
+</ul>
+<p class='lead-para'>中國對手禾賽（HSAI）已實現獲利且第三季機器人光達出貨高達 91,618 顆（是 Ouster 的 <span class='num'>12.5 倍</span>），估值卻僅 <span class='num'>1.75 倍</span> EV/Sales；速騰聚創（2498.HK）僅 <span class='num'>1.07 倍</span>。兩家中國對手確實背負「中概股折價」與「美國 1260H 國防黑名單」雙重壓抑，因此不能直接要求美國製的 Ouster 跌到 <span class='num'>1.75 倍</span>。但即便給 Ouster 超過對手兩倍的美國製溢價（<span class='num'>3.79 倍</span>），也遠遠撐不起現價的 <span class='num'>5.76 倍</span>。</p>
+<ul class='main-list detail-block'>
+<li>假設分母（未來 12 個月營收 <span class='num'>2.83 億美元</span>）一毛沒被砍，光是市場不買單殺倍數：</li>
+</ul>
+<p class='lead-para'>（以下採未來 1 年稀釋股數 <span class='num'>7,572 萬股</span>計算，括號內為基本股數對照）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>殺回 2025 年底過熱線 <span class='num'>4.75 倍</span>：</strong><span class='num'>23.08 美元</span>，較現價跌 <span class='num'>-17.1%</span>（基本股數 <span class='num'>23.94 美元</span>，<span class='num'>-14.0%</span>）。</li>
+<li><strong class='leadin'>殺回合理中樞 <span class='num'>3.79 倍</span>：</strong><span class='num'>19.49 美元</span>，較現價跌 <span class='num'>-30.0%</span>（基本股數 <span class='num'>20.22 美元</span>，<span class='num'>-27.4%</span>）。</li>
+<li><strong class='leadin'>殺回五年中位數 <span class='num'>2.83 倍</span>：</strong><span class='num'>15.90 美元</span>，較現價跌 <span class='num'>-42.9%</span>（基本股數 <span class='num'>16.50 美元</span>，<span class='num'>-40.7%</span>）。</li>
+<li><strong class='leadin'>殺回不含熱潮中位數 <span class='num'>2.22 倍</span>：</strong><span class='num'>13.63 美元</span>，較現價跌 <span class='num'>-51.0%</span>（基本股數 <span class='num'>14.14 美元</span>，<span class='num'>-49.2%</span>）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1. 商業應收帳款單季暴增近一倍，且大客戶付款明顯變慢<span class='badge tone-red'>未爆新地雷</span> </h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>扣掉多年授權合約還沒開票的權利金後，Ouster 實際賣貨卻還沒收回現金的商業應收帳款，單季幾乎翻倍，遠遠跑在營收前面。</div></div>
+<ul class='main-list detail-block'>
+<li>帳面應收帳款第三季從 <span class='num'>2,210 萬美元</span>跳升至 <span class='num'>3,927 萬美元</span>（<span class='num'>+77.7%</span>），但附註揭露其中包含「未開票應收」（主要來自多年授權合約，第二季 500 萬、第三季 640 萬）。</li>
+<li>扣掉未開票應收後，純粹的已開票商業應收單季從 1,710 萬暴增到 <span class='num'>3,287 萬美元</span>，季增高達 <span class='num'>+92.3%</span>，同期產品營收卻只季增 <span class='num'>+6.2%</span>。</li>
+<li>單一大客戶（Customer E）占營收比重從去年同季 <span class='num'>36%</span> 掉到 <span class='num'>15%</span>，但占總應收帳款（含非流動未開票）仍高達 <span class='num'>26%</span>（約 <span class='num'>1,158 萬美元</span>），且另一家 Customer A 占應收 <span class='num'>21%</span>，兩家就卡住快一半應收款。</li>
+<li>法說會上管理層隻字未提收款天數從 <span class='num'>37 天</span>拉長到 <span class='num'>60 天</span>的原因，分析師也沒追問，第四季若收不回來就是現金流警訊。</li>
+</ul>
+<div class='st-source'>出處：OUST_2026-11-03_10-Q.pdf p6、p16、p17、p36；OUST_2026-08-05_10-Q.pdf p33</div>
+<h3 class='st-subhead'>2. 不可取消採購承諾九個月暴增 <span class='num'>65%</span> 至 <span class='num'>5,020 萬美元</span>，重押 Rev8 沒有退路<span class='badge tone-red'>未爆新地雷</span> </h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>為了衝刺新一代光達 Rev8 產能，公司簽了超過 <span class='num'>5,000 萬美元</span>不能退訂的採購單，一旦產線良率或客戶拉貨再拖延，會直接變成現金黑洞與呆滯存貨減損。</div></div>
+<ul class='main-list detail-block'>
+<li>截至 2026 年 9 月底，對第三方代工廠（主要是泰國 Benchmark）的不可取消採購承諾達 <span class='num'>2,640 萬美元</span>，其他供應商達 <span class='num'>2,380 萬美元</span>，合計 <span class='num'>5,020 萬美元</span>。</li>
+<li>對照 2025 年底的 <span class='num'>3,050 萬美元</span>（代工廠 1,920 萬＋其他 1,130 萬），九個月內大增 <span class='num'>+64.6%</span>。</li>
+<li>同時，帳上「原物料」存貨從 2025 年底的 <span class='num'>387 萬美元</span>暴增近 <span class='num'>4 倍</span>至 <span class='num'>1,482 萬美元</span>（<span class='num'>+283.3%</span>），且對單一代工廠 Supplier B 的應付帳款集中度高達 <span class='num'>52%</span>。</li>
+<li>這雖然呼應管理層「Rev8 需求強勁、提前鎖料」的說法，但實務上 Rev8 第三季只交出「幾百顆」（慢於第二季說的第三季底量產），如果第四季產線自動化再卡關，這批鎖死採購單將重傷現金流與毛利。</li>
+</ul>
+<div class='st-source'>出處：OUST_2026-11-03_10-Q.pdf p17、p23、p27；OUST_2026-03-02_10-K.pdf p91</div>
+<h3 class='st-subhead'>3. 併購 Stereolabs 暗藏 <span class='num'>440 萬美元</span>未避險稅務缺口，且商譽占比高達七成<span class='badge tone-amber'>已知硬傷／已部分反映</span> </h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>年初花 <span class='num'>5,517 萬美元</span>買下的法國相機廠 Stereolabs，近七成買價變成商譽，還幫賣方多扛了一筆最多 <span class='num'>440 萬美元</span>的歷史稅務地雷，而且管理層拒絕拆解它的單季營收。</div></div>
+<ul class='main-list detail-block'>
+<li>收購總對價 <span class='num'>5,517 萬美元</span>裡，商譽高達 <span class='num'>3,853 萬美元</span>（占 <span class='num'>69.8%</span>），另有 <span class='num'>2,340 萬美元</span>無形資產將帶來每年 700～<span class='num'>840 萬美元</span>的帳面攤銷（2027 年為 <span class='num'>842 萬美元</span>）。</li>
+<li>附註明確揭露，Stereolabs 在併購前有 <span class='num'>630 萬美元</span>的海外歷史銷售稅未決負債（Specific Tax Loss），但雙方約定的賣方託管賠償金上限（Escrow）只有 <span class='num'>190 萬美元</span>，超出的 <span class='num'>440 萬美元</span>風險全由 Ouster 股東自己吞。</li>
+<li>第三季法說會上，分析師直接追問 Stereolabs 是否達標、第四季能否維持，財務長明確拒絕回答各季細節，讓投資人無法檢驗這筆高商譽併購是否真的在加速成長。</li>
+</ul>
+<div class='st-source'>出處：OUST_2026-11-03_10-Q.pdf p19、p21、p26；Ouster (OUST) Q3 2026 Earnings Call Transcript.pdf</div>
+<h3 class='st-subhead'>4. 華爾街「6 家全強力買進、目標價 <span class='num'>51.5 美元</span>」背後全是自家承銷商<span class='badge tone-amber'>已知硬傷／已部分反映</span> </h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>市面上看到的高目標價（40～<span class='num'>75 美元</span>）幾乎全由幫公司賣股票抽佣的券商所寫，參考價值大打折扣。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年 5 月的 <span class='num'>1 億美元</span>市價增資（ATM），四家承銷代理商正是 Oppenheimer、Northland、Rosenblatt 與 Roth。</li>
+<li>我們直翻 Q3 10-Q 補齊了原報告沒查到的 7 月公開增資（以 <span class='num'>55.22 美元</span>賣出 <span class='num'>362 萬股</span>、淨拿 <span class='num'>1.92 億美元</span>）：獨家承銷商同樣是給出 <span class='num'>60 美元</span>目標價的 Northland Securities。</li>
+<li>難怪第三季法說會上 6 位分析師提問氣氛一片祥和，沒有人追問光達出貨為何季減兩成、也沒人追問應收帳款為何暴增近倍。</li>
+</ul>
+<div class='st-source'>出處：OUST_2026-11-03_10-Q.pdf p26、p52；Ouster (OUST) Q3 2026 Earnings Call Transcript.pdf</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣</span></h3>
+<h3 class='st-subhead'>1. 高檔增資換來極乾淨的美國本土淨現金護城河（已入帳硬證據）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>管理層選在 7 月初 <span class='num'>55.22 美元</span>高檔大舉增資，雖然稀釋了舊股東，但也讓公司坐擁 <span class='num'>4.20 億美元</span>現金、零負債，且 <span class='num'>95%</span> 以上都在美國本土銀行，短期完全沒有資金斷鏈或被迫低檔再抽血的風險。</div></div>
+<ul class='main-list detail-block'>
+<li>截至 2026 年 9 月底，美國本土銀行帳戶握有 <span class='num'>4.02 億美元</span>現金與短期投資，海外僅 <span class='num'>1,930 萬美元</span>，完全沒有海外資金匯回課稅或卡關問題；扣除租賃負債後每股淨現金高達 <span class='num'>5.54 美元</span>。</li>
+</ul>
+<div class='st-source'>出處：OUST_2026-11-03_10-Q.pdf p6、p16、p52</div>
+<h3 class='st-subhead'>2. 亞馬遜認股權證的「營收扣減逆風」即將歸零（附註已驗證事實）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>過去幾年每次賣貨給亞馬遜都要在帳上倒扣一筆非現金營收，現在這張權證已經歸屬 <span class='num'>98%</span>，明年起這個帳面拖油瓶即將消失。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月因亞馬遜權證歸屬而直接扣減營收 <span class='num'>277 萬美元</span>（去年同期 <span class='num'>205 萬美元</span>）；截至 9 月底，總計 <span class='num'>329 萬股</span>權證已歸屬 <span class='num'>322.6 萬股</span>（<span class='num'>98.0%</span>），剩餘待扣額度已微乎其微。（註：須同步留意亞馬遜 <span class='num'>1 億美元</span>採購額度買滿後，拉貨力道是否放緩。）</li>
+</ul>
+<div class='st-source'>出處：OUST_2026-11-03_10-Q.pdf p12、p26、p27</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'>1. 自由現金流（FCF）與扣股票報酬（SBC）後的真實流血（結構性警訊＋部分過渡投入）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>第三季燒錢速度比第二季快一倍以上，若把發給員工的股票酬勞當作真實成本算進去，前九個月實質燒掉超過 <span class='num'>9,000 萬美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月營業現金流 <span class='num'>-4,939 萬美元</span>，資本支出 <span class='num'>-1,088 萬美元</span>，傳統 FCF 為 <span class='num'>-6,027 萬美元</span>（其中第三季單季就占了 <span class='num'>-3,502 萬美元</span>）。</li>
+<li>若再扣除前九個月股票酬勞 <span class='num'>3,037 萬美元</span>（第三季 <span class='num'>1,149 萬美元</span>），扣 SBC 後的真實 FCF 高達 <span class='num'>-9,064 萬美元</span>（單季 <span class='num'>-4,651 萬美元</span>）。</li>
+<li>平心而論，前九個月有 1,099 萬存貨增加與 1,088 萬資本支出屬於 Rev8 擴產的「成長期先期投入」，不應全當成惡化；但應收帳款卡住與 2023 年老合約交貨消化預收款（-1,187 萬，沒帶來新現金）則是真實的現金流壓力。</li>
+</ul>
+<div class='st-source'>出處：OUST_2026-11-03_10-Q.pdf p12；OUST_2026-11-03_Q3財報新聞稿EX99.1.pdf p7、p8</div>
+<h3 class='st-subhead'>2. 新增硬體營收的「邊際毛利率」只剩 <span class='num'>34.3%</span>（結構性警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>表面上營收年增 <span class='num'>50%</span>、調整後毛利率有 <span class='num'>46.6%</span>，但把幾乎零成本的專利權利金剝掉後，多賣出來的硬體營收每 100 元只賺到 34.3 元毛利，獲利結構明顯變薄。</div></div>
+<ul class='main-list detail-block'>
+<li>第三季產品營收年增 <span class='num'>1,655 萬美元</span>（3,949 萬 → 5,603 萬），扣權利金後的調整後產品毛利僅增加 <span class='num'>568 萬美元</span>（1,871 萬 → 2,438 萬）。</li>
+<li>程式驗算邊際毛利率（毛利增量 ÷ 營收增量）＝ 567.5 ÷ 1,654.5 ＝ <span class='num'>34.3%</span>，大幅低於去年同季平均的 <span class='num'>47.4%</span> 與本季平均的 <span class='num'>43.5%</span>。</li>
+<li>拆解成本結構可見，呆滯存貨、報廢、保固與運費等「其他成本」第三季年增高達 <span class='num'>+67.5%</span>（316 萬 → 530 萬），加上季報承認平均單價下降，證實新業務（相機＋折價光達）的毛利顯著低於舊光達。</li>
+</ul>
+<div class='st-source'>出處：OUST_2026-11-03_10-Q.pdf p8、p37；OUST_2026-11-03_Q3財報新聞稿EX99.1.pdf p9</div>
+<h3 class='st-subhead'>3. 未認列股票報酬高達 <span class='num'>9,080 萬美元</span>，Non-GAAP 把常態成本藏起來（結構性警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司主打調整後 EBITDA 虧損縮小到 <span class='num'>-339 萬美元</span>，看似快打平，其實只是把一年超過 <span class='num'>4,000 萬美元</span>的股票酬勞和併購攤銷全部剔除。</div></div>
+<ul class='main-list detail-block'>
+<li>第三季帳面營業虧損仍達 <span class='num'>-1,926 萬美元</span>，與調整後 EBITDA（-339 萬）相差 <span class='num'>1,587 萬美元</span>，其中高達 <span class='num'>72%</span>（1,149 萬）是股票酬勞，另含 212 萬無形資產攤銷與 164 萬折舊。</li>
+<li>截至 9 月底，還沒認列的股票報酬不只 RSU 的 <span class='num'>8,020 萬美元</span>（剩餘 2.1 年），還漏了 Stereolabs 關鍵員工留任鎖股的 <span class='num'>1,060 萬美元</span>（剩餘 3.4 年），合計高達 <span class='num'>9,080 萬美元</span>，年化仍超過 <span class='num'>4,130 萬美元</span>（占預估年營收約 <span class='num'>14.6%</span>），對股東是持續性的實質稀釋。</li>
+</ul>
+<div class='st-source'>出處：OUST_2026-11-03_10-Q.pdf p31、p33；OUST_2026-11-03_Q3財報新聞稿EX99.1.pdf p8</div>
+<h3 class='st-subhead'>4. 稅務與回購口徑檢查（無異常灌水，純粹靠印股籌資）</h3>
+<ul class='main-list detail-block'>
+<li>Ouster 仍在虧損、沒有庫藏股回購（過去一年反而因增資與員工發股讓股數淨增 <span class='num'>+21.7%</span>）。</li>
+<li>前九個月帳面所得稅利益僅 <span class='num'>4.2 萬美元</span>，實付現金稅為淨退稅 <span class='num'>202 萬美元</span>，且美國聯邦與州遞延所得稅資產全額提列評價準備，沒有靠一次性稅務利益灌水獲利的暗坑。</li>
+</ul>
+<div class='st-source'>出處：OUST_2026-11-03_10-Q.pdf p12、p35</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史跌幅對照：</strong>Ouster 2021–2022 年 SPAC 泡沫破滅時，EV/Sales 從 <span class='num'>16.67 倍</span>腰斬再腰斬殺到 <span class='num'>0.76 倍</span>，股價跌逾九成。如今不同的是帳上有 <span class='num'>4.04 億美元</span>淨現金（每股 <span class='num'>5.54 美元</span>）撐底，不至於再出現倒閉定價；但現價 <span class='num'>27.84 美元</span>已自今年 6 月高點 <span class='num'>62.52 美元</span>跌了 <span class='num'>-55.5%</span>，顯示這檔股票在沒有大盤崩盤下，單季震盪 <span class='num'>30%</span>～<span class='num'>50%</span> 是家常便飯。</li>
+<li><strong class='leadin'>原報告最傷情境檢驗：</strong>Claude 原最傷情境設在 13.54～<span class='num'>15.74 美元</span>（較現價 <span class='num'>-43.5%</span>～<span class='num'>-51.4%</span>），已經算相當務實；但若計入未來 1 年必發稀釋股數（<span class='num'>7,572 萬股</span>）以及極端情境下再多燒一年現金，真實下檔會再多痛 <span class='num'>3%</span>～<span class='num'>15%</span>。</li>
+</ul>
+<p class='lead-para'>以下均以「未來 1 年稀釋股數 <span class='num'>7,572 萬股</span>」程式重算（括號內同時標示距今年高點 <span class='num'>62.52 美元</span>累計跌幅）：</p>
+<h3 class='st-subhead'><strong class='leadin'>1. 中度反轉：</strong><span class='num'>15.17 美元</span>（較現價 <span class='num'>-45.5%</span>，距高點 <span class='num'>-75.7%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>觸發條件：</strong>明年 3 月初第四季財報開出，2027 Q1 營收指引低於共識最低值（<span class='num'>6,300 萬美元</span>），未來 12 個月營收微修 <span class='num'>-7%</span> 至 <span class='num'>2.63 億美元</span>，倍數殺回五年中位數 <span class='num'>2.83 倍</span>。（若用基本股數則為 <span class='num'>15.74 美元</span>，<span class='num'>-43.5%</span>。）</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 標準循環修正：</strong><span class='num'>12.39 美元</span>（較現價 <span class='num'>-55.5%</span>，距高點 <span class='num'>-80.2%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>觸發條件：</strong>Rev8 產線卡關導致光達出貨連兩季低於 8,000 顆，同時美國對泰國 301 關稅拍板升至 <span class='num'>18%</span> 壓縮毛利，未來 12 個月營收下修 <span class='num'>-15%</span> 至 <span class='num'>2.40 億美元</span>，倍數殺回不含熱潮中位數 <span class='num'>2.22 倍</span>。（基本股數為 <span class='num'>12.85 美元</span>，<span class='num'>-53.8%</span>。）</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3. 戴維斯雙殺（極端尾部風險）：</strong><span class='num'>9.19 美元</span>（較現價 <span class='num'>-67.0%</span>，距高點 <span class='num'>-85.3%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>觸發條件：</strong>Rev8 良率或大客戶（Customer E）急凍、禾賽 1260H 官司過關回搶西方市場，營收打七五折至 <span class='num'>2.12 億美元</span>，倍數殺回 2023 年底 <span class='num'>1.61 倍</span>，且算進未來一年續燒 <span class='num'>5,000 萬美元</span>現金。（若不扣燒錢、用基本股數為 <span class='num'>10.22 美元</span>，<span class='num'>-63.3%</span>；帳上每股淨現金 4.7～<span class='num'>5.5 美元</span>為最終防線。）</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>現在買不買（賠率與倉位態度）：</strong>【等正常回檔小試】</li>
+</ul>
+<p class='lead-para'>現價 <span class='num'>27.84 美元</span>對照「最好情境 <span class='num'>25.18 美元</span>（<span class='num'>-9.6%</span>）」與「中度反轉 <span class='num'>15.17 美元</span>（<span class='num'>-45.5%</span>）」，屬於上無肉、下有坑的極差賠率。加上近三週上漲 <span class='num'>17%</span> 並無基本面新催化劑，只是跟著小型 AI／光達股波動，現價嚴禁追高，耐心等回檔或等明年 3 月財報驗證。</p>
+<ul class='main-list detail-block'>
+<li>壓測後的雙軌進場區（嚴守 恐慌加碼 &lt; 壓測試單 &lt;= 壓測中樞 &lt; 過熱賣）：</li>
+<li><strong class='leadin'>壓測合理中樞：</strong><span class='num'>19.50 美元</span>（對應 <span class='num'>3.79 倍</span>稀釋後中樞；未稀釋對照 <span class='num'>20.22 美元</span>）。</li>
+<li><strong class='leadin'>可觸及的試單區：</strong>17.00 ～ <span class='num'>19.50 美元</span>（對應稀釋後 3.12～<span class='num'>3.79 倍</span>，較現價回檔 <span class='num'>-30%</span>～<span class='num'>-39%</span>）。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>歷史可達性：</strong>雖然距離現價達三成，但 Ouster 在 11 月短短 <span class='num'>11 天</span>內就曾從 38.57 跌到 <span class='num'>23.80 美元</span>（<span class='num'>-38%</span>），高波動特性讓正常科技股回檔或財報雜音時完全有機會觸及。</li>
+<li><strong class='leadin'>建議倉位與控風險：</strong>限目標倉位的 1/4（最多 1/3）試單，不靠猜底，進場後嚴格盯緊下方四條早期紅線，中線就減碼或撤退。</li>
+<li><strong class='leadin'>遠距試單防踏空說明：</strong>試單區上緣比現價低 <span class='num'>30%</span>，主因現價本身已處於過熱區（比中樞貴 <span class='num'>42.8%</span>）。若股價一路不回頭，只要明年 3 月初 Q4 財報同時達成「2027 Q1 營收指引 &gt;= <span class='num'>6,870 萬美元</span>＋光達重返 9,000 顆以上＋Rev8 交貨 &gt;= 2,000 顆＋硬體毛利率守住 <span class='num'>43%</span>」，屆時 2027 全年共識上修至 3.3～<span class='num'>3.5 億美元</span>，壓測中樞會自然上移到 21.85～<span class='num'>22.85 美元</span>，等數據落地再上修買點也不遲。</li>
+</ul>
+<li><strong class='leadin'>極端恐慌／敢加碼區（撿屍備案）：</strong>13.00 ～ <span class='num'>15.50 美元</span>（對應稀釋後 2.05～<span class='num'>2.72 倍</span>，較現價 <span class='num'>-44%</span>～<span class='num'>-53%</span>）。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>落在中度反轉（15.17）與標準修正（12.39）之間，且逼近禾賽成長換算價（14.93），代表市場已把最傷情境提前定價，安全邊際足夠，但屬恐慌撿屍備案，不作為首次進場前提。</li>
+</ul>
+<li><strong class='leadin'>兩種賣出時機：</strong></li>
+<li><strong class='leadin'>賺錢賣（過熱分批出場區）：</strong>25.00 ～ <span class='num'>28.00 美元</span>（對應稀釋後 5.26～<span class='num'>6.07 倍</span>；已高於 <span class='num'>4.75 倍</span>過熱線與最好情境 <span class='num'>25.18 美元</span>，若持有者在現價 27.84 附近應分批獲利了結，切勿戀戰）。</li>
+<li><strong class='leadin'>認錯／避險賣（早期先跑紅線，按時間順序，中線就減碼或走人）：</strong></li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1. 【2027-01-25 聽證／03-11 前關稅拍板】：</strong>美國貿易代表署對泰國 301 關稅確定升至 <span class='num'>18%</span> 以上（甚至 <span class='num'>25%</span>），且公司無法全額轉嫁給客戶，將直接侵蝕泰國代工光達毛利。</p>
+<p class='lead-para'><strong class='leadin'>2. 【隨時／專利上訴判決】：</strong>聯邦巡迴上訴法院就 IPR2023-01421 判 Ouster 敗訴，動搖未來數年高毛利專利權利金（現占毛利逾一成）的續約與收款基礎。</p>
+<p class='lead-para'><strong class='leadin'>3. 【約 2027-03-02 Q4 財報與指引】：</strong>Q4 營收低於 <span class='num'>6,100 萬美元</span>，或 2027 Q1 指引中間值低於 <span class='num'>6,300 萬美元</span>，或光達總出貨低於 8,000 顆／Rev8 交貨不到 1,000 顆（代表換代卡關成真）。</p>
+<p class='lead-para'><strong class='leadin'>4. 【2027-03 月初 10-K 附註】：</strong>扣權利金的調整後產品毛利率跌破 <span class='num'>40.0%</span>，或商業應收帳款持續膨脹（總應收 &gt; 4,500 萬且收款天數 &gt; <span class='num'>60 天</span>）、或單季 FCF 再惡化逾 <span class='num'>-3,500 萬美元</span>。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_OUST_qa_v2';
+  const TOTAL_QA = 32;
+  const TICKER = 'OUST';
+  const VAL_META = {"current": 27.84, "cheap": 16.5, "mid": 20.22, "hot": 23.94, "label": "過熱區", "note": "中樞採併購 Velodyne 後 2024–2025 年底中位數 3.79 倍；若營收只做到預估七五折，中樞降至 $16.55", "scenarios": [{"name": "極端對標禾賽 (1.75x)", "price": "$12.30", "diff": "-55.8%", "tone": "red"}, {"name": "最傷情境 (2.22–2.83x)", "price": "$13.54–15.74", "diff": "-43.5%~-51.4%", "tone": "red"}, {"name": "合理中樞 (3.79x)", "price": "$20.22", "diff": "-27.4%", "tone": "blue"}, {"name": "最好情境 (4.75x)", "price": "$25.18", "diff": "-9.6%", "tone": "amber"}, {"name": "華爾街目標中位", "price": "$51.50", "diff": "+85.0%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 27.84, "panic_low": 13.0, "panic_high": 15.5, "entry_low": 17.0, "entry_high": 19.5, "mid": 19.5, "sell_low": 25.0, "sell_high": 28.0};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
