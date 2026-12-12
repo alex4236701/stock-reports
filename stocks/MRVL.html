@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>MRVL 投資研究閱讀儀表板｜Marvell Technology, Inc.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="AEHR.html" >AEHR — Aehr Test Systems</option><option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="APP.html" >APP — AppLovin Corporation</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="KLAC.html" >KLAC — KLA Corporation</option><option value="LITE.html" >LITE — Lumentum Holdings Inc.</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MRVL.html" selected>MRVL — Marvell Technology, Inc.</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="ONTO.html" >ONTO — Onto Innovation Inc.</option><option value="OUST.html" >OUST — Ouster, Inc.</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="RKLB.html" >RKLB — Rocket Lab Corporation</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" >SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">MRVL</span>
+        <span class="co-name">Marvell Technology, Inc.</span>
+        <span class="badge tone-amber" id="hdrZoneBadge">合理偏貴</span>
+        <span class="co-sub">AI 光通訊互連與客製化晶片大廠｜2026-12-03（估值與壓測更新至 12-12）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (7)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (30)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">基準股價（12/11 收盤）</div>
+          <div class="kpi-val">$148.86</div>
+          <div class="kpi-sub">離 6 月高點 $316.43 差 53.0%｜比中樞貴 13.4%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（FY27 Q3）</div>
+          <div class="kpi-val">$31.55 億</div>
+          <div class="kpi-sub">年增 52.1%｜資料中心 $26.50 億（+75%，占 84%）</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">毛利率（帳面 / 調整後）</div>
+          <div class="kpi-val">52.8% / 58.4%</div>
+          <div class="kpi-sub">算回 $3,060 萬產品索賠後調整後實為 57.44%</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">近四季自由現金流</div>
+          <div class="kpi-val">$18.15 億</div>
+          <div class="kpi-sub">扣授權費與員工股權稅實剩 $10.25 億（殖利率 0.78%）</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">採購與授權承諾</div>
+          <div class="kpi-val">$131.97 億</div>
+          <div class="kpi-sub">季增 $40.12 億（+43.7%）｜存貨天數 100.3 天</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">19.85 倍</div>
+          <div class="kpi-sub">分母 EPS $7.50（扣股票報酬後跳至 24.24 倍）</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$148.86</span>
+            <span class="badge tone-amber" id="valZoneBadge">合理偏貴</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $148.86</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $105.34</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$131.29</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $157.55</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:62.8%">
+          <div class="pin-tag" id="valCurPinTag">現價 $148.86</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:19.0%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:52.5%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:28.5%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:19.0%">$105.34</div>
+        <div class="ruler-tick mid-tick" style="left:45.1%">▲ 中樞 $131.29</div>
+        <div class="ruler-tick" style="left:71.5%">$157.55</div>
+      </div>
+      <div class='val-note'>中樞採 Broadcom 17.50 倍（非歷史 31.80 倍）；若獲利打七五折或扣員工股票報酬，現價即落入過熱區</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (10.59–14.05x)</div>
+              <div class="sc-price">$69.96–92.82</div>
+              <div class="sc-diff">-37.6%~-53.0%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">便宜線 (14.05x)</div>
+              <div class="sc-price">$105.34</div>
+              <div class="sc-diff">-29.2%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (17.50x)</div>
+              <div class="sc-price">$131.29</div>
+              <div class="sc-diff">-11.8%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (27.73x)</div>
+              <div class="sc-price">$217.82</div>
+              <div class="sc-diff">+46.3%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$250.00</div>
+              <div class="sc-diff">+67.9%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（不追現價，進 115–126 美元再分批小倉試單）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-11 收盤 $148.86｜已自 6 月高點 $316.43 回檔 53.0%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$85–$100</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$115–$126</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$126.00</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$158–$175+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:66.9%">
+          <div class="pin-tag" id="stCurPinTag">現價 $148.86</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:9.2%"></div>
+          <div class="r-zone r-panic" style="width:13.6%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:13.6%"></div>
+          <div class="r-zone r-cheap" style="width:9.9%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:28.9%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:24.8%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:16.0%">$85–100</div>
+        <div class="ruler-tick green-tick" style="left:41.3%">$115–126</div>
+        <div class="ruler-tick red-tick" style="left:75.2%">$158+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:46.3%">▲ 中樞 $126.00</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$85 – $100</div>
+          <div class="az-sub">11.3–13.3x｜股災撿屍備案（-32.8%~-42.9%）</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$115 – $126</div>
+          <div class="az-sub">15.3–16.8x｜打目標倉 1/4~1/3（-15.4%~-22.7%）</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$126.00</div>
+          <div class="az-sub">16.8x｜較原中樞微調 -4.0%（距現價 -15.4%）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$158 – $175</div>
+          <div class="az-sub">21.0–23.3x｜漲進即分批落袋（+6.1%~+17.6%）</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$90.77 – $100.49</strong>
+          <span class="crash-diff">現價 -32.5%~-39.0%（高點 -68.2%~-71.3%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$66.25 – $74.20</strong>
+          <span class="crash-diff">現價 -50.2%~-55.5%（高點 -76.6%~-79.1%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$45.57 – $52.08</strong>
+          <span class="crash-diff">現價 -65.0%~-69.4%（高點 -83.5%~-85.6%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>Lumentum 併購暗藏 <span class='num'>32 億</span>～<span class='num'>58 億美元</span>現金分手費，美國境內可用現金僅 <span class='num'>22.22 億</span>（破局恐動用信貸舉債）。</li><li>第三季算回 <span class='num'>$3,060 萬</span>產品索賠後季增邊際毛利率僅 <span class='num'>47.7%</span>，第四季財測卻硬賭彈回 <span class='num'>64.1%</span>。</li><li>花 <span class='num'>4.69 億</span>買 XConn 不到十個月即宣告 UALink 沒市場；扣技術授權與員工股權稅後真實自由現金流剩 <span class='num'>10.25 億</span>。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>2028 財年營收目標三度上調至 <span class='num'>220 億美元</span>以上（年增逾 <span class='num'>80%</span>），資料中心占營收已達 <span class='num'>84%</span>，光通訊互連預計連兩年翻倍。</li><li>獲 NVIDIA 砸 <span class='num'>20 億美元</span>買進無贖回壓力可轉換特別股（轉換價 <span class='num'>$91.84</span>），Google 亦以最高 <span class='num'>1,200 億美元</span>採購綁定認股權證。</li><li>2028 財年底前無任何到期長債，並新簽 <span class='num'>30 億美元</span>全額未動用循環信貸防線；股價自 6 月高點回檔 <span class='num'>53%</span>，已消化部分稀釋疑慮。</li><li>機櫃內光連線（今年近零、2028 財年底朝年化 <span class='num'>10 億美元</span>走）與乙太網路交換器（2028 財年破 <span class='num'>10 億美元</span>）接力放量。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>全股票溢價 <span class='num'>23.9%</span> 併購 Lumentum（原股東剩約 <span class='num'>67%</span>），反壟斷破局須付 <span class='num'>32 億</span>～<span class='num'>58 億美元</span>現金分手費，美國境內現金僅 <span class='num'>22.22 億</span>恐被迫舉債。</li><li>採購與授權承諾單季暴增 <span class='num'>40.12 億</span>至 <span class='num'>131.97 億美元</span>（九成壓在 2028 財年），且最大直接客戶占 <span class='num'>22%</span>、前四大占應收 <span class='num'>72%</span>，集中度高。</li><li>第三季算回 <span class='num'>$3,060 萬</span>產品索賠後調整後毛利率實為 <span class='num'>57.44%</span>（季增邊際毛利率僅 <span class='num'>47.7%</span>），第四季財測卻硬賭反彈回 <span class='num'>59%</span>～<span class='num'>60%</span>。</li><li>商譽與無形資產高達 <span class='num'>161.32 億</span>（占股東權益 <span class='num'>84.6%</span>），XConn 花 <span class='num'>4.69 億</span>不到十個月便放棄 UALink 主線；四年燒 <span class='num'>48.43 億</span>買回卻因發股導致股數不減反增。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-21</div><div class="tl-event">Lumentum 併購案美國反壟斷等待期到期（觀察 FTC 是否發補件）</div></div><div class="tl-item"><div class="tl-date">2026-12-31</div><div class="tl-event">以色列子公司科技租稅優惠到期（去年省稅 $2,530 萬）</div></div><div class="tl-item"><div class="tl-date">2027-03-03</div><div class="tl-event">Broadcom（頭號對手）FY27 Q1 財報，驗證 AI 晶片客戶與乙太網路搶單</div></div><div class="tl-item"><div class="tl-date">2027-03-04</div><div class="tl-event">Marvell FY27 Q4 財報（估），關鍵看 Q1 營收指引與 220 億目標是否鬆動</div></div><div class="tl-item"><div class="tl-date">2027-03 月</div><div class="tl-event">Marvell 10-K 年報公布，檢視採購承諾、產能預付與 NVIDIA 持股變化</div></div><div class="tl-item"><div class="tl-date">2027 年底</div><div class="tl-event">Lumentum 換股併購預計完成（仍須過中國反壟斷與雙方股東會）</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Marvell 已變成 AI 機房的光通訊、交換器和客製化晶片供應商，最新一季營收年增 <span class='num'>52%</span>，股價卻被全用股票付的 Lumentum（光通訊雷射元件廠）併購拖下來。好的是 Google、NVIDIA 用股權綁住它；壞的是併購後原股東只剩約 <span class='num'>67%</span>，又簽了 <span class='num'>132 億美元</span>不能取消的採購和技術授權承諾。第四階段（之後算合理價那一步）不該只看成長就給高倍數。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這次比 Broadcom（AVGO，搶客製化 AI 晶片、交換器和光通訊晶片）和 Credo（CRDO，搶機房傳資料的電纜和光通訊晶片）。Marvell 跟 Broadcom 比六項全輸，跟 Credo 比兩勝兩平兩輸。好的是它的光 DSP（光模組裡整理訊號的晶片）仍被研究機構估為市占第一，但新一代 1.6T 初期 Broadcom 拿得比較多；客戶也比 Credo 分散。壞的是 Broadcom 在客製化 AI 晶片和交換器都大一截，和 Google 的長約簽到 2031 年；Marvell 的利潤率又是三家最低。第四階段不該給 Marvell 高於 Broadcom 的倍數。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這季營收和調整後每股盈餘只是剛好達標，真正的消息是 2028 財年營收預測拉到 <span class='num'>220 億美元</span>以上，比財報前分析師的平均預估至少高一成；每股盈餘接近 <span class='num'>9 美元</span>，高約兩成。但多數分析師反而調降目標價，換算願意給的倍數少了約三成。公司的採購承諾一季多了 <span class='num'>40 億美元</span>，帳面盈餘超標主要靠持有的投資漲價這類業外利得。第四階段算合理價時，獲利預估可以往上調，倍數不該給高。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>照最直接的對手 Broadcom 的倍數當中樞，Marvell 合理價約 <span class='num'>145 美元</span>，現價 153.92 在「合理偏貴」。三區：便宜低於 125.40、合理 125.40 到不到 171.28（中樞 145.12）、過熱 171.28 以上。前提是當景氣循環股看，倍數不高於 Broadcom。推高的是 2028 財年獲利預估上調約一成九；不給高倍數的理由是賺錢能力三家最低、採購承諾一季增加 <span class='num'>40 億美元</span>。分析師目標價中位數除以現在獲利約 <span class='num'>34 倍</span>，比中樞高七成，市場若對，三區偏低。粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">1. 表外承諾：採購承諾 120.91 …</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">2. 現金放在哪：10 月底 39.22…</a><a class="toc-link" href="#s1-sec-9" data-target="s1-sec-9">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>MRVL 快速看懂　第1階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：MRVL_快速看懂_第1階段_2026-12-03.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-03，股價用美東 2026-12-02 盤中 13:47 價 153.30 美元）</li><li>（財年對照：Marvell 的財年從 2 月開始、1 月底結束，財年數字比日曆年大 1。2026 財年＝2025 年 2 月到 2026 年 1 月；2027 財年＝2026 年 2 月到 2027 年 1 月，就是今年；2028 財年＝2027 年 2 月到 2028 年 1 月；2029 財年＝2028 年 2 月到 2029 年 1 月。季度：第一季 2 到 4 月、第二季 5 到 7 月、第三季 8 到 10 月、第四季 11 月到隔年 1 月。）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Marvell 已變成 AI 機房的光通訊、交換器和客製化晶片供應商，最新一季營收年增 <span class='num'>52%</span>，股價卻被全用股票付的 Lumentum（光通訊雷射元件廠）併購拖下來。好的是 Google、NVIDIA 用股權綁住它；壞的是併購後原股東只剩約 <span class='num'>67%</span>，又簽了 <span class='num'>132 億美元</span>不能取消的採購和技術授權承諾。第四階段（之後算合理價那一步）不該只看成長就給高倍數。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>Marvell Technology（代號 MRVL）是 Sehat Sutardja（創辦人）、Weili Dai（創辦人，Sehat 的太太）和 Pantas Sutardja（創辦人，Sehat 的弟弟）三人 1995 年創立的晶片設計公司，只設計、不自己蓋晶圓廠。它靠硬碟的讀寫晶片起家，2001 年之前營收 <span class='num'>100%</span> 來自儲存產品，很長一段時間被當成「硬碟零件廠」。2016 年內部調查發現有營收提前入帳的問題，創辦人夫婦離開，Matt Murphy（原本是類比晶片廠 Maxim 的高階主管）7 月接任執行長。他賣掉非核心業務，連買 Cavium（2018 年，約 <span class='num'>60 億美元</span>，付現金加股票，現金部分借了 <span class='num'>17.5 億</span>；網路與資料中心用的處理器）、Inphi（2021 年，約 <span class='num'>100 億美元</span>，付現金加股票，現金部分靠借錢；光通訊晶片）、Innovium（2021 年，<span class='num'>11 億美元</span>，全付股票；雲端機房用的交換器晶片），把公司從硬碟零件廠改造成資料中心晶片廠：資料中心營收占比（Marvell 的財年從 2 月開始、1 月底結束，財年數字比日曆年大 1，例如 2024 財年＝2023 年 2 月到 2024 年 1 月）從 2024 財年的 <span class='num'>40%</span> 拉到 2026 財年的 <span class='num'>74%</span>，最新一季 <span class='num'>84%</span>。</p>
+<p class='body-para'><strong class='leadin'>它現在像「AI 機房的交通工程公司」：</strong>機房裡幾萬顆 AI 晶片要互相傳資料，Marvell 賣光模組（把電訊號轉成光、在光纖裡傳的零件）裡的晶片，主角是 DSP（把訊號整理乾淨的大腦），真正把電變成光的雷射不是它做的；也賣決定資料往哪走的交換器晶片，也幫 Google 這類大客戶訂做專屬晶片。</p>
+<p class='body-para'>最近一年有兩個方向相反的大轉折。好的那個：2026 年 3 月 NVIDIA（AI 繪圖晶片龍頭）花 <span class='num'>20 億美元</span>買它的可轉換特別股（之後可以照約定價格換成普通股的一種股票；轉換價約 <span class='num'>91.84 美元</span>，最多可換約 <span class='num'>2,178 萬股</span>普通股，約占流通股 <span class='num'>2.5%</span>。到 2026 年 10 月底一股都還沒換，也沒賣：賣給外人之前會自動換成普通股，所以沒換就等於沒賣；12 月 8 日查新聞和申報，11 月以後也沒有換股或賣出的消息，但 NVIDIA 持股不到 <span class='num'>5%</span>，買賣不用另外公告，下次確認要等 2027 年 3 月的年報。NVIDIA 另外持有 Lumentum 特別股，併購完成後可換的 Marvell 股數會再多約 <span class='num'>1,290 萬股</span>，但合併後總股數也變多，占比大約還是 <span class='num'>2.5%</span> 上下（自己推））；7 月 Google 簽下擴大合作，8 月拿到最多約 <span class='num'>5,897 萬股</span>的認股權證（照約定價格向公司買新股的權利；約占流通股 <span class='num'>6.7%</span>，每股要付 <span class='num'>206.58 美元</span>才能買；除了第一年按季解鎖的 <span class='num'>136 萬股</span>，其餘要 Google 每買 <span class='num'>5 億美元</span>客製化產品才解鎖約 <span class='num'>24 萬股</span>，算到 2033 財年，權證 2033 年 8 月 18 日到期）；10 月投資人日，公司喊出 2031 財年營收中值 <span class='num'>800 億美元</span>。股價從 2025 年底 <span class='num'>84.98 美元</span>，6 月 4 日收盤衝到 <span class='num'>316.43 美元</span>。壞的那個：10 月 29 日媒體報導它在談併購 Lumentum（做光通訊雷射和光模組的公司），股價當天跌 <span class='num'>13.2%</span>；11 月 2 日正式宣布全用股票併購、隱含企業價值 <span class='num'>1,150 億美元</span>，當天再跌 <span class='num'>12.7%</span>。之後 11 月 5 日和 20 日半導體股兩次大跌，它也跟著重挫。從 10 月 28 日的 <span class='num'>251.65 美元</span>算到 12 月 2 日盤中，股價跌了 <span class='num'>39.1%</span>，同期費城半導體指數（美國主要半導體股的指數）只跌 <span class='num'>17.0%</span>，多跌的那一截主要算在併購頭上。查詢日 2026 年 12 月 3 日（台北），股價用美東 12 月 2 日 13:47 盤中價 <span class='num'>153.30 美元</span>。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Marvell 現在幾乎是一檔純 AI 資料中心股，好處是成長快，壞處是 AI 投資一放慢，沒有別的業務撐。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>資料中心是最大引擎：</strong>2027 財年第三季（2026 年 8 到 10 月）營收 <span class='num'>26.50 億美元</span>，占 <span class='num'>84%</span>，年增 <span class='num'>75%</span>、季增 <span class='num'>22%</span>。2026 財年全年 <span class='num'>61.00 億美元</span>，占 <span class='num'>74%</span>。財報只拆兩塊，資料中心裡面各產品沒有單獨揭露金額，只能用管理層的話拼：</li>
+<li><strong class='leadin'>光通訊互連是最賺錢的老本行：</strong>執行長說這是「目前最大的業務」，2027 財年營收大約翻倍，2028 財年預計再翻一次。主角是 DSP（數位訊號處理晶片，把光纖裡糊掉的訊號整理乾淨，是光模組的大腦），客戶是做光模組的廠商，最終用在大型雲端公司的 AI 機房。光模組裡大概分兩段：一段是 DSP，加上驅動雷射和接收光的小晶片，負責把電訊號整理乾淨、重新對齊，這是 Marvell 的強項；另一段是雷射，真正把電變成光，這是 Lumentum、Coherent（另一家光通訊雷射與光模組大廠）這類公司做的，不是 Marvell。併購 Lumentum 就是要把這兩段收進同一家：執行長說，現有光模組這塊可以一起調整整條零件、省電、省成本；更大的好處在機櫃裡面的光連線，業界叫 NPO 和 CPO：NPO（近封裝光學）是把光學元件放到晶片旁邊的板子上，CPO（共同封裝光學）更進一步，把光學元件和晶片封在同一顆裡，那裡需要兩段一起設計。</li>
+<li><strong class='leadin'>客製化晶片是下一個主角：</strong>公司替特定大客戶設計專屬 AI 晶片（業界叫 XPU）和周邊晶片（網路卡、記憶體控制、儲存控制）。2027 財年（2026 年 2 月到 2027 年 1 月）只長兩成多，2028 財年（2027 年 2 月到 2028 年 1 月）預計翻倍以上，2029 財年（2028 年 2 月到 2029 年 1 月）要再長三倍到 <span class='num'>120 億美元</span>以上，新的一家大客戶 AI 晶片 2027 年下半年開始量產。公司沒點名，最可能是 Microsoft 的下一代 AI 晶片 Maia 300，這是推論、不是官方證實，理由有三：第一，執行長 12 月 1 日在法說會說，這個客戶公開講過要用這顆新晶片部署好幾 GW（十億瓦）的算力，Microsoft 10 月 12 日正好公開說 Maia 300 2027 年開始量產部署、規模到好幾 GW，可能超過 100 萬顆；第二，研究機構 Dolphin Research（長橋）12 月 2 日的財報分析直接寫估計是 Microsoft；第三，Google 和 Amazon 已經是點名的客戶，不算新的，Meta 的 MTIA（Meta 自己設計的 AI 晶片）則公開寫明和 Broadcom 合作（2026 年 4 月宣布，同樣是好幾 GW）。反方的線索：2025 年 12 月曾傳 Microsoft 在和 Broadcom 談、生意會從 Marvell 移走，三家都沒證實，Maia 300 的設計夥伴到現在也沒公開。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>為什麼大客戶不自己全做：</strong>大客戶其實有自己的晶片團隊，負責定架構和核心設計（晶片要算什麼、怎麼算），最難、最花錢的工程才外包，業界說法是「客戶設計、夥伴做成產品」。外包的有四塊：晶片之間每秒傳幾百 G 位元的高速傳輸電路（SerDes），這是 Marvell、Broadcom 做光 DSP 和交換器累積的強項；把晶片和高頻寬記憶體（HBM）封在一起的先進封裝；對接台積電、搶產能和管量產；還有一家雲端一代只做一兩顆，自己養全套團隊不划算，設計公司同一套技術能賣很多家。</p>
+<p class='body-para'><strong class='leadin'>現在誰做哪一段（多數是報導和研究機構估計，公司很少證實）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Google TPU：</strong>主體是 Broadcom；聯發科切進新一代 TPU 8t，做輸出入晶片和封裝，研究機構 ToAlpha 估 2027 年占 TPU 顆數約四成；Marvell 做 TPU 周邊的推論晶片、網路卡、儲存和記憶體介面。</li>
+<li><strong class='leadin'>Amazon Trainium：</strong>Amazon 自己的晶片團隊 Annapurna Labs（2015 年買下）做前段；Trainium 3 後段交給台灣的世芯，Marvell 也有參與；下一代 Trainium 4 主要也是世芯，Marvell 的角色說法不一。</li>
+<li><strong class='leadin'>Meta MTIA、OpenAI 自己設計的推論晶片：</strong>都和 Broadcom 合作，雙方官方都宣布過。</li>
+<li><strong class='leadin'>Microsoft Maia：</strong>上一代 Maia 200 是台灣的創意（GUC）做，Maia 300 凱基和 ToAlpha 都估是 Marvell，沒有證實。</li>
+</ul>
+</ul>
+<p class='body-para'>這代表客戶越來越會自己設計，能外包給台灣廠的後段也越多；Marvell 守得住的是高速傳輸和封裝這些硬技術。凱基報告說，Marvell 10 月投資人日已把客製化重心轉向用自家技術的半客製晶片和周邊晶片。這也是第 3 題寫客製化護城河「沒有光 DSP 那麼深」的原因。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>交換器是加速中的第三支腳：</strong>負責決定資料往哪台機器送。用在 AI 機房橫向擴充（把很多機櫃連成一大片）的那種，2027 財年翻倍，2028 財年預計超過 <span class='num'>10 億美元</span>。</li>
+<li><strong class='leadin'>通訊與其他是唯一掉隊的口袋：</strong>企業網路、電信設備、消費性電子合併在這一塊，最新一季 <span class='num'>5.05 億美元</span>，占 <span class='num'>16%</span>，年減 <span class='num'>9%</span>、季減 <span class='num'>11%</span>。公司說是暫時疲軟和產品換代，下一季持平。2025 年 8 月它把車用乙太網路業務以 <span class='num'>25 億美元</span>現金賣給英飛凌，這塊本來就在縮。</li>
+<li><strong class='leadin'>地區看起來很集中在亞洲：</strong>出貨目的地中國占 <span class='num'>43%</span>、台灣 <span class='num'>19%</span>、新加坡 <span class='num'>14%</span>、美國只占 <span class='num'>7%</span>，美國年減 <span class='num'>23%</span>。但公司說運到中國的大多是外國客戶在中國的組裝廠，光模組廠也多在亞洲，所以這代表的是「在哪裡組裝」，不是「賣給中國客戶」。</li>
+<li><strong class='leadin'>沒有重複收的生意：</strong>Marvell 賣的是一顆一顆的晶片，沒有訂閱或維修收入，景氣變差時沒有一塊穩定的底。客製化晶片的開發費（NRE，客戶按里程碑付的設計費）算是有，但公司沒揭露金額。</li>
+<li><strong class='leadin'>同一個資料中心裡有兩層毛利差很多的生意：</strong>標準品（同一顆晶片賣給很多客戶，例如光 DSP、交換器）和客製化晶片（每一款只替一家客戶設計，不是只有一家客戶。公司公開點名的只有 Google（認股權證 8-K）和 Amazon AWS（2024 年 12 月五年合約，含客製化 AI 產品）；媒體和研究機構說還有 Microsoft 的 Maia AI 晶片、Meta；2027 年下半年量產的新大客戶公司沒點名，推論最可能是 Microsoft，見上面客製化晶片那條）。公司在 10-Q（向美國證管會交的季報；10-K 是年報，8-K 是重大事件公告）寫客製化這種模式「毛利率通常比較低」，金額和毛利率都沒拆開揭露（查過 10-K、兩季 10-Q、兩季法說會逐字稿、2026 年 10 月投資人日簡報都沒有）。最接近的數字有三個：第一，第二季調整後毛利率 <span class='num'>58.9%</span>（調整後＝扣掉併購留下的攤提、股票報酬這些不算本業的費用，所以比第 3 題的帳面毛利率高約 5 到 <span class='num'>6 個百分點</span>），公司說客製化變多，第三季預測降到 <span class='num'>57.5%</span> 到 <span class='num'>58.5%</span>，實際 <span class='num'>58.4%</span>，一季只被拉低約 <span class='num'>0.5 個百分點</span>；第二，財務長 9 月說，只做周邊晶片的「半客製」毛利率比整顆 AI 晶片高，客製化越多毛利率會一步步往下，但營業利益率會往上；第三，研究網站 Digits to Dollars（半導體產業分析網站）2024 年估客製化毛利率 <span class='num'>50%</span> 以上，這是外部估計。客製化 2028 財年要翻倍，代表毛利率會被這層拉住；公司卻說 2028 財年調整後毛利率會到 <span class='num'>59%</span> 到 <span class='num'>60%</span>，高於上一季法說會預估的 <span class='num'>58%</span>，要看標準品能不能長得夠快來抵。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>它議價時兩頭都不算強：上游被台積電和封裝產能卡住，下游面對的是全世界最會殺價的幾家雲端公司。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游是台積電和封裝測試廠：</strong>Marvell 自己沒有晶圓廠，晶片交給晶圓代工廠做，年報沒點名哪一家，但它的 2 奈米製程是和台積電一起開發的；封裝測試外包給台灣、加拿大、韓國、新加坡、中國的廠商。公司說產能「還是很緊」，今年要先付約 <span class='num'>10 億美元</span>給供應商卡產能。</li>
+<li><strong class='leadin'>中間是光模組廠和經銷商：</strong>它的光 DSP 先賣給組裝光模組的廠商，執行長說這些模組 <span class='num'>85%</span> 到 <span class='num'>90%</span> 最後裝進美國四大雲端公司。最大的一家經銷商占最新一季營收 <span class='num'>46%</span>。</li>
+<li><strong class='leadin'>下游是大型雲端公司：</strong>Google、Amazon 等自己設計 AI 晶片的公司，是客製化晶片的直接客戶；最大的直接客戶占最新一季營收 <span class='num'>22%</span>，公司沒點名。</li>
+<li><strong class='leadin'>比喻：</strong>它像幫高鐵公司做「號誌、轉轍器和專屬車頭」的工程公司。車站和鐵軌（機房、電力）是雲端公司蓋的，GPU 是 NVIDIA 賣的，Marvell 負責讓車子跑得快又不撞車，也幫大客戶訂做專屬車頭。客戶蓋多少站，它就接多少單。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Marvell 的強項在光通訊，客製化晶片則是「綁住大客戶才有」的生意；第四階段給倍數時，要記得客製化這塊毛利比較低，客戶也換得掉。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>主要對手各在一個戰場：</strong>Broadcom（博通）在客製化 AI 晶片、交換器和光 DSP 三個戰場都和它正面打，是最大對手。Credo（高速連線晶片公司）在連接機櫃內伺服器的主動式電纜晶片（AEC）和部分光 DSP 打。台灣的世芯（Alchip）和創意（GUC）在客製化晶片設計服務打。NVIDIA 在交換器和 AI 網路打，但同時是它的特別股股東和合作夥伴。</li>
+<li><strong class='leadin'>有數字證據的護城河：</strong>第一，Google 7 月擴大合作，認股權證寫明 Google 每向它買 <span class='num'>5 億美元</span>客製化產品就解鎖一批，總共 240 批，對應最多 <span class='num'>1,200 億美元</span>採購，期間到 2033 財年。這是「買到才算」的上限，不是已簽的訂單，但大客戶願意用股權綁它，說明它在 Google 的 AI 晶片體系裡位置穩。第二，NVIDIA 願意花 <span class='num'>20 億美元</span>入股。第三，研發投入大：最新一季研發費 <span class='num'>7.78 億美元</span>，占營收 <span class='num'>24.6%</span>，手上 1 萬多件專利和申請中專利。</li>
+<li><strong class='leadin'>公司自己說的護城河：</strong>第一，光 DSP 技術領先，2026 年 9 月展示了業界第一顆 2 奈米、每通道 400G（每條訊號通道每秒傳 400G 位元）的光 DSP。這句只對一半：2 奈米是它最先做出來，但每通道 400G 是 Broadcom 2026 年 3 月先推出（3 奈米 Taurus），已經在送樣給客戶；Marvell 的 2 奈米版還只是展示，沒公布送樣或量產時間：9 月新聞稿只說是技術展示，12 月 1 日法說會執行長說要靠它把領先延伸到下一代 3.2T 光模組，也沒給時間；只有中國科技媒體快科技 9 月 21 日寫「預計 2028 年生產部署」，沒交代是誰說的，只能當參考。現在量產主力的 1.6T 光模組（每秒傳 1.6 兆位元），用的是 Marvell 的 Ara（Marvell 的 1.6T 光 DSP）和 Broadcom 的 Sian3（Broadcom 的 1.6T 光 DSP），都是 3 奈米。第二，客戶想把光通訊整套交給一家供應商。這些沒有第三方數字撐。市占率：公司沒公布，光 DSP 市占查過 LightCounting、650 Group、Yole 這幾家研究機構和公司官網，都沒有公開數字；2025 年 6 月摩根大通（JPMorgan）分析師估客製化 AI 晶片市場 Broadcom 占 <span class='num'>55%</span> 到 <span class='num'>60%</span>、Marvell 約 <span class='num'>15%</span>，是分析師估計，不是官方數字。</li>
+<li><strong class='leadin'>用一件事實對一次：</strong>2025 年 12 月 8 日，券商 Benchmark 分析師說 Marvell 把 Amazon 第三、四代 Trainium（Amazon 自己設計的 AI 晶片）的設計案丟給世芯，股價盤中最多跌 <span class='num'>10.1%</span>；Murphy 一週後在 CNBC（美國財經電視台）說「沒有丟掉任何生意」。Amazon 和世芯都沒公開證實。這說明客製化晶片這一塊，大客戶隨時可以換設計夥伴，護城河沒有光 DSP 那麼深；Google 的認股權證反而像是在把客戶綁住。</li>
+<li><strong class='leadin'>漲價能力看毛利率：</strong>最近四季帳面毛利率（營收扣掉生產成本後還剩幾成）分別是 <span class='num'>51.7%</span>、<span class='num'>52.1%</span>、<span class='num'>53.1%</span>、<span class='num'>52.8%</span>，大致持平，沒有連兩季下滑。最新一季小降，是因為認列了一筆 <span class='num'>3,060 萬美元</span>的產品索賠，不算這筆的話約 <span class='num'>53.8%</span>。公司沒揭露單價，沒辦法用平均售價核對漲價能力；10-K 反而寫預期售價會持續受到「顯著的價格壓力」，要靠新產品抵銷。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>本業現金流夠付利息和股利，借款不急；真正要盯的是存貨和預付款越墊越多，一旦 AI 訂單放慢，這些錢會卡住。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收：</strong>2024 財年 <span class='num'>55.08 億美元</span>、年減 <span class='num'>7.0%</span>（儲存產品出貨變少）；2025 財年 <span class='num'>57.67 億美元</span>、年增 <span class='num'>4.7%</span>；2026 財年 <span class='num'>81.95 億美元</span>、年增 <span class='num'>42.1%</span>。最新一季 <span class='num'>31.55 億美元</span>、年增 <span class='num'>52%</span>。2024 財年有 53 週，比一般多一週。</li>
+<li><strong class='leadin'>毛利率和營業利益率（帳面）：</strong>2024 財年 <span class='num'>41.6%</span> 和 <span class='num'>-10.3%</span>，2025 財年 <span class='num'>41.3%</span> 和 <span class='num'>-12.5%</span>，2026 財年 <span class='num'>51.0%</span> 和 <span class='num'>16.1%</span>，最新一季 <span class='num'>52.8%</span> 和 <span class='num'>20.4%</span>。前兩年虧損主要是併購留下的無形資產攤提（2025 財年 <span class='num'>10.5 億美元</span>）和 <span class='num'>3.5 億美元</span>重組費用，不是本業賠錢；公司只有一個部門，沒有部門利潤率可拆。</li>
+<li><strong class='leadin'>自由現金流（營業現金流減買設備，不含買技術授權）：</strong>2024 財年 <span class='num'>10.34 億</span>、2025 財年 <span class='num'>13.97 億</span>、2026 財年 <span class='num'>13.96 億美元</span>；最新一季 <span class='num'>5.94 億美元</span>，今年前三季 <span class='num'>15.56 億美元</span>。</li>
+<li><strong class='leadin'>現金與借款：</strong>10 月底現金 <span class='num'>39.22 億美元</span>（全是現金和約當現金，沒有短期投資），借款面額 <span class='num'>50.00 億美元</span>，最早一筆 2029 財年到期 <span class='num'>12.50 億美元</span>，另有 <span class='num'>30 億美元</span>信用額度沒動用。股票型投資另列：上市公司股票 <span class='num'>0.29 億</span>、未上市 <span class='num'>2.74 億美元</span>，沒算進現金。</li>
+<li><strong class='leadin'>應收帳款和存貨：</strong>應收帳款從 1 月底 <span class='num'>21.87 億</span>增到 <span class='num'>23.13 億美元</span>，只多 <span class='num'>5.8%</span>，比營收長得慢，沒問題。存貨從 <span class='num'>13.88 億</span>增到 <span class='num'>16.41 億美元</span>，最新一季季增 <span class='num'>21%</span>，公司說是為了下一季營收季增 <span class='num'>24%</span> 備貨。</li>
+<li><strong class='leadin'>股利與買回：</strong>2026 財年買回 <span class='num'>20.40 億</span>、股利 <span class='num'>2.05 億美元</span>，合計是自由現金流的 <span class='num'>161%</span>，那一年有賣車用業務的 <span class='num'>25 億美元</span>進帳撐著。今年前三季買回 <span class='num'>6.00 億</span>、股利 <span class='num'>1.62 億美元</span>，占自由現金流 <span class='num'>49%</span>。但流通普通股從 2025 年 11 月的 <span class='num'>8.49 億</span>股增到 2026 年 11 月的 <span class='num'>8.78 億</span>股，多了 <span class='num'>3.5%</span>，因為併購 Celestial AI（做晶片之間光學連線技術的新創）和 XConn（PCIe 交換晶片公司，第 5 題細講）發了 <span class='num'>2,660 萬股</span>，買回抵不掉。</li>
+<li><strong class='leadin'>上一輪谷底：</strong>2024 財年營收年減 <span class='num'>7.0%</span>，帳面毛利率從 2023 財年的 <span class='num'>50.5%</span> 掉到 <span class='num'>41.6%</span>。股價比營收跌得兇：2021 年 12 月 7 日收盤 <span class='num'>91.51 美元</span>高點後，跌到 2023 年 1 月 5 日的 <span class='num'>34.68 美元</span>，跌掉 <span class='num'>62.1%</span>；2025 年 1 月 23 日 <span class='num'>126.06 美元</span>高點後，到 4 月 21 日跌掉 <span class='num'>60.8%</span>；這次從 6 月高點算已經跌掉 <span class='num'>51.6%</span>。這家公司的風險不在營收崩盤，而在市場突然不肯給高倍數，而且每次一跌就是六成。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>成長動能看得到（新大客戶的 AI 晶片、光通訊走進機櫃裡面、乙太網路交換器），但地雷健檢 5 項有三項標「有問題」，最大的是全用股票併購 Lumentum，原股東只剩約 <span class='num'>67%</span>；這一題是第四階段不能只看成長就給高倍數的主要原因。</div></div>
+<p class='lead-para'><strong class='leadin'>三大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Google 和新大客戶的客製化晶片：</strong>Google 合作涵蓋 AI 推論晶片和多種周邊晶片，2029 財年以後才是大頭；另一家一線大客戶的 AI 晶片已給「確定的需求量」，2027 年下半年量產。</li>
+<li><strong class='leadin'>光通訊從機櫃之間走進機櫃裡面：</strong>AI 晶片之間的連線正從銅線換成光纖，公司說這塊營收今年幾乎是零，2028 財年底要到每年 <span class='num'>10 億美元</span>的速度。</li>
+<li><strong class='leadin'>交換器改走乙太網路：</strong>大客戶放棄專用的 UALink（AI 晶片之間互連用的一種規格）、改用乙太網路做 AI 晶片間的交換，公司把團隊轉過去，交換器 2028 財年超過 <span class='num'>10 億美元</span>。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>三大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Lumentum 併購（有問題）：</strong>見下面地雷健檢「最近一年重大事件」，它決定未來兩年股價的主軸。</li>
+<li><strong class='leadin'>大客戶與 AI 投資週期：</strong>執行長自己說投資人擔心 2028 年以後的 AI 投資能不能延續，公司的目標已假設那時雲端公司的資本支出成長放慢到一成五到兩成。客戶集中度又高，一家大客戶縮單就很痛。</li>
+<li><strong class='leadin'>採購承諾與產能預付：</strong>已簽 <span class='num'>132 億美元</span>不能取消的採購和技術授權承諾，2028 財年要付 <span class='num'>59 億美元</span>；預付產能 <span class='num'>7.43 億美元</span>掛在帳上。需求放慢時，這些會變成存貨跌價或預付款收不回。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷健檢（固定 5 項）：</strong></p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>5 項裡三項有問題（稀釋、客戶集中、最近一年重大事件），一項部分有問題（借款不急，但 <span class='num'>132 億美元</span>採購承諾要盯），控制權查過的沒問題、內部人質押沒查；最該盯的是全用股票併購 Lumentum，它同時是稀釋最大的一筆和最大的重大事件，接下來看審批和股東會。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（有問題）：</strong>股數一直變多，現有股東每股分到的獲利被攤薄，Lumentum 併購完成後最明顯。流通普通股一年多 <span class='num'>3.5%</span>；股票報酬費用前三季 <span class='num'>8.33 億美元</span>，占營收 <span class='num'>10.0%</span>。同類公司大約範圍：Broadcom 2025 財年 <span class='num'>75.68 億</span>÷<span class='num'>638.87 億美元</span>＝<span class='num'>11.8%</span>，Credo 2026 財年 <span class='num'>1.83 億</span>÷<span class='num'>13.35 億美元</span>＝<span class='num'>13.7%</span>，Marvell 的 <span class='num'>10.0%</span> 在這個範圍偏低，不算高。還沒算進的有四筆：NVIDIA 的特別股可換 <span class='num'>2,178 萬股</span>，轉換價 <span class='num'>91.84 美元</span>遠低於現價，照現價換成普通股划算；Google 認股權證最多 <span class='num'>5,897 萬股</span>，行使價 <span class='num'>206.58 美元</span>，現價以下暫時不會稀釋，但股價回到 <span class='num'>206.58 美元</span>以上就會，相當於現在股數的 <span class='num'>6.7%</span>；Celestial AI 對賭最多再發 <span class='num'>2,240 萬股</span>加 <span class='num'>2.33 億美元</span>現金；最大的一筆是 Lumentum，完成後 Lumentum 股東拿走合併公司約 <span class='num'>33%</span>。公司說會繼續買回來抵銷。</li>
+<li><strong class='leadin'>控制權與關係人交易（查過的沒問題，部分未查）：</strong>只有一種普通股，沒有創辦人超級投票權；NVIDIA 的特別股除了選董事以外，和普通股一起照轉換後股數投票，修改特別股條款要它同意。兩個策略投資人：NVIDIA 的特別股可換 <span class='num'>2,178 萬股</span>、占流通股 <span class='num'>2.5%</span>，到 10 月底一股都還沒轉換、也沒賣，轉換前要先過美國反壟斷等待期；有沒有鎖定期，查過 NVIDIA 認購的 8-K 和 10-Q 都沒寫，查不到。Google 的認股權證最多 <span class='num'>5,897 萬股</span>、占 <span class='num'>6.7%</span>，行使價 <span class='num'>206.58 美元</span>高於現價，還沒行使；權證不能轉讓給 Google 自己的子公司以外的人，按時間解鎖的 <span class='num'>136 萬股</span>另有鎖定限制，但期限查過 Google 權證的 8-K 沒寫，查不到。財報沒有關係人交易；新董事也揭露沒有。內部人質押要看委託書，照規定沒讀，未查。內部人交易：2026 年 6 月以來高管賣股多數照事先排好的 10b5-1 計畫（事先約定時間和股數的自動賣股），金額都小，例如執行長每月約 7,500 股，沒有人買進。</li>
+<li><strong class='leadin'>客戶集中（有問題）：</strong>營收越來越靠少數客戶，一家縮單，整季財報就會受傷，股東跟著吃虧。最大直接客戶占最新一季營收 <span class='num'>22%</span>，一年前 <span class='num'>11%</span>；最大經銷商占 <span class='num'>46%</span>，一年前 <span class='num'>38%</span>；前四大客戶占應收帳款 <span class='num'>72%</span>。合約能不能提前解約，財報沒揭露。</li>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>借款不急，問題在已簽下不能取消的大筆採購，需求一放慢，股東要吃存貨跌價或預付款收不回的虧。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>2029 財年前沒有大筆借款到期，淨借款對 EBITDA（稅息折舊攤提前獲利）用帳面數字自己算約 <span class='num'>0.35 倍</span>，公司用調整後口徑說 <span class='num'>0.25 倍</span>。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>1. 表外承諾：採購承諾 120.91 億、技術授權費 11.06 億美元，合計 132 億美元，另有 5.05 億美元設備承諾。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>2. 現金放在哪：10 月底 39.22 億美元現金裡，約 17 億放在美國以外的子公司，其中一部分公司打算長期留在海外。如果 Lumentum 併購因監管被擋，Marvell 要付 32 億美元分手費，放在美國的約 22 億不夠，得動用 30 億美元信用額度，或把海外的錢匯回來（自己推）。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 3 月的年報，看承諾有沒有再變大。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最近一年重大事件（有問題）：</strong>全用股票併購 Lumentum，原股東只剩約 <span class='num'>67%</span>，被稀釋的是現有股東；其他三筆小併購和官司影響不大。</li>
+<li><strong class='leadin'>Lumentum：</strong>買整家公司、全用股票，每股 Lumentum 換 4.5 股 Marvell，要發的新股約等於 Marvell 現有完全稀釋股數的一半（33÷67＝<span class='num'>49%</span>，自己算），公告時隱含企業價值 <span class='num'>1,150 億美元</span>、溢價 <span class='num'>23.9%</span>。交易破局在某些情況下 Marvell 要付 <span class='num'>58 億美元</span>分手費，因監管被擋要付 <span class='num'>32 億美元</span>。還要雙方股東會和反壟斷審查，目標 2027 年底前完成，最晚可延到 2028 年 8 月 1 日。審批進度：美國反壟斷申報 2026 年 11 月 19 日送出，等待期 12 月 21 日到期；聯邦貿易委員會的提前結束公告到 12 月 1 日都沒有這筆。另外還要中國反壟斷和其他幾個國家的審查，國家名單財報沒列；兩家股東會日期還沒定。查過新聞和 Lumentum 申報的 CNBC 訪談稿，沒看到客戶、政治人物或維權股東公開反對，只有律師事務所 Halper Sadeh 11 月 2 日宣布要調查這筆交易對股東公不公平。換股比例固定 4.5 股、沒有上下限，Marvell 股價越低，Lumentum 股東拿到的越不值錢，但 Marvell 要發的股數不變。另外 NVIDIA 2026 年 3 月也花 <span class='num'>20 億美元</span>買了 Lumentum 特別股，交易完成後可換成 Marvell 特別股或普通股，新聞稿的 <span class='num'>67%</span>／<span class='num'>33%</span> 是「完全稀釋後」的算法，也就是把特別股、認股權證、員工股票都當成已換成普通股來算。</li>
+<li><strong class='leadin'>Celestial AI（2026 年 2 月完成）：</strong>買整家，總價 <span class='num'>35.34 億美元</span>，付現 <span class='num'>12.76 億美元</span>、股票 <span class='num'>2,450 萬股</span>（<span class='num'>19.29 億美元</span>，占現在流通股 <span class='num'>2.8%</span>），對賭款（達到營收里程碑才追加付給賣方的錢）帳上估的價值已從 <span class='num'>3.16 億</span>漲到 <span class='num'>7.02 億美元</span>，代表公司估計要付的金額變多；上限 <span class='num'>2.33 億美元</span>現金加 <span class='num'>2,240 萬股</span>，看到 2029 財年的營收里程碑。</li>
+<li><strong class='leadin'>XConn（2026 年 2 月）：</strong><span class='num'>4.69 億美元</span>，現金 <span class='num'>2.72 億</span>加 <span class='num'>210 萬股</span>（占流通股 <span class='num'>0.2%</span>）。買的是 PCIe 交換晶片（PCIe 是電腦裡晶片之間傳資料的一種規格），公司說是要加快 AI 晶片之間互連的交換器計畫。可是執行長 12 月 1 日在法說會說，要把成千上萬顆 AI 晶片連起來，PCIe 已經走到盡頭，公司這塊改成全力做乙太網路，所以當初買它的理由變弱了。帳上記了商譽 <span class='num'>3.95 億</span>、無形資產 <span class='num'>0.81 億美元</span>，到 10 月底還沒減損。公司的商譽是全公司一起測，市值遠高於帳面，單一小併購理由變弱，不一定會減損（自己推）。</li>
+<li><strong class='leadin'>Eximietas（印度的晶片設計服務公司，2026 年 10 月）：</strong><span class='num'>1.11 億美元</span>全現金，不發新股、股東不被稀釋，代價是手上現金少一點。</li>
+<li><strong class='leadin'>更早還有影響的：</strong>Inphi（2021 年，買整家，約 <span class='num'>100 億美元</span>，每股付 <span class='num'>66 美元</span>現金加 2.323 股，現金部分約 <span class='num'>40 億美元</span>是新借的）的無形資產還在攤提，是前兩年帳面虧損的來源之一。</li>
+<li><strong class='leadin'>官司：</strong>美國國際貿易委員會（USITC，可以禁止侵權產品進口的機關）查過它的新聞稿和聯邦公報，2024 年以來沒有 Marvell 當被告的案子，最近一次是 2022 年專利公司 Bell Semiconductor 告它，後來撤告。法院方面，2025 年有 4 家專門靠專利收授權費的公司在德州西區法院告它：2 件已撤告或被駁回，1 件兩個網站說法不一，Network System Technologies（專利授權公司）那件還在打，求償金額沒揭露；公司 10-Q 說各案不會有重大影響。另外，Marvell 2025 年 8 月曾請專利局重新審查對手 Credo 的三件電纜專利，雙方 2026 年 11 月 17 日和解，條件保密（第二階段補查，2026-12-03 補進本檔）。查過新聞、律師事務所公告和 10-Q，2025 年以來沒有證券集體訴訟。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>另外查的兩件：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>政府決定：</strong>Marvell 的營收不是政府付的，財報和法說會也沒量化過關稅或出口管制的影響，不符合必寫條件。執行長在法說會說，產品本身多半不受出口管制，對中國新規定的曝險不大；但 Lumentum 併購要過各國反壟斷審查，這是目前和政府最有關的事。</li>
+<li><strong class='leadin'>經營團隊（執行長穩，財務長剛換）：</strong>Murphy 2016 年 7 月上任，至今約 10 年半，2023 年起兼董事長；併購完成後他繼續當合併公司董事長兼執行長。接班計畫：查過 10-K，只寫董事會定期聽取接班規劃，沒有公開人選，查不到。2026 年 6 月財務長 Willem Meintjes 辭職，原本是獨立董事、做過 Adobe（設計軟體公司）和應用材料財務長的 Daniel Durn（現任財務長）接任；11 月董事會從 7 人擴到 10 人，新增半導體設備廠科林研發（Lam Research）財務長等三人。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-9" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到的是：</strong>營收一年長五成、下一季再季增 <span class='num'>24%</span>，2028 財年喊到 <span class='num'>220 億美元</span>以上；Google 和 NVIDIA 用真金白銀和股權綁住它；光通訊從機櫃外走進機櫃內，是一個今年幾乎是零、2028 財年底就要到每年 <span class='num'>10 億美元</span>速度的新市場。股價從高點跌掉一半，已經把很多壞消息算進去。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到的是：</strong>一筆全用股票、溢價 <span class='num'>23.9%</span> 的併購，讓原股東只剩約 <span class='num'>67%</span>，還要賭 2031 財年 <span class='num'>110 億美元</span>的「營收綜效」（兩家合在一起才多賣出來的營收）；客戶集中、客製化毛利低、採購承諾 <span class='num'>132 億美元</span>，AI 投資一放慢，三件事會一起爆。過去兩次股價都從高點跌掉六成，這次不一定是最後一次。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點在 Lumentum：</strong>它是讓 Marvell 在光通訊整合上領先對手一年的關鍵一步，還是在高點用便宜的股票去買更貴的資產。接下來要看併購審批、股東會投票，和 2027 年 3 月的第四季財報能不能交出 <span class='num'>39 億美元</span>。</p>
+<p class='body-para'>想看它和 Broadcom、Credo 這些對手比誰強，打「對手比較」；不比對手就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">重點卡</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">三家各像什麼</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">0、挑哪兩家、在哪個戰場打</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">1、產品與技術：誰的東西領先？</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">2、客戶與搶單：誰把客戶綁得住？</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">3、成長：誰長得快？</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">4、賺錢能力：誰比較會賺？</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">5、財務體質與研發花多少：誰的口袋深？</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">6、經營團隊與賺的錢怎麼用：誰把錢花得好…</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-11" data-target="s2-sec-11">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>MRVL 快速看懂　第2階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：MRVL_快速看懂_第2階段_2026-12-03.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-03，股價用美東 2026-12-02 盤中 14:27 價：Marvell 153.33、Broadcom 343.08、Credo 113.28 美元）</li><li>（財年對照，財年數字＝結束那年）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card content-panel">
+              
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>Marvell：</strong>2 月到隔年 1 月；最新一季 2026 年 8 到 10 月。</li>
+<li><strong class='leadin'>Broadcom：</strong>11 月到隔年 10 月；最新一季 2026 年 8 到 10 月（2026-12-09 公布，和另外兩家同一季）。</li>
+<li><strong class='leadin'>Credo：</strong>5 月到隔年 4 月；最新一季 2026 年 8 到 10 月。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這次比 Broadcom（AVGO，搶客製化 AI 晶片、交換器和光通訊晶片）和 Credo（CRDO，搶機房傳資料的電纜和光通訊晶片）。Marvell 跟 Broadcom 比六項全輸，跟 Credo 比兩勝兩平兩輸。好的是它的光 DSP（光模組裡整理訊號的晶片）仍被研究機構估為市占第一，但新一代 1.6T 初期 Broadcom 拿得比較多；客戶也比 Credo 分散。壞的是 Broadcom 在客製化 AI 晶片和交換器都大一截，和 Google 的長約簽到 2031 年；Marvell 的利潤率又是三家最低。第四階段不該給 Marvell 高於 Broadcom 的倍數。</p>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">Marvell（MRVL）像光通訊起家的工程行</div>
+              <div class="comp-body">最強的是光模組裡整理訊號的晶片，客製化晶片和交換器都還在追。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">Broadcom（AVGO）像什麼都自己包的總承包商</div>
+              <div class="comp-body">客製化 AI 晶片、交換器、光通訊晶片到雷射都自己做。它 2026 年 8 到 10 月這一季光是 AI 晶片營收就有 <span class='num'>223 億美元</span>，是 Marvell 同一季整家公司營收 <span class='num'>31.55 億美元</span>的 <span class='num'>7.1 倍</span>。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">Credo（CRDO，做資料中心連線晶片和電纜的公司）像專做機櫃內接線的快手師傅</div>
+              <div class="comp-body">靠主動式電纜（兩端裝了整理訊號晶片、能傳更遠的銅線）起家，8 到 10 月營收年增 <span class='num'>101.5%</span>，現在帶著同一套技術往光通訊打。</div>
+            </div>
+            </div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，Marvell 贏在光通訊晶片的地盤和客戶比較分散，輸在規模、利潤率和綁住客戶的長約。</div></div>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>0、挑哪兩家、在哪個戰場打</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>只比資料中心這個戰場；Broadcom 是「比你大、三塊都打」的威脅，Credo 是「從銅線電纜殺進光通訊」的威脅。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先找戰場：</strong>第一階段提過，Marvell 最新一季資料中心占營收 <span class='num'>84%</span>，是唯一超過兩成的部門。裡面有光通訊互連（公司說是最大的業務）、客製化晶片、交換器三塊，所以只比這個戰場。</li>
+<li><strong class='leadin'>Broadcom 三塊都打：</strong>它 8 到 10 月這一季半導體部門占營收 <span class='num'>74.9%</span>，其餘是軟體；光是 AI 晶片就占全公司營收 <span class='num'>62.9%</span>。Marvell 年報點名它是對手。</li>
+<li><strong class='leadin'>Credo 打光通訊互連這一塊：</strong>它的主力是主動式電纜（AEC，在銅線兩端裝整理訊號的晶片，讓銅線傳得更遠），2026 財年營收增加的部分 <span class='num'>99%</span> 以上來自它。Marvell 也賣這種電纜用的晶片給電纜廠。Credo 也賣光 DSP（數位訊號處理晶片，把光纖裡糊掉的訊號整理乾淨，是光模組的大腦），這正是 Marvell 最大的生意。它 2026 年 5 月又買下 DustPhotonics（做矽光子的公司，矽光子是把光學元件做在矽晶片上）。兩家年報都把對方列為對手。</li>
+<li><strong class='leadin'>這次沒比的：</strong>世芯、創意（台灣的晶片設計服務公司）只在客製化晶片打，這塊已由 Broadcom 代表；NVIDIA 是 Marvell 的特別股股東兼夥伴，算參照不算對手；Astera Labs（做伺服器內部訊號中繼晶片的公司）不在 Marvell 的主業。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>1、產品與技術：誰的東西領先？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Marvell 真正領先的只剩光 DSP，Broadcom 正在新一代搶這塊。從這個角度看，Marvell 2026 年 11 月宣布全用股票買下 Lumentum（做光通訊雷射的公司），是在補 Broadcom 有、Marvell 沒有的雷射。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Marvell 光 DSP 被估是老大：</strong>台灣研究機構 ToAlpha 2026 年 10 月的供應鏈調查估它占光 DSP（整理光訊號的晶片）六成以上，報告沒寫算的是哪些速度、哪些客戶。另一篇 2026 年 6 月的產業文章引 LightCounting（光通訊市場研究機構）等機構，只算 AI 機房用的 800G 和 1.6T（光模組的兩代速度，數字越大傳越快）高速光 DSP，估 Marvell 六成以上、Broadcom 兩到三成。兩個都是估計，不是官方數字。</li>
+<li><strong class='leadin'>「業界第一」只對一半：</strong>第一階段提過，Marvell 2026 年 9 月展示 2 奈米、每通道 400G（每條訊號通道每秒傳 400G 位元）的光 DSP；但每通道 400G 是 Broadcom 2026 年 3 月先推出（3 奈米 Taurus），已經送樣（把樣品交給客戶測試，比展示更接近量產），Marvell 的 2 奈米版還只是展示。</li>
+<li><strong class='leadin'>Broadcom 交換器領先一代：</strong>它說自己最先推出每秒 100 兆位元的 Tomahawk 6（它的交換器晶片，決定資料往哪台機器送），200 兆的 Tomahawk 7 已完成設計送去試產。它也自稱最新一代光 DSP 的領導者，還自己做雷射。Jefferies（美國券商）2026 年 9 月的報告經富途（券商的財經新聞網站）轉述說，1.6T（每秒 1.6 兆位元的光模組）剛開始量產時，光 DSP 是 Broadcom 拿得比較多。</li>
+<li><strong class='leadin'>Credo 銅線稱王，光通訊剛起步：</strong>摩根大通 2025 年 10 月估它占主動式電纜約八成。光 DSP 和矽光子還小，公司不揭露占營收多少。</li>
+<li><strong class='leadin'>專利戰已和解：</strong>2025 年 3 月 Credo 向美國國際貿易委員會（ITC，可以禁止侵權產品進口的機關）告三家電纜廠，被告電纜裡的晶片來自 Broadcom 或 Marvell。同年 8 月 Marvell 請專利局重新審查 Credo 三件電纜專利。電纜廠陸續和解，Marvell 和 Credo 也在 2026 年 11 月 17 日和解，條件保密。Broadcom 和 Marvell 之間，查過兩家年報、季報和網路，沒有互告的案子。</li>
+<li><strong class='leadin'>判決：</strong>對 Broadcom 輸，它的交換器領先一代，新一代光 DSP 初期拿得比較多，還有 Marvell 沒有的雷射。對 Credo 贏，光 DSP 是 Marvell 最大的生意，Credo 這塊還小；Credo 贏的銅線電纜只是 Marvell 的小生意。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>2、客戶與搶單：誰把客戶綁得住？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>從 Google 的例子看，大客戶把最大、綁最久的單給 Broadcom，Marvell 比較像第二供應商；Microsoft 傳過要換 Broadcom，但 2026 年研究機構反而多估它下一代晶片仍找 Marvell，兩邊都沒證實。Marvell 比 Credo 穩，但不比 Broadcom 穩。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Marvell 靠股權綁，Microsoft 傳聞正反都有：</strong>第一階段提過，最大直接客戶占 <span class='num'>22%</span>，Google 拿認股權證（以約定價格買股票的權利）綁住它。2025 年 12 月 5 日科技媒體 The Information 報導，Microsoft 在跟 Broadcom 談未來的 AI 晶片，會把生意從 Marvell 移走。為什麼換，報導只引一位參與談判的人，三家公司都沒說；業界評論的說法是 Microsoft 想跟合作夥伴 OpenAI 一樣找 Broadcom（OpenAI 2025 年 10 月已和 Broadcom 合作設計晶片），晨星（美國研究機構）則認為這只是多找一家供應商，不代表 Marvell 被淘汰。12 月 8 日 Marvell 盤中最多跌約 <span class='num'>10%</span>，同一天還有券商說它丟了 Amazon 的單，三家公司都沒證實。之後到 2026 年 12 月，沒有後續報導說 Microsoft 和 Broadcom 談成；Microsoft 2026 年 10 月 12 日公布下一代自家 AI 晶片 Maia 300（Microsoft 自己設計、找晶片公司幫忙做的 AI 晶片），2027 年開始部署、可能超過 100 萬顆，沒說設計夥伴。凱基（台灣券商）2026 年 11 月和 ToAlpha 2026 年 10 月都估 Maia 300 是 Marvell 做，Dolphin Research（長橋證券的研究團隊）2026 年 12 月 2 日估 Marvell 12 月 1 日說的新大客戶就是 Microsoft；反方是 The Next Platform（美國科技媒體）2026 年 10 月說業界普遍認為 Maia 由台灣的創意負責。這些都是推論，公司沒證實。反過來，2026 年 8 月 19 日 Google 認股權證公布當天，Marvell 收盤漲 <span class='num'>9.8%</span>、Broadcom 跌 <span class='num'>4.6%</span>。</li>
+<li><strong class='leadin'>Broadcom 用長約綁客戶：</strong>8 月初它已簽約、還沒認列的營收（未完成履約義務）有 <span class='num'>1,792 億美元</span>，含軟體，約 <span class='num'>25%</span> 在一年內認列。它和 Google 簽了最長到 2031 年的 TPU（Google 自己設計的 AI 晶片）長約。執行長說 Anthropic（AI 模型公司）2027 年會是它最大的客製化晶片客戶，OpenAI（做 ChatGPT 的公司）第二。</li>
+<li><strong class='leadin'>Broadcom 還幫客戶找錢：</strong>金融機構買下用它晶片的 AI 機櫃再租給客戶，客戶付不出租金時由它補差額。6 月那批最多補 <span class='num'>290 億美元</span>，10 月再加一批最多 <span class='num'>430 億美元</span>。它的客戶也集中：一家經銷商占 5 到 7 月營收 <span class='num'>50%</span>，前五大最終客戶約占 <span class='num'>55%</span>。</li>
+<li><strong class='leadin'>Credo 綁得最鬆：</strong>一家客戶占 8 到 10 月營收約一半，管理層在法說會點名是 xAI（馬斯克的 AI 公司）。2026 財年前十大客戶占九成。年報寫客戶可以在出貨前的有限期間內取消或修改訂單。</li>
+<li><strong class='leadin'>判決：</strong>對 Broadcom 輸，它有上千億美元已簽約的營收和簽到 2031 年的長約；Marvell 只有 Google 的權證，而且是 Google 每買 <span class='num'>5 億美元</span>客製化產品才解鎖一批的「買到才算」上限，不是已簽的訂單，還傳過丟 Amazon 的單。對 Credo 贏，Marvell 最大直接客戶占 <span class='num'>22%</span>，比 Credo 一家占一半分散。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>3、成長：誰長得快？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Marvell 的成長三家最慢，第四階段不能拿「長得快」當它比對手貴的理由。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Marvell 三家最慢：</strong>第一階段提過，8 到 10 月全公司營收年增 <span class='num'>52%</span>，資料中心年增 <span class='num'>75%</span>，公司目標 2028 財年營收 <span class='num'>220 億美元</span>以上。</li>
+<li><strong class='leadin'>Broadcom 底子大還長得更快：</strong>半導體部門 8 到 10 月營收 <span class='num'>265 億美元</span>，是 Marvell 同一季資料中心營收 <span class='num'>26.5 億美元</span>的 <span class='num'>10.0 倍</span>，年增 <span class='num'>140%</span>；其中 AI 晶片營收年增 <span class='num'>245%</span>。執行長 2026 年 12 月 9 日把 2027 財年（到 2027 年 10 月）AI 晶片營收預測從約 <span class='num'>1,150 億</span>調高到約 <span class='num'>1,250 億美元</span>，約是 2026 財年 <span class='num'>580 億美元</span>的 <span class='num'>2.2 倍</span>；2028 財年只說動能和先前說的一致，分析師兩次追問 <span class='num'>2,300 億美元</span>有沒有變，他不肯正面回答。</li>
+<li><strong class='leadin'>Credo 同一季也長得更快：</strong>8 到 10 月營收年增 <span class='num'>101.5%</span>，比 Marvell 資料中心快 <span class='num'>26.5 個百分點</span>。公司預測 2027 財年（到 2027 年 4 月）營收成長超過 <span class='num'>85%</span>，光通訊產品長十倍以上。2028 財年法說會被問到沒答。</li>
+<li><strong class='leadin'>判決：</strong>兩家都輸。Broadcom 底子大約十倍還長得比較快；Credo 底子小，但同一季長得比 Marvell 快。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>4、賺錢能力：誰比較會賺？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>同樣一塊錢營收，Marvell 留下來的錢最少，第四階段的倍數該比 Broadcom 低。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Marvell 三家最低：</strong>8 到 10 月帳面毛利率（營收扣掉生產成本後剩幾成）<span class='num'>52.8%</span>，帳面營業利益率（再扣掉研發、管銷後剩幾成）<span class='num'>20.4%</span>。調整後（不含股票獎勵、併購攤提等）毛利率 <span class='num'>58.4%</span>，營業利益率 <span class='num'>37.5%</span>。</li>
+<li><strong class='leadin'>Broadcom 半導體高一大截：</strong>只看半導體部門，8 到 10 月部門利潤率約 <span class='num'>61%</span>（財務長法說會說法，10-K 還沒出）。這個數字不含股票獎勵和併購攤提，算法接近 Marvell 的調整後營業利益率，高約 <span class='num'>23.5 個百分點</span>。財務長說半導體毛利率約 <span class='num'>65%</span>（上一季約 <span class='num'>67%</span>，客製化晶片裝的記憶體越來越多），比 Marvell 高 <span class='num'>6.6 個百分點</span>。</li>
+<li><strong class='leadin'>Credo 銅線很賺，光通訊會拉低：</strong>8 到 10 月調整後毛利率 <span class='num'>67.6%</span>，調整後營業利益率 <span class='num'>48.6%</span>。帳面營業利益率只有 <span class='num'>26.7%</span>，因為股票獎勵占營收 <span class='num'>18.9%</span>。公司預測下一季調整後毛利率 <span class='num'>65%</span> 到 <span class='num'>67%</span>，比這季低；管理層說剛起步的光通訊產品毛利率比較低。</li>
+<li><strong class='leadin'>判決：</strong>兩家都輸。Credo 不論帳面或調整後都比 Marvell 高；Broadcom 沒有同口徑的帳面部門數字，但部門和調整後的數字都比 Marvell 高一大截；第一階段提過的客製化晶片毛利率比較低，是原因之一。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少：誰的口袋深？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Marvell 不缺錢，但研發投入被 Broadcom 拉開：Broadcom 研發 <span class='num'>28.95 億美元</span>含軟體，晶片研發的差距會比 <span class='num'>3.7 倍</span>小，可是它沒拆開揭露；就算打折，下一代技術的競賽 Marvell 還是比較吃力。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Marvell 不缺錢：</strong>第一階段提過，現金 <span class='num'>39.22 億美元</span>、借款 <span class='num'>50 億美元</span>。8 到 10 月自由現金流（營業現金流減買設備）占營收 <span class='num'>18.8%</span>，研發 <span class='num'>7.78 億美元</span>，流通股一年多 <span class='num'>3.5%</span>。</li>
+<li><strong class='leadin'>Broadcom 現金流強，借款也多：</strong>11 月初固定利率借款本金 <span class='num'>588 億美元</span>，但 8 到 10 月一季自由現金流就有 <span class='num'>133.44 億美元</span>，占營收 <span class='num'>37.7%</span>。研發 <span class='num'>29.71 億美元</span>（含軟體），是 Marvell 的 <span class='num'>3.8 倍</span>。流通股一年多 <span class='num'>1.1%</span>。前面提到的租約擔保最多 <span class='num'>720 億美元</span>，不在負債表上。</li>
+<li><strong class='leadin'>Credo 沒借錢，但股票發得兇：</strong>10 月底現金和短期投資 <span class='num'>8.73 億美元</span>，沒有借款。8 到 10 月自由現金流 <span class='num'>1.22 億美元</span>、占營收 <span class='num'>22.5%</span>，這是法說會的數字，季報還沒出。Marvell 的研發金額是它的 <span class='num'>6.1 倍</span>。股票獎勵占營收 <span class='num'>18.9%</span>，流通股一年多 <span class='num'>8.6%</span>。</li>
+<li><strong class='leadin'>判決：</strong>對 Broadcom 輸。Broadcom 的自由現金流占營收比例是 Marvell 的 <span class='num'>2.0 倍</span>，研發金額是 Marvell 的 <span class='num'>3.8 倍</span>（含軟體）；Broadcom 只輸在借款和擔保比較重。對 Credo 平手，Credo 贏在沒借款、現金流比例高；Marvell 贏在研發金額大 <span class='num'>6.1 倍</span>、股票稀釋不到 Credo 的一半。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用：誰把錢花得好？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三家裡只有 Marvell 正在做一筆會讓原股東只剩約 <span class='num'>67%</span> 的大併購，這是經營面最大的不同。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Marvell 用股票併購：</strong>第一階段提過，執行長 Murphy 在位約 10 年半，接班人沒公開。2027 財年前三季（2026 年 2 到 10 月）買回 <span class='num'>6.00 億</span>、股利 <span class='num'>1.62 億美元</span>，但 Lumentum 全用股票買，併購後原股東只剩約 <span class='num'>67%</span>。</li>
+<li><strong class='leadin'>Broadcom 把大部分現金還給股東：</strong>執行長 Hock Tan 2006 年 3 月上任，到現在快 21 年，2025 年 12 月年報寫他 74 歲。2025 年 9 月董事會給他一筆績效股票，留他到 2030 財年，接班人沒公開。2026 財年全年（2025 年 11 月到 2026 年 10 月）它發股利 <span class='num'>123.90 億</span>、買回 <span class='num'>103 億</span>（含員工股票扣稅買回）、還債 <span class='num'>83 億美元</span>；2027 財年季股利再調高 <span class='num'>11%</span>，另授權最多 <span class='num'>200 億美元</span>買回。</li>
+<li><strong class='leadin'>Credo 創辦人都還在：</strong>技術長 Lawrence Cheng、營運長 Job Lam 是 2008 年創立公司的兩位前 Marvell 工程師。執行長 Bill Brennan 也當過 Marvell 副總，2013 年 12 月起帶公司，約 13 年；2026 年 5 月董事會給他約五年的績效股票。它不發股利、不買回，錢花在併購：2026 年 5 月 28 日完成的 DustPhotonics 總價約 <span class='num'>12.51 億美元</span>，其中現金 <span class='num'>7.70 億</span>、新發股票 <span class='num'>1.69 億</span>（約 <span class='num'>76 萬股</span>）、達到財務目標才付的部分 Credo 估 <span class='num'>3.10 億</span>；這部分最多再付約 <span class='num'>280 萬股</span>加 <span class='num'>3,160 萬美元</span>現金，全發的話股數約再多 <span class='num'>1.5%</span>。</li>
+<li><strong class='leadin'>投票權：</strong>Marvell 有 NVIDIA 的特別股（第一階段提過）；Credo 年報寫每股一票。委託書（股東會投票資料）照這個專案的規定沒讀，其他投票權細節沒查。</li>
+<li><strong class='leadin'>判決：</strong>對 Broadcom 輸，Broadcom 把大部分現金還給股東，Marvell 卻用大量新股去併購；Broadcom 的弱點是執行長年紀大、接班沒公開。對 Credo 平手，Credo 創辦團隊還在、執行長有五年綁約，但不還錢給股東；Marvell 有買回和股利，卻用股票併購。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏兩點：</strong>第一，光 DSP（整理光訊號的晶片）是三家裡被估市占最高的；第二，客戶比 Credo 分散，還有 Google 股權綁著。</li>
+<li><strong class='leadin'>輸兩點：</strong>第一，規模和長約，Broadcom 已簽約、還沒認列的營收 <span class='num'>1,792 億美元</span>（含軟體），是 Marvell 最近四季營收的 <span class='num'>17 倍</span>；第二，賺錢能力三家最低。</li>
+<li><strong class='leadin'>總分：</strong>對 Broadcom 0 勝 0 平 6 輸；對 Credo 2 勝 2 平 2 輸。總評：Marvell 是光通訊晶片的強者，但整體比較像大客戶的第二選擇。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（用的人越多越好用）：</strong>三家都是賣晶片，不太靠這個。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Marvell、Broadcom、Credo 弱：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Marvell 中：</strong>有 Google 權證綁著，但傳過 Amazon 轉單；Microsoft 傳過要換 Broadcom，2026 年研究機構反而多估它仍找 Marvell。</li>
+<li><strong class='leadin'>Broadcom 強：</strong>Google 長約簽到 2031 年。</li>
+<li><strong class='leadin'>Credo 中：</strong>電纜市占約八成，但客戶可以在出貨前取消訂單。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Marvell 中：</strong>8 到 10 月營收 <span class='num'>31.55 億美元</span>，比 Credo 大、比 Broadcom 小很多。</li>
+<li><strong class='leadin'>Broadcom 強：</strong>AI 晶片一季 <span class='num'>223 億美元</span>。</li>
+<li><strong class='leadin'>Credo 弱：</strong>研發金額只有 Marvell 的六分之一。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Marvell 中：</strong>1 萬多件專利。</li>
+<li><strong class='leadin'>Broadcom 強：</strong>約 1.9 萬件專利。</li>
+<li><strong class='leadin'>Credo 中：</strong>已核准專利只有 138 件，但電纜廠和 Marvell 都選擇和解，代表它的專利告得動人。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住的：</strong>光 DSP（整理光訊號的晶片）的地盤和專利，讓 Marvell 的倍數可以接近 Credo，但沒有理由明顯比它高。</li>
+<li><strong class='leadin'>該打折的：</strong>成長、賺錢能力、規模都輸 Broadcom，中樞倍數不該高於 Broadcom。</li>
+<li><strong class='leadin'>現在市場怎麼給價（倍數＝市值除以一年營收）：</strong>用各家自己給的下一季營收預測乘四當一年營收（Broadcom <span class='num'>1,392 億</span>、Marvell <span class='num'>156 億</span>、Credo <span class='num'>26 億美元</span>），拿 12 月 2 日盤中市值去除，Broadcom <span class='num'>11.8 倍</span>、Marvell <span class='num'>8.6 倍</span>、Credo <span class='num'>8.2 倍</span>。Broadcom 的「下一季」是 8 到 10 月，比另外兩家早一季，而且含軟體，只能粗略對照。Marvell 已比 Broadcom 便宜，但已經比成長更快、利潤率更高的 Credo 略貴，跟 Credo 比不算便宜。（補充 2026-12-10：Broadcom 財報後下一季預測 <span class='num'>387 億美元</span>，乘四 <span class='num'>1,548 億</span>；用 12 月 9 日收盤 <span class='num'>316.37 美元</span>算市值約 <span class='num'>15,102 億美元</span>，約 <span class='num'>9.8 倍</span>，比上面 <span class='num'>11.8 倍</span>低，Marvell 仍比 Broadcom 便宜，但差距縮小；不是同一時點，只當參考。）</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>第一，新一代 1.6T 光 DSP 初期 Broadcom 拿得比較多，打的是 Marvell 最大的業務。第二，Broadcom 能用擔保幫客戶找錢搶單，Marvell 沒這個本錢。第三，第一階段算過 10 月 28 日到 12 月 2 日 Marvell 跌了 <span class='num'>39.1%</span>，比費城半導體指數多跌的部分主要算在併購頭上，但同期沒有併購的 Credo 也跌了 <span class='num'>34.8%</span>，Broadcom 只跌 <span class='num'>2.5%</span>；看起來 AI 連線類股本身也被大賣，併購只是原因之一。</li>
+<li><strong class='leadin'>地雷標籤（第一階段替五類風險各標的結果）不用改：</strong>「最近一年重大事件」維持有問題，主要是 Lumentum 併購；這次補查到 Marvell 和 Credo 的專利複審已在 2026 年 11 月和解，這件算沒問題。「客戶集中」維持有問題。</li>
+<li><strong class='leadin'>追蹤清單加三件：</strong>Broadcom 12 月 9 日財報、1.6T 光 DSP 誰拿得多、Microsoft 客製化晶片的供應商。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-11" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到的是：</strong>光 DSP（整理光訊號的晶片）仍被估占六成以上。1.6T 這一代才剛起步，ToAlpha（台灣研究機構）估 1.6T 光 DSP 出貨會從 2026 年約 1,600 萬到 1,700 萬顆，增加到 2027 年 4,000 萬到 5,000 萬顆，第二名 Broadcom 也長得快。大客戶不想全押 Broadcom，Google 用股權綁 Marvell 就是例子；Lumentum（光通訊雷射廠）補上雷射後，Marvell 也能像 Broadcom 一樣整套賣。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到的是：</strong>六項全輸 Broadcom，Broadcom 還在新一代光 DSP 搶 Marvell 最後的地盤。Credo 從銅線往光通訊打，主打更省電的設計。Marvell 利潤率三家最低，股票又要被併購稀釋。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點有兩個：</strong>1.6T 這一代光 DSP，Marvell 守不守得住第一；大客戶是不是真的要一個第二供應商。答案會從 2026 年 12 月 9 日 Broadcom 財報、2027 年 3 月初 Credo 和 Marvell 的財報陸續出來。</p>
+<p class='body-para'>想看 Marvell 最新一季財報的細節，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、明年營收多給 20 億美元，為什麼目…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、採購承諾一季多了 40 億美元，需求…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、這季的超標，品質好不好？</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>MRVL 快速看懂　第3階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：MRVL_快速看懂_第3階段_2026-12-03.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-03，股價用美東 2026-12-02 盤中 14:55 價 154.75 美元）</li><li>財年對照：Marvell 財年從 2 月到隔年 1 月；這次用的最新一季是 2027 財年第三季，2026 年 8 到 10 月。</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這季營收和調整後每股盈餘只是剛好達標，真正的消息是 2028 財年營收預測拉到 <span class='num'>220 億美元</span>以上，比財報前分析師的平均預估至少高一成；每股盈餘接近 <span class='num'>9 美元</span>，高約兩成。但多數分析師反而調降目標價，換算願意給的倍數少了約三成。公司的採購承諾一季多了 <span class='num'>40 億美元</span>，帳面盈餘超標主要靠持有的投資漲價這類業外利得。第四階段算合理價時，獲利預估可以往上調，倍數不該給高。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>公司把 2028 財年營收預測又多加 <span class='num'>20 億美元</span>，為什麼財報一出來股價盤後先跌 <span class='num'>5%</span>，隔天還有 12 家券商調降目標價？直接回答：從分析師的動作看，多數人沒有懷疑營收，而是不肯再給高倍數（股價是每股盈餘的幾倍），所以股價沒有跟著預測大漲，隔天只是收回跌幅。分析師和媒體點名的原因有三個：併購 Lumentum（做光通訊雷射和光模組的公司，Marvell 在 2026 年 11 月宣布要全用股票併購它）要發新股帶來的股權稀釋（股數變多，原股東每股分到的獲利變少）；公司給的 2031 財年（2030 年 2 月到 2031 年 1 月）目標太樂觀；2027 財年第四季營收預測中間值 <span class='num'>39 億美元</span>，沒超過最樂觀分析師的 <span class='num'>39.3 億</span>。</p>
+<p class='body-para'>Marvell 在美東 2026 年 12 月 1 日收盤後，公布 2027 財年（2026 年 2 月到 2027 年 1 月）第三季財報。盤後股價從收盤 <span class='num'>153.67 美元</span>跌到 <span class='num'>145.79 美元</span>，跌 <span class='num'>5.13%</span>。財報公布前那天白天，股價漲 <span class='num'>6.03%</span>，同一天費城半導體指數（美國主要半導體股的指數）漲 <span class='num'>4.71%</span>，整個類股一起大漲。12 月 2 日開盤跌 <span class='num'>5.90%</span>，之後一路收回。到美東 14:55，股價 <span class='num'>154.75 美元</span>，比財報前收盤漲 <span class='num'>0.70%</span>。同一時間費城半導體指數跌 <span class='num'>1.62%</span>，算總帳 Marvell 跑贏 <span class='num'>2.33 個百分點</span>。這段期間公司沒有新的申報，查過的財經媒體也沒講出盤中翻紅的單一原因。</p>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、明年營收多給 20 億美元，為什麼目標價反而被砍？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>公司說的獲利比分析師原本想的高約兩成，目標價卻往下調。兩者一換算，分析師願意給的倍數少了約三成：分析師接受獲利上調，但不肯再給原本那麼高的倍數。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>2028 財年預測一季比一季高：</strong>2028 財年是 2027 年 2 月到 2028 年 1 月。公司在 2026 年 8 月法說會把這年營收從原本給的 <span class='num'>165 億美元</span>調到約 <span class='num'>180 億</span>，10 月投資人日（公司對投資人講長期計畫的大會）再調到約 <span class='num'>200 億</span>。這次說 <span class='num'>220 億</span>以上，年增超過 <span class='num'>80%</span>，是第三次往上調。</li>
+<li><strong class='leadin'>每股盈餘接近 <span class='num'>9 美元</span>：</strong>執行長說 2028 財年調整後每股盈餘接近 <span class='num'>9 美元</span>。調整後是公司拿掉股票報酬（發給員工的股票薪酬，算成本但不付現金）、收購攤銷（買下別家公司後，把買價分年攤成費用）等項目後的數字，公司預測和分析師預估都用這個口徑。</li>
+<li><strong class='leadin'>比分析師原本想的高約兩成：</strong>財報前，41 位分析師對 2028 財年每股盈餘的平均預估（共識）是 <span class='num'>7.38 美元</span>。公司說的 <span class='num'>9 美元</span>比它高 <span class='num'>21.95%</span>。營收共識是 <span class='num'>197.8 億美元</span>，公司的 <span class='num'>220 億</span>是下限，至少高 <span class='num'>11.22%</span>。</li>
+<li><strong class='leadin'>分析師卻砍目標價：</strong>12 月 2 日查到 19 家券商寫了目標價（分析師認為一年內合理的股價），其中 12 家調降。另外 4 家調升、3 家維持。19 家的中位數從 <span class='num'>285 美元</span>降到 <span class='num'>240 美元</span>，降 <span class='num'>15.79%</span>。</li>
+<li><strong class='leadin'>換算的倍數少了約三成：</strong>這是我拿目標價中位數除以每股盈餘自己換算的，不是各家報告寫的倍數。財報前是 <span class='num'>38.6 倍</span>（285 除以 7.38）。財報後用公司說的 <span class='num'>9 美元</span>是 <span class='num'>26.7 倍</span>；改用財報後已更新的分析師預估 8.75 到 <span class='num'>8.93 美元</span>，是 26.9 到 <span class='num'>27.4 倍</span>，一樣少約三成。一家券商明說，調降是因為市場整體給的估值變低。另一家說公司對 Lumentum（要併購的光通訊元件廠）在 2031 財年（2030 年 2 月到 2031 年 1 月）的假設太激進：營收比分析師預估高 <span class='num'>25%</span>，營業利益率（營收扣掉成本和營業費用後剩幾成）多 <span class='num'>4 個百分點</span>。</li>
+<li><strong class='leadin'>問答沒答清楚的第一題：</strong>一位分析師說，Marvell 單靠自己就可能做到 2031 財年每股盈餘 <span class='num'>35 美元</span>左右，問併購 Lumentum 值不值得冒險。公司目標是單獨超過 <span class='num'>30 美元</span>、合併後超過 <span class='num'>35 美元</span>，等於合併後的目標，和分析師覺得單靠自己就做得到的差不多。執行長講了兩家技術合作的好處，沒給數字。</li>
+<li><strong class='leadin'>問答沒答清楚的第二題：</strong>另一位分析師直說，市場怕的是 2028 年雲端公司放慢花錢。執行長回答，目標已經假設那時雲端公司資本支出（買設備、蓋機房的錢）成長放慢到一成五到兩成，再列出幾個新產品，但沒給 2029 財年（2028 年 2 月到 2029 年 1 月）的營收數字。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、採購承諾一季多了 40 億美元，需求有那麼確定嗎？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>公司在用錢搶產能，採購承諾、預付款、存貨三樣一起變大。需求好時這是搶到產能；AI 投資一放慢，就可能變成存貨跌價或預付款收不回，要到 2028 財年交貨才看得到結果。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>採購承諾一季多四成：</strong>採購承諾是公司已經向晶圓代工、封裝測試廠下的單，加上技術授權費。10 月底共 <span class='num'>131.97 億美元</span>，2026 年 8 月初只有 <span class='num'>91.85 億</span>，一季多 <span class='num'>40.12 億</span>、增 <span class='num'>43.7%</span>。季報只列季底餘額，沒列這季新簽多少。</li>
+<li><strong class='leadin'>單可以取消，但要付錢：</strong>晶圓代工的單可以取消，但要付到取消日已發生的成本，有時還要另付費、失去預付款或保留的產能。</li>
+<li><strong class='leadin'>新增的大多壓在 2028 財年：</strong>承諾裡要在 2028 財年付的部分，從 <span class='num'>23.22 億</span>增到 <span class='num'>59.39 億美元</span>，多了 <span class='num'>36.17 億</span>，占這季新增 <span class='num'>40.12 億</span>的九成。</li>
+<li><strong class='leadin'>預付款也在變大：</strong>產能預付款（先付錢給供應商，換它保留產能）從 <span class='num'>4.87 億</span>增到 <span class='num'>7.43 億美元</span>。財務長說 2027 財年合計要付約 <span class='num'>10 億美元</span>。</li>
+<li><strong class='leadin'>存貨也在變大：</strong>存貨季增 <span class='num'>20.6%</span> 到 <span class='num'>16.41 億美元</span>，第一階段查過，是為第四季出貨先備的貨。</li>
+<li><strong class='leadin'>客戶更集中在一家：</strong>季報寫最大直接客戶（直接向 Marvell 買貨的客戶，不含經銷商轉賣）占營收從上一季 <span class='num'>16%</span> 升到 <span class='num'>22%</span>，公司沒點名，叫它客戶 A。照占比算，這一季約 <span class='num'>6.94 億美元</span>。</li>
+<li><strong class='leadin'>公司說的：</strong>一位分析師問，這次上調是不是因為供應變鬆。執行長說不是，產能還是很緊，是靠預付款和採購承諾向供應商多要到貨，但沒說之後還能再上調多少。</li>
+<li><strong class='leadin'>沒人問的：</strong>採購承諾一季多 <span class='num'>40 億美元</span>，問答沒有分析師問。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、這季的超標，品質好不好？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>品質普通。營收和調整後每股盈餘只是剛好達標；帳面盈餘大超，主要靠持有的投資漲價這類業外利得；調整後毛利率最近四季一季都沒升，而且是拿掉一筆含產品索賠的成本，才守在公司預測的區間裡。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收剛好達標：</strong>營收 <span class='num'>31.55 億美元</span>，只比公司預測中間值 <span class='num'>31.5 億</span>多 <span class='num'>0.05 億</span>，年增 <span class='num'>52.09%</span>。</li>
+<li><strong class='leadin'>每股盈餘也剛好：</strong>調整後每股盈餘 <span class='num'>1.11 美元</span>，比公司預測中間值多 <span class='num'>0.01 美元</span>，和財報前分析師平均預估 1.10 差不多。</li>
+<li><strong class='leadin'>含產品索賠的成本被拿掉：</strong>公司把 <span class='num'>0.306 億美元</span>「其他銷貨成本」排除在調整後數字之外。附註只說裡面包含一件產品索賠，也就是客戶因產品問題要求的賠償。索賠本身多少錢、要不要付現、會不會再發生，公司沒說，問答也沒人問。</li>
+<li><strong class='leadin'>不拿掉就低於預測下限：</strong>調整後毛利率（營收扣掉生產成本後剩幾成）是 <span class='num'>58.4%</span>。如果不排除這筆成本，毛利率會降到 <span class='num'>57.44%</span>，低於公司預測下限 <span class='num'>57.5%</span>。每股盈餘照同樣算法約 <span class='num'>1.08 美元</span>，還在公司預測的 1.05 到 <span class='num'>1.15 美元</span>之間。</li>
+<li><strong class='leadin'>毛利率最近四季一季都沒升：</strong>最近四季調整後毛利率如下。</li>
+<ul class='sub-list'>
+<li>2026 財年第四季（2025 年 11 月到 2026 年 1 月）<span class='num'>59.0%</span>。</li>
+<li>2027 財年第一、二季都是 <span class='num'>58.9%</span>。</li>
+<li>這季 <span class='num'>58.4%</span>，比一年前同季 <span class='num'>59.7%</span> 少 <span class='num'>1.3 個百分點</span>，代表生產成本長得比營收快。公司說第四季會回到 <span class='num'>59%</span> 到 <span class='num'>60%</span>。</li>
+</ul>
+<li><strong class='leadin'>帳面超標靠業外：</strong>帳面每股盈餘（照會計準則、什麼都不拿掉的數字）<span class='num'>0.75 美元</span>，比公司預測 <span class='num'>0.53 美元</span>多 0.22。同一季業外有持有的其他公司股票漲價、併購對賭款估值變動等帳上利得，合計稅前 <span class='num'>1.851 億美元</span>，每股約 <span class='num'>0.20 美元</span>。調整後數字把這些利得拿掉，這部分是保守的做法。</li>
+<li><strong class='leadin'>Google 認股權證之後會扣營收：</strong>Marvell 2026 年 8 月給 Google 約 <span class='num'>5,900 萬股</span>的認股權證（照約定價格買 Marvell 股票的權利）。會計上把給客戶的這種權利當成給客戶的折扣，所以 Google 拿到多少就從營收扣多少。大部分綁採購：Google 每買 <span class='num'>5 億美元</span>客製化產品解鎖一批。照公司估的每股 <span class='num'>137.52 美元</span>算，只看綁採購的部分，Google 每買 <span class='num'>1 美元</span>，Marvell 營收要扣約 6.60 美分。到 10 月底還沒有任何一批解鎖，問答也沒有分析師問。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母（第四階段拿來乘倍數的每股盈餘）：</strong>2028 財年公司說營收 <span class='num'>220 億美元</span>以上、調整後每股盈餘接近 <span class='num'>9 美元</span>。財報前共識 <span class='num'>7.38 美元</span>（12 月 2 日讀），財報後已更新的兩個分析師平均預估分別是 8.75 和 <span class='num'>8.93 美元</span>（12 月 2 日），第四階段開工要再查（第 1 題；附錄第 4 題）。</li>
+<li><strong class='leadin'>合理價中間值（中樞）可以往便宜調的理由：</strong>目標價中位數降 <span class='num'>15.79%</span>，換算倍數從 <span class='num'>38.6 倍</span>降到 <span class='num'>26.7 倍</span>（第 1 題）；採購承諾一季多 <span class='num'>40.12 億</span>、客戶 A 占 <span class='num'>22%</span>（第 2 題）。</li>
+<li><strong class='leadin'>獲利品質：</strong>調整後毛利率是拿掉含索賠的成本才守住區間；帳面超標靠業外利得，不能當成本業變好；Google 開始解鎖後，每買 <span class='num'>1 美元</span>營收扣約 6.60 美分（第 3 題）。</li>
+<li><strong class='leadin'>股數與資金：</strong>普通股流通 <span class='num'>8.782 億</span>股（2026 年 11 月 24 日，季報封面）。第四季預測稀釋股數（員工股票、可轉換特別股等可能變成普通股的都算進去）<span class='num'>9.22 億</span>股，公司說會繼續買回，財報後沒有發債或增資。照每股 Lumentum 換 4.5 股 Marvell 算，Lumentum 應值 <span class='num'>696.38 美元</span>，實際只有 <span class='num'>592.49 美元</span>，低 <span class='num'>14.92%</span>，代表市場對交易照條件完成還有疑慮（附錄其他查過的）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2027 財年第四季（2026 年 11 月到 2027 年 1 月）營收：</strong>照公司預測 <span class='num'>39 億美元</span>上下 <span class='num'>5%</span> 算，低於 <span class='num'>37.05 億</span>就是沒達預測下限。</li>
+<li><strong class='leadin'>公司會給的 2028 財年第一季（2027 年 2 到 4 月）營收預測：</strong>中間值到財報後分析師平均預估 <span class='num'>44.5 億</span>以上算符合預期；低於 <span class='num'>40.95 億</span>，等於比第四季預測上限還低。</li>
+<li><strong class='leadin'>第四季調整後毛利率：</strong>照公司預測 <span class='num'>59%</span> 到 <span class='num'>60%</span> 算，低於 <span class='num'>59%</span> 就是沒回到公司說的區間（這季 <span class='num'>58.4%</span>，算回索賠是 <span class='num'>57.44%</span>）。</li>
+<li><strong class='leadin'>採購承諾：</strong>照第四階段（算合理價）定的門檻算，季底餘額到 <span class='num'>145.18 億美元</span>以上（比 10 月底 <span class='num'>131.97 億</span>多一成），而 2028 財年營收預測沒跟著上調，就是承諾長得比預測快。</li>
+<li><strong class='leadin'>2028 財年營收：</strong>照 <span class='num'>220 億美元</span>算，平均每季要 <span class='num'>55 億</span>，是第四季預測 <span class='num'>39 億</span>的 <span class='num'>1.41 倍</span>；公司下修這個數字就要警覺。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>公司給了更多，股價卻沒有跟著大漲，目標價還被砍，因為分析師的疑慮多半不在營收，在願意給多高的倍數。看多的人會說：2028 財年預測已經第三次上調，每股盈餘比原本的分析師預估高兩成，毛利率還要回升；股價從 2026 年 6 月高點 <span class='num'>316.43 美元</span>跌到 <span class='num'>154.75 美元</span>，已經跌掉一半。看空的人會說：這季只是剛好達標，帳面超標靠業外利得，毛利率要拿掉含索賠的成本才守住區間；採購承諾一季多 <span class='num'>40 億美元</span>，又要用股票買 Lumentum（光通訊元件廠），2028 年以後 AI 投資一放慢，承諾、預付款和存貨會一起變成負擔。真正的分歧在於：2028 財年那 <span class='num'>220 億美元</span>，是新的起點，還是 AI 投資高峰的一年。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">重點卡</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">現在股價在哪</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">2、2028 財年那一跳，是新起點還是高…</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-7" data-target="s4-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>MRVL 快速看懂　第4階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：MRVL_快速看懂_第4階段_2026-12-03.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-03，股價用美東 2026-12-02 收盤 153.92 美元）</li><li>（財年對照，財年數字＝結束那年）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card content-panel">
+              
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>Marvell：</strong>2 月到隔年 1 月；最新一季 2026 年 8 到 10 月。</li>
+<li><strong class='leadin'>Broadcom：</strong>11 月到隔年 10 月；最新一季 2026 年 5 到 7 月，早 Marvell 三個月。</li>
+<li><strong class='leadin'>Credo：</strong>5 月到隔年 4 月；最新一季 2026 年 8 到 10 月。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>照最直接的對手 Broadcom 的倍數當中樞，Marvell 合理價約 <span class='num'>145 美元</span>，現價 153.92 在「合理偏貴」。三區：便宜低於 125.40、合理 125.40 到不到 171.28（中樞 145.12）、過熱 171.28 以上。前提是當景氣循環股看，倍數不高於 Broadcom。推高的是 2028 財年獲利預估上調約一成九；不給高倍數的理由是賺錢能力三家最低、採購承諾一季增加 <span class='num'>40 億美元</span>。分析師目標價中位數除以現在獲利約 <span class='num'>34 倍</span>，比中樞高七成，市場若對，三區偏低。粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>分析師剛把 2028 財年獲利預估拉高將近兩成，股價財報後卻幾乎沒動，這是便宜了，還是市場其實不相信？</p>
+<p class='body-para'>2026 年 12 月 2 日美東收盤，Marvell 股價 <span class='num'>153.92 美元</span>，市值約 <span class='num'>1,352 億美元</span>（流通股數 <span class='num'>8.782 億</span>股乘股價）。</p>
+<p class='body-para'>最近兩週像坐雲霄飛車，比 11 月 18 日收盤約 <span class='num'>146 美元</span>多 <span class='num'>5.76%</span>。</p>
+<p class='body-para'>11 月 20 到 27 日有四天 Marvell 單日漲跌超過 <span class='num'>7%</span>，和費城半導體指數（美國主要半導體股的指數）同方向大動。</p>
+<p class='body-para'><strong class='leadin'>原因都是整個晶片類股：</strong>AI 股賣壓、傳出美國證管會在查 NVIDIA（AI 晶片龍頭）的帳、NVIDIA 請回黃仁勳當執行長、超跌反彈；查過的盤勢新聞沒有 Marvell 自己的消息。</p>
+<p class='body-para'>12 月 1 日財報當天（盤後才公布）白天漲 <span class='num'>6.03%</span>，上一份財報分析（第三階段）查過，是整個類股同日大漲；財報公布後隔天收盤只再多 <span class='num'>0.16%</span>。</p>
+<p class='body-para'>股價離 2026 年 6 月 4 日的收盤高點約 <span class='num'>316 美元</span>，還低 <span class='num'>51.36%</span>。</p>
+<p class='body-para'><strong class='leadin'>現價落在「合理偏貴」：</strong>比合理中樞 <span class='num'>145.12 美元</span>高 <span class='num'>6.06%</span>，再漲 <span class='num'>11.28%</span> 碰到過熱線。</p>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>153.92 美元</span>落在「合理偏貴」，比中樞高 <span class='num'>6.06%</span>，離過熱線 <span class='num'>11.28%</span>，比便宜線高 <span class='num'>22.74%</span>。</div></div>
+<p class='lead-para'><strong class='leadin'>便宜：</strong>低於 <span class='num'>125.40 美元</span>（不到 <span class='num'>17.23 倍</span>）</p>
+<p class='body-para'><strong class='leadin'>合理偏便宜：</strong>125.40 到不到 <span class='num'>145.12 美元</span>（17.23 到不到 <span class='num'>19.94 倍</span>）</p>
+<p class='body-para'><strong class='leadin'>合理中樞：</strong><span class='num'>145.12 美元</span>（<span class='num'>19.94 倍</span>）</p>
+<p class='body-para'><strong class='leadin'>合理偏貴：</strong>145.12 到不到 <span class='num'>171.28 美元</span>（19.94 到不到 <span class='num'>23.54 倍</span>）</p>
+<p class='body-para'><strong class='leadin'>過熱：</strong><span class='num'>171.28 美元</span>以上（<span class='num'>23.54 倍</span>以上）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>用哪把尺：</strong>未來十二個月預估本益比。本益比是「股價除以每股一年賺多少」，代表用今天的價格買，要幾年獲利才回本。Marvell 調整後（拿掉發給員工的股票獎勵、買公司產生的攤提費用等不付現金的項目）一直有賺錢，所以用它。未來十二個月是 2027 財年第四季（2026 年 11 月到 2027 年 1 月）加 2028 財年（2027 年 2 月到 2028 年 1 月）前三季。</li>
+<li><strong class='leadin'>現價幾倍：</strong>分析師平均預估未來十二個月每股賺 <span class='num'>7.28 美元</span>，這是「分母」（拿來乘倍數的獲利）。現價除以它，是 <span class='num'>21.15 倍</span>。</li>
+<li><strong class='leadin'>跟自己的歷史比：</strong>過去 5 個財年底的同一種倍數，中位數 <span class='num'>31.80 倍</span>，照它算約 <span class='num'>231 美元</span>；現在比這 5 個年底都低。</li>
+<li><strong class='leadin'>便宜線：</strong>Broadcom（博通，在客製化 AI 晶片、交換器、光通訊晶片三個戰場都和 Marvell 打）和 Credo（做資料中心高速連線晶片的公司）兩家倍數的平均。成長比兩家快，倍數卻比兩家平均還低，才叫便宜。</li>
+<li><strong class='leadin'>過熱線：</strong>Marvell 自己 5 個年底最低那年的倍數（2023 財年，美國快速升息、市場最害怕的那年）。成長最快的時候還付比那年更高的倍數，就是在賭成長不放慢。</li>
+<li><strong class='leadin'>中樞為什麼比歷史便宜：</strong>決定中樞倍數的只有一個理由，Broadcom 現在只給 <span class='num'>19.94 倍</span>，第二階段六項比較 Marvell 全輸 Broadcom，中樞不該比它高。</li>
+<li><strong class='leadin'>其他理由只是支持這個選擇，不再各扣一次：</strong>第二階段比過賺錢能力三家最低；半導體是景氣循環股，現在 AI 投資正在高速成長期；採購和技術授權費承諾（已答應未來要付的錢）一季增加約 <span class='num'>40 億美元</span>。不再往下壓，是因為 Marvell 未來四季獲利成長仍比兩家快。用 Broadcom 的倍數當中樞，是我的判斷。</li>
+<li>股票報酬（發給員工的股票，算成本但不付現金）占營收 <span class='num'>9.27%</span>。把它當真正成本扣掉，現價等於 <span class='num'>26.02 倍</span>，會落在過熱區。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>2、2028 財年那一跳，是新起點還是高峰？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三區靠「把 Marvell 當景氣循環股、倍數不高於 Broadcom（博通）」撐住；最能改變區位的，是 2028 財年獲利那一跳撐不撐得住。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>這不是谷底回升：</strong>分母 <span class='num'>7.28 美元</span>是 2026 財年實際每股盈餘 <span class='num'>2.84 美元</span>的兩倍多，所以不另用「正常年份」分母重算。</li>
+<li><strong class='leadin'>分母一次跳很大：</strong>未來四季每股盈餘要比近四季多 <span class='num'>99.34%</span>，大半是 2028 財年（分析師估營收年增八成）一次跳上去的，分母比較接近高峰，不是谷底。</li>
+<li>財報後分析師把 2028 財年預估拉高 <span class='num'>18.56%</span>，股價只多 <span class='num'>0.16%</span>。看起來比歷史便宜，是分母變大、股價沒跟。</li>
+<li><strong class='leadin'>如果是高峰：</strong>未來一年獲利只有預估的七成五，現價等於 <span class='num'>28.21 倍</span>，會落在過熱區。</li>
+<li><strong class='leadin'>如果是起點：</strong>把本益比除以未來四季獲利成長率（每 <span class='num'>1%</span> 成長付幾倍），Marvell 付 <span class='num'>0.21 倍</span>、Broadcom 付 <span class='num'>0.27 倍</span>，Marvell 最便宜，Credo（連線晶片對手）介於兩者之間。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價要成立，未來四季獲利要比現在的預估再多約 <span class='num'>6%</span>；往下的空間比往上大。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>照中樞倍數，未來四季每股盈餘要到約 <span class='num'>7.72 美元</span>，比現在預估多 <span class='num'>6.07%</span>，換成現金流看，等於要自由現金流（營業現金流減買設備的錢）十年每年長約兩成四，比過去四年每年約兩成快一點，不算保守。</li>
+<li><strong class='leadin'>目標價倍數：</strong>分析師目標價中位數 <span class='num'>250 美元</span>，除以現在的分母約 <span class='num'>34.36 倍</span>，比中樞高 <span class='num'>72.3%</span>。</li>
+<li><strong class='leadin'>目標價是一年後的價格，改除以一年後四季的預估是 <span class='num'>22.25 倍</span>：</strong>假設一年後市場還給二十幾倍、2029 財年預估也做到。</li>
+<li><strong class='leadin'>最傷情境的門檻：</strong>2027 年 3 月初第四季財報，公司給的 2028 財年第一季營收預測中間值低於 <span class='num'>40.95 億美元</span>（比公司給的第四季營收預測 <span class='num'>39 億</span>上下 <span class='num'>5%</span> 的上限還低），或改口公司自己說的 2028 財年營收「<span class='num'>220 億美元</span>以上」。</li>
+<li><strong class='leadin'>最傷情境的價格：</strong>分母退回財報前的預估（約 <span class='num'>6.37 美元</span>），倍數往兩家對手的 14.52 到 <span class='num'>17.23 倍</span>靠，股價約 92 到 <span class='num'>110 美元</span>。</li>
+<li><strong class='leadin'>最好情境的門檻：</strong>第一季營收預測中間值高於分析師預估的 <span class='num'>44.5 億美元</span>，2028 財年每股盈餘預估升到目前最高的 <span class='num'>9.17 美元</span>。</li>
+<li><strong class='leadin'>最好情境的價格：</strong>分母升到約 <span class='num'>7.55 美元</span>，倍數回到自己拿掉 2025 財年熱潮年的中位數 <span class='num'>27.73 倍</span>，股價約 <span class='num'>209 美元</span>。</li>
+<li><strong class='leadin'>三個幅度：</strong>回到中樞 −<span class='num'>5.72%</span>；最好 <span class='num'>+36.1%</span>；最傷 −<span class='num'>28.7%</span> 到 −<span class='num'>39.9%</span>。往下比往上大，而且現價已經比中樞高。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2026 年 12 月 9 日美東盤後（台北 12 月 10 日清晨）：</strong>Broadcom（博通）財報。中樞和便宜線直接用它的倍數，它的股價或預估一動，三個價位就跟著動。</li>
+<li><strong class='leadin'>2026 年 12 月 21 日：</strong>Lumentum（做光通訊雷射和光模組，Marvell 正在換股併購它）的美國反壟斷等待期到期，看主管機關有沒有要求補資料、拖長審查。併購用新發股票付，完成後股數會變多；這裡的三個價位照現在單獨的 Marvell 算。</li>
+<li><strong class='leadin'>約 2027 年 3 月 1 日：</strong>Credo（連線晶片對手）財報（估計日）。</li>
+<li><strong class='leadin'>約 2027 年 3 月 4 日：</strong>Marvell 第四季財報（估計日）。第一季營收預測中間值低於 <span class='num'>40.95 億美元</span>或 <span class='num'>220 億</span>改口是最傷門檻；高於 <span class='num'>44.5 億美元</span>、每股盈餘預估升到 <span class='num'>9.17 美元</span>是最好門檻。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>2028 財年預估上調近兩成、股價幾乎不動，是便宜還是不相信？看多的人說：2028 財年預估一次升 <span class='num'>18.56%</span>，股價只動 <span class='num'>0.16%</span>；現在 <span class='num'>21 倍</span>比自己過去 5 個年底都低，每 <span class='num'>1%</span> 成長付的錢也比 Broadcom（博通）、Credo（連線晶片對手）便宜。看空的人說：分母是景氣上坡最陡時估的，打七五折或扣掉股票報酬都落在過熱區；跟 Broadcom 比，現價已經偏貴；最傷情境約 92 到 <span class='num'>110 美元</span>。真正的分歧只有一個：2028 財年那 <span class='num'>220 億美元</span>，是新的起點，還是 AI 投資高峰的一年。12 月 9 日 Broadcom 財報會先給提示，2027 年 3 月初 Marvell 給的 2028 財年第一季預測會給第一個答案。四個階段做完，不建議做完整研究。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>MRVL 快速看懂：追蹤清單（共 7 項）</h1>
+        <div class="source-chip">來源：MRVL_快速看懂追蹤清單_2026-12-03.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">頭號對手</span>
+              <h2>1. Broadcom 財報（2026 財年第四季已看 2026-12-10；下一次 2027 財年第一季，2027-03-03 美東盤後，公司法說會說的）</h2>
+            </div>
+            <span class='upd-chip'>更新：重算合理價 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>8 到 10 月 AI 晶片營收 <span class='num'>223 億美元</span>、年增 <span class='num'>245%</span>，營收 <span class='num'>354 億美元</span>比自己預測 <span class='num'>348 億</span>高；2027 財年 AI 營收預測從約 <span class='num'>1,150 億</span>調高到約 <span class='num'>1,250 億美元</span>，下一季營收預測 <span class='num'>387 億美元</span>、AI <span class='num'>260 億美元</span>。客製化 AI 晶片 2026 財年 3 家客戶大量出貨，2027 財年變 4 家，2028 財年至少 5 款給 4 家，沒點名是誰；2028 財年 <span class='num'>2,300 億美元</span>不肯重申。光 DSP 沒給新數字。下一次看 AI 營收有沒有照 <span class='num'>260 億</span>、毛利率 <span class='num'>71%</span> 會不會再降、2028 財年說法。財報後 2027 財年每股盈餘共識 19.28 升到 19.76（Yahoo、StockAnalysis 2026-12-12），12-11 收盤 350.80；重算合理價照逐季共識 20.04 算 <span class='num'>17.50 倍</span>，中樞和便宜線已照新倍數下修（合理價檔 2026-12-12）。另有租約擔保：Broadcom 對客戶 AI 機櫃租約補差額，2026 年 6 月那批最多約 <span class='num'>290 億美元</span>（Broadcom 10-Q 2026-09-10 p31、p34）、2026-10-26 再一批最多約 <span class='num'>430 億美元</span>（8-K 2026-10-27），看 10-K 有沒有再加碼、Marvell 會不會被迫跟進（原疑問檔第 21 題）。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Marvell 資料中心（客製化晶片、交換器、光通訊晶片）的頭號對手</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（中樞和便宜線直接用它的倍數；2026-12-12 重算已用財報後 <span class='num'>17.50 倍</span>）；完整研究第二動（競爭）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">主力產品</span>
+              <h2>2. 1.6T 光 DSP 誰拿得多</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-03</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>ToAlpha 2026-10 估 Marvell 光 DSP 占六成以上，但 Jefferies 2026-09 說 1.6T 剛量產時 Broadcom 拿得比較多，都不是官方數字。Broadcom 2026-12-09 法說會只說自己在機櫃內、機櫃間、機房間的高速連線「是第一名或領先者之一」，沒給光 DSP 數字。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Marvell 最大的業務光通訊互連</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第二動（競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">大客戶動向</span>
+              <h2>3. Microsoft 客製化 AI 晶片的供應商</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-03</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2025-12 傳 Microsoft 在跟 Broadcom 談、生意會從 Marvell 移走，三家都沒證實；Maia 300 的設計夥伴仍沒公開。Broadcom 2026-12-09 說 2027 財年客製化晶片大量出貨的客戶從 3 家變 4 家、五家頂尖 AI 模型公司都在合作，沒點名，看不出是不是 Microsoft。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Marvell 客製化晶片業務、大客戶</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第一動（客戶得失）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">併購動態</span>
+              <h2>4. Lumentum 併購審批與股東會</h2>
+            </div>
+            <span class='upd-chip'>更新：重算合理價 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>美國反壟斷等待期 2026-12-21 到期，到 12-12 沒有補件要求或提前結束的報導，S-4 還沒生效、沒有修正版；12-08、12-09 執行長上電視和 Barclays 會議為交易辯護，數字都是 S-4 已寫的；還要中國反壟斷審查和兩家股東會（日期未定），公司目標 2027 年底完成。12-11 收盤 Lumentum <span class='num'>574.78 美元</span>，比換股價值 <span class='num'>669.87 美元</span>低 <span class='num'>14.20%</span>（12-02 是 <span class='num'>15.22%</span>）。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>全股票併購 Lumentum（每股換 4.5 股 Marvell，原股東剩約 <span class='num'>67%</span>）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（股數稀釋、合併後倍數）；完整研究第四動（併購與監管）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">採購承諾</span>
+              <h2>5. 採購承諾與產能預付款</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-03</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>10 月底採購承諾加技術授權費 <span class='num'>131.97 億美元</span>，一季多 <span class='num'>40.12 億</span>；產能預付款 <span class='num'>7.43 億美元</span>；下一次看 2027 年 3 月年報。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>2028 財年 <span class='num'>220 億美元</span>營收的供貨，需求放慢時的存貨與預付款風險</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第一動（營收與大合約）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">大客戶動向</span>
+              <h2>6. Amazon Trainium 下一代晶片給誰做</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2025-12 媒體報導 Amazon Trainium 第三、四代可能改給世芯（Motley Fool 2025-12-08、Barchart 2025-12-15），Marvell 執行長說沒丟生意，雙方都沒證實；到 2026-12-12 沒有新的正式說法。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Marvell 客製化晶片業務、大客戶 Amazon</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第一動（客戶得失）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">專利官司</span>
+              <h2>7. 專利官司</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Network System Technologies 告 Marvell 專利侵權（德州西區 1:25-cv-01649），求償金額與進度沒上 PACER 核對；Focus Global Solutions 案兩個網站說法不一。和 Credo 的專利官司 2026-11-17 已和解、條件保密。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Marvell 晶片產品的專利風險</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（賠償或授權金）；完整研究第四動（官司）</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>MRVL 快速看懂：待查疑問清單（共 30 題）</h1>
+        <div class="source-chip">來源：MRVL_快速看懂疑問_2026-12-03.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 30 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (30)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">待查項目 (17)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">已結 (13)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【待查項目】 <span class="count-chip">17 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>30. 2028 財年第一季營收預測：</strong>分析師最高 9.17、最低 <span class='num'>7.90 美元</span>（Yahoo 2026-12-02）；公司說 2028 財年每股盈餘「接近 <span class='num'>9 美元</span>」，共識 8.75 已低於公司說法；看 2027 年 3 月第四季財報給的 2028 財年第一季預測，和第一季營收共識 <span class='num'>44.5 億美元</span>（Yahoo 2026-12-02）比。2026-12-12 重算補：2028 財年共識 8.66（最低 7.35、最高 9.17，37 位），第一季營收共識仍 <span class='num'>44.5 億</span>（出處：Yahoo Analysis 2026-12-12）。公司給出第一季預測才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>13. 不可取消採購承諾會不會繼續變大：</strong>一季從 <span class='num'>91.85 億</span>（2026-08-01，Q2 10-Q p31）增到 <span class='num'>131.97 億</span>（10-Q p34，含技術授權費），多 <span class='num'>40.12 億</span>、增 <span class='num'>43.7%</span>；2028 財年要付的部分從 <span class='num'>23.22 億</span>增到 <span class='num'>59.39 億</span>。看 2027 年 3 月年報的餘額和要付年度。（追蹤清單第 5 件管外面的事件，這題管數字）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12. 產品索賠 <span class='num'>0.306 億美元</span>的內容，會不會再發生（出處：</strong>新聞稿 p11、簡報 p23 只寫 product claim）。第3階段補：逐字稿問答沒人問，10-Q 也沒寫內容；算回去調整後毛利率 <span class='num'>57.44%</span>，低於預測下限 <span class='num'>57.5%</span>。2026-12-12 Gemini 壓測補：算回索賠後，第三季比第二季多出的營收只賺 <span class='num'>47.70%</span> 毛利（自算：(1,843.0－30.6－1,614.0)÷(3,155.2－2,739.3)），第四季照預測營收 <span class='num'>39 億</span>、毛利率中值 <span class='num'>59.5%</span>，新增營收的毛利率要到 <span class='num'>64.11%</span>（自算：(3,900×0.595－1,843.0)÷(3,900－3,155.2)；出處：新聞稿 p2、調整後對帳表）。公司說明內容或下一季沒再出現才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text">26. 機櫃內光連線（scale-up optics）營收「今天幾乎是零」，2028 財年底要到每年 <span class='num'>10 億美元</span>速度；下一季法說有沒有第一筆營收（出處：逐字稿 p6、p14）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text">7. Google 認股權證每解鎖一批，要從營收扣多少。第3階段已解算法：10-Q 寫 2027 財年認股權證約 <span class='num'>5,900 萬股</span>、每股估值 <span class='num'>137.52 美元</span>、合計 <span class='num'>81 億美元</span>，隨符合條件的營收認列時沖減營收；8-K 寫其中 1,360,867 股照時間在第一年分季達成，其餘 57,610,040 股照 Google 每買 <span class='num'>5 億美元</span>一批、共 240 批解鎖；只算綁採購的部分，每買 <span class='num'>1 美元</span>扣約 6.60 美分、每批約 <span class='num'>0.3301 億</span>（自算：57.61004×137.52÷120000）。到 2026-10-31 沒有任何一批解鎖（出處：10-Q p17、p52）。第一批解鎖後實際扣多少才算解決。<div class='qa-note'>【乙】值得知道</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text">4. NVIDIA 持有的 Lumentum 特別股 2,876,415 股，換成 Marvell 約 <span class='num'>1,294 萬股</span>（自算：2,876,415×4.5），是否已含在新聞稿「完全稀釋後 <span class='num'>67%</span>／<span class='num'>33%</span>」裡？（出處：S-4、Lumentum 8-K 2026-03）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text">5. 2031 財年 <span class='num'>110 億美元</span>營收綜效、<span class='num'>30 億美元</span>以上成本節省的拆法與時程（出處：逐字稿 p8、p9）。原第 25 題併入：美國銀行說 Lumentum 2031 財年假設（營收比共識高 <span class='num'>25%</span>、EBIT 利潤率多 400 個基點）太激進；合併後 2031 財年每股盈餘 <span class='num'>35 美元</span>以上要看 S-4 的拆法（出處：TheFly 2026-12-02；逐字稿 p9、p16）。2026-12-12 補：執行長 12-08 上 CNBC 重申 2031 財年單獨 <span class='num'>30 美元</span>以上、合併後 <span class='num'>35 美元</span>以上、營收綜效 <span class='num'>110 億</span>，沒有新拆法（出處：CNBC 2026-12-08；巡查紀錄 2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text">6. 10-Q 的「Customer A」（占 <span class='num'>22%</span>）是誰？公司沒點名，不能直接當成 Google（出處：10-Q p54）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>14. 產能預付款 <span class='num'>7.43 億美元</span>的回收方式與期限（出處：</strong>10-Q p44）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text">15. Celestial 對賭款公允價值 <span class='num'>7.02 億美元</span>，2029 財年里程碑達成機率（出處：10-Q p26、p28）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20. Marvell 與 Credo 專利和解條件：</strong>2026-11-17 和解，條件保密（出處：Credo 新聞稿 2026-11-17）；有沒有授權金、交互授權，看 Marvell 下一份 10-K 或 Credo 下一份 10-Q 有沒有揭露。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text">28. NVIDIA 持有的 Marvell 可轉換特別股（可換約 <span class='num'>2,178 萬股</span>）沒算進市值與企業價值：2026-12-12 重算時照轉換股數 21.778×148.86＝<span class='num'>3,241.9 百萬美元</span>，企業價值從 131,771.6 變 135,013.5（自算；出處：10-Q p38）。2026-12-12 ChatGPT 檢查後：占市值 <span class='num'>2.48%</span>，照第四階段規則（特別股占市值 <span class='num'>2%</span> 以上要算）反推隱含成長已改用含特別股的 135,013.5，<span class='num'>23.62%</span>→<span class='num'>23.96%</span>。完整研究要決定市值本身該不該照轉換後股數算。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>29. 現金付息：</strong>10-Q 沒列前三季現金付息，反推起點用 2026 財年全年 <span class='num'>177.7 百萬美元</span>代替（前三季利息費用 176.8）；利息收入沒單獨揭露、沒扣（出處：10-K p159；10-Q p5）。2026-12-12 補：反推稅後付息照規則改用 <span class='num'>21%</span> 稅率。下一份 10-K 有近十二個月現金付息時重算。<div class='qa-note'>【丙】公司大概不會揭露，不主動查</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text">8. 大客戶合約能不能提前解約？10-Q、10-K 都沒揭露。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text">10. 客製化晶片營收金額與毛利率、NRE 收入多少（財報未單獨揭露）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22. Broadcom 半導體部門利潤率 <span class='num'>61.3%</span>（自算：</strong>127.70÷208.39，出處：Broadcom 10-Q p41）和 Marvell 調整後營業利益率 <span class='num'>37.5%</span> 口徑不完全相同；Marvell 不揭露部門利潤。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16. 內部人質押：</strong>委託書照規定沒讀，未查（使用者叫讀才讀）。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【已結】 <span class="count-chip">13 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>1. 美國反壟斷等待期與中國審查：</strong>移追蹤清單第 4 件（2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>2. 兩家股東會日期與投票結果：</strong>移追蹤清單第 4 件（2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3. 交易價差：</strong>移追蹤清單第 4 件（2026-12-12）。最新：2026-12-11 收盤 4.5×148.86＝<span class='num'>669.87 美元</span>，Lumentum <span class='num'>574.78 美元</span>，低 <span class='num'>14.20%</span>（自算；股價 Yahoo 2026-12-12 讀）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>9. Amazon Trainium 第三、四代是否改給世芯：</strong>移追蹤清單第 6 件（2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11. 光 DSP 市占：</strong>併入第 18 題，移追蹤清單第 2 件（2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text">17. 專利官司（Network System Technologies、Focus Global Solutions）：移追蹤清單第 7 件（2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18. 1.6T 光 DSP 誰拿得多：</strong>移追蹤清單第 2 件（2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19. Microsoft 下一代客製化 AI 晶片設計夥伴：</strong>移追蹤清單第 3 件（2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21. Broadcom 租約擔保：</strong>移追蹤清單第 1 件（2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23. 給經銷商的價差補貼準備從 <span class='num'>7.777 億</span>降到 <span class='num'>3.986 億</span>：</strong>已查：主要是付掉了，10-Q p44 預付價差補貼同步大降，p64 現金流說明第三季大筆結算，單季現金流出約 <span class='num'>3.10 億</span>（2026-12-05，Gemini 交叉核對、使用者貼來）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>24. 2028 財年財報後共識：</strong>已查：2026-12-02 Yahoo、StockAnalysis 8.75；2026-12-12 Yahoo 8.66（37 位）、StockAnalysis 8.66（出處：Yahoo Analysis、StockAnalysis Forecast 2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text">25. 併入第 5 題（2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>27. 2029 財年每股盈餘共識：</strong>已查：BusinessQuant Estimates 頁 2026-12-12 已有財報後的 2029 財年第一到三季逐季共識 2.95、3.04、3.55，一年後四季用它（加 2028 財年第四季 2.56＝12.10），不用拆年度共識；年度共識 StockAnalysis 仍要付費、Yahoo 沒列（2026-12-12 重算合理價）。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">【開頭總評】</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑（區分「成長期過渡」v…</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a><a class="toc-link" href="#stress-sec-6" data-target="stress-sec-6">【Gemini 壓測審稿回饋：MRVL（…</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ MRVL（Marvell Technology）下單前反方壓力測試（務實風控閘門）</h1>
+          <div class="source-chip">來源：MRVL_反方壓力測試_2026-12-12(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（2 條）</summary>
+          <ul><li>執行日期：2026-12-12（台北，隨 Claude 重算合理價同步更新）</li><li>對照基準：原快速看懂重算合理價檔（2026-12-12）、美東 2026-12-11 收盤價 148.86 美元（與最新收盤價偏離 0%，較 2026-12-02 跌 3.29%，較 2026-06-04 高點 316.43 美元累計跌 52.96%）</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜【開頭總評】</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告這次已經非常嚴格：</strong>Claude 在 2026-12-12 重算合理價時，跟著頭號對手博通（Broadcom）財報換季後的倍數，把中樞從 <span class='num'>145.12 美元</span>一口氣壓低到 <span class='num'>131.29 美元</span>（<span class='num'>17.50 倍</span>），便宜線更因連線對手 Credo 暴跌而被拉低到 <span class='num'>105.34 美元</span>（<span class='num'>14.05 倍</span>），完全沒有盲從華爾街 <span class='num'>250 美元</span>目標價。</li>
+<li><strong class='leadin'>股價已先消化一半恐慌，不重複砍殺：</strong>股價離 6 月高點 <span class='num'>316.43 美元</span>已經腰斬 <span class='num'>53.0%</span>，提前定價了一大半 Lumentum 換股併購的稀釋疑慮；加上這次便宜線已受 Credo 短期遭 Marvell 自己新品打擊而偏低，壓測只對中樞微調 <span class='num'>4%</span> 至 <span class='num'>126.0 美元</span>（<span class='num'>16.8 倍</span>），絕不為了演黑臉再無條件重砍。</li>
+<li><strong class='leadin'>這次壓測新抓到與持續鎖定的核心硬傷：</strong>第一，Lumentum 併購暗藏 <span class='num'>32 億</span>～<span class='num'>58 億美元</span>現金分手費，美國境內現金僅 <span class='num'>22.22 億美元</span>（雖有 <span class='num'>30 億美元</span>未動用信貸兜底不致斷鏈，但會被迫舉債傷元氣）；第二，第三季營收暴衝但毛利變薄，加回被排除的產品索賠後，季增邊際毛利率其實掉到 <span class='num'>47.7%</span>，第四季財測卻硬賭一口氣彈回 <span class='num'>64.1%</span>；第三，年初花 <span class='num'>4.69 億美元</span>買 XConn 押注專用互連規格（UALink），不到十個月執行長就親口宣告沒市場。</li>
+<li><strong class='leadin'>操作態度：</strong>「等正常回檔小試」。現價 <span class='num'>148.86 美元</span>比壓測中樞（<span class='num'>126.0 美元</span>）貴 <span class='num'>18.1%</span>，離過熱線（<span class='num'>157.55 美元</span>）只剩 <span class='num'>5.8%</span> 上漲空間，往上肉太少、往下碰到中度反轉卻會虧 <span class='num'>33%</span>～<span class='num'>39%</span>，不值得追現價；等正常半導體震盪回檔 <span class='num'>15%</span>～<span class='num'>23%</span> 進到 115～<span class='num'>126 美元</span>再小倉位試單，並嚴守 4 條早期紅線。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1. 同業定錨反查與中樞校準：</strong>博通 <span class='num'>17.50 倍</span>可參考，Credo <span class='num'>10.59 倍</span>有短期扭曲</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>原報告把中樞定在跟博通一樣的 <span class='num'>17.50 倍</span>已經很克制，壓測只小打 96 折到 <span class='num'>16.8 倍</span>（<span class='num'>126.0 美元</span>）；但原報告的便宜線（<span class='num'>105.34 美元</span>）被股價剛遭自家新品打擊的 Credo 拖低了，不應再拿來重複打折。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>博通（Broadcom，AI 客製化晶片與網路晶片龍頭）反查：</strong>博通 12 月 9 日公布第四季財報後，AI 晶片營收年增 <span class='num'>245%</span>，2027 財年 AI 目標上調到 <span class='num'>1,250 億美元</span>，倍數降到 <span class='num'>17.50 倍</span>主因是「換季計入 2027 財年獲利」加上毛利率因客製化晶片占比提高承壓（下一季指引降至約 <span class='num'>71%</span>）及 <span class='num'>720 億美元</span>客戶租約擔保，屬於合理的市場定價。</li>
+<li><strong class='leadin'>為何對博通小折價：</strong>Marvell 在賺錢能力與市占六項全輸博通，又背著千億換股併購整合與分手費風險，中樞略低於博通 <span class='num'>4%</span>（<span class='num'>16.8 倍</span>，區間 16.5～<span class='num'>17.0 倍</span>＝123.75～<span class='num'>127.50 美元</span>）最務實，同時考量 Marvell 未來四季預估獲利增速（<span class='num'>+105%</span>）快於博通（<span class='num'>+71%</span>），不砍更深。</li>
+<li><strong class='leadin'>Credo（資料中心高速連線晶片對手）反查：</strong>Credo 九天股價暴跌 <span class='num'>21.8%</span> 至 <span class='num'>10.59 倍</span>，除了同業 Ciena 財報拖累，直接導火線之一正是 Marvell 在 12 月 8 日推出 800G／1.6T 主動式電纜（AEC）搶攻 Credo 主力地盤；拿「被自己打趴的對手」低倍數去硬壓便宜線，會造成過度悲觀。</li>
+</ul>
+<h3 class='st-subhead'>2. 分母 <span class='num'>7.50 美元</span>暗藏「四季連噴、一季都不能卡關」的假設</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>這個獲利預估要求公司單季賺錢速度在一年內翻倍以上，而且這次分母比上一版多 <span class='num'>3.1%</span> 並不是分析師看多上修，只是換了逐季資料來源。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>拆解路徑：</strong>未來四季分母 <span class='num'>7.50 美元</span>，是由 2027 財年第四季 <span class='num'>1.47 美元</span>，加上 2028 財年前三季依序 1.70、2.06、<span class='num'>2.27 美元</span>拼起來的（剛公布的第三季只有 <span class='num'>1.11 美元</span>）。</li>
+<li><strong class='leadin'>實際共識微降：</strong>2028 財年全年預估其實從上一版的 <span class='num'>8.75 美元</span>小降到 <span class='num'>8.66 美元</span>；背後前提依然是 2028 財年營收年增逾 <span class='num'>80%</span> 衝破 <span class='num'>220 億美元</span>，只要台積電產能或大客戶拉貨遞延一季，分母就會鬆動。</li>
+</ul>
+<h3 class='st-subhead'>3. 現金流折現（DCF）對照的歷史成長，靠併購墊高過基期</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>原報告反推現價隱含未來十年自由現金流年成長 <span class='num'>23.96%</span>，看起來只比過去四年 <span class='num'>20.78%</span> 快一點，但這個歷史對照有水分。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>基期陷阱：</strong>過去四年的現金流成長夾雜了花 <span class='num'>100 億美元</span>買光通訊廠 Inphi、花 <span class='num'>11 億美元</span>買交換器廠 Innovium 墊高規模，不是純靠本業長出來的；景氣循環晶片股要連續十年純靠本業年複合成長 <span class='num'>24%</span>，門檻偏高。</li>
+</ul>
+<h3 class='st-subhead'>4. 假設獲利一毛沒被砍，光是市場不買單殺倍數會掉到哪</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>殺回原報告中樞 <span class='num'>17.50 倍</span>（博通同倍數）：</strong><span class='num'>131.29 美元</span>，較現價跌 <span class='num'>11.8%</span>（較 6 月高點累計跌 <span class='num'>58.5%</span>）。</li>
+<li><strong class='leadin'>殺回壓測中樞上緣 <span class='num'>17.0 倍</span>：</strong><span class='num'>127.50 美元</span>，較現價跌 <span class='num'>14.3%</span>（較高點累計跌 <span class='num'>59.7%</span>）。</li>
+<li><strong class='leadin'>殺回壓測校準中樞 <span class='num'>16.8 倍</span>：</strong><span class='num'>126.00 美元</span>，較現價跌 <span class='num'>15.4%</span>（較高點累計跌 <span class='num'>60.2%</span>）。</li>
+<li><strong class='leadin'>殺回壓測試單下緣 <span class='num'>15.3 倍</span>：</strong><span class='num'>115.00 美元</span>，較現價跌 <span class='num'>22.7%</span>（較高點累計跌 <span class='num'>63.7%</span>）。</li>
+<li><strong class='leadin'>殺回原報告便宜線 <span class='num'>14.05 倍</span>：</strong><span class='num'>105.34 美元</span>，較現價跌 <span class='num'>29.2%</span>（較高點累計跌 <span class='num'>66.7%</span>）。</li>
+<li><strong class='leadin'>殺回對手 Credo 現價 <span class='num'>10.59 倍</span>：</strong><span class='num'>79.39 美元</span>，較現價跌 <span class='num'>46.7%</span>（較高點累計跌 <span class='num'>74.9%</span>）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1. Lumentum 併購暗藏 <span class='num'>32 億</span>～<span class='num'>58 億美元</span>現金分手費，美國境內可用現金不夠付<span class='badge tone-red'>未爆新地雷</span> </h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>如果這筆千億併購案被反壟斷擋下，Marvell 美國手頭上的現金不夠付分手費，勢必得動用浮動利率循環信貸舉債救急，直接傷害財務體質。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>分手費金額：</strong>因反壟斷監管被擋，Marvell 須付 <span class='num'>32 億美元</span>現金分手費；若屬特定違約或轉向其他交易，分手費高達 <span class='num'>58 億美元</span>。</li>
+<li><strong class='leadin'>境內現金吃緊：</strong>帳上總現金雖有 <span class='num'>39.22 億美元</span>，但約 <span class='num'>17 億美元</span>卡在美國境外子公司（匯回有成本與稅務問題），美國境內可用現金僅約 <span class='num'>22.22 億美元</span>。</li>
+<li><strong class='leadin'>監管關鍵日逼近：</strong>美國反壟斷等待期將於 2026 年 12 月 21 日到期，後續還有中國審查（Marvell 出貨目的地 <span class='num'>43%</span> 在中國）；目前 Lumentum 股價相對 4.5 股 Marvell 仍折價 <span class='num'>14.20%</span>，顯示套利資金對審查仍存戒心。</li>
+</ul>
+<div class='st-source'>出處：MRVL_2026-12-01_10-Q.pdf p47、p52、p62、p103</div>
+<h3 class='st-subhead'>2. 剛花 <span class='num'>4.69 億美元</span>買 XConn 不到十個月，核心路線就親口宣告沒市場<span class='badge tone-red'>未爆新地雷</span> </h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>年初才花大錢買公司押注特定技術規格，年底就親口承認客戶不買單、路線作廢，這讓人必須懷疑管理層連環大併購的眼光，且對手博通正在乙太網路加速超車。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>當初買進理由：</strong>2026 年 2 月 10 日砸下 <span class='num'>4.69 億美元</span>（現金 <span class='num'>2.72 億</span>加 <span class='num'>210 萬股</span>）收購 XConn，年報白紙黑字寫著核心目的之一就是擴充專用超高速互連規格（UALink）的交換器團隊。</li>
+<li><strong class='leadin'>不到十個月翻盤：</strong>執行長 Matt Murphy 在第三季法說會親口承認「我們認為專用 UALink 交換器已經沒有市場」，只好把團隊緊急轉去做乙太網路；對照博通 12 月 9 日法說會已高調宣布 Tomahawk Ultra 2／3 乙太網路交換器將在 2027 年加速攻占機櫃內高速互連，Marvell 等於白走一段彎路。</li>
+<li><strong class='leadin'>帳面尚未認賠：</strong>這筆收購留下的 <span class='num'>3.95 億美元</span>商譽與 <span class='num'>0.81 億美元</span>無形資產，目前在帳上還沒提列半毛減損。</li>
+</ul>
+<div class='st-source'>出處：MRVL_2026-03-11_10-K.pdf p159；MRVL_2026-12-01_2027Q3法說會逐字稿.pdf p7；對手\AVGO_2026-12-09_法說會逐字稿.pdf p14</div>
+<h3 class='st-subhead'>3. 商譽加無形資產高達 <span class='num'>161 億</span>，<span class='num'>12.97 億</span>「未完成研發」成未來減損未爆彈<span class='badge tone-red'>未爆新地雷</span> </h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司淨資產裡超過八成都是過去高價併購堆出來的虛資產，一旦新買的技術沒做出成績，後面等著一次性認賠打銷。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>虛資產占比極高：</strong>截至 2026 年 10 月底，商譽 <span class='num'>139.79 億</span>加上收購無形資產 <span class='num'>21.53 億</span>，合計 <span class='num'>161.32 億美元</span>，占總資產 <span class='num'>56.7%</span>，更占股東權益（<span class='num'>190.65 億</span>）高達 <span class='num'>84.6%</span>。</li>
+<li><strong class='leadin'>未完成研發暴增：</strong>帳上還沒做出成品的「未完成研發（IPR&amp;D）」衝到 <span class='num'>12.97 億美元</span>。光今年 2 月花 <span class='num'>35.34 億美元</span>收購光學互連新創 Celestial AI，就認了 <span class='num'>9.51 億</span>未完成研發與 <span class='num'>23.94 億</span>商譽，但收購至今該公司營收幾乎為零（財報稱不具重大性）。</li>
+<li><strong class='leadin'>會計地雷機制：</strong>未完成研發在量產前不用攤銷，所以現在帳面好看；一旦商業化就會開始攤銷壓低毛利，一旦技術失敗就是數億美元直接打銷。</li>
+</ul>
+<div class='st-source'>出處：MRVL_2026-12-01_10-Q.pdf p4、p19、p23</div>
+<h3 class='st-subhead'>4. 法說會遭直球質疑併購必要性，且拒給 2029 財年整體營收目標<span class='badge tone-amber'>已知硬傷／已部分反映</span> </h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>連華爾街大型券商分析師都當場質疑「自己就能賺到一樣多，幹嘛發三分之一新股去冒險」，執行長至今（包含 12 月 8 日上電視辯護）仍講不出拆解後的財務回報數字。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>問答實況：</strong>美國銀行（Bank of America Securities）分析師 Vivek Arya 直問，照本業動能 2031 財年自己就有機會賺到每股 <span class='num'>35 美元</span>，值不值得冒險稀釋買 Lumentum？執行長只講技術願景，沒有拿出財務回報拆法。</li>
+<li><strong class='leadin'>對 2028 年後語帶保留：</strong>被問到 2028 年以後 AI 資本支出放緩時，執行長鬆口說「你永遠不會知道（you never know）」，也沒有給出 2029 財年整體營收數字。</li>
+<li><strong class='leadin'>對股價的影響：</strong>這點在股價從 316 跌到 148 時已反映大半，但會持續壓著本益比上限，因此進場時一定要控管倉位。</li>
+</ul>
+<div class='st-source'>出處：MRVL_2026-12-01_2027Q3法說會逐字稿.pdf p11～p12、p16～p17</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣</span></h3>
+<h3 class='st-subhead'>1. 2028 財年底前零到期長債，且剛簽下 <span class='num'>30 億美元</span>未動用信貸防線</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>就算真的不幸觸發 <span class='num'>32 億美元</span>反壟斷分手費，公司會傷元氣並被迫舉債，但絕不會發生資金斷鏈或短期債務擠兌危機。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>硬證據：</strong>帳上 <span class='num'>50.00 億美元</span>長期借款全數為固定利率（有效利率 <span class='num'>2.55%</span>～<span class='num'>6.08%</span>），2027 財年剩餘期間與 2028 財年全年沒有任何一筆到期本金（最早到期在 2029 財年 <span class='num'>12.50 億美元</span>）。</li>
+<li><strong class='leadin'>流動性緩衝：</strong>公司已於 2026 年 10 月 22 日完成續約，把循環信貸額度擴大至 <span class='num'>30 億美元</span>（全額未動用，可用到 2031 年 10 月，且符合條件最高可再增額 <span class='num'>20 億美元</span>）。</li>
+</ul>
+<div class='st-source'>出處：MRVL_2026-12-01_10-Q.pdf p29、p31</div>
+<h3 class='st-subhead'>2. 輝達（NVIDIA）實付 <span class='num'>20 億美元</span>現金入帳，且無贖回權與優先股息負擔</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>這不是口頭合作備忘錄，而是全球 AI 龍頭真金白銀砸了 <span class='num'>20 億美元</span>買進無贖回壓力的永久資本，替 Marvell 資產負債表與產業地位背書。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>硬證據：</strong>2026 年 3 月 31 日完成發行 <span class='num'>200 萬股</span> A 系列可轉換特別股給輝達，實收 <span class='num'>20 億美元</span>現金（轉換價約 <span class='num'>91.84 美元</span>，上限約 <span class='num'>2,178 萬股</span>），條款明載「沒有強制贖回權、沒有額外優先股息（僅與普通股同享配息）」。</li>
+</ul>
+<div class='st-source'>出處：MRVL_2026-12-01_10-Q.pdf p38</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑（區分「成長期過渡」vs「結構性警訊」）</h2>
+              <h3 class='st-subhead'>1. 新增營收的邊際毛利率正在變薄，第四季財測卻硬賭一口氣彈回 <span class='num'>64.1%</span>【結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>第三季營收大爆發，但多賺進來的每 100 元營收，毛利其實遠不如舊業務；第四季管理層押注毛利率能反彈，這顆球一旦沒接住，獲利會立刻失準。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>邊際毛利率拆解：</strong>第三季營收年增 <span class='num'>10.81 億美元</span>（<span class='num'>+52.1%</span>），調整後毛利率卻從去年同期 <span class='num'>59.7%</span> 滑落到 <span class='num'>58.4%</span>，換算年增邊際毛利率僅 <span class='num'>55.97%</span>，季增邊際毛利率僅 <span class='num'>55.06%</span>。</li>
+<li><strong class='leadin'>加回產品索賠更痛：</strong>第三季新聞稿悄悄把 <span class='num'>3,060 萬美元</span>「包含產品索賠的銷貨成本」踢出調整後毛利計算（整本 127 頁季報隻字未提）。把這筆算回去，第三季調整後毛利率實為 <span class='num'>57.44%</span>（已跌破原先 <span class='num'>57.5%</span> 財測下限），年增邊際毛利率掉到 <span class='num'>53.14%</span>，季增邊際毛利率更只剩 <span class='num'>47.70%</span>。</li>
+<li><strong class='leadin'>第四季反彈門檻高：</strong>第四季財測營收跳升至 <span class='num'>39.0 億美元</span>（季增 <span class='num'>7.45 億</span>），調整後毛利率指引卻反彈回 <span class='num'>59.0%</span>～<span class='num'>60.0%</span>（中值 <span class='num'>59.5%</span>），這等於隱含第四季新增營收的季增邊際毛利率必須衝上 <span class='num'>64.11%</span>，容錯率極低。</li>
+</ul>
+<div class='st-source'>出處：MRVL_2026-12-01_2027Q3財報新聞稿.pdf p8、p11、p13～p14</div>
+<h3 class='st-subhead'><strong class='leadin'>2. 自由現金流：</strong>藏進融資項目的兩筆現金流出，讓真實口袋現金少快一半【半過渡、半結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>表面上公司一年有 <span class='num'>18 億美元</span>自由現金流，但扣掉「買晶片設計授權」和「幫員工繳股票稅」兩筆真金白銀後，實際留在口袋的錢只剩 <span class='num'>10 億美元</span>出頭。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第一筆漏扣（技術授權費）：</strong>晶片設計公司非買不可的軟體與矽智財授權，近四季流出 <span class='num'>1.25 億美元</span>（過去兩年每年也要付 1.33～<span class='num'>1.61 億</span>），被拆放在投資與融資現金流裡。</li>
+<li><strong class='leadin'>第二筆漏扣（代繳員工股票稅）：</strong>股價漲高後，員工股票解鎖時公司得掏現金幫員工代繳稅來減少股數外流。今年前三季這筆支出暴增 <span class='num'>260%</span> 到 <span class='num'>5.88 億美元</span>，近四季合計流出 <span class='num'>6.66 億美元</span>。</li>
+<li><strong class='leadin'>真實數字落差：</strong>原口徑自由現金流 <span class='num'>18.15 億</span>（對最新市值殖利率 <span class='num'>1.39%</span>），扣完這兩筆實付現金後剩 <span class='num'>10.25 億美元</span>（殖利率 <span class='num'>0.78%</span>）；若再扣全額股票報酬 <span class='num'>9.76 億</span>，經濟自由現金流只剩 <span class='num'>7.15 億美元</span>（殖利率 <span class='num'>0.55%</span>）。</li>
+<li><strong class='leadin'>務實區分：</strong>這季存貨墊高 <span class='num'>2.80 億</span>與產能預付 <span class='num'>1.78 億</span>，屬於明年營收大爆發前的「成長期過渡投入」，不該拿來否決成長股；但技術授權費與員工股權稅則是長期吃掉現金的結構性成本。</li>
+</ul>
+<div class='st-source'>出處：MRVL_2026-12-01_10-Q.pdf p11；MRVL_2026-03-11_10-K.pdf p107</div>
+<h3 class='st-subhead'><strong class='leadin'>3. 營運資金：</strong>靠賣帳款撐現金，這季還一次吐回 <span class='num'>3.1 億</span>補貼給經銷商【需持續追蹤】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司表面收款天數變好看，一部分是拿應收帳款去跟銀行換現金；而且這季大筆結算給經銷商的價差補貼，讓營運資金單季就吃掉超過 <span class='num'>4 億美元</span>現金。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賣應收帳款換現：</strong>今年前三季共把 <span class='num'>4.92 億美元</span>應收帳款賣給銀行提前變現（第三季占 <span class='num'>0.80 億</span>）。</li>
+<li><strong class='leadin'>經銷商補貼大結算：</strong>帳上預留給經銷商的價差補貼準備金（ship and debit），一季內從 <span class='num'>7.78 億</span>腰斬到 <span class='num'>3.99 億</span>，直接造成第三季現金流出 <span class='num'>3.10 億美元</span>。</li>
+<li><strong class='leadin'>營運資金總流出：</strong>加上為了明年備貨墊高的存貨與預付款，第三季營運資金一共吃掉 <span class='num'>4.13 億美元</span>現金。</li>
+</ul>
+<div class='st-source'>出處：MRVL_2026-12-01_10-Q.pdf p44、p45、p64</div>
+<h3 class='st-subhead'>4. 調整後獲利灌水嚴重，帳面與扣股票報酬本益比偏高【結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司主打的調整後獲利比正式財報灌水六成以上，就算只把發給員工的股票獎勵當真正成本扣掉，現價本益比也立刻跳升到過熱區。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>灌水幅度：</strong>今年前三季正式帳面（GAAP）每股只賺 <span class='num'>1.14 美元</span>，調整後卻喊到 <span class='num'>2.86 美元</span>（灌水 <span class='num'>151%</span>）；第四季財測帳面 <span class='num'>0.89 美元</span>對比調整後 <span class='num'>1.47 美元</span>，依然灌水 <span class='num'>65%</span>。</li>
+<li><strong class='leadin'>真實本益比：</strong>近四季帳面每股盈餘約 <span class='num'>1.60 美元</span>，現價高達 <span class='num'>93.0 倍</span>；就算只扣掉員工股票報酬（第四季預測每股 <span class='num'>0.34 美元</span>乘四＝<span class='num'>1.36 美元</span>），未來四季分母降到 <span class='num'>6.14 美元</span>，現價本益比跳到 <span class='num'>24.24 倍</span>（已高於過熱線 <span class='num'>21.01 倍</span>）。</li>
+</ul>
+<div class='st-source'>出處：MRVL_2026-12-01_2027Q3財報新聞稿.pdf p12、p14</div>
+<h3 class='st-subhead'><strong class='leadin'>5. 低稅保護傘正在縮小：</strong>以色列優惠年底到期，全球最低稅負開始咬人【結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司過去能繳極低的現金稅，靠的是海外租稅優惠；但這些優惠正在到期，未來幾年稅率一路往上爬，會直接吃掉獲利。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>過去繳極少稅：</strong>2026 財年帳面稅費 <span class='num'>3.77 億美元</span>（有效稅率 <span class='num'>12.4%</span>），但實際掏現金只繳了 <span class='num'>9,210 萬美元</span>，其中美國聯邦只繳 410 萬、新加坡繳 6,100 萬。</li>
+<li><strong class='leadin'>優惠到期與新稅上路：</strong>以色列子公司的科技稅務優惠（去年省稅 <span class='num'>2,530 萬美元</span>）將於 2026 年 12 月 31 日到期；同時新加坡已開始課徵 <span class='num'>4,140 萬美元</span>的全球最低稅負補稅（Pillar Two）。</li>
+<li><strong class='leadin'>對未來獲利影響：</strong>財務長已預告 2028 財年調整後稅率會從 <span class='num'>11%</span> 跳到 <span class='num'>13%</span>、長期跳到 <span class='num'>15%</span>。</li>
+</ul>
+<div class='st-source'>出處：MRVL_2026-03-11_10-K.pdf p145、p150</div>
+<h3 class='st-subhead'><strong class='leadin'>6. 庫藏股：</strong>買在 <span class='num'>250 美元</span>高點，四年燒掉 <span class='num'>48 億</span>卻一股都沒變少【結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司一直喊買回庫藏股抵銷稀釋，但實際上買得太貴，而且全被員工發股和併購新股吃光，股東手上的餅不但沒變大，反而越分越薄。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>買在山頂：</strong>今年前三季花 <span class='num'>6.00 億美元</span>買回 <span class='num'>330 萬股</span>，均價 <span class='num'>181.82 美元</span>；其中第三季均價更高達 <span class='num'>250.00 美元</span>（比現在 <span class='num'>148.86 美元</span>貴了 <span class='num'>68%</span>）。</li>
+<li><strong class='leadin'>越買股數越多：</strong>前三季買庫藏股（<span class='num'>6.00 億</span>）加上幫員工繳股權稅（<span class='num'>5.88 億</span>），合計燒掉 <span class='num'>11.88 億美元</span>，結果流通股數反而多了 <span class='num'>3,070 萬股</span>；拉長四年看，累計燒掉 <span class='num'>48.43 億美元</span>，期末股數仍從 <span class='num'>8.56 億</span>股反增到 <span class='num'>8.78 億</span>股，等於淨消滅零股。</li>
+<li><strong class='leadin'>後面還排隊等稀釋：</strong>還有輝達特別股（<span class='num'>2,178 萬股</span>）、Google 認股權證（最多 <span class='num'>5,897 萬股</span>，且出貨時每 <span class='num'>1 美元</span>還會扣掉 6.6 美分營收）、Celestial 對賭股（最多 <span class='num'>2,240 萬股</span>），以及 Lumentum 併購要發的 <span class='num'>4.22 億</span>新股。</li>
+</ul>
+<div class='st-source'>出處：MRVL_2026-12-01_10-Q.pdf p7、p17、p47、p52；MRVL_2026-03-11_10-K.pdf p106、p137</div>
+<h3 class='st-subhead'>7. 第三季帳面超標，幾乎全靠未上市股票的紙上富貴撐場【一次性雜訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>第三季正式財報獲利看似大勝財測，但其實本業只是剛好過關，多賺的全是業外帳面重估算出來的紙上利益。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>帳面超標拆解：</strong>第三季帳面每股盈餘 <span class='num'>0.75 美元</span>，比財測 <span class='num'>0.53 美元</span>多出 <span class='num'>0.22 美元</span>；單季業外認列了 <span class='num'>1.20 億美元</span>未上市股票的帳面增值（由內部模型估算，沒有市場報價），外加 <span class='num'>0.65 億美元</span>併購對賭款重估利得，兩項合計稅前 <span class='num'>1.85 億美元</span>，相當於每股稅前貢獻約 <span class='num'>0.20 美元</span>。</li>
+</ul>
+<div class='st-source'>出處：MRVL_2026-12-01_10-Q.pdf p28、p60；MRVL_2026-12-01_2027Q3財報新聞稿.pdf p12</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史血淚對照：</strong>Marvell 過去五年兩度腰斬再打折——2021 年底到 2023 年初跌 <span class='num'>62.1%</span>；2025 年 1 月到 4 月短短三個月跌 <span class='num'>60.8%</span>。</li>
+<li><strong class='leadin'>必須看累計跌幅：</strong>目前股價 <span class='num'>148.86 美元</span>距離 2026 年 6 月高點 <span class='num'>316.43 美元</span>已經先跌掉 <span class='num'>53.0%</span>，因此下面三層壓測同步標註「從高點累計跌幅」，才不會脫離現實。</li>
+<li><strong class='leadin'>原報告最傷情境檢驗：</strong>原報告（12-12 重算版）把最傷情境大幅壓低到 69.96～<span class='num'>92.82 美元</span>（較現價跌 <span class='num'>37.6%</span>～<span class='num'>53.0%</span>），這個下限已經非常痛、接近壓測的標準循環修正區，但仍假設 2028 財年獲利退回財報前 <span class='num'>7.38 美元</span>（仍比今年大增七成），尚未納入 AI 消化期疊加分手費的極端尾部風險。</li>
+</ul>
+<p class='lead-para'>以現價 <span class='num'>148.86 美元</span>、最新分母 <span class='num'>7.50 美元</span>（2028 財年共識 <span class='num'>8.66 美元</span>）為基準，程式重算三層壓力情境：</p>
+<h3 class='st-subhead'><strong class='leadin'>1. 第一層【中度反轉】：</strong>AI 建置放緩，成長不如預期</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設條件：</strong>2028 財年獲利從 <span class='num'>8.66 美元</span>下修約 <span class='num'>17%</span> 至 <span class='num'>7.20 美元</span>（未來四季分母降至 <span class='num'>6.48 美元</span>，少 <span class='num'>13.6%</span>），倍數壓至 <span class='num'>14.0 倍</span>～<span class='num'>15.5 倍</span>。</li>
+<li><strong class='leadin'>對應股價：</strong>90.77～<span class='num'>100.49 美元</span>（中值 <span class='num'>95.6 美元</span>）。</li>
+<li><strong class='leadin'>下跌幅度：</strong>較現價跌 <span class='num'>32.5%</span>～<span class='num'>39.0%</span>（從 6 月高點累計跌 <span class='num'>68.2%</span>～<span class='num'>71.3%</span>）。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 第二層【標準循環修正】：</strong>雲端資本支出降溫＋博通搶單</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設條件：</strong>2028 財年獲利下修至 <span class='num'>5.50 美元</span>（未來四季分母降至 <span class='num'>5.30 美元</span>，少 <span class='num'>29.3%</span>），倍數壓回 <span class='num'>12.5 倍</span>～<span class='num'>14.0 倍</span>。</li>
+<li><strong class='leadin'>對應股價：</strong>66.25～<span class='num'>74.20 美元</span>（中值 <span class='num'>70.2 美元</span>）。</li>
+<li><strong class='leadin'>下跌幅度：</strong>較現價跌 <span class='num'>50.2%</span>～<span class='num'>55.5%</span>（從 6 月高點累計跌 <span class='num'>76.6%</span>～<span class='num'>79.1%</span>）。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3. 第三層【戴維斯雙殺（極端尾部風險）】：</strong>AI 進入消化期＋<span class='num'>32 億</span>分手費衝擊</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設條件：</strong><span class='num'>132 億</span>採購承諾引發存貨跌價，加上 Lumentum 併購破局付 <span class='num'>32 億</span>分手費被迫動用信貸，未來四季分母退回 2027 財年水準約 <span class='num'>4.34 美元</span>（少 <span class='num'>42.1%</span>），倍數殺回對手低谷 <span class='num'>10.5 倍</span>～<span class='num'>12.0 倍</span>。</li>
+<li><strong class='leadin'>對應股價：</strong>45.57～<span class='num'>52.08 美元</span>（中值 <span class='num'>48.8 美元</span>）。</li>
+<li><strong class='leadin'>下跌幅度：</strong>較現價跌 <span class='num'>65.0%</span>～<span class='num'>69.4%</span>（從 6 月高點累計跌 <span class='num'>83.5%</span>～<span class='num'>85.6%</span>）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <h3 class='st-subhead'>1. 現在買不買（賠率與態度）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>操作態度：</strong>現價 <span class='num'>148.86 美元</span>「等正常回檔小試」，不要追現價。</li>
+<li><strong class='leadin'>賠率理由：</strong>往上離新過熱線（<span class='num'>157.55 美元</span>）只剩 <span class='num'>+5.8%</span> 空間，肉太薄；往下碰到中度反轉卻要虧 <span class='num'>32.5%</span>～<span class='num'>39.0%</span>。但因股價已先腰斬 <span class='num'>53%</span> 且 2028 財年成長尚未破功，不用死等極端崩盤，等正常震盪進試單區再用小倉位搭配紅線控損即可。</li>
+</ul>
+<h3 class='st-subhead'>2. 壓測後的雙軌進場區</h3>
+<p class='lead-para'><strong class='leadin'>【可觸及的試單區（正常震盪買得到）】：</strong>115～<span class='num'>126 美元</span></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>較現價回檔：</strong><span class='num'>15.4%</span>～<span class='num'>22.7%</span>。</li>
+<li><strong class='leadin'>白話推導：</strong>上緣 <span class='num'>126 美元</span>對齊壓測校準中樞 <span class='num'>16.8 倍</span>（比博通 <span class='num'>17.50 倍</span>小折 <span class='num'>4%</span>），下緣 <span class='num'>115 美元</span>對齊 <span class='num'>15.3 倍</span>（不拿遭自家新品打趴的 Credo <span class='num'>10.59 倍</span>過度壓死）；換算扣員工股票報酬後的分母 <span class='num'>6.14 美元</span>，本益比為 <span class='num'>18.7 倍</span>～<span class='num'>20.5 倍</span>，屬成長股合理區間。</li>
+<li><strong class='leadin'>歷史可達性：</strong>不到三週前（2026 年 11 月 20 日收盤 <span class='num'>122.28 美元</span>）在正常類股震盪中就已摸進這區間，確定買得到。</li>
+<li><strong class='leadin'>遠距試單防踏空說明：</strong>上緣 <span class='num'>126 美元</span>較現價低 <span class='num'>15.4%</span>，主因是現價本身已比博通貴 <span class='num'>13.4%</span>、比壓測中樞貴 <span class='num'>18.1%</span>。若股價一路不回頭，只要滿足兩條件即可視為基本面上移、屆時再依新基準重估（不必盲目乾等）：第一，12 月 21 日後美國反壟斷未發補件；第二，3 月初第四季財報開出的 2028 財年第一季營收財測中值高於 <span class='num'>44.5 億美元</span>，且 2028 財年每股盈餘共識上修突破 <span class='num'>9.17 美元</span>（同時毛利率守住 <span class='num'>59%</span> 以上）。</li>
+<li><strong class='leadin'>倉位控管：</strong>此區只打目標倉位的 1/4～1/3，嚴格綁定下方 4 條早期紅線，一踩線就砍，不硬凹。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>【極端恐慌／敢加碼區（撿屍備案，不一定等得到）】：</strong>85～<span class='num'>100 美元</span></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>較現價回檔：</strong><span class='num'>32.8%</span>～<span class='num'>42.9%</span>（從 6 月高點累計跌 <span class='num'>68.4%</span>～<span class='num'>73.1%</span>）。</li>
+<li><strong class='leadin'>白話推導：</strong>提前把「中度反轉（90.77～<span class='num'>100.49 美元</span>）」與原報告便宜線下方安全邊際算進去，對齊原分母 <span class='num'>11.3 倍</span>～<span class='num'>13.3 倍</span>。只作股災撿屍備案，不當成首次進場前提。</li>
+</ul>
+<h3 class='st-subhead'>3. 兩種賣出時機</h3>
+<p class='lead-para'><strong class='leadin'>【賺錢賣（過熱分批出場區）】：</strong>158～<span class='num'>175 美元</span>以上</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>白話推導：</strong>對齊原報告新過熱線 <span class='num'>157.55 美元</span>（<span class='num'>21.01 倍</span>）到 <span class='num'>23.3 倍</span>（接近歷史最低年底 <span class='num'>23.54 倍</span>＝<span class='num'>176.55 美元</span>），扣員工股票報酬後本益比達 25.7～<span class='num'>28.5 倍</span>。漲進這裡就分批落袋，不貪戀券商 <span class='num'>250 美元</span>目標價。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>【認錯／避險賣（早期先跑紅線 — 中任一條先減碼或走人，不等股價跌爛）】：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>紅線一（2026 年 12 月 21 日起 — Lumentum 反壟斷審查）：</strong>若美國聯邦貿易委員會（FTC）在 12 月 21 日等待期滿後發出第二次補件要求，或中國監管傳出反對／拖延訊號，且 Lumentum 股價相對 4.5 股 Marvell 的折價從目前 <span class='num'>14.2%</span> 擴大到 <span class='num'>25%</span> 以上，代表 <span class='num'>32 億美元</span>現金分手費風險大增，立刻先跑。</li>
+<li><strong class='leadin'>紅線二（2027 年 3 月 3 日盤後 — 博通第一季財報）：</strong>盯博通客製化晶片 4 家大客戶是否證實吃下微軟下一代晶片，或 Tomahawk Ultra 2／3 乙太網路交換器大幅搶下機櫃內互連市占；若確認搶走 Marvell 核心地盤，立刻減碼或避開。</li>
+<li><strong class='leadin'>紅線三（約 2027 年 3 月 4 日 — Marvell 第四季財報）：</strong>中任一項就撤退——(1) 2028 財年第一季營收財測中值低於 <span class='num'>42.0 億美元</span>（跌破 <span class='num'>40.95 億</span>更糟）；(2) 管理層對 2028 財年「<span class='num'>220 億</span>以上／每股近 <span class='num'>9 美元</span>」改口下修；(3) 第四季調整後毛利率低於 <span class='num'>59.0%</span>（證明邊際毛利無法反彈），或再爆大額產品索賠排除項目。</li>
+<li><strong class='leadin'>紅線四（2027 年 3 月 10-K 年報 — 採購承諾與現金流警訊）：</strong>不可取消採購承諾加技術授權費突破 <span class='num'>145.18 億美元</span>（較 10 月底 <span class='num'>131.97 億</span>季增逾 <span class='num'>10%</span>）但明年營收預測沒同步上調；或存貨天數衝破 <span class='num'>110 天</span>（目前 <span class='num'>100.3 天</span>）、單季扣完技術授權與員工股權稅後的真實現金流轉負，立刻減碼離場。</li>
+</ul>
+<p class='lead-para'>已用程式重算，共 32 條，修正 0 處。</p>
+            </article>
+            
+            <article id="stress-sec-6" class="panel-card content-panel">
+              <h2>【Gemini 壓測審稿回饋：MRVL（2026-12-12）】</h2>
+              <p class='lead-para'>（以下區塊可直接複製貼回 Claude 專案）</p>
+<p class='lead-para'>本次 2026-12-12 重算合理價檔的所有公式與數據驗算全部正確（含補入 NVIDIA 特別股至企業價值、稅後付息改 <span class='num'>21%</span> 與分母門檻補齊便宜區），不需修改原檔。</p>
+<p class='lead-para'>僅補充 2 點高性價比觀察供後續季度追蹤參考（不需把壓測深挖項目塞回快速看懂，避免拖慢速度）：</p>
+<h3 class='st-subhead'><strong class='leadin'>1. 便宜線的同業定錨留意短期扭曲：</strong>本次便宜線從 125.40 大降 <span class='num'>16%</span> 到 <span class='num'>105.34 美元</span>，很大一部分是 Credo 九天暴跌 <span class='num'>21.8%</span> 至 <span class='num'>10.59 倍</span>拉低所致，而 Credo 暴跌的導火線之一正是 Marvell 自己 12 月 8 日推出主動式電纜（AEC）搶地盤。後續 3 月重算時可順手留意 Credo 倍數是否回穩，避免拿被自家產品打傷的對手倍數過度壓低便宜線。</h3>
+<h3 class='st-subhead'><strong class='leadin'>2. 第四季毛利率紅線背後有高難度門檻：</strong>第三季加回 <span class='num'>3,060 萬美元</span>產品索賠後，季增邊際毛利率其實掉到 <span class='num'>47.70%</span>（年增 <span class='num'>53.14%</span>）；對照第四季財測營收跳增 <span class='num'>7.45 億</span>且毛利率反彈至中值 <span class='num'>59.5%</span>，等於隱含第四季新增營收的邊際毛利率必須衝回 <span class='num'>64.11%</span>。這進一步驗證了合理價檔把「第四季毛利率低於 <span class='num'>59%</span>」列為警覺線的正確性。</h3>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_MRVL_qa_v2';
+  const TOTAL_QA = 30;
+  const TICKER = 'MRVL';
+  const VAL_META = {"current": 148.86, "cheap": 105.34, "mid": 131.29, "hot": 157.55, "label": "合理偏貴", "note": "中樞採 Broadcom 17.50 倍（非歷史 31.80 倍）；若獲利打七五折或扣員工股票報酬，現價即落入過熱區", "scenarios": [{"name": "最傷情境 (10.59–14.05x)", "price": "$69.96–92.82", "diff": "-37.6%~-53.0%", "tone": "red"}, {"name": "便宜線 (14.05x)", "price": "$105.34", "diff": "-29.2%", "tone": "blue"}, {"name": "合理中樞 (17.50x)", "price": "$131.29", "diff": "-11.8%", "tone": "blue"}, {"name": "最好情境 (27.73x)", "price": "$217.82", "diff": "+46.3%", "tone": "green"}, {"name": "華爾街目標中位", "price": "$250.00", "diff": "+67.9%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 148.86, "panic_low": 85, "panic_high": 100, "entry_low": 115, "entry_high": 126, "mid": 126.0, "sell_low": 158, "sell_high": 175};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
