@@ -53,12 +53,12 @@ def parse_stage(text: str):
     heading_patterns = [
         r"^重點卡$",
         r"^寫完後的大事.*$",
-        r"^[0-9０-９]+[、\.．].+$",
+        r"^[0-9０-９]+、.+$",
         r"^【.+】$",
     ]
 
-    def is_heading(line_str: str, prev_blank: bool, next_blank: bool) -> bool:
-        if not line_str:
+    def is_heading(raw_line: str, line_str: str, prev_blank: bool, next_blank: bool) -> bool:
+        if not line_str or raw_line.startswith(("　", " ", "\t")):
             return False
         for hp in heading_patterns:
             if re.match(hp, line_str):
@@ -81,7 +81,7 @@ def parse_stage(text: str):
             break
         prev_blank = (i == 0) or (body_lines[i - 1].strip() == "")
         next_blank = (i == len(body_lines) - 1) or (body_lines[i + 1].strip() == "")
-        if is_heading(s, prev_blank, next_blank):
+        if is_heading(raw, s, prev_blank, next_blank):
             if current["heading"] or any(l.strip() for l in current["lines"]):
                 sections.append(current)
             sec_type = "normal"
@@ -323,6 +323,14 @@ def render_lines_html(lines: list[str], mark_lead_para: bool = False) -> str:
                 out.append("<ul class='sub-list'>")
                 in_sub_ul = True
             out.append(f"<li>{format_rich_html(content)}</li>")
+        elif re.match(r"^[0-9０-９]+[\.．]\s+.+$", s) and (raw.startswith(("　", " ", "\t")) or "。" in s):
+            if not in_ul:
+                out.append("<ul class='main-list detail-block'>")
+                in_ul = True
+            if not in_sub_ul:
+                out.append("<ul class='sub-list'>")
+                in_sub_ul = True
+            out.append(f"<li>{format_rich_html(s)}</li>")
         else:
             close_lists()
             if s.startswith(("這一題的結論：", "這代表：", "這對你代表：", "重點：", "小結：")):
