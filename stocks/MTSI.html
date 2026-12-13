@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>MTSI 投資研究閱讀儀表板｜MACOM Technology Solutions</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="AEHR.html" >AEHR — Aehr Test Systems</option><option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMD.html" >AMD — Advanced Micro Devices, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="AMZN.html" >AMZN — Amazon.com, Inc.</option><option value="APP.html" >APP — AppLovin Corporation</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="CIEN.html" >CIEN — Ciena Corporation</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="GOOG.html" >GOOG — Alphabet Inc.</option><option value="IFNNY.html" >IFNNY — Infineon Technologies AG</option><option value="KLAC.html" >KLAC — KLA Corporation</option><option value="LITE.html" >LITE — Lumentum Holdings Inc.</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MRVL.html" >MRVL — Marvell Technology, Inc.</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="MTSI.html" selected>MTSI — MACOM Technology Solutions</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="ONTO.html" >ONTO — Onto Innovation Inc.</option><option value="OUST.html" >OUST — Ouster, Inc.</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="RKLB.html" >RKLB — Rocket Lab Corporation</option><option value="RSKD.html" >RSKD — Riskified Ltd.</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SMTC.html" >SMTC — Semtech Corporation</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" >SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="VSH.html" >VSH — Vishay Intertechnology, Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">MTSI</span>
+        <span class="co-name">MACOM Technology Solutions</span>
+        <span class="badge tone-red" id="hdrZoneBadge">過熱區</span>
+        <span class="co-sub">AI 光通訊與國防化合物半導體晶圓廠｜2026-12-01（2026-12-13 重算合理價＋壓測）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (9)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (30)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">基準股價（12/11 收盤）</div>
+          <div class="kpi-val">$228.48</div>
+          <div class="kpi-sub">離高點 $409.68 差 44%｜比中樞貴 36.7%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（FY26 Q4）</div>
+          <div class="kpi-val">$4.25 億</div>
+          <div class="kpi-sub">年增 62.7%｜資料中心 $1.88 億（占 44.3%）</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">毛利率（帳面 / 調整後）</div>
+          <div class="kpi-val">59.9% / 61.3%</div>
+          <div class="kpi-sub">連四季上升｜Q1 財測調整後 62%–63%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">年度自由現金流</div>
+          <div class="kpi-val">$2.93 億</div>
+          <div class="kpi-sub">扣股票報酬 $8,780 萬剩 $2.05 億｜淨現金約 $4.48 億</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">23.95 倍</div>
+          <div class="kpi-sub">分母 EPS $9.54｜扣股票報酬口徑為 27.20 倍</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">長期稅率校準風險</div>
+          <div class="kpi-val">6% → 18.5%</div>
+          <div class="kpi-sub">94.8% 稅前獲利在美國｜聯邦抵稅虧損剩 $4,520 萬</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$228.48</span>
+            <span class="badge tone-amber" id="valZoneBadge">過熱區</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $228.48</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $141.99</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$167.12</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $200.54</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:93.2%">
+          <div class="pin-tag" id="valCurPinTag">現價 $228.48</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:21.3%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:48.7%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:30.0%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:21.3%">$141.99</div>
+        <div class="ruler-tick mid-tick" style="left:42.2%">▲ 中樞 $167.12</div>
+        <div class="ruler-tick" style="left:70.0%">$200.54</div>
+      </div>
+      <div class='val-note'>中樞採 ADI 20.20 倍換算 MACOM 長期稅率 18.5%（× 0.815 ÷ 0.94 = 17.52 倍）；若採 ADI 口徑扣股票報酬，中樞再降至 $147.17</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (14.88x)</div>
+              <div class="sc-price">$133.95</div>
+              <div class="sc-diff">-41.4%</div>
+            </div>
+            
+            <div class="sc-item tone-red">
+              <div class="sc-name">便宜線 (Semtech 14.88x)</div>
+              <div class="sc-price">$141.99</div>
+              <div class="sc-diff">-37.9%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (17.52x)</div>
+              <div class="sc-price">$167.12</div>
+              <div class="sc-diff">-26.9%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$302.50</div>
+              <div class="sc-diff">+32.4%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (32.49x)</div>
+              <div class="sc-price">$351.22</div>
+              <div class="sc-diff">+53.7%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（現價已落於過熱賣出區內，不追高；已持有者可分批減碼）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-11 收盤 $228.48｜已自高點 $409.68 回檔 44.2%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$120–$135</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$150–$165</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$168.00</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$215–$235+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:85.6%">
+          <div class="pin-tag" id="stCurPinTag">現價 $228.48</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:10.0%"></div>
+          <div class="r-zone r-panic" style="width:10.5%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:10.5%"></div>
+          <div class="r-zone r-cheap" style="width:10.5%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:34.8%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:23.8%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:15.3%">$120–135</div>
+        <div class="ruler-tick green-tick" style="left:36.2%">$150–165</div>
+        <div class="ruler-tick red-tick" style="left:76.2%">$215+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:43.5%">▲ 中樞 $168.00</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$120 – $135</div>
+          <div class="az-sub">12.6–14.2x｜撿屍備案，含標準修正與最傷情境（-40.9%~-47.5%）</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$150 – $165</div>
+          <div class="az-sub">15.7–17.3x｜投入 1/4~1/3 倉試單，嚴守早期紅線（-27.8%~-34.3%）</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$168.00</div>
+          <div class="az-sub">17.6x｜反映美國長期 18% 稅率校準（距現價 -26.5%）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$215 – $235</div>
+          <div class="az-sub">22.5–24.6x｜現價已落在此區，持股者可分批獲利了結</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$145.20</strong>
+          <span class="crash-diff">現價 -36.4%（高點 -64.6%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$114.45</strong>
+          <span class="crash-diff">現價 -49.9%（高點 -72.1%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$77.50</strong>
+          <span class="crash-diff">現價 -66.1%（高點 -81.1%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>2026 年度實付現金稅率僅 <span class='num'>4.1%</span> 靠新稅法一次性研發扣除大補丸，聯邦虧損扣抵僅剩 <span class='num'>$4,520 萬</span>，未來兩年稅率恐跳回 <span class='num'>15%</span>～<span class='num'>20%</span>。</li><li><span class='num'>3.44 億美元</span>零息可轉債未買上限買權且已觸發提前轉換門檻，若轉換須先掏出 <span class='num'>$3.44 億</span>真現金（吃掉 <span class='num'>43.5%</span> 現金）並稀釋股權。</li><li>斥資 <span class='num'>$6,060 萬</span>紓困英國供應商 IQE，其中 <span class='num'>$2,020 萬</span>無息貸款四個月即減記 <span class='num'>42%</span>（<span class='num'>-$850 萬</span>），且每季損益受 IQE 股價波動影響。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>AI 資料中心業務年增 <span class='num'>74%</span>（Q4 年增 <span class='num'>136%</span>、季增 <span class='num'>36.7%</span>），管理層將 2027 年度基本情境從年增五成上調至八成，訂單出貨比維持 1.4。</li><li>新增營收的邊際毛利率達 <span class='num'>66.7%</span>～<span class='num'>68.6%</span>，帳面毛利率連四季爬升至 <span class='num'>59.9%</span>，調整後營業利益率跳升至 <span class='num'>38.2%</span>（FY27 目標破四成）。</li><li>握有美國國防部「可信賴晶圓廠」認證的兩座美國廠，工業與國防業務年增 <span class='num'>27.8%</span>（目標 FY27 成長三成以上），另享美國晶片設備 <span class='num'>35%</span> 投資稅額抵減。</li><li>財務體質穩健，現金加短期投資 <span class='num'>$7.92 億</span>遠高於可轉債本金 <span class='num'>$3.44 億</span>，淨現金約 <span class='num'>$4.48 億</span>，並未舉債擴產。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>兩家經銷商占營收 <span class='num'>34.6%</span>（合約 30–<span class='num'>90 天</span>可解約）、中國帳單占 <span class='num'>37.7%</span>，且無長期最低採購承諾，面臨 2027-01 美中出口管制與鎵禁令暫停期到期風險。</li><li>目前 <span class='num'>6%</span> 低稅率屬暫時性，<span class='num'>94.8%</span> 稅前獲利在美國且聯邦抵稅虧損僅剩 <span class='num'>$4,520 萬</span>，換算長期 <span class='num'>18.5%</span> 稅率後現價比合理中樞貴 <span class='num'>36.7%</span>。</li><li>員工股票報酬占營收 <span class='num'>6.6%</span>（<span class='num'>$8,780 萬</span>）高於同業，加上 2029 可轉債未買上限買權（轉換價 <span class='num'>$174.03</span> 已觸發提前轉換條件），恐面臨現金償還與股權稀釋雙重壓力。</li><li>過往景氣循環波動劇烈（2017–2019 年營收跌 <span class='num'>28.5%</span>、股價重挫 <span class='num'>80.8%</span>），目前 2028 年需求能見度仍無實證，且外部矽鍺代工要求簽署確定採購承諾（現已達 <span class='num'>$3.29 億</span>）。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-14</div><div class="tl-event">美國眾院規則委員會開會審 2027 年度國防授權法（2027-01-03 前未過須重來）</div></div><div class="tl-item"><div class="tl-date">2027-01-10</div><div class="tl-event">美國商務部關聯企業 50% 出口管制新規則暫停期到期</div></div><div class="tl-item"><div class="tl-date">2027-01-27</div><div class="tl-event">中國對美國鎵、鍺出口禁令暫停期到期</div></div><div class="tl-item"><div class="tl-date">2027-02-03</div><div class="tl-event">MACOM FY27 Q1 財報（估 2/3–2/4，驗證 Q2 營收財測與資料中心成長）</div></div><div class="tl-item"><div class="tl-date">2027-02-17</div><div class="tl-event">ADI 財報（估，首次單獨公布資料中心營收）</div></div><div class="tl-item"><div class="tl-date">2027-03 中</div><div class="tl-event">Semtech 財報（觀察 1.6T TIA 與光偵測器搶單進度）</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>MACOM 是七十多年的老牌類比晶片廠，搭上 AI 光通訊，三塊生意一起長。好的是 2026 年度營收年增 <span class='num'>37.3%</span>，帳面毛利率連四季往上。手上淨現金約 <span class='num'>4.5 億美元</span>，財務很穩，但沒有買回也沒配息。壞的是兩家經銷商占營收 <span class='num'>34.6%</span>、中國帳單占 <span class='num'>37.7%</span>，客戶比表面集中。上一輪景氣反轉時股價跌掉八成，之後算合理價要把這種跌幅算進去；估值倍數（股價是每股獲利的幾倍）該比對手高還是低，等第二階段比完再定。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>這次拿 MACOM（MTSI）比兩家對手：</strong>資料中心光模組（把電訊號轉成光、在光纖上傳的小零件）裡的晶片比 Semtech（SMTC），國防射頻晶片比 ADI（ADI）。總分對 Semtech 二勝二平二輸，對 ADI 零勝三平三輸。好的是 MACOM 有淨現金（現金比借款多）<span class='num'>4.48 億美元</span>，Semtech 淨負債約 <span class='num'>2.42 億</span>。相對的壞事是 MACOM 資料中心最新一季年增 <span class='num'>136%</span> 本身不差，但 Semtech 同一塊長 <span class='num'>158%</span>；利潤率和規模也輸 ADI。Semtech 說它兩年把光接收放大晶片市占從 <span class='num'>18%</span> 拉到五成以上，還要做 MACOM 資料中心成長最靠的光偵測器。電信對手 NXP 已退出。第四階段算合理價時，本益比這類估值倍數不該比 ADI 高，也不該比 Semtech 低。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這季沒有改壞我對 MACOM 的看法，反而把 2027 年度的數字墊高了。財報當天跌 <span class='num'>18%</span>，晶片股也跌 <span class='num'>12%</span>，之後 MACOM 比晶片股撐得住。好的是資料中心成長的基本情境從五成拉到八成，每股盈餘預估從 8.49 調到 <span class='num'>9.80 美元</span>。普通的是設備支出比 8 月說的多很多，稅率也要升。壞的是 2028 年的需求還是沒答案。下一階段算合理價時，可以用調高後的預估，但不該因此給更高的本益比。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>MACOM 現在 <span class='num'>228.48 美元</span>，在過熱區，比合理中樞 167.12 高 <span class='num'>37%</span>。新三區是便宜低於 141.99、合理 141.99 到不到 200.54、過熱 200.54 以上，比 12 月 1 日那版低一成二到一成五。主因是新規則：MACOM 的獲利只扣 <span class='num'>6%</span> 稅，借對手 ADI 的倍數前，要先換成 MACOM 自己的長期稅率 <span class='num'>18.5%</span>。撐住價格的是分析師把明年獲利預估調高 <span class='num'>15%</span>。三區的前提是 ADI 的倍數換算後是 <span class='num'>17.52 倍</span>。目標價換算 <span class='num'>26.26 倍</span>，比中樞高五成：如果市場的看法對，三區偏低。這是粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">另外查的兩件</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>MTSI 快速看懂　第1階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：MTSI_快速看懂_第1階段_2026-12-01.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-01 台北，股價用 2026-11-30 美東中午 12:01 盤中價）</li><li>（財年對照：MACOM 財年從 10 月初到隔年 9 月底或 10 月初（最接近 9 月底的週五結束）；這次最新一季是 2026 年度第四季，2026 年 7 月 4 日到 10 月 2 日）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>MACOM 是七十多年的老牌類比晶片廠，搭上 AI 光通訊，三塊生意一起長。好的是 2026 年度營收年增 <span class='num'>37.3%</span>，帳面毛利率連四季往上。手上淨現金約 <span class='num'>4.5 億美元</span>，財務很穩，但沒有買回也沒配息。壞的是兩家經銷商占營收 <span class='num'>34.6%</span>、中國帳單占 <span class='num'>37.7%</span>，客戶比表面集中。上一輪景氣反轉時股價跌掉八成，之後算合理價要把這種跌幅算進去；估值倍數（股價是每股獲利的幾倍）該比對手高還是低，等第二階段比完再定。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>MACOM Technology Solutions（代號 MTSI）的老祖宗是 1950 年在波士頓創立的微波公司 Microwave Associates，做雷達和微波零件起家，1957 年就上市。後來它被連接器大廠 AMP、工業集團 Tyco、英國國防公司 Cobham 輪流買來買去。2009 年 Cobham 把商用部門賣給投資人 John Ocampo 的公司，2012 年重新上市，才有今天這家 MACOM。</p>
+<p class='body-para'><strong class='leadin'>它像電子系統裡的「擴音器加翻譯員」：</strong>把很弱的無線電或光訊號放大，或把光變成電、電變成光。它用的不是一般的矽晶片，而是砷化鎵（GaAs）、氮化鎵（GaN）、磷化銦（InP）這類「化合物半導體」，也就是用兩種以上元素做成的晶片材料，耐高功率、跑得快，雷達和光纖都要用。</p>
+<p class='body-para'>上一次轉型摔得很重。2017 年 1 月它買下資料中心晶片公司 AppliedMicro，付現金 <span class='num'>2.87 億</span>，再發 <span class='num'>954 萬股</span>新股（約占 2017 年度底流通股 <span class='num'>14.8%</span>）。加上其他股權對價、扣掉對方帳上現金 <span class='num'>0.57 億</span>後，總價 <span class='num'>6.95 億美元</span>。結果營收連兩年下滑。2019 年 5 月換上新執行長 Stephen Daly，他之前當過九年射頻晶片公司 Hittite 的執行長。</p>
+<p class='body-para'>最近最大的轉折是 AI。資料中心要用大量光纖連線，MACOM 的資料中心營收 2026 年度年增 <span class='num'>74%</span>，全公司營收衝到 <span class='num'>13.3 億美元</span>新高。股價卻反過來走：2026 年 5 月 26 日收盤創歷史新高 <span class='num'>409.68 美元</span>，之後 AI 和半導體股一起回檔，到 7 月底累計跌約 <span class='num'>44%</span>。11 月 5 日公布財報當天，財報本身不差，但同一週的期中選舉結果讓市場擔心資料中心蓋得慢，半導體股一起大跌，MACOM 單日再跌 <span class='num'>18%</span>，從高點算最多跌掉 <span class='num'>53.5%</span>。財報當天的股價反應留到第三階段細講。</p>
+<p class='body-para'>查詢時最新股價是 <span class='num'>224.32 美元</span>（2026-11-30 美東中午 12:01 盤中），市值約 <span class='num'>172 億美元</span>。當天盤中漲 <span class='num'>7.05%</span>，查過 Weiss Ratings、StockStory、Finviz 的個股漲跌說明，還沒找到當天的原因，留到第三階段再查。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>資料中心已是最大一塊（最新一季占 <span class='num'>44.3%</span>，全年年增 <span class='num'>74.0%</span>），工業與國防最穩，電信沒在長。帳單寄到中國的占 <span class='num'>37.7%</span>，又沒有客戶長約，景氣變差時底有多厚沒有數字可算。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>資料中心是最大引擎：</strong>最新一季（2026 年度第四季，到 10/2 為止）營收 <span class='num'>1.88 億美元</span>，占全公司 <span class='num'>44.3%</span>，比上一季多 <span class='num'>36.7%</span>。2026 全年 <span class='num'>5.10 億</span>，占 <span class='num'>38.4%</span>，年增 <span class='num'>74.0%</span>。10-K 說這次成長主要靠「光偵測器」，也就是光纖另一端把光訊號變回電訊號的感測器，支援到 1.6T（每秒 1.6 兆位元）的連線。它也賣「轉阻放大器」（TIA，把光偵測器送出的微弱電流放大成電壓訊號的晶片）和雷射驅動晶片。大型雲端公司多半透過光模組廠和經銷商間接買，公司沒點名是誰。</li>
+<li><strong class='leadin'>工業與國防是最穩的老本行：</strong>最新一季營收 <span class='num'>1.65 億</span>，占 <span class='num'>38.7%</span>，季增 <span class='num'>23.4%</span>。全年 <span class='num'>5.36 億</span>，占 <span class='num'>40.4%</span>，年增 <span class='num'>27.8%</span>。賣的是雷達、飛彈、無人機和反無人機、電子戰系統裡的高功率射頻晶片和模組。例子是「接收保護模組」，在強力干擾訊號打過來時保護雷達的接收器。第四季它也接到艦載雷達和空對空飛彈的延續生產訂單，公司沒說是哪家國防大廠。</li>
+<li><strong class='leadin'>電信是唯一掉隊的口袋：</strong>最新一季營收 7,210 萬，占 <span class='num'>17.0%</span>，只比上一季多 <span class='num'>1.1%</span>。全年 <span class='num'>2.82 億</span>，占 <span class='num'>21.2%</span>，年增 <span class='num'>10.6%</span>。這塊賣 5G 基地台的氮化鎵功率放大器、衛星通訊和光纖到府晶片。執行長說地面 5G 市場本身沒在長，下一季電信營收持平或小減，比較有戲的是低軌衛星（LEO，離地 160 到 2,000 公里的通訊衛星群）。</li>
+<li><strong class='leadin'>地區看中國占比跳升：</strong>照「帳單寄到哪裡」算，2026 年度美國 <span class='num'>5.06 億</span>，中國 <span class='num'>5.01 億</span>。中國占比從前一年 <span class='num'>28.4%</span> 升到 <span class='num'>37.7%</span>，中國營收年增 <span class='num'>82.4%</span>。執行長說中國的客戶主要是光模組廠，包括中國本地廠和在中國設廠的美歐模組廠；賣進中國的貨絕大多數會裝成系統出口，多半運往美國，這是公司說法。這代表中國占比高不是賣給中國自用，但出口管制一收緊，這條供應鏈還是會被卡到（細節見第 5 題風險三）。</li>
+<li><strong class='leadin'>按月按年固定收的錢，財報未單獨揭露：</strong>MACOM 沒有拆「賣一次」和「按月按年固定收」。它多半照採購單出貨，沒有客戶承諾長期最低買量。第四季訂單出貨比（book-to-bill，這季接到的訂單除以這季出貨的營收）是 1.4，代表接單比出貨快；手上未出貨訂單創新高，但公司沒公布金額，10-K 也提醒它不一定準。查過 10-K 營收附註和兩次法說會都沒有按月按年固定收的金額，景氣變差時還剩多少底沒有數字可算。</li>
+<li><strong class='leadin'>晶片和代工兩層生意，毛利沒拆：</strong>除了賣自己的晶片，MACOM 也幫別人代工晶圓。執行長說法國廠出來的生意約一半是歐洲國防客戶的代工。公司說三塊市場的利潤率都落在差不多的範圍，不分開揭露，代工營收和毛利也沒揭露。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>MACOM 是做最難那一顆零件的上游，自己有晶圓廠；但近一半營收經過經銷商轉手，下游生意一縮，它會跟著縮。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游是特殊材料和自己的晶圓廠：</strong>MACOM 自己在 Lowell（麻州總部）、RTP（北卡研究園區）、Ann Arbor（密西根）和法國有晶圓廠，用鎵、銦、砷這些原料做化合物半導體。2026 年 5 月它還花 <span class='num'>4,040 萬美元</span>入股英國磊晶片公司 IQE（磊晶片是在晶圓上長出一層層特殊材料的「半成品」），拿到約 <span class='num'>12%</span> 股權和長期供貨合約。有些產品它也外包給晶圓代工廠，10-K 說部分代工廠同時是對手。</li>
+<li><strong class='leadin'>下游是組裝大機器的人：</strong>光模組廠、國防大廠、電信設備商、衛星公司。它們把 MACOM 的晶片裝進光模組、雷達、基地台，再賣給雲端公司、軍方和電信商。客戶超過 6,000 家，但將近一半（<span class='num'>47.6%</span>）營收經過經銷商轉手。</li>
+<li><strong class='leadin'>比喻是高級餐廳背後的「特製醬料廠」：</strong>客人吃到的是別人掛名的菜（光模組、雷達），但最難調的那瓶醬是 MACOM 做的。醬料只占菜價一小部分，但換一家就要重新試味道；缺點是餐廳生意變差時，醬料廠的訂單會一起縮。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>有數字證據的護城河是兩座國防部認證的美國晶圓廠，和連四季往上的毛利率；市占率和單價公司都沒揭露（查了 10-K、兩次法說會和 LightCounting），「美國唯一 5G 功率放大器」還沒變成營收。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>主要對手兩家，都在 10-K 點名的名單裡：</strong>資料中心找晶片公司 Semtech，它也賣光模組裡的放大和驅動晶片，是光連線晶片的直接對手。工業與國防找類比晶片大廠 ADI（Analog Devices），它 2014 年買下 Daly 待過的 Hittite（射頻晶片公司），兩家都賣國防用的射頻晶片。電信原本挑荷蘭晶片大廠 NXP，但 NXP 2025 年 12 月已宣布退出 5G 基地台功率放大器，最後交貨日 2027-09-30，所以不再算對手（第二階段查到後更正，2026-12-01）。對手的營收、利潤和市占也留到第二階段。</li>
+<li><strong class='leadin'>有數字證據的護城河是自己的美國晶圓廠：</strong>Lowell（麻州）和 RTP（北卡）兩座廠拿到美國國防部的「可信賴晶圓廠」（Trusted Foundry）認證，也就是國防部認可可以做機密軍用晶片的工廠，國防部 2026 年 10 月的名單上查得到。10-K 說這兩座廠是它在國防市場的競爭優勢，另外還有 748 項美國專利。</li>
+<li><strong class='leadin'>毛利率連四季往上，但不全靠漲價：</strong>最近四季帳面毛利率（照會計準則算、沒調整過的毛利率）是 <span class='num'>55.9%</span>、<span class='num'>56.9%</span>、<span class='num'>58.3%</span>、<span class='num'>59.9%</span>，一季比一季高，沒有下滑。財務長說第四季毛利率提高主要靠營收成長、產品組合和工廠產能用得更滿，不是只靠漲價。</li>
+<li><strong class='leadin'>單價沒揭露，漲價說法對不了：</strong>執行長在 11/5 法說會說，成本上升時會研究能不能轉嫁給客戶，到目前都管得不錯。但公司沒公布平均售價，沒辦法用單價驗證。</li>
+<li><strong class='leadin'>市占率查不到：</strong>查過 10-K、兩次法說會和研究機構 LightCounting 的光模組排名（只排模組廠，不排 MACOM 這種零件廠），都沒有 MACOM 的市占率。</li>
+<li><strong class='leadin'>公司自己說的護城河，對一次事實：</strong>執行長說 MACOM 是「美國唯一的 5G 功率放大器供應商」，電信商要美國製就會找它。事實是電信營收 2026 年度只長 <span class='num'>10.6%</span>，第四季只比上一季多 <span class='num'>1.1%</span>，下一季還可能小減。原因是地面 5G 市場本身沒在長，所以「唯一美國製」目前還沒變成營收，比較像將來的選項。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>營收、毛利率、營業利益率、自由現金流三年都往上，現金比借款多約 <span class='num'>4.5 億</span>，體質好。但它是景氣循環股，上一輪營收掉三成時股價掉八成。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收三年越長越快：</strong>營收（公司賣東西收到的錢）2024 年度 <span class='num'>7.30 億美元</span>，年增 <span class='num'>12.5%</span>；2025 年度 <span class='num'>9.67 億</span>，年增 <span class='num'>32.6%</span>；2026 年度 <span class='num'>13.28 億</span>，年增 <span class='num'>37.3%</span>。2025 年度有 53 週、2026 年度只有 52 週，扣掉多的一週，2026 年度年增約四成。最新一季 <span class='num'>4.25 億</span>，年增 <span class='num'>62.7%</span>。</li>
+<li><strong class='leadin'>帳面毛利率三年一路往上：</strong>毛利率（營收扣掉做產品的成本後剩幾成）2024 到 2026 年度是 <span class='num'>54.0%</span>、<span class='num'>54.7%</span>、<span class='num'>58.0%</span>，最新一季 <span class='num'>59.9%</span>。執行長說新產品毛利更高，看得到不久後做到 <span class='num'>60%</span> 中段（約 <span class='num'>65%</span> 上下）。</li>
+<li><strong class='leadin'>帳面營業利益率翻倍：</strong>營業利益率（扣掉研發、管銷後本業剩幾成）2024 到 2026 年度是 <span class='num'>10.1%</span>、<span class='num'>13.4%</span>、<span class='num'>23.0%</span>，最新一季 <span class='num'>31.6%</span>。營收長得比費用快，賺錢能力明顯變好。</li>
+<li><strong class='leadin'>淨利有兩筆一次性項目要扣：</strong>2025 年度淨虧 5,420 萬，因為提前換掉舊可轉債，認列 <span class='num'>1.93 億</span>的帳面損失，占營收 <span class='num'>20.0 個百分點</span>，大部分不用付現金。2026 年度淨利 <span class='num'>3.35 億</span>，裡面有一筆 IQE（英國磊晶片公司）投資的評價利益（持股和貸款按市價重估的帳面獲利，沒有真的賣掉），稅前 6,100 萬，占營收 <span class='num'>4.6 個百分點</span>，換算每股約 <span class='num'>0.78 美元</span>。所以看本業賺多少，要看營業利益率，不看淨利。</li>
+<li><strong class='leadin'>自由現金流穩穩變多：</strong>自由現金流（營業現金流減資本支出，不含買軟體授權和專利技術）2024 到 2026 年度是 <span class='num'>1.40 億</span>、<span class='num'>1.93 億</span>、<span class='num'>2.93 億</span>，2026 年度占營收 <span class='num'>22%</span>。把買軟體授權和技術的 1,070 萬也扣掉，2026 年度剩 <span class='num'>2.82 億</span>。最新一季自由現金流 <span class='num'>1.38 億</span>。</li>
+<li><strong class='leadin'>現金遠多於借款：</strong>現金加債券型短期投資 <span class='num'>7.92 億</span>，短期投資全是投資等級的債券。借款只有一筆 2029 年到期的零利率可轉債（可以照約定價格換成股票的公司債），本金 <span class='num'>3.44 億</span>。另外廠房和電力設備的租賃與融資義務約 6,690 萬，不算在公司的淨現金裡。公司算的淨現金是 <span class='num'>4.52 億</span>，沒說怎麼算；用現金減可轉債本金自己算是 <span class='num'>4.48 億</span>（可轉債細節見第 5 題地雷「稀釋」「借款與資金」）。另外持有 IQE 股票，帳上價值 <span class='num'>1.10 億美元</span>，是買價 4,040 萬加上股價上漲的帳面獲利 6,950 萬，這是股票型投資，10-K 沒寫出售限制。</li>
+<li><strong class='leadin'>應收帳款沒有亂長：</strong>應收帳款（已出貨、還沒收到的錢）從一年前 <span class='num'>1.49 億</span>增加到 <span class='num'>2.10 億</span>，多 <span class='num'>41%</span>，比全年營收的 <span class='num'>37.3%</span> 稍快。但比第四季營收年增 <span class='num'>62.7%</span> 慢，平均收款天數也從 <span class='num'>48 天</span>降到 <span class='num'>45 天</span>，所以不算地雷。</li>
+<li><strong class='leadin'>沒配息也沒買回：</strong>2026 年度股利和買回都是零。唯一流出的是替員工代扣股票繳稅的 5,690 萬，約占自由現金流兩成。這不是買回，流通股反而因為發股票給員工和舊可轉債而增加。執行長說目前沒有買回或配息計畫，要留現金做研發、擴產和長期策略，也一直在找併購對象。</li>
+<li><strong class='leadin'>上一輪谷底營收掉三成，股價掉八成：</strong>MACOM 屬於景氣循環股。上一輪從 2017 年度營收 <span class='num'>6.99 億</span>掉到 2019 年度 <span class='num'>5.00 億</span>，跌 <span class='num'>28.5%</span>。帳面毛利率從 <span class='num'>46.8%</span> 最低掉到 <span class='num'>43.1%</span>（2018 年度）。股價從 2017 年 7 月 26 日的高點，跌到 2019 年 5 月 7 日，最多跌 <span class='num'>80.8%</span>，到 2021 年 2 月才回到原高點。這次的壞情況參考是：營收少掉三成時，市場可能把股價打到只剩兩成。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三個動能是資料中心換代、國防預算和毛利率；三個風險是客戶與中國集中、景氣反轉、美中出口管制。</div></div>
+<p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>動能一，資料中心 1.6T 換到 3.2T：</strong>執行長說 2027 年度資料中心營收的基本情境是年增約 <span class='num'>80%</span>。新產品有 3.2T 光模組的整套前端晶片、200G 和 400G 光偵測器，以及「近封裝光學」（NPO，把光元件搬到交換器晶片旁邊、比插拔式模組省電）。公司說正在爭取多家大型雲端公司的大量出貨機會，沒點名。</li>
+<li><strong class='leadin'>動能二，國防預算擴大：</strong>執行長說 2027 年度工業與國防的目標是成長三成以上，理由是美國和歐洲國防預算增加，雷達、無人機和反無人機、電子戰系統都在加單。過去半年它也拿到傳統國防大廠和新興國防公司的開發案。</li>
+<li><strong class='leadin'>動能三，毛利率和低軌衛星：</strong>下一季（2027 年度第一季）公司自己給的預測是營收 <span class='num'>4.50 億</span>到 <span class='num'>4.60 億</span>，調整後毛利率 <span class='num'>62%</span> 到 <span class='num'>63%</span>。調整後就是公司扣掉股票報酬、併購攤銷等項目後的數字，和帳面口徑不同。低軌衛星方面，有客戶剛拿到大型衛星星座（一大群一起運作的低軌衛星）合約，公司估 2028 年初起可能帶來約 <span class='num'>2,000 萬美元</span>新生意。</li>
+<li><strong class='leadin'>風險一，客戶和中國集中：</strong>兩家經銷商占營收 <span class='num'>34.6%</span>，帳單寄到中國的占 <span class='num'>37.7%</span>，資料中心這塊其實由少數雲端公司的資本支出決定（細節見下面地雷「客戶集中」）。</li>
+<li><strong class='leadin'>風險二，景氣反轉：</strong>上一輪 2017 到 2019 年度營收跌 <span class='num'>28.5%</span>，股價最多跌 <span class='num'>80.8%</span>。這次手上還有 <span class='num'>3.29 億</span>採購承諾，需求一放慢就可能壓到毛利率（細節見下面地雷「借款與資金」）。</li>
+<li><strong class='leadin'>風險三，美中出口管制：</strong>美國關聯企業 <span class='num'>50%</span> 規則延到 2027 年 1 月 10 日，中國鎵、鍺禁令暫停到 2027 年 1 月 27 日，MACOM 賣進中國的營收和用的鎵原料兩邊都碰得到，公司沒算影響多少（細節見下面「另外查的兩件」政府決定二）。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>客戶集中是唯一「有問題」的一項，最該盯；稀釋、控制權、借款三項「部分有問題」，重大事件查過沒問題。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（部分有問題）：</strong>股票報酬比對手高，可轉債又可能換成股票，老股東每股分到的獲利會被慢慢攤薄。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>流通股一年從 <span class='num'>7,448 萬股</span>變成 <span class='num'>7,638 萬股</span>，只多 <span class='num'>2.5%</span>。其中 <span class='num'>126 萬股</span>是 2026 年 3 月結清舊可轉債時發的。10-K 沒寫市價增發（公司直接在股市上賣新股）。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li>1. 股票報酬費用 8,780 萬，占營收 <span class='num'>6.6%</span>。對手 ADI 是 <span class='num'>2.4%</span>，Semtech 是 <span class='num'>5.5%</span>，MACOM 比兩家都高。</li>
+<li>2. 2029 可轉債本金 <span class='num'>3.44 億</span>，轉換價 <span class='num'>174.03 美元</span>，全部換成股票約 <span class='num'>198 萬股</span>。本金付現金，超過的部分可以付股票。10-K 沒寫公司有買上限買權（一種抵銷換股稀釋的保險）。用現價 <span class='num'>224.32 美元</span>算，如果轉換，大約多出 <span class='num'>44 萬股</span>，約占流通股 <span class='num'>0.6%</span>。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 1 月的財報，看有沒有人轉換。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>控制權與關係人交易（部分有問題）：</strong>內部人和大股東一年來一直在賣、沒有人買，賣壓由其他股東承接。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>只有一種普通股，沒有超級投票權。關係人交易很小，賣給董事相關公司 180 萬、賣給執行長相關公司 20 萬。另外入股 IQE（英國磊晶片公司）後向它買了 1,030 萬的貨。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li>1. 過去十二個月內部人賣了約 <span class='num'>2.99 億美元</span>，沒有人買進；執行長 2026-11-11 賣了約 <span class='num'>1,440 萬美元</span>。</li>
+<li>2. 2009 年買下公司的投資人 Ocampo 家族，信託一年內賣了約 <span class='num'>102 萬股</span>，現在持股 <span class='num'>6.4%</span>。</li>
+<li>3. 內部人質押 10-K 沒寫，委託書（股東會前公司寄的文件）照研究規則沒讀，查不到。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>之後每份內部人申報（Form 4），看 Ocampo 信託和執行長有沒有繼續賣。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>客戶集中（有問題）：</strong>10-K 說沒有直接客戶超過一成，前 25 大直接客戶占 <span class='num'>35.8%</span>，看起來分散。但兩家經銷商分別占 <span class='num'>20.3%</span> 和 <span class='num'>14.3%</span>，最大那家占應收帳款約 <span class='num'>29%</span>。經銷合約通常任一方提前 30 到 <span class='num'>90 天</span>通知就能解約。帳單寄到中國的營收又占 <span class='num'>37.7%</span>。實際上是少數雲端公司的資本支出決定資料中心這塊，10-K 自己也這樣寫。</li>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>借款付得起，但 <span class='num'>3 億</span>多的採購承諾在需求放慢時會變成負擔，吃虧的是毛利率。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>借款只有 <span class='num'>3.44 億</span>可轉債，<span class='num'>7.92 億</span>現金和短期投資夠付。10-K 寫明放在海外子公司、不打算匯回的現金只有 <span class='num'>650 萬美元</span>。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li>1. 股價高於轉換價，持有人在 2027 年 1 月 1 日前隨時可以要求轉換，公司要先拿現金付本金，所以這筆被列成短期負債。</li>
+<li>2. 表外還有 <span class='num'>3.29 億</span>採購承諾，其中 <span class='num'>3.02 億</span>一年內要付，部分可以取消；需求一放慢，這些貨就可能壓到毛利率。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 1 月的財報，看可轉債付了多少現金、採購承諾有沒有變少。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>重大事件（最近一年，加上還沒結束的舊事）（沒問題）：</strong>官司、稅務、併購查過都沒有大問題。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>官司：</strong>10-K 說這一年沒有重大官司。專靠專利收授權費的公司 Bell Semiconductor（不自己做晶片）2022 年在美國國際貿易委員會（USITC，可以下令禁止侵權產品進口的機關）告了 MACOM 等十五家公司，委員會 2023-04-03 公告 MACOM 已和解退出。同一家公司 2022 年在麻州聯邦法院告 MACOM 的三件案子，2023 年 2 月初都撤案了。查過 PatSnap 訴訟整理和新聞，沒查到證券集體訴訟，10-K 只提醒股價大跌後可能被告。</p>
+<p class='body-para'><strong class='leadin'>稅務：</strong>美國國稅局 2026 年度開始查 2024 年度的報稅，10-K 寫不確定的稅務負債是 0，沒有補稅或罰款爭議。</p>
+<p class='body-para'><strong class='leadin'>併購：</strong>近三年三筆，金額都不大。2023 年 12 月買下 Wolfspeed（美國碳化矽晶片公司）的射頻部門，只買部門不買整家，付現金 7,280 萬加 <span class='num'>71 萬股</span>（約占流通股 <span class='num'>1%</span>），合計約 <span class='num'>1.31 億</span>，換來北卡 RTP 晶圓廠。執行長 11/5 說 RTP 廠現在產出的晶圓是歷來最多，當初買的理由還在。2024 年 11 月花 1,440 萬現金買設計公司 ENGIN-IC，最新法說會沒提到它。2026 年 5 月入股 IQE 4,040 萬。</p>
+<p class='body-para'><strong class='leadin'>減損：</strong>商譽從沒減損過。2019 年 6 月那季曾把併購買來的客戶關係和技術打掉 <span class='num'>2.51 億</span>帳面價值，10-K 沒說是哪一筆併購。</p>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>政府決定一，CHIPS（美國晶片法案）補助還沒簽定案：</strong>2025 年 1 月公司和商務部的晶片補助辦公室簽了不具約束力的初步協議，最多拿 <span class='num'>7,000 萬美元</span>直接補助，用在 Lowell（麻州）和 RTP（北卡）兩座廠。11 月交的 10-K 仍寫正式協議還在談。執行長 11/5 說大概再一到兩季能簽正式協議；8 月他也說商務部有些條款公司不能接受，所以不保證簽成。</li>
+<li><strong class='leadin'>政府決定二，美中出口管制：</strong>美國商務部把「關聯企業 <span class='num'>50%</span> 規則」（名單上公司持股過半的子公司也一起管）延後到 2027 年 1 月 10 日。中國也把對美國的鎵、鍺出口禁令暫停到 2027 年 1 月 27 日，但對美國軍方用戶照禁。MACOM 中國營收占 <span class='num'>37.7%</span>，又要用鎵做晶片，兩邊都碰得到。公司沒有量化影響金額，查過 10-K 出口管制段和兩次法說會。</li>
+<li><strong class='leadin'>政府決定三，國防預算：</strong>工業與國防占營收四成，執行長說靠美歐國防預算增加。2027 年度國防授權法正在國會協商，要在新國會 2027 年 1 月就任前的最後會期決定，對 MACOM 營收的影響，公司和分析師都沒算，查不到。</li>
+<li><strong class='leadin'>新國會的立場：</strong>2026 年 11 月 3 日期中選舉，民主黨拿下參眾兩院，2027 年 1 月就任。Baker McKenzie（國際律師事務所）分析，出口管制是兩黨最容易合作立法的領域，兩個限制對中國賣先進晶片和設備的法案，SAFE Chips Act（法案名稱）和 MATCH Act（也是法案名稱），兩黨都有人連署。媒體 Reuters 報導這次選舉也顯示地方上反對蓋資料中心的力量變大。國防預算方面，查過 Baker McKenzie、台灣經濟研究院 DSET 和 Reuters 的分析，查不到新多數黨的公開立場。</li>
+<li><strong class='leadin'>經營團隊（部分有問題）：</strong>執行長兼董事長，接班安排在公司領導團隊頁和新聞都查不到，萬一他離開，外界看不到備案。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>沒問題的一半：</strong>Daly 當執行長七年半，財務長 Kober 也是 2019 年 5 月上任，團隊穩定。最近一年的異動是 2025 年 11 月升 Robert Dennehy（原本管營運的資深副總）當營運長。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li>1. Daly 2023 年 11 月起兼董事長。</li>
+<li>2. 接班安排查不到，查了公司領導團隊頁和新聞；Daly 的年紀寫在委託書，照研究規則沒讀。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>之後的高層人事公告，看營運長 Dennehy 會不會接更多職務。</p>
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到兩條互不相關的引擎同時在長：</strong>資料中心靠 AI 光連線，國防靠預算；低軌衛星是金額還小的新選項。毛利率一季比一季高，現金比借款多 <span class='num'>4.5 億</span>，執行長還說希望 2030 年做到 <span class='num'>50 億</span>營收。看空的人看到資料中心已經占最新一季 <span class='num'>44%</span>，背後是少數雲端公司、兩家經銷商和中國模組廠。內部人一年賣了 <span class='num'>3 億美元</span>沒人買，上一輪景氣反轉時股價跌掉八成。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在 2028 年：</strong>資料中心這波拉貨是長期的換代，還是會像 2017 到 2019 年那樣營收連兩年往下掉。執行長說公司正在做的很多產品是給 2028、2029 年用的，但股價顯示市場還沒被說服。</p>
+<p class='body-para'>想知道它和 Semtech（光通訊晶片對手）、ADI（類比晶片大廠）誰比較強，打「對手比較」；不比對手就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、挑哪兩家、在哪個戰場打？</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術：誰的東西比較強？</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單：誰在搶誰的訂單？</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長：同一戰場誰長得快？</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力：誰比較會賺？</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與研發花多少：誰的口袋比較深…</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營團隊與賺的錢怎麼用：誰比較會用錢…</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>MTSI 快速看懂　第2階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：MTSI_快速看懂_第2階段_2026-12-01.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（4 條）</summary>
+          <ul><li>（查詢日 2026-12-01 台北；這階段不用股價，對手數字用 Semtech 2026-11-23、ADI 2026-11-24 公布的最新一季與年報）</li><li>（財年對照：MACOM 財年從 10 月初到隔年 9 月底或 10 月初，最新一季是 2026 年 7 月 4 日到 10 月 2 日）</li><li>（財年對照：Semtech 財年從 2 月到隔年 1 月底，最新一季是 2026 年 7 月 27 日到 10 月 25 日，比 MACOM 晚約三週）</li><li>（財年對照：ADI 財年從 11 月到隔年 10 月底，最新一季是 2026 年 8 月 2 日到 10 月 31 日，比 MACOM 晚約四週）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>這次拿 MACOM（MTSI）比兩家對手：</strong>資料中心光模組（把電訊號轉成光、在光纖上傳的小零件）裡的晶片比 Semtech（SMTC），國防射頻晶片比 ADI（ADI）。總分對 Semtech 二勝二平二輸，對 ADI 零勝三平三輸。好的是 MACOM 有淨現金（現金比借款多）<span class='num'>4.48 億美元</span>，Semtech 淨負債約 <span class='num'>2.42 億</span>。相對的壞事是 MACOM 資料中心最新一季年增 <span class='num'>136%</span> 本身不差，但 Semtech 同一塊長 <span class='num'>158%</span>；利潤率和規模也輸 ADI。Semtech 說它兩年把光接收放大晶片市占從 <span class='num'>18%</span> 拉到五成以上，還要做 MACOM 資料中心成長最靠的光偵測器。電信對手 NXP 已退出。第四階段算合理價時，本益比這類估值倍數不該比 ADI 高，也不該比 Semtech 低。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">MACOM（MTSI）像自己有廚房的特製醬料廠</div>
+              <div class="comp-body">自己開化合物半導體晶圓廠，資料中心、國防、電信三種客人都接。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">Semtech（SMTC）像靠一道招牌菜爆紅的對手醬料廠</div>
+              <div class="comp-body">同樣賣光模組裡的放大晶片，主力晶片交給代工廠做，身上還背著上一次大併購的債。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">ADI（ADI）像產品線很多的大型食品集團</div>
+              <div class="comp-body">國防射頻只是它工業類的一塊，營收是 MACOM 的 <span class='num'>11.4 倍</span>，賺來的現金幾乎全還給股東。</div>
+            </div>
+            </div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，MACOM 贏在財務和經營團隊比 Semtech 穩；輸在資料中心成長和市占證據輸 Semtech，賺錢能力和規模輸 ADI。</div></div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、挑哪兩家、在哪個戰場打？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>資料中心挑 Semtech、國防射頻挑 ADI；第一階段列的電信對手 NXP 已退出，Skyworks 2026 年 10 月買下 Qorvo、國防射頻多一個大對手，要盯。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先找戰場：</strong>MACOM 2026 年度（到 2026-10-02）三塊生意都超過兩成，工業與國防 <span class='num'>40.4%</span>、資料中心 <span class='num'>38.4%</span>、電信 <span class='num'>21.2%</span>。最新一季資料中心占 <span class='num'>44.3%</span>，已是最大。這次只比兩家，所以挑資料中心和工業與國防。</li>
+<li><strong class='leadin'>Semtech 在資料中心正面撞：</strong>Semtech（代號 SMTC）是加州的類比晶片公司，旗下光纖晶片系列 FiberEdge（Semtech 給光模組晶片取的系列名）賣「轉阻放大器」（TIA，把光偵測器送出的微弱電流放大成電壓訊號的晶片）和雷射驅動晶片，和 MACOM 賣光模組裡同一段零件。最新一季（到 2026-10-25）它的資料中心營收 <span class='num'>1.45 億美元</span>，占全公司 <span class='num'>34.3%</span>，是它最大的生意。它代表「差不多大、專攻同一個零件、正在搶市占」的威脅。</li>
+<li><strong class='leadin'>ADI 在國防射頻撞：</strong>ADI（Analog Devices）是美國類比晶片大廠，工業類占它 2026 年度營收 <span class='num'>49%</span>，航太國防算在裡面。ADI 沒單獨公布國防多大，只說航太國防、測試設備和資料中心合計約占營收三成，國防年度創新高。ADI 2014 年買下的射頻晶片公司 Hittite，正是 MACOM 執行長 Daly 當過九年執行長的公司。它代表「比你大十倍、什麼都賣」的威脅。ADI 也有資料中心生意，約占第四季營收 <span class='num'>13%</span>，但沒拆賣什麼，這次不算它資料中心對手；ADI 說 2027 年度第一季起會把資料中心單獨公布。</li>
+<li><strong class='leadin'>NXP 不再算電信對手：</strong>第一階段把荷蘭晶片廠 NXP 列為電信對手。這次查到 NXP 2025 年 12 月宣布退出 5G 基地台功率放大器，關掉亞利桑那州的氮化鎵晶圓廠；客戶最後下單日 2026-09-30 已過，最後一批貨 2027-09-30 交完。第一階段會列它，是因為 MACOM 10-K 的競爭名單還寫著 NXP。少一個對手是小利多，但 MACOM 電信營收第四季只比上一季多 <span class='num'>1.1%</span>，還看不到接手的效果。</li>
+<li><strong class='leadin'>其他沒比的（MACOM 10-K 競爭名單上的），各自的原因：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Broadcom（AVGO）、Marvell（MRVL）：</strong>網路晶片大廠，規模比 MACOM 大很多，光模組放大晶片只是一小塊、沒單獨公布，比不出同樣算法的數字。</li>
+<li><strong class='leadin'>Credo（CRDO）、MaxLinear（MXL）：</strong>主力是光模組和銅纜裡的數位訊號處理晶片（DSP，把訊號重新整理乾淨的晶片），和 MACOM 重疊的類比放大器只是配套、沒拆數字。</li>
+<li><strong class='leadin'>Microchip（MCHP）：</strong>主業是微控制器（家電、汽車裡的小電腦晶片），射頻只占一小塊、沒拆數字。</li>
+<li><strong class='leadin'>Skyworks（SWKS）：</strong>主業是手機射頻，和 MACOM 重疊小。但它 2026-10-05 完成買下射頻晶片公司 Qorvo，總價約 <span class='num'>102 億美元</span>（<span class='num'>72 億美元</span>股票、<span class='num'>29 億</span>現金，加上員工股票獎勵），把 Qorvo 的氮化鎵射頻和國防生意一起帶進來，國防射頻多一個大對手，要盯。</li>
+<li><strong class='leadin'>SEDI：</strong>住友電工旗下的射頻晶片公司，沒上市，沒有公開財報可比。</li>
+</ul>
+</ul>
+<p class='lead-para'>賣的零件和 MACOM 最像的是 Semtech，國防射頻最有淵源的是 ADI，所以挑這兩家。</p>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術：誰的東西比較強？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>MACOM 技術沒落後，但 Semtech 正在補齊光偵測器和雷射，兩三年後兩家賣的東西更像，比價壓力會變大。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>MACOM 強在光的入口：</strong>光偵測器是光纖另一端把光變回電訊號的感測器。第一階段講過，MACOM 資料中心這波成長主要靠它，用自家晶圓廠的磷化銦（InP，適合做光元件的化合物半導體）製程做。MACOM 也賣 TIA、驅動晶片，和 1.6T（每秒 1.6 兆位元）模組用的雷射。</li>
+<li><strong class='leadin'>Semtech 強在放大晶片，有第三方獎項：</strong>Semtech 的 1.6T TIA 交給以色列代工廠 Tower 半導體用矽鍺（適合做高速類比晶片的材料）製程生產，拿到歐洲光通訊大會（ECOC，業界最大的光通訊展會之一）的光元件創新獎。它另一個武器 CopperEdge 是線性等化器（讓相鄰機櫃用銅線傳高速訊號、比光纖省電的晶片），公司自稱是業界標準。</li>
+<li><strong class='leadin'>Semtech 正往 MACOM 的地盤走：</strong>2026 年 3 月，Semtech 花約 <span class='num'>3,400 萬美元</span>買下做磷化銦雷射的加州公司 HieFo；10 月分析師日又把光偵測器列為要擴張的市場。MACOM 資料中心成長最靠的產品，多了一個熟悉同一批客戶的攻擊者。</li>
+<li><strong class='leadin'>ADI 產品線比 MACOM 寬：</strong>ADI 10-K 說它的射頻晶片涵蓋整條訊號鏈，加上資料轉換器、感測器、電源，國防客戶可以一次買齊。MACOM 強在高功率的氮化鎵（GaN，耐高功率的化合物半導體）晶片，和兩座有美國國防部「可信賴晶圓廠」認證、可以做機密軍用晶片的工廠。</li>
+<li><strong class='leadin'>官司雙向查過：</strong>2018 年 5 月，ADI 和 Hittite 告 MACOM 挖角帶走營業秘密、侵犯兩項專利，兩個月後 ADI 主動撤告且不能再告，MACOM 的律師說是和解。查了 Semtech 和 ADI 最新的年報、季報全文、第一階段查過的美國國際貿易委員會，都沒有新案。</li>
+<li><strong class='leadin'>判決，對 Semtech 平手：</strong>MACOM 贏在光偵測器和雷射用自己的材料和工廠，Semtech 贏在 TIA 有第三方獎項、還有銅線產品。</li>
+<li><strong class='leadin'>判決，對 ADI 平手：</strong>ADI 贏在整套賣，MACOM 贏在高功率氮化鎵和國防認證工廠。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單：誰在搶誰的訂單？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>資料中心每換一代規格，模組廠就重新跟供應商談一次訂單。Semtech 兩年從 <span class='num'>18%</span> 爬到五成，說明客戶換 TIA 供應商不難，MACOM 在下一代同樣會被挑戰。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Semtech 說市占兩年從 <span class='num'>18%</span> 到五成以上：</strong>Semtech 執行長在 8/25 和 11/23 法說會說，800G（每秒傳 <span class='num'>8,000 億</span>位元的光模組，現在的主流）TIA 市占兩年前約 <span class='num'>18%</span>，現在「相信遠超過五成」；1.6T 從今年初的零開始，目標也是五成。這是公司自估，沒有第三方數字，也沒說從誰手上搶來。MACOM 也賣 TIA，沒公布市占，不能排除有一部分是它丟的。</li>
+<li><strong class='leadin'>Semtech 的訂單能見度講得比較具體：</strong>媒體 Zacks 轉述 Semtech 管理層說，2027 年度（到 2027 年 1 月）訂單已排滿，2028 年度目標七成以上已有訂單。MACOM 只說第四季訂單出貨比（接到的訂單除以出貨營收）1.4、未出貨訂單創新高，沒有金額。</li>
+<li><strong class='leadin'>ADI 國防沒有和 MACOM 互搶的紀錄：</strong>ADI 說航太國防創新高，幾乎每個市場訂單出貨比都高於 1。查了新聞和兩家申報，沒找到兩家搶同一個國防專案的報導。</li>
+<li><strong class='leadin'>三家都靠經銷商：</strong>MACOM 兩家經銷商占營收 <span class='num'>20.3%</span> 和 <span class='num'>14.3%</span>。Semtech 兩家客戶占 <span class='num'>14%</span> 和 <span class='num'>11%</span>，經銷商占 <span class='num'>74%</span>。Semtech 營收按帳單地址算，中國和香港占 <span class='num'>47%</span>，比 MACOM 的 <span class='num'>37.7%</span> 還高，碰到美中出口管制時受影響的比重較大。ADI 兩家經銷商占 <span class='num'>25%</span> 和 <span class='num'>17%</span>。</li>
+<li><strong class='leadin'>判決，對 Semtech 輸：</strong>Semtech 拿得出市占和下一年訂單覆蓋率，MACOM 兩樣都沒有。</li>
+<li><strong class='leadin'>判決，對 ADI 平手：</strong>兩家都沒有丟單紀錄；ADI 前兩大經銷商合計 <span class='num'>42%</span>，比 MACOM 的 <span class='num'>34.6%</span> 集中，但 ADI 客戶基礎大得多。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長：同一戰場誰長得快？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>MACOM 資料中心最新一季年增 <span class='num'>136%</span>，只比 Semtech 的 <span class='num'>158%</span> 慢一些，而且 MACOM 金額較大；下一次對答案是 MACOM 2027 年 1 月底前後、ADI 2 月中、Semtech 3 月中的財報。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>資料中心，Semtech 衝得快、MACOM 盤子大：</strong>MACOM 2026 年度資料中心營收 <span class='num'>5.10 億美元</span>，年增 <span class='num'>74.0%</span>；最新一季 <span class='num'>1.88 億</span>，年增 <span class='num'>136%</span>，比上一季多 <span class='num'>36.7%</span>。Semtech 最新一季資料中心 <span class='num'>1.45 億</span>，年增 <span class='num'>158%</span>，比上一季多 <span class='num'>45%</span>；公司估 2027 年度約 <span class='num'>5.2 億</span>，和 MACOM 一整年差不多。</li>
+<li><strong class='leadin'>下一年的目標兩家接近：</strong>MACOM 說 2027 年度（到 2027 年 10 月）資料中心基本情境年增約 <span class='num'>80%</span>，算下來約 <span class='num'>9.2 億美元</span>。Semtech 說 2028 年度（2027 年 2 月到 2028 年 1 月）資料中心超過 <span class='num'>10 億美元</span>。</li>
+<li><strong class='leadin'>國防，ADI 沒拆比不出來：</strong>MACOM 工業與國防 2026 年度年增 <span class='num'>27.8%</span>，2027 年度目標三成以上。ADI 工業類 2026 年度年增 <span class='num'>51%</span>，但裡面混了也受 AI 帶動的測試設備，國防本身長多少沒公布。</li>
+<li><strong class='leadin'>整家公司 MACOM 最新一季最快：</strong>最新一季營收年增 MACOM <span class='num'>62.7%</span>、Semtech <span class='num'>58%</span>、ADI <span class='num'>42%</span>。下一季預測：MACOM <span class='num'>4.50 億</span>到 <span class='num'>4.60 億美元</span>；Semtech <span class='num'>4.80 億</span>，這季有 14 週，還含要賣掉的模組業務；ADI <span class='num'>44 億</span>。三家都沒給全年預測。</li>
+<li><strong class='leadin'>Semtech 另兩個正在長的市場：</strong>一是讓機櫃間用銅線傳高速訊號的 CopperEdge 等化晶片，算在它的資料中心營收裡、沒單獨公布；MACOM 也賣同類的銅線等化晶片，執行長說預計 2027 年度下半年（約 2027 年 4 到 9 月）開始有營收，金額沒公布。二是 LoRa（物聯網用的長距離省電無線晶片），最新一季 <span class='num'>6,800 萬美元</span>、年增 <span class='num'>69%</span>，MACOM 沒賣這類產品。</li>
+<li><strong class='leadin'>季度對不齊要知道：</strong>MACOM 這季到 10/2，Semtech 到 10/25，ADI 到 10/31，最多差約四週；三家都是美國會計準則、美元，不用換匯。</li>
+<li><strong class='leadin'>判決，對 Semtech 輸：</strong>最新一季同戰場 Semtech 年增 <span class='num'>158%</span>，MACOM <span class='num'>136%</span>；下一年目標 Semtech 也較高。</li>
+<li><strong class='leadin'>判決，對 ADI 平手：</strong>整家公司 MACOM 最新一季較快，同戰場 ADI 沒拆，比不出來。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力：誰比較會賺？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Semtech 扣掉要賣的模組業務，調整後毛利率 <span class='num'>64.0%</span> 已比 MACOM 的 <span class='num'>61.3%</span> 高，MACOM 只剩營業利益率領先，不能拿利潤率當贏過 Semtech 的理由。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>帳面毛利率（營收扣掉做產品的成本後剩幾成），最新一季：</strong>MACOM <span class='num'>59.9%</span>，Semtech <span class='num'>58.6%</span>，ADI <span class='num'>69.3%</span>。</li>
+<li><strong class='leadin'>帳面營業利益率（再扣掉研發、管銷後本業剩幾成）：</strong>MACOM <span class='num'>31.6%</span>，Semtech <span class='num'>26.3%</span>，ADI <span class='num'>42.7%</span>。</li>
+<li><strong class='leadin'>調整後營業利益率（扣掉股票獎勵、併購攤銷等項目）：</strong>MACOM <span class='num'>38.2%</span>，Semtech <span class='num'>33.0%</span>，ADI <span class='num'>52.3%</span>。</li>
+<li><strong class='leadin'>同戰場 Semtech 毛利率較高：</strong>Semtech「訊號完整性」部門（主要是資料中心的光、銅晶片）毛利率 <span class='num'>69.8%</span>，不含股票獎勵和併購攤銷。MACOM 不拆部門，全公司調整後毛利率 <span class='num'>61.3%</span>，公司說三塊市場差不多。計算方式接近但不完全一樣，Semtech 的資料中心產品高約 <span class='num'>8.5 個百分點</span>。</li>
+<li><strong class='leadin'>Semtech 整家被模組業務拖累：</strong>Semtech 正在賣掉 2023 年併購來、毛利低的行動通訊模組業務，扣掉後調整後毛利率 <span class='num'>64.0%</span>，公司目標 <span class='num'>70%</span>。</li>
+<li><strong class='leadin'>下一季利潤率財測，ADI 降、Semtech 微升：</strong>ADI 調整後營業利益率從 <span class='num'>52.3%</span> 降到約 <span class='num'>50.5%</span>。公司說調整後毛利率從 <span class='num'>74.5%</span> 降到約 <span class='num'>74%</span>，因為年底假期晶圓廠照例停工；營業費用季增約中個位數，因為持續投資成長，加上 11 月剛買下的 AI 微控制器公司 Alif 第一次算滿一季。Semtech 調整後營業利益率從 <span class='num'>33.0%</span> 到約 <span class='num'>33.3%</span>；扣掉要賣的模組業務，調整後毛利率從 <span class='num'>64.0%</span> 到約 <span class='num'>64.3%</span>。公司說資料中心和 LoRa 這些高毛利產品占比變大，但光元件擴產的成本抵掉一部分。</li>
+<li><strong class='leadin'>判決，對 Semtech 平手：</strong>整家公司 MACOM 賺得多，同戰場產品 Semtech 毛利率高。</li>
+<li><strong class='leadin'>判決，對 ADI 輸：</strong>三個利潤率 ADI 都高 9 到 <span class='num'>14 個百分點</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少：誰的口袋比較深？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>MACOM 的錢夠自己用，景氣轉差不怕缺錢；但和 ADI 比，研發的子彈少很多。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現金與借款：</strong>MACOM 借款用可轉債（可換成股票的公司債）本金算，淨現金 <span class='num'>4.48 億美元</span>。Semtech 現金 <span class='num'>2.51 億</span>、借款帳面 <span class='num'>4.94 億</span>，淨負債約 <span class='num'>2.42 億</span>，借款來自 2023 年買下加拿大物聯網模組公司 Sierra Wireless。ADI 淨負債 <span class='num'>62.3 億</span>，但一年自由現金流就有 <span class='num'>54.5 億</span>，還得起。</li>
+<li><strong class='leadin'>自由現金流（營業現金流減資本支出）占營收，最新一季：</strong>MACOM <span class='num'>32.5%</span>，Semtech <span class='num'>13.1%</span>，ADI <span class='num'>45.7%</span>。</li>
+<li><strong class='leadin'>研發：</strong>MACOM 2026 年度 <span class='num'>2.86 億</span>，占營收 <span class='num'>21.5%</span>；ADI <span class='num'>20.8 億</span>，占 <span class='num'>13.7%</span>，金額是 MACOM 的 <span class='num'>7.3 倍</span>。最新一季 Semtech 研發 6,820 萬、MACOM 7,610 萬，金額差不多。</li>
+<li><strong class='leadin'>股票獎勵（用股票發的員工薪酬）占營收：</strong>MACOM <span class='num'>6.6%</span>，Semtech <span class='num'>5.5%</span>，ADI <span class='num'>2.4%</span>。</li>
+<li><strong class='leadin'>季底到 2026-12-08 有沒有發債、增資：</strong>查了三家在美國證管會（SEC）的申報，都沒有發新債、發新股的公告和發行文件。</li>
+<li><strong class='leadin'>股數一年變化：</strong>MACOM 多 <span class='num'>2.5%</span>；Semtech 多 <span class='num'>5.7%</span>，主要是 2025 年 8 到 10 月把兩批可轉債換成股票；ADI 少 <span class='num'>1.4%</span>，因為一直在買回。</li>
+<li><strong class='leadin'>判決，對 Semtech 贏：</strong>MACOM 有淨現金，自由現金流率是 Semtech 的 <span class='num'>2.5 倍</span>，股數稀釋較少。</li>
+<li><strong class='leadin'>判決，對 ADI 輸：</strong>MACOM 研發占比較高，但金額只有 ADI 的七分之一，自由現金流率和股數也輸。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用：誰比較會用錢？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>MACOM 的經營風險比 Semtech 低，但股東拿不到現金回饋，只能靠股價。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>MACOM 團隊穩、錢留在公司：</strong>第一階段講過，執行長 Daly 做了七年半，沒有買回、沒有配息，錢留著研發、擴產和找併購。</li>
+<li><strong class='leadin'>Semtech 換過執行長、還在收拾大併購：</strong>執行長 Hong Hou 2024 年 6 月上任，約兩年半，前任因和董事會合作方式不合離職。2023 年 1 月它花約 <span class='num'>12 億美元</span>買下 Sierra Wireless，現在把其中的行動通訊模組業務以 <span class='num'>6,200 萬美元</span>賣給台灣的仁寶。股東告它對 CopperEdge 的說法誤導，2026 年 10 月達成和解原則，公司說大部分由保險付。</li>
+<li><strong class='leadin'>ADI 執行長在位久、用錢紀律看得到：</strong>執行長 Roche 1988 年進 ADI，2013 年當執行長，在位約 13 年；接班計畫寫在股東會資料（委託書）裡，這次沒讀，未查。2026 年度 ADI 配息加買回約等於全年自由現金流，另外花約 <span class='num'>15.4 億美元</span>現金買下電源晶片公司 Empower Semiconductor（2026-07-07 完成）；2026-11-03 又完成買下 AI 微控制器公司 Alif，先付 <span class='num'>13.5 億美元</span>現金，達標再付最多 <span class='num'>2 億</span>。過去一年 Roche 賣了約 <span class='num'>6,700 萬美元</span>股票。</li>
+<li><strong class='leadin'>判決，對 Semtech 贏：</strong>MACOM 團隊和策略七年沒大變，Semtech 還在處理上一個大併購留下的債和官司。</li>
+<li><strong class='leadin'>判決，對 ADI 輸：</strong>ADI 把現金幾乎全數還給股東，紀律有紀錄可查；MACOM 不還，錢花得好不好要看之後的併購。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>總分：</strong>對 Semtech 二勝二平二輸，贏財務、經營，平產品、賺錢能力，輸客戶與搶單、成長。對 ADI 零勝三平三輸，平產品、客戶、成長，輸賺錢能力、財務、經營用錢。</li>
+<li><strong class='leadin'>贏在哪兩點：</strong>財務上 MACOM 有淨現金、Semtech 有淨負債；團隊上 Semtech 兩年半前才換執行長。</li>
+<li><strong class='leadin'>輸在哪兩點：</strong>資料中心的成長和市占證據輸 Semtech；利潤率和規模輸 ADI。</li>
+<li><strong class='leadin'>總評：</strong>MACOM 體質健康，但兩個戰場都不是最強，強項是三塊生意互相分散風險，不是哪一塊稱王。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（用的人越多越好用）：</strong>晶片零件不太靠這個，買的人多不會讓零件更好用。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>MACOM 弱、Semtech 弱、ADI 弱：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>MACOM 中：</strong>國防有延續生產訂單（同一型號多年續訂）和認證工廠，但資料中心每代重搶。</li>
+<li><strong class='leadin'>Semtech 中：</strong>說好幾家模組廠只用它一家，屬公司說法。</li>
+<li><strong class='leadin'>ADI 中：</strong>前面六題沒有綁客戶的直接證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>ADI 強：</strong>營收是 MACOM 的 <span class='num'>11.4 倍</span>、研發 <span class='num'>7.3 倍</span>。</li>
+<li><strong class='leadin'>MACOM 中、Semtech 中：</strong>兩家規模相近。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>MACOM 中：</strong>國防認證是第三方給的，但資料中心沒有同等級的護城河。</li>
+<li><strong class='leadin'>Semtech 中：</strong>有 ECOC 獎項，但市占是自估。</li>
+<li><strong class='leadin'>ADI 中：</strong>2018 年告 MACOM 兩個月就撤告，前面六題沒有用專利擋住對手的事實。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>不該比 Semtech 低：</strong>財務和經營穩定贏 Semtech。利潤率不算理由：MACOM 整家營業利益率目前較高，但 Semtech 扣掉要賣的模組業務後，毛利率已比 MACOM 高。</li>
+<li><strong class='leadin'>不該比 ADI 高：</strong>利潤率、規模、還錢給股東都輸 ADI，MACOM 的護城河最多判中。</li>
+<li><strong class='leadin'>要打折的：</strong>資料中心市占沒有數字撐，Semtech 證明了這塊每代會重新分配，第四階段算資料中心成長時，不該直接拿公司說的 <span class='num'>80%</span> 當底。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>一是 Semtech 買了雷射公司、要做光偵測器，MACOM 資料中心成長最靠的產品兩三年內有新對手；二是 Semtech 11/23、ADI 11/24 公布財報後，11/24 兩家各跌約 <span class='num'>17%</span>，MACOM 同一天也大跌，股價和同業連動很高，原因第三階段再查。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Semtech 的 1.6T 市占和光偵測器進度：</strong>看它說的五成有沒有第三方數字、光偵測器有沒有出貨，2027 年 3 月中財報揭曉。</li>
+<li><strong class='leadin'>NXP 退出後 MACOM 電信有沒有接到單：</strong>看電信營收有沒有比上一季明顯多，2027 年 1 月底前後財報揭曉。</li>
+<li><strong class='leadin'>ADI 資料中心第一次單獨公布：</strong>看它多大、長多快，判斷算不算 MACOM 資料中心對手，2027 年 2 月中財報揭曉。</li>
+<li><strong class='leadin'>Skyworks 買下 Qorvo 後的國防射頻動作：</strong>看它整合後有沒有搶 MACOM 的國防訂單，2027 年 2 月初 Skyworks 第一次合併財報揭曉。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到：</strong>MACOM 是少數同時有資料中心光元件、國防射頻和自家化合物半導體工廠的公司，手上有淨現金。NXP 退場讓電信少一個對手，Semtech 整家營業利益率目前也還比 MACOM 低。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到：</strong>資料中心最大對手 Semtech 拿得出五成市占、年增 <span class='num'>158%</span> 和下一年訂單覆蓋率，MACOM 沒有任何市占數字，Semtech 還要進攻光偵測器。國防那邊，ADI 利潤率高 9 到 <span class='num'>14 個百分點</span>，研發是 <span class='num'>7.3 倍</span>。</p>
+<p class='body-para'>真正的分歧是 1.6T 這一代的 TIA 和光偵測器訂單最後分給誰。第一個答案在 MACOM 2027 年 1 月底前後的財報，看資料中心有沒有照「年增約 <span class='num'>80%</span>」走；第二個是 Semtech 3 月中的財報，看 1.6T 市占有沒有過五成。</p>
+<p class='body-para'>想看 MACOM 最新一季財報、財報後股價為什麼大起大落，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、明年的數字被墊高多少，還剩多少空間？</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、利潤率快衝到四成，接下來的順風還剩多…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、2028 年的牌，問答裡翻開了幾張？</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>MTSI 快速看懂　第3階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：MTSI_快速看懂_第3階段_2026-12-12.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-12 台北，股價用 2026-12-11 美東下午 2:38 盤中 229.89 美元）</li><li>財年對照：MACOM 的財年從 10 月初到隔年 9 月底，這次用的最新一季是 2026 年度第四季（2026 年 7 月 4 日到 10 月 2 日）。</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這季沒有改壞我對 MACOM 的看法，反而把 2027 年度的數字墊高了。財報當天跌 <span class='num'>18%</span>，晶片股也跌 <span class='num'>12%</span>，之後 MACOM 比晶片股撐得住。好的是資料中心成長的基本情境從五成拉到八成，每股盈餘預估從 8.49 調到 <span class='num'>9.80 美元</span>。普通的是設備支出比 8 月說的多很多，稅率也要升。壞的是 2028 年的需求還是沒答案。下一階段算合理價時，可以用調高後的預估，但不該因此給更高的本益比。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>財報打敗預期、下一季財測也比市場預期高，股價當天卻跌 <span class='num'>18%</span>，市場在怕什麼？從之後一個多月看，市場怕的是整個 AI 晶片股，財報本身看不出壞消息：財報當天晶片股一起崩，之後 MACOM 還比晶片股撐得住。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>財報本身不差：</strong>MACOM（美國做類比晶片和光通訊晶片的公司）在 2026-11-05 美東開盤前公布 2026 年度第四季財報。營收 <span class='num'>4.248 億美元</span>、調整後每股盈餘 <span class='num'>2.09 美元</span>，都比財報前分析師預期的 <span class='num'>4.2035 億</span>、<span class='num'>2.00 美元</span>高。下一季營收財測中間值 <span class='num'>4.55 億</span>，也比財報前預期的 <span class='num'>4.311 億</span>高 <span class='num'>5.5%</span>。</li>
+<li><strong class='leadin'>財報當天比晶片股多跌 <span class='num'>6 個百分點</span>：</strong>股價收盤跌 <span class='num'>18.35%</span>。費城半導體指數是美國主要晶片股合成的指數，用來看晶片股整體漲跌，它同一天跌 <span class='num'>12.25%</span>，標普 500 跌 <span class='num'>4.36%</span>。媒體說，期中選舉時各地和資料中心有關的地方投票，41 件有 40 件結果不利開發（例如否決、暫緩或加審查），市場怕資料中心蓋得慢。MACOM 多跌的 <span class='num'>6 個百分點</span>，查了公司當天的新聞稿和申報（只有財報）、媒體報導（只講整個類股），查不到原因。</li>
+<li><strong class='leadin'>到今天反而跑贏晶片股：</strong>從財報前一天收盤 <span class='num'>233.13 美元</span>，到 12/11 美東下午 2:38 盤中 <span class='num'>229.89 美元</span>，MACOM 跌 <span class='num'>1.4%</span>。同一時刻，費城半導體指數比財報前跌 <span class='num'>10.7%</span>，標普 500 跌 <span class='num'>7.8%</span>。這段期間股價常常一天漲跌 <span class='num'>5%</span> 以上，公司沒有營運消息，只有一則州議會頒獎的新聞稿。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、明年的數字被墊高多少，還剩多少空間？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>2027 年度（2026 年 10 月到 2027 年 9 月）的成長被調高了。分析師的營收預估只比公司說法加起來的下限高一點，再往上要靠 2027 年度營收 <span class='num'>20 億美元</span>，而公司自己說這個數字「還早」。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>資料中心從五成拉到八成：</strong>執行長在 2026 年 8 月法說會說，2027 年度資料中心營收的基本情境（公司覺得最可能的情況）是年增約五成；11 月改說約八成，理由是訂單和創新高的訂單餘額。訂單餘額是已經接單、還沒出貨的金額。但年報說，客戶下單習慣和交期差很多，訂單餘額不一定能準確預測營收，公司也沒公布金額。</li>
+<li><strong class='leadin'>三個說法加起來至少約 <span class='num'>19.1 億美元</span>：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>資料中心：</strong>2026 年度 <span class='num'>5.10 億</span>，公司說年增八成。</li>
+<li><strong class='leadin'>工業與國防：</strong>2026 年度 <span class='num'>5.36 億</span>，公司說成長三成以上。</li>
+<li><strong class='leadin'>電信：</strong>2026 年度 <span class='num'>2.82 億</span>，公司說超過 <span class='num'>3 億</span>。</li>
+</ul>
+</ul>
+<p class='lead-para'>這幾個多是「超過」的目標，加起來是下限，不是上限。電信若照公司說的「一成出頭」用 <span class='num'>11%</span> 試算，加總約 <span class='num'>19.3 億</span>；這是我自己的試算，不是公司給的上限。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>分析師預估只比公司說法的下限高一點：</strong>共識是多位分析師預估的平均。2027 年度每股盈餘共識從財報前（約 2026 年 10 月中）的 <span class='num'>8.49 美元</span>，調到 12 月 10 日的 <span class='num'>9.80 美元</span>，多 <span class='num'>15.4%</span>。營收共識 <span class='num'>19.4 億</span>，比公司說法加起來的下限 <span class='num'>19.1 億</span>多約 <span class='num'>1.3%</span>。公司說法多是「超過」，所以共識沒有假設公司要大幅超標。被問到 <span class='num'>20 億</span>是不是基本情境，執行長說正努力往那裡爬，但還早、有風險。</li>
+<li><strong class='leadin'>訂單比值下降，訂單金額還在長：</strong>訂單出貨比是這季接到的訂單除以出貨金額，大於 1 代表接單比出貨多。它從第三季的 1.6 降到第四季的 1.4。但營收從第三季 <span class='num'>3.42 億</span>長到第四季 <span class='num'>4.25 億</span>，照比值粗算，第四季訂單約 <span class='num'>5.95 億</span>，比第三季約 <span class='num'>5.48 億</span>多約 <span class='num'>9%</span>。比值只到小數一位，這只是大概。訂單出貨比為什麼降、訂單餘額多大，分析師都沒問。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、利潤率快衝到四成，接下來的順風還剩多少？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>這季賺錢能力跳了一大階，但接下來的順風會變小：調整後毛利率爬得慢，稅率變高會吃掉一點淨利，設備支出變多會吃掉一點現金。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>費用長得比營收慢很多：</strong>調整後是公司把股票報酬、併購攤銷等費用排除不算的數字，所以比帳面數字好看。股票報酬是用股票當薪水，大多不花現金但會稀釋股東（少部分海外員工的股票單位到期改發現金）；併購攤銷是買公司時買到的技術、客戶關係分年攤成的費用。營業利益率是營收扣掉成本和營業費用後，每 100 元剩多少，這裡用調整後的。調整後營業利益率從去年同季 <span class='num'>25.6%</span> 跳到這季 <span class='num'>38.2%</span>，原因是調整後營業費用只年增 <span class='num'>19.4%</span>，營收卻年增 <span class='num'>62.7%</span>。財務長說，2027 年度會超過四成。</li>
+<li><strong class='leadin'>毛利率往上爬的速度要放慢：</strong>毛利率是營收扣掉直接成本後剩幾成。2026 年度第二到第四季，調整後毛利率每季多 0.9 到 <span class='num'>1.6 個百分點</span>，第四季到 <span class='num'>61.3%</span>。下一季財測是 <span class='num'>62%</span> 到 <span class='num'>63%</span>，又跳一階；但財務長說，整個 2027 年度每季多 0.25 到 <span class='num'>0.5 個百分點</span>比較合理。</li>
+<li><strong class='leadin'>稅率從 <span class='num'>3%</span> 升到 <span class='num'>6%</span>：</strong>公司說原因是獲利變多，加上持續用掉以前虧損和研發留下、可以少繳稅的額度。公司沒說額度快用完：年底還剩 <span class='num'>1.20 億</span>，其中一部分沒有到期日。這類額度記在帳上的遞延所得稅資產，一年從 <span class='num'>2.08 億</span>降到 <span class='num'>1.82 億</span>；年報沒拆出這一季用掉多少。換成 <span class='num'>6%</span> 稅率試算，這季調整後淨利少約 <span class='num'>3%</span>。</li>
+<li><strong class='leadin'>設備支出比 8 月說的多很多：</strong>資本支出是買廠房設備的錢。執行長 8 月說 2027 年度會和今年差不多，約 6,000 萬；11 月改估 <span class='num'>1.0 億</span>到 <span class='num'>1.1 億</span>，約六成投到自己的三座晶圓廠。這比 2026 年度實際的 6,440 萬多 <span class='num'>55%</span> 到 <span class='num'>71%</span>。美國晶片法案最多補助 7,000 萬，執行長說簽了能省下設備支出；8 月他還說合約有些條件不能接受，11 月改說大概再一到兩季簽正式協議。</li>
+<li><strong class='leadin'>現金很好，但股票報酬吃掉三成：</strong>自由現金流是營業現金流減資本支出，也就是本業真的留下的現金。2026 年度 <span class='num'>2.93 億</span>、第四季 <span class='num'>1.38 億</span>。股票報酬 2026 年度 8,780 萬，把它當成本從自由現金流減掉，剩 <span class='num'>2.05 億</span>，少三成；第四季股票報酬比去年同季多 <span class='num'>32%</span>。另外，員工領到股票時，公司先扣下一部分股票、改用現金替員工繳稅，付了 5,690 萬；這筆不在 <span class='num'>2.93 億</span>裡，再減一次剩 <span class='num'>2.36 億</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、2028 年的牌，問答裡翻開了幾張？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>沒翻開。分析師最想知道 2028 年，公司只給個人看法和「客戶的事不方便說」。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第一題就問 2028：</strong>一位分析師說，投資人對 2027 年資料中心放心，但不確定 2028 年資料中心會不會照計畫蓋滿。執行長說公司在做 2027 到 2029 年要用的產品，又說他個人認為選舉結果不一定會打亂這個產業未來五年的工作。這是個人看法，沒有數字，也沒有客戶說法。</li>
+<li><strong class='leadin'>近封裝光學不給客戶和時程：</strong>資料中心的交換器晶片負責在伺服器之間轉送資料，現在多半透過插在機器外面、可以拔插的光模組把電訊號轉成光。近封裝光學（NPO）是把光元件搬到交換器晶片旁邊，比較省電，MACOM 說這是下一個大機會。分析師問拿到哪些案子，執行長說客戶的事不方便講；營收從 2027 年度還是 2028 年度開始，還要再看。</li>
+<li><strong class='leadin'>矽鍺產能要先簽確定承諾：</strong>MACOM 自己有三座晶圓廠，但矽鍺（SiGe，比一般矽更快的晶片材料）高速晶片要靠外部代工廠做。執行長說代工廠要的是確定的承諾，不是照預測下單，MACOM 會積極簽約確保產能。年報列的採購承諾是 <span class='num'>3.29 億</span>，<span class='num'>3.02 億</span>一年內到期，部分可以取消；新簽的承諾在需求放慢時要付多少，公司沒說。</li>
+<li><strong class='leadin'>該問卻沒人問：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>中國：</strong>賣給中國客戶的營收占 2026 年度 <span class='num'>37.7%</span>。美國有一條新規則，要把出口限制擴大到黑名單企業持股五成以上的子公司，這條規則暫停到 2027-01-10，到期沒延長，這些子公司也要受出口限制。</li>
+<li><strong class='leadin'>鎵：</strong>MACOM 的晶片會用到鎵。中國對美國出口鎵、鍺的禁令，暫停到 2027-01-27，到期沒延長，禁令就恢復。</li>
+<li><strong class='leadin'>經銷商：</strong>兩家經銷商合占營收 <span class='num'>34.6%</span>，生意集中在少數通路。</li>
+</ul>
+</ul>
+<p class='lead-para'>這些問答裡都沒人問。</p>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <p class='lead-para'><strong class='leadin'>（第四階段要算合理價：</strong>用本益比，也就是股價除以每股盈餘來估。分母是未來的每股盈餘預估，中樞是覺得合理的本益比。）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母：</strong>2027 年度每股盈餘共識 <span class='num'>9.80 美元</span>、營收 <span class='num'>19.4 億</span>（12/10），營收只比公司說法加起來的下限 <span class='num'>19.1 億</span>高約 <span class='num'>1.3%</span>（第 1 題）。下一季每股盈餘共識 2.25 到 <span class='num'>2.30 美元</span>（12/10 到 12/11），和公司財測中間值差不到 <span class='num'>3%</span>。</li>
+<li><strong class='leadin'>合理本益比往低調的候選理由：</strong>調整後每股盈餘有低稅率幫忙，稅率要升到 <span class='num'>6%</span>；扣掉股票報酬的自由現金流少三成；設備支出比 8 月說的多；2028 年以後沒證據（第 2、3 題）。</li>
+<li><strong class='leadin'>合理本益比往高調的候選理由：</strong>訂單金額還在長、訂單餘額創新高；下一季營收財測比財報前預期高 <span class='num'>5.5%</span>（開頭段、第 1 題）。</li>
+<li><strong class='leadin'>風險：</strong>股價跟著晶片股大起大落；矽鍺產能要簽確定承諾；兩個和中國有關的限制暫停期 1/10、1/27 到期（開頭段、第 3 題）。</li>
+<li><strong class='leadin'>現金、借款和股數：</strong>財報後沒發債、沒增資。實際流通股 <span class='num'>7,679 萬股</span>（2026-11-10）；下一季財測用的稀釋股數 7,900 萬，是把員工股票和可轉債可能換出的股都算進去。2029 年到期的可轉債（可以照約定價格換成股票的公司債）本金 <span class='num'>3.44 億</span>，約定價格是每股 <span class='num'>174.03 美元</span>。股價夠高，持有人到 2027-01-01 前都可以要求轉換；公司要先付現金本金，超過的部分可以付股票，照 <span class='num'>229.89 美元</span>算約 <span class='num'>48 萬股</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <p class='lead-para'>（2027 年度第一季，2026 年 10 月到 2027 年 1 月 1 日；公司還沒公布財報日，預估 2027 年 2 月初）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收和獲利：</strong>營收低於 <span class='num'>4.55 億</span>、調整後每股盈餘低於 <span class='num'>2.25 美元</span>，就是沒達公司財測中間值；營收低於 <span class='num'>4.50 億</span>是沒達財測下限。</li>
+<li><strong class='leadin'>資料中心：</strong>第四季資料中心營收 <span class='num'>1.88 億</span>，公司說下一季季增約 <span class='num'>15%</span>，照這個粗算約 <span class='num'>2.16 億</span>；低於這個數，代表八成成長的第一季就落後。</li>
+<li><strong class='leadin'>下一季財測：</strong>第二季營收財測如果和第一季財測中間值一樣約 <span class='num'>4.55 億</span>或更低，就是第四階段自訂的最傷情境；<span class='num'>5 億</span>以上是最好情境（照 2027 年度 <span class='num'>20 億</span>倒算，後三季平均要 <span class='num'>5.15 億</span>）。</li>
+<li><strong class='leadin'>毛利率：</strong>調整後毛利率低於 <span class='num'>62%</span>，就是沒達財測下限。</li>
+<li><strong class='leadin'>訂單出貨比：</strong>低於 1，代表接單比出貨少，八成成長的燃料變少。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>財報當天大跌，晶片股同一天也大跌；一個多月後，MACOM 比晶片股撐得住，財報本身看不出壞消息。看多的人會說：資料中心基本情境拉到八成，訂單還在長，利潤率四成在望，分析師把 2027 年度每股盈餘預估調高 <span class='num'>15%</span>。看空的人會說：稅率要升，設備支出比 8 月說的多，第四季股票報酬比去年同季多三成，2028 年問了也沒答案。真正的分歧在於：你相信 2027 年的八成成長會延續到 2028 年，還是覺得 2027 年就是這一波的高點。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、獲利已經在高峰，還是公司真的變大了？</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>MTSI 快速看懂　重算合理價：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：MTSI_快速看懂_重算合理價_2026-12-13.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-13 台北，股價用 2026-12-11 美東收盤 228.48 美元）</li><li>財年對照：MACOM 的財年從 10 月初到隔年 9 月底，這次用的最新一季是 2026 年度第四季（2026 年 7 月 4 日到 10 月 2 日）；ADI 財年從 11 月到隔年 10 月底，最新一季晚約一個月；Semtech 財年從 2 月到隔年 1 月底，最新一季到 2026 年 10 月 25 日，晚約三週。</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>MACOM 現在 <span class='num'>228.48 美元</span>，在過熱區，比合理中樞 167.12 高 <span class='num'>37%</span>。新三區是便宜低於 141.99、合理 141.99 到不到 200.54、過熱 200.54 以上，比 12 月 1 日那版低一成二到一成五。主因是新規則：MACOM 的獲利只扣 <span class='num'>6%</span> 稅，借對手 ADI 的倍數前，要先換成 MACOM 自己的長期稅率 <span class='num'>18.5%</span>。撐住價格的是分析師把明年獲利預估調高 <span class='num'>15%</span>。三區的前提是 ADI 的倍數換算後是 <span class='num'>17.52 倍</span>。目標價換算 <span class='num'>26.26 倍</span>，比中樞高五成：如果市場的看法對，三區偏低。這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>和 12 月 1 日那版比，現價從合理偏貴換到過熱區。便宜線從 162.18 降到 <span class='num'>141.99 美元</span>，降 <span class='num'>12.4%</span>。合理中樞從 197.48 降到 167.12，降 <span class='num'>15.4%</span>。過熱線從 236.60 降到 200.54，降 <span class='num'>15.2%</span>。股價兩週漲 <span class='num'>9%</span>，合理價卻降了一成多，問題出在一件事：MACOM（美國做類比和光通訊晶片的公司）現在只繳很少的稅，拿它跟對手比倍數時，該不該先把稅換回它長期會繳的水準？</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>股價和市值：</strong>2026-12-11 美東收盤 <span class='num'>228.48 美元</span>，當天漲 <span class='num'>5.1%</span>，市值約 <span class='num'>175 億美元</span>。</li>
+<li><strong class='leadin'>兩週跟著晶片股上下跳：</strong>從 11/27 收盤 209.55 起漲了 <span class='num'>9.0%</span>。中間六天漲跌超過 <span class='num'>5%</span>，都和費城半導體指數（美國主要晶片股合成的指數）同一天同方向。公司沒有新聞稿，除了 11/30 一份內部人申報也沒有新申報。</li>
+<li><strong class='leadin'>12/10 跌 <span class='num'>5.2%</span>：</strong>前一天聯準會升息，當天公布的通膨仍偏高；輝達投資的資料中心公司 Nscale 前一晚（美東 12/9）宣布一個資料中心暫停施工去找錢。晶片股同天跌 <span class='num'>4.7%</span>，隔天一起反彈。</li>
+<li><strong class='leadin'>離高點：</strong>2026-05-26 收盤新高 <span class='num'>409.68 美元</span>，現價還低 <span class='num'>44%</span>，落在過熱區。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>228.48 美元</span>在過熱區。它比合理中樞 167.12 高 <span class='num'>36.7%</span>，比過熱線 200.54 高 <span class='num'>13.9%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>141.99 美元</span>（不到 <span class='num'>14.88 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong>141.99 到不到 <span class='num'>167.12 美元</span>（<span class='num'>14.88 倍</span>到不到 <span class='num'>17.52 倍</span>）</li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>167.12 美元</span>（<span class='num'>17.52 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong>167.12 到不到 <span class='num'>200.54 美元</span>（<span class='num'>17.52 倍</span>到不到 <span class='num'>21.02 倍</span>）</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>200.54 美元</span>以上（<span class='num'>21.02 倍</span>以上）</li>
+<li><strong class='leadin'>用哪把尺：</strong>MACOM（類比和光通訊晶片公司）穩定賺錢，用未來十二個月預估本益比。本益比是股價除以每股一年賺多少，代表要幾年獲利才回本；未來十二個月是還沒公布的下四季，也就是 2027 年度（2026 年 10 月 3 日到 2027 年 10 月 1 日，第一季到 2027 年 1 月 1 日才結束）。每股盈餘用分析師預估的平均，叫「共識」，下面叫它「分母」。這裡用調整後每股盈餘，公司把股票報酬（用股票當薪水，大多不花現金但會稀釋股東）、併購攤銷排除不算。</li>
+<li><strong class='leadin'>現價幾倍：</strong>分母 <span class='num'>9.54 美元</span>，現價 <span class='num'>23.95 倍</span>。分母照規定的拼法算出來和上一版一樣。</li>
+<li><strong class='leadin'>自己的中位數：</strong>過去五個年度年底，市場給的同一種倍數中位數是 <span class='num'>32.49 倍</span>，照它算是 <span class='num'>309.95 美元</span>。</li>
+<li><strong class='leadin'>中樞為什麼便宜很多：</strong>直接對手 ADI（Analog Devices，類比晶片大廠）只有 <span class='num'>20.20 倍</span>，第二階段說 MACOM 利潤率、規模都輸 ADI，倍數不該比它高。但 MACOM 的調整後獲利只扣 <span class='num'>6%</span> 稅（主要靠以前留下的抵稅資產，公司說 2027 年度才從 <span class='num'>3%</span> 升到 <span class='num'>6%</span>）；規則要先把 MACOM 換成它自己長期會繳的稅率再比。年報顯示 MACOM 九成五的稅前獲利在美國，聯邦抵稅虧損只剩 4,520 萬，長期稅率取 <span class='num'>18.5%</span>（2026 年度帳面有效稅率 <span class='num'>14.0%</span>，加回隨股價變動的股票報酬稅務利益 <span class='num'>4.5 個百分點</span>）。ADI 的倍數乘 0.815 ÷ 0.94，等於打八七折，<span class='num'>17.52 倍</span>。</li>
+<li><strong class='leadin'>換法照 12/13 改過的規則：</strong>用 MACOM 自己的長期稅率，不用 ADI 的約 <span class='num'>13%</span>，因為 ADI 稅繳得少是 ADI 自己的優點。對照：長期稅率當成 <span class='num'>21%</span>，中樞 <span class='num'>161.99 美元</span>；當成和 ADI 一樣 <span class='num'>13%</span>，中樞 <span class='num'>178.39 美元</span>；舊規則字面打七九折，<span class='num'>152.27 美元</span>。</li>
+<li><strong class='leadin'>股票報酬口徑不同：</strong>ADI 的調整後獲利把股票報酬算成本，MACOM 不算。照 ADI 的算法，中樞再低 <span class='num'>11.9%</span>，變 <span class='num'>147.17 美元</span>。</li>
+<li><strong class='leadin'>便宜線和過熱線：</strong>便宜線用資料中心光通訊晶片的正面對手 Semtech，它的倍數同樣乘 0.815 ÷ 0.94，等於 <span class='num'>14.88 倍</span>，等於成長只拿到對手的價錢。過熱線是中樞再多兩成，<span class='num'>21.02 倍</span>，已比 ADI 沒換稅率的 <span class='num'>20.20 倍</span>還貴。</li>
+<li><strong class='leadin'>其他算法：</strong>股票報酬占營收 <span class='num'>6.6%</span>，扣掉後現價 <span class='num'>27.20 倍</span>。看盤網站寫的帳面本益比約 <span class='num'>53 倍</span>，含一筆約 <span class='num'>6,100 萬美元</span>的 IQE（MACOM 入股的英國磊晶片公司）投資評價利益，扣掉它（連同對應的稅 1,378 萬）後約 <span class='num'>61.7 倍</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、獲利已經在高峰，還是公司真的變大了？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>如果把 MACOM 當成獲利衝到高峰的景氣循環股（跟著晶片景氣大起大落的股票），現價貴到 <span class='num'>81 倍</span>；但公司這幾年營收翻倍，這組只當警告。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>像高峰：</strong>分母 <span class='num'>9.54 美元</span>，是近五年調整後每股盈餘中位數 <span class='num'>2.82 美元</span>的 <span class='num'>3.4 倍</span>。</li>
+<li><strong class='leadin'>分析師不覺得會掉：</strong>2028 年度（2027 年 10 月到 2028 年 9 月）每股盈餘共識 <span class='num'>11.52 美元</span>，比 2027 年度再多 <span class='num'>17.6%</span>。</li>
+<li><strong class='leadin'>換分母：</strong>倍數不變、分母改用 <span class='num'>2.82 美元</span>，中樞只剩 <span class='num'>49.40 美元</span>，現價落在過熱區。</li>
+<li><strong class='leadin'>為什麼只當警告：</strong>營收從 2022 年度 <span class='num'>6.75 億美元</span>長到 2026 年度 <span class='num'>13.28 億</span>，用小時候的獲利當分母會壓得太低。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價要成立，得比分析師最樂觀的預估還好；往下的路比往上短。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>照中樞 <span class='num'>17.52 倍</span>，未來十二個月每股盈餘要 <span class='num'>13.04 美元</span>，比分析師最樂觀的 2027 年度預估 10.81 還高 <span class='num'>20.7%</span>，也高於 2028 年度最高預估 12.37。</li>
+<li><strong class='leadin'>換個說法：</strong>一年後市場還要用 <span class='num'>19.84 倍</span>買 2028 年度共識 <span class='num'>11.52 美元</span>，比中樞多付 <span class='num'>13.2%</span>。</li>
+<li><strong class='leadin'>目標價換算：</strong>目標價中位數 <span class='num'>302.5 美元</span>，除以一年後四季（2028 年度）的預估是 <span class='num'>26.26 倍</span>，比中樞高 <span class='num'>49.9%</span>。等於假設市場不扣暫時的低稅，還比 ADI 多付三成。</li>
+<li><strong class='leadin'>最傷情境：</strong>2 月初第一季財報時，公司會給第二季（到 2027 年 3 月）營收預測，分析師平均預估 <span class='num'>4.72 億美元</span>。預測只有 <span class='num'>4.55 億</span>或更低，代表高成長開始鬆動。分母掉到約 <span class='num'>9.00 美元</span>，倍數往 Semtech 換算後的 <span class='num'>14.88 倍</span>靠，股價約 <span class='num'>133.95 美元</span>，跌 <span class='num'>41.4%</span>，比新便宜線 133.96 低 <span class='num'>0.01 美元</span>，落在便宜區上緣。</li>
+<li><strong class='leadin'>最好情境：</strong>第二季營收預測 <span class='num'>5 億美元</span>以上（我自訂的門檻；公司只把 2027 年度 <span class='num'>20 億</span>當努力目標）。分母往最樂觀的 <span class='num'>10.81 美元</span>走，倍數回到自己五年中位數 <span class='num'>32.49 倍</span>，股價約 <span class='num'>351.22 美元</span>，漲 <span class='num'>53.7%</span>。</li>
+<li><strong class='leadin'>三個幅度：</strong>現價走到中樞 −<span class='num'>26.9%</span>、最傷 −<span class='num'>41.4%</span>、最好 <span class='num'>+53.7%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>12/14：</strong>美國眾院再審國防授權法（國防部年度政策法案），2027-01-03 前沒過就重來；MACOM 工業與國防業務約占營收四成，公司沒算過影響。</li>
+<li><strong class='leadin'>1/10、1/27：</strong>美國擴大出口限制的新規則、中國對美禁出口鎵（MACOM 晶片用的原料）的命令，兩個暫停期到期。</li>
+<li><strong class='leadin'>2/3 到 2/4 前後（估）：</strong>MACOM 第一季財報。第二季營收預測 <span class='num'>4.55 億美元</span>或更低是最傷情境，<span class='num'>5 億</span>以上是最好情境；第一季調整後每股盈餘低於 <span class='num'>2.25 美元</span>就是沒達公司預測中間值。</li>
+<li><strong class='leadin'>2/16 到 2/17 前後（估）：</strong>ADI 財報，第一次單獨公布資料中心營收。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>MACOM 只繳很少的稅，跟對手比時該不該扣回來？照規則要換成它長期會繳的稅率，換完現價就從合理偏貴變過熱。看多的人說：2027 年度每股盈餘預估從 8.49 調到 9.80，現價 <span class='num'>23.95 倍</span>，比自己五年中位數 <span class='num'>32.49 倍</span>低很多。看空的人說：低稅主要靠以前留下的抵稅資產，換成長期稅率 <span class='num'>18.5%</span>，現價比中樞貴近四成；最傷情境 −<span class='num'>41.4%</span>。真正的分歧有兩個：市場會不會一直把低稅當永久，以及資料中心的高成長能不能延續到 2028 年。第一個答案在 2 月初的第一季財報：第二季營收預測有沒有站上 <span class='num'>4.72 億美元</span>，公司有沒有說稅率之後怎麼走。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>MTSI 快速看懂：追蹤清單（共 9 項）</h1>
+        <div class="source-chip">來源：MTSI_快速看懂追蹤清單_2026-12-01.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">產品競爭</span>
+              <h2>1. Semtech 搶 1.6T 光接收放大晶片市占、跨進光偵測器</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-01；疑問檔第 16 題併入 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Semtech 說 800G TIA 市占兩年從約 <span class='num'>18%</span> 拉到五成以上、1.6T 目標五成，並買下雷射公司 HieFo、要做 MACOM 最賺錢的光偵測器；下一次驗證是 Semtech 2027 年 3 月中公布的財報。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>MACOM 資料中心業務（光偵測器、TIA、雷射驅動晶片）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第二動競爭與產品；資料中心成長率該不該打折）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">客戶轉單</span>
+              <h2>2. NXP 退出射頻功率後，MACOM 電信能不能接到單</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-01；疑問檔第 18 題併入 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>NXP 2025-12 宣布退出 5G 基地台功率放大器，最後下單 2026-09-30、最後交貨 2027-09-30；要看 MACOM 電信營收與法說會有沒有提到接手客戶。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>MACOM 電信業務（5G 基地台射頻功率晶片）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第一動營收、客戶得失）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">同業對照</span>
+              <h2>3. ADI 從 2027 年度第一季起把資料中心獨立公布</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-01；疑問檔第 19 題併入 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>ADI 說新年度起資料中心單獨列為終端市場，第一次看得到數字是 ADI 2027 年 2 月中的財報（約 2027-02-17）；可拿來比 MACOM 資料中心成長與利潤。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>MACOM 資料中心與工業國防業務的對手比較</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第二動競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">核心成長</span>
+              <h2>4. 資料中心 2027 年度八成成長能不能兌現</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-01</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>公司把 2027 年度資料中心基本情境從年增五成拉到八成，下一季財測資料中心季增約 <span class='num'>15%</span>（自算約 <span class='num'>2.16 億</span>）；第一次驗證是 2027 年 2 月初（GNG、BestStocks 估 2/3 到 2/4，公司未公布）的第一季財報，也要看訂單出貨比（第四季 1.4）。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>MACOM 資料中心業務（1.6T、3.2T 光模組晶片）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第一動營收；第四階段分母）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">政府補助</span>
+              <h2>5. 美國晶片法案補助簽正式協議</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-01；疑問檔第 12 題併入 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>最多 <span class='num'>7,000 萬美元</span>直接補助，用在 Lowell 和 RTP 兩座廠；執行長 2026-11-05 說大概再一到兩季簽正式協議，2027 年度資本支出估 <span class='num'>1.0 億</span>到 <span class='num'>1.1 億</span>。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>MACOM 晶圓廠擴產與資本支出</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第四動融資與資本支出）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">監管／原料風險</span>
+              <h2>6. 中國相關兩個暫停令到期</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段重寫 2026-12-12（疑問檔第 13 題併入）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>美國把出口限制擴及被列名企業持股 <span class='num'>50%</span> 以上關聯公司的新規則，暫停到 2027-01-10（原有限制照舊）；中國對美國鎵、鍺出口禁令暫停 2027-01-27 到期。MACOM 中國帳單占 2026 年度營收 <span class='num'>37.7%</span>，晶片用鎵，法說會沒人問。2026-12-08 路透社報導中國批准 2023 年以來第一批對美鎵出口（不到 1 公噸）；兩個暫停期都還沒再延長。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>MACOM 中國營收與化合物半導體原料</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第四動監管；第一動營收）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">供應鏈承諾</span>
+              <h2>7. 矽鍺代工產能要簽確定承諾</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-01</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>執行長說外部矽鍺代工廠要確定承諾、MACOM 會積極簽約確保產能；10-K 的採購承諾（2026-10-02）是 <span class='num'>3.29 億</span>，主要是服務與存貨供應、部分可以取消，下一次看 2027 年 2 月第一季 10-Q 的承諾附註有沒有變大。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>MACOM 資料中心晶片供應與採購承諾</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第四動承諾支出；需求放慢時的毛利率風險）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">長期題材</span>
+              <h2>8. 沒給數字的新產品與新市場</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-01</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>近封裝光學（NPO）營收今年度或下年度開始、客戶不講；連續波雷射 2028 年、主動銅線等化器 2027 年度下半年、低軌衛星 2028 年初起約 2,000 萬、光達代工案，公司都只有說法沒數字。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>MACOM 資料中心、工業與國防新產品</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第二動競爭與產品；不算進價格，出現營收數字才算）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">國防預算</span>
+              <h2>9. 2027 年度國防授權法能不能在舊國會結束前通過</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-12-08 眾院公布妥協版 H.R. 11244、參院軍委會另公布協商文字；12/10 眾院程序表決 197 比 224 沒過，參院 12/9 對年底大包法案的載具 H.R. 2913（原是烏克蘭支援法案，大包要裝參院版國防授權法）程序表決 45 比 50 也沒過（2026-12-12 依 ChatGPT 檢查改日期與法案號，出處：參院 12/9 議事紀錄）；眾院規則委員會 12/14 再開會。12/11 參院 82 比 14 通過眾院版短期撥款（H.R. 1520），政府經費延到 2027-03-19，國防經費大致維持 2026 年度水準（Aviation Week 2026-12-12）；國防授權法沒放進去，仍沒過。2027-01-03 舊國會結束前沒過就要重來。公司和分析師都沒算對 MACOM 的影響。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>MACOM 工業與國防業務（約占營收四成）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第四動監管與政府決定；第一動營收）</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>MTSI 快速看懂：待查疑問清單（共 30 題）</h1>
+        <div class="source-chip">來源：MTSI_快速看懂疑問_2026-12-01.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 30 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (30)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">待查項目 (20)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">已結 (10)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【待查項目】 <span class="count-chip">20 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text">3. 2028 年資料中心需求能否延續。執行長給 2027 年度資料中心基本情境年增約 <span class='num'>80%</span>（出處：2026Q4 法說會 2026-11-05 第 9 頁），但沒有 2028 年說法。要查：3.2T、NPO、CW 雷射（目標 2028 年）的客戶驗證進度與量產時間。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>4. 2029 可轉債（本金 344.3 百萬，轉換價 174.03，出處：</strong>10-K 第 93–94 頁）在 2027-01-01 前可轉換。要查：2027 年度第一季有多少被轉換、公司超過本金的部分付現金還是股票。自算現價 224.32 時約多 443.6 千股（1,978.5 ×（1 − 174.03 ÷ 224.32））。下一份 10-Q 揭露轉換金額與結算方式才算解決。 第三階段重寫補（2026-12-12）：10-K（第 94 頁）寫明第四季股價條件成立、到 2027-01-01 可轉換，帳上 340,743 千列短期負債（出處：新聞稿第 10 頁）；照 229.89 算超過本金部分約 481 千股（自算 344,300 × (5.7463 × 229.89 − 1,000) ÷ 229.89 ÷ 1,000）。 重算合理價查（2026-12-13）：EDGAR 到 2026-12-13 最新一份是 11/30 Form 4，沒有新的 10-Q 或 8-K，仍待第一季 10-Q。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21. 訂單餘額多大、訂單出貨比為何下滑：</strong>訂單出貨比 2026 年度第三季 1.6、第四季 1.4（出處：2026Q3 法說會第 4 頁、2026Q4 法說會第 4 頁），當季接單當季出貨占營收 <span class='num'>11%</span> 降到 <span class='num'>7%</span>（同出處）；公司只說訂單餘額創新高、沒給金額，10-K 沒有剩餘履約義務金額。要查：訂單餘額金額或下一季訂單出貨比；公司公布金額，或第一季訂單出貨比回到 1.4 以上才算解決。 第三階段重寫補（2026-12-12）：仍沒揭露，下次看 2027 年 2 月初第一季財報。原第 9 題（未出貨訂單金額）併進本題。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23. 調整後稅率之後怎麼走：</strong>2026 年度 <span class='num'>3%</span>、2027 年度 <span class='num'>6%</span>，公司說原因是獲利成長、持續用掉以前留下的遞延所得稅資產（原文 utilization of our remaining historical deferred tax assets，沒說快用完；2026-12-12 依 ChatGPT 檢查改；出處：2026Q4 新聞稿第 3、5 頁）；這類資產含虧損與扣抵 120,469 千、研發支出資本化 29,068 千等（出處：10-K 第 104 頁）；第四季帳面稅率 <span class='num'>12.6%</span>（自算 20,079 ÷ 159,524，出處：新聞稿第 9 頁）；帳上遞延所得稅資產 182,342 千（一年前 207,999 千，出處：新聞稿第 10 頁）。照 <span class='num'>21%</span> 算第四季每股少約 <span class='num'>0.39 美元</span>（自算：(<span class='num'>21%</span> − <span class='num'>3%</span>) × 168.4 百萬 ÷ 78.257 百萬股）。要查：公司說幾年後回到正常稅率、正常稅率是多少。 第三階段重寫補（2026-12-12）：照公司 2027 年度的 <span class='num'>6%</span> 試算，第四季調整後淨利少 505 萬、約 <span class='num'>3.1%</span>、每股約 0.06（自算：163,333 ÷ 0.97 = 168,385；(<span class='num'>6%</span> − <span class='num'>3%</span>) × 168,385 = 5,052 千；出處：新聞稿第 12 頁）；年報只給年底虧損與抵減額度 120,469 千（一年前 127,854 千，出處：10-K 第 104 頁），沒拆單季用掉多少。 重算合理價補（2026-12-13）：第四階段規則 2026-12-12 起，本股分母沒扣正常稅、借對手倍數時要換成同口徑；這次用 (1 − <span class='num'>21%</span>) ÷ (1 − <span class='num'>6%</span>) = 0.840426 換算 ADI 倍數（自算），中樞從不換算的 192.74 降到 161.99（出處：MTSI_快速看懂_重算合理價_2026-12-13.txt 附 3）。公司若說明正常稅率或抵稅資產還能用幾年，換算可改用實際數；這次查了 2026Q4 新聞稿第 5 頁、10-K 第 104 頁，仍沒給。 同日改：使用者在決策卡選「兩家各用自己稅率」，規則改成對手倍數乘（1 − 對手調整後稅率）÷（1 − 本股稅率）（修改紀錄第二百六十九次）；ADI 0.87 ÷ 0.94、Semtech 0.82 ÷ 0.94，中樞改 178.39（自算，出處同上檔附 3）。算解：公司說長期稅率是多少；高於 ADI 的約 <span class='num'>13%</span> 時，中樞要往 161.99（換到 <span class='num'>21%</span>）那邊調。 同日再改（Gemini 壓測）：上面的做法邏輯錯（對手稅低是對手的優點），使用者在決策卡選「用 MACOM 自己的長期稅率 <span class='num'>18.5%</span>」，規則改成乘（1 − 本股長期稅率）÷（1 − 本股分母稅率）（修改紀錄第二百七十一次）。<span class='num'>18.5%</span> 自算：2026 年度帳面有效稅率 <span class='num'>14.0%</span> 加回股票報酬超額稅務利益 <span class='num'>4.5 個百分點</span>（出處：10-K 第 103 頁）；佐證：美國稅前獲利占 <span class='num'>94.8%</span>（自算 369,653 ÷ 389,886，出處：10-K 第 102 頁）、聯邦抵稅虧損稅後 45.2 百萬、會受併購後每年可用上限限制（出處：10-K 第 104 頁）、2026 年度實付稅 15,893 千（出處：10-K 第 106 頁）。中樞 167.12（自算，出處：重算全文附 3）。算解：公司說長期稅率，或下一份年報的有效稅率（加回股票報酬稅務利益後）和 <span class='num'>18.5%</span> 差兩個百分點以上，就重算。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>25. 歷年倍數只有五年：</strong>StockAnalysis Ratios 免費頁只有 2022–2026 年度年底預估本益比 17.04、32.48、35.74、32.49、38.97（出處：https://stockanalysis.com/stocks/mtsi/financials/ratios/，讀取 2026-12-01），涵蓋不到 2017–2019 上一輪景氣反轉。要查：2015 年以後每年年底同口徑預估本益比，特別是 2018、2019 年谷底倍數。查到十年同口徑數字才算解決；若谷底低於 <span class='num'>17 倍</span>，便宜線要往下移。 重算合理價查（2026-12-13）：StockAnalysis Ratios 頁（Last updated Nov 12, 2026）仍只有 2022–2026 年度五年，沒解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>27. MACOM 分母 9.54 對全年 9.80：</strong>BusinessQuant 2027 年度第三、四季 2.43、2.50（出處同上 mtsi 頁），比 Finabase 全年 9.80 扣前兩季後的 5.19 少約 0.26（自算 9.80 − 2.25 − 2.36 = 5.19；2.43 + 2.50 = 4.93）。要查：下一次財報後兩家逐季預估是否收斂。 重算合理價查（2026-12-13）：BusinessQuant 第三、四季仍是 2.43、2.50（四季 9.67），GNG 全年仍 9.80，沒收斂；BusinessQuant 年度欄 9.37（出處：https://businessquant.com/stocks/mtsi/estimates、https://www.gngresearch.com/stock/MTSI/forecast/，讀取 2026-12-13）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>29. 第一季調整後毛利率跳一階：</strong>財測 <span class='num'>62%</span> 到 <span class='num'>63%</span>，比第四季 <span class='num'>61.3%</span> 高 0.7 到 <span class='num'>1.7 個百分點</span>（出處：新聞稿第 3 頁、簡報第 20 頁；自算 <span class='num'>62%</span> − <span class='num'>61.3%</span>、<span class='num'>63%</span> − <span class='num'>61.3%</span>），但財務長說整個 2027 年度每季多 25 到 50 個基點（出處：2026Q4 法說會第 12 頁）。要查：第一季實際毛利率和下一季財測，看 2027 年度是第一季跳一階後再慢爬，還是全年都慢；公司說明或第二季財測給出走勢才算解決。（第三階段重寫 2026-12-12 新增）<div class='qa-note'>【乙】值得知道</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text">1. 資料中心營收背後的最終客戶是誰、集中度多高。兩家轉售商 2026 年度占營收 <span class='num'>20.3%</span> 和 <span class='num'>14.3%</span>（出處：10-K 2026-11-12 第 11 頁），最大轉售商占應收帳款約 <span class='num'>29.0%</span>（出處：10-K 第 21 頁）；10-K 說資料中心需求取決於少數雲端公司的資本支出。要查：兩家轉售商是誰、背後主要終端客戶與光模組廠是哪幾家、單一雲端公司占比。查到終端客戶名單或占比區間才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text">2. 中國營收 2026 年度 501.0 百萬、占 <span class='num'>37.7%</span>、年增 <span class='num'>82.4%</span>（出處：10-K 第 83 頁；自算 501,028 ÷ 1,327,623、501,028 ÷ 274,627 − 1）。執行長說賣進中國的貨絕大多數裝成系統出口、多半運往美國（出處：2026Q3 法說會 2026-08-06 第 11 頁）。要查：中國營收裡中國本土模組廠和美歐廠在中國工廠各占多少；美國出口管制若收緊會卡到哪些產品。公司給拆分或量化影響才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5. 股票報酬費用 87.8 百萬、占營收 <span class='num'>6.6%</span>（出處：</strong>10-K 第 71 頁；自算 87,797 ÷ 1,327,623），流通股一年 <span class='num'>+2.5%</span>（74,478 → 76,375 千股，出處：10-K 第 67 頁）。要查：2027 年度股票報酬費用指引與股數趨勢。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8. 重複收入與代工營收：</strong>公司沒拆（查過 10-K 營收附註、2026Q3 與 Q4 法說會）。執行長說法國廠出來的生意約一半是歐洲國防客戶代工（出處：2026Q4 法說會第 17 頁）。要查：代工營收規模與毛利。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>10. 市占率：</strong>查過 10-K、兩次法說會、LightCounting（只排光模組廠），沒有 MACOM 光偵測器、TIA 的第三方市占。要查：產業研究機構的光元件或類比晶片市占。（第二階段補：對手 Semtech 自稱 800G TIA 市占兩年前約 <span class='num'>18%</span>、現在遠超過五成，1.6T 目標五成（出處：Semtech 2027 年度第二、三季法說會 2026-08-25、2026-11-23）；MACOM 仍沒有任何市占數字。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11. 單價：</strong>公司沒揭露平均售價，執行長說會研究轉嫁成本（出處：2026Q4 法說會第 13 頁）。要查：有沒有漲價通知或產品線單價資料。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17. 資料中心誰拿 1.6T 訂單：</strong>Semtech 說 2027 年度資料中心約 520 百萬、2028 年度超過 <span class='num'>10 億美元</span>（出處：MarketBeat 法說整理，刊於 Yahoo 2026-11-24），2027 年度已滿單、2028 年度覆蓋七成以上（出處：Zacks 2026-10-13）。MACOM 只給 2027 年度資料中心基本情境年增約 <span class='num'>80%</span>（出處：2026Q4 法說會第 9 頁）。要查：MACOM 2027 年度第一季資料中心營收是否照這個速度（自算第四季 188.1 百萬為基準）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22. 矽鍺代工確定承諾簽了多少：</strong>執行長說代工廠要確定承諾、MACOM 會積極簽（出處：2026Q4 法說會第 12 頁）；10-K 採購承諾 <span class='num'>3.29 億</span>（出處：10-K 第 93 頁）。要查：2027 年度第一季 10-Q 承諾附註金額、多少不能取消。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>24. 財報前 2027 年度營收共識：</strong>查了 GNG、StockAnalysis 網頁存檔、Finabase、BusinessQuant，查不到可用的（StockAnalysis 存檔日期不明，2027 年度每股盈餘 6.84 和 GNG <span class='num'>30 天</span>前 8.50 對不上）。財報後是 <span class='num'>19.4 億</span>（出處：Finabase、GNG 2026-11-27）。Susquehanna 舊預估約 <span class='num'>18.0 億</span>（自算 19.3 − 1.3，出處：Investing.com 2026-11-05 Susquehanna 報導）；ChatGPT 檢查另指 Zacks 2026-08-31 快照約 <span class='num'>18.0 億</span>、InsiderStreet 舊值約 <span class='num'>18.053 億</span>，未核對。要查：財報前的營收共識，算這次調高多少。 第三階段重寫補（2026-12-12）：照 規則/網路資料來源.md 第 2 條不再找別處，仍查不到。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>28. 股票報酬每股：</strong>公司第一季預測沒拆股票報酬每股金額（出處：MTSI_2026-11-05_2026Q4財報新聞稿.pdf 第 3 頁），第四階段用第四季 23.9 百萬年化（自算 23.9 × 4 × <span class='num'>94%</span> ÷ 79.0 = 1.14）。要查：2027 年度股票報酬費用指引。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text">30. 讀 10-Q 時順手掃三格（Gemini 壓測 2026-12-13 提）：IQE 可轉債本金 2,020 萬、2026-05-28 到 10-02 約 4 個月減記 850 萬到 1,170 萬（出處：10-K 第 88 頁；自算 8.5 ÷ 20.2 = <span class='num'>42%</span>）、股權 4,040 萬買進後公允價值 <span class='num'>1.099 億</span>；在建工程 54,601 千、一年前 27,460 千（出處：10-K 第 91 頁；自算 <span class='num'>+98.8%</span>）；未認列股票報酬 97.9 百萬、1.8 年攤完，2026 年度新發限制股均價 172.00（一年前 127.24），績效股最多 <span class='num'>300%</span>、市場條件股最多 <span class='num'>200%</span>（出處：10-K 第 99、100 頁）。算解：每季 10-Q 寫出這三格的新數，IQE 可轉債續減或在建工程轉固定資產後折舊大增時，回報對每股盈餘的影響。<div class='qa-note'>【丙】公司大概不會揭露，不主動查</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7. 內部人質押：</strong>10-K 沒寫，委託書照專案規定沒讀。完整研究若讀委託書再查。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>14. 接班安排：</strong>查過公司領導團隊頁與新聞，查不到。執行長年紀在委託書，沒讀。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【已結】 <span class="count-chip">10 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>6. 內部人一年賣 <span class='num'>298.8 百萬美元</span>、沒有買進（出處：</strong>GuruFocus 2026-11-24）；執行長 2026-11-11 賣 59,939 股、每股 240.29（出處：SiliconFloor 內部人頁，讀取 2026-11-30）。要查：這些賣出是否 10b5-1 預先計畫、Ocampo 家族信託後續是否繼續賣。 已查：2026-06-11 到 12-11 的 31 份 Form 4 原始 XML，賣出全勾 10b5-1 預設計畫（執行長計畫 2026-02-27 訂），沒有市場買進，也沒有計畫外的大額賣出；Ocampo 家族信託這段期間沒有申報（出處：SEC EDGAR，讀取 2026-12-12）。 補充 2026-12-13（ChatGPT 檢查）：期間外的 2026-02-24／25，Ocampo 信託賣 315,272 股、約 <span class='num'>7,998 萬美元</span>，申報勾的不是 10b5-1 預設計畫（SEC Form 4 0001193125-26-074841）；所以「一年賣約 <span class='num'>3 億</span>」裡有一筆不是預設計畫。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>9. 未出貨訂單金額：</strong>公司只說創新高、第四季訂單出貨比 1.4（出處：2026Q4 法說會第 4 頁），沒給金額。要查：有沒有其他揭露（例如投資人日）。 已結：併入第 21 題（2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text">12. CHIPS 補助最多 70.0 百萬，2025-01-14 簽不具約束力初步協議，正式協議還在談（出處：10-K 第 28、61 頁）；執行長說再一到兩季簽（出處：2026Q4 法說會第 11 頁）。簽約或放棄才算解決。 已結：移追蹤清單第 5 件（2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>13. 美國關聯企業 <span class='num'>50%</span> 規則暫停到 2027-01-10（出處：</strong>聯邦公報 2026-22793，2026-11-09）；中國對美鎵、鍺出口禁令暫停到 2027-01-27（出處：VOA 2026-11-26）。到期後是否延長、對 MACOM 原料與中國營收影響。 已結：移追蹤清單第 6 件（2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15. 2026-11-30 盤中漲 <span class='num'>7.05%</span>（出處：</strong>StockAnalysis 2026-11-30 12:01 PM EST）原因查不到，第三階段再查。第三階段補：公司沒消息，媒體說當天南韓股市漲 <span class='num'>6.2%</span>、美股盤前 AI 硬體股普漲（出處：TECHi 2026-11-30 4:45 AM EST）；到 12:53 PM 盤中 226.11、漲 <span class='num'>7.9%</span>（出處：StockAnalysis 歷史頁；自算 226.11 ÷ 209.55 − 1）。屬同日類股說法，未證實。 已結：同日類股說法，不再追（2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16. Semtech 進攻光偵測器：</strong>Semtech 2026-03-03 以約 <span class='num'>34.0 百萬美元</span>買下磷化銦雷射廠 HieFo（出處：Semtech 10-K 2026-03-23 第 13 頁），分析師日把光偵測器列為擴張市場（出處：Semtech 分析師日簡報第 20 頁）。要查：Semtech 光偵測器何時送樣、量產，MACOM 光偵測器在 1.6T 的客戶數與份額。Semtech 公布光偵測器營收或客戶導入才算解決。 已結：移追蹤清單第 1 件（2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18. NXP 退出後電信訂單：</strong>NXP 2025-12 宣布退出 5G 基地台功率放大器，最後下單 2026-09-30、最後交貨 2027-09-30（出處：Light Reading、Octopart 停產通知）。要查：MACOM 電信營收、法說會有沒有提到接手 NXP 客戶。MACOM 公司說法或電信營收明顯轉強才算解決。 已結：移追蹤清單第 2 件（2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19. 和 ADI 國防射頻比：</strong>ADI 不單獨公布國防，只說航太國防、測試設備和資料中心合計約三成（出處：ADI 2026Q4 法說會 2026-11-24）；ADI 研發 2,084.6 百萬是 MACOM 285.8 百萬的 <span class='num'>7.3 倍</span>（自算 2,084,560 ÷ 285,830；出處：ADI 新聞稿第 10 頁、MACOM 10-K 第 55 頁）。要查：兩家是否搶同一國防專案（查了網路搜尋，沒有報導）。ADI 從 2027 年度第一季起把資料中心列為獨立終端市場（出處：Finviz 2026-11-24 法說整理），第一次可比較是 ADI 2027 年 2 月中財報。 已結：移追蹤清單第 3 件（2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20. 11/24 同業連動大跌：</strong>ADI 收盤跌 <span class='num'>17.4%</span>、Semtech 跌 <span class='num'>17%</span>（出處：Trefis 2026-11-24），MACOM 同一天也大跌。第三階段查 MACOM 跌幅與原因。第三階段補：MACOM 11/24 跌 <span class='num'>13.45%</span>、費城半導體指數跌 <span class='num'>7.88%</span>（出處：StockAnalysis、Investing.com），公司沒消息；媒體說 ADI 財測只符合預期、2027 年度資本支出翻倍多（出處：Motley Fool 2026-11-24），Semtech 可能是前一天大漲後獲利了結（出處：Finviz 2026-11-24）。 已結：同日類股說法，不再追（2026-12-12）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>26. ADI 分母的第四季數字：</strong>ADI 未來十二個月每股盈餘 17.12 裡，BusinessQuant 2027 年度第四季 5.01 比第三季 4.15 跳一大截（出處：https://businessquant.com/stocks/adi/estimates，頁面 2026-11-27）；用 Finabase 全年 16.92 算，ADI 是 <span class='num'>20.98 倍</span>（自算 355.01 ÷ 16.92）。MACOM 合理中樞照 ADI 倍數取 <span class='num'>20.7 倍</span>，這項會動中樞。要查：第二個逐季來源（例如 Zacks 財報後更新的頁面）的 ADI 2027 年度第三、四季預估。 已查（2026-12-13）：BusinessQuant ADI 2027 年度第三、四季已改成 4.26、4.54，不再跳一截；ADI 分母 3.82 + 4.14（GNG）+ 4.26 + 4.54 = 16.76，338.61 ÷ 16.76 = <span class='num'>20.20 倍</span>（出處：https://businessquant.com/stocks/adi/estimates、https://www.gngresearch.com/stock/ADI/forecast/，讀取 2026-12-13；自算）。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">【開頭總評】</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、原始財報與法說會裡被輕描淡寫的壞消息…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑（逐條拆解＋區分成長過…</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ MACOM Technology Solutions（MTSI）下單前反方壓力測試（Gemini 務實風控版）</h1>
+          <div class="source-chip">來源：MTSI_反方壓力測試_2026-12-13(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（3 條）</summary>
+          <ul><li>執行日期：2026-12-13（台北）</li><li>對照基準：Claude 重算合理價 2026-12-13 版（基準收盤價 228.48 美元，2026-12-11 美東收盤；無空窗期偏離）</li><li>最新財報：2026 年度第四季（截至 2026-10-02）與 2026 年度 10-K 年報</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜【開頭總評】</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>對原報告嚴格度的客觀評價：</strong>Claude 2026-12-13 重算版整體算得相當紮實，已經主動拿掉 MACOM 過去五年 <span class='num'>32.5 倍</span>的過熱歷史中位數，改用類比大廠 ADI（Analog Devices）當天花板、光通訊對手 Semtech 當便宜線，並誠實點出 2028 年能見度不明與內部人一年賣 <span class='num'>3 億美元</span>沒人買，屬於「中性偏嚴格」，絕不需要為了演黑臉而無條件再砍一刀。</li>
+<li><strong class='leadin'>唯一確實偏溫柔的漏洞：</strong>Claude 12/13 依新規則改用「兩家各用自己調整後稅率」換算，把合理中樞從 <span class='num'>161.99 美元</span>拉高到 <span class='num'>178.39 美元</span>，這等於默認 MACOM 長期稅率能像 ADI 一樣維持在 <span class='num'>13%</span> 左右。但直翻 10-K 所得稅附註後發現，MACOM 有 <span class='num'>94.8%</span> 的稅前獲利全在美國（法定稅率 <span class='num'>21%</span>），剩下的聯邦虧損扣抵額度只剩 <span class='num'>4,520 萬美元</span>，以明年獲利規模不到一年就會用光，長期稅率會走向 <span class='num'>18%</span>～<span class='num'>20%</span> 而非 <span class='num'>13%</span>；再加上 MACOM 獲利數字完全沒扣員工股票薪水（ADI 有扣），把這兩塊校準回來，壓測中樞應微調至 <span class='num'>168.0 美元</span>。</li>
+<li><strong class='leadin'>現價已先消化多少利空：</strong>股價從 2026 年 5 月高點 <span class='num'>409.68 美元</span>已大幅回檔 <span class='num'>44.2%</span>，市場確實先消化了一部分「AI 泡沫過熱」與「選舉干擾資料中心建置」的雜音；但現價 <span class='num'>228.48 美元</span>仍比壓測中樞 <span class='num'>168.0 美元</span>貴 <span class='num'>36.0%</span>，處於過熱區，往下回檔空間（中度 <span class='num'>-36%</span>、標準 <span class='num'>-50%</span>）仍明顯大於往上空間。</li>
+<li><strong class='leadin'>四級操作態度判定：</strong>【等正常回檔小試】</li>
+</ul>
+<p class='lead-para'>（MACOM 是基本面強、邊際毛利近 <span class='num'>68%</span> 的好公司，不是爛股，不必「直接略過」；但現在價格把「暫時 <span class='num'>6%</span> 低稅＋不扣股票薪水」當成常態在買單，賠率不划算，耐心等回檔至 150～<span class='num'>165 美元</span>再分批小試，或等明年 2 月財報上修分母再調整區間。）</p>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1. 稅率結構拆穿：</strong>為何不能假設 MACOM 長期和 ADI 繳一樣的稅？</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>MACOM 幾乎所有利潤都在美國本土賺，抵稅子彈快燒完了，把中樞建立在「長期稅率 <span class='num'>13%</span>」上會高估約 <span class='num'>6%</span>～<span class='num'>10%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年度 MACOM 稅前獲利 <span class='num'>3.899 億美元</span>，其中美國本土就佔了 <span class='num'>3.697 億美元</span>（高達 <span class='num'>94.8%</span>），海外只佔 <span class='num'>5.2%</span>。</li>
+<li>對手 ADI 靠愛爾蘭等低稅率海外架構，長年把調整後稅率壓在 <span class='num'>12%</span>～<span class='num'>14%</span>；但 MACOM 的愛爾蘭節稅只幫全公司省了 <span class='num'>2.1%</span> 稅率，法國廠還反過來多扣了 <span class='num'>1.5%</span>。</li>
+<li>2027 年度市場預估 MACOM 調整後稅前獲利將衝上約 <span class='num'>8.02 億美元</span>；若美國佔 <span class='num'>95%</span>，按美國 <span class='num'>21%</span> 法定稅率一年應繳聯邦稅約 <span class='num'>1.60 億美元</span>，而公司帳上剩餘的聯邦虧損扣抵（以前賠錢留下來少繳稅的額度）稅後價值只剩 <span class='num'>4,520 萬美元</span>，就算加上每年約 <span class='num'>1,300 萬美元</span>的研發抵稅，不到半年到一年就會見底。</li>
+</ul>
+<div class='st-source'>出處：MTSI_2026-11-12_10-K.pdf p102、p103、p104</div>
+<h3 class='st-subhead'><strong class='leadin'>2. 同業定錨反查：</strong>ADI <span class='num'>20.2 倍</span>有沒有被短期雜音壓太低？</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>ADI 近期確實因擴產花錢被殺過一波，倍數略低於自己十年中位數約 <span class='num'>6%</span>～<span class='num'>10%</span>，剛好抵銷一部分我們對 MACOM 的保守折價，所以壓測不對 MACOM 重複打折。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>反查 ADI（類比晶片龍頭）2026 年 11 月 24 日財報：</strong>公司宣布 2027 年度買設備的支出（資本支出）要從 <span class='num'>7.3 億美元</span>翻倍飆升到 16～<span class='num'>19 億美元</span>，嚇得市場當天把 ADI 股價砸跌 <span class='num'>17.4%</span>，本益比從平常十年中位數約 21.5～<span class='num'>22.9 倍</span>被壓到 <span class='num'>20.20 倍</span>。</li>
+<li><strong class='leadin'>但換個角度看口徑：</strong>ADI 的調整後獲利「已經扣掉」員工股票薪水（僅佔營收 <span class='num'>2.4%</span>），MACOM 的調整後獲利卻「完全沒扣」員工股票薪水（佔營收 <span class='num'>7.5%</span>）。若把 MACOM 的股票薪水扣回來，未來十二個月每股盈餘會從 <span class='num'>9.54 美元</span>降到 <span class='num'>8.40 美元</span>，現價實質本益比立刻跳到 <span class='num'>27.20 倍</span>；如果再把稅率還原成美國較合理的 <span class='num'>18%</span>，實質每股盈餘只剩 <span class='num'>7.33 美元</span>，現價等於高達 <span class='num'>31.18 倍</span>。</li>
+<li><strong class='leadin'>中樞最終校準：</strong>拿 ADI <span class='num'>20.20 倍</span>乘上「美國長期 <span class='num'>18%</span> 稅率對 <span class='num'>6%</span> 暫時稅率」的換算係數（0.82 ÷ 0.94 = 0.8723），算出 <span class='num'>17.62 倍</span>，對應壓測中樞為 <span class='num'>168.0 美元</span>（17.62 × 9.54 = 168.09，取整 168.0）。這個數字落在 Claude 改規則前（161.99）與改規則後（178.39）正中間，既修正了低稅幻覺，也吸收了 ADI 短期被壓低的誤差，沒有重複砍刀。</li>
+</ul>
+<h3 class='st-subhead'>3. 純殺倍數測試（假設未來十二個月每股盈餘 <span class='num'>9.54 美元</span>完全沒被砍，光是市場不願給高倍數）：</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>退回 Claude 過熱線（<span class='num'>22.44 倍</span>）：</strong><span class='num'>214.08 美元</span>（距現價 <span class='num'>-6.3%</span>）</li>
+<li><strong class='leadin'>退回 ADI 未換稅現價（<span class='num'>20.20 倍</span>）：</strong><span class='num'>192.71 美元</span>（距現價 <span class='num'>-15.7%</span>）</li>
+<li><strong class='leadin'>退回 Claude 原中樞（<span class='num'>18.70 倍</span>）：</strong><span class='num'>178.40 美元</span>（距現價 <span class='num'>-21.9%</span>）</li>
+<li><strong class='leadin'>退回壓測中樞（<span class='num'>17.62 倍</span>，反映 <span class='num'>18%</span> 長期稅率）：</strong><span class='num'>168.09 美元</span>（距現價 <span class='num'>-26.4%</span>）</li>
+<li><strong class='leadin'>退回保守折價（<span class='num'>16.50 倍</span>）：</strong><span class='num'>157.41 美元</span>（距現價 <span class='num'>-31.1%</span>）</li>
+<li><strong class='leadin'>退回 Semtech 換算便宜線（<span class='num'>14.97 倍</span>）：</strong><span class='num'>142.81 美元</span>（距現價 <span class='num'>-37.5%</span>）</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、原始財報與法說會裡被輕描淡寫的壞消息（附分級）</h2>
+              <h3 class='st-subhead'>1. <span class='badge tone-red'>未爆新地雷</span> 2026 年度「低現金稅」是靠新稅法一次性大補丸，抵稅子彈即將見底</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司 2026 年度實付現金所得稅率只有 <span class='num'>4.1%</span>，不是因為公司特別會節稅，而是美國 2025 年 7 月新稅法讓它一次性扣掉 <span class='num'>1.124 億美元</span>的舊研發費用；這顆大補丸吃完後，未來兩年稅率攀升速度可能比市場想像的快。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年度帳面稅前獲利 <span class='num'>3.899 億美元</span>，但整年實際掏出去繳的現金所得稅只有 <span class='num'>1,589 萬美元</span>（其中美國聯邦稅只繳了 <span class='num'>521 萬美元</span>）。</li>
+<li>原因在於美國 2025 年新稅法允許把過去被迫分年攤提的國內研發費用一次扣光，MACOM 一口氣扣了 <span class='num'>1.124 億美元</span>，把研發相關的遞延抵稅資產從 5,142 萬砍到剩 <span class='num'>2,907 萬美元</span>（剩下的多是海外研發，依法得攤 15 年，不能一次扣）。</li>
+<li>目前聯邦虧損扣抵只剩 <span class='num'>4,520 萬美元</span>（且 2019 年後的虧損每年最多只能抵 <span class='num'>80%</span> 獲利），一旦 2027～2028 年稅率從 <span class='num'>6%</span> 跳回 <span class='num'>15%</span>～<span class='num'>20%</span>，會直接吃掉每股盈餘 <span class='num'>10%</span>～<span class='num'>15%</span>。</li>
+</ul>
+<div class='st-source'>出處：MTSI_2026-11-12_10-K.pdf p58、p104、p106</div>
+<h3 class='st-subhead'>2. <span class='badge tone-red'>未爆新地雷</span> <span class='num'>3.44 億</span>零息可轉債沒有買防稀釋保險，且已觸發提前轉換門檻</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>這筆 2029 年到期的可轉債因為沒買「上限買權」（一種當股價大漲時幫老股東擋住換股稀釋的保險），只要股價漲超過 <span class='num'>174.03 美元</span>，超過的漲幅全由老股東買單；而且現在持有人已經有權隨時要求換股拿回現金本金。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年第四季底，因為股價連續站上門檻（<span class='num'>226.24 美元</span>），債權人到 2027 年 1 月 1 日前隨時可要求轉換，公司被迫把這 <span class='num'>3.407 億美元</span>全數列為「一年內短期負債」。若債權人要求轉換，公司必須先掏出 <span class='num'>3.443 億美元</span>真現金還本金（直接吃掉帳上 <span class='num'>7.92 億</span>現金與短期投資的 <span class='num'>43.5%</span>），超過本金的溢價部分若發股票就會稀釋老股東。</li>
+<li>截至 2026-10-02，這批可轉債在市場上的公允價值已飆升到 <span class='num'>6.873 億美元</span>（一年前才 <span class='num'>3.533 億</span>）。回看上一批 2026 可轉債的下場：公司在 2024 年 12 月與 2026 年 3 月結清時，光轉換溢價就白白印了 <span class='num'>284 萬股</span>新股（公允值近 <span class='num'>4.9 億美元</span>）送給債權人，還附帶花了 <span class='num'>1.79 億美元</span>現金。</li>
+</ul>
+<div class='st-source'>出處：MTSI_2026-11-12_10-K.pdf p61、p94、p96</div>
+<h3 class='st-subhead'>3. <span class='badge tone-red'>未爆新地雷</span> <span class='num'>6,060 萬美元</span>紓困入股英國供應商 IQE，貸款四個月就先打折 <span class='num'>42%</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>為了綁住上游磊晶片（在晶圓上長特殊材料的半成品）供應，MACOM 砸錢入股又借無息貸款給財務吃緊的英國廠 IQE，但那筆貸款短短四個月就自己減記超過四成，顯示對方體質脆弱，未來每季損益表還會跟著 IQE 股價大起大落。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年 5 月 28 日，MACOM 花 <span class='num'>4,040 萬美元</span>認購 IQE 約 <span class='num'>12%</span> 新股，同時借出 <span class='num'>2,020 萬美元</span>的五年期零利率可轉債（前三年不還本）。</li>
+<li>短短四個月到 2026 年 10 月 2 日，雖然 IQE 股價反彈讓股權帳面大賺 <span class='num'>6,950 萬美元</span>（公允值 <span class='num'>1.099 億</span>），但那筆 2,020 萬零息貸款卻因折現重估立刻認列 <span class='num'>850 萬美元</span>帳面損失（公允值只剩 1,170 萬，縮水 <span class='num'>42.1%</span>）。</li>
+<li>公司選擇把 IQE 投資按市價直接計入每季損益表；10-K 自己試算，IQE 股價每跌 <span class='num'>10%</span>，就會直接吃掉 MACOM 稅前獲利 <span class='num'>1,100 萬美元</span>。</li>
+</ul>
+<div class='st-source'>出處：MTSI_2026-11-12_10-K.pdf p61、p88</div>
+<h3 class='st-subhead'>4. <span class='badge tone-amber'>已知硬傷／已部分反映</span> 上游硬簽矽鍺代工產能與 <span class='num'>3.29 億</span>採購承諾，下游卻毫無長約保護</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>MACOM 為了衝明年資料中心八成成長，正在跟外部代工廠簽「確定要買單」的硬承諾，但下游卻有 <span class='num'>47.6%</span> 靠可隨時解約的經銷商、<span class='num'>37.7%</span> 帳單寄到中國，景氣一反轉就會像夾心餅乾被庫存與毛利率雙殺。</div></div>
+<ul class='main-list detail-block'>
+<li>截至 2026-10-02，表外採購承諾已達 <span class='num'>3.288 億美元</span>（其中 <span class='num'>3.017 億</span>一年內到期），而且執行長在 Q4 法說會明講，外部矽鍺（SiGe，用來做高速光通訊放大晶片的材料）代工廠現在要求「確定承諾」（firm commitments），MACOM 會積極簽約鎖產能。</li>
+<li><strong class='leadin'>反觀下游：</strong>兩家最大經銷商佔營收 <span class='num'>34.6%</span>（最大那家佔應收帳款 <span class='num'>29%</span>），經銷合約提前 30～<span class='num'>90 天</span>就能解約；對客戶也沒有最低採購量長約。加上美國對中國關聯企業 <span class='num'>50%</span> 出口管制規則（2027-01-10 到期）與中國對美鎵禁令（2027-01-27 到期）兩顆政策未爆彈就在眼前，法說會卻完全沒人敢問。</li>
+<li><strong class='leadin'>（附註跨年度併購紀律查核：</strong>2023 年底花 <span class='num'>1.31 億</span>買的 Wolfspeed 射頻業務與北卡 RTP 廠目前晶圓產出創新高，算成功；2024 年 11 月花 1,440 萬買的 ENGIN-IC 規模小、最新法說沒提；帳上商譽 <span class='num'>3.36 億</span>與無形資產淨額 5,792 萬佔淨值僅 <span class='num'>23%</span>，且無未完成研發減損地雷，併購紀律尚屬克制。）</li>
+</ul>
+<div class='st-source'>出處：MTSI_2026-11-12_10-K.pdf p11、p21、p61、p83～85、p92～93；MTSI_2026-11-05_2026Q4法說會逐字稿.pdf p12</div>
+<h3 class='st-subhead'><strong class='leadin'><span class='badge tone-green'>反向平衡：</strong>財報裡被市場忽略的硬底氣</span></h3>
+<h3 class='st-subhead'>1. 新增營收的「邊際毛利率」高達 <span class='num'>66.7%</span>～<span class='num'>68.6%</span>，證明放量不是靠殺價換來的</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>很多光通訊廠衝營收時毛利率會越賣越薄，但 MACOM 最新一季多賣 1 塊錢，毛利就多賺將近 0.68 塊，獲利含金量極高。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>程式實算 Q4 對 Q3：</strong>營收季增 <span class='num'>8,258 萬美元</span>，帳面毛利增加 <span class='num'>5,508 萬美元</span>，新增營收的邊際毛利率高達 <span class='num'>66.7%</span>（調整後口徑更達 <span class='num'>67.9%</span>）；對比去年同季，新增 <span class='num'>1.636 億美元</span>營收的邊際毛利率也達 <span class='num'>68.6%</span>；整個 2026 年度新增 <span class='num'>3.604 億</span>營收的帳面邊際毛利率高達 <span class='num'>67.0%</span>。這證明 1.6T 光偵測器與國防高功率晶片是真的在拉高獲利體質。</li>
+</ul>
+<div class='st-source'>出處：MTSI_2026-11-05_2026Q4財報新聞稿.pdf p9、p12；MTSI_2026-11-12_10-K.pdf p68</div>
+<h3 class='st-subhead'>2. 美國新稅法把晶片廠設備抵稅率從 <span class='num'>25%</span> 調高到 <span class='num'>35%</span>，直接幫擴產省真現金</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>就算美國商務部 <span class='num'>7,000 萬美元</span>的晶片法案直接補助還在卡關，MACOM 在美國買晶圓廠設備已經可以合法直接拿 <span class='num'>35%</span> 的投資稅額抵減（ITC）。</div></div>
+<ul class='main-list detail-block'>
+<li>2025 年 7 月美國新稅法將 2025-12-31 後投入使用的合格設備抵減率從 <span class='num'>25%</span> 拉高至 <span class='num'>35%</span>。截至 2026 年度底，MACOM 已認列 <span class='num'>1,150 萬美元</span>抵減（直接沖減設備帳面成本，一年前為 560 萬），明年資本支出拉高到 1.0～<span class='num'>1.1 億美元</span>（六成投在美國麻州 Lowell 與北卡 RTP 廠），這筆法定 <span class='num'>35%</span> 抵稅能直接緩衝現金流出與未來折舊壓力。</li>
+</ul>
+<div class='st-source'>出處：MTSI_2026-11-12_10-K.pdf p58、p91</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑（逐條拆解＋區分成長過渡或結構警訊）</h2>
+              <h3 class='st-subhead'>1. 自由現金流（FCF）扣掉股票薪水與常態軟體授權後，縮水超過三成【屬結構性常態，須扣回】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司表面上 2026 年度自由現金流有 <span class='num'>2.93 億美元</span>（佔營收 <span class='num'>22%</span>），但把每年必買的晶片設計軟體授權費與發給員工的股票薪水扣掉後，真正留給外部股東的自由現金流只剩 <span class='num'>1.94 億美元</span>，實質殖利率只有 <span class='num'>1.11%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>常態軟體與技術授權：</strong>投資現金流裡每年都花約 <span class='num'>1,070 萬美元</span>買軟體授權與技術（FY25 為 1,087 萬、FY26 為 1,070 萬，應計負債裡還有 1,040 萬待付，且平均 2.6 年就攤完），這明顯是做晶片的日常必要工具，扣掉後自由現金流剩 <span class='num'>2.82 億美元</span>。</li>
+<li><strong class='leadin'>員工股票報酬：</strong>帳面股票報酬費用 <span class='num'>8,780 萬美元</span>（若含海外員工現金結算獎勵 690 萬與雇主稅，調整後調節表排除總額高達 9,969 萬，佔營收 <span class='num'>7.5%</span>）；從 <span class='num'>2.82 億</span>扣掉帳面 8,780 萬後，實質自由現金流只剩 <span class='num'>1.94 億美元</span>（比表面少 <span class='num'>33.7%</span>）。</li>
+<li><strong class='leadin'>融資現金流隱性失血：</strong>公司零配息、零庫藏股回購，但替領股員工代繳稅金花的真現金一路飆升，從 FY24 的 1,422 萬 → FY25 的 4,314 萬 → FY26 的 <span class='num'>5,694 萬美元</span>（兩年翻四倍），光這筆錢就吃掉近兩成帳面自由現金流。</li>
+</ul>
+<div class='st-source'>出處：MTSI_2026-11-12_10-K.pdf p71、p92、p99、p108；MTSI_2026-11-05_2026Q4財報新聞稿.pdf p12</div>
+<h3 class='st-subhead'><strong class='leadin'>2. 未來股票報酬還會更貴：</strong>未認列餘額近 <span class='num'>1 億</span>，且高管績效股最高領 <span class='num'>200%</span>～<span class='num'>300%</span>【屬結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>因為這兩年股價大漲，公司新發股票的記帳單價翻倍，加上績效達標時發放倍數高達 2～<span class='num'>3 倍</span>，未來兩年員工股票費用只會往上爬、不會縮水。</div></div>
+<ul class='main-list detail-block'>
+<li>截至 2026-10-02，帳上還沒認列完的股票報酬餘額高達 <span class='num'>9,790 萬美元</span>（平均 1.8 年認完）；FY26 新發限制型股票的加權平均單價已跳到 <span class='num'>172.00 美元</span>（FY24 僅 <span class='num'>80.42 美元</span>、FY25 為 <span class='num'>127.24 美元</span>）。</li>
+<li><strong class='leadin'>績效股（PRSU）條款極度慷慨：</strong>每股盈餘達標最高可拿目標股數的 <span class='num'>300%</span>，股價跑贏那斯達克指數的市場型績效股最高拿 <span class='num'>200%</span>（FY26 整批 15.2 萬目標股直接滿額 <span class='num'>200%</span> 領走 <span class='num'>30.5 萬股</span>）。目前帳上還有最高可解鎖 <span class='num'>97.6 萬股</span>的績效股等著達標。</li>
+</ul>
+<div class='st-source'>出處：MTSI_2026-11-12_10-K.pdf p99～101</div>
+<h3 class='st-subhead'>3. 營運資金墊高與在建工程倍增【屬成長期正常過渡，不當流血扣分】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>2026 年度應收帳款與存貨多占了 <span class='num'>1.075 億美元</span>現金，在建工程也翻倍到 <span class='num'>5,460 萬美元</span>，這在營收年增 <span class='num'>37%</span>（Q4 年增 <span class='num'>63%</span>）的擴張期屬於合理先期投入，但要提防 2027 年設備轉完工後折舊跳升。</div></div>
+<ul class='main-list detail-block'>
+<li>應收帳款天數反而從 <span class='num'>48 天</span>降到 <span class='num'>45 天</span>，存貨增加集中在原物料（佔存貨 <span class='num'>64%</span>，<span class='num'>1.82 億</span>），且經銷商折讓準備金僅 <span class='num'>178 萬美元</span>（佔應收不到 <span class='num'>1%</span>），沒有塞貨假象。</li>
+<li>不過在建工程從 2,746 萬飆升 <span class='num'>98.8%</span> 至 <span class='num'>5,460 萬美元</span>，加上 2027 年資本支出拉高到 1.0～<span class='num'>1.1 億</span>（比 2026 年多 <span class='num'>55%</span>～<span class='num'>71%</span>），未來兩年折舊費用會明顯墊高，這也是財務長預告 2027 年毛利率每季爬升速度將放緩到 0.25～<span class='num'>0.5 個百分點</span>的原因之一。</li>
+<li><strong class='leadin'>（附註現金流與帳面本益比核對：</strong>海外不打算匯回的現金僅 <span class='num'>650 萬美元</span>，絕大多數 <span class='num'>7.92 億</span>現金與投資等級債券都在美國母公司可自由動用，無海外鎖死問題。另 2026 年度帳面 GAAP 每股盈餘 <span class='num'>4.31 美元</span>含 IQE 稅前評價利益 <span class='num'>6,099 萬美元</span>；10-K p104 顯示其對應遞延所得稅負債為 <span class='num'>1,378 萬美元</span>，扣掉稅後 <span class='num'>4,721 萬美元</span>利益後，核心帳面每股盈餘為 <span class='num'>3.71 美元</span>，現價核心帳面本益比約 <span class='num'>61.7 倍</span>。）</li>
+</ul>
+<div class='st-source'>出處：MTSI_2026-11-12_10-K.pdf p59、p67、p71、p90～91、p104</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史教訓檢驗：</strong>Claude 的最傷情境（分母僅微調 <span class='num'>-5.7%</span> 到 <span class='num'>9.00 美元</span>、給 <span class='num'>14.97 倍</span> → <span class='num'>134.77 美元</span>，距現價 <span class='num'>-41.0%</span>）其實只相當於「成長踩煞車、獲利停滯」，並沒有把真正的景氣循環衰退算進去。回看 MACOM 上一輪 2017～2019 年度反轉，營收跌 <span class='num'>28.5%</span>、毛利率掉近 <span class='num'>4 個百分點</span>、股價從高點狂瀉 <span class='num'>80.8%</span>，整整花了三年半才解套。</li>
+<li>考量目前股價（<span class='num'>228.48 美元</span>）已經從 52 週高點 <span class='num'>409.68 美元</span>回檔了 <span class='num'>44.2%</span>，以下三層情境同時列出「距現價跌幅」與「距高點累計跌幅」，方便真實感受痛度：</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>1. 中度反轉：</strong><span class='num'>145.20 美元</span>（距現價 <span class='num'>-36.4%</span> ｜ 距高點累計 <span class='num'>-64.6%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算式：</strong>未來十二個月每股盈餘小修 <span class='num'>-7.8%</span> 至 <span class='num'>8.80 美元</span> × 殺回保守折價倍數 <span class='num'>16.5 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>2027 年資料中心成長從八成放慢到五成左右、Q2 營收財測持平在 <span class='num'>4.55 億美元</span>附近，市場不再給 AI 溢價，同時開始把稅率回升算進估值。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 標準循環修正：</strong><span class='num'>114.45 美元</span>（距現價 <span class='num'>-49.9%</span> ｜ 距高點累計 <span class='num'>-72.1%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算式：</strong>未來十二個月每股盈餘下修 <span class='num'>-20.0%</span> 至 <span class='num'>7.63 美元</span> × 殺回對手 Semtech 換算倍數 <span class='num'>15.0 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>雲端大廠 2027 下半年資本支出踩煞車、美中出口管制或鎵禁令落地衝擊中國 <span class='num'>37.7%</span> 帳單業務，或 Semtech 搶下 1.6T 份額導致毛利率反轉，手上 <span class='num'>3.29 億</span>採購承諾開始壓迫毛利。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3. 戴維斯雙殺（極端尾部風險）：</strong><span class='num'>77.50 美元</span>（距現價 <span class='num'>-66.1%</span> ｜ 距高點累計 <span class='num'>-81.1%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算式：</strong>未來十二個月每股盈餘大砍 <span class='num'>-35.0%</span> 至 <span class='num'>6.20 美元</span>（仍高於 2026 年度實際的 <span class='num'>5.60 美元</span>） × 殺回歷史極端低谷折價 <span class='num'>12.5 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>AI 建設泡沫破裂重演 2017～2019 年光通訊寒冬、訂單出貨比跌破 0.8 且客戶砍單，累計自高點跌幅 <span class='num'>-81.1%</span>，與上一輪歷史最大跌幅 <span class='num'>-80.8%</span> 精準吻合。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <h3 class='st-subhead'>1. 現在買不買（賠率與倉位態度）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>態度：</strong>【等正常回檔小試】（不追高，現價 <span class='num'>228.48 美元</span>不買；若已持有者，現價正落於過熱賣出區內，建議分批逢高落袋減碼）。</li>
+<li><strong class='leadin'>賠率對比：</strong>現價 <span class='num'>228.48 美元</span>往上看到過熱區高緣 <span class='num'>235 美元</span>（<span class='num'>+2.9%</span>）或樂觀突破 <span class='num'>300 美元</span>（<span class='num'>+31%</span>），但往下光是回歸壓測中樞 <span class='num'>168.0 美元</span>就要跌 <span class='num'>-26.5%</span>，中度反轉跌 <span class='num'>-36.4%</span>、標準修正跌 <span class='num'>-49.9%</span>。用不到三成的潛在空間去賭三到五成的回檔，賠率明顯不利。</li>
+</ul>
+<h3 class='st-subhead'>2. 壓測後的雙軌進場區（嚴守 恐慌加碼 &lt; 壓測試單 ≤ 壓測中樞 &lt; 過熱賣）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>壓測中樞：</strong><span class='num'>168.0 美元</span>（對應 <span class='num'>17.6 倍</span> × <span class='num'>9.54 美元</span>，已反映美國長期 <span class='num'>18%</span> 稅率校準）。</li>
+<li><strong class='leadin'>可觸及的壓測試單區：</strong>150.0 ～ <span class='num'>165.0 美元</span>（對應 <span class='num'>15.7 倍</span> ～ <span class='num'>17.3 倍</span>，距現價 <span class='num'>-27.8%</span> ～ <span class='num'>-34.3%</span>）。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>操作節奏：</strong>落入此區時，先買目標倉位的 1/4 ～ 1/3 試單，不一次打滿，並嚴守下方早期先跑紅線控風險。</li>
+<li><strong class='leadin'>遠距試單與防踏空說明：</strong>試單上緣 <span class='num'>165.0 美元</span>低於現價 <span class='num'>27.8%</span>，主因現價本身已高於壓測中樞達 <span class='num'>36%</span>（市場仍在用暫時 <span class='num'>6%</span> 低稅與不扣股票薪水給 <span class='num'>24 倍</span>）。如果股價強勢不回頭、怕踏空怎麼辦？看一個明確出口：只要 2027 年 2 月初 Q1 財報公布時，Q2 營收財測站上 4.95～<span class='num'>5.00 億美元</span>（踏上全年 <span class='num'>20 億</span>軌跡）、訂單出貨比守在 1.3 以上，且市場把未來十二個月每股盈餘共識上修到 <span class='num'>10.80 美元</span>以上，屆時壓測中樞將自然上移至約 <span class='num'>190 美元</span>，試單區上緣也會同步上調至 180～<span class='num'>185 美元</span>，等財報證明實力再上修買點，絕不現在盲目追高。</li>
+</ul>
+<li><strong class='leadin'>極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>120.0 ～ <span class='num'>135.0 美元</span>（對應 <span class='num'>12.6 倍</span> ～ <span class='num'>14.2 倍</span>，距現價 <span class='num'>-40.9%</span> ～ <span class='num'>-47.5%</span>，距高點累計 <span class='num'>-67%</span> ～ <span class='num'>-71%</span>）。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>操作節奏：</strong>此區已提前把中度至標準景氣修正與 Claude 最傷情境（<span class='num'>134.77 美元</span>）算進去，具備厚實安全邊際，僅在半導體大恐慌且公司未觸發結構性紅線時分批加碼，不當成首次進場前提。</li>
+</ul>
+</ul>
+<h3 class='st-subhead'>3. 兩種賣出時機</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賺錢賣（過熱分批出場區）：</strong>215.0 ～ <span class='num'>235.0 美元</span>（對應 <span class='num'>22.5 倍</span> ～ <span class='num'>24.6 倍</span>，距壓測中樞溢價 <span class='num'>+28%</span> ～ <span class='num'>+40%</span>；現價 <span class='num'>228.48 美元</span>已落在此區，有持股者可分批獲利了結）。</li>
+<li><strong class='leadin'>認錯／避險賣（早期先跑紅線，中任何一條先減碼或走人，不等股價跌爛）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 【2027-01-10 與 01-27 政策到期日】：</strong>美國關聯企業 <span class='num'>50%</span> 出口管制新規或中國對美鎵出口禁令未獲延長且正式生效，且公司法說或公告無法快速轉移供應鏈，立刻減碼避險。</li>
+<li><strong class='leadin'>2. 【2027 年 2 月初 Q1 財報（估 2/3～2/4）】：</strong>Q2 營收財測低於 <span class='num'>4.55 億美元</span>（代表連 Q1 中值都守不住）、或 Q1 資料中心營收低於 <span class='num'>2.16 億美元</span>（季增低於 <span class='num'>15%</span>）、或訂單出貨比跌破 1.1（成長動能轉弱），立刻先跑。</li>
+<li><strong class='leadin'>3. 【2027 年 2 月初 Q1 財報與 10-Q】：</strong>Q1 調整後毛利率跌破 <span class='num'>62.0%</span> 下限、或公司鬆口 2028 年起調整後稅率將直接跳升至 <span class='num'>15%</span> 以上、或可轉債遭大額提前轉換吃掉超過 <span class='num'>2 億美元</span>現金，立刻調降估值並減碼。</li>
+<li>4. 【2027 年 2 月中～3 月中同業驗證（ADI 2/17、Semtech 3/15）】：表外採購承諾從 <span class='num'>3.29 億</span>繼續暴衝破 <span class='num'>4.5 億</span>卻同時出現庫存週轉天數反彈，或 Semtech 正式宣布 1.6T 光偵測器放量搶走 MACOM 客戶，視為核心護城河鬆動，果斷出場。</li>
+</ul>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_MTSI_qa_v2';
+  const TOTAL_QA = 30;
+  const TICKER = 'MTSI';
+  const VAL_META = {"current": 228.48, "cheap": 141.99, "mid": 167.12, "hot": 200.54, "label": "過熱區", "note": "中樞採 ADI 20.20 倍換算 MACOM 長期稅率 18.5%（× 0.815 ÷ 0.94 = 17.52 倍）；若採 ADI 口徑扣股票報酬，中樞再降至 $147.17", "scenarios": [{"name": "最傷情境 (14.88x)", "price": "$133.95", "diff": "-41.4%", "tone": "red"}, {"name": "便宜線 (Semtech 14.88x)", "price": "$141.99", "diff": "-37.9%", "tone": "red"}, {"name": "合理中樞 (17.52x)", "price": "$167.12", "diff": "-26.9%", "tone": "blue"}, {"name": "華爾街目標中位", "price": "$302.50", "diff": "+32.4%", "tone": "green"}, {"name": "最好情境 (32.49x)", "price": "$351.22", "diff": "+53.7%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 228.48, "panic_low": 120, "panic_high": 135, "entry_low": 150, "entry_high": 165, "mid": 168.0, "sell_low": 215, "sell_high": 235};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
