@@ -1667,6 +1667,14 @@ def classify_sector(ticker: str, subtitle: str = "") -> str:
         return "軟體／雲端"
     return "半導體／設備"
 
+def compact_subtitle(s: str) -> str:
+    if not s:
+        return ""
+    # 移除超過 5 個字的長括號補充說明，保留短簡稱如（AEC）（伊頓）
+    out = re.sub(r"[（(][^）)]{6,}[）)]", "", s)
+    out = re.sub(r"[，、；\s]+$", "", out).strip()
+    return out or s
+
 def render_portal_index(registry: list[dict]):
     total_stocks = len(registry)
     total_stress = sum(1 for r in registry if r.get("has_stress_test"))
@@ -1798,7 +1806,7 @@ def render_portal_index(registry: list[dict]):
                   <span class="sc-co">{html.escape(r['company_name'])}</span>
                   <span class="sec-pill">{html.escape(sector)}</span>
                 </div>
-                <div class="sc-sub">{html.escape(r['subtitle'])}</div>
+                <div class="sc-sub">{html.escape(compact_subtitle(r['subtitle']))}</div>
               </div>
             </div>
             <div class="sc-list-zones mono">{list_zones_txt}</div>
@@ -2061,12 +2069,13 @@ def render_portal_index(registry: list[dict]):
   .ab-chip.entry {{ background: var(--green-bg); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.45); }}
   .ab-chip.sell {{ background: var(--red-bg); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.45); }}
   .sc-top {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }}
-  .sc-id {{ display: flex; align-items: center; gap: 12px; }}
-  .ticker-pill {{ background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; font-weight: 800; padding: 6px 12px; border-radius: 8px; font-size: 15px; letter-spacing: 0.8px; }}
-  .sc-co {{ font-size: 16px; font-weight: 700; color: var(--text-bright); }}
-  .sc-sub {{ font-size: 12.5px; color: var(--text-muted); }}
-  .sc-price-box {{ text-align: right; }}
-  .sc-cur {{ font-size: 20px; font-weight: 800; color: var(--text-bright); }}
+  .sc-id {{ display: flex; align-items: flex-start; gap: 11px; min-width: 0; flex: 1; }}
+  .sc-title-wrap {{ min-width: 0; flex: 1; }}
+  .ticker-pill {{ background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; font-weight: 800; padding: 6px 11px; border-radius: 8px; font-size: 14.5px; letter-spacing: 0.6px; flex-shrink: 0; }}
+  .sc-co {{ font-size: 15.5px; font-weight: 700; color: var(--text-bright); line-height: 1.3; }}
+  .sc-sub {{ font-size: 12.5px; color: var(--text-muted); margin-top: 4px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }}
+  .sc-price-box {{ text-align: right; flex-shrink: 0; }}
+  .sc-cur {{ font-size: 19px; font-weight: 800; color: var(--text-bright); }}
 
   .badge {{ display: inline-flex; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; margin-top: 3px; white-space: nowrap; }}
   .badge.tone-amber {{ background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }}
