@@ -211,7 +211,7 @@ def parse_stress_test(text: str):
     i = idx
     while i < len(lines):
         s = lines[i].strip()
-        if s.startswith("驗算聲明："):
+        if s.startswith(("驗算聲明：", "驗算宣告：")):
             verify_note = s
             i += 1
             continue
@@ -220,12 +220,16 @@ def parse_stress_test(text: str):
             if i + 2 < len(lines) and re.match(r"^[=\-]{5,}$", lines[i + 2].strip()) and lines[i + 1].strip():
                 heading = lines[i + 1].strip()
                 clean_heading = heading.strip("【】")
-                if clean_heading.startswith("附錄：給 Claude") or "附錄：給 Claude" in clean_heading:
+                if (
+                    clean_heading.startswith("附錄：給 Claude")
+                    or "附錄：給 Claude" in clean_heading
+                    or "Gemini 壓測審稿回饋" in clean_heading
+                ):
                     for rem in lines[i + 3:]:
-                        if rem.strip().startswith("驗算聲明："):
+                        if rem.strip().startswith(("驗算聲明：", "驗算宣告：")):
                             verify_note = rem.strip()
                     break
-                if clean_heading == "驗算聲明":
+                if clean_heading in ("驗算聲明", "驗算宣告"):
                     i += 3
                     while i < len(lines) and not lines[i].strip():
                         i += 1
@@ -239,12 +243,15 @@ def parse_stress_test(text: str):
                 current = {"heading": heading, "type": sec_type, "lines": []}
                 i += 3
                 continue
-            # 檢查是否為 --- 後緊接 【附錄：給 Claude...】 或 【驗算聲明】（無下底線）
+            # 檢查是否為 --- 後緊接 【附錄：給 Claude...】 或 【Gemini 壓測審稿回饋...】 或 【驗算聲明】（無下底線）
             if i + 1 < len(lines):
                 nxt = lines[i + 1].strip()
-                if "附錄：給 Claude" in nxt:
+                if "附錄：給 Claude" in nxt or "Gemini 壓測審稿回饋" in nxt:
+                    for rem in lines[i + 2:]:
+                        if rem.strip().startswith(("驗算聲明：", "驗算宣告：")):
+                            verify_note = rem.strip()
                     break
-                if nxt == "【驗算聲明】":
+                if nxt in ("【驗算聲明】", "【驗算宣告】"):
                     i += 2
                     while i < len(lines) and not lines[i].strip():
                         i += 1
@@ -254,7 +261,10 @@ def parse_stress_test(text: str):
                     continue
             i += 1
             continue
-        if "附錄：給 Claude" in s:
+        if "附錄：給 Claude" in s or "Gemini 壓測審稿回饋" in s:
+            for rem in lines[i + 1:]:
+                if rem.strip().startswith(("驗算聲明：", "驗算宣告：")):
+                    verify_note = rem.strip()
             break
         current["lines"].append(lines[i])
         i += 1
