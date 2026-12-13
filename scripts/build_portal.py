@@ -1626,13 +1626,65 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
         "kpis_preview": ov.get("kpis", [])[:3],
     }
 
+SECTOR_MAP = {
+    "NVDA": "半導體／設備", "AMKR": "半導體／設備", "KLAC": "半導體／設備", "ONTO": "半導體／設備",
+    "UCTT": "半導體／設備", "AEHR": "半導體／設備", "QCOM": "半導體／設備", "TXN": "半導體／設備",
+    "CRUS": "半導體／設備", "SWKS": "半導體／設備", "IFNNY": "半導體／設備", "VSH": "半導體／設備",
+    "MTRN": "半導體／設備",
+    "COHR": "光通訊／互連", "LITE": "光通訊／互連", "GLW": "光通訊／互連", "MRVL": "光通訊／互連",
+    "ALAB": "光通訊／互連", "CRDO": "光通訊／互連", "VIAV": "光通訊／互連",
+    "MSFT": "軟體／雲端", "GOOG": "軟體／雲端", "SNOW": "軟體／雲端", "PLTR": "軟體／雲端",
+    "NET": "軟體／雲端", "APP": "軟體／雲端", "SHOP": "軟體／雲端", "ZETA": "軟體／雲端",
+    "ETN": "電力／工業", "GEV": "電力／工業", "PWR": "電力／工業", "BE": "電力／工業",
+    "CAT": "電力／工業", "SOLS": "電力／工業",
+    "V": "金融／支付", "MA": "金融／支付", "RSKD": "金融／支付",
+    "TSLA": "航太／自駕", "RKLB": "航太／自駕", "SPCX": "航太／自駕", "OUST": "航太／自駕",
+}
+
+SECTOR_ORDER = [
+    "半導體／設備",
+    "光通訊／互連",
+    "軟體／雲端",
+    "電力／工業",
+    "金融／支付",
+    "航太／自駕",
+]
+
+def classify_sector(ticker: str, subtitle: str = "") -> str:
+    tk = ticker.upper()
+    if tk in SECTOR_MAP:
+        return SECTOR_MAP[tk]
+    s = subtitle or ""
+    if any(k in s for k in ("光通訊", "光纖", "雷射", "光模組", "電纜", "互連", "光學")):
+        return "光通訊／互連"
+    if any(k in s for k in ("支付", "刷卡", "銀行", "金融", "防盜刷", "信用卡")):
+        return "金融／支付"
+    if any(k in s for k in ("火箭", "衛星", "太空", "電動車", "自駕", "機器人", "光達")):
+        return "航太／自駕"
+    if any(k in s for k in ("電力", "電網", "渦輪", "電池", "配電", "機械", "冷媒", "能源", "發電")):
+        return "電力／工業"
+    if any(k in s for k in ("軟體", "雲端", "電商", "廣告", "資料平台", "網路安全", "作業系統", "行銷")):
+        return "軟體／雲端"
+    return "半導體／設備"
+
 def render_portal_index(registry: list[dict]):
     total_stocks = len(registry)
     total_stress = sum(1 for r in registry if r.get("has_stress_test"))
     last_upd = max((r.get("updated_at", "") for r in registry), default="-")
 
+    prices_path = REPO_ROOT / "data" / "prices.json"
+    initial_prices_json = "{}"
+    if prices_path.exists():
+        try:
+            initial_prices_json = json.dumps(json.loads(prices_path.read_text(encoding="utf-8")), ensure_ascii=False)
+        except Exception:
+            initial_prices_json = "{}"
+
+    sector_counts: dict[str, int] = {sec: 0 for sec in SECTOR_ORDER}
     cards_html = ""
     for r in registry:
+        sector = classify_sector(r["ticker"], r.get("subtitle", ""))
+        sector_counts[sector] = sector_counts.get(sector, 0) + 1
         vz_bar = ""
         if r.get("current_price") and r.get("cheap") and r.get("hot"):
             low_b = r["cheap"] * 0.82
@@ -1658,16 +1710,21 @@ def render_portal_index(registry: list[dict]):
             """
 
         stress_chip = ""
+        list_zones_txt = ""
         sr = r.get("stress_ruler")
         sr_attrs = ""
         # Compute initial badge from stress ruler if available, else valuation status
         badge_label = r.get("status_badge", "")
         badge_tone = r.get("status_tone", "blue")
         action_cat = "WAIT"
+        init_prio = 3
+        init_dist = 999.0
         if "便宜" in badge_label and "合理" not in badge_label:
             action_cat = "BUY"
+            init_prio = 1
         elif "過熱" in badge_label:
             action_cat = "SELL"
+            init_prio = 2
         if r.get("has_stress_test"):
             entry_txt = f"｜試單 {html.escape(r['stress_entry'])}" if r.get("stress_entry") else ""
             st_mini_bar = ""
@@ -1686,14 +1743,19 @@ def render_portal_index(registry: list[dict]):
                 )
                 cur_p = sr["current"]
                 if cur_p <= sr["panic_high"]:
-                    badge_label, badge_tone, action_cat = "✦ 加碼", "purple", "BUY"
+                    badge_label, badge_tone, action_cat, init_prio, init_dist = "✦ 加碼", "purple", "BUY", 0, 0.0
                 elif cur_p <= sr["entry_high"]:
-                    badge_label, badge_tone, action_cat = "試單", "green", "BUY"
+                    badge_label, badge_tone, action_cat, init_prio, init_dist = "試單", "green", "BUY", 1, 0.0
                 elif cur_p >= sr["sell_low"]:
-                    badge_label, badge_tone, action_cat = "賣出", "red", "SELL"
+                    badge_label, badge_tone, action_cat, init_prio, init_dist = "賣出", "red", "SELL", 2, 999.0
                 else:
                     diff_pct = (sr["entry_high"] / cur_p - 1) * 100
-                    badge_label, badge_tone, action_cat = f"觀望｜距試單 {diff_pct:.1f}%", "blue", "WAIT"
+                    badge_label, badge_tone, action_cat, init_prio, init_dist = f"觀望｜距試單 {diff_pct:.1f}%", "blue", "WAIT", 3, abs(diff_pct)
+                list_zones_txt = (
+                    f"<span class='lz-item' style='color:#a78bfa'>加碼 ${sr['panic_low']:g}–{sr['panic_high']:g}</span>"
+                    f"<span class='lz-item' style='color:#10b981'>試單 ${sr['entry_low']:g}–{sr['entry_high']:g}</span>"
+                    f"<span class='lz-item' style='color:#f43f5e'>賣出 ${sr['sell_low']:g}+</span>"
+                )
                 st_mini_bar = f"""
                 <div class="mini-ruler" style="margin-top:6px">
                   <div class="mini-bar">
@@ -1718,33 +1780,52 @@ def render_portal_index(registry: list[dict]):
         cards_html += f"""
         <a class="stock-card" href="stocks/{r['ticker']}.html"
            data-ticker="{html.escape(r['ticker'])}"
+           data-sector="{html.escape(sector)}"
            data-cheap="{r.get('cheap') or ''}"
            data-mid="{r.get('mid') or ''}"
            data-hot="{r.get('hot') or ''}"{sr_attrs}
-           data-search="{html.escape((r['ticker'] + ' ' + r['company_name'] + ' ' + r['subtitle']).lower())}"
+           data-prio="{init_prio}"
+           data-dist="{init_dist:.2f}"
+           data-chg="0"
+           data-search="{html.escape((r['ticker'] + ' ' + r['company_name'] + ' ' + r['subtitle'] + ' ' + sector).lower())}"
            data-action="{action_cat}"
            data-stress="{'1' if r.get('has_stress_test') else '0'}">
           <div class="sc-top">
             <div class="sc-id">
               <span class="ticker-pill mono">{html.escape(r['ticker'])}</span>
-              <div>
-                <div class="sc-co">{html.escape(r['company_name'])}</div>
+              <div class="sc-title-wrap">
+                <div class="sc-co-row">
+                  <span class="sc-co">{html.escape(r['company_name'])}</span>
+                  <span class="sec-pill">{html.escape(sector)}</span>
+                </div>
                 <div class="sc-sub">{html.escape(r['subtitle'])}</div>
               </div>
             </div>
+            <div class="sc-list-zones mono">{list_zones_txt}</div>
             <div class="sc-price-box">
-              <div class="sc-cur mono">{price_str}</div>
+              <div class="sc-cur-row">
+                <span class="sc-cur mono">{price_str}</span>
+                <span class="sc-chg mono"></span>
+              </div>
               <span class="badge tone-{badge_tone}">{html.escape(badge_label)}</span>
             </div>
           </div>
-          {vz_bar}
-          {stress_chip}
+          <div class="sc-visuals">
+            {vz_bar}
+            {stress_chip}
+          </div>
           <div class="sc-foot">
             <span class="sc-date">資料基準：{html.escape(r.get('report_date',''))}</span>
             <span class="sc-open">開啟儀表板 →</span>
           </div>
         </a>
         """
+
+    sector_btns_html = f'<button class="s-btn active" onclick="setSector(\'ALL\', this)">全部族群 ({total_stocks})</button>'
+    for sec in SECTOR_ORDER:
+        cnt = sector_counts.get(sec, 0)
+        if cnt > 0:
+            sector_btns_html += f'\n    <button class="s-btn" onclick="setSector(\'{html.escape(sec)}\', this)">{html.escape(sec)} ({cnt})</button>'
 
     index_html = f"""<!DOCTYPE html>
 <html lang="zh-Hant" data-theme="dark">
@@ -1809,22 +1890,34 @@ def render_portal_index(registry: list[dict]):
   .portal-title {{ font-size: 21px; font-weight: 800; color: var(--text-bright); display: flex; align-items: center; gap: 10px; }}
   .portal-sub {{ font-size: 13px; color: var(--text-muted); margin-top: 2px; }}
   .controls {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }}
-  .search-box {{ background: var(--card-2); border: 1px solid var(--border-strong); color: var(--text); padding: 8px 14px; border-radius: 9px; font-size: 14px; width: 230px; outline: none; }}
+  .search-box {{ background: var(--card-2); border: 1px solid var(--border-strong); color: var(--text); padding: 8px 14px; border-radius: 9px; font-size: 14px; width: 250px; outline: none; }}
   .search-box:focus {{ border-color: var(--accent); }}
   .ctrl-btn {{ background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }}
 
   .container {{ max-width: 1200px; margin: 26px auto 64px auto; padding: 0 24px; }}
-  .stats-row {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }}
+  .stats-row {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }}
   @media (max-width: 700px) {{ .stats-row {{ grid-template-columns: 1fr; }} }}
   .stat-box {{ background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; box-shadow: var(--shadow); }}
   .stat-k {{ font-size: 12.5px; color: var(--text-muted); font-weight: 600; }}
   .stat-v {{ font-size: 24px; font-weight: 800; color: var(--text-bright); margin-top: 2px; }}
 
-  .filter-bar {{ display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }}
-  .f-btn {{ background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }}
+  .toolbar-row {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }}
+  .filter-bar {{ display: flex; gap: 8px; flex-wrap: wrap; }}
+  .sector-bar {{ display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }}
+  .f-btn {{ background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.12s; }}
   .f-btn.active, .f-btn:hover {{ border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }}
+  .s-btn {{ background: var(--card-2); border: 1px solid var(--border); color: var(--text-muted); padding: 4px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.12s; }}
+  .s-btn.active, .s-btn:hover {{ border-color: #a78bfa; color: #c4b5fd; background: rgba(167, 139, 250, 0.14); }}
+  [data-theme="light"] .s-btn.active, [data-theme="light"] .s-btn:hover {{ color: #6d28d9; border-color: #8b5cf6; background: #f5f3ff; }}
+  .right-tools {{ display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }}
+  .sort-select {{ background: var(--card); border: 1px solid var(--border-strong); color: var(--text); padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; outline: none; }}
+  .view-toggle {{ display: inline-flex; background: var(--card); border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; }}
+  .v-btn {{ background: transparent; border: none; color: var(--text-muted); padding: 6px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }}
+  .v-btn.active {{ background: var(--accent-bg); color: var(--accent); }}
+  .result-meta {{ font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }}
 
   .cards-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 18px; }}
+  .cards-grid.list-view {{ display: flex; flex-direction: column; gap: 8px; }}
   .stock-card {{
     display: flex;
     flex-direction: column;
@@ -1839,6 +1932,58 @@ def render_portal_index(registry: list[dict]):
     transition: transform 0.15s, border-color 0.15s;
   }}
   .stock-card:hover {{ transform: translateY(-3px); border-color: var(--accent); }}
+  .sc-visuals {{ display: flex; flex-direction: column; gap: 12px; }}
+  .sc-list-zones {{ display: none; }}
+  .sc-co-row {{ display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }}
+  .sec-pill {{ font-size: 11px; font-weight: 700; color: var(--text-muted); background: var(--card-2); border: 1px solid var(--border); padding: 1px 7px; border-radius: 6px; white-space: nowrap; }}
+  .sc-cur-row {{ display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; }}
+  .sc-chg {{ font-size: 12px; font-weight: 700; }}
+  .sc-chg.up {{ color: var(--green); }}
+  .sc-chg.dn {{ color: var(--red); }}
+
+  /* 精簡列表模式 */
+  .cards-grid.list-view .stock-card {{
+    padding: 11px 16px;
+    border-radius: 10px;
+    gap: 0;
+  }}
+  .cards-grid.list-view .stock-card:hover {{ transform: translateY(-1px); }}
+  .cards-grid.list-view .sc-visuals,
+  .cards-grid.list-view .sc-foot {{ display: none; }}
+  .cards-grid.list-view .sc-top {{
+    display: grid;
+    grid-template-columns: minmax(240px, 1.5fr) minmax(240px, 1.2fr) minmax(195px, 0.9fr);
+    align-items: center;
+    gap: 14px;
+  }}
+  .cards-grid.list-view .sc-id {{ min-width: 0; }}
+  .cards-grid.list-view .sc-title-wrap {{ min-width: 0; }}
+  .cards-grid.list-view .sc-co {{ font-size: 14.5px; }}
+  .cards-grid.list-view .sc-sub {{ font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px; }}
+  .cards-grid.list-view .ticker-pill {{ padding: 4px 10px; font-size: 13.5px; min-width: 66px; text-align: center; }}
+  .cards-grid.list-view .sc-list-zones {{
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    font-weight: 600;
+  }}
+  .cards-grid.list-view .sc-price-box {{
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }}
+  .cards-grid.list-view .sc-cur {{ font-size: 16px; }}
+  .cards-grid.list-view .badge {{ margin-top: 0; }}
+  .cards-grid.list-view .stock-card.alert-entry {{ border-left: 4px solid var(--green); }}
+  .cards-grid.list-view .stock-card.alert-sell {{ border-left: 4px solid var(--red); }}
+  .cards-grid.list-view .stock-card.alert-panic {{ border-left: 4px solid #a855f7; }}
+  @media (max-width: 900px) {{
+    .cards-grid.list-view .sc-top {{ grid-template-columns: 1fr; gap: 8px; }}
+    .cards-grid.list-view .sc-price-box {{ justify-content: flex-start; }}
+  }}
   @keyframes pulsePurple {{
     0%, 100% {{
       border-color: #a855f7;
@@ -1896,7 +2041,7 @@ def render_portal_index(registry: list[dict]):
     border-left: 4px solid var(--green);
     border-radius: 12px;
     padding: 12px 18px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
     font-size: 13.5px;
     box-shadow: var(--shadow);
   }}
@@ -1918,7 +2063,7 @@ def render_portal_index(registry: list[dict]):
   .sc-top {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }}
   .sc-id {{ display: flex; align-items: center; gap: 12px; }}
   .ticker-pill {{ background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; font-weight: 800; padding: 6px 12px; border-radius: 8px; font-size: 15px; letter-spacing: 0.8px; }}
-  .sc-co {{ font-size: 16.5px; font-weight: 700; color: var(--text-bright); }}
+  .sc-co {{ font-size: 16px; font-weight: 700; color: var(--text-bright); }}
   .sc-sub {{ font-size: 12.5px; color: var(--text-muted); }}
   .sc-price-box {{ text-align: right; }}
   .sc-cur {{ font-size: 20px; font-weight: 800; color: var(--text-bright); }}
@@ -1955,7 +2100,7 @@ def render_portal_index(registry: list[dict]):
       <div class="portal-sub">整合 Claude 第 1～4 階段研究、追蹤清單、待查疑問與反方壓力測試</div>
     </div>
     <div class="controls">
-      <input id="qBox" class="search-box" type="search" placeholder="搜尋股票代號或名稱…" oninput="applyFilter()" />
+      <input id="qBox" class="search-box" type="search" placeholder="搜尋代號、名稱或產業關鍵字…" oninput="applyFilter()" />
       <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">☀️ 淺色</button>
     </div>
   </div>
@@ -1970,12 +2115,34 @@ def render_portal_index(registry: list[dict]):
 
   <div id="alertBanner" class="alert-banner"></div>
 
-  <div class="filter-bar">
-    <button class="f-btn active" onclick="setMode('ALL', this)">全部 ({total_stocks})</button>
-    <button class="f-btn" onclick="setMode('STRESS', this)">🛡️ 已做反方壓測 ({total_stress})</button>
-    <button class="f-btn" onclick="setMode('BUY', this)">🟢 試單 / 加碼 / 便宜</button>
-    <button class="f-btn" onclick="setMode('WAIT', this)">🔵 觀望 / 合理</button>
-    <button class="f-btn" onclick="setMode('SELL', this)">🔴 賣出 / 過熱</button>
+  <div class="toolbar-row">
+    <div class="filter-bar">
+      <button class="f-btn active" onclick="setMode('ALL', this)">全部 ({total_stocks})</button>
+      <button class="f-btn" onclick="setMode('BUY', this)">🟢 試單 / 加碼</button>
+      <button class="f-btn" onclick="setMode('NEAR', this)">🟡 快到試單 (5% 內)</button>
+      <button class="f-btn" onclick="setMode('WAIT', this)">🔵 觀望 / 合理</button>
+      <button class="f-btn" onclick="setMode('SELL', this)">🔴 賣出 / 過熱</button>
+    </div>
+    <div class="right-tools">
+      <select id="sortSel" class="sort-select" onchange="applySort()">
+        <option value="PRIO">排序：離買點最近</option>
+        <option value="CHG_ASC">排序：今日跌幅優先</option>
+        <option value="CHG_DESC">排序：今日漲幅優先</option>
+        <option value="TICKER">排序：代號 A–Z</option>
+      </select>
+      <div class="view-toggle">
+        <button class="v-btn active" id="vCard" onclick="setView('card')">⊞ 卡片</button>
+        <button class="v-btn" id="vList" onclick="setView('list')">☰ 精簡表</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sector-bar">
+    {sector_btns_html}
+  </div>
+
+  <div class="result-meta">
+    <span id="shownCount">顯示 {total_stocks} / {total_stocks} 檔</span>
   </div>
 
   <div class="cards-grid" id="cardsGrid">
@@ -1984,24 +2151,74 @@ def render_portal_index(registry: list[dict]):
 </main>
 
 <script>
+  window.__INITIAL_PRICES__ = {initial_prices_json};
   let curMode = 'ALL';
+  let curSector = 'ALL';
+
   function setMode(m, btn) {{
     curMode = m;
     document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     applyFilter();
   }}
+
+  function setSector(sec, btn) {{
+    curSector = sec;
+    document.querySelectorAll('.s-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilter();
+  }}
+
+  function setView(v) {{
+    const grid = document.getElementById('cardsGrid');
+    grid.classList.toggle('list-view', v === 'list');
+    document.getElementById('vCard').classList.toggle('active', v === 'card');
+    document.getElementById('vList').classList.toggle('active', v === 'list');
+    try {{ localStorage.setItem('portalView', v); }} catch(e) {{}}
+  }}
+
   function applyFilter() {{
     const kw = document.getElementById('qBox').value.trim().toLowerCase();
-    document.querySelectorAll('.stock-card').forEach(card => {{
+    const cards = document.querySelectorAll('.stock-card');
+    let shown = 0;
+    cards.forEach(card => {{
       const matchKw = !kw || card.dataset.search.includes(kw);
+      const matchSector = curSector === 'ALL' || card.dataset.sector === curSector;
       let matchMode = true;
       const act = card.dataset.action || 'WAIT';
-      if (curMode === 'STRESS') matchMode = card.dataset.stress === '1';
+      const dist = parseFloat(card.dataset.dist || '999');
+      if (curMode === 'NEAR') matchMode = (act === 'WAIT' && dist <= 5.0);
       else if (curMode !== 'ALL') matchMode = act === curMode;
-      card.style.display = (matchKw && matchMode) ? '' : 'none';
+      const vis = matchKw && matchSector && matchMode;
+      card.style.display = vis ? '' : 'none';
+      if (vis) shown++;
     }});
+    const el = document.getElementById('shownCount');
+    if (el) el.textContent = `顯示 ${{shown}} / ${{cards.length}} 檔`;
   }}
+
+  function applySort() {{
+    const mode = document.getElementById('sortSel').value;
+    const grid = document.getElementById('cardsGrid');
+    const cards = Array.from(grid.querySelectorAll('.stock-card'));
+    cards.sort((a, b) => {{
+      if (mode === 'TICKER') {{
+        return (a.dataset.ticker || '').localeCompare(b.dataset.ticker || '');
+      }}
+      if (mode === 'CHG_ASC') {{
+        return parseFloat(a.dataset.chg || '0') - parseFloat(b.dataset.chg || '0');
+      }}
+      if (mode === 'CHG_DESC') {{
+        return parseFloat(b.dataset.chg || '0') - parseFloat(a.dataset.chg || '0');
+      }}
+      const pa = parseInt(a.dataset.prio || '3', 10);
+      const pb = parseInt(b.dataset.prio || '3', 10);
+      if (pa !== pb) return pa - pb;
+      return parseFloat(a.dataset.dist || '999') - parseFloat(b.dataset.dist || '999');
+    }});
+    cards.forEach(c => grid.appendChild(c));
+  }}
+
   function toggleTheme() {{
     const cur = document.documentElement.getAttribute('data-theme');
     const next = cur === 'dark' ? 'light' : 'dark';
@@ -2009,86 +2226,94 @@ def render_portal_index(registry: list[dict]):
     document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
   }}
 
+  function applyPricesData(data) {{
+    const prices = (data && data.prices) ? data.prices : {{}};
+    document.querySelectorAll('.stock-card').forEach(card => {{
+      const tk = card.dataset.ticker;
+      const info = prices[tk];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const cheap = parseFloat(card.dataset.cheap);
+      const mid = parseFloat(card.dataset.mid);
+      const hot = parseFloat(card.dataset.hot);
+      const curEl = card.querySelector('.sc-cur');
+      if (curEl) curEl.textContent = '$' + p.toFixed(2);
+      const chgEl = card.querySelector('.sc-chg');
+      if (typeof info.change_pct === 'number') {{
+        card.dataset.chg = info.change_pct.toFixed(2);
+        if (chgEl) {{
+          chgEl.textContent = `${{info.change_pct >= 0 ? '+' : ''}}${{info.change_pct.toFixed(2)}}%`;
+          chgEl.className = 'sc-chg mono ' + (info.change_pct >= 0 ? 'up' : 'dn');
+        }}
+      }}
+      if (!isNaN(cheap) && !isNaN(mid) && !isNaN(hot)) {{
+        const lowB = cheap * 0.82, highB = hot * 1.18;
+        const pct = Math.max(3, Math.min(97, (p - lowB) / (highB - lowB) * 100));
+        const dot = card.querySelector('.mini-dot:not(.st-mini-dot)');
+        if (dot) dot.style.left = pct.toFixed(1) + '%';
+      }}
+      const srLow = parseFloat(card.dataset.srLow);
+      const srHigh = parseFloat(card.dataset.srHigh);
+      const srPh = parseFloat(card.dataset.srPh);
+      const srEh = parseFloat(card.dataset.srEh);
+      const srSl = parseFloat(card.dataset.srSl);
+      const badge = card.querySelector('.badge');
+      card.classList.remove('alert-panic', 'alert-entry', 'alert-sell');
+      let prio = 3, dist = 999;
+      if (!isNaN(srLow) && !isNaN(srHigh) && srHigh > srLow) {{
+        const spct = Math.max(3, Math.min(97, (p - srLow) / (srHigh - srLow) * 100));
+        const sdot = card.querySelector('.st-mini-dot');
+        if (sdot) sdot.style.left = spct.toFixed(1) + '%';
+        let label = '', tone = 'blue', act = 'WAIT';
+        if (p <= srPh) {{ label = '✦ 加碼'; tone = 'purple'; act = 'BUY'; prio = 0; dist = 0; card.classList.add('alert-panic'); }}
+        else if (p <= srEh) {{ label = '試單'; tone = 'green'; act = 'BUY'; prio = 1; dist = 0; card.classList.add('alert-entry'); }}
+        else if (p >= srSl) {{ label = '賣出'; tone = 'red'; act = 'SELL'; prio = 2; dist = 999; card.classList.add('alert-sell'); }}
+        else {{
+          const diffPct = ((srEh / p - 1) * 100);
+          label = `觀望｜距試單 ${{diffPct.toFixed(1)}}%`;
+          tone = 'blue';
+          act = 'WAIT';
+          prio = 3;
+          dist = Math.abs(diffPct);
+        }}
+        card.dataset.action = act;
+        if (badge) {{ badge.textContent = label; badge.className = 'badge tone-' + tone; }}
+      }} else if (!isNaN(cheap) && !isNaN(mid) && !isNaN(hot)) {{
+        let label = '過熱', tone = 'red', act = 'SELL';
+        if (p < cheap) {{ label = '便宜'; tone = 'green'; act = 'BUY'; prio = 1; dist = 0; card.classList.add('alert-entry'); }}
+        else if (p < mid) {{ label = '合理偏便宜'; tone = 'blue'; act = 'WAIT'; prio = 3; dist = Math.abs((cheap / p - 1) * 100); }}
+        else if (p < hot) {{ label = '合理偏貴'; tone = 'amber'; act = 'WAIT'; prio = 3; dist = Math.abs((cheap / p - 1) * 100); }}
+        else {{ prio = 2; card.classList.add('alert-sell'); }}
+        card.dataset.action = act;
+        if (badge) {{ badge.textContent = label; badge.className = 'badge tone-' + tone; }}
+      }}
+      card.dataset.prio = String(prio);
+      card.dataset.dist = dist.toFixed(2);
+      const dEl = card.querySelector('.sc-date');
+      if (dEl) {{
+        const chg = typeof info.change_pct === 'number' ? ` (${{info.change_pct >= 0 ? '+' : ''}}${{info.change_pct.toFixed(2)}}%)` : '';
+        dEl.textContent = `最新收盤：${{info.date}}${{chg}}`;
+      }}
+    }});
+    sortAndRenderAlerts();
+    applyFilter();
+  }}
+
   async function syncPortalPrices() {{
+    if (window.__INITIAL_PRICES__ && window.__INITIAL_PRICES__.prices) {{
+      applyPricesData(window.__INITIAL_PRICES__);
+    }}
     try {{
       const res = await fetch('data/prices.json?t=' + Date.now(), {{ cache: 'no-store' }});
       if (!res.ok) return;
       const data = await res.json();
-      const prices = data.prices || {{}};
-      document.querySelectorAll('.stock-card').forEach(card => {{
-        const tk = card.dataset.ticker;
-        const info = prices[tk];
-        if (!info || typeof info.price !== 'number') return;
-        const p = info.price;
-        const cheap = parseFloat(card.dataset.cheap);
-        const mid = parseFloat(card.dataset.mid);
-        const hot = parseFloat(card.dataset.hot);
-        const curEl = card.querySelector('.sc-cur');
-        if (curEl) curEl.textContent = '$' + p.toFixed(2);
-        if (!isNaN(cheap) && !isNaN(mid) && !isNaN(hot)) {{
-          const lowB = cheap * 0.82, highB = hot * 1.18;
-          const pct = Math.max(3, Math.min(97, (p - lowB) / (highB - lowB) * 100));
-          const dot = card.querySelector('.mini-dot:not(.st-mini-dot)');
-          if (dot) dot.style.left = pct.toFixed(1) + '%';
-        }}
-        const srLow = parseFloat(card.dataset.srLow);
-        const srHigh = parseFloat(card.dataset.srHigh);
-        const srPh = parseFloat(card.dataset.srPh);
-        const srEh = parseFloat(card.dataset.srEh);
-        const srSl = parseFloat(card.dataset.srSl);
-        const badge = card.querySelector('.badge');
-        card.classList.remove('alert-panic', 'alert-entry', 'alert-sell');
-        let prio = 3, dist = 999;
-        if (!isNaN(srLow) && !isNaN(srHigh) && srHigh > srLow) {{
-          const spct = Math.max(3, Math.min(97, (p - srLow) / (srHigh - srLow) * 100));
-          const sdot = card.querySelector('.st-mini-dot');
-          if (sdot) sdot.style.left = spct.toFixed(1) + '%';
-          let label = '', tone = 'blue', act = 'WAIT';
-          if (p <= srPh) {{ label = '✦ 加碼'; tone = 'purple'; act = 'BUY'; prio = 0; card.classList.add('alert-panic'); }}
-          else if (p <= srEh) {{ label = '試單'; tone = 'green'; act = 'BUY'; prio = 1; card.classList.add('alert-entry'); }}
-          else if (p >= srSl) {{ label = '賣出'; tone = 'red'; act = 'SELL'; prio = 2; card.classList.add('alert-sell'); }}
-          else {{
-            const diffPct = ((srEh / p - 1) * 100);
-            label = `觀望｜距試單 ${{diffPct.toFixed(1)}}%`;
-            tone = 'blue';
-            act = 'WAIT';
-            prio = 3;
-            dist = Math.abs(diffPct);
-          }}
-          card.dataset.action = act;
-          if (badge) {{ badge.textContent = label; badge.className = 'badge tone-' + tone; }}
-        }} else if (!isNaN(cheap) && !isNaN(mid) && !isNaN(hot)) {{
-          let label = '過熱', tone = 'red', act = 'SELL';
-          if (p < cheap) {{ label = '便宜'; tone = 'green'; act = 'BUY'; prio = 1; card.classList.add('alert-entry'); }}
-          else if (p < mid) {{ label = '合理偏便宜'; tone = 'blue'; act = 'WAIT'; prio = 3; dist = Math.abs((cheap / p - 1) * 100); }}
-          else if (p < hot) {{ label = '合理偏貴'; tone = 'amber'; act = 'WAIT'; prio = 3; dist = Math.abs((cheap / p - 1) * 100); }}
-          else {{ prio = 2; card.classList.add('alert-sell'); }}
-          card.dataset.action = act;
-          if (badge) {{ badge.textContent = label; badge.className = 'badge tone-' + tone; }}
-        }}
-        card.dataset.prio = String(prio);
-        card.dataset.dist = dist.toFixed(2);
-        const dEl = card.querySelector('.sc-date');
-        if (dEl) {{
-          const chg = typeof info.change_pct === 'number' ? ` (${{info.change_pct >= 0 ? '+' : ''}}${{info.change_pct.toFixed(2)}}%)` : '';
-          dEl.textContent = `最新收盤：${{info.date}}${{chg}}`;
-        }}
-      }});
-      sortAndRenderAlerts();
+      applyPricesData(data);
     }} catch (e) {{}}
   }}
 
   function sortAndRenderAlerts() {{
-    const grid = document.getElementById('cardsGrid');
-    const cards = Array.from(grid.querySelectorAll('.stock-card'));
-    cards.sort((a, b) => {{
-      const pa = parseInt(a.dataset.prio || '3', 10);
-      const pb = parseInt(b.dataset.prio || '3', 10);
-      if (pa !== pb) return pa - pb;
-      return parseFloat(a.dataset.dist || '999') - parseFloat(b.dataset.dist || '999');
-    }});
-    cards.forEach(c => grid.appendChild(c));
-
+    applySort();
+    const cards = Array.from(document.querySelectorAll('#cardsGrid .stock-card'));
     const panicList = [], entryList = [], sellList = [];
     cards.forEach(c => {{
       const tk = c.dataset.ticker;
@@ -2116,6 +2341,11 @@ def render_portal_index(registry: list[dict]):
     banner.classList.toggle('has-panic', panicList.length > 0);
     banner.style.display = 'flex';
   }}
+
+  try {{
+    const savedV = localStorage.getItem('portalView');
+    if (savedV === 'list') setView('list');
+  }} catch(e) {{}}
   syncPortalPrices();
 </script>
 </body>
