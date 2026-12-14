@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>ASX 投資研究閱讀儀表板｜ASE Technology Holding Co., Ltd.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="AEHR.html" >AEHR — Aehr Test Systems</option><option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMD.html" >AMD — Advanced Micro Devices, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="AMZN.html" >AMZN — Amazon.com, Inc.</option><option value="APP.html" >APP — AppLovin Corporation</option><option value="ASX.html" selected>ASX — ASE Technology Holding Co., Ltd.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="CIEN.html" >CIEN — Ciena Corporation</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="GOOG.html" >GOOG — Alphabet Inc.</option><option value="IFNNY.html" >IFNNY — Infineon Technologies AG</option><option value="KLAC.html" >KLAC — KLA Corporation</option><option value="LITE.html" >LITE — Lumentum Holdings Inc.</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MRVL.html" >MRVL — Marvell Technology, Inc.</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="MTSI.html" >MTSI — MACOM Technology Solutions</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="ONTO.html" >ONTO — Onto Innovation Inc.</option><option value="OUST.html" >OUST — Ouster, Inc.</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="RKLB.html" >RKLB — Rocket Lab Corporation</option><option value="RSKD.html" >RSKD — Riskified Ltd.</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SMTC.html" >SMTC — Semtech Corporation</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" >SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="VSH.html" >VSH — Vishay Intertechnology, Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">ASX</span>
+        <span class="co-name">ASE Technology Holding Co., Ltd.</span>
+        <span class="badge tone-amber" id="hdrZoneBadge">合理偏貴</span>
+        <span class="co-sub">全球最大半導體封測龍頭（日月光投控 ADR，AI 高階封裝 LEAP 爆發與大規模舉債擴產並行）｜2026-12-14</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (23)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (35)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">基準股價（12/11 收盤）</div>
+          <div class="kpi-val">$31.20</div>
+          <div class="kpi-sub">較高點 $47.60 回檔 34.5%｜比中樞高 2.6%（台股 12/11 收 490 元）</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">NT$2,441.6 億</div>
+          <div class="kpi-sub">年增 44.8%｜季增 27.8%，10–11 月已達 Q4 預測中值 70.3%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">Q3 合併／封測毛利率</div>
+          <div class="kpi-val">22.1% / 30.6%</div>
+          <div class="kpi-sub">封測毛利率提早一季破三成，Q4 預測再升 1–2 個百分點</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">前 9 月自由現金流</div>
+          <div class="kpi-val">-NT$1,159.3 億</div>
+          <div class="kpi-sub">有息借款一季增千億至 4,065 億｜淨負債比升至 66%</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">15.91 倍</div>
+          <div class="kpi-sub">分母每 ADR $1.96（約台股 32.46 元）｜中樞 15.5 倍</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">客戶預留產能訂金</div>
+          <div class="kpi-val">NT$607.7 億</div>
+          <div class="kpi-sub">較 2025 年底大增 96%｜LEAP 2026 目標逾 $40 億、2027 約 $80 億</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$31.20</span>
+            <span class="badge tone-amber" id="valZoneBadge">合理偏貴</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $31.20</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $25.50</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$30.40</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $35.31</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:49.5%">
+          <div class="pin-tag" id="valCurPinTag">現價 $31.20</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:22.1%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:47.2%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:30.7%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:22.1%">$25.50</div>
+        <div class="ruler-tick mid-tick" style="left:45.7%">▲ 中樞 $30.40</div>
+        <div class="ruler-tick" style="left:69.3%">$35.31</div>
+      </div>
+      <div class='val-note'>中樞 15.5 倍（$30.40，約台股 503 元）係以五年預估本益比中位數 14.45 倍為底，因 LEAP 占比擴大再多給約 7%；若獲利打七五折，現價即為 21.21 倍落入過熱區。</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (10.92x)</div>
+              <div class="sc-price">$18.11</div>
+              <div class="sc-diff">-41.9%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">便宜線 (13.0x)</div>
+              <div class="sc-price">$25.50</div>
+              <div class="sc-diff">-18.3%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (15.5x)</div>
+              <div class="sc-price">$30.40</div>
+              <div class="sc-diff">-2.6%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (17.11x)</div>
+              <div class="sc-price">$37.44</div>
+              <div class="sc-diff">+20.0%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街台股目標中位換算</div>
+              <div class="sc-price">$51.85</div>
+              <div class="sc-diff">+66.2%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（不追現價，嚴守 2 月財報毛利率與負債比紅線）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-11 ADR 收盤 $31.20（較高點 $47.60 回檔 34.5%）｜台股 12/14 收 504 元，ADR 溢價 2.4%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$20.5–$23.5</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$25.5–$28</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$28.44</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$35.3–$39.2+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:56.0%">
+          <div class="pin-tag" id="stCurPinTag">現價 $31.20</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:10.5%"></div>
+          <div class="r-zone r-panic" style="width:12.8%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:8.5%"></div>
+          <div class="r-zone r-cheap" style="width:10.6%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:31.0%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:26.6%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:16.8%">$20.5–23.5</div>
+        <div class="ruler-tick green-tick" style="left:37.0%">$25.5–28</div>
+        <div class="ruler-tick red-tick" style="left:73.4%">$35.3+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:44.2%">▲ 中樞 $28.44</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$20.50 – $23.50</div>
+          <div class="az-sub">10.5–12.0x｜約台股 339–389 元，含中度反轉折價之撿屍備案</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$25.50 – $28.00</div>
+          <div class="az-sub">13.0–14.3x｜約台股 422–463 元，回檔 10–18% 分批試單 1/4–1/3 倉</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$28.44</div>
+          <div class="az-sub">14.5x｜約台股 471 元，收回原報告 7.3% AI 溢價（對沖升息與負債風險）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$35.30 – $39.20</div>
+          <div class="az-sub">18.0–20.0x｜約台股 584–649 元，景氣循環股進 18 倍以上分批停利</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$22.95</strong>
+          <span class="crash-diff">現價 -26.5%（高點 -51.8%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$17.26</strong>
+          <span class="crash-diff">現價 -44.7%（高點 -63.7%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$11.47</strong>
+          <span class="crash-diff">現價 -63.2%（高點 -75.9%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li><span class='num'>80.9%</span> 有息負債（<span class='num'>3,287.7 億</span>元）為浮動利率，利率每升 <span class='num'>1%</span> 吃掉全年稅前淨利約 <span class='num'>28.25 億</span>；Q3 單季真實總利息 <span class='num'>35.73 億</span>（含新增其他利息 <span class='num'>8.49 億</span>與資本化利息 <span class='num'>3.89 億</span>），正面撞上聯準會 12/9 升息。</li><li>應付設備與工程款暴增近 <span class='num'>200 億</span>至 <span class='num'>552.74 億</span>元，銀行抵押廠房設備一年內由近零暴增至 <span class='num'>528.74 億</span>元；加上 <span class='num'>3,870 億</span>未付承諾與財報後新擴產，2027 資金鏈比表面緊繃。</li><li>前九月扣掉客戶預付款後真實自由現金流缺口達負 <span class='num'>1,566.2 億</span>元，且帳面獲利含 <span class='num'>77.75 億</span>元業外金融商品評價利益（占稅前淨利 <span class='num'>10.2%</span>）與 <span class='num'>10.3%</span> 偏低實付稅率，獲利含金量需打折檢視。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>全球封測市占 <span class='num'>27.2%</span> 穩居第一，Q3 封測帳面毛利率提早一季突破三成至 <span class='num'>30.6%</span>（高出對手艾克爾 <span class='num'>12.3 個百分點</span>），管理層預期 Q4 再增 1–<span class='num'>2 個百分點</span>並將三成視為明年起點。</li><li>AI 高階封裝與測試（LEAP）2026 年目標三次上調至逾 <span class='num'>40 億美元</span>、2027 年估翻倍至約 <span class='num'>80 億美元</span>（含完整 CoWoS 逾 <span class='num'>10 億</span>、共同封裝光學逾 <span class='num'>5 億</span>）；10–11 月營收合計 <span class='num'>1,836.5 億</span>元，已達 Q4 預測中值 <span class='num'>70.3%</span>。</li><li>客戶卡位訊號明確：9 月底預留產能暫收款達 <span class='num'>607.7 億</span>元（較去年底大增 <span class='num'>96%</span>），輝達 11/17 與子公司矽品簽多年合約、出資數十億美元協助 2029 年中先進封裝產能翻三倍。</li><li>股價已自 10/13 高點 <span class='num'>$47.60</span> 回檔 <span class='num'>34.5%</span>，現價 <span class='num'>$31.20</span> 僅要求未來一年獲利比預估多 <span class='num'>2.6%</span>，用一年後四季預估算僅 <span class='num'>12.24 倍</span>；19 位台股分析師目標價中位數 858 元（換算 ADR <span class='num'>$51.85</span>），無人喊賣。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>擴產燒錢與舉債壓力沉重：前九月自由現金流負 <span class='num'>1,159.3 億</span>元，有息借款一季激增千億至 <span class='num'>4,065 億</span>元、淨負債比升至 <span class='num'>66%</span>；今年資本支出三度上調至 <span class='num'>115 億美元</span>、明年更高且自由現金流仍負，等於借錢擴產又借錢發股利。</li><li>2027–2029 年供給集中開出風險：矽品、京元電德州廠（2027/4 量產）、艾克爾亞利桑那廠（2028 上半年量產）及台積電子公司同步擴產，加上日月光在台 22 項建廠案，若 AI 需求放緩恐再現 2023 年毛利率年摔 <span class='num'>7 個百分點</span>劇本。</li><li>地緣與政策逆風升溫：美國商務部 11/19 生效的 16 奈米以下封測許可新規使部分中國訂單補件延後（年報未揭露中國實際占比），且高盛壓測指出若 2028 年美系雲端大廠資本支出年減 <span class='num'>10%</span>，日月光獲利預估將砍 <span class='num'>23%</span> 為台廠最傷。</li><li>景氣循環與匯率順風不可輕忽：目前分母每 ADR <span class='num'>$1.96</span> 為過去五年實績中位數 <span class='num'>$0.56</span> 的 <span class='num'>3.5 倍</span>；第三季營業利益增加約四分之一來自新台幣貶值，若台幣反轉升值將直接侵蝕毛利率。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2027-01-10 前</div><div class="tl-event">日月光 12 月營收（Q4 要達預測下限 2,588 億元，12 月至少須達 752 億元）</div></div><div class="tl-item"><div class="tl-date">2027-02-04（估）</div><div class="tl-event">日月光 Q4 財報與 Q1 財測（緊盯封測毛利率 30.6%–32.6% 紅線、淨負債比與 2027 資本支出）</div></div><div class="tl-item"><div class="tl-date">2027-02-08（估）</div><div class="tl-event">艾克爾（AMKR）Q4 財報（對照同業需求與漲價訊號）</div></div><div class="tl-item"><div class="tl-date">2027-02-24（估）</div><div class="tl-event">輝達（NVDA）Q4 財報（AI 封裝大客戶需求風向球）</div></div><div class="tl-item"><div class="tl-date">2027-03-05（估）</div><div class="tl-event">京元電（2449）年度財報（對照 AI 測試產能與德州廠進度）</div></div><div class="tl-item"><div class="tl-date">2027-04-08（估）</div><div class="tl-event">長電科技年報（中國最大封測對手營運對照）</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>日月光從跟著手機景氣起伏的封測老大，變成 AI 晶片出廠前必經的工廠，更會賺，也更燒錢。第一，封測毛利率 <span class='num'>30.6%</span>，比艾克爾高 <span class='num'>12 個百分點</span>（好）。第二，輝達出資數十億美元，請日月光旗下的矽品在 2029 年中把 AI 封裝產能做到三倍（好）。第三，前三季自由現金流負 <span class='num'>1,159 億</span>新台幣，又動土 <span class='num'>2,489 億</span>的測試新廠，12 月再獲准在高雄投資 <span class='num'>1,158 億</span>（和仁武新廠重疊多少沒公布），擴產和股利都靠借錢（壞）。毛利率進步約四成是匯率送的，又是景氣循環股，之後算合理價時，本益比這類倍數不該給太滿。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>和艾克爾（AMKR）、京元電（2449）比，日月光長最快、借最多，比艾克爾會賺，比京元電少賺。艾克爾搶封裝，京元電搶測試。第一，日月光封測毛利率 <span class='num'>30.6%</span>，艾克爾 <span class='num'>18.3%</span>；封測營收美元年增 <span class='num'>41%</span>，艾克爾 <span class='num'>0.2%</span>（好）。第二，輝達 AI 晶片最後一關的測試在京元電手上（壞）。第三，日月光前三季燒掉的現金是營收的 <span class='num'>19%</span>，12 月又獲准高雄投資 <span class='num'>1,158 億</span>（壞）。本益比可比艾克爾高，但借錢擴產要打折。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這季考贏預期，第四季也走在達標路上，財報後六週股價卻跟著 AI 類股跌了約三成。三件事：一，毛利率超標，10、11 月營收比去年同期走得快，好事。二，前九個月自由現金流負 <span class='num'>1,159 億</span>元、一季多借約 <span class='num'>1,000 億</span>，壞事。三，日月光和對手的新產能 2027 到 2029 年陸續開，出口管制又延後部分中國訂單，需求接不接得住是最大問號。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>沒有換區：</strong>ADR <span class='num'>31.20 美元</span>（約台股 516 元）還在合理偏貴，比中樞 <span class='num'>30.40 美元</span>高 <span class='num'>2.6%</span>。三區：便宜不到 <span class='num'>25.50 美元</span>、合理 25.50 到不到 <span class='num'>35.31 美元</span>、過熱 <span class='num'>35.31 美元</span>以上（約台股 422、503、584 元）。三條線比 11/20 版各高 1.06、1.26、<span class='num'>1.47 美元</span>，全因分母變大，主要是多讀到一家 11/20 打不開、預估較高的資料商。推高的是毛利率提早破三成、AI 封裝目標上調；壓低的是一季多借 <span class='num'>1,000 億</span>和景氣循環股的身分。前提是照自己五年的預估本益比中位數，再為 AI 封裝占比變大多給約 <span class='num'>7%</span>。如果台股分析師目標價的看法對，三區偏低。這是粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢與同行對比…</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>ASX 快速看懂　第一階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：ASX_快速看懂_第一階段_2026-11-20.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-11-20，台灣時間；股價用 2026-11-19 收盤：台股 504 元；美股 ADR 約 30.49 美元，是收盤後幾分鐘的報價，正式收盤可能小幅不同）</li><li>（2026-12-14 第一階段問答串整合寫完後的大事：黃仁勳 11/23 復職、輝達 12 月重查在台出貨、福雷電子 12/4 獲准 1,158 億擴產、矽品 11/27 買友達華亞廠、11 月營收；同日再改吳田玉案已在 2026-05-27 無罪確定；股價、財報數字沒重查，仍是 11/19 的）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>日月光從跟著手機景氣起伏的封測老大，變成 AI 晶片出廠前必經的工廠，更會賺，也更燒錢。第一，封測毛利率 <span class='num'>30.6%</span>，比艾克爾高 <span class='num'>12 個百分點</span>（好）。第二，輝達出資數十億美元，請日月光旗下的矽品在 2029 年中把 AI 封裝產能做到三倍（好）。第三，前三季自由現金流負 <span class='num'>1,159 億</span>新台幣，又動土 <span class='num'>2,489 億</span>的測試新廠，12 月再獲准在高雄投資 <span class='num'>1,158 億</span>（和仁武新廠重疊多少沒公布），擴產和股利都靠借錢（壞）。毛利率進步約四成是匯率送的，又是景氣循環股，之後算合理價時，本益比這類倍數不該給太滿。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>日月光投控（ASE Technology Holding，美股代號 ASX）是全球最大的半導體封裝測試廠（研究機構 GM Insights 估 2025 年全球封測市占：日月光 <span class='num'>27.2%</span>、艾克爾 <span class='num'>13.1%</span>、長電 <span class='num'>10.7%</span>，靠規模和高階封裝排第一）。美股買的是 ADR（美國存託憑證，在美國掛牌、代表台灣股票的憑證）：1 單位 ADR 等於 2 股台股 3711。</p>
+<p class='body-para'>它的身世要從一個做房地產的家族講起。張虔生、張洪本兄弟的母親開了宏璟建設，1984 年兄弟倆拿約 <span class='num'>10 億</span>新台幣，在高雄楠梓加工出口區蓋了封裝廠，第一個客戶是摩托羅拉。張洪本為了通過客戶認證，在廠裡住了三年。第二年碰上不景氣，業績掉到第一年的兩成，家族賣掉美國一棟大樓才撐過去。2003 年它的營收超越所有同業，變成全球最大封測廠。2018 年它和老對手矽品合組控股公司，起因是 2015 年它先公開收購矽品四分之一股權，兩家鬧了一年才談成。</p>
+<p class='body-para'><strong class='leadin'>過去十幾年，市場把它當成「跟著手機和消費電子景氣走的代工廠」：</strong>2023 年營收掉 <span class='num'>13%</span>，毛利率從 <span class='num'>20.1%</span> 掉到 <span class='num'>15.8%</span>。最大的轉折是 AI。公司把 AI 晶片用的高階封裝與測試叫 LEAP，2025 年約 <span class='num'>16 億美元</span>，今年目標超過 <span class='num'>40 億美元</span>，資本支出預算一年內加了三次，從 <span class='num'>70 億</span>加到 <span class='num'>115 億美元</span>。2026 年 11 月又多兩件大事：輝達和矽品簽多年擴產合約，測試子公司福雷電子（日月光旗下，專門做晶片測試，在晶圓上和封裝後各測一次好壞）在高雄仁武動土 <span class='num'>2,489 億</span>的新廠（J 基地）。12/4 福雷電子再獲經濟部核准，在高雄楠梓、大社、仁武三個廠區投資 <span class='num'>1,158 億</span>擴產，是經濟部鼓勵企業在台擴產的「根留台灣」方案裡最大的一案；這筆和仁武新廠重疊多少，公司和經濟部都沒說。</p>
+<p class='body-para'><strong class='leadin'>比喻一下：</strong>台積電烤蛋糕胚（晶圓），日月光負責切塊、疊成多層蛋糕、裝盒和品管。AI 蛋糕越疊越高，這道手藝最搶手；但它的爐子是借錢買的。</p>
+<p class='body-para'><strong class='leadin'>股價：</strong>查詢日 2026-11-20 台灣時間清晨。ADR 11/19 收約 <span class='num'>30.49 美元</span>，是收盤後幾分鐘的報價，正式收盤可能小幅不同。台股 11/19 收 504 元，跌 <span class='num'>8.03%</span>。當天匯率 <span class='num'>1 美元</span>兌 32.942 新台幣，把台股換算成 ADR 是 <span class='num'>30.60 美元</span>，ADR 幾乎沒有溢價（約折價 <span class='num'>0.4%</span>）。用 ADR 價格算，市值約 <span class='num'>673 億美元</span>（約 2.2 兆新台幣）。股價比 10/13 歷史收盤高點 <span class='num'>47.60 美元</span>低 <span class='num'>36%</span>，但比一年前的 <span class='num'>14.07 美元</span>漲了約 <span class='num'>117%</span>（是當時的 <span class='num'>2.2 倍</span>）。10 月中以來的大跌，主要是整個 AI 類股和美國升息疑慮帶著跌，不是公司自己出事（各天原因見第 5 題）。以下金額沒特別寫的都是新台幣。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <p class='lead-para'>日月光有三塊生意，營收最大的不是最賺錢的。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最大的錢袋子是封裝：</strong>第三季 <span class='num'>1,222 億</span>，占營收 <span class='num'>50.0%</span>，比上一季多 <span class='num'>22.9%</span>，比去年同季多 <span class='num'>53.1%</span>；2025 全年 <span class='num'>3,083 億</span>，占 <span class='num'>47.8%</span>。封裝是把切好的晶片裝進外殼、接上線路，才能焊到電路板上。高階封裝已占封測部門營收 <span class='num'>51%</span>，傳統打線（用細金屬線連接晶片）降到 <span class='num'>24%</span>。</li>
+<li><strong class='leadin'>電子代工營收大、利潤薄：</strong>電子代工是替品牌客戶組裝模組和主機板，由子公司環旭電子做。第三季 <span class='num'>930 億</span>，占 <span class='num'>38.1%</span>，季增 <span class='num'>42.2%</span>，三塊裡長最快；2025 全年 <span class='num'>2,572 億</span>，占 <span class='num'>39.9%</span>，比 2024 年少 <span class='num'>5.2%</span>。第三季大增，管理層說主因是記憶體等零件漲價轉嫁，墊高了營收；原料占這塊營收 <span class='num'>82%</span>，毛利率（每賣 100 元，扣掉直接成本後剩幾元）只有 <span class='num'>8.3%</span>。</li>
+<li><strong class='leadin'>測試最賺，卻被廠房卡住：</strong>測試就是檢查晶片好壞，AI 晶片測一顆要很久。第三季 <span class='num'>263 億</span>，占 <span class='num'>10.8%</span>，季增只有 <span class='num'>11.1%</span>，是三塊裡最慢的。2025 全年 <span class='num'>719 億</span>，占 <span class='num'>11.1%</span>，毛利率 <span class='num'>31.0%</span>，全公司最高。慢的原因是空間：管理層說廠房不夠時先給封裝，測試在等新廠。公司正在補：第三季買測試機台花了 <span class='num'>10.67 億美元</span>，比封裝機台多；仁武兩座測試新廠蓋好後，公司說每年可多約 <span class='num'>1,173 億</span>營收，是 2025 年測試營收的 <span class='num'>1.6 倍</span>。</li>
+<li><strong class='leadin'>兩層生意，一層在長：</strong>封測部門裡同時有 AI 高階封測和一般手機、車用晶片封測。財務長說 LEAP（AI 用的高階封測）拉高了毛利率，但 LEAP 各季營收和毛利率公司沒揭露。看得到的是終端應用：運算類（主要是 AI 和資料中心）占封測營收，從去年同季 <span class='num'>25%</span> 升到 <span class='num'>34%</span>。</li>
+<li><strong class='leadin'>沒有重複收的底：</strong>全是按件收加工費，沒有訂閱或耗材；景氣一轉，營收就跟著工廠開工率掉。</li>
+<li><strong class='leadin'>美國客戶比重在降：</strong>依客戶總部算，2025 年美國客戶占 <span class='num'>56.7%</span>（2023 年 <span class='num'>63.6%</span>），台灣客戶升到 <span class='num'>18.0%</span>。可能代表台灣晶片設計公司和台積電體系給的單變多，公司沒說明原因。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這對你代表：</strong>看日月光就看封測。第三季封測部門營業利益（扣掉研發、管銷等所有營運費用後的獲利）<span class='num'>302 億</span>，占兩部門合計的九成一；電子代工只是讓營收看起來很大。</div></div>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>晶片界的中央廚房：</strong>上游是台積電等晶圓廠交來的晶圓（做晶片的圓形矽片），晶圓是客戶的；日月光自己買基板、材料和機台。下游是自己設計、不蓋廠的晶片公司，和自己有工廠的整合元件廠（第三季占封測營收 <span class='num'>46%</span>）。食譜和食材是客戶的，廚藝和爐子是日月光的；你手機裡的處理器，很多都經過這一關。</li>
+<li><strong class='leadin'>ADI 關掉自家廚房：</strong>類比晶片大廠 ADI（亞德諾）2026 年 5 月把檳城封測廠整座賣給日月光，日月光付現金約 <span class='num'>1.16 億美元</span>買下整家子公司，同時簽長期供貨合約，等於 ADI 自己不煮了，改叫外送。</li>
+<li><strong class='leadin'>輝達直接出錢訂位：</strong>11/17 輝達宣布擴大供應鏈合作，矽品拿到多年期合約，輝達出資數十億美元，請它把整套 AI 封裝產能（從晶片長出接點、裝上中介層，到組裝和測試），在 2029 年中做到現在的三倍。這筆錢是預付款還是投資，輝達 11/17 聲明、矽品 11/18 新聞稿和經濟日報報導都沒寫。</li>
+<li><strong class='leadin'>台積電的外包廠：</strong>台積電從 1997 年起把日月光列為非獨家的優先封測供應商。AI 晶片用的 CoWoS 封裝（把運算晶片和記憶體並排放在一片矽中介層上，再裝上基板），台積電做最難的前段，部分後段交給日月光。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這對你代表：</strong>它的命運跟著客戶出貨量走。AI 晶片出越多，它的爐子越不夠用；但菜單不在它手上，客戶要換廚房，它擋不住。</div></div>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <p class='lead-para'>先挑對手。日月光有三個戰場：封裝占營收五成、電子代工近四成、測試一成；測試占比小，但公司正把最多新錢砸在這裡，所以也算。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>封裝戰場的艾克爾和長電：</strong>艾克爾（Amkor）是全球第二大封測廠，長電科技是中國最大的封測廠。兩家主業都是封測，和日月光搶同一群國際晶片客戶，長電 2025 年海外營收約占 <span class='num'>79%</span>，所以都算對手。</li>
+<li><strong class='leadin'>測試戰場的京元電子：</strong>京元電約 <span class='num'>98%</span> 營收來自測試，和日月光搶 AI 晶片的測試量，輝達也把它列進擴大合作名單，所以算對手。</li>
+<li><strong class='leadin'>電子代工找不到真對手：</strong>日月光年報（20-F）只說對手是大型電子代工廠、沒點名，網路搜尋也沒找到主業和環旭重疊的上市公司。券商拿立訊精密當比較對象，這只是參照，因為立訊的大宗是蘋果的組裝和連接器。</li>
+<li><strong class='leadin'>台積電是參照，也是夥伴：</strong>它在 AI 封裝是日月光最大的競爭者，也是最大的合作夥伴，但封裝只占它營收一小塊，所以不比財務。艾克爾 10-K、長電年報、京元電年報都沒揭露和日月光合作。但日月光和京元電之間有一層小小的持股：京元電有一席董事是焱元投資，焱元持有京元電 <span class='num'>4.30%</span>，最大股東是日月光 <span class='num'>100%</span> 持有的矽品（<span class='num'>27.94%</span>），算下來矽品間接持有京元電約 <span class='num'>1.2%</span>。（2026-11-20 比對手時查到後補）</li>
+<li><strong class='leadin'>規模和成本有數字撐：</strong>2025 年日月光封測營收約 <span class='num'>119 億美元</span>，是艾克爾的 <span class='num'>1.8 倍</span>、長電的 <span class='num'>2.1 倍</span>。研究機構 GM Insights 估 2025 年全球封測市占：日月光 <span class='num'>27.2%</span>、艾克爾 <span class='num'>13.1%</span>、長電 <span class='num'>10.7%</span>。規模大，滿載時固定成本（廠房、機台折舊這類不管做多少都要付的錢）攤得最薄。</li>
+<li><strong class='leadin'>毛利率比同業高一截：</strong>第三季封測毛利率 <span class='num'>30.6%</span>，艾克爾 <span class='num'>18.3%</span>，高出 <span class='num'>12 個百分點</span>；長電前三季約 <span class='num'>16.0%</span>。京元電第三季毛利率 <span class='num'>37.6%</span>，但它幾乎只做測試，日月光沒拆單季測試毛利率，沒辦法同口徑比。日月光用國際會計準則，艾克爾用美國會計準則（兩套不同的記帳規則），毛利率差距不是準則造成的；但租約付款放的位置不同，比自由現金流（本業現金減掉買設備的錢）時要打個問號。</li>
+<li><strong class='leadin'>毛利率四季連升：</strong>全公司帳面毛利率從 2025 年第四季到今年第三季是 <span class='num'>19.5%</span>、<span class='num'>20.0%</span>、<span class='num'>21.0%</span>、<span class='num'>22.1%</span>。</li>
+<li><strong class='leadin'>要打折的是匯率：</strong>封測毛利率一年多 <span class='num'>8.0 個百分點</span>，財務長說其中 3.3 個是新台幣變弱送的，約占四成。收入是美元、成本大多是新台幣，新台幣變弱，換回來的錢就變多。扣掉匯率仍領先艾克爾一大截，但漲幅沒有表面那麼神。</li>
+<li><strong class='leadin'>漲價對得上，但拆不開：</strong>管理層說現在漲價很好談，明年需求遠高於能交付的量。公司沒揭露單價，改用機台數對一次：封測營收一年多 <span class='num'>51%</span>，測試機台只多 <span class='num'>25%</span>，打線機還少 <span class='num'>1%</span>，每台機器賺的錢明顯變多，和「漲價加上高階產品變多」對得上，但兩者各占多少拆不出來。</li>
+<li><strong class='leadin'>客戶先付訂金排隊：</strong>客戶為了預留產能先付的錢，9 月底 <span class='num'>608 億</span>，去年底才 <span class='num'>311 億</span>。熱門餐廳要先付訂金才給位子；加上輝達出錢擴產，這是公司說法之外最硬的兩個證據。</li>
+<li><strong class='leadin'>擋不住的那道牆是台積電：</strong>最難的前段多半留在台積電，日月光今年從頭做到尾的完整 CoWoS（AI 晶片的高階封裝）只有約 <span class='num'>3 億美元</span>，不到 LEAP（AI 用的高階封測）的一成。財務長說，台積電一家子公司正大量買設備做日月光現在接的那段後段，只說對方是主導者、不會打價格戰，沒給數字。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這對你代表：</strong>在封測同業它是老大，領先還在拉大；面對台積電，它是最好的外包廠，不是同級對手。護城河有毛利率、規模和客戶訂金撐，但有一段牆在別人手上。</div></div>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢與同行對比）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>營收三年平淡：</strong>2023 到 2025 年營收 <span class='num'>5,819 億</span>、<span class='num'>5,954 億</span>、<span class='num'>6,454 億</span>，年增 −<span class='num'>13.3%</span>、<span class='num'>2.3%</span>、<span class='num'>8.4%</span>。</li>
+<li><strong class='leadin'>今年暴衝：</strong>第三季營收 <span class='num'>2,442 億</span>，年增 <span class='num'>44.8%</span>；換成美元約 <span class='num'>35%</span>，差的十個百分點是新台幣變弱。</li>
+<li><strong class='leadin'>毛利率創新高：</strong>帳面毛利率 2023 到 2025 年是 <span class='num'>15.8%</span>、<span class='num'>16.3%</span>、<span class='num'>17.7%</span>，今年第三季 <span class='num'>22.1%</span>。</li>
+<li><strong class='leadin'>營業利益率比 2024 年翻倍：</strong>營業利益率（再扣掉研發和管銷後，每 100 元營收剩幾元）2023 到 2025 年是 <span class='num'>7.2%</span>、<span class='num'>6.8%</span>、<span class='num'>8.0%</span>，第三季 <span class='num'>13.6%</span>。全公司比封測部門的 <span class='num'>20.0%</span> 低，是被電子代工的 <span class='num'>3.3%</span> 拉下來，不是封測變差。</li>
+<li><strong class='leadin'>自由現金流越賺越缺：</strong>自由現金流是本業收進來的現金，減掉買廠房設備的錢（淨額，不含專利等無形資產）。2023 年正 <span class='num'>607 億</span>、2024 年正 <span class='num'>122 億</span>、2025 年負 <span class='num'>199 億</span>。</li>
+<li><strong class='leadin'>今年缺口放大：</strong>前九個月負 <span class='num'>1,159 億</span>，去年同期負 <span class='num'>529 億</span>，第三季單季就負 <span class='num'>754 億</span>。原因是前三季買廠房設備付了 <span class='num'>2,498 億</span>，是去年同期的兩倍。營業現金流裡還有約 <span class='num'>371 億</span>是客戶先付的錢（訂金多了約 <span class='num'>297 億</span>，其餘是預收貨款增加），扣掉後前九個月缺口約 <span class='num'>1,530 億</span>。</li>
+<li><strong class='leadin'>借款是現金的四倍多：</strong>9 月底現金 <span class='num'>884 億</span>，加上結構型定存（銀行定存附加衍生商品條件）合計約 <span class='num'>939 億</span>；另有上市股票 <span class='num'>69 億</span>，沒寫是哪幾家，不算進現金。借款約 <span class='num'>3,944 億</span>（銀行借款加公司債）。淨借款對股東權益（借款扣掉現金，再除以股東自己的錢）是 0.66，6 月底才 0.47，三個月內明顯變重。</li>
+<li><strong class='leadin'>應收帳款沒問題：</strong>從去年底到 9 月底多 <span class='num'>39.5%</span>，單季營收多 <span class='num'>37.2%</span>，大致同步。</li>
+<li><strong class='leadin'>同行對比是前段班：</strong>同樣比今年第三季（四家都是 9 月底結帳，差 0 個月），日月光封測部門以美元算年增約 <span class='num'>41%</span>，營業利益率 <span class='num'>20.0%</span>；艾克爾營收年增 <span class='num'>0.2%</span>，營業利益率 <span class='num'>11.3%</span>；長電營收年增 <span class='num'>13.5%</span>。京元電營收年增 <span class='num'>30.7%</span>，規模不到日月光測試的一半。</li>
+<li><strong class='leadin'>股利照發，錢是借來的：</strong>沒有買回股票。2025 年付股利 <span class='num'>230 億</span>，同年自由現金流負 <span class='num'>199 億</span>；今年第三季付 <span class='num'>290 億</span>，前九個月自由現金流負 <span class='num'>1,159 億</span>，等於用借來的錢發股利。流通股一年多 <span class='num'>1.19%</span>，沒有減少。</li>
+<li><strong class='leadin'>上一輪谷底在 2023 年：</strong>手機和消費電子庫存調整，營收掉 <span class='num'>13.3%</span>。最痛的是封測：毛利率從 <span class='num'>28.5%</span> 掉到 <span class='num'>21.8%</span>，一年掉將近 <span class='num'>7 個百分點</span>，因為工廠開工率一掉，折舊還是照攤。</li>
+<li><strong class='leadin'>股價跌得比獲利兇：</strong>ADR（美國掛牌的憑證）從 2021 年 8 月高點最多跌掉 <span class='num'>46%</span>，花了快兩年才漲回來；2007 到 2008 年金融海嘯那輪跌掉 <span class='num'>75%</span>。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這對你代表：</strong>賺錢能力是同業第一，弱點在現金流。它從一家會自己生現金的公司，變成要靠借錢擴產、借錢發股利的公司；景氣一轉，封測毛利率一年掉 <span class='num'>7 個百分點</span>是有前例的。</div></div>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <p class='lead-para'>先檢查五個地雷，再補政府和經營團隊兩項。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋沒問題：</strong>股數一年多 <span class='num'>1.19%</span>，股票報酬費用（發給員工股票或認股權的成本）前三季只占營收 <span class='num'>0.15%</span>。已發的員工認股權全部行使，大約再多 <span class='num'>2.4%</span> 股數。8 月發的 <span class='num'>10 億美元</span>可轉債（可以照約定價格換成股票的債券）轉換價 927.2 元，現價要再漲 <span class='num'>84%</span> 才值得換，現在一股都不會多；全部換股也只多約 <span class='num'>0.8%</span>。</li>
+<li><strong class='leadin'>控制權部分有問題：</strong>股權結構沒問題，只有一種股票、沒有超級投票權，董事選舉用累積投票制（股東可以把票集中投給一個人，小股東比較容易選上董事）。要盯的是家族交易：董事長張虔生透過家族信託持股 <span class='num'>21.35%</span>；公司持續向持股約 <span class='num'>26%</span> 的宏璟建設（張家母親當年創的那家）買合建廠房，今年 3 月付清中壢一筆 <span class='num'>42.3 億</span>，有獨立鑑價。內部人質押 20-F 沒揭露，公開資訊觀測站的質押資料這次沒查。董事和高管 3 月起才要向美國申報買賣，到 11 月沒有一筆市場買進，賣出約 <span class='num'>77 萬股</span>、約 <span class='num'>3.7 億</span>元。</li>
+<li><strong class='leadin'>客戶集中部分有問題：</strong>2025 年前五大客戶占 <span class='num'>46.5%</span>，有一家超過一成，公司沒說是誰。合約都在一年內；電子代工前五大占這塊營收 <span class='num'>70%</span>。輝達的多年期合約帶來長期訂單，也讓它更綁在一家客戶身上。</li>
+<li><strong class='leadin'>借款與資金有問題，這是最大地雷：</strong>表外承諾（已經簽約、還沒付錢的廠房設備）9 月底約 <span class='num'>3,870 億</span>，是去年底的 <span class='num'>3.4 倍</span>，每年要付多少沒揭露；這個數字是在仁武 J 基地 <span class='num'>2,489 億</span>、福雷電子 <span class='num'>1,158 億</span>擴產案和矽品 <span class='num'>197 億</span>買華亞廠宣布前結算的，之後只會更大。一年內到期的借款 <span class='num'>756 億</span>，現金 <span class='num'>884 億</span>勉強夠；但第三季單季自由現金流就負 <span class='num'>754 億</span>，等於每季都要再借，淨利息支出年增 <span class='num'>83%</span>。沒用的銀行額度有 <span class='num'>4,573 億</span>，多少是銀行承諾一定給的沒揭露。財務長說 2027 年資本支出更高、自由現金流仍是負的，會和客戶談融資。缺口來自自己決定的擴產，可以喊停，但喊停就等於放棄成長。</li>
+<li><strong class='leadin'>最近一年的重大事件部分有問題：</strong>併購都是買廠，包括 ADI 檳城廠、友達路竹廠，以及 2026-11-27 矽品花 <span class='num'>197 億</span>向友達買的桃園華亞廠土地和廠房；沒有待審批的大併購。官司查過美國國際貿易委員會（USITC，處理進口品專利侵權的機關），最近的半導體案件被告是超微、台積電、輝達等，沒有日月光或矽品。營運長吳田玉的內線交易案已經結束：2026-05-27 最高法院認定檢方上訴逾期，駁回上訴，4 人無罪確定。投保中心要求解任他董事的訴訟，年報寫 2025 年 12 月發回更審，之後進度這次沒查。另外大客戶輝達的執行長黃仁勳 11/12 因個人行為請辭，11/23 董事會又讓他復職。12/4 輝達承認內控有重大缺失、延後交季報，12/9 補交的季報說正在重查一家客戶在台灣的受管制產品出貨，罰款可能很大。法人看法是主要衝擊伺服器組裝，封測影響較間接；這是客戶端的變數。</li>
+<li><strong class='leadin'>政府決定不算地雷：</strong>營收不是政府付的，公司也沒量化關稅或出口管制的影響。但美國政策是外部風險：11/19 美國先進晶片出口管制新規生效，路透報導台積電暫停部分中國客戶 16 奈米以下的訂單，封測的量要看後續投片。</li>
+<li><strong class='leadin'>經營團隊是老班底，接班看不到：</strong>董事長張虔生 81 歲、總經理張洪本 79 歲，兄弟倆在集團都 42 年；營運長吳田玉 68 歲、財務長董宏思 67 歲。最近一年沒有高管異動，董事會有張虔生的女兒和女婿，但 20-F 和 2026-11-20 的新聞搜尋都沒看到正式接班計畫。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>三大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>LEAP 再翻倍：</strong>公司說 2027 年 LEAP（AI 用的高階封測）要翻倍到 <span class='num'>80 億美元</span>以上，其中完整 CoWoS（AI 晶片的高階封裝）超過 <span class='num'>10 億</span>、共同封裝光學（把光通訊元件和晶片封在一起，資料中心用來省電）超過 <span class='num'>5 億</span>，共同封裝光學第四季已開始量產。</li>
+<li><strong class='leadin'>天花板變地板：</strong>財務長說，以前 <span class='num'>30%</span> 的封測毛利率是天花板，現在是底線；第四季封測毛利率要再加 1 到 <span class='num'>2 個百分點</span>。第四季指引假設 <span class='num'>1 美元</span>兌 31.9 新台幣，現在 32.94，新台幣比假設還弱約 <span class='num'>3%</span>，是順風。</li>
+<li><strong class='leadin'>新廠接力：</strong>台灣有 22 個建廠案，一半以上在 2027 年前開始貢獻營收。10 月營收 <span class='num'>886 億</span>、年增 <span class='num'>47.1%</span>，隔天 ADR 漲 <span class='num'>6.6%</span>；但那天費城半導體指數（美國半導體股的代表指數）也大漲 <span class='num'>6%</span> 以上，不全是月營收的功勞。11 月營收 <span class='num'>950 億</span>、年增 <span class='num'>61.6%</span>（12/9 公布），10、11 月合計已達第四季指引中間值的七成。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>三大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>燒錢擴產：</strong>需求一放慢，<span class='num'>3,870 億</span>的承諾、<span class='num'>2,489 億</span>的新廠和 <span class='num'>3,944 億</span>的借款都不會變小，新廠折舊會直接壓毛利率，2023 年就是這樣。</li>
+<li><strong class='leadin'>台積電吃回去，2027 年後供需反轉：</strong>台積電子公司在擴後段，矽品、艾克爾、京元電也都拿了輝達的錢擴產，新產能會在 2027 到 2029 年一起開出來，「漲價好談」可能消失。</li>
+<li><strong class='leadin'>AI 類股一跌，它跟著大跌：</strong>ADR（美國掛牌的憑證）10/14 到 11/19 有八天跌超過 <span class='num'>5%</span>，原因幾乎都在整個 AI 類股。新台幣如果轉強，<span class='num'>3.3 個百分點</span>的匯率紅利也會倒吃回去。</li>
+<li><strong class='leadin'>10 月的五天大跌：</strong>10/14 到 10/16 連三天各跌 <span class='num'>5%</span> 以上，因為美國通膨高於預期，市場押聯準會升息，也擔心 AI 資料中心的借錢成本。10/22 跌 <span class='num'>11.0%</span>，那天費城半導體指數跌 <span class='num'>5.4%</span>。10/30 財報隔天跌 <span class='num'>11.3%</span>，那天英特爾財測太弱，半導體指數跌約 <span class='num'>7%</span>，細節留到看最新一季財報時拆。</li>
+<li><strong class='leadin'>11/5 史上最慘一天：</strong>ADR 跌 <span class='num'>20.8%</span>。美國期中選舉民主黨拿下國會，市場怕資料中心被限建，費城半導體指數同一天跌 <span class='num'>12.3%</span>。</li>
+<li><strong class='leadin'>11/16 黃仁勳請辭後的恐慌：</strong>ADR 跌 <span class='num'>7.7%</span>，台股大盤跌 <span class='num'>6.0%</span>，艾克爾跌 <span class='num'>5.7%</span>；多跌的兩個百分點，當天新聞和公司申報都沒找到原因。</li>
+<li><strong class='leadin'>11/19 升息疑慮：</strong>聯準會會議紀錄偏向升息，資金撤出 AI 股，台股日月光跌 <span class='num'>8.0%</span>，當晚 ADR 跌約 <span class='num'>6%</span>。台灣先進封裝族群中位數跌 <span class='num'>9.9%</span>、京元電跌停，日月光跌得比同族群少。</li>
+<li><strong class='leadin'>12 月風波沒停：</strong>12/7 輝達重查在台出貨，台股大跌，ADR 單日跌約 <span class='num'>7%</span>；12/9 聯準會升息一碼，隔天美股和費城半導體指數大跌。原因都在整個類股，不是日月光自己的消息。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到：</strong>封測龍頭的毛利率結構升級，AI 高階封測一年翻倍，客戶付訂金排隊，輝達還出錢請它擴產，不像過去跟著手機景氣起落的老代工廠。看空的人看到：它在最熱的時候借錢蓋廠、借錢發股利，最難的一段握在台積電手上；各家都拿輝達的錢擴產，2027 年後可能一起供過於求，2023 年毛利率一年掉 <span class='num'>7 個百分點</span>的劇本可能重演。真正的分歧只有一個：AI 封裝的需求是新的長期結構，還是另一個更大的景氣循環。想先看它和艾克爾、京元電逐項比，打「對手比較」；不比對手就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、為什麼挑這兩家</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與投入</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營與錢花在哪</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>ASX 快速看懂　第二階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：ASX_快速看懂_第二階段_2026-11-20.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-11-20；股價用 2026-11-19 收盤：ADR 30.49 美元、台股 504 元、艾克爾 34.13 美元、京元電 175 元）</li><li>（2026-12-14 第二階段問答串整合寫完後的大事：福雷電子 12/4 獲准 1,158 億擴產、矽品 11/27 買友達華亞廠、信驊 12/1 簽封裝長約、艾克爾 12/1 說 2027 年挑產品漲價、美國出口管制新規與輝達重查一個客戶在台的管制產品出貨；同時補護城河、改小標題名稱；同日更正吳田玉案已無罪確定；股價、財報數字沒重查，仍是 11/19 的）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>和艾克爾（AMKR）、京元電（2449）比，日月光長最快、借最多，比艾克爾會賺，比京元電少賺。艾克爾搶封裝，京元電搶測試。第一，日月光封測毛利率 <span class='num'>30.6%</span>，艾克爾 <span class='num'>18.3%</span>；封測營收美元年增 <span class='num'>41%</span>，艾克爾 <span class='num'>0.2%</span>（好）。第二，輝達 AI 晶片最後一關的測試在京元電手上（壞）。第三，日月光前三季燒掉的現金是營收的 <span class='num'>19%</span>，12 月又獲准高雄投資 <span class='num'>1,158 億</span>（壞）。本益比可比艾克爾高，但借錢擴產要打折。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'></div><div class='takeaway'><span class='tk-icon'>◆</span><div>三家都在做晶片出廠前的最後幾道工。封裝是把切好的晶片裝進外殼、接好線路；測試是檢查晶片好不好。日月光（美股代號 ASX，美國掛的是 ADR，也就是代表台股的憑證，1 單位等於 2 股台股）像大型婚宴會館，從布置、上菜到送客全包，最大也最會賺，但新廳一間接一間借錢蓋。艾克爾（Amkor Technology，美股代號 AMKR）像美國老牌外燴公司，規模第二、利潤比較薄，口袋卻比較乾淨，還搶到在美國亞利桑那開分店。京元電子（台股代號 2449，沒在美國掛牌）像專門試菜的品管師傅，只做測試，輝達最貴的 AI 晶片最後一關交給它。比下來，日月光贏在賺錢能力和成長，輸在 AI 晶片的成品測試和財務體質。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>記帳口徑：</strong>日月光和京元電用國際會計準則（IFRS，台灣上市公司用的記帳規則），艾克爾用美國會計準則（美國公司用的記帳規則）。三家財年都是 1 月到 12 月，這次都比 2026 年 7 到 9 月的第三季，三家期間完全對齊。日月光換美元用它揭露的 2026 年第三季平均匯率 <span class='num'>1 美元</span>兌 31.96 新台幣（2025 年同季 29.74）。下面金額沒寫幣別的都是新台幣。</div></div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、為什麼挑這兩家</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>先找戰場：</strong>日月光 2026 年第三季封測部門營收 <span class='num'>1,515 億</span>，占全公司 <span class='num'>62%</span>，裡面封裝 <span class='num'>1,222 億</span>、測試 <span class='num'>263 億</span>。電子代工（子公司環旭替品牌組裝模組和主機板）占 <span class='num'>38%</span>，但第一階段已查過，找不到主業重疊的上市對手。所以這次只比封裝和測試兩個戰場。</li>
+<li><strong class='leadin'>艾克爾是封裝戰場站在美國的對手：</strong>2026 年第三季營收 <span class='num'>19.91 億美元</span>，封裝占 <span class='num'>88%</span>、測試占 <span class='num'>12%</span>，幾乎整家公司都和日月光的封裝正面打。它 2025 年年報點名的競爭對手，第一個就是日月光。它代表的威脅是：美國客戶要「美國製造」時，會先找它。</li>
+<li><strong class='leadin'>京元電是測試戰場的對手：</strong>2026 年第三季營收 <span class='num'>121.42 億</span>，約 <span class='num'>98%</span> 來自測試，規模是日月光測試的 <span class='num'>46%</span>。它代表的威脅是：AI 晶片最難的那一段測試，客戶已經交給它。</li>
+<li><strong class='leadin'>長電科技這次沒比：</strong>它是中國最大的封測廠，海外營收 <span class='num'>79%</span>，第一階段已比過規模和毛利率；它搶的單和艾克爾重疊，封裝戰場挑一家就夠。台積電只當參照，它是日月光在 AI 封裝最大的競爭者兼合作夥伴，但封裝只占它營收一小塊。</li>
+<li><strong class='leadin'>第一階段沒寫的一層關係：</strong>京元電的法人董事（用公司身分當董事）焱元投資持有京元電 <span class='num'>4.30%</span> 股份，焱元最大股東是日月光 <span class='num'>100%</span> 持有的矽品（持股 <span class='num'>27.94%</span>）。算下來矽品間接持有京元電約 <span class='num'>1.2%</span>，焱元還在京元電有一席董事。持股很小，兩家都沒揭露有合作。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>日月光從頭做到尾：</strong>從在晶圓上長出接點的凸塊、先進封裝（把好幾顆晶片疊在一起或並排接起來的封裝）到測試都做。2026 年第三季封測研發 <span class='num'>93.75 億</span>，約 <span class='num'>2.93 億美元</span>，占封測營收 <span class='num'>6.2%</span>。它持有 6,358 件專利（2026 年 1 月底）。第三方證據：研究機構 GM Insights 估 2025 年全球封測市占（算營收）日月光 <span class='num'>27.2%</span>、艾克爾 <span class='num'>13.1%</span>、長電 <span class='num'>10.7%</span>，日月光靠規模和高階封裝排第一；台灣資策會產業情報研究所（MIC）的 2025 年封測營收前十大，京元電排第七（京元電年報只列名次、沒列金額）。</li>
+<li><strong class='leadin'>艾克爾技術路線和日月光幾乎一樣，差在規模和地點：</strong>2026 年第三季研發 <span class='num'>3,979 萬美元</span>，占營收 <span class='num'>2.0%</span>，日月光封測研發金額是它的 <span class='num'>7.4 倍</span>。它的特色是美國亞利桑那廠，第一期 2027 年底完工、2028 年上半年量產。2025 年 4 月它成為英特爾 EMIB（英特爾自己的晶片拼接封裝技術）的外包封裝廠；經濟日報 2026 年 8 月報導日月光也接到 EMIB 擴大委外。</li>
+<li><strong class='leadin'>京元電只做測試，設備自己做：</strong>產線上有 6,800 套以上測試設備。預燒爐是它自己做的，做到 3,000 瓦液冷，能測最耗電的 AI 晶片。預燒是把晶片放進高溫、長時間通電，先篩掉容易早早壞掉的那批。它 2025 年研發 <span class='num'>9.30 億</span>，占營收 <span class='num'>2.66%</span>。</li>
+<li><strong class='leadin'>日月光自己選了先做哪種測試：</strong>管理層在 2026 年 10 月法說會說，測試產能不夠時，優先做晶圓針測（晶片還在晶圓上時先測），成品測試（封裝完再測）先不做，原因是廠房空間不夠。公司正在高雄仁武蓋測試新廠（2026-11-19 公告的仁武 J 基地，投資 <span class='num'>2,489 億</span>），和 12 月福雷電子 <span class='num'>1,158 億</span>的高雄擴產有沒有重疊，公司沒公布。</li>
+<li><strong class='leadin'>專利和官司雙向查過：</strong>艾克爾 2025 年年報和 2026 年第三季季報的法律程序段寫沒有重大訴訟，全文搜日月光、矽品的英文名也沒有相關官司。京元電 2025 年年報的訴訟段寫「無」。在美國國際貿易委員會（USITC，美國處理專利侵權、可以下令禁止進口的機關）的 337 案件資料庫用日月光、矽品英文名搜，也沒有和這兩家互告的案子。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對艾克爾贏，兩家技術差不多，但日月光封測研發金額是它的 <span class='num'>7.4 倍</span>，從封裝到測試都能做。對京元電平手，日月光贏在從頭做到尾和規模，京元電贏在自己做的預燒和成品測試設備。</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>日月光的技術沒有明顯短處，但成品測試它自己先不做，公司說原因是廠房不夠；AI 晶片的成品測試，媒體說它想搶也搶不進去（細節見第 2 題）。</div></div>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>三家都拿了輝達的錢：</strong>輝達 2026-11-17 宣布和矽品簽多年合約、出資數十億美元，2029 年中把產能做到三倍。艾克爾 2026 年 7 月和 10 月和輝達簽的兩份協議合計近 <span class='num'>30 億美元</span>，含預付款，用在亞利桑那廠和韓國擴產；艾克爾 2026-12-01 在瑞銀（UBS，瑞士銀行）科技研討會說，輝達預付款合計 <span class='num'>28 億美元</span>。京元電拿到輝達 <span class='num'>11 億美元</span>的產能預留預付款（客戶先付錢，預訂未來的產能），拿去美國德州蓋測試廠，2027 年 4 月量產。</li>
+<li><strong class='leadin'>AI 成品測試日月光打不進去：</strong>今周刊 2026 年 1 月報導，輝達 AI 晶片的測試九成五以上在京元電，日月光「屢攻不下」；這是媒體說法，兩家都沒證實。京元電最大客戶占營收的比例，從 2024 年 <span class='num'>18%</span> 跳到 2025 年 <span class='num'>36%</span>，媒體普遍說是輝達。</li>
+<li><strong class='leadin'>台積電把美國的單給了艾克爾：</strong>台積電 2026-06-16 和艾克爾簽 10 年協議，在亞利桑那向艾克爾買先進封裝（多顆晶片疊在一起的封裝）和測試；蘋果也是艾克爾亞利桑那廠的第一批客戶。日月光在美國只有加州的子公司 ISE Labs 做工程與成品測試；日月光 2025 年年報（20-F，外國公司交給美國證券交易委員會的年報）、2026 年的新聞稿和法說會逐字稿，都沒有在美國蓋先進封裝廠的公告。</li>
+<li><strong class='leadin'>日月光 2026 年搶到的單：</strong>經濟日報 2026-08-30 報導，日月光追加了 Google TPU（Google 自己設計的 AI 晶片）的封裝單，英特爾 EMIB（晶片拼接封裝）也擴大委外給它，還漲價 <span class='num'>5%</span> 到 <span class='num'>10%</span>；公司沒證實。2026-12-01 伺服器管理晶片廠信驊宣布和日月光集團簽先進封裝產能長期合約，替 2027 年新一代晶片預留產能；金額、年限、有沒有預付款都沒公布，日月光自己沒公告。</li>
+<li><strong class='leadin'>綁客戶的方法差不多：</strong>日月光 2026 年 9 月底手上已收著客戶的產能預留款 <span class='num'>607.68 億</span>，約 <span class='num'>19 億美元</span>。艾克爾則是預計未來 12 個月會再收約 <span class='num'>19 億美元</span>預付款，2026 年 10 月的新協議 2027 年還會再收約 <span class='num'>13 億美元</span>；一邊是已收的餘額，一邊是將收的金額，不是同一種數字。</li>
+<li><strong class='leadin'>日月光的客戶最分散：</strong>日月光封測 2026 年第三季前五大客戶占 <span class='num'>46%</span>、前十大占 <span class='num'>63%</span>，只有一家超過一成，沒點名。艾克爾 2025 年蘋果占 <span class='num'>29.8%</span>、高通占 <span class='num'>11.1%</span>，2026 年第三季前十大占 <span class='num'>66%</span>。京元電 2025 年最大客戶占 <span class='num'>36%</span>、第二大占 <span class='num'>15%</span>，兩家合計過半；年報寫第二大客戶的董事長，是京元電董事長的二等親以內親屬。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對艾克爾平手，日月光贏在客戶分散、AI 晶片客戶多，艾克爾贏在拿到台積電和蘋果的美國單。對京元電輸，輸在輝達 AI 晶片的成品測試（封裝完再測）這張最大的單在京元電手上。</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>日月光不怕少掉一個大客戶，信驊這類長約還在增加，但 AI 測試最肥的那一塊，它還在追。</div></div>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>同一戰場比：</strong>2026 年第三季日月光封測營收以新台幣算年增 <span class='num'>51.0%</span>，以美元算年增 <span class='num'>40.6%</span>。艾克爾營收年增 <span class='num'>0.2%</span>；它幾乎只做封測，整家公司就等於同一戰場。手機晶片那塊拖累它，通訊類占營收從 2025 年同季 <span class='num'>51%</span> 降到 <span class='num'>37%</span>；運算類和車用工業類營收各年增 <span class='num'>37%</span>。測試方面，日月光測試營收以新台幣算年增 <span class='num'>42.8%</span>，京元電年增 <span class='num'>30.7%</span>。</li>
+<li><strong class='leadin'>整家公司比：</strong>日月光含電子代工的合併營收 2026 年第三季年增 <span class='num'>44.8%</span>。京元電整家就是測試，年增 <span class='num'>30.7%</span>；2026 年前三季營業利益年增 <span class='num'>41.1%</span>，但淨利年減 <span class='num'>15.3%</span>，因為 2025 年第一季認列了出售蘇州子公司的一次性收入。</li>
+<li><strong class='leadin'>下一季和明年：</strong>日月光的財務長給 2026 年第四季指引（公司自己對下一季的預估），封測營收季增 <span class='num'>11%</span> 到 <span class='num'>13%</span>，封測毛利率再升 1 到 <span class='num'>2 個百分點</span>；LEAP（日月光對 AI 用高階封測的統稱）2026 年超過 <span class='num'>40 億美元</span>，2027 年再翻倍。艾克爾指引 2026 年第四季營收 <span class='num'>19 億</span>到 <span class='num'>20 億美元</span>，大致持平或小減，但運算類營收第四季年增超過 <span class='num'>50%</span>。京元電沒有公布數字指引；科技新報（TechNews，科技新聞網站）2026 年 11 月轉述公司說第四季營收季增高個位數、毛利率 <span class='num'>36%</span> 到 <span class='num'>37%</span>，媒體轉述的法人（投信、外資這類機構投資人）估計 2027 年營收年增 <span class='num'>40%</span> 到 <span class='num'>53%</span>，說法不一。</li>
+<li><strong class='leadin'>下一個檢查點：</strong>日月光 2026 年第四季財報估計 2027-02-04，艾克爾估計 2027-02-08（都照前一年同期估）；京元電每月 10 日前後公布月營收，第四季財報估計 2027-03-05。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對艾克爾贏，封測營收美元年增 <span class='num'>41%</span> 對 <span class='num'>0.2%</span>。對京元電贏，測試營收年增 <span class='num'>43%</span> 對 <span class='num'>31%</span>，而且日月光的測試規模是京元電的兩倍。</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>日月光長得比兩家都快，但京元電德州廠 2027 年 4 月開出來後，測試這塊的差距有機會拉近。</div></div>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>帳面毛利率（每賣 100 元，扣掉直接成本剩幾元）：</strong>2026 年第三季日月光封測部門 <span class='num'>30.6%</span>，艾克爾 <span class='num'>18.3%</span>，京元電 <span class='num'>37.6%</span>。</li>
+<li><strong class='leadin'>帳面營業利益率（再扣掉研發、管理和銷售費用後剩幾元）：</strong>日月光封測部門 <span class='num'>20.0%</span>，艾克爾 <span class='num'>11.3%</span>，京元電 <span class='num'>25.8%</span>。</li>
+<li><strong class='leadin'>同戰場比測試：</strong>日月光沒揭露單季的測試毛利率。2025 全年日月光測試帳面毛利率 <span class='num'>31.0%</span>，京元電 <span class='num'>35.84%</span>；京元電九成八是測試，接近同口徑，京元電高約 <span class='num'>4.8 個百分點</span>。</li>
+<li><strong class='leadin'>價格：</strong>艾克爾 2026-12-01 在瑞銀科技研討會說，2026 年各產品報價都改善，2027 年會挑部分產品漲價，沒說漲多少（管理層說法）。日月光的漲價只有經濟日報 2026 年 8 月報導的 <span class='num'>5%</span> 到 <span class='num'>10%</span>，公司沒證實。</li>
+<li><strong class='leadin'>口徑：</strong>三家都是帳面數字，沒有調整。日月光用的是封測部門的數字，艾克爾和京元電是整家公司，但兩家幾乎只做封測，比得起來。日月光和京元電的成本大多是新台幣，2026 年第三季新台幣貶值兩家都占便宜；艾克爾的工廠在韓國、菲律賓、越南等地，用美元報帳，匯率影響不同。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對艾克爾贏，帳面毛利率 <span class='num'>30.6%</span> 對 <span class='num'>18.3%</span>、高 <span class='num'>12.3 個百分點</span>；帳面營業利益率 <span class='num'>20.0%</span> 對 <span class='num'>11.3%</span>、高 <span class='num'>8.7 個百分點</span>。對京元電輸，輸在測試這門生意本身，京元電每 100 元營收多賺約 5 元。</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>日月光比美國對手會賺很多；艾克爾 2027 年漲價會縮小一點差距，但成本不變下要漲約 <span class='num'>18%</span> 才補得齊。比專做測試的京元電，日月光還差一截，這也是它拚命擴測試的原因。</div></div>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與投入</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>現金與借款：</strong>日月光 2026 年 9 月底現金 <span class='num'>884 億</span>、借款 <span class='num'>3,944 億</span>，淨借款（借款扣掉現金）是股東權益的 <span class='num'>0.66 倍</span>。艾克爾現金加短期投資 <span class='num'>23.8 億美元</span>、借款 <span class='num'>24.67 億美元</span>，兩邊幾乎打平；借款是一年 EBITDA（稅前、付利息和扣折舊前的獲利，大約是一年賺進的現金）的 <span class='num'>1.7 倍</span>。京元電現金 <span class='num'>177.44 億</span>、長期借款 <span class='num'>430.32 億</span>，淨借款是股東權益的 <span class='num'>0.385 倍</span>；京元電只算長期借款，短期借款沒核對，和日月光的口徑不完全一樣。</li>
+<li><strong class='leadin'>季底後的新投資和籌錢：</strong>日月光子公司矽品 2026-11-27 以 <span class='num'>197 億</span>元買下友達桃園華亞廠，子公司福雷電子 2026-12-04 獲經濟部通過在高雄投資 <span class='num'>1,158 億</span>元擴產，兩筆都沒寫錢怎麼來（第一階段已寫）。季底到 2026-12-12，日月光沒有向美國證券交易委員會（SEC）申報新的發債或增資文件；艾克爾 9 月底後在 SEC 只交了季報、財報公告和內部人持股申報，沒有發債或增資；京元電 2026 年 10 到 12 月，新聞搜尋沒找到發債、增資或新聯貸，公開資訊觀測站沒逐筆查。</li>
+<li><strong class='leadin'>自由現金流（營業賺進的現金，減掉買機器、蓋廠房的錢）：</strong>2026 年前三季日月光負 <span class='num'>1,159 億</span>，是營收的負 <span class='num'>19%</span>；艾克爾負約 <span class='num'>3.3 億美元</span>，負 <span class='num'>6%</span>；京元電負 <span class='num'>107.3 億</span>，負 <span class='num'>32%</span>。資本支出（買機器、蓋廠房的錢）占營收，日月光 <span class='num'>41%</span>、艾克爾 <span class='num'>22%</span>、京元電 <span class='num'>69%</span>。</li>
+<li><strong class='leadin'>研發：</strong>2025 年日月光 <span class='num'>328.5 億</span>，約 <span class='num'>10.47 億美元</span>，占合併營收 <span class='num'>5.1%</span>；艾克爾 <span class='num'>1.667 億美元</span>，占 <span class='num'>2.5%</span>；京元電 <span class='num'>9.30 億</span>，占 <span class='num'>2.66%</span>。日月光研發金額是艾克爾的 <span class='num'>6.3 倍</span>、京元電的 <span class='num'>35 倍</span>，但它還包了電子代工。</li>
+<li><strong class='leadin'>股票獎勵（用股票或認股權發給員工的薪水）：</strong>日月光占營收 <span class='num'>0.15%</span>，艾克爾 2026 年前三季占 <span class='num'>0.37%</span>；京元電 2025 年年報和 2026 年第三季簡報都沒單獨列這個數字。</li>
+<li><strong class='leadin'>股數一年變化：</strong>日月光稀釋後股數（把員工認股權等可能多出來的股數也算進去）多 <span class='num'>1.19%</span>，艾克爾多 <span class='num'>0.5%</span>。京元電到 2026 年第二季，稀釋後股數比一年前少 <span class='num'>0.5%</span>。之後 2026 年 8 月發了每股 0.5 元的股票股利（用新股代替現金發給股東），登記的股本從 <span class='num'>122.27 億</span>變成 <span class='num'>128.39 億</span>，股數多 <span class='num'>5.0%</span>。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對艾克爾輸，輸在借錢擴產：艾克爾借款和現金打平，燒錢速度只有日月光的三分之一，季底後日月光還在加碼投資。對京元電平手，日月光贏在燒錢比例比較低、研發多，京元電贏在借款相對股東權益比較輕。</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>三家都在燒錢擴產，日月光借得最多、季底後還在加碼，利率或景氣一變，它最先感覺到。</div></div>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營與錢花在哪</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>日月光的創辦人還在掌舵：</strong>董事長張虔生 81 歲、副董事長兼總裁張洪本 79 歲，兄弟倆 1984 年創業到現在。營運長吳田玉 68 歲，他被控的內線交易案，最高法院 2026-05-27 駁回檢方上訴，無罪確定。年報沒寫接班安排。錢主要花在擴產，2026 年資本支出 <span class='num'>115 億美元</span>；股利照發，但自由現金流是負的，等於借錢發股利。</li>
+<li><strong class='leadin'>艾克爾已經交棒：</strong>創辦人金向洙（James Kim）1968 年創立公司，2024 年 10 月退任執行董事長，董事長是金家的金秀妍（Susan Kim，創辦人家族成員）。執行長 Kevin Engel 2026 年 1 月上任，2004 年就進公司，待了 22 年。金家持股 <span class='num'>49.4%</span>，2026 年 2 月賣出 <span class='num'>1,000 萬股</span>。錢花在擴產（2026 年資本支出約 <span class='num'>25 億美元</span>），2026 年第三季也買回 <span class='num'>3,200 萬美元</span>股票，2026-11-18 小幅調高季配息。沒讀委託書（股東會前寄給股東的文件，有董事持股和投票權資料；這個專案規定不讀）。</li>
+<li><strong class='leadin'>京元電剛換董事長：</strong>2026 年 6 月由原任副董事長、醫師出身的謝其俊接任，長期掌舵的李金恭留任董事；總經理張高薰 2023 年 9 月上任。為了擴產，2025 年度股利從前一年的現金 4 元，降到現金 1 元加股票 0.5 元，媒體說是 14 年來最低，把現金留給 2026 年 <span class='num'>500 億</span>的資本支出。</li>
+<li><strong class='leadin'>投票權：</strong>日月光 20-F、艾克爾 10-K 都只列一種普通股，京元電的公司登記寫沒有複數表決權特別股，三家都沒有特殊投票權的股份。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對艾克爾輸，輸在接班：艾克爾已交給新執行長，日月光兩位創辦人八十歲上下，看不到接班安排。對京元電平手，京元電贏在股利跟著擴產調整、董事長已經換人，日月光贏在經營紀錄比較長，2018 年把矽品併進來的大整合做成了。</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>日月光的經營能力沒問題，最大的不確定是兩位創辦人之後誰接，以及一邊借錢一邊發股利還能撐多久。</div></div>
+<p class='body-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏一，比艾克爾會賺很多：</strong>封測帳面毛利率 <span class='num'>30.6%</span> 對 <span class='num'>18.3%</span>，帳面營業利益率 <span class='num'>20.0%</span> 對 <span class='num'>11.3%</span>。</li>
+<li><strong class='leadin'>贏二，長得比兩家都快：</strong>封測營收美元年增 <span class='num'>41%</span>，艾克爾 <span class='num'>0.2%</span>；測試營收新台幣年增 <span class='num'>43%</span>，京元電 <span class='num'>31%</span>。</li>
+<li><strong class='leadin'>輸一，AI 成品測試在京元電手上：</strong>成品測試是封裝完的最後一關。輝達最大的測試單和最高的測試毛利率，都在京元電。</li>
+<li><strong class='leadin'>輸二，借錢最多：</strong>淨借款是股東權益的 <span class='num'>0.66 倍</span>，京元電 <span class='num'>0.385 倍</span>（只算長期借款），艾克爾借款和現金打平；自由現金流（營業現金扣掉擴產的錢）是營收的負 <span class='num'>19%</span>，季底後又獲准在高雄投資 <span class='num'>1,158 億</span>。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>總分：</strong>對艾克爾 3 勝 1 平 2 輸，對京元電 1 勝 3 平 2 輸。</p>
+<p class='body-para'><strong class='leadin'>總評：</strong>日月光是三家裡最大、最全面的，強在規模、成長和比艾克爾會賺；兩家對手各卡住它一個弱點，京元電卡 AI 測試，艾克爾卡美國的單和乾淨的口袋。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong>封測是接單代工，不太靠這個。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>日月光、艾克爾、京元電：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>日月光 中：</strong>客戶預付 <span class='num'>607.68 億</span>預留產能，信驊、輝達（透過矽品）簽長約；但這比較像產能搶手，前面六題沒有客戶想換卻換不掉的證據。</li>
+<li><strong class='leadin'>艾克爾 中：</strong>台積電簽 10 年協議、輝達預付 <span class='num'>28 億美元</span>；通訊類占營收從 <span class='num'>51%</span> 降到 <span class='num'>37%</span>，是手機晶片需求拖累，前面沒有轉單給別家的證據。</li>
+<li><strong class='leadin'>京元電 中：</strong>媒體說輝達 AI 測試九成五在它手上、日月光屢攻不下，這是很強的黏著證據，但兩家都沒證實。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>日月光 強：</strong>研究機構 GM Insights 估全球封測市占 <span class='num'>27.2%</span> 排第一，封測研發是艾克爾的 <span class='num'>7.4 倍</span>，毛利率高 <span class='num'>12.3 個百分點</span>。</li>
+<li><strong class='leadin'>艾克爾 中：</strong>市占 <span class='num'>13.1%</span> 排第二，但毛利率只有 <span class='num'>18.3%</span>，規模沒換成成本優勢。</li>
+<li><strong class='leadin'>京元電 中：</strong>測試規模只有日月光測試的 <span class='num'>46%</span>，但專做測試、設備自己做，毛利率 <span class='num'>37.6%</span> 三家最高。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>日月光 中：</strong>6,358 件專利（公司揭露），前面六題沒有第三方評比。</li>
+<li><strong class='leadin'>艾克爾 中：</strong>英特爾把自家 EMIB（晶片拼接封裝）交給它當外包廠；專利數前面沒查。</li>
+<li><strong class='leadin'>京元電 中：</strong>自己做的 3,000 瓦液冷預燒爐（公司簡報說法）。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>護城河只當支持理由：</strong>日月光唯一判強的是規模，撐得住比艾克爾高的本益比，但不能單獨讓第四階段算合理價用的本益比高過同業中位數。</p>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住比艾克爾高的本益比（第四階段算合理價用）：</strong>賺錢能力和成長都贏艾克爾一大截，規模優勢也是三家最強，本益比比艾克爾高是合理的。</li>
+<li><strong class='leadin'>該打折的兩件事：</strong>一是借錢最多，還一邊借錢一邊發股利，季底後又加碼 <span class='num'>1,158 億</span>和 <span class='num'>197 億</span>的投資；二是 AI 測試的領頭羊是京元電，日月光要等高雄仁武的測試新廠蓋好，才有空間追。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>三家拿了輝達的錢擴產，新產能都在 2027 到 2029 年開出來（京元電德州廠 2027 年 4 月、艾克爾亞利桑那 2028 年上半年、矽品 2029 年中），到時候需求跟不上就會搶價。台積電在美國的封裝單也給了艾克爾，美國客戶要求美國製造時，日月光在美國沒有現成的先進封裝（多顆晶片疊在一起的封裝）廠。</li>
+<li><strong class='leadin'>三家一起受影響的新消息：</strong>美國出口管制新規 2026-11-19 生效，封測業者做中國等地設計公司 16 奈米以下的晶片要先拿美國許可，市場研究機構集邦科技（TrendForce）2026-12-08 引工商時報點名艾克爾、日月光、京元電都要注意；輝達 2026-12-04 起重查一個客戶在台灣的管制產品出貨，2026-12-09 說罰款可能重大，三家都拿了輝達的錢。這兩件三家都受影響，不改變上面的勝負，但輝達訂單若放慢，借最多的日月光最吃力。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>日月光什麼時候開始多做成品測試、仁武測試新廠進度：</strong>日月光 2026 年第四季法說會，估計 2027-02-04。</li>
+<li><strong class='leadin'>艾克爾 2027 年漲價幅度和亞利桑那廠進度：</strong>艾克爾 2026 年第四季財報，估計 2027-02-08；亞利桑那第一期 2027 年底完工。</li>
+<li><strong class='leadin'>京元電德州廠量產與輝達測試份額：</strong>2027 年 4 月量產時說的客戶；京元電第四季財報估計 2027-03-05。</li>
+<li><strong class='leadin'>矽品和輝達的擴產合約：</strong>2029 年中產能做到三倍，每季法說會看進度。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到：</strong>日月光封測營業利益率 <span class='num'>20.0%</span>，艾克爾只有 <span class='num'>11.3%</span>；日月光封測營收以美元算年增 <span class='num'>41%</span>，艾克爾只長 <span class='num'>0.2%</span>。它的客戶最分散，輝達、Google、英特爾、信驊的單都有，等仁武測試新廠蓋好，還能搶進京元電手上的 AI 成品測試（封裝完再測）。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到：</strong>最肥的 AI 測試在京元電，美國的單在艾克爾，日月光夾在中間，靠借錢擴產追，2026 年 12 月還在加碼投資。三家的新產能 2027 到 2029 年一起開出來，到時候先受傷的，是借最多的那一家。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>仁武測試新廠蓋好後，日月光能不能從京元電手上拿到輝達的成品測試。下一個會給答案的是日月光第四季法說會（估計 2027-02-04），再來是京元電德州廠 2027 年 4 月量產時說的客戶。</p>
+<p class='body-para'>想看日月光最新一季財報怎麼拆，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、考得這麼好，第四季也做得到嗎？</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、錢燒得比賺得快，撐得住嗎？</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、新產能 2027 到 2029 年陸…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>ASX 快速看懂　第三階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：ASX_快速看懂_第三階段_2026-12-14.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-14，台灣時間；股價用 2026-12-11 收盤：ADR 31.20 美元、台股 490 元、匯率 1 美元兌 33.096 元；台股 12/14 盤中 10:41 約 510 元，只當參考）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這季考贏預期，第四季也走在達標路上，財報後六週股價卻跟著 AI 類股跌了約三成。三件事：一，毛利率超標，10、11 月營收比去年同期走得快，好事。二，前九個月自由現金流負 <span class='num'>1,159 億</span>元、一季多借約 <span class='num'>1,000 億</span>，壞事。三，日月光和對手的新產能 2027 到 2029 年陸續開，出口管制又延後部分中國訂單，需求接不接得住是最大問號。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>財報打敗預期、第四季預測還要再成長，ADR（美國存託憑證，在美國交易的日月光股票憑證；1 單位等於 2 股台股）六週卻跌了 <span class='num'>29%</span>，市場在怕什麼？答案多半不在財報：同期美國半導體類股也跌了 <span class='num'>23%</span>；日月光台股今年漲了一倍多，跌的時候也跌得比類股兇。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>財報當天市場買單：</strong>2026 年第三季（7 到 9 月）財報在 10/29 台灣下午公布，換算是美國開盤前。ADR 當天漲 <span class='num'>1.43%</span>，美國半導體 ETF（SOXX，一籃子美國半導體股的基金）跌 <span class='num'>1.55%</span>，日月光跑贏約 <span class='num'>3 個百分點</span>。</li>
+<li><strong class='leadin'>六週總帳：</strong>ADR 從 10/28 的 <span class='num'>43.92 美元</span>跌到 12/11 的 <span class='num'>31.20 美元</span>，少了 <span class='num'>29.0%</span>。</li>
+<li><strong class='leadin'>比類股多跌一段：</strong>同期 SOXX 跌 <span class='num'>23.1%</span>，日月光多跌約 <span class='num'>6 個百分點</span>；標普 500 ETF（追蹤美國 500 大公司的基金）只跌 <span class='num'>8.7%</span>。</li>
+<li><strong class='leadin'>台股也一樣：</strong>台股從 695 元跌到 490 元，少了 <span class='num'>29.5%</span>；台股加權指數同期跌 <span class='num'>21.7%</span>。12/14 早上台股反彈到 510 元左右。</li>
+<li><strong class='leadin'>不是公司出事：</strong>10、11 月營收都創新高，同期整個 AI 類股也大跌（英特爾財測差、輝達被查出口管制與內控、聯準會升息、美國出口管制），各占多少分不出來。多跌的那段沒找到只針對日月光的原因；外資砍目標價是在大跌之後（第 3 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、考得這麼好，第四季也做得到嗎？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>做得到的機率很高。第三季利潤率超過公司自己給的範圍，10、11 月營收已經做到第四季預測中間值的七成，走得比去年同期快。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收也超標，但市場早知道：</strong>營收（照會計規則記進帳的銷售收入，不一定已收到錢）新台幣 <span class='num'>2,441.6 億</span>元（本文的億元都是新台幣），季增 <span class='num'>27.8%</span>，超過公司上一季預測的 <span class='num'>21%</span> 到 <span class='num'>22%</span>；但日月光每月公布營收，市場早就知道。真正的驚喜是帳面毛利率（營收扣掉直接生產成本後剩下的比例；帳面指照會計準則、不扣任何項目）<span class='num'>22.1%</span>，比公司上一季給的預測上緣 <span class='num'>21.5%</span> 還高。</li>
+<li><strong class='leadin'>每股盈餘年增 <span class='num'>142%</span>，比預估高一成以上：</strong>稀釋每股盈餘（把可轉債、員工認股都算成股票後，每股分到的淨利）5.84 元，去年同季 2.41 元；比財報前分析師預估高約 <span class='num'>13%</span>。</li>
+<li><strong class='leadin'>九成七是本業賺的：</strong>營業利益（扣掉研發、管銷後的本業利潤）比去年同季多 <span class='num'>199.4 億</span>元，其中封測（封裝測試，把晶片包好、測好再交貨，日月光最賺錢的本業）多賺 <span class='num'>193.8 億</span>，占 <span class='num'>97%</span>。公司說原因是工廠滿載、價格好、高階封裝占比變高。</li>
+<li><strong class='leadin'>匯率送了約四分之一：</strong>新台幣比去年同季貶了 <span class='num'>7.5%</span>，公司說這讓封測營業利益率多 <span class='num'>3.3 個百分點</span>，約 <span class='num'>50 億</span>元。多賺的 <span class='num'>199.4 億</span>扣掉這筆還有約 <span class='num'>150 億</span>，公司說來自工廠滿載和產品組合，沒再拆。</li>
+<li><strong class='leadin'>封測毛利率提早一季破三成：</strong>封測帳面毛利率 <span class='num'>30.6%</span>，公司上一季說第四季才會過三成。公司預測第四季再多 1 到 <span class='num'>2 個百分點</span>，還說以前當成「天花板」的三成，變成明年每一季往上爬的「起點」。</li>
+<li><strong class='leadin'>第四季走在達標的路上：</strong>10、11 月營收合計 <span class='num'>1,836.5 億</span>元，占公司第四季預測中間值的 <span class='num'>70.3%</span>。去年同期這兩個月占全季實際營收的 <span class='num'>66.9%</span>，今年快了約 <span class='num'>3.4 個百分點</span>；今年是對預測、去年是對實際，只當參考。</li>
+<li><strong class='leadin'>問答沒說清楚的：</strong>分析師問超標是漲價還是產品組合（高毛利、低毛利產品各賣多少），公司不評論，只說價格環境「非常友善」。多少是漲價，外面驗證不了。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、錢燒得比賺得快，撐得住嗎？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>照最近四季的速度撐得住，照最近一季的速度就要靠銀行額度；越來越靠借錢和客戶先付的錢。本業現金很會賺，蓋廠花得更快，財報後又多了兩筆大投資。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>燒錢的是蓋廠，不是生意變差：</strong>前九個月營業現金流（本業收支相抵後實際多進的現金）<span class='num'>1,338.6 億</span>元，比去年同期多 <span class='num'>87%</span>。買廠房設備的錢（資本支出，扣掉賣舊設備的收入）花了 <span class='num'>2,497.9 億</span>，是去年同期的兩倍。</li>
+<li><strong class='leadin'>自由現金流越燒越多：</strong>自由現金流（本業現金扣掉蓋廠支出後剩下的錢）前九個月是負 <span class='num'>1,159.3 億</span>元，去年同期負 <span class='num'>529.3 億</span>，多燒一倍多。</li>
+<li><strong class='leadin'>一季多借 <span class='num'>1,000 億</span>：</strong>有息借款從 6 月底 <span class='num'>3,062 億</span>元跳到 9 月底 <span class='num'>4,065 億</span>元。財務成本（利息為主的借錢成本）年增 <span class='num'>68%</span>，是唯一漲得比營收快的成本。管理層說淨負債比（借款扣掉現金後，除以股東權益）第三季 <span class='num'>66%</span> 是近期高點，第四季會降。</li>
+<li><strong class='leadin'>明年還要花更多：</strong>今年資本支出已第三次上調到 <span class='num'>115 億美元</span>（約 <span class='num'>3,806 億</span>元，照 12/11 匯率），公司說明年更高，明年自由現金流還是負的。</li>
+<li><strong class='leadin'>財報後又多兩筆：</strong>11/27 子公司矽品（日月光旗下第二大封測廠）用 <span class='num'>197 億</span>元買友達桃園廠；12/4 子公司福雷電子（日月光在高雄的封測廠）<span class='num'>1,158 億</span>元擴產獲經濟部通過。公司沒說是不是已算在 <span class='num'>115 億美元</span>裡。</li>
+<li><strong class='leadin'>客戶先付錢幫忙：</strong>預留產能暫收款（客戶為了保住產能先付的錢，履約時抵帳款或退還）9 月底累積 <span class='num'>607.7 億</span>元，比 2025 年底多 <span class='num'>96%</span>。需求很強，但不是白拿的。</li>
+<li><strong class='leadin'>錢從哪來沒講清楚：</strong>財務長只說有多種便宜的資金來源，包括貿易融資（例如客戶出錢或擔保幫忙買設備），沒給金額。</li>
+<li><strong class='leadin'>現金能撐多久：</strong>照最近四季平均每季燒約 <span class='num'>207 億</span>元（2025 年第四季是正的，拉低了平均），9 月底現金 <span class='num'>884 億</span>元約撐 4 季。</li>
+<li><strong class='leadin'>照最近一季就快很多：</strong>第三季單季燒 <span class='num'>754 億</span>，光靠現金只夠一季多；加上沒動用的銀行額度 <span class='num'>4,573 億</span>元，約撐 7 季。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、新產能 2027 到 2029 年陸續開，加上中國出口管制，需求接得住嗎？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>公司說接得住，但財報後這個風險變大了。最大的問號已經從「這季好不好」，變成「2027 到 2029 年需求能不能吃下日月光和兩家對手陸續開出來的產能」。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>AI 封裝目標一路上調：</strong>LEAP（日月光自己取的名字，指 AI 晶片用的高階封裝與測試）2026 年營收目標從年初 <span class='num'>32 億美元</span>，一路調到 <span class='num'>35 億</span>以上、約 <span class='num'>37 億</span>，這次再調到超過 <span class='num'>40 億</span>；2027 年說再翻倍，約 <span class='num'>80 億</span>。公司 11/26 在外資研討會重申這兩個數字。</li>
+<li><strong class='leadin'>新產品照時程：</strong>共同封裝光學（把光通訊元件和晶片封在一起，讓資料中心傳輸更快）第四季已經量產，明年營收超過 <span class='num'>5 億美元</span>；上一季公司說年底前後開始、初期量小。</li>
+<li><strong class='leadin'>自己和對手都在擴產：</strong>輝達 11/17 和日月光子公司矽品簽多年合約，矽品 2029 年中先進封裝產能做到現在的三倍。對手京元電（台灣測試廠）德州廠預計 2027 年 4 月量產，艾克爾（美國封測廠）亞利桑那廠 2028 年上半年量產。日月光在台灣還有 22 項建廠計畫，產能開出來時價格不一定還「非常友善」。</li>
+<li><strong class='leadin'>美國出口管制碰到封測：</strong>美國商務部新規 11/19 生效。以前封測廠可以自己判斷晶片要不要申請美國許可，現在中國等地設計公司的 16 奈米以下先進晶片，符合條件的要先拿到許可才能做。12/8 媒體報導台積電已暫停部分中國客戶出貨，等許可。</li>
+<li><strong class='leadin'>公司說影響有限：</strong>日月光 11/26 說沒有訂單被取消，部分中國業務要補許可會延後，空出的產能能轉給別的客戶。這是外資報告轉述，公司沒公告數字。</li>
+<li><strong class='leadin'>中國占多少沒揭露：</strong>查了年報、新聞稿和季報，只有年報寫 2025 年台灣以外的亞洲客戶占營收 <span class='num'>15.2%</span>。</li>
+<li><strong class='leadin'>分析師開始做壓力測試：</strong>有外資分析師 12 月初算過，如果 2028 年美國大型雲端業者的資本支出比前一年少一成，日月光 2028 年獲利預估要砍 <span class='num'>23%</span>，是它研究的 15 家台灣公司裡最傷的。</li>
+<li><strong class='leadin'>目標價開始分歧：</strong>12/14 讀到的分析師目標價中位數 858 元、最低 626 元；12 月初有外資把目標價從 933 元砍到 640 元。台股 12/11 收 490 元，比最低目標價還低約兩成。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母（第四階段估價用的未來獲利）的營收：</strong>第四季公司預測營收 <span class='num'>2,588 億</span>到 <span class='num'>2,637 億</span>元；分析師第四季預估約 <span class='num'>2,608 億</span>（12/8），差不到 <span class='num'>1%</span>（第 1 題、附錄第 4 題）。</li>
+<li><strong class='leadin'>驗分母的獲利：</strong>2026 年每股盈餘共識 21.25 元、2027 年 33.94 元（12/14）；第四季每 ADR（美國交易的股票憑證）預估約 <span class='num'>0.45 美元</span>，約等於每股 7.4 元（附錄第 4 題）。</li>
+<li><strong class='leadin'>中樞（第四階段合理價的中間值）往貴調的理由：</strong>封測毛利率三成變起點、LEAP（AI 晶片高階封裝）目標今年三次上調、客戶為預留產能先付的錢累積到 <span class='num'>607.7 億</span>（第 1、2、3 題）。</li>
+<li><strong class='leadin'>中樞往便宜調的理由：</strong>一季多借 <span class='num'>1,000 億</span>、明年資本支出更高、自己和對手的產能 2027 到 2029 年陸續開（第 2、3 題）。</li>
+<li><strong class='leadin'>新增的風險：</strong>出口管制讓部分中國業務延後；AI 資本支出一放慢，有分析師算出日月光獲利預估砍得最多（第 3 題）。</li>
+<li><strong class='leadin'>現金借款：</strong>9 月底有息借款 <span class='num'>4,064.6 億</span>元、現金 <span class='num'>884.2 億</span>元，財報後沒有發債或增資（第 2 題）。</li>
+<li><strong class='leadin'>股數：</strong>9 月底已發行普通股扣掉子公司持有的，約 <span class='num'>44.15 億</span>股（附錄其他查過的）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>營收：</strong>第四季營收低於 <span class='num'>2,588 億</span>元，就是沒達公司預測下限；10、11 月已做到 <span class='num'>1,836.5 億</span>，要 12 月低於約 <span class='num'>752 億</span>才會發生。</li>
+<li><strong class='leadin'>封測毛利率：</strong>第四季低於 <span class='num'>31.6%</span>（第三季 <span class='num'>30.6%</span> 加公司預測的至少 <span class='num'>1 個百分點</span>），就是沒達公司預測。</li>
+<li><strong class='leadin'>借款：</strong>12 月底淨負債比高於 9 月底的 <span class='num'>66%</span>，就和公司說的「第三季是近期高點」不符。</li>
+<li><strong class='leadin'>2027 年資本支出：</strong>公司已說會高於 2026 年的 <span class='num'>115 億美元</span>；給的數字超過越多，2027 年要借的錢越多。</li>
+<li><strong class='leadin'>LEAP（AI 晶片高階封裝）：</strong>2027 年目標低於約 <span class='num'>80 億美元</span>，就是比 11/26 研討會說的縮小。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>ADR（美國交易的股票憑證）六週跌 <span class='num'>29%</span>，多半不是因為財報，而是跟著整個 AI 類股跌。</p>
+<p class='body-para'><strong class='leadin'>看多的人會說：</strong>封測毛利率提早一季破三成，LEAP（AI 晶片高階封裝）今年目標調高三次，10、11 月營收走得比去年同期快，客戶為預留產能先付的錢累積到 <span class='num'>607.7 億</span>，股價比所有分析師目標價都低。</p>
+<p class='body-para'><strong class='leadin'>看空的人會說：</strong>前九個月燒掉 <span class='num'>1,159 億</span>、一季多借 <span class='num'>1,000 億</span>，財報後又加碼 <span class='num'>1,158 億</span>擴產；自己和對手的新產能 2027 到 2029 年陸續開，出口管制又碰到中國訂單，有分析師算過 AI 資本支出一放慢，日月光獲利最傷。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在於：</strong>你相信 2027 年以後的 AI 需求接得住這些新產能，還是相信產能開出來時正好碰上需求放慢。第四階段在 2026-11-20 算過便宜、合理、過熱三個價位，那是 12 月擴產、出口管制、外資砍目標價之前；要用新數字重算，在這個專案的對話窗打「ASX 重算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、這次賺的錢，是新常態還是景氣高峰？</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>ASX 快速看懂　重算合理價：便宜、合理、過熱三個價位（第四階段重做）</h1>
+          <div class="source-chip">來源：ASX_快速看懂_重算合理價_2026-12-14.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-14，台灣時間；股價用 ADR 2026-12-11 美股收盤 31.20 美元、匯率 1 美元兌 33.096 元（同日收盤）；台股另列 12/11 收盤 490 元和 12/14 盤中 13:18 約 505 元）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>沒有換區：</strong>ADR <span class='num'>31.20 美元</span>（約台股 516 元）還在合理偏貴，比中樞 <span class='num'>30.40 美元</span>高 <span class='num'>2.6%</span>。三區：便宜不到 <span class='num'>25.50 美元</span>、合理 25.50 到不到 <span class='num'>35.31 美元</span>、過熱 <span class='num'>35.31 美元</span>以上（約台股 422、503、584 元）。三條線比 11/20 版各高 1.06、1.26、<span class='num'>1.47 美元</span>，全因分母變大，主要是多讀到一家 11/20 打不開、預估較高的資料商。推高的是毛利率提早破三成、AI 封裝目標上調；壓低的是一季多借 <span class='num'>1,000 億</span>和景氣循環股的身分。前提是照自己五年的預估本益比中位數，再為 AI 封裝占比變大多給約 <span class='num'>7%</span>。如果台股分析師目標價的看法對，三區偏低。這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'><strong class='leadin'>和 11/20 版比沒有換區：</strong>ADR 還在合理偏貴，便宜線、中樞、過熱線各上移 1.06、1.26、<span class='num'>1.47 美元</span>。那這次的問題是：三週前跌到 <span class='num'>26 美元</span>時是撿便宜的機會，現在漲回 <span class='num'>31 美元</span>，還值得買嗎？</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現價和市值：</strong>ADR（美國存託憑證，在美國交易的日月光股票憑證；1 單位等於 2 股台股）12/11 收 <span class='num'>31.20 美元</span>。本篇美元後面括號的台股價，都是「美元 × 33.096 ÷ 2」換算，不含 ADR 溢價折價。用 ADR 價格算的市值約 <span class='num'>689 億美元</span>，約新台幣 2.28 兆元。</li>
+<li><strong class='leadin'>兩週大起大落：</strong>11/30 漲 <span class='num'>6.2%</span>，台股選後大漲加上美國半導體類股前一個交易日大漲。12/1 漲 <span class='num'>6.2%</span>，美國半導體類股指數漲 <span class='num'>4.7%</span>。12/3 漲 <span class='num'>5.1%</span>，同日艾克爾（美國封測廠）也漲 <span class='num'>4.5%</span>；查了經濟日報、中央社、MoneyDJ，沒找到日月光自己的消息。12/7 跌 <span class='num'>5.9%</span>，輝達重查在台灣出貨的晶片，台股大跌。12/10 跌 <span class='num'>5.3%</span>，英國 AI 機房業者 Nscale（輝達有投資）說錢沒到位、暫停美國西維吉尼亞州的機房工程，市場擔心 AI 建設借不到錢，同日通膨數據又讓人怕聯準會（美國央行）再升息。</li>
+<li><strong class='leadin'>離高點：</strong>比 10/13 收盤高點 <span class='num'>47.60 美元</span>低 <span class='num'>34.5%</span>。</li>
+<li><strong class='leadin'>ADR 比台股貴 <span class='num'>5.4%</span>：</strong>12/11 台股收 490 元，換算 <span class='num'>29.61 美元</span>。主因是時間差，台股 12/11 下午大跌 <span class='num'>8.6%</span>，ADR 同一天晚上收平；12/14 台股反彈到約 505 元，換算約 <span class='num'>30.52 美元</span>。</li>
+<li><strong class='leadin'>現價在哪一區：</strong>ADR <span class='num'>31.20 美元</span>在合理偏貴，比中樞 <span class='num'>30.40 美元</span>高 <span class='num'>2.6%</span>。台股 12/11 收 490 元在合理偏便宜，比中樞約 503 元低 <span class='num'>2.6%</span>；12/14 盤中約 505 元剛好站上中樞。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>ADR <span class='num'>31.20 美元</span>在合理偏貴，比中樞高 <span class='num'>2.6%</span>、離過熱線 <span class='num'>13.2%</span>、離便宜線 −<span class='num'>18.3%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>25.50 美元</span>（不到 <span class='num'>13 倍</span>；約台股 422 元）</li>
+<li><strong class='leadin'>合理偏便宜：</strong>25.50 到不到 <span class='num'>30.40 美元</span>（<span class='num'>13 倍</span>到不到 <span class='num'>15.5 倍</span>；約台股 422 到 503 元）</li>
+<li><strong class='leadin'>中樞：</strong><span class='num'>30.40 美元</span>（<span class='num'>15.5 倍</span>；約台股 503 元）</li>
+<li><strong class='leadin'>合理偏貴：</strong>30.40 到不到 <span class='num'>35.31 美元</span>（<span class='num'>15.5 倍</span>到不到 <span class='num'>18 倍</span>；約台股 503 到 584 元）</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>35.31 美元</span>以上（<span class='num'>18 倍</span>以上；約台股 584 元以上）</li>
+<li><strong class='leadin'>用哪把尺：</strong>日月光穩定賺錢，用預估本益比（股價除以未來一年每股預估盈餘，代表照預估要幾年賺回股價）。分母是 2026 年第四季到 2027 年第三季四季的每 ADR 盈餘預估，合計 <span class='num'>1.96 美元</span>，約台股每股 32.46 元。四季都是分析師預估：前兩季兩家資料商的預估差一成以上的取中間，後兩季只有一家。</li>
+<li><strong class='leadin'>現在幾倍：</strong>31.20 除以 1.96，是 <span class='num'>15.91 倍</span>。</li>
+<li><strong class='leadin'>分母為什麼變大：</strong>11/20 版是 <span class='num'>1.88 美元</span>，當時有一家資料商打不開，只用另一家。這次兩家都讀到，打不開的那家前兩季預估比較高，拉高約 <span class='num'>3%</span>；原本那家自己只從 1.88 調到 1.90，多 <span class='num'>1.1%</span>。</li>
+<li><strong class='leadin'>自己的歷史：</strong>2021 到 2025 年年底的預估本益比中位數 <span class='num'>14.45 倍</span>，照它算是 <span class='num'>28.34 美元</span>。</li>
+<li><strong class='leadin'>便宜和過熱線怎麼定：</strong>便宜線 <span class='num'>13 倍</span>，比中位數低一成，接近 2023 年；過熱線 <span class='num'>18 倍</span>，介於 2024 年 <span class='num'>17.11 倍</span>和 2025 年熱潮的 <span class='num'>20.79 倍</span>之間。</li>
+<li><strong class='leadin'>中樞為什麼比中位數貴約 <span class='num'>7%</span>：</strong>日月光是景氣循環股（獲利跟著半導體景氣大起大落），中樞照規定不高過歷史中位數，除非業務結構變了。這次有數字：分析師估 2027 年營收長 <span class='num'>29.07%</span>，比 2021 到 2025 年最好的一年 <span class='num'>19.50%</span> 還快；高階封裝與測試（日月光叫 LEAP，以 AI 晶片為主，也包含其他產品）2026 年目標已上調到超過 <span class='num'>40 億美元</span>。多給 <span class='num'>7%</span> 是我的判斷，借款變多和對手擴產是不再往上加的理由，不另外扣。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、這次賺的錢，是新常態還是景氣高峰？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三區成立的前提是現在的獲利水準會維持。如果獲利回到過去五年的一般水準，現價就遠在過熱區。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>像高峰：</strong>分母每 ADR <span class='num'>1.96 美元</span>，是 2021 到 2025 年實際每 ADR 盈餘中位數 <span class='num'>0.56 美元</span>的 <span class='num'>3.5 倍</span>。</li>
+<li><strong class='leadin'>倍數不變、分母換成 <span class='num'>0.56 美元</span>：</strong>中樞只有 <span class='num'>8.68 美元</span>，過熱線 <span class='num'>10.08 美元</span>，現價 <span class='num'>31.20 美元</span>遠在過熱區。</li>
+<li><strong class='leadin'>為什麼這組只當對照：</strong>日月光營收從 2021 年 <span class='num'>5,700 億</span>元長到 2026 年預估 <span class='num'>8,696 億</span>元，AI 封裝占比也變大，舊的五年獲利中位數偏低。</li>
+<li><strong class='leadin'>分母打七五折：</strong>如果未來一年獲利只有預估的七成五，現價就是 <span class='num'>21.21 倍</span>，落在過熱區。</li>
+<li><strong class='leadin'>扣掉股票報酬（發給員工的股票，算薪水但不付現金）沒換區：</strong>只占營收約 <span class='num'>0.1%</span>，扣掉後 <span class='num'>16.02 倍</span>，還是合理偏貴。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>賭 2027 年獲利不回落。現價只要求未來一年獲利比預估多 <span class='num'>2.6%</span>，但萬一帳面封測毛利率退步，最傷情境會跌約四成。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>照中樞 <span class='num'>15.5 倍</span>，<span class='num'>31.20 美元</span>要求未來四季每 ADR 賺 <span class='num'>2.01 美元</span>，比預估 1.96 多 <span class='num'>2.6%</span>。</li>
+<li><strong class='leadin'>目標價換算：</strong>台股分析師目標價中位數 858 元，換算 ADR <span class='num'>51.85 美元</span>，除以一年後四季（2027 年第四季到 2028 年第三季）預估 <span class='num'>2.55 美元</span>是 <span class='num'>20.33 倍</span>。等於假設市場一年後還願意給 <span class='num'>20 倍</span>，高過 2025 年熱潮以外的每一年。</li>
+<li><strong class='leadin'>最傷情境：</strong>2027 年 2 月公布的第四季帳面封測毛利率（營收扣掉直接生產成本後剩下的比例，照會計準則不扣任何項目）低於 <span class='num'>30.6%</span>（等於沒比第三季進步），第一季財測（公司自己給的預測）也不好。2027 年前三季預估砍兩成，分母降到 <span class='num'>1.66 美元</span>，倍數掉到艾克爾的約 <span class='num'>10.92 倍</span>，股價約 <span class='num'>18 美元</span>（約台股 300 元），跌 <span class='num'>41.9%</span>，落在新的便宜區。</li>
+<li><strong class='leadin'>最好情境：</strong>第四季帳面封測毛利率高於公司預測上緣 <span class='num'>32.6%</span>、第一季財測也強。2027 年前三季預估調高 <span class='num'>15%</span>，分母升到 <span class='num'>2.19 美元</span>，倍數回到 2024 年的 <span class='num'>17.11 倍</span>，股價約 <span class='num'>37 美元</span>（約台股 620 元），漲 <span class='num'>20.0%</span>，落在新的合理偏貴。</li>
+<li><strong class='leadin'>三個幅度：</strong>到中樞 −<span class='num'>2.6%</span>、最好情境 <span class='num'>+20.0%</span>、最傷情境 −<span class='num'>41.9%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2027 年 1 月 10 日前：</strong>日月光 12 月營收。第四季要達公司預測下限 <span class='num'>2,588 億</span>元，12 月至少要 <span class='num'>752 億</span>元。</li>
+<li><strong class='leadin'>2027-02-04（估）：</strong>日月光第四季財報和第一季財測。帳面封測毛利率低於 <span class='num'>30.6%</span> 是最傷情境的起點，高於 <span class='num'>32.6%</span> 是最好情境的起點；也看 2027 年資本支出和 12 月底淨負債比有沒有降。</li>
+<li><strong class='leadin'>2027-02-08（估）：</strong>艾克爾第四季財報。</li>
+<li><strong class='leadin'>2027-02-24（估）：</strong>輝達（日月光 AI 封裝的大客戶）第四季財報。</li>
+<li><strong class='leadin'>2027-03-05（估）：</strong>京元電（台灣測試廠）年度財報。</li>
+<li><strong class='leadin'>2027-04-08（估）：</strong>長電科技（中國封測廠）年報。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>漲回 <span class='num'>31 美元</span>還值得買嗎？ADR 只比中樞貴 <span class='num'>2.6%</span>，台股 12/14 約 505 元剛好在中樞上，都不算便宜，也不算貴。</p>
+<p class='body-para'><strong class='leadin'>看多的人會說：</strong>第三季考贏、10 和 11 月營收走得比去年同期快，現價只要求未來一年多賺 <span class='num'>2.6%</span>；用一年後的預估算只有 <span class='num'>12.24 倍</span>，19 位台股分析師沒人喊賣。</p>
+<p class='body-para'><strong class='leadin'>看空的人會說：</strong>分母是過去五年中位數的 <span class='num'>3.5 倍</span>，打七五折就過熱；一季多借 <span class='num'>1,000 億</span>、2027 年資本支出還要更高，日月光、艾克爾、京元電的新產能 2027 到 2029 年陸續開出來。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>AI 封裝的好價錢能不能撐過 2027 年。2027-02-04 的第四季帳面封測毛利率和第一季財測，會給第一個答案。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>ASX 快速看懂：追蹤清單（共 23 項）</h1>
+        <div class="source-chip">來源：ASX_快速看懂追蹤清單_2026-11-15.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">借款與利率</span>
+              <h2>1. 擴產資金缺口與借款</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-15；重算合理價 Gemini 回饋 2026-12-14</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>9 月底未付廠房設備承諾約 <span class='num'>3,870 億</span>，是去年底 <span class='num'>3.4 倍</span>；第三季淨借款 <span class='num'>1,009 億</span>，2026 年資本支出 <span class='num'>115 億美元</span>、公司說 2027 年更高，自由現金流仍為負</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>資本支出、借款、利息費用（第三季財務成本年增 <span class='num'>68%</span>）</div></div><div class='tr-row'><span class='tr-key'>補充</span><div class='tr-val'>9 月底浮動利率負債 <span class='num'>3,287.70 億</span>元，除以有息負債 <span class='num'>4,064.61 億</span>，等於 <span class='num'>80.9%</span>；利率每升 <span class='num'>1%</span>，前九個月稅前淨利少約 <span class='num'>21.19 億</span>元（第三季核閱財報附註 34；Gemini 壓測 2026-12-14，自己對過原文）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第四動（融資借債）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">客戶預付款</span>
+              <h2>2. 客戶預留產能預付款</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-15</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>9 月底 <span class='num'>607.68 億</span>（去年底 <span class='num'>310.76 億</span>），另有預收貨款 <span class='num'>146 億</span>；前三季營業現金流約 <span class='num'>371 億</span>靠這兩筆增加撐，之後要用貨款抵扣或退還</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>營業現金流、合約負債、需求可見度</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動（大合約、客戶）與第四動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">可轉債籌資</span>
+              <h2>3. 10 億美元零息可轉債</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-15</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-08 發行，轉換價 927.2 元，比現價高約 <span class='num'>55%</span>，全轉約多 <span class='num'>0.8%</span> 股數</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>股數、借款</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第四動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">LEAP 目標</span>
+              <h2>4. LEAP 先進封裝目標</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 ChatGPT 檢查 2026-12-14</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 年目標從年初 <span class='num'>32 億美元</span>，4 月、7 月、10 月三次上調；2026 年 <span class='num'>40 億美元</span>以上，2027 年目標 <span class='num'>80 億</span>以上（全製程 CoWoS 超過 <span class='num'>10 億</span>、共同封裝光學超過 <span class='num'>5 億</span>）；完整拆分延到 2027 年 2 月法說會；2026-11-20 合理價中樞改 <span class='num'>15.5 倍</span>，比歷史中位數 <span class='num'>14.45 倍</span>多的約 <span class='num'>7%</span> 就靠這項，LEAP 目標下修時中樞跟著降；11/26 花旗引日月光台灣企業日說法：沒看到訂單取消，全製程封裝 2026 約 <span class='num'>3 億</span> → 2027 約 <span class='num'>10 億美元</span>，共同封裝光學 2027 約 <span class='num'>5 億</span>，目標沒變</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>封測營收、毛利率、合理中樞 <span class='num'>17 倍</span>的依據</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">路竹廠投資</span>
+              <h2>5. 路竹一、二期投資</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-15</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>11/13 一期啟用、二期動土，一、二期總投資約 <span class='num'>1,000 億</span></div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>資本支出、折舊、產能</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">台積電競爭</span>
+              <h2>6. 台積電子公司做基板上封裝</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-14</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>分析師在法說會追問會不會搶單，管理層只說規模差很多、不打價格戰，沒給數字；疑問檔第 4 題併入：要看台積電子公司名稱、產能與客戶，和日月光 LEAP 客戶數有沒有變</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>LEAP 客戶、價格</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第二動（競爭）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">管理層結案</span>
+              <h2>7. 營運長吳田玉內線交易案（已結束）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 ChatGPT 檢查 2026-12-14</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-05-27 最高法院駁回檢方上訴，吳田玉等 4 人無罪確定（自由財經、聯合報 2026-05-27）；本清單原寫「檢方再上訴、未定讞」已過時，ChatGPT 檢查 2026-12-14 指出</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>管理層</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>無，不再追</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">美國關稅</span>
+              <h2>8. 美國半導體關稅</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-11-28</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>11/25 美國貿易代表署公布產能過剩 301 報告，建議對台灣 <span class='num'>15%</span> 不疊加最惠國稅率，仍須公眾意見到 2027-01-05、1/25 起公聽；半導體 232 稅率還沒出，台灣說已談到配額內零關稅；川普 11/23 說兩年後晶片 <span class='num'>200%</span> 關稅，查不到正式公告</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>美國客戶訂單、價格</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第四動（監管）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">新台幣匯率</span>
+              <h2>9. 新台幣匯率</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-15</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>第三季新台幣貶值讓封測利益率多 <span class='num'>3.3 個百分點</span>、約占營業利益增加四分之一；第四季指引假設 31.9，11/13 約 32.89</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>毛利率、營業利益</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">京元電搶測</span>
+              <h2>10. 京元電美國德州測試廠與輝達測試份額</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-14</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>京元電拿輝達 <span class='num'>11 億美元</span>預付款在德州蓋測試廠，2027 年 4 月量產；媒體說輝達 AI 晶片測試九成五在京元電，日月光測試產能不夠時優先做晶圓針測；疑問檔第 16 題併入：仁武測試新廠開出後，法說會或年報有沒有說開始做 AI 晶片成品測試</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>測試營收、測試毛利率、AI 客戶</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第二動（競爭）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">艾克爾美廠</span>
+              <h2>11. 艾克爾亞利桑那廠與台積電 10 年協議</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-14</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>台積電 2026-06-16 和艾克爾簽 10 年協議，在亞利桑那買先進封裝與測試；蘋果是首批客戶，第一期 2028 上半年量產；日月光查不到美國先進封裝廠計畫；疑問檔第 17 題併入：看日月光有沒有美國先進封裝計畫、依客戶總部算的美國客戶占比（2025 年 <span class='num'>56.7%</span>）有沒有往下掉</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>美國客戶訂單、先進封裝市占</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第二動（競爭）與第一動（客戶）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">輝達擴產約</span>
+              <h2>12. 矽品和輝達多年擴產合約</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-14</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>輝達 11/17 宣布和矽品簽多年合約、出資數十億美元，2029 年中產能三倍；艾克爾、京元電也拿輝達資金，三家新產能 2027 到 2029 年一起開出來；疑問檔第 5、19 題併入：看各家 2027 年產能利用率、價格說法，預付款抵完後客戶續不續約</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>產能、預付款、2027 年後價格</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動（大合約、客戶）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">測試新廠</span>
+              <h2>13. 日月光測試優先順序與仁武測試新廠</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂對手比較 2026-11-20</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>法說會說測試產能不夠時先做晶圓針測、不做成品測試，原因是廠房空間；仁武測試新廠已動土，蓋好前測試營收成長受限</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>測試營收、AI 成品測試能不能搶回</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">仁武大投資</span>
+              <h2>14. 南科臺南園區與仁武 J 基地新投資</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-11-20</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>11/9 南科臺南園區擴產 <span class='num'>1,237 億</span>元；11/19 仁武 J 基地 <span class='num'>2,489 億</span>元、2028 到 2029 年分期完成，K 加 J 基地年營收約 <span class='num'>1,173 億</span>；都不在 9 月底未付承諾 <span class='num'>3,870 億</span>裡</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>資本支出、借款、折舊、2028 年後產能</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動與第四動（融資借債）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">CPO 與面板</span>
+              <h2>15. 共同封裝光學與面板級封裝</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-11-20</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>共同封裝光學 2026 第四季量產、2027 年營收超過 <span class='num'>5 億美元</span>（算在 LEAP 裡）；面板級封裝 2027 第一季投產；公司不拆測試和載板各多少</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>LEAP 營收、毛利率；沒有數字，不算進價格</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（只當長期題材）；第一動</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">升息與估值</span>
+              <h2>16. 聯準會升息與 AI 類股估值修正</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂重算合理價 2026-12-14</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>12/9 聯準會升息一碼並預告 2027 年再升兩次；12/10 資料中心開發商 Nscale 因錢沒到位暫停工程，市場擔心 AI 建設融資，費半 −<span class='num'>4.7%</span>，日月光 ADR −<span class='num'>5.3%</span>；12/11 費半 <span class='num'>+4.2%</span>，ADR 收 <span class='num'>31.20 美元</span>；台股 12/11 收 490 元（−<span class='num'>8.6%</span>）、12/14 反彈到約 505 元。2026-12-14 重算後三區上移（中樞 <span class='num'>30.40 美元</span>），ADR 在合理偏貴、離中樞 <span class='num'>+2.6%</span>；倍數 <span class='num'>15.91 倍</span></div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>本益比倍數（現價在合理偏貴區）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">輝達查貨</span>
+              <h2>17. 輝達換執行長與遭加州檢方調查</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-14</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>黃仁勳 11/23 重掌輝達；12/4 輝達延後第三季 10-Q、內控有重大缺失，重查在台灣出貨的管制產品；12/7 台股跌 <span class='num'>5.1%</span>、日月光 ADR 跌約 <span class='num'>7%</span>；12/9 輝達補交 10-Q，說重查的是「一個客戶」在台灣的管制產品出貨，罰款可能重大；中央社 12/6 引法人：主要影響伺服器組裝，封測影響間接；TrendForce 12/7 引工商時報：停貨限於新管制的泰國、新加坡、馬來西亞、印尼、巴西五國；查不到對日月光訂單的直接影響；疑問檔第 13 題併入（黃仁勳已回任，看新供應鏈說法）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>AI 客戶需求、LEAP、矽品擴產合約（第 12 號）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動（客戶）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">出口管制</span>
+              <h2>18. 美國晶片出口管制新規（封測業者也要許可）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>美國商務部 11/16 發布、11/19 生效：晶圓代工和封測業者不能再自己判定晶片不受管制，中國等地設計公司的 16 奈米以下晶片要先拿美國許可；12/8 TrendForce 引工商時報：台積電已暫停部分中國客戶出貨等許可，沒拿到可能 2027 第一季起暫停投片，點名艾克爾、日月光、京元電、矽格要注意客戶出貨變化；聯發科、超微、輝達、Google、亞馬遜等核准設計公司有合規路徑；11/26 花旗引日月光說法：沒有取消訂單，涉中國部分要補許可而延後，影響有限（二手轉述）；20-F 只寫 2025 年台灣以外亞洲客戶占營收 <span class='num'>15.2%</span>，中國客戶占多少查不到</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>中國設計公司的封測訂單、法遵成本、交期</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第四動（監管）與第一動（客戶）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">矽品買廠</span>
+              <h2>19. 矽品買友達桃園華亞廠</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>11/27 友達董事會通過以 <span class='num'>197 億</span>元（未稅）賣桃園龜山華亞廠房土地給矽品，分期付款；鏡週刊 12/8–9 報導：加上這筆，日月光今年在台灣買土地廠房累計約 <span class='num'>692.49 億</span>元（不是新的一筆，是今年已公告幾筆的加總），在建 22 座新廠；<span class='num'>692 億</span>約占日月光台股市值 <span class='num'>3.1%</span>（692 ÷ 約 <span class='num'>21,990 億</span>，台股 12/11 收 490 元 × 約 <span class='num'>44.88 億</span>股），屬 2026 年約 <span class='num'>115 億美元</span>資本支出計畫；用途與產能日月光沒公布</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>資本支出、借款、折舊、2027 年後產能</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動與第四動（融資借債）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">福雷大擴產</span>
+              <h2>20. 福雷電子高雄 1,158 億擴產（根留台灣方案）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>12/4 經濟部投資台灣事務所通過日月光子公司台灣福雷電子投資 <span class='num'>1,158 億</span>元，擴充高雄楠梓、大社、仁武三廠區封測產能、新增 1,556 人；沒寫分幾年、錢怎麼來，和 11/19 仁武 J 基地 <span class='num'>2,489 億</span>是否重疊查不到；<span class='num'>1,158 億</span>占日月光市值約 <span class='num'>4.5%</span>（1,158 ÷ 約 <span class='num'>25,560 億</span>，台股 12/4 收 579 元 × 約 <span class='num'>44.15 億</span>股），單筆不到重算門檻 <span class='num'>5%</span>，加上 11/27 矽品買友達廠 <span class='num'>197 億</span>合計約 <span class='num'>5.3%</span>，但兩筆都可能已在 2026 年 <span class='num'>115 億美元</span>、2027 年更高的資本支出計畫內</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>資本支出、借款、折舊、測試產能（第 13 號）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動與第四動（融資借債）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">信驊長約</span>
+              <h2>21. 信驊和日月光簽封裝長期合約</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>12/1 伺服器管理晶片龍頭信驊宣布和日月光集團簽先進封裝產能長期合約，替 2027 年新一代 AST2700 預留產能與材料；金額、年限、有沒有預付款都沒公布，日月光自己沒公告</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>封測營收、客戶預留產能（第 2 號）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第一動（大合約、客戶）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">對手漲價</span>
+              <h2>22. 艾克爾 2027 年選擇性漲價</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第二階段問答 2026-12-14</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>艾克爾 2026-12-01 瑞銀科技研討會說 2026 年各產品報價改善、2027 年挑部分產品漲價，沒說幅度；成本不變下要補齊和日月光封測毛利率的差距（<span class='num'>18.3%</span> 對 <span class='num'>30.6%</span>）約需漲 <span class='num'>18%</span>；日月光漲價只有 2026-08 媒體報導 <span class='num'>5%</span> 到 <span class='num'>10%</span>，公司沒證實</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>毛利率差距、相對本益比</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；第二動（競爭）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">外資分歧</span>
+              <h2>23. 外資壓力測試與目標價分歧</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂重算合理價 2026-12-14</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>12/4 有外資新涵蓋給 706 元，壓力測試說 2028 年美國大型雲端業者資本支出少一成，日月光 2028 年獲利預估要砍 <span class='num'>23%</span>，是它研究的 15 家台灣公司裡最傷；12/7 另一家外資目標價 933 → 640 元。12/14 分析師目標價中位數 858 元、最低 626 元（19 位），台股 12/11 收 490 元比最低還低約兩成；目標價中位數換算 ADR 約 <span class='num'>51.85 美元</span>，除以一年後四季預估 <span class='num'>2.55 美元</span>約 <span class='num'>20.33 倍</span>，比重算的中樞 <span class='num'>15.5 倍</span>高三成一</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>本益比倍數、2028 年獲利預估、最傷情境（疑問檔第 29 題）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>ASX 快速看懂：待查疑問清單（共 35 題）</h1>
+        <div class="source-chip">來源：ASX_快速看懂疑問_2026-11-20.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 35 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (35)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">待查項目 (24)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">已結 (11)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【待查項目】 <span class="count-chip">24 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text">1、擴產資金缺口能不能撐過 2027 年，加上仁武 J 基地之後更大。未付廠房設備承諾 2026-09-30 約 <span class='num'>3,870.0 億</span>新台幣，是 2025 年底 <span class='num'>1,146.9 億</span>的 <span class='num'>3.4 倍</span>；每年要付多少沒揭露。仁武 J 基地 <span class='num'>2,489 億</span>（2028–2029 分期完成）2026-11-19 才宣布，不在 9/30 承諾數內；K 基地 <span class='num'>1,174.5 億</span>。前三季自由現金流負 <span class='num'>1,159.3 億</span>，第三季單季負 <span class='num'>753.9 億</span>；現金 <span class='num'>884.2 億</span>；一年內到期借款 <span class='num'>755.7 億</span>；未動用授信 <span class='num'>4,572.8 億</span>，是否為承諾額度沒揭露。<div class='qa-note'>出處：2026 Q3 核閱合併財報英文版附註 37c、附註 20；業績新聞稿 6-K 2026-10-29；中央社、經濟日報 2026-11-19；自算：426,089,750 − 39,088,407 = 387,001,343 千元；133,863 − 249,792 = −115,929；50,462 − 125,852 = −75,390；70,428 + 5,141 = 75,569（百萬元）。</div><div class='qa-note'>查到什麼才算解決：承諾付款年度分布、授信中承諾額度、2027 年資本支出（預計 2027-02 法說會）、J 基地每年付款時程，算出 2027、2028 年現金缺口與可動用資金。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text">3、毛利率改善有多少是匯率。封測毛利率年增 <span class='num'>8.0 個百分點</span>（<span class='num'>22.6%</span> 到 <span class='num'>30.6%</span>），管理層口頭說約 <span class='num'>3.3 個百分點</span>來自新台幣貶值；第四季指引假設 31.9，2026-11-19 為 32.942。<div class='qa-note'>出處：2026 Q3 法說會逐字稿（Motley Fool 第三方版）；業績新聞稿 6-K 2026-10-29；中央銀行 2026-11-19；自算 32.942 ÷ 31.9 − 1 = <span class='num'>3.3%</span>。</div><div class='qa-note'>查到什麼才算解決：固定匯率下封測毛利率，或公司給的「新台幣每變動 1 元影響幾個百分點」。</div><div class='qa-note'>第三階段補（2026-11-20）：匯率讓封測利潤率年增 <span class='num'>3.3 個百分點</span>，約 <span class='num'>49.99 億</span>元，占營業利益增加 <span class='num'>199.41 億</span>的 <span class='num'>25%</span>（自算：<span class='num'>3.3%</span> × <span class='num'>1,514.85 億</span>）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text">21、客戶預留產能暫收款的條件。2026-09-30 餘額 <span class='num'>607.68 億</span>元（2025-12-31 <span class='num'>310.76 億</span>、2025-09-30 為 0），前九個月增加 <span class='num'>296.92 億</span>、占營業現金流 <span class='num'>1,338.63 億</span>的 <span class='num'>22%</span>；法說會被摩根大通問到預付款安排時，財務長只說有多種資金來源、包括和客戶的貿易融資，沒給金額與條件。<div class='qa-note'>出處：2026 Q3 核閱財報附註 25c；2026 Q3 法說會逐字稿（The Motley Fool，2026-10-29）。自算：29,692 ÷ 133,863 ＝ <span class='num'>22%</span>。</div><div class='qa-note'>查到什麼才算解決：預付款綁哪些客戶、抵扣期間多長、有沒有最低採購量或退還條款；6 月底餘額（季增）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text">22、利息會吃掉多少利潤。第三季財務成本 <span class='num'>31.96 億</span>元（去年同季 <span class='num'>19.06 億</span>、年增 <span class='num'>68%</span>）；有息負債 9 月底 <span class='num'>4,064.61 億</span>（6 月底 <span class='num'>3,062.30 億</span>，一季多 <span class='num'>1,002.31 億</span>）；淨負債比 0.66（6 月底 0.47）；公司說第三季是近期高點、第四季降，但 2027 年資本支出更高、自由現金流仍負。<div class='qa-note'>出處：2026-10-29 業績新聞稿 6-K 與法說會。</div><div class='qa-note'>查到什麼才算解決：第四季淨負債比是否真的下降、2027 年資本支出數字（2027-02 法說會）、平均借款利率。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text">27、自己歷年倍數只查到 S&amp;P 2021–2025 五年年底預估本益比（9.31、8.12、14.45、17.11、20.79，中位數 14.45），不到一個完整景氣循環；2016–2020 年同口徑查不到。<div class='qa-note'>出處：StockAnalysis TPE:3711 Financials Ratios「Forward PE」（查詢 2026-11-20）。</div><div class='qa-note'>查到什麼才算解決：券商或資料商寫明的十年平均預估本益比（同為下一年度預估口徑）。</div><div class='qa-note'>2026-12-14 重算合理價：仍只用 StockAnalysis 五年（同數字）；沒另找到十年平均，中樞照五年中位數 <span class='num'>14.45 倍</span>加 <span class='num'>7%</span>。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text">28、比歷史中位數多給的溢價，靠業務結構改變（運算類占封測營收 <span class='num'>25%</span> → <span class='num'>34%</span>、LEAP 2025 約 <span class='num'>16 億</span> → 2027 目標 <span class='num'>80 億美元</span>），但 LEAP 各季營收、毛利率公司沒揭露，無法確認 LEAP 是不是真的拉高整體毛利率多少。<div class='qa-note'>出處：2026-10-29 業績新聞稿 6-K 封測補充資料；2026 Q3 法說會。</div><div class='qa-note'>查到什麼才算解決：2027-02 法說會的 LEAP 拆分（公司說延到那時）或券商估的 LEAP 毛利率。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text">29、最傷情境假設分母合計少 <span class='num'>15%</span>（封測毛利率比指引低 <span class='num'>2 個百分點</span>約少 <span class='num'>8%</span>，其餘是成長下修），成長下修那部分是自行判斷。<div class='qa-note'>出處：自算：封測第四季營收 151,485 × 1.12 ＝ 169,663 百萬；× <span class='num'>2%</span> × (1 − <span class='num'>16.5%</span>) ÷ 4,403 百萬股 ＝ 每季 0.64 元；× 4 ÷ 30.97 ＝ <span class='num'>8.3%</span>。</div><div class='qa-note'>查到什麼才算解決：券商報告的封測毛利率每 <span class='num'>1 個百分點</span>對每股盈餘敏感度、2027 封測毛利率共識。</div><div class='qa-note'>2026-12-14 重算合理價：最傷情境改成「2026 Q4 不動、2027 Q1–Q3 預估砍兩成」，分母 1.96129 → 1.658538（−<span class='num'>15.4%</span>，自算 0.44753 + 1.51376 × 0.8），兩成仍是自行判斷；倍數改用艾克爾 <span class='num'>11.36 倍</span>乘稅率換算 0.9617 ＝ <span class='num'>10.92 倍</span>（出處：ASX_快速看懂_重算合理價_2026-12-14.txt 附 4）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text">32、財報後兩筆新投資有沒有算在 2026 年 <span class='num'>115 億美元</span>資本支出裡、錢怎麼來。12/4 子公司福雷電子 <span class='num'>1,158 億</span>元擴產獲經濟部通過、11/27 子公司矽品以 <span class='num'>197 億</span>元買友達桃園廠房土地，合計 <span class='num'>1,355 億</span>元，約等於 <span class='num'>115 億美元</span>（約 <span class='num'>3,806 億</span>元）的 <span class='num'>36%</span>；公司沒說分幾年付、是不是已算在內。<div class='qa-note'>出處：經濟部投資台灣事務所 2026-12-04；友達重大訊息 2026-11-27；2026-10-29 業績新聞稿 6-K 與法說會（<span class='num'>115 億美元</span>）。自算：1,158 ＋ 197 ＝ 1,355；115 × 33.096 ＝ 3,806；1,355 ÷ 3,806 ＝ <span class='num'>36%</span>（匯率 12/11，中央銀行）。</div><div class='qa-note'>查到什麼才算解決：2027-02 法說會的 2026 年實際資本支出與 2027 年預算、第四季現金流量表的購置不動產廠房設備，和 12 月底有息借款（9 月底 <span class='num'>4,064.61 億</span>）。</div><div class='qa-note'>【乙】值得知道</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text">2、輝達給矽品的「數十億美元」是預付款、投資還是其他形式，會不會綁最低供貨量或價格。合約讓矽品 2029 年中先進封裝產能做到現在的三倍。<div class='qa-note'>出處：輝達 2026-11-17 供應鏈合作聲明；矽品 2026-11-18 新聞稿；經濟日報 2026-11-19。</div><div class='qa-note'>查到什麼才算解決：日月光 6-K 或 2026 年 20-F 揭露的金額、會計處理（合約負債、預收、借款或股權）、合約期間與退還條件。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text">6、漲價幅度無法用單價驗證。公司只說「價格非常友善」；用機台數對：封測營收年增 <span class='num'>51.0%</span>、測試機台年增 <span class='num'>25.0%</span>、打線機年減 <span class='num'>1.3%</span>。<div class='qa-note'>出處：2026 Q3 法說會逐字稿；業績新聞稿補充資料（8,831／7,066 台、24,801／25,120 台、151,485／100,289 百萬元）。</div><div class='qa-note'>查到什麼才算解決：公司揭露平均售價，或價格對營收成長的貢獻百分點。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text">7、LEAP 各季實際營收沒揭露。只有 2025 年約 <span class='num'>16 億美元</span>、2026 年超過 <span class='num'>40 億美元</span>、2027 年倍增。<div class='qa-note'>出處：2026 Q3 法說會逐字稿；ASX_法說會拆解.txt 二之 1。</div><div class='qa-note'>查到什麼才算解決：2027-02 法說會的 2026 年實際數，或各季占封測營收比。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text">8、測試戰場無法同口徑比。京元電 2026 Q3 毛利率 <span class='num'>37.6%</span>（Q2 <span class='num'>39.5%</span>）；日月光沒拆單季測試毛利率，只有 2025 全年 <span class='num'>31.0%</span>。<div class='qa-note'>出處：京元電子 2026 Q3 財報；2025 年 20-F 第 62 頁。</div><div class='qa-note'>查到什麼才算解決：日月光 2026 年 20-F 的測試全年毛利率，和京元電 2026 全年毛利率同期比較。</div><div class='qa-note'>第二階段補：2025 全年同期比，日月光測試毛利率 <span class='num'>31.0%</span>、京元電 <span class='num'>35.84%</span>，京元電高 <span class='num'>4.8 個百分點</span>（京元電 2025 年度年報；自算 35.84 − 31.0）。2026 全年仍待查。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text">9、電子代工（環旭）找不到主業重疊的上市對手。暫用立訊精密當參照；環旭 2026 上半年營收 <span class='num'>273.36 億人民幣</span>、年增 <span class='num'>0.45%</span>。<div class='qa-note'>出處：華創證券環旭電子研究報告；環旭電子 2026 半年報。</div><div class='qa-note'>查到什麼才算解決：找到和環旭在系統級模組、伺服器主機板主業重疊的上市公司，或確認沒有。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text">10、內部人交易 2026-03-18 前沒查。Form 4 自 2026-03-18 起 68 份，沒有市場買進，賣出 770,000 股、約 <span class='num'>3.70 億</span>新台幣；董事行使認股權（張虔生 <span class='num'>450 萬股</span>、張洪本 <span class='num'>480 萬股</span>）。<div class='qa-note'>出處：SEC EDGAR 日月光 Form 4（2026-03 至 2026-11）。</div><div class='qa-note'>查到什麼才算解決：公開資訊觀測站內部人持股異動 2025-11 至 2026-03 的申讓與轉讓；確認賣出價格幣別。</div><div class='qa-note'>第三階段補（2026-11-20）：改用 2026-05-20 到 11-19 六個月：其他賣出 87,000 股、約 <span class='num'>0.53 億</span>元新台幣，市場買進、繳稅賣股、10b5-1 都是 0（EDGAR Form 4，查詢 2026-11-20）。2026-12-14 補：10/29 後 EDGAR 有 Form 4 三份（11/3、11/13、11/16），行政主管 Uang Du-Tsuen 在 2026-06-14 到 12-14 期間內賣出 30,000 股、約 2,044.1 萬元新台幣（Form 4 原件，ChatGPT 檢查 2026-12-14 指出，原寫 <span class='num'>4 萬股</span>含期間外兩筆）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text">11、可轉債（<span class='num'>10 億美元</span>、轉換價 927.2 元、固定匯率 32.388、2029-08-10 可賣回）。2026-11-19 台股 504 元，轉換價高於現價 <span class='num'>84.0%</span>；全換上限約 <span class='num'>3,493 萬股</span>、占 <span class='num'>0.78%</span>。<div class='qa-note'>出處：Q3 核閱財報附註 21a；經濟日報 2026-11-19；自算 <span class='num'>10 億</span> × 32.388 ÷ 927.2 = 34,930,975 股，927.2 ÷ 504 − 1 = <span class='num'>84.0%</span>。</div><div class='qa-note'>查到什麼才算解決：轉換時是全給股還是可付現（淨股結算），2029 年投資人賣回時要準備多少現金。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text">12、最大客戶是誰、占多少。2025 年前五大客戶 <span class='num'>46.5%</span>，一家超過一成，公司沒點名；輝達 11/17 公開點名矽品。<div class='qa-note'>出處：2025 年 20-F Item 4；輝達 2026-11-17 聲明。</div><div class='qa-note'>查到什麼才算解決：2026 年 20-F 的最大客戶占比，以及輝達合約後客戶集中有沒有上升。</div><div class='qa-note'>第二階段補：2026 Q3 封測前五大 <span class='num'>46%</span>（Q2 <span class='num'>44%</span>）、前十大 <span class='num'>63%</span>（Q2 <span class='num'>60%</span>），仍只有一家超過一成（2026-10-29 業績新聞稿 ATM 補充資料）。比艾克爾（2025 年蘋果 <span class='num'>29.8%</span>）、京元電（2025 年最大客戶 <span class='num'>36%</span>）都分散。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text">20、京元電股票獎勵占營收查不到單獨數字；京元電淨借款用長期借款 <span class='num'>430.32 億</span>（愛玩股整理），短期借款沒有分開核對。<div class='qa-note'>出處：京元電子第三季財報（愛玩股整理）；京元電 3Q26 投資人簡報淨負債對權益 <span class='num'>38.5%</span>。</div><div class='qa-note'>查到什麼才算解決：京元電第三季核閱財報的短期借款、股份基礎給付費用。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text">23、第三季單季有效稅率 <span class='num'>14.77%</span>；公司第二季預估全年 <span class='num'>18%</span>（2026-12-14 更正：<span class='num'>18%</span> 是全年預估，不是單季），公司只說稅法變動與匯率影響遞延所得稅；全年改說 <span class='num'>16%</span> 到 <span class='num'>17%</span>。哪條稅法、會不會延續到 2027 年查不到。<div class='qa-note'>出處：2026 Q2、Q3 法說會；6-K 2026-10-29。自算影響：(<span class='num'>18%</span> − <span class='num'>14.77%</span>) × <span class='num'>327.10 億</span> ＝ <span class='num'>10.57 億</span>，約每股 0.23 元。</div><div class='qa-note'>查到什麼才算解決：2026 年報所得稅附註、2027 年稅率指引。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text">30、ADR 只有 2 位分析師（平均目標 <span class='num'>54.94 美元</span>，最後更新 2026-10-12，財報前），ADR 共識比台股共識少很多人；主算分母用 BusinessQuant 逐季（每 ADR <span class='num'>1.88 美元</span>），Finabase 403 打不開。<div class='qa-note'>出處：StockAnalysis ASX Forecast、BusinessQuant ASX Estimates（查詢 2026-11-20）。</div><div class='qa-note'>查到什麼才算解決：Finabase 或 Yahoo 財報後逐季每 ADR 共識與分析師人數。</div><div class='qa-note'>2026-12-14 補：ADR 分析師 3 位、目標價中位數 <span class='num'>51.88 美元</span>，最後更新仍是 2026-10-12（StockAnalysis ASX Forecast，查詢 2026-12-14）；Finabase 直接連 403，經搜尋快取讀到 12/08 版：本季每 ADR 0.4475、2 位，下季 0.4675（Finabase ASX，2026-12-08 快取）；BusinessQuant 第四季每 ADR 0.42（查詢 2026-12-14）。兩家差 <span class='num'>6.6%</span>，人數仍少。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text">31、京元電未來十二個月每股盈餘用 S&amp;P 全年拼（2026 年 8.05 − 前九個月 5.78 ＋ 0.75 × 2027 年 13.55 ＝ 12.43 元），沒有逐季共識；ToAlpha 另一組共識 2026 年 8.76、2027 年 14.44 元（2026-11-03）差約 <span class='num'>8%</span>。<div class='qa-note'>出處：StockAnalysis TPE:2449 Forecast（2026-11-20）；京元電 2026-11-11 法說簡報；ToAlpha 2449 頁。</div><div class='qa-note'>查到什麼才算解決：京元電逐季共識（11/23 法說會後的券商更新）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text">33、中國設計公司客戶占營收多少（美國 11/19 出口管制新規影響多大）。年報只寫 2025 年台灣以外的亞洲客戶占營收 <span class='num'>15.2%</span>，中國沒拆；公司 11/26 據外資報告轉述說沒有訂單被取消、部分要補許可會延後，沒給數字。<div class='qa-note'>出處：2025 年 20-F（依客戶總部所在地的營收）；外資研討會轉述（2026-11-26，見追蹤清單第 18 件）。</div><div class='qa-note'>查到什麼才算解決：2026 年 20-F 的中國客戶營收占比，或 2027-02 法說會說延後的營收金額。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>34、業外收益占稅前一成以上：</strong>前九個月透過損益按公允價值衡量的金融資產淨利益 <span class='num'>77.75 億</span>元，除以稅前淨利 <span class='num'>765.68 億</span>，等於 <span class='num'>10.2%</span>；權益法認列 <span class='num'>32.16 億</span>元（去年同期 <span class='num'>5.57 億</span>），最大的關聯企業是焱元投資（持股 <span class='num'>27.94%</span>，9 月底帳面 <span class='num'>324.87 億</span>；焱元持有京元電股票，見第 18 題），各家貢獻多少季報沒拆。這兩筆跟著股市走，不是本業，第四季股市回檔會不會反轉查不到。<div class='qa-note'>出處：第三季核閱財報現金流量表調整項（7,775,313、3,216,051 千元）、損益表稅前淨利 76,567,784 千元、附註 14 關聯企業；Gemini 壓測 2026-12-14 提出，自己對過原文。</div><div class='qa-note'>查到什麼才算解決：第四季財報的金融資產評價損益與權益法收益，看占稅前比例有沒有降。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text">35、第三季新增「其他利息費用」<span class='num'>8.49 億</span>元（去年同季 0，前九個月 <span class='num'>17.73 億</span>），附註沒寫是什麼；抵押給銀行的廠房設備 9 月底 <span class='num'>528.74 億</span>元（去年 9 月底 95.8 萬元、去年底 <span class='num'>342.09 億</span>）。另外第三季資本化利息 <span class='num'>3.89 億</span>、應付設備款 <span class='num'>552.74 億</span>（去年底 <span class='num'>352.84 億</span>）。<div class='qa-note'>出處：第三季核閱財報附註 26c 財務成本、附註 36 抵押資產、附註 22 其他應付款；Gemini 壓測 2026-12-14 提出，自己對過原文。</div><div class='qa-note'>查到什麼才算解決：2026 年 20-F 借款附註的擔保借款明細與其他利息費用說明。</div><div class='qa-note'>【丙】公司大概不會揭露，不主動查</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text">18、矽品間接持有京元電股份。京元電法人董事焱元投資持有京元電 52,600,000 股、<span class='num'>4.30%</span>；焱元股東矽品 <span class='num'>27.94%</span>、聯電 <span class='num'>26.78%</span>、京元電 <span class='num'>14.55%</span>。自算矽品間接約 <span class='num'>1.2%</span>（<span class='num'>27.94%</span> × <span class='num'>4.30%</span>）。<div class='qa-note'>出處：京元電子 2025 年度年報（2026-03-31 刊印）董事資料與法人股東表。</div><div class='qa-note'>查到什麼才算解決：日月光 20-F 或核閱財報有沒有揭露焱元投資與京元電的關係、兩家有沒有交易或合作。</div></span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【已結】 <span class="count-chip">11 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text">24、第三季非金融資產減損約 <span class='num'>8.88 億</span>元是哪項資產查不到。<div class='qa-note'>出處：自算：第三季核閱財報現金流量表 前九個月 <span class='num'>11.33 億</span> − 上半年 <span class='num'>2.45 億</span>。</div><div class='qa-note'>查到什麼才算解決：核閱財報減損附註或年報。</div><div class='qa-note'>已查：是存貨跌價損失，不是廠房設備減損。第三季核閱財報附註 11（存貨）：第三季單季存貨跌價損失 887,468 千元（<span class='num'>8.87 億</span>元），前九個月 1,083,245 千元，和現金流量表倒算的 <span class='num'>8.88 億</span>幾乎一樣（Gemini 壓測指出，2026-12-14 自己對過季報原文）。</div><div class='qa-note'>已結：見上一句已查。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text">4、台積電子公司做基板上封裝，會不會分走 LEAP 客戶。日月光 2026 年完整 CoWoS 約 <span class='num'>3 億美元</span>，不到 LEAP <span class='num'>40 億美元</span>目標的一成。<div class='qa-note'>出處：2026 Q3 法說會逐字稿；ASX_第二動.txt（2026-11-07）。</div><div class='qa-note'>查到什麼才算解決：台積電子公司名稱、產能與客戶；日月光 LEAP 客戶數或前幾大客戶占比變化。</div><div class='qa-note'>已結：移追蹤清單第 6 件（台積電子公司做基板上封裝），2026-12-14 疑問檔整理。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text">5、2027 到 2029 年封測產能會不會一起過剩。矽品產能三倍（2029 年中）、艾克爾拿輝達協議含預付款近 <span class='num'>30 億美元</span>、京元電美國德州廠獲輝達預付、仁武 K+J 年營收約 <span class='num'>1,173 億</span>（2025 年測試營收 <span class='num'>719 億</span>）。<div class='qa-note'>出處：輝達 2026-11-17 聲明與媒體報導；中央社 2026-11-19；2025 年 20-F 第 61 頁；自算 1,173 ÷ 719 = <span class='num'>1.63 倍</span>。</div><div class='qa-note'>查到什麼才算解決：主要封測廠 2027–2029 年產能計畫加總，與 AI 晶片出貨預估對照；日月光產能利用率揭露。</div><div class='qa-note'>已結：移追蹤清單第 12 件（三家新產能 2027 到 2029 年一起開），2026-12-14 疑問檔整理。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text">13、黃仁勳 2026-11-12 請辭後，輝達供應鏈政策會不會變。代理執行長柯蕾絲已點名擴大和矽品、京元電等合作。<div class='qa-note'>出處：NPR 2026-11-17；經濟日報 2026-11-19。</div><div class='qa-note'>查到什麼才算解決：輝達新任執行長人選與供應鏈策略說法；日月光 2026 Q4 法說會對輝達訂單的說法。</div><div class='qa-note'>已結：黃仁勳 11/23 重掌輝達，移追蹤清單第 17 件，2026-12-14 疑問檔整理。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text">14、ADR 11/16 比艾克爾多跌約 <span class='num'>2.0 個百分點</span>的原因查不到（ADR −<span class='num'>7.74%</span>、艾克爾 −<span class='num'>5.70%</span>、台股加權 −<span class='num'>6.03%</span>）。<div class='qa-note'>出處：StockAnalysis ASX、AMKR 歷史頁；Focus Taiwan 2026-11-16。</div><div class='qa-note'>查到什麼才算解決：當天有沒有針對日月光的報導、調評或外資賣超數字。</div><div class='qa-note'>已結：股價題不屬疑問檔（只放公司數字謎）；查不到專屬原因，不再追，2026-12-14 疑問檔整理。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text">15、11/19 ADR 收盤只有一個來源。fiscal.ai 22:03 UTC <span class='num'>30.49 美元</span>，註明可能不是最終收盤。<div class='qa-note'>出處：fiscal.ai ASX 頁，2026-11-20 讀取。</div><div class='qa-note'>查到什麼才算解決：用 StockAnalysis 或 Yahoo 的 11/19 正式收盤核對，差超過 <span class='num'>1%</span> 時重算 ADR 溢價與市值。</div><div class='qa-note'>已查：11/19 ADR 正式收盤 <span class='num'>30.49 美元</span>、跌 <span class='num'>6.24%</span>，和 fiscal.ai 相同，不用重算（中央社 2026-11-20、Zacks；2026-11-20 查）。</div><div class='qa-note'>已結：見上一句已查。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-31">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-31" onchange="toggleQA('q-31', this.checked)" />
+                <span class="qa-text">16、輝達 AI 晶片成品測試的份額。媒體說京元電拿下 <span class='num'>95%</span> 以上、日月光「屢攻不下」；日月光法說會說測試產能不夠時優先做晶圓針測、不做成品測試。京元電最大客戶占營收 2024 年 <span class='num'>18%</span>、2025 年 <span class='num'>36%</span>。<div class='qa-note'>出處：今周刊 2026 年 1 月；日月光 2026 Q3 法說會逐字稿（2026-10-29）；京元電子 2025 年度年報主要銷貨客戶資料。</div><div class='qa-note'>查到什麼才算解決：日月光仁武測試新廠開出後，法說會或年報有沒有說開始做 AI 晶片成品測試、拿到哪家客戶；京元電 2026 年報最大客戶占比有沒有下降。</div><div class='qa-note'>已結：移追蹤清單第 10、13 件（京元電德州廠與輝達測試份額、日月光仁武測試新廠），2026-12-14 疑問檔整理。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-32">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-32" onchange="toggleQA('q-32', this.checked)" />
+                <span class="qa-text">17、美國製造的單會不會流向艾克爾。台積電 2026-06-16 和艾克爾簽 10 年協議，在亞利桑那買先進封裝與測試；蘋果是艾克爾亞利桑那首批客戶，第一期 2028 上半年量產。日月光在美國只查到加州 ISE Labs（工程與成品測試），查不到美國先進封裝廠的公告。<div class='qa-note'>出處：艾克爾 2026 Q3 10-Q、台積電與艾克爾新聞稿；日月光 2025 年 20-F Item 4。</div><div class='qa-note'>查到什麼才算解決：日月光有沒有美國先進封裝擴產計畫，以及依客戶總部算的美國客戶占比（2025 年 <span class='num'>56.7%</span>）有沒有往下掉。</div><div class='qa-note'>已結：移追蹤清單第 11 件（艾克爾亞利桑那廠與台積電 10 年協議），2026-12-14 疑問檔整理。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-33">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-33" onchange="toggleQA('q-33', this.checked)" />
+                <span class="qa-text">19、三家新產能 2027 到 2029 年一起開出來。京元電德州廠 2027 年 4 月量產（輝達 <span class='num'>11 億美元</span>預付款）；艾克爾亞利桑那第一期 2028 上半年量產（輝達相關協議合計近 <span class='num'>30 億美元</span>含預付款）；矽品對輝達產能 2029 年中三倍。<div class='qa-note'>出處：輝達 2026-10-21、2026-11-17 聲明；艾克爾 2026 Q3 10-Q；矽品 2026-11-18 新聞稿。</div><div class='qa-note'>查到什麼才算解決：各家 2027 年產能利用率、價格說法，以及預付款抵扣完後客戶是否續約。</div><div class='qa-note'>已結：移追蹤清單第 12 件，2026-12-14 疑問檔整理。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-34">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-34" onchange="toggleQA('q-34', this.checked)" />
+                <span class="qa-text">25、2027 年營收共識財報前後各多少查不到（只有 2027 每股盈餘中位數 30.25 → 32.07 元）；訂單餘額、剩餘履約義務公司都沒揭露。<div class='qa-note'>出處：鉅亨網引 FactSet（2026-10-27、10-30）；6-K 2026-10-29。</div><div class='qa-note'>查到什麼才算解決：FactSet 或券商的 2027 營收共識；公司有沒有開始揭露在手訂單。</div><div class='qa-note'>第四階段補（2026-11-20）：2027 年營收共識 S&amp;P 1.12 兆元、比 2026 年 <span class='num'>8,692.4 億</span>多 <span class='num'>28.6%</span>（StockAnalysis TPE:3711 Forecast，查詢 2026-11-20）。</div><div class='qa-note'>已查：2026-12-14 S&amp;P 2026 年營收 <span class='num'>8,696.3 億</span>、2027 年 1.12 兆元，2027 年每股盈餘 33.94 元（19 位分析師；StockAnalysis TPE:3711 Forecast，查詢 2026-12-14）；財報前的營收共識仍查不到（GNG Research 404、Yahoo Analysis 無數字），不再追；在手訂單公司仍沒揭露，留給第 28 題的 2027-02 法說會一起看。</div><div class='qa-note'>已結：見上一句已查。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-35">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-35" onchange="toggleQA('q-35', this.checked)" />
+                <span class="qa-text">26、ADR 10/30 比 SOXX 多跌 <span class='num'>3.10 個百分點</span>（−<span class='num'>11.34%</span> 對 −<span class='num'>8.24%</span>）、11/5 多跌 <span class='num'>8.62 個百分點</span>（−<span class='num'>20.77%</span> 對 −<span class='num'>12.15%</span>），公司沒有壞消息，多跌原因查不到；10/30 台股加權指數漲跌也沒查到。<div class='qa-note'>出處：StockAnalysis 歷史股價（查詢 2026-11-20）。</div><div class='qa-note'>查到什麼才算解決：當天 ADR 成交量、有沒有大型基金調節或做空報告。</div><div class='qa-note'>已結：股價題不屬疑問檔。2026-12-14 第三階段重寫時再查：財報後六週（10/28 到 12/11）ADR 跌 <span class='num'>29.0%</span>、SOXX 跌 <span class='num'>23.1%</span>，多跌約 <span class='num'>6 個百分點</span>，查了公司公告和新聞仍沒找到只針對日月光的原因（StockAnalysis 歷史股價、中央社等，查詢 2026-12-14），不再追。</div></span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">開頭總評</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、財報被淡化的風險與截至研究日的新事件…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ ASX（日月光投控 ADR）下單前反方壓力測試（Gemini 務實風控閘門）</h1>
+          <div class="source-chip">來源：ASX_反方壓力測試_2026-12-14(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）｜驗算聲明：已用程式重算，共 28 條，修正 0 處（全數自原始財報與最新收盤價獨立重算驗證）。</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（3 條）</summary>
+          <ul><li>執行日期：2026-12-14</li><li>基準股價：美股 ADR 2026-12-11 收盤 31.20 美元（較 10/13 高點 47.60 美元已回檔 34.5%）；台股 3711 今日（2026-12-14）收盤 504.00 元（依 12/11 央行收盤匯率 33.096 換算約 30.46 美元，ADR 溢價 2.4%；對照 12/11 台股收盤 490 元換算 29.61 美元，ADR 溢價 5.4%）。</li><li>空窗期核對：原報告（Claude 2026-12-14 重算合理價）與今日壓測基準完全同步，無超過 10% 之空窗期偏離。</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜開頭總評</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告嚴格度評鑑：</strong>偏嚴格且紀律佳，絕非過度樂觀。原報告拒絕跟風華爾街台股目標價中位數 858 元（換算 ADR <span class='num'>51.85 美元</span>、超過 <span class='num'>20 倍</span>本益比），而是以過去五年中位數 <span class='num'>14.45 倍</span>為底，僅因 AI 高階封測（公司稱 LEAP）占比擴大而多給約 <span class='num'>7.3%</span> 溢價至 <span class='num'>15.5 倍</span>（中樞 <span class='num'>30.40 美元</span>）。</li>
+<li><strong class='leadin'>壓測後的微調方向：</strong>不重複亂砍，只把那多給的 <span class='num'>7.3%</span> 溢價收回。直翻原始第三季財報附註後，我們抓出三個原報告還沒展開的財務硬傷：第一，有息負債高達 <span class='num'>80.9%</span> 是會隨利率跳動的浮動利率債，偏偏美國聯準會剛在 12/9 升息一碼且預告明年再升兩次；第二，帳上「還沒付錢的設備應付款」暴增 <span class='num'>200 億</span>至 <span class='num'>552.7 億</span>新台幣，抵押給銀行的廠房設備更在一年內從幾乎為零暴增到 <span class='num'>528.7 億</span>；第三，前九個月業外股票與金融商品帳面評價大賺 <span class='num'>77.75 億</span>（占稅前淨利一成），把帳面獲利推得更好看。這些財務壓力剛好抵銷 AI 結構升級的加分，因此壓測中樞微調回五年歷史中位數附近 <span class='num'>14.5 倍</span>（<span class='num'>28.44 美元</span>，約台股 471 元）。</li>
+<li><strong class='leadin'>市場是否已消化利空：</strong>ADR 已從 10 月中旬高點 <span class='num'>47.60 美元</span>修正 <span class='num'>34.5%</span>，確實已把部分 AI 融資雜音、美國出口管制與升息恐慌吐出來，並不是還在天上的泡沫股；但 <span class='num'>31.20 美元</span>仍比壓測中樞高 <span class='num'>9.7%</span>，且 ADR 比台股貴 <span class='num'>2.4%</span>～<span class='num'>5.4%</span>，現在直接追買賠率並不划算（上漲到過熱區約 <span class='num'>+13%</span>～<span class='num'>+26%</span>，中度反轉卻要跌 <span class='num'>26.5%</span>）。</li>
+<li><strong class='leadin'>操作態度：</strong>【等正常回檔小試】</li>
+</ul>
+<p class='lead-para'>建議耐心等 ADR 正常回檔約 <span class='num'>10%</span>～<span class='num'>18%</span> 進入 25.50～<span class='num'>28.00 美元</span>（約台股 422～463 元）再分批小額試單（目標倉位的 1/4～1/3），並嚴守 2027 年 2 月第四季財報的毛利率與負債比紅線。</p>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1. 分母與倍數檢驗：</strong></h3>
+<ul class='main-list detail-block'>
+<li>原報告未來十二個月分母為每 ADR <span class='num'>1.96129 美元</span>（2026 Q4 至 2027 Q3，約台股 32.46 元），與只用 BusinessQuant 的 <span class='num'>1.90 美元</span>或 S&amp;P 拼法的 <span class='num'>1.97 美元</span>差異都在 <span class='num'>3.2%</span> 以內，分母口徑合理，壓測沿用 <span class='num'>1.96129 美元</span>。</li>
+<li><strong class='leadin'>但要注意分母暗藏「後半場明顯加速」的假設：</strong>2026 Q4（<span class='num'>0.448 美元</span>）與 2027 Q1（<span class='num'>0.434 美元</span>）合計僅占 <span class='num'>45%</span>，市場把重頭戲壓在 2027 Q2（<span class='num'>0.50 美元</span>）與 Q3（<span class='num'>0.58 美元</span>）大幅跳升。一旦 2027 上半年 AI 客戶拉貨或新廠良率稍微卡關，這份分母會立刻面臨下修。</li>
+<li>原報告 <span class='num'>15.5 倍</span>中樞混入了 2025 年 AI 熱潮（<span class='num'>20.79 倍</span>）帶動後的五年中位數（<span class='num'>14.45 倍</span>），再額外多給 <span class='num'>7.3%</span> 溢價。考量日月光本質仍是高折舊、重資本的景氣循環股，加上目前 <span class='num'>80.9%</span> 浮動利率債務遇上升息週期、以及 2027～2029 年同業（艾克爾、京元電）同步開出新產能，壓測收回這 <span class='num'>7.3%</span> 溢價，將合理中樞校準為【<span class='num'>14.5 倍</span> ＝ <span class='num'>28.44 美元</span>（約台股 471 元）】。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 同業定錨反查（艾克爾與京元電）：</strong></h3>
+<ul class='main-list detail-block'>
+<li>原報告拿美國封測老二艾克爾（AMKR，預估本益比約 11.2～<span class='num'>11.4 倍</span>）當最傷情境錨點，經反查艾克爾 2026 Q3 財報與法說會，艾克爾目前倍數偏低確實有其自身原因：2026 年毛利率僅 <span class='num'>18.3%</span>（落後日月光封測超過 <span class='num'>12 個百分點</span>）、2027 年獲利成長預估僅約 <span class='num'>10%</span>（遠低於日月光約 <span class='num'>60%</span>），且背負 <span class='num'>120 億美元</span>亞利桑那州建廠期程與折舊壓力。因此平常不該拿艾克爾的 <span class='num'>11 倍</span>硬鎖死日月光；但若未來發生景氣反轉、AI 成長失速，市場確實會把日月光打回艾克爾的 <span class='num'>11 倍</span>水準，原報告把它當「最傷情境倍數」相當合理。</li>
+<li>台灣測試對手京元電（2449）目前約 13.2～<span class='num'>13.8 倍</span>，明年獲利成長預估約 <span class='num'>68%</span>，連純度更高的 AI 測試廠都不到 <span class='num'>14 倍</span>，這也旁證日月光（含近四成低毛利電子代工）合理中樞抓 <span class='num'>14.5 倍</span>已非常公道，不宜再給更高。</li>
+</ul>
+<h3 class='st-subhead'>3. 純殺倍數情境（假設未來一年獲利分母 <span class='num'>1.96129 美元</span>完全沒被砍，光是市場情緒降溫）：</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>回到壓測校準中樞 <span class='num'>14.5 倍</span>：</strong><span class='num'>28.44 美元</span>（較 <span class='num'>31.20 美元</span>跌 <span class='num'>8.9%</span>，約台股 471 元）。</li>
+<li><strong class='leadin'>回到便宜線 <span class='num'>13.0 倍</span>（接近 2023 年水準）：</strong><span class='num'>25.50 美元</span>（跌 <span class='num'>18.3%</span>，約台股 422 元）。</li>
+<li><strong class='leadin'>回到剔除 2025 熱潮年的歷史中位數 <span class='num'>11.88 倍</span>：</strong><span class='num'>23.30 美元</span>（跌 <span class='num'>25.3%</span>，約台股 386 元）。</li>
+<li><strong class='leadin'>回到對手艾克爾現價 <span class='num'>11.36 倍</span>：</strong><span class='num'>22.28 美元</span>（跌 <span class='num'>28.6%</span>，約台股 369 元）。</li>
+<li><strong class='leadin'>回到 2021 年高成長但市場怕見頂的 <span class='num'>9.31 倍</span>：</strong><span class='num'>18.26 美元</span>（跌 <span class='num'>41.5%</span>，約台股 302 元）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、財報被淡化的風險與截至研究日的新事件（附分級）</h2>
+              <h3 class='st-subhead'>1. <span class='badge tone-red'>未爆新地雷</span> 八成以上借款是浮動利率，且真實利息負擔比損益表更重，剛好撞上聯準會重啟升息</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>日月光正處於史上借錢最兇的擴產期，但八成以上債務都沒鎖死利率，聯準會升息與隱藏利息會直接從明年股東獲利裡挖走一大塊。</div></div>
+<ul class='main-list detail-block'>
+<li>根據第三季財報金融工具風險附註，公司承擔現金流量利率風險的「浮動利率負債」在 9 月底暴增至 <span class='num'>3,287.7 億</span>元（較去年底大增 <span class='num'>43.4%</span>），占總有息負債 <span class='num'>4,064.6 億</span>元的 <span class='num'>80.9%</span>。</li>
+<li><strong class='leadin'>附註明列敏感度：</strong>只要利率上升 <span class='num'>1 個百分點</span>，前九個月稅前淨利就會少掉 <span class='num'>21.19 億</span>元（換算全年少約 <span class='num'>28.25 億</span>元，稅後約吃掉每股 0.52 元）；12/9 聯準會剛升息一碼並預告 2027 年再升兩次，這把刀已經架在脖子上。</li>
+<li><strong class='leadin'>更被忽略的是損益表沒完全秀出的利息：</strong>第三季單季實際總利息高達 <span class='num'>35.73 億</span>元（年化 <span class='num'>142.9 億</span>元），除了銀行借款利息 <span class='num'>26.49 億</span>，還多出一筆去年同期為零的「其他利息費用」<span class='num'>8.49 億</span>元（前九個月累計 <span class='num'>17.73 億</span>元），另有 <span class='num'>3.89 億</span>元利息被「資本化」（藏進廠房成本裡以後慢慢攤折舊，沒進當季費用）。</li>
+</ul>
+<div class='st-source'>出處：ASE (ASX)_Q3財報.pdf p49（附註 26c）、p70～71（附註 34）。</div>
+<h3 class='st-subhead'>2. <span class='badge tone-red'>未爆新地雷</span> 還沒付錢的設備尾款與銀行抵押資產同步暴衝，2027 年資金鏈比表面更緊繃</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>財報上的資本支出只是「已經付出去的現金」，後面還排著一長串還沒付清的設備帳單，而且公司開始大量拿廠房去向銀行抵押借錢。</div></div>
+<ul class='main-list detail-block'>
+<li>資產負債表「其他應付款」中，欠包商與設備供應商的「應付設備與工程款」在 9 月底跳升至 <span class='num'>552.74 億</span>元，比去年底多出近 <span class='num'>200 億</span>元，這些都是短期內非付不可的硬現金流出。</li>
+<li>抵押資產附註顯示，拿去給銀行當擔保品的廠房與設備帳面價值，從 2025 年 9 月底的幾乎為零（僅 95.8 萬元），一年內暴增到 2026 年 9 月底的 <span class='num'>528.74 億</span>元；總抵押資產拉高到 <span class='num'>714.76 億</span>元（年增四倍）。</li>
+<li>再加上 9 月底已簽約未付款的廠房設備承諾高達 <span class='num'>3,870 億</span>元，且這還沒算進 11 月中以後才宣布的仁武 J 基地 <span class='num'>2,489 億</span>、福雷電子高雄 <span class='num'>1,158 億</span>與矽品買友達桃園廠 <span class='num'>197 億</span>，一旦 2027 年客戶預付款放緩，公司恐面臨縮減股利或再發債／增資的兩難。</li>
+</ul>
+<div class='st-source'>出處：ASE (ASX)_Q3財報.pdf p42（附註 22）、p60（附註 32a）、p75（附註 36）、p76（附註 37c）。</div>
+<h3 class='st-subhead'>3. <span class='badge tone-amber'>已知硬傷／已部分反映</span> 存貨跌價損失單季暴增至 <span class='num'>8.87 億</span>，且兩大併購規模尚小、對整體獲利貢獻有限</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>雖然 AI 封測產能滿載，但帳上仍有近 <span class='num'>9 億</span>元存貨在第三季被認列跌價，顯示非 AI 或部分電子代工庫存並不如表面健康；同時今年花近 <span class='num'>50 億</span>元做的兩筆收購，短期獲利占比極微。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月存貨暴增至 <span class='num'>958.7 億</span>元（較去年底大增 <span class='num'>46%</span>），第三季單季認列的「存貨跌價損失」達 <span class='num'>8.87 億</span>元（去年同期反而是回沖利益 1,438 萬元），這也是現金流量表裡第三季冒出近 <span class='num'>8.88 億</span>元非金融資產減損的真正元兇。</li>
+<li><strong class='leadin'>跨年度核對今年兩筆正式併購：</strong>子公司環旭 1 月花 <span class='num'>14.72 億</span>元買 EugenLight（產生商譽 <span class='num'>5.99 億</span>）、5 月馬來西亞子公司花 <span class='num'>35.14 億</span>元（約 <span class='num'>1.12 億美元</span>）買亞德諾（ADI）檳城廠 ASEPG（產生商譽 <span class='num'>14.27 億</span>）。交割至 9 月底兩家合計僅貢獻營收 <span class='num'>22.07 億</span>元、淨利 <span class='num'>1.76 億</span>元（僅占全公司前九個月淨利的 <span class='num'>0.28%</span>），整體商譽已墊高至 <span class='num'>539.3 億</span>元，未來若車用／類比晶片需求轉弱需防減損。</li>
+<li>此外，法說會問答中摩根士丹利分析師追問「台積電子公司大買設備搶做後段封裝」，財務長只回應話題敏感、不打價格戰，卻承認這是客戶與晶圓廠「出於必要」的擴產，等於間接確認 2027 年後最肥的 AI 後段封裝將多出一個親兒子級的對手。</li>
+</ul>
+<div class='st-source'>出處：ASE (ASX)_Q3財報.pdf p28（附註 11）、p58～59（附註 30）；ASE (ASX) Q3 2026 Earnings Call Transcript.pdf p16。</div>
+<h3 class='st-subhead'>4. <span class='badge tone-amber'>已知硬傷／已部分反映</span> 中國出口管制補許可與輝達查貨風波，讓 2027 年需求能見度蒙上雜音</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>雖然公司口頭強調中國訂單只是延後沒取消、產能可轉給別家，但 11/19 美國新規剛上路加上 12 月初輝達重查台灣出貨，市場在看到 2027 第一季實際財測前不會給高倍數。</div></div>
+<ul class='main-list detail-block'>
+<li>美國商務部 11/19 生效的新規要求封測廠對中國等地設計公司的 16 奈米以下先進晶片須先取得許可，台積電 12/8 已傳暫停部分中國客戶出貨；日月光年報未拆中國占比（只揭露台灣以外亞洲客戶占 <span class='num'>15.2%</span>），外部投資人無法精算受影響上限。</li>
+</ul>
+<div class='st-source'>出處：ASE (ASX)_2026-04-01_20-F年報.pdf Item 4；2026-12-14 追蹤清單第 17、18 號。</div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>公道話：</strong>被市場忽略的硬底氣（僅收錄已入帳硬證據）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 封測本業（ATM）的獲利爆發力貨真價實：</strong>第三季封測新增營收的「邊際毛利率」（新增毛利除以新增營收）高達 <span class='num'>46.3%</span>（年增口徑）與 <span class='num'>47.1%</span>（季增口徑），遠高於原本 <span class='num'>30.6%</span> 的平均毛利率，代表滿載規模效應與高階封測獲利結構非常扎實，就算扣掉匯率順風仍大幅進步。</li>
+</ul>
+</ul>
+<div class='st-source'>出處：ASE (ASX)_2026-10-29_6K業績新聞稿.pdf p9。</div>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>2. 客戶真金白銀卡位已入帳，短期業績不是空談：</strong>9 月底客戶先付的預留產能訂金（<span class='num'>607.7 億</span>元）加上預收貨款／合約負債（<span class='num'>146.4 億</span>元）合計達 <span class='num'>754.0 億</span>元，比去年底翻倍；搭配 10、11 月合併營收已達 <span class='num'>1,836.5 億</span>元（11 月封測單月年增 <span class='num'>66.1%</span>），代表至少未來兩季的訂單能見度極高。</li>
+</ul>
+</ul>
+<div class='st-source'>出處：ASE (ASX)_Q3財報.pdf p47～48（附註 25b、25c）；ASX_月營收紀錄.txt。</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'>1. 自由現金流（FCF）的真實缺口與國際會計準則（IFRS）灌水【屬高成長擴產過渡期，但槓桿警訊已亮黃燈】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>把員工股票、租賃付款與客戶先付的訂金全還原回去後，日月光今年前九個月靠自己本業其實燒掉超過 <span class='num'>1,566 億</span>元，外加借錢發出 <span class='num'>289.6 億</span>元股利。</div></div>
+<ul class='main-list detail-block'>
+<li>帳面前九個月自由現金流為負 <span class='num'>1,159.3 億</span>元（營業現金流 <span class='num'>1,338.6 億</span>減淨資本支出 <span class='num'>2,497.9 億</span>）。</li>
+<li>因為台灣採國際會計準則（IFRS），租賃本金還款（<span class='num'>8.37 億</span>）放在籌資現金流，加上買使用權資產（<span class='num'>8.45 億</span>）、買軟體等無形資產（<span class='num'>10.59 億</span>）與員工股票報酬（<span class='num'>8.83 億</span>），全數扣回後真實自由現金流為負 <span class='num'>1,195.5 億</span>元。</li>
+<li>更關鍵的是，前九個月營業現金流 <span class='num'>1,338.6 億</span>元裡，有 <span class='num'>370.7 億</span>元（占 <span class='num'>27.7%</span>）是靠客戶預留產能訂金與合約負債增加撐出來的（若連同現金流量表「其他營業負債＋其他流動負債」合計流入更達 <span class='num'>617.9 億</span>元，占營業現金流 <span class='num'>46.2%</span>）。若扣掉這 <span class='num'>370.7 億</span>元客戶預收款，本業真實自由現金流缺口高達負 <span class='num'>1,566.2 億</span>元。這雖是接大單擴產的必要先期投入，但規模已大到必須緊盯 2027 年回收進度。</li>
+</ul>
+<div class='st-source'>出處：ASE (ASX)_Q3財報.pdf p9～10、p47～48（附註 25）。</div>
+<h3 class='st-subhead'>2. 業外金融商品評價大賺，拉高前九個月帳面獲利【結構性噪音，不宜當常態獲利】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>今年前九個月帳上多了 <span class='num'>77.75 億</span>元的股票與衍生商品評價淨利益，外加轉投資（如間接持有京元電的焱元投資）帳面大漲，這些跟著股市行情波動的錢不能拿來乘本益比。</div></div>
+<ul class='main-list detail-block'>
+<li>損益表附註顯示，前九個月強制按公允價值衡量的金融資產（含 <span class='num'>68.6 億</span>上市股票、換匯合約等）大賺 <span class='num'>97.73 億</span>元，扣掉交易性金融負債損失 <span class='num'>19.97 億</span>後，淨評價利益高達 <span class='num'>77.75 億</span>元（占稅前淨利 <span class='num'>765.7 億</span>元的 <span class='num'>10.2%</span>），去年同期反而是虧損 <span class='num'>40.35 億</span>元；單看第三季淨評價利益也有 <span class='num'>18.12 億</span>元。</li>
+<li>另外權益法認列轉投資收益前九個月達 <span class='num'>32.16 億</span>元（年增近五倍），主要是旗下持股 <span class='num'>27.94%</span> 的焱元投資（持有京元電等半導體股）帳面價值從去年底 <span class='num'>143.2 億</span>暴漲到 <span class='num'>324.9 億</span>元。若明年科技股回檔，這塊會從順風變成逆風。</li>
+</ul>
+<div class='st-source'>出處：ASE (ASX)_Q3財報.pdf p21（附註 7）、p29（附註 14）、p48（附註 26b）；6K業績新聞稿.pdf p8。</div>
+<h3 class='st-subhead'>3. 實付現金稅率遠低於帳面稅率，且稅率低檔未必持久【中度警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>第三季帳面有效稅率降到 <span class='num'>14.8%</span>，前九個月實際掏現金繳的稅更只有 <span class='num'>10.3%</span>，但帳上「欠稅／待繳稅負債」正不斷累積，未來稅率回升到 <span class='num'>19%</span>～<span class='num'>20%</span> 會直接稀釋每股盈餘。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月帳面所得稅費用 <span class='num'>126.32 億</span>元（有效稅率 <span class='num'>16.5%</span>，第三季單季更低至 <span class='num'>14.8%</span>），但實際付出的現金所得稅僅 <span class='num'>78.86 億</span>元（實付現金稅率 <span class='num'>10.3%</span>）。</li>
+<li>同一時間，資產負債表的流動＋非流動所得稅負債從去年底 <span class='num'>101.66 億</span>元攀升至 <span class='num'>153.23 億</span>元（大增 <span class='num'>50.7%</span>），代表遲早要補繳現金；且年報已明言 2025 年有效稅率升至 <span class='num'>19.70%</span> 是受台灣未分配盈餘加徵 <span class='num'>5%</span> 與全球最低稅負制（Pillar Two，大型跨國企業至少課 <span class='num'>15%</span> 稅）影響，今年 <span class='num'>16%</span>～<span class='num'>17%</span> 的低稅率紅利不可當成永久常態。</li>
+</ul>
+<div class='st-source'>出處：ASE (ASX)_Q3財報.pdf p5、p9、p52（附註 27）；ASE (ASX)_2026-04-01_20-F年報.pdf p68。</div>
+<h3 class='st-subhead'>4. 雙業務邊際毛利率極端分化與 GAAP 口徑對照【結構實況，電子代工純屬虛胖】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>電子代工業務雖然讓第三季營收大增，但新增營收的毛利率只有 <span class='num'>5.8%</span>，幾乎是幫客戶過水轉嫁記憶體漲價；GAAP 與調整後本益比差距很小，沒有重大美化。</div></div>
+<ul class='main-list detail-block'>
+<li>電子代工（EMS，占營收 <span class='num'>38%</span>）第三季營收年增 <span class='num'>244.5 億</span>元，但毛利只多 <span class='num'>14.1 億</span>元，新增營收的邊際毛利率僅 <span class='num'>5.8%</span>（季增口徑 <span class='num'>6.9%</span>），低於原本的 <span class='num'>8.3%</span>，拉低了全公司合併毛利率。</li>
+<li>日月光帳面（GAAP/IFRS）與調整後（剔除併購無形資產攤銷）第三季稀釋每股盈餘為 5.84 元對 6.01 元，差距僅 <span class='num'>2.9%</span>；換算未來十二個月 GAAP 預估本益比約 <span class='num'>16.37 倍</span>（對照調整後 <span class='num'>15.91 倍</span>），與美股軟體／IC 設計公司動輒差 <span class='num'>30%</span> 不同，這點算相當乾淨。</li>
+<li><strong class='leadin'>回購效率：</strong>日月光過去一年沒有買回自家股票（子公司環旭有小額買回），反而因員工行使認股權讓總股數年增約 <span class='num'>1.19%</span>，同時 8 月新發 <span class='num'>10 億美元</span>零息可轉債（轉換價 927.2 元，2029/8/10 投資人可要求提前還現金），目前無稀釋但埋下 2029 年百億級現金賣回準備。</li>
+</ul>
+<div class='st-source'>出處：ASE (ASX)_2026-10-29_6K業績新聞稿.pdf p8、p10；ASE (ASX)_Q3財報.pdf p41（附註 21a）。</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史崩盤對照：</strong>上一輪 2021～2023 年景氣反轉，日月光 2023 年營收年減 <span class='num'>13.3%</span>，封測毛利率一年內從 <span class='num'>28.5%</span> 摔到 <span class='num'>21.8%</span>（掉 <span class='num'>6.7 個百分點</span>），ADR 從 2021 年 8 月高點最大回檔 <span class='num'>46.0%</span>，花快兩年才爬回；2008 年金融海嘯更曾跌掉 <span class='num'>74.9%</span>。</li>
+<li><strong class='leadin'>檢驗原報告最傷情境：</strong>原報告算出 <span class='num'>18.11 美元</span>（較 31.20 跌 <span class='num'>41.9%</span>，較高點 47.60 累計跌 <span class='num'>62.0%</span>），對「標準循環修正」來說已經相當紮實夠痛，但還未涵蓋「景氣硬著陸＋高折舊高利息反噬」的極端尾部風險。</li>
+<li>程式重算三層真實壓力情境（以未來十二個月分母 <span class='num'>1.96129 美元</span>、現價 <span class='num'>31.20 美元</span>與歷史高點 <span class='num'>47.60 美元</span>對照）：</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>1. 中度反轉（成長放緩＋倍數回歸折價）：</strong><span class='num'>22.95 美元</span>（約台股 380 元）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>推導：</strong>2027 年獲利分母小幅下修 <span class='num'>10%</span> 至 <span class='num'>1.765 美元</span>（對應新台幣升值吐回部分匯率紅利、或出口管制造成小幅遞延），倍數殺回便宜線 <span class='num'>13.0 倍</span>。</li>
+<li><strong class='leadin'>跌幅：</strong>較現價 <span class='num'>31.20 美元</span>跌 <span class='num'>26.5%</span>；較高點 <span class='num'>47.60 美元</span>累計跌 <span class='num'>51.8%</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>第四季封測毛利率低於 <span class='num'>31.6%</span> 指引下緣、或 2027 Q1 淡季財測不如預期。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 標準循環修正（AI 資本支出降溫＋對手產能開出）：</strong><span class='num'>17.26 美元</span>（約台股 286 元）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>推導：</strong>獲利分母下修 <span class='num'>20%</span> 至 <span class='num'>1.569 美元</span>（接近高盛壓力測試 2028 年雲端資本支出年減一成砍 <span class='num'>23%</span> 獲利的幅度），倍數殺回艾克爾稅率調整後的 <span class='num'>11.0 倍</span>。</li>
+<li><strong class='leadin'>跌幅：</strong>較現價 <span class='num'>31.20 美元</span>跌 <span class='num'>44.7%</span>；較高點 <span class='num'>47.60 美元</span>累計跌 <span class='num'>63.7%</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>封測毛利率跌回 <span class='num'>30.6%</span> 以下、2027 年 LEAP <span class='num'>80 億美元</span>目標下修，同時新廠折舊與利息費用開始咬住毛利。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3. 戴維斯雙殺（景氣硬著陸＋高槓桿擴產反噬，極端尾部風險）：</strong><span class='num'>11.47 美元</span>（約台股 190 元）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>推導：</strong>獲利分母大砍 <span class='num'>35%</span> 至 <span class='num'>1.275 美元</span>（重演 2023 年封測毛利率掉 6～<span class='num'>7 個百分點</span>，外加 <span class='num'>4,000 億</span>級債務的升息與折舊雙重夾殺），倍數殺回 2021～2022 年低谷 <span class='num'>9.0 倍</span>。</li>
+<li><strong class='leadin'>跌幅：</strong>較現價 <span class='num'>31.20 美元</span>跌 <span class='num'>63.2%</span>；較高點 <span class='num'>47.60 美元</span>累計跌 <span class='num'>75.9%</span>（與 2008 年歷史最大跌幅 <span class='num'>74.9%</span> 相當）。</li>
+<li><strong class='leadin'>觸發條件：</strong>美國雲端大廠集體大砍 AI 資本支出、2027～2028 年封測三雄新產能同時過剩引發殺價戰，且公司因現金流吃緊被迫縮減股利或發股籌資。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1. 現在買不買（賠率與倉位態度）：</strong></h3>
+<ul class='main-list detail-block'>
+<li>在現價 <span class='num'>31.20 美元</span>看，往過熱賣出區（35.30～<span class='num'>39.20 美元</span>）空間約 <span class='num'>+13.1%</span>～<span class='num'>+25.6%</span>，往中度反轉（<span class='num'>22.95 美元</span>）卻要承擔 <span class='num'>-26.5%</span> 的下跌風險，風險報酬比不到 1 比 1，加上 ADR 比台股貴 <span class='num'>2.4%</span>～<span class='num'>5.4%</span>，現在直接進場不划算。</li>
+<li><strong class='leadin'>操作態度：</strong>【等正常回檔小試】。不追價，等股價拉回至 25.50～<span class='num'>28.00 美元</span>區間再動手，並預留一半以上子彈應對 2 月財報與總經震盪。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 壓測後的雙軌進場區（嚴守：</strong>恐慌加碼 ＜ 壓測試單 ≦ 壓測中樞 28.44 ＜ 過熱賣）：</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>軌道一：</strong>可觸及的試單區【25.50 ～ <span class='num'>28.00 美元</span>】（約台股 422 ～ 463 元）</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>白話推導：</strong>對應 13.0 ～ <span class='num'>14.3 倍</span>預估本益比，剛好落在「壓測中樞 <span class='num'>28.44 美元</span>之下、原報告便宜線 <span class='num'>25.50 美元</span>之上」，距現價 <span class='num'>31.20 美元</span>僅回檔 <span class='num'>10.3%</span> ～ <span class='num'>18.3%</span>。三週前（11/20）ADR 收盤才剛來過 <span class='num'>26.27 美元</span>，在目前 AI 類股與升息高波動環境下，屬於正常震盪完全買得到的區間。</p>
+<p class='lead-para'><strong class='leadin'>建議倉位與控風險：</strong>進場目標倉位的 1/4 ～ 1/3，靠下方早期先跑紅線嚴格控管，不靠死凹。</p>
+<p class='lead-para'><strong class='leadin'>防踏空出口：</strong>如果股價一路不回頭，只要 2027 年 2 月初第四季財報確認「封測毛利率站上 <span class='num'>32.6%</span> 以上」且「12 月底淨負債比真的降回 <span class='num'>66%</span> 以下」，屆時換季後未來四季獲利分母將自然往 2.15～<span class='num'>2.25 美元</span>上移，壓測中樞與試單區也會跟著往上調，不必現在硬追。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>軌道二：</strong>極端恐慌／敢加碼區【20.50 ～ <span class='num'>23.50 美元</span>】（約台股 339 ～ 389 元）</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>白話推導：</strong>對應 10.5 ～ <span class='num'>12.0 倍</span>預估本益比（已把中度反轉的 <span class='num'>22.95 美元</span>與剔除 2025 熱潮的歷史中位數 <span class='num'>11.88 倍</span>提前打折算進去），距現價跌 <span class='num'>24.7%</span> ～ <span class='num'>34.3%</span>、距高點 <span class='num'>47.60 美元</span>腰斬逾 <span class='num'>50.6%</span> ～ <span class='num'>56.9%</span>。這是大盤恐慌或 AI 雜音殺盤時的「撿屍加碼備案」，不一定等得到，絕不當成首次進場前提。</p>
+<h3 class='st-subhead'><strong class='leadin'>3. 兩種賣出時機：</strong></h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賺錢賣（過熱分批出場區）：</strong>【35.30 ～ <span class='num'>39.20 美元</span>】（約台股 584 ～ 649 元）</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>白話推導：</strong>對應 18.0 ～ <span class='num'>20.0 倍</span>預估本益比（貼近 2025 年 AI 熱潮高檔 <span class='num'>20.79 倍</span>，距現價上漲 <span class='num'>13.1%</span> ～ <span class='num'>25.6%</span>）。景氣循環股在擴產高峰期一旦衝進 <span class='num'>18 倍</span>以上，建議分批獲利了結，絕不把景氣高峰的獲利乘上熱潮倍數去賭 <span class='num'>50 美元</span>以上的券商目標價。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>認錯／避險賣（早期先跑紅線，中紅線就先減碼或走人，不等股價跌爛）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 【2027-01-10 前｜12 月月營收公告】：</strong>12 月合併營收低於 <span class='num'>752 億</span>元（導致第四季營收未達公司預測下限 <span class='num'>2,588 億</span>元），或封測單月營收較 11 月的 <span class='num'>599 億</span>元明顯反轉衰退。</li>
+<li><strong class='leadin'>2. 【2027-02-04 估｜第四季財報與 2027 Q1 財測】：</strong>第四季帳面封測毛利率低於 <span class='num'>31.6%</span>（失守公司指引下緣；若跌破 <span class='num'>30.6%</span> 屬重大警訊，代表「<span class='num'>30%</span> 變地板」破功），或 2027 年 LEAP 營收目標低於 <span class='num'>80 億美元</span>。</li>
+<li><strong class='leadin'>3. 【2027-02-04 估｜資產負債表與資本支出】：</strong>12 月底淨負債比高於 <span class='num'>66%</span>（打破管理層「第三季是高點」承諾），或 2027 年資本支出大幅高於 <span class='num'>115 億美元</span>卻講不出客戶出錢比例，同時鬆口縮減現金股利。</li>
+<li><strong class='leadin'>4. 【隨時 ～ 2027 Q1｜同業與監管事件】：</strong>美國 16 奈米出口管制造成實質大單取消（而非僅補許可延後）、美國 232／301 半導體關稅對台灣課徵高關稅且無法轉嫁，或 2 月初艾克爾／2 月底輝達財報顯示 AI 封測需求放緩。</li>
+</ul>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_ASX_qa_v2';
+  const TOTAL_QA = 35;
+  const TICKER = 'ASX';
+  const VAL_META = {"current": 31.2, "cheap": 25.5, "mid": 30.4, "hot": 35.31, "label": "合理偏貴", "note": "中樞 15.5 倍（$30.40，約台股 503 元）係以五年預估本益比中位數 14.45 倍為底，因 LEAP 占比擴大再多給約 7%；若獲利打七五折，現價即為 21.21 倍落入過熱區。", "scenarios": [{"name": "最傷情境 (10.92x)", "price": "$18.11", "diff": "-41.9%", "tone": "red"}, {"name": "便宜線 (13.0x)", "price": "$25.50", "diff": "-18.3%", "tone": "blue"}, {"name": "合理中樞 (15.5x)", "price": "$30.40", "diff": "-2.6%", "tone": "blue"}, {"name": "最好情境 (17.11x)", "price": "$37.44", "diff": "+20.0%", "tone": "green"}, {"name": "華爾街台股目標中位換算", "price": "$51.85", "diff": "+66.2%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 31.2, "panic_low": 20.5, "panic_high": 23.5, "entry_low": 25.5, "entry_high": 28.0, "mid": 28.44, "sell_low": 35.3, "sell_high": 39.2};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
