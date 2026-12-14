@@ -1,4 +1,5 @@
 import json
+import re
 import urllib.request
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
@@ -7,8 +8,11 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 REGISTRY_PATH = REPO_ROOT / "data" / "registry.json"
 PRICES_PATH = REPO_ROOT / "data" / "prices.json"
 
-def fetch_yahoo_chart(ticker: str) -> dict | None:
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range=5d&interval=1d"
+def is_tw_ticker(ticker: str) -> bool:
+    return bool(re.fullmatch(r"\d{4,6}[A-Za-z]?", ticker.strip()))
+
+def fetch_yahoo_chart(yahoo_symbol: str, is_tw: bool = False) -> dict | None:
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{yahoo_symbol}?range=5d&interval=1d"
     req = urllib.request.Request(
         url,
         headers={
@@ -29,16 +33,26 @@ def fetch_yahoo_chart(ticker: str) -> dict | None:
         last_ts, last_close = valid[-1]
         prev_close = valid[-2][1] if len(valid) >= 2 else meta.get("chartPreviousClose")
         change_pct = round((last_close / prev_close - 1) * 100, 2) if prev_close else 0.0
-        # US Eastern trading date
-        dt_us = datetime.fromtimestamp(last_ts, tz=timezone(timedelta(hours=-5)))
+        # Trading date: Taiwan (UTC+8) for TW tickers, US Eastern (UTC-5) for US tickers
+        tz = timezone(timedelta(hours=8)) if is_tw else timezone(timedelta(hours=-5))
+        dt_local = datetime.fromtimestamp(last_ts, tz=tz)
         return {
             "price": round(float(last_close), 2),
-            "date": dt_us.strftime("%Y-%m-%d"),
+            "date": dt_local.strftime("%Y-%m-%d"),
             "change_pct": change_pct,
         }
     except Exception as e:
-        print(f"[WARN] Failed to fetch {ticker}: {e}")
+        print(f"[WARN] Failed to fetch {yahoo_symbol}: {e}")
         return None
+
+def fetch_ticker_price(ticker: str) -> dict | None:
+    if is_tw_ticker(ticker):
+        for suffix in (".TW", ".TWO"):
+            info = fetch_yahoo_chart(f"{ticker}{suffix}", is_tw=True)
+            if info:
+                return info
+        return None
+    return fetch_yahoo_chart(ticker, is_tw=False)
 
 def main():
     if not REGISTRY_PATH.exists():
@@ -56,10 +70,11 @@ def main():
 
     prices = dict(existing)
     for t in tickers:
-        info = fetch_yahoo_chart(t)
+        info = fetch_ticker_price(t)
         if info:
             prices[t] = info
-            print(f"[OK] {t}: ${info['price']} ({info['change_pct']:+.2f}%) on {info['date']}")
+            sym = "NT$" if is_tw_ticker(t) else "$"
+            print(f"[OK] {t}: {sym}{info['price']} ({info['change_pct']:+.2f}%) on {info['date']}")
         else:
             print(f"[SKIP] {t}: keeping previous value if any")
 

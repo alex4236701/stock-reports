@@ -7,9 +7,31 @@ from datetime import datetime
 
 REPO_ROOT = Path(r"C:\Users\yomin\stock-reports")
 SOURCE_ROOT = Path(r"C:\Users\yomin\OneDrive\Desktop\美股個股 基本面研究PDF資料")
+TW_SOURCE_ROOT = Path(r"C:\Users\yomin\OneDrive\Desktop\台灣個股 基本面研究PDF資料")
 OVERVIEWS_DIR = REPO_ROOT / "data" / "overviews"
 REGISTRY_PATH = REPO_ROOT / "data" / "registry.json"
 STOCKS_OUT_DIR = REPO_ROOT / "stocks"
+
+def is_tw_ticker(ticker: str) -> bool:
+    return bool(re.fullmatch(r"\d{4,6}[A-Za-z]?", (ticker or "").strip()))
+
+def get_source_dir(ticker: str) -> Path:
+    base = TW_SOURCE_ROOT if is_tw_ticker(ticker) else SOURCE_ROOT
+    return base / ticker
+
+def fmt_price(val: float, ticker: str = "", compact: bool = False) -> str:
+    if is_tw_ticker(ticker):
+        if compact or float(val).is_integer():
+            return f"NT${val:,.0f}"
+        return f"NT${val:,.2f}".rstrip("0").rstrip(".")
+    return f"${val:g}" if compact else f"${val:.2f}"
+
+def fmt_range(low: float, high: float, ticker: str = "") -> str:
+    if is_tw_ticker(ticker):
+        lo_s = f"{low:,.0f}" if float(low).is_integer() else f"{low:,.2f}".rstrip("0").rstrip(".")
+        hi_s = f"{high:,.0f}" if float(high).is_integer() else f"{high:,.2f}".rstrip("0").rstrip(".")
+        return f"NT${lo_s}–{hi_s}"
+    return f"${low:g}–{high:g}"
 
 def find_latest_file(folder: Path, patterns: list[str]) -> Path | None:
     if not folder.exists():
@@ -479,7 +501,7 @@ def render_staggered_ticks(ticks: list, min_gap: float = 13.5):
     return "\n        ".join(parts), max_row
 
 
-def build_valuation_html(vz: dict) -> str:
+def build_valuation_html(vz: dict, ticker: str = "") -> str:
     if not vz:
         return ""
     low_bound = round(vz["cheap"] * 0.82, 1)
@@ -510,9 +532,9 @@ def build_valuation_html(vz: dict) -> str:
     note_html = f"<div class='val-note'>{html.escape(vz['note'])}</div>" if vz.get("note") else ""
 
     val_ticks_html, val_max_row = render_staggered_ticks([
-        {"pos": p_cheap, "cls": "", "text": f"${vz['cheap']:.2f}", "prefer_low": False},
-        {"pos": p_mid,   "cls": "mid-tick", "text": f"▲ 中樞 ${vz['mid']:.2f}", "prefer_low": True},
-        {"pos": p_hot,   "cls": "", "text": f"${vz['hot']:.2f}", "prefer_low": False},
+        {"pos": p_cheap, "cls": "", "text": fmt_price(vz['cheap'], ticker), "prefer_low": False},
+        {"pos": p_mid,   "cls": "mid-tick", "text": f"▲ 中樞 {fmt_price(vz['mid'], ticker)}", "prefer_low": True},
+        {"pos": p_hot,   "cls": "", "text": fmt_price(vz['hot'], ticker), "prefer_low": False},
     ])
     val_wrap_cls = "ruler-wrap" + (f" has-row{val_max_row + 1}" if val_max_row > 0 else "")
 
@@ -522,21 +544,21 @@ def build_valuation_html(vz: dict) -> str:
       <div class="val-top">
         <div>
           <div class="val-main-price">
-            <span class="val-cur-num" id="valCurPrice">${vz['current']:.2f}</span>
+            <span class="val-cur-num" id="valCurPrice">{fmt_price(vz['current'], ticker)}</span>
             <span class="badge tone-amber" id="valZoneBadge">{html.escape(vz.get('label',''))}</span>
             <span class="live-chg mono" id="valChgBadge"></span>
           </div>
-          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 ${vz['current']:.2f}</div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 {fmt_price(vz['current'], ticker)}</div>
         </div>
         <div class="val-thresholds">
-          <div><span class="dot green"></span>便宜線 <strong>&lt; ${vz['cheap']:.2f}</strong></div>
-          <div><span class="dot blue"></span>合理中樞 <strong>${vz['mid']:.2f}</strong></div>
-          <div><span class="dot red"></span>過熱線 <strong>&ge; ${vz['hot']:.2f}</strong></div>
+          <div><span class="dot green"></span>便宜線 <strong>&lt; {fmt_price(vz['cheap'], ticker)}</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>{fmt_price(vz['mid'], ticker)}</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; {fmt_price(vz['hot'], ticker)}</strong></div>
         </div>
       </div>
       <div class="{val_wrap_cls}">
         <div class="ruler-pin cur-pin" id="valCurPin" style="left:{p_cur:.1f}%">
-          <div class="pin-tag" id="valCurPinTag">現價 ${vz['current']:.2f}</div>
+          <div class="pin-tag" id="valCurPinTag">現價 {fmt_price(vz['current'], ticker)}</div>
           <div class="pin-line"></div>
         </div>
         <div class="ruler-bar">
@@ -551,7 +573,7 @@ def build_valuation_html(vz: dict) -> str:
     </section>
     """
 
-def build_stress_ruler_html(rl: dict) -> str:
+def build_stress_ruler_html(rl: dict, ticker: str = "") -> str:
     if not rl or not all(k in rl for k in ("current", "panic_low", "panic_high", "entry_low", "entry_high", "mid", "sell_low", "sell_high")):
         return ""
     low_b = min(rl["panic_low"] * 0.88, rl["current"] * 0.90)
@@ -580,23 +602,23 @@ def build_stress_ruler_html(rl: dict) -> str:
     c_entry = p_el + w_entry / 2
 
     st_ticks_html, st_max_row = render_staggered_ticks([
-        {"pos": c_panic, "cls": "purple-tick", "text": f"${rl['panic_low']:g}–{rl['panic_high']:g}", "prefer_low": False},
-        {"pos": c_entry, "cls": "green-tick",  "text": f"${rl['entry_low']:g}–{rl['entry_high']:g}", "prefer_low": False},
-        {"pos": p_mid,   "cls": "mid-tick",    "text": f"▲ 中樞 ${rl['mid']:.2f}", "prefer_low": True},
-        {"pos": p_sl,    "cls": "red-tick",    "text": f"${rl['sell_low']:g}+", "prefer_low": False},
+        {"pos": c_panic, "cls": "purple-tick", "text": fmt_range(rl['panic_low'], rl['panic_high'], ticker), "prefer_low": False},
+        {"pos": c_entry, "cls": "green-tick",  "text": fmt_range(rl['entry_low'], rl['entry_high'], ticker), "prefer_low": False},
+        {"pos": p_mid,   "cls": "mid-tick",    "text": f"▲ 中樞 {fmt_price(rl['mid'], ticker)}", "prefer_low": True},
+        {"pos": p_sl,    "cls": "red-tick",    "text": f"{fmt_price(rl['sell_low'], ticker, compact=True)}+", "prefer_low": False},
     ])
     st_wrap_cls = "ruler-wrap st-ruler-wrap" + (f" has-row{st_max_row + 1}" if st_max_row > 0 else "")
 
     return f"""
       <div class="st-ruler-legend">
-        <div><span class="dot purple"></span>極端加碼 <strong>${rl['panic_low']:g}–${rl['panic_high']:g}</strong></div>
-        <div><span class="dot green"></span>正常試單 <strong>${rl['entry_low']:g}–${rl['entry_high']:g}</strong></div>
-        <div><span class="dot blue"></span>校準中樞 <strong>${rl['mid']:.2f}</strong></div>
-        <div><span class="dot red"></span>過熱賣出 <strong>${rl['sell_low']:g}–${rl['sell_high']:g}+</strong></div>
+        <div><span class="dot purple"></span>極端加碼 <strong>{fmt_range(rl['panic_low'], rl['panic_high'], ticker)}</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>{fmt_range(rl['entry_low'], rl['entry_high'], ticker)}</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>{fmt_price(rl['mid'], ticker)}</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>{fmt_range(rl['sell_low'], rl['sell_high'], ticker)}+</strong></div>
       </div>
       <div class="{st_wrap_cls}">
         <div class="ruler-pin cur-pin" id="stCurPin" style="left:{p_cur:.1f}%">
-          <div class="pin-tag" id="stCurPinTag">現價 ${rl['current']:.2f}</div>
+          <div class="pin-tag" id="stCurPinTag">現價 {fmt_price(rl['current'], ticker)}</div>
           <div class="pin-line"></div>
         </div>
         <div class="ruler-bar">
@@ -611,10 +633,10 @@ def build_stress_ruler_html(rl: dict) -> str:
       </div>
     """
 
-def build_stress_overview_card(st_ov: dict) -> str:
+def build_stress_overview_card(st_ov: dict, ticker: str = "") -> str:
     if not st_ov:
         return ""
-    ruler_html = build_stress_ruler_html(st_ov.get("ruler"))
+    ruler_html = build_stress_ruler_html(st_ov.get("ruler"), ticker)
     zones_html = ""
     for z in st_ov.get("action_zones", []):
         tone = z.get("tone", "blue")
@@ -778,7 +800,7 @@ def build_stress_tab(st: dict, filename: str) -> str:
 
 def render_stock_page(ticker: str, all_tickers: list[dict]):
     ticker = ticker.upper()
-    ticker_dir = SOURCE_ROOT / ticker
+    ticker_dir = get_source_dir(ticker)
     ov_path = OVERVIEWS_DIR / f"{ticker}.json"
     if not ov_path.exists():
         raise FileNotFoundError(f"Missing overview JSON: {ov_path}")
@@ -870,8 +892,8 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     overview_html = f"""
     <div class="ov-container">
       <div class="kpi-grid">{kpi_html}</div>
-      {build_valuation_html(ov.get('valuation'))}
-      {build_stress_overview_card(ov.get('stress_test')) if (stress_data and ov.get('stress_test')) else ''}
+      {build_valuation_html(ov.get('valuation'), ticker)}
+      {build_stress_overview_card(ov.get('stress_test'), ticker) if (stress_data and ov.get('stress_test')) else ''}
       <div class="bb-grid">
         <section class="panel-card bull-panel">
           <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
@@ -1443,6 +1465,13 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     return {{ label: '過熱區', tone: 'red' }};
   }}
 
+  function fmtLivePrice(tk, val) {{
+    if (/^\\d{{4,6}}[A-Za-z]?$/.test(tk)) {{
+      return 'NT$' + (Number.isInteger(val) ? val.toLocaleString('en-US') : val.toLocaleString('en-US', {{ maximumFractionDigits: 2 }}));
+    }}
+    return '$' + val.toFixed(2);
+  }}
+
   async function syncLivePrice() {{
     try {{
       const res = await fetch('../data/prices.json?t=' + Date.now(), {{ cache: 'no-store' }});
@@ -1464,9 +1493,9 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
         const dateNote = document.getElementById('valDateNote');
         const chgEl = document.getElementById('valChgBadge');
         if (pin) pin.style.left = pct.toFixed(1) + '%';
-        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
-        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
-        if (dateNote) dateNote.textContent = `最新收盤 ${{info.date}}｜報告基準 $${{VAL_META.current.toFixed(2)}}`;
+        if (pinTag) pinTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+        if (priceEl) priceEl.textContent = fmtLivePrice(TICKER, p);
+        if (dateNote) dateNote.textContent = `最新收盤 ${{info.date}}｜報告基準 ${{fmtLivePrice(TICKER, VAL_META.current)}}`;
         if (chgEl && chg !== null) {{
           chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
           chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
@@ -1489,7 +1518,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
         const stPin = document.getElementById('stCurPin');
         const stTag = document.getElementById('stCurPinTag');
         if (stPin) stPin.style.left = pct.toFixed(1) + '%';
-        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+        if (stTag) stTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
       }}
     }} catch (e) {{}}
   }}
@@ -1711,9 +1740,9 @@ def render_portal_index(registry: list[dict]):
               <div class="mini-dot" style="left:{p_cur:.1f}%"></div>
             </div>
             <div class="mini-labels mono">
-              <span>便宜 &lt;${r['cheap']:.0f}</span>
-              <span>中樞 ${r['mid']:.0f}</span>
-              <span>過熱 &ge;${r['hot']:.0f}</span>
+              <span>便宜 &lt;{fmt_price(r['cheap'], r['ticker'], compact=True)}</span>
+              <span>中樞 {fmt_price(r['mid'], r['ticker'], compact=True)}</span>
+              <span>過熱 &ge;{fmt_price(r['hot'], r['ticker'], compact=True)}</span>
             </div>
             """
 
@@ -1760,9 +1789,9 @@ def render_portal_index(registry: list[dict]):
                     diff_pct = (sr["entry_high"] / cur_p - 1) * 100
                     badge_label, badge_tone, action_cat, init_prio, init_dist = f"觀望｜距試單 {diff_pct:.1f}%", "blue", "WAIT", 3, abs(diff_pct)
                 list_zones_txt = (
-                    f"<span class='lz-item' style='color:#a78bfa'>加碼 ${sr['panic_low']:g}–{sr['panic_high']:g}</span>"
-                    f"<span class='lz-item' style='color:#10b981'>試單 ${sr['entry_low']:g}–{sr['entry_high']:g}</span>"
-                    f"<span class='lz-item' style='color:#f43f5e'>賣出 ${sr['sell_low']:g}+</span>"
+                    f"<span class='lz-item' style='color:#a78bfa'>加碼 {fmt_range(sr['panic_low'], sr['panic_high'], r['ticker'])}</span>"
+                    f"<span class='lz-item' style='color:#10b981'>試單 {fmt_range(sr['entry_low'], sr['entry_high'], r['ticker'])}</span>"
+                    f"<span class='lz-item' style='color:#f43f5e'>賣出 {fmt_price(sr['sell_low'], r['ticker'], compact=True)}+</span>"
                 )
                 st_mini_bar = f"""
                 <div class="mini-ruler" style="margin-top:6px">
@@ -1777,14 +1806,14 @@ def render_portal_index(registry: list[dict]):
                   <div class="mini-dot st-mini-dot" style="left:{p_sc:.1f}%"></div>
                 </div>
                 <div class="mini-labels mono" style="margin-top:0">
-                  <span style="color:#a78bfa">加碼 ${sr['panic_low']:g}–{sr['panic_high']:g}</span>
-                  <span style="color:#10b981">試單 ${sr['entry_low']:g}–{sr['entry_high']:g}</span>
-                  <span style="color:#f43f5e">賣出 ${sr['sell_low']:g}+</span>
+                  <span style="color:#a78bfa">加碼 {fmt_range(sr['panic_low'], sr['panic_high'], r['ticker'])}</span>
+                  <span style="color:#10b981">試單 {fmt_range(sr['entry_low'], sr['entry_high'], r['ticker'])}</span>
+                  <span style="color:#f43f5e">賣出 {fmt_price(sr['sell_low'], r['ticker'], compact=True)}+</span>
                 </div>
                 """
             stress_chip = f'<div class="stress-tag"><div>🛡️ 反方壓測行動區間{entry_txt}</div>{st_mini_bar}</div>'
 
-        price_str = f"${r['current_price']:.2f}" if r.get("current_price") is not None else "-"
+        price_str = fmt_price(r['current_price'], r['ticker']) if r.get("current_price") is not None else "-"
         cards_html += f"""
         <a class="stock-card" href="stocks/{r['ticker']}.html"
            data-ticker="{html.escape(r['ticker'])}"
@@ -2246,7 +2275,7 @@ def render_portal_index(registry: list[dict]):
       const mid = parseFloat(card.dataset.mid);
       const hot = parseFloat(card.dataset.hot);
       const curEl = card.querySelector('.sc-cur');
-      if (curEl) curEl.textContent = '$' + p.toFixed(2);
+      if (curEl) curEl.textContent = /^\\d{{4,6}}[A-Za-z]?$/.test(tk) ? ('NT$' + (Number.isInteger(p) ? p.toLocaleString('en-US') : p.toLocaleString('en-US', {{ maximumFractionDigits: 2 }}))) : ('$' + p.toFixed(2));
       const chgEl = card.querySelector('.sc-chg');
       if (typeof info.change_pct === 'number') {{
         card.dataset.chg = info.change_pct.toFixed(2);
