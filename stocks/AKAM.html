@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>AKAM 投資研究閱讀儀表板｜Akamai Technologies, Inc.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="AEHR.html" >AEHR — Aehr Test Systems</option><option value="AKAM.html" selected>AKAM — Akamai Technologies, Inc.</option><option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMD.html" >AMD — Advanced Micro Devices, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="AMZN.html" >AMZN — Amazon.com, Inc.</option><option value="APP.html" >APP — AppLovin Corporation</option><option value="ASX.html" >ASX — ASE Technology Holding Co., Ltd.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="CIEN.html" >CIEN — Ciena Corporation</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="GOOG.html" >GOOG — Alphabet Inc.</option><option value="IFNNY.html" >IFNNY — Infineon Technologies AG</option><option value="KLAC.html" >KLAC — KLA Corporation</option><option value="LITE.html" >LITE — Lumentum Holdings Inc.</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MRVL.html" >MRVL — Marvell Technology, Inc.</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="MTSI.html" >MTSI — MACOM Technology Solutions</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="ONTO.html" >ONTO — Onto Innovation Inc.</option><option value="OUST.html" >OUST — Ouster, Inc.</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="RKLB.html" >RKLB — Rocket Lab Corporation</option><option value="RSKD.html" >RSKD — Riskified Ltd.</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SMTC.html" >SMTC — Semtech Corporation</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" >SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="VSH.html" >VSH — Vishay Intertechnology, Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">AKAM</span>
+        <span class="co-name">Akamai Technologies, Inc.</span>
+        <span class="badge tone-amber" id="hdrZoneBadge">合理偏貴</span>
+        <span class="co-sub">老牌 CDN 與資安廠，押注 140 億美元 AI 雲端長約轉型｜2026-12-14（重算合理價＋反方壓測）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (10)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (31)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">最新收盤價 (12/11)</div>
+          <div class="kpi-val">$109.33</div>
+          <div class="kpi-sub">市值約 $158 億｜52週高點 $165.45</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">未來 12 個月 EPS</div>
+          <div class="kpi-val">$6.54</div>
+          <div class="kpi-sub">較近四季 $6.81 微減 4%｜前瞻 P/E 16.72x</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">AI 雲端 RPO 長約</div>
+          <div class="kpi-val">$199 億</div>
+          <div class="kpi-sub">年增 315%｜Anthropic 一筆占 $116 億</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">Q3 營收與資安占比</div>
+          <div class="kpi-val">$11.22 億</div>
+          <div class="kpi-sub">年增 6.4%｜資安 $6.22 億 (55.4%)</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">總可轉債本金</div>
+          <div class="kpi-val">$101.4 億</div>
+          <div class="kpi-sub">標普降評垃圾級 BB+｜帳上現金 $64.1 億</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">Q3 單季自由現金流</div>
+          <div class="kpi-val">-$1.72 億</div>
+          <div class="kpi-sub">Q4 估再花 $24.5–$26.5 億買設備</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$109.33</span>
+            <span class="badge tone-amber" id="valZoneBadge">合理偏貴</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $109.33</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $79.27</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$99.25</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $117.72</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:60.0%">
+          <div class="pin-tag" id="valCurPinTag">現價 $109.33</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:19.3%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:52.0%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:28.7%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:19.3%">$79.27</div>
+        <div class="ruler-tick mid-tick" style="left:46.3%">▲ 中樞 $99.25</div>
+        <div class="ruler-tick" style="left:71.3%">$117.72</div>
+      </div>
+      <div class='val-note'>中樞採 2022–2025 年底 15.18x 中位數（剔除 2021 熱潮年）；扣員工股票報酬後為 32.32x</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境（2027 EPS 下修 + 殺倍數 11–12x）</div>
+              <div class="sc-price">$66.30–$72.32</div>
+              <div class="sc-diff">-33.9% ～ -39.4%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">回歸合理中樞（15.18x）</div>
+              <div class="sc-price">$99.25</div>
+              <div class="sc-diff">-9.2%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境（2027 指引 ≥$7.30 + 18.0x）</div>
+              <div class="sc-price">$122.59</div>
+              <div class="sc-diff">+12.1%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（不追現價，等題材退燒回測 $80–$88 再分批試單 1/4～1/3 倉位）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準：2026-12-11 收盤 $109.33（較 52 週高點 $165.45 回檔 33.9%，但近一個月自 $77.84 急漲 40.5%）</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$65–$73</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$80–$88</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$91.56</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$115–$125+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:69.2%">
+          <div class="pin-tag" id="stCurPinTag">現價 $109.33</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:10.4%"></div>
+          <div class="r-zone r-panic" style="width:10.6%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:9.3%"></div>
+          <div class="r-zone r-cheap" style="width:10.6%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:35.9%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:23.2%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:15.7%">$65–73</div>
+        <div class="ruler-tick green-tick" style="left:35.6%">$80–88</div>
+        <div class="ruler-tick red-tick" style="left:76.8%">$115+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:45.6%">▲ 中樞 $91.56</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$65.00 – $73.00</div>
+          <div class="az-sub">9.9–11.2x｜貼近高盛空頭價 $73 與標準循環修正 $63.93</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$80.00 – $88.00</div>
+          <div class="az-sub">12.2–13.5x｜對齊執行長抄底價 $85.08 與原便宜線 $79.27</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$91.56</div>
+          <div class="az-sub">14.0x｜反映總負債破百億、BB+ 降評與邊際毛利轉負</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$115.00 – $125.00</div>
+          <div class="az-sub">17.6–19.1x｜貼近過熱線 $117.72 與可轉債／權證稀釋區</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉（2027 財測偏弱 + 題材退燒，EPS $6.02 × 13.0x）</span>
+          <strong class="mono">$78.22</strong>
+          <span class="crash-diff">現價 -28.5%｜高點 -52.7%</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正（AI 雲端延誤 + 殺至 11.5x，EPS $5.56）</span>
+          <strong class="mono">$63.93</strong>
+          <span class="crash-diff">現價 -41.5%｜高點 -61.4%</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺（Anthropic 延遲 + 2028 槓桿違約被迫發股，EPS $4.91 × 10.0x）</span>
+          <strong class="mono">$49.05</strong>
+          <span class="crash-diff">現價 -55.1%｜高點 -70.4%</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>銀行槓桿懸崖：2028 Q1 總負債/EBITDA 上限將從 6.25x 斷崖縮回 3.75x，EBITDA 須暴增近 <span class='num'>38%</span> 才不違約，且子公司抵押上限鎖死至 <span class='num'>3.5%</span>。</li><li>6.8 年超長折舊美化：AI 大單簡報 <span class='num'>30%</span> 營益率建立在 <span class='num'>$68 億</span>硬體分 6.8 年折舊；若改按 5 年折舊，營益率將腰斬至 <span class='num'>13.2%</span>（4 年則轉虧）。</li><li>結構性失血與稀釋：Q3 新增營收邊際毛利率 <span class='num'>-11.6%</span>；前 9 個月扣代繳稅與員工股票後 FCF 實為 <span class='num'>-$4.68 億</span>，且高檔庫藏股九成被員工發股吃光。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>手握 <span class='num'>$199 億</span>不可取消長約（年增 <span class='num'>315%</span>），其中 <span class='num'>$140 億</span>為 7 年期 AI 雲端合約，已鎖定 2027–2028 年機房電力許可。</li><li>資安占營收 <span class='num'>55.4%</span> 穩定年增 <span class='num'>9%</span>（2025 全年增 <span class='num'>10%</span>），獲 Forrester 與 IDC 列為網站及 API 防護領導者。</li><li>分析師估 2028 年調整後 EPS 跳升至 <span class='num'>$9.47</span>（較 2027 年增 <span class='num'>37%</span>），公司喊 2028 年營收衝破 <span class='num'>$70 億</span>。</li><li>共同創辦人兼執行長 Leighton 於 11/13 以均價 <span class='num'>$85.08</span> 自掏腰包買進 <span class='num'>3 萬股</span>（約 <span class='num'>$255 萬</span>）。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>為蓋 AI 機房大舉舉債，可轉債本金達 <span class='num'>$101.4 億</span>，標普降評至垃圾級 BB+，Q3 自由現金流轉負且 Q4 資本支出估達 <span class='num'>$24.5</span>–<span class='num'>$26.5 億</span>。</li><li>AI 雲端交貨一再延後，2026 全年 CIS 成長目標從 <span class='num'>50%</span>+ 下修至 <span class='num'>40%</span>–<span class='num'>42%</span>，<span class='num'>$3,000 萬</span>營收遞延至 2027 年。</li><li>已簽約金額 <span class='num'>58%</span> 押在單一客戶 Anthropic（<span class='num'>$116 億</span>），且財務長坦承該筆大單投資報酬率最低。</li><li>老本行純 CDN 年減 <span class='num'>3%</span> 且遭 Fastly 搶單，帳面毛利率連三季下滑至 <span class='num'>55.0%</span>，2027 上半年營益率估再降 <span class='num'>1 個百分點</span>。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2027-01-27 (估)</div><div class="tl-event">微軟財報：觀察大型雲端機房與晶片成本趨勢</div></div><div class="tl-item"><div class="tl-date">2027-02-04 (估)</div><div class="tl-event">亞馬遜財報：觀察 AWS 算力出租價格與需求</div></div><div class="tl-item"><div class="tl-date">2027-02-09 (估)</div><div class="tl-event">Cloudflare 財報：檢視資安與 AI 推論同業成長</div></div><div class="tl-item"><div class="tl-date">2027-02-10 (估)</div><div class="tl-event">Fastly 財報：檢視 CDN 與網站安全搶單動向</div></div><div class="tl-item"><div class="tl-date">2027-02-18 (估)</div><div class="tl-event">Akamai Q4 財報與 2027 全年財測（最關鍵驗證日）</div></div><div class="tl-item"><div class="tl-date">2027-03-31 前 (估)</div><div class="tl-event">Anthropic 上市後首份年報：核對雲端算力支出</div></div><div class="tl-item"><div class="tl-date">2027-09-01</div><div class="tl-event">11.5 億美元舊可轉債到期還款</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Akamai 是從網路送貨和資安起家的老公司，今年押上身家轉做 AI 雲端。結論是未來營收會變大，但手上的現金會先變緊。好的是資安已占營收 <span class='num'>55%</span>、每年長約一成，是穩定的底。AI 雲端簽下 <span class='num'>140 億美元</span>以上的多年合約，公司說 2028 年營收要超過 <span class='num'>70 億美元</span>。壞的是為了先蓋機房，可轉債（能換成股票的債）已累積到 <span class='num'>101 億美元</span>，信用評等被標普降到垃圾級。股價 2026-12-08 收 <span class='num'>113.62 美元</span>，比 11/20 漲 <span class='num'>33.5%</span>，主因是券商升評等和資安股齊漲，不是公司的新消息。錢賺回來之前，估價時不該給太高的本益比（股價是每股盈餘的幾倍）。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這次拿 Cloudflare（NET）和 Fastly（FSLY）來比，兩家都在搶 Akamai 的網站資安和送貨（把網站內容送到使用者附近）生意。比下來，Akamai 對 Cloudflare 0 勝 4 平 2 輸，對 Fastly 4 勝 0 平 2 輸。好消息是只有它帳面賺錢，手上還有 <span class='num'>199 億美元</span>、大多是 AI 雲端的長約。壞消息是成長最慢：營收年增 <span class='num'>6%</span> 本身不算差，但 Cloudflare 長 <span class='num'>39%</span>，連規模只有它六分之一的 Fastly 都長 <span class='num'>20%</span>。另一個壞消息是只有它借的錢比現金多、現金流是負的。12/8 三家股價都比 11/20 漲了三成多，市場給 Cloudflare 營收約 <span class='num'>49 倍</span>的價錢，給 Akamai 約 <span class='num'>3.7 倍</span>。第四階段不能拿 Cloudflare 的倍數套 Akamai，價格要偏保守。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>這一季的重點是：</strong>營收延後進來，設備錢卻要先花。一，AI 雲端營收比分析師預期少約 <span class='num'>800 萬美元</span>，全年成長目標從五成以上降到四成出頭，是壞。二，每股盈餘打敗預期，但光是比去年多出的利息收入就貢獻約 13 美分，本業利潤年減 <span class='num'>11%</span>，是壞。三，自由現金流轉負，財報後借了 <span class='num'>25 億美元</span>（可換成股票的債），執行長 12/8 說錢已夠付已簽的大單，短期不缺錢。第四階段算合理價時，2027 年獲利不宜抓高，本益比也可以考慮打點折扣。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>價位幾乎沒動，換區的是股價：</strong>現價 <span class='num'>109.33 美元</span>從「合理偏便宜」換到「合理偏貴」。三區：便宜低於 <span class='num'>79.27 美元</span>，合理 79.27 到不到 117.72（中樞 99.25），過熱 117.72 以上。一，未來一年獲利預估沒變（每股 6.55 變 <span class='num'>6.54 美元</span>），漲的全是股價。二，未來一年獲利比過去一年少約 <span class='num'>4%</span>，所以中樞拿掉 2021 熱潮年，從 102.81 壓到 99.25，是壞。三，分析師估 2028 年獲利多約四成，現價可能先替它付了一部分錢，也可能只是漲過頭，數字分不出來。前提：中樞照公司自己 2022 到 2025 年底的倍數中位數給。這是粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>AKAM 快速看懂　第一階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：AKAM_快速看懂_第1階段_2026-11-23.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-23，股價用 2026-11-20 週五收盤 85.11 美元；2026-12-09 整合寫完後的大事，現價改用 2026-12-08 週二收盤 113.62 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Akamai 是從網路送貨和資安起家的老公司，今年押上身家轉做 AI 雲端。結論是未來營收會變大，但手上的現金會先變緊。好的是資安已占營收 <span class='num'>55%</span>、每年長約一成，是穩定的底。AI 雲端簽下 <span class='num'>140 億美元</span>以上的多年合約，公司說 2028 年營收要超過 <span class='num'>70 億美元</span>。壞的是為了先蓋機房，可轉債（能換成股票的債）已累積到 <span class='num'>101 億美元</span>，信用評等被標普降到垃圾級。股價 2026-12-08 收 <span class='num'>113.62 美元</span>，比 11/20 漲 <span class='num'>33.5%</span>，主因是券商升評等和資安股齊漲，不是公司的新消息。錢賺回來之前，估價時不該給太高的本益比（股價是每股盈餘的幾倍）。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>Akamai Technologies（代號 AKAM）是 1998 年由麻省理工學院（MIT）數學教授 Tom Leighton（現任執行長）和他的研究生 Danny Lewin（共同創辦人）創立的公司。起因是 Tim Berners-Lee（全球資訊網的發明人）在 1995 年出了一道題：網路越來越塞，有沒有辦法解決？他們的答案是 CDN（內容傳遞網路）。CDN 就是把網站的影片、圖片複製到全世界很多台靠近使用者的伺服器，你看影片、下載遊戲時，從家附近那台拿，不用跨海去網站總部拿。1999 年它替 ESPN（美國體育電視台）的大學籃球賽轉播、星際大戰預告片送流量，Yahoo!（早期的入口網站）是第一批客戶，從此被當成「網路快遞公司」。</p>
+<p class='body-para'><strong class='leadin'>後來送貨越來越不賺錢，它轉成資安公司：</strong>2014 年付現金約 <span class='num'>3.9 億美元</span>買下 Prolexic（專門擋網路洪水攻擊的公司），現在資安占營收一半以上。2022 年再付現金約 <span class='num'>9 億美元</span>買下雲端主機公司 Linode，開始出租運算能力。</p>
+<p class='body-para'>最大的轉折在 2026 年。5/7 公司宣布一家美國頂尖 AI 模型公司簽下 7 年 <span class='num'>18 億美元</span>的雲端合約，股價隔天大漲約兩成，5 月衝到一年高點約 <span class='num'>165 美元</span>。9/24 又宣布 Anthropic（開發 Claude 的 AI 公司）簽下 7 年 <span class='num'>116 億美元</span>的合約，盤後再漲約兩成。但這些合約要公司先花幾十億美元蓋機房、買伺服器，10 月起市場擔心錢不夠、回本太慢，又碰上 AI 類股大跌，股價一路往下。11/20 收盤 <span class='num'>85.11 美元</span>，比 5 月高點少了約一半。那天跌 <span class='num'>7.2%</span>，是 AI 類股一起大跌；查了 BestStocks（整理個股漲跌原因的網站）和公司新聞稿頁，那幾天公司只公布了 11/18 和微軟的合作，沒看到公司自己的壞消息。</p>
+<p class='body-para'><strong class='leadin'>寫完後股價反彈：</strong>12/3 漲 <span class='num'>6.8%</span>，12/4 再漲 <span class='num'>7.3%</span>。12/4 HSBC（滙豐的券商部門）把評等從「持有」升到「買進」，目標價從 <span class='num'>91 美元</span>調到 <span class='num'>163 美元</span>，理由是 AI 的數學能力進步很快，用它破解現在常用加密方法的機率變高，企業會急著加買資安；同一週美國政府也發出 AI 和量子電腦可能威脅現有加密的警告，資安股一起漲，公司那兩天沒發新聞稿。12/8 收盤 <span class='num'>113.62 美元</span>，比 11/20 漲 <span class='num'>33.5%</span>，但仍比 5 月高點少 <span class='num'>31.3%</span>，市值約 <span class='num'>164 億美元</span>。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>今天的獲利主要靠資安撐，股價的想像空間卻全在只占一成的 AI 雲端。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>資安是最穩的主力：</strong>營收（公司這段期間賣東西收到的錢）2026 年第三季（7 到 9 月）全公司 <span class='num'>11.22 億美元</span>，資安占 <span class='num'>6.22 億</span>、<span class='num'>55.4%</span>，比去年同季多 <span class='num'>9%</span>，比上一季多 <span class='num'>2.9%</span>。2025 全年資安營收 <span class='num'>22.43 億美元</span>，占 <span class='num'>53.3%</span>，比前一年多 <span class='num'>10%</span>。它實際賣的是網站的保全：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>WAF（網頁應用防火牆）：</strong>擋駭客從網站表單或網址塞惡意指令。第二季法說會舉的例子是一家大電商、一家汽車廠和一家大銀行都加買。</li>
+<li>擋 DDoS（駭客用大量假流量把網站塞爆的攻擊）和假帳號機器人。</li>
+<li><strong class='leadin'>Guardicore：</strong>把公司內部網路切成小格，駭客進來一格也走不到別格。</li>
+<li><strong class='leadin'>LayerX：</strong>2026 年 7 月付現金 <span class='num'>1.93 億美元</span>買下，產品防止員工把機密貼進 AI 對話框（細節見第 5 題）。</li>
+<li><strong class='leadin'>AI 代理資安：</strong>2026-12-01 發表，保護企業的 AI 代理（替人自動執行工作的 AI 程式），2027 年第一季上市，公司沒給營收預估。</li>
+</ul>
+<li><strong class='leadin'>送貨老本行是唯一縮水的：</strong>送貨和其他雲端應用第三季 <span class='num'>3.91 億美元</span>，占 <span class='num'>34.9%</span>，比去年同季少 <span class='num'>3%</span>，比上一季少 <span class='num'>1.2%</span>。其中純送貨（CDN）<span class='num'>2.98 億</span>，就是替 Epic Games（《要塞英雄》的遊戲公司）、Sony 遊戲機、串流平台送影片和遊戲更新。2025 全年這塊 <span class='num'>16.51 億美元</span>，占 <span class='num'>39.2%</span>，年減 <span class='num'>4%</span>。公司說 2026 全年還會再減約 <span class='num'>4%</span> 到 <span class='num'>6%</span>（公司原話是「個位數中段」）。大型雲端公司（亞馬遜 AWS、微軟這類自己有全球機房的公司）也賣送貨服務、壓低價格，是它一直縮的主因。</li>
+<li><strong class='leadin'>AI 雲端是長最快的新引擎：</strong>CIS（雲端基礎設施服務，就是出租伺服器運算能力和儲存空間，Linode 是它的前身）第三季 <span class='num'>1.09 億美元</span>，占 <span class='num'>9.7%</span>，比去年同季多 <span class='num'>34%</span>，比上一季多 <span class='num'>9.5%</span>。2025 全年 <span class='num'>3.14 億美元</span>，只占 <span class='num'>7.5%</span>。公司預估 2027 年這塊要做到 11 到 <span class='num'>13 億美元</span>，約是 2026 年的 2.5 到 <span class='num'>3 倍</span>。</li>
+<li><strong class='leadin'>大多按月固定收、超過用量再加收：</strong>財報沒有單獨揭露固定收的金額。10-K（年報）說合約大多是每月固定服務，客戶先承諾最低用量，超過再照用量付錢；賣一次的授權收入一季通常只有 400 到 <span class='num'>500 萬美元</span>。所以營收幾乎都不是一次性的。但最低承諾占多少沒揭露，景氣變差時，送貨這種照流量收錢的部分會先少。</li>
+<li><strong class='leadin'>美國和海外差不多：</strong>第三季美國營收年增 <span class='num'>5%</span>，海外年增 <span class='num'>7%</span>，看不出哪一邊特別出問題。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Akamai 的價值在「分散得很開的網路」，AI 公司願意付錢，是因為它分店多、離用戶近，不是因為晶片多。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游是機房房東和伺服器廠：</strong>Akamai 不自己蓋大型資料中心，而是向資料中心業者租空間、電力和機櫃放伺服器，業界叫 colocation（機房租位）。伺服器、記憶體向硬體廠買，網路頻寬向電信公司買。第三季法說會說，第四季光為了 Anthropic 就先鎖了 <span class='num'>17 億美元</span>的記憶體，因為記憶體正在缺貨漲價。</li>
+<li><strong class='leadin'>電力是現在最缺的東西：</strong>財務長 2026-11-17 在 RBC（加拿大皇家銀行）辦的投資人會議說，2027 年如果有客戶要再簽幾十億美元、當年就要用的合約，它接不了，同業也接不了，要到 2028 下半年到 2029 年才不缺。12/1 在 UBS（瑞銀）辦的會議他又說，已公布的大合約 2027、2028 年要用的電力都已拿到許可。所以缺電擋的是 2027 年的新單，不是已簽的合約。</li>
+<li><strong class='leadin'>下游是大企業和 AI 公司：</strong>10-K 點名的客戶有 adidas（運動用品）、Airbnb（訂房平台）、eBay（拍賣網站）、Spotify（音樂串流）、Honda（本田汽車）、日本航空、Marriott（萬豪酒店），還有美國國防部、財政部等政府單位。AI 雲端的大客戶是 Anthropic 和另外兩家公司沒點名的 AI 公司，還有一份機器人公司的合約。</li>
+<li><strong class='leadin'>它像全世界開了 4,300 家分店的便利商店：</strong>10-K 說它的伺服器放在約 130 個國家、700 個城市、4,300 個以上的地點。大型雲端公司像幾座超大型量販店，東西多但離你遠；Akamai 像巷口便利商店，每家店小，但離每個人都近。以前店裡只賣「送貨」和「保全」，現在開始出租店裡的運算能力，讓 AI 公司把需要快速回應的工作放在離用戶近的地方跑。</li>
+<li><strong class='leadin'>Anthropic 租的是一般處理器，不是訓練模型的晶片：</strong>執行長 Leighton 在法說會說，這份合約是跑 Anthropic 需要 CPU（一般電腦處理器）的工作，Akamai 的 AI 雲端九成以上是 CPU。公司也說它不做訓練大模型那種生意。所以它和專門出租輝達 GPU（繪圖晶片，訓練 AI 模型用）的公司不是同一門生意。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Akamai 的護城河從「送貨」移到「資安加 AI 雲端」，但要等 AI 雲端營收進來，毛利率才有機會止跌。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>對手有三個戰場：</strong>資安戰場的主要對手是 Cloudflare（美國網路安全公司），它同樣賣網站防火牆、擋 DDoS 和送貨；送貨戰場是 Fastly（美國 CDN 公司），主業就是 CDN 和網站安全；AI 雲端戰場是大型雲端公司，最大的是亞馬遜 AWS。微軟比較特別，它的雲端 Azure 是對手，也是 Akamai 的銷售夥伴，2026-11-18 兩家還宣布在 Edge（微軟的瀏覽器）企業版上合作。CoreWeave（專門出租 GPU 的雲端公司）這類「新雲端」公司只當參照，不是對手，理由見第 2 題。</li>
+<li><strong class='leadin'>有數字證據的護城河是分店多：</strong>4,300 個以上的地點、130 個國家，是 Cloudflare、Fastly 都會被拿來比的規模。另一個證據是客戶用錢投票：今年 AI 雲端簽下的多年合約超過 <span class='num'>140 億美元</span>。研究機構 IDC 的 2026 年網站與 API（程式之間互相傳資料的接口）防護評比，把 Akamai 列在領導者區。但這只是評比，不是市占率；資安、送貨各占多少市場，10-K、法說會和 IDC 摘要都沒寫，查不到可信的第三方數字。</li>
+<li><strong class='leadin'>公司自己說的護城河是「離用戶近，AI 回應快」：</strong>公司說 AI 從「訓練」走到「推論」（模型實際回答使用者的問題）之後，運算要放在靠近使用者的地方。拿實際發生的事對照：Anthropic 2026 年 9 月簽下 <span class='num'>116 億美元</span>，加上 11/18 微軟合作，算是有客戶買單。反過來看，同一張網在送貨生意擋不住大型雲端公司搶價，送貨營收已經連年下滑。所以這條護城河在 AI 雲端還算成立，在送貨上已經守不住。</li>
+<li><strong class='leadin'>毛利率連三季下滑：</strong>毛利率是營收扣掉直接成本後剩下的比例。帳面毛利率 2025 年第四季 <span class='num'>58.7%</span>、2026 年第一季 <span class='num'>56.1%</span>、第二季 <span class='num'>55.8%</span>、第三季 <span class='num'>55.0%</span>，連續三季往下。公司說的原因是 AI 雲端要先租機房、先認列伺服器折舊，營收要到 2027、2028 年才陸續進來。機房租金照會計規定要平均攤進每一季的成本，公司說這也會多壓帳面毛利率 1 到 <span class='num'>2 個百分點</span>。</li>
+<li><strong class='leadin'>漲價能力沒辦法驗證：</strong>Leighton 在法說會說，今年後面簽的 AI 雲端合約單價比年初同類合約高很多，今年的大合約每百萬瓦電力約可收 <span class='num'>2,200 萬美元</span>營收。但這是每百萬瓦電力能收多少，不是每台伺服器或每小時運算的價格；公司沒揭露實際單價，所以沒辦法驗證「單價變高」。和 Anthropic 的合約有硬體漲價時調整價格的機制，這算保護利潤。可是送貨營收連年少、毛利率連三季降，看不出整體有漲價能力。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>原本很會賺現金的公司，2026 年第三季自由現金流已轉負，可轉債本金 <span class='num'>101 億美元</span>，第四季還要花約 <span class='num'>25 億美元</span>買設備；接下來能不能撐，看 AI 合約能不能照時程收錢。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收成長從慢慢走變成要衝刺：</strong></li>
+<ul class='sub-list'>
+<li>2023 年營收 <span class='num'>38.12 億美元</span>，年增 <span class='num'>5.4%</span></li>
+<li>2024 年 <span class='num'>39.91 億</span>，年增 <span class='num'>4.7%</span></li>
+<li>2025 年 <span class='num'>42.08 億</span>，年增 <span class='num'>5.4%</span></li>
+<li>2026 年第三季 <span class='num'>11.22 億</span>，年增 <span class='num'>6%</span></li>
+</ul>
+</ul>
+<p class='lead-para'>公司預估 2027 年營收成長 <span class='num'>17%</span> 到 <span class='num'>22%</span>（扣掉匯率影響），2028 年超過 <span class='num'>70 億</span>，比 2025 年多約三分之二。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>利潤率被 AI 先投資壓扁：</strong>營業利益率是營收扣掉所有營業成本和費用後剩下的比例。帳面營業利益率 2023 年 <span class='num'>16.7%</span>、2024 年 <span class='num'>13.4%</span>、2025 年 <span class='num'>13.5%</span>，2026 年第三季只剩 <span class='num'>9.7%</span>。帳面毛利率三年是 <span class='num'>60.4%</span>、<span class='num'>59.4%</span>、<span class='num'>58.9%</span>，一路下滑。財報只有一個部門，沒有拆各業務的利潤率，但公司說壓力主要來自 AI 雲端的機房和折舊。</li>
+<li><strong class='leadin'>自由現金流翻成負的：</strong>自由現金流是營業賺進的現金扣掉買設備和開發軟體的錢，下面都含資本化的軟體開發支出。2023 到 2025 年分別是 <span class='num'>6.18 億</span>、<span class='num'>8.34 億</span>、<span class='num'>6.99 億美元</span>，一直是正的。2026 年第三季營業現金流 <span class='num'>4.33 億</span>，買設備卻花 <span class='num'>6.05 億</span>，自由現金流是負 <span class='num'>1.72 億</span>。公司預估第四季資本支出 <span class='num'>24.45 億</span>到 <span class='num'>26.45 億</span>，全年 <span class='num'>34.62 億</span>到 <span class='num'>36.62 億</span>，約是全年營收的 <span class='num'>78%</span> 到 <span class='num'>82%</span>，第四季的自由現金流只會更負。</li>
+<li><strong class='leadin'>現金 <span class='num'>42 億</span>，借款 <span class='num'>101 億</span>：</strong>9/30 現金加債券型投資 <span class='num'>42.39 億美元</span>。可轉債（可以照約定價格換成股票的公司債）本金 9/30 是 <span class='num'>76.4 億</span>，11 月又發了兩檔共 <span class='num'>25 億</span>，合計 <span class='num'>101.4 億美元</span>，相當於 12/8 市值約 <span class='num'>164 億美元</span>的六成多。另外有 <span class='num'>10 億美元</span>的銀行循環額度（像信用卡額度，要用才借），目前沒動用。</li>
+<li><strong class='leadin'>應收帳款長得比營收快，列為可能的地雷：</strong>應收帳款（已經出貨或開帳單、客戶還沒付的錢）從 2025 年底 <span class='num'>7.94 億美元</span>增加到 9/30 的 <span class='num'>9.58 億</span>，多了 <span class='num'>20.8%</span>，其中已開帳單的部分多了 <span class='num'>31.9%</span>。同一段期間營收只比去年同期多約 <span class='num'>6%</span>（應收帳款是和 2025 年底比，營收是和去年同期比，基準不同，只當方向參考）。10-Q（季報）管理層討論和應收帳款附註都沒解釋原因，第三季法說會也沒提。我猜和 AI 合約先開帳單有關，但沒有出處撐，要等下一季財報再確認。</li>
+<li><strong class='leadin'>買回花得比賺得多，現在停了：</strong>Akamai 從來不發現金股利，回饋股東只靠買回。2025 年買回庫藏股（公司拿錢從市場買回自己的股票）花 <span class='num'>8.00 億美元</span>，比當年自由現金流 <span class='num'>6.99 億</span>還多，等於 <span class='num'>114%</span>。2026 年前 9 個月又買了 <span class='num'>6.16 億</span>，同期自由現金流只有 <span class='num'>0.49 億</span>。流通股從 2024 年底 <span class='num'>1.500 億</span>股降到 2025 年底 <span class='num'>1.447 億</span>股，少了 <span class='num'>3.5%</span>。第三季起公司停止買回，把錢轉去蓋 AI 雲端。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>最大的動能是 Anthropic 合約照時程上線；最大的地雷是借款太多，加上已簽約金額一半以上押在 Anthropic 一家。</div></div>
+<p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<p class='body-para'><strong class='leadin'>三大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Anthropic 這張大單照時程上線：</strong>2027 年 AI 雲端營收 11 到 <span class='num'>13 億美元</span>，是公司自己給的數字，做到就證明這次轉型賭對了。</li>
+<li><strong class='leadin'>合約全部上線後很會賺：</strong>公司算給投資人看，<span class='num'>140 億美元</span>合約全部上線後一年約 <span class='num'>22 億美元</span>營收，調整後 EBITDA（扣掉利息、稅、折舊和股票報酬前的獲利）利潤率約 <span class='num'>75%</span>，稅後投資報酬率約 <span class='num'>13%</span>，高於約 <span class='num'>9%</span> 的資金成本。</li>
+<li><strong class='leadin'>資安穩穩長一成：</strong>公司說 2026 全年資安營收高個位數成長。LayerX 和 12/1 發表的 AI 代理資安產品，是公司押的新成長點，但都還沒給營收數字。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>三大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>借太多錢，現金流轉負：</strong>第四季要花約 <span class='num'>25 億美元</span>買設備，2026 全年自由現金流會轉負；標普估計 2026 到 2029 年自由現金流合計缺口超過 <span class='num'>10 億美元</span>，並因 <span class='num'>101 億美元</span>可轉債把它降到垃圾級。要是 AI 營收延後，就得再借或發股。</li>
+<li><strong class='leadin'>交貨延遲已經發生：</strong>公司說因為供應鏈和第三方機房延遲，原本第四季的 <span class='num'>3,000 萬美元</span>營收延到 2027 年；全年營收預估也從 44.45 到 <span class='num'>45.30 億</span>，下修到 44.40 到 <span class='num'>44.65 億</span>。財務長說 2027 年上半年利潤率會降到最低，調整後營業利益率（扣掉股票報酬、併購攤銷等費用前的口徑，所以比帳面第三季的 <span class='num'>9.7%</span> 高很多）比現在再低約 <span class='num'>1 個百分點</span>，在 <span class='num'>25%</span> 上下。</li>
+<li><strong class='leadin'>押在一家客戶上：</strong>Anthropic 占已簽約金額一半以上，它的生意一有變化，Akamai 首當其衝（細節見下面客戶集中）。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>借款與資金「有問題」；稀釋、客戶集中、重大事件「部分有問題」；控制權「查過的沒問題，部分未查」。最該盯的是現金流和 Anthropic。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（部分有問題：</strong>股價漲過三檔可轉債的轉換價和 Anthropic 的履約價，會計上的股數會變多，每股分到的獲利變少）</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>可轉債照「本金付現金、超出部分才給股」算；公司另外買了避險合約，股價在約 <span class='num'>155 美元</span>以下時，多發的股大致會被抵掉。公司寫的底層股數（全部債券都換成股票時的股數）合計約 <span class='num'>7,960 萬股</span>，是全部換成股票的理論上限，不是現在會多的股數。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+<p class='body-para'><strong class='leadin'>1、可轉債：</strong>共七檔，轉換價（債券換成股票的價格）最低是 2033 年那檔的 <span class='num'>93.01 美元</span>。11/20 股價 <span class='num'>85.11 美元</span>時一股都不會多；12/8 股價 <span class='num'>113.62 美元</span>，已超過 2033 年（93.01）、2031 年（102.37）、2028 年（112.41）三檔。照「底層股數×（1−轉換價÷現價）」算，帳面上多約 <span class='num'>469 萬股</span>、占 <span class='num'>3.3%</span>。避險合約會抵掉大部分，但公司算稀釋每股盈餘時照會計規定不能拿避險合約來減，所以報表上的每股盈餘會先被攤薄。</p>
+<p class='body-para'><strong class='leadin'>2、Anthropic 的認股權證（可以用約定價格買股票的權利）：</strong>是簽雲端合約時一起給 Anthropic 的，會計上當成給客戶的折扣，從營收裡扣。最多換約 <span class='num'>774 萬股</span>、占 <span class='num'>5.4%</span>，履約價 <span class='num'>111.33 美元</span>，12/8 股價已略高於履約價。</p>
+<p class='body-para'><strong class='leadin'>3、員工股票報酬：</strong>2026 年前 9 個月股票報酬費用（用股票代替現金發給員工的薪水）<span class='num'>4.07 億美元</span>，占營收 <span class='num'>12.3%</span>；同期新發給員工的股票約 <span class='num'>410 萬股</span>，占 <span class='num'>2.8%</span>。買回停了以後，流通股會開始往上爬。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月第四季財報的稀釋股數。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>控制權與關係人交易（查過的沒問題，部分未查）：</strong>查過的部分，普通股只有一種，沒有創辦人超級投票權；給 Anthropic 的特別股沒有投票權。10-K 和 10-Q 沒有列關係人交易。沒查的是內部人有沒有質押股票，要看委託書，這份研究的規則是不讀委託書，所以未查；要補就請我讀委託書。</li>
+<li><strong class='leadin'>客戶集中（部分有問題：</strong>現在分散，但已簽約的錢一半以上來自 Anthropic，它一變卦，Akamai 股東首當其衝）</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>10-K 說沒有單一客戶占營收 <span class='num'>10%</span> 以上，聯邦政府可以隨時解約的合約占不到 <span class='num'>10%</span>。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+<p class='body-para'>1、9/30 還沒認列的已簽約金額 RPO（剩餘履約義務，客戶已簽約、不能取消、還沒交貨的錢）<span class='num'>199 億美元</span>，Anthropic 一份就 <span class='num'>116 億</span>，占 <span class='num'>58%</span>。標普估計 2028 年 Anthropic 會占 Akamai 營收約四分之一。</p>
+<p class='body-para'>2、財務長 2026-12-01 在 UBS 會議說，Anthropic 會成為 Akamai 第一個占營收一成以上的客戶。雙方另有 <span class='num'>90 億美元</span>的加買空間，但要兩邊都同意、重新談價，不是 Anthropic 說要就能加買。他也說其他客戶需求很大，預期 Anthropic 的占比到某個高點後會慢慢降。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 Anthropic 的營收照時程進來沒有，以及 <span class='num'>90 億美元</span>加買談成沒有、價格如何。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>借款與資金（有問題：</strong>自由現金流轉負、借款相當於市值的六成多，萬一 AI 營收延後，股東要承擔再借錢的利息或發新股的稀釋）</li>
+</ul>
+<p class='body-para'>最近一筆到期的是 2027 年的 <span class='num'>11.5 億美元</span>可轉債，9/30 的 <span class='num'>42 億</span>現金付得起。真正的壓力是現金流：第三季自由現金流已經是負的，第四季還要花約 <span class='num'>25 億</span>買設備。標普 11/9 把評等降到 BB+（垃圾級，代表借錢利息會變高），是今年第三次調降，並估計 2026 到 2029 年自由現金流合計缺口超過 <span class='num'>10 億美元</span>；穆迪降到 Baa3（投資級最低一格）。</p>
+<p class='body-para'>調整後 EBITDA 是扣掉利息、稅、折舊和股票報酬前的獲利，近四季是 <span class='num'>17.36 億美元</span>。銀行額度在 11/5 改約，把「借款最多是調整後 EBITDA 幾倍」的上限從 <span class='num'>3.5 倍</span>放寬，2026 年第四季到 2027 年第一季最高到 <span class='num'>6.25 倍</span>。用可轉債本金粗算約 <span class='num'>5.8 倍</span>；合約怎麼算借款沒在 8-K（重大事件申報）摘要寫清楚，只當參考。</p>
+<p class='body-para'><strong class='leadin'>表外還有兩筆承諾：</strong>還沒開始的機房租約 <span class='num'>24 億美元</span>，大部分 2027 年底前開始，租期 1 到 20 年，每年付多少沒揭露；不能取消的伺服器採購約 <span class='num'>10 億美元</span>，客戶取消時才能取消。這些都是固定支出，客戶用量如果比計畫慢，會直接壓毛利。財務長 12/1 說，之後的新大單會把客戶願不願意先付款當成挑客戶的重點。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>重大事件（最近一年，加上還沒結束的舊事）（部分有問題：</strong>官司和併購查過沒問題，最大的事是 AI 大合約和為它借的錢）</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>10-Q 列的官司都是例行案件，SunStone（告它專利侵權的原告公司）告它侵犯專利的案子 2026 年 8 月已被法院駁回。用網路搜尋過美國國際貿易委員會（USITC）的進口禁令調查，也翻過 10-K、10-Q，都沒有對手告 Akamai 的案子。近三年的併購都付現金、沒有發新股，股東不被稀釋，代價是現金變少：</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li>2024 年 6 月 Noname Security（API 資安）<span class='num'>4.52 億美元</span></li>
+<li>2024 年 12 月 Edgio（已破產的 CDN 同業）的客戶合約 <span class='num'>1.58 億美元</span></li>
+<li>2025 年 11 月 Fermyon（讓開發者在網路邊緣跑程式）<span class='num'>0.57 億美元</span></li>
+<li>2026 年 7 月 LayerX <span class='num'>1.93 億美元</span></li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>AI 大合約和為它借的錢，細節見上面借款與資金。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月第四季財報的資本支出和自由現金流。</p>
+<p class='body-para'>另外查的兩件</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>政府決定（不算地雷）：</strong>10-K 只說聯邦政府可隨時解約的合約占營收不到 <span class='num'>10%</span>，看不出政府付的錢有兩成以上，公司也沒量化任何政府決定的影響，所以不列。公司說到 2028 年的機房許可和電力都已經鎖定。</li>
+<li><strong class='leadin'>經營團隊：</strong>Leighton 是共同創辦人，從 2013 年接替 Paul Sagan（前任執行長）當執行長，已經 13 年。SEC EDGAR（美國證管會的申報資料庫）上過去一年的高管異動申報（2026-02-17、2026-05-13）只和薪酬有關，沒有財務長等高管離職。10-K、10-Q 沒寫接班安排，委託書依研究規則沒讀，接班計畫未查。好消息是 Leighton 11/13 用自己的錢在 <span class='num'>85.08 美元</span>買了 <span class='num'>3 萬股</span>，約 <span class='num'>255 萬美元</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到：</strong>一家 1998 年創立、分店遍布 130 國的網路公司，被 AI 公司搶著簽長約，2028 年營收公司說要從 2025 年的 <span class='num'>42 億</span>衝到 <span class='num'>70 億</span>以上，執行長還在 <span class='num'>85 美元</span>自己掏錢買股。12/8 股價 <span class='num'>113.62 美元</span>，仍比 5 月高點少三成，等於 AI 雲端的成功還沒被完全算進去。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到：</strong>一家原本很會賺現金的公司，借了相當於市值六成多的錢去蓋機房。帳面毛利率連降三季，從 <span class='num'>58.7%</span> 掉到 <span class='num'>55.0%</span>，交貨已經延遲，信用評等（借錢的信用分數）掉到垃圾級。已簽約金額又有一半以上押在 Anthropic 一家。萬一 AI 熱潮退燒，這些機房和伺服器就是很重的包袱；而這次股價大漲，媒體報導的原因是券商升評等和資安股齊漲，不是公司的新數字。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點是：</strong>2027 年 AI 雲端能不能照時程收進 11 到 <span class='num'>13 億美元</span>營收，讓現金流在 2028 年翻正。做到，現在的價格還有空間；做不到，負債會變成壓垮股價的那一根稻草。</p>
+<p class='body-para'>想知道 Akamai 和 Cloudflare、Fastly 誰比較強，打「對手比較」；不比對手就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、為什麼挑這兩家</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與研發花多少</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營團隊與賺的錢怎麼用</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>AKAM 快速看懂　第二階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：AKAM_快速看懂_第2階段_2026-11-23.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-23，股價用 2026-11-20 週五收盤：AKAM 85.11、NET 274.96、FSLY 14.91 美元；2026-12-09 整合寫完後的大事，股價改用 2026-12-08 週二收盤：AKAM 113.62、NET 376.00、FSLY 20.67 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這次拿 Cloudflare（NET）和 Fastly（FSLY）來比，兩家都在搶 Akamai 的網站資安和送貨（把網站內容送到使用者附近）生意。比下來，Akamai 對 Cloudflare 0 勝 4 平 2 輸，對 Fastly 4 勝 0 平 2 輸。好消息是只有它帳面賺錢，手上還有 <span class='num'>199 億美元</span>、大多是 AI 雲端的長約。壞消息是成長最慢：營收年增 <span class='num'>6%</span> 本身不算差，但 Cloudflare 長 <span class='num'>39%</span>，連規模只有它六分之一的 Fastly 都長 <span class='num'>20%</span>。另一個壞消息是只有它借的錢比現金多、現金流是負的。12/8 三家股價都比 11/20 漲了三成多，市場給 Cloudflare 營收約 <span class='num'>49 倍</span>的價錢，給 Akamai 約 <span class='num'>3.7 倍</span>。第四階段不能拿 Cloudflare 的倍數套 Akamai，價格要偏保守。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'></div><div class='takeaway'><span class='tk-icon'>◆</span><div>Akamai（AKAM）像開了 4,300 家巷口小店的老牌保全兼快遞，現在把店裡的空位租給 AI 公司。Cloudflare（NET）像從免費會員起家的網路大賣場，用同一套軟體在 330 多個城市賣保全、送貨和開發工具，客戶從個人到大企業都有。Fastly（FSLY）像規模小、手腳快的專門店，客戶集中在幾家媒體和科技大公司。三家都在做 CDN（內容傳遞網路：把網站的影片、圖片複製到靠近使用者的伺服器，讓網頁開得快），也都賣網站保全。比下來，Akamai 贏在帳面賺錢和手上的長約，輸在成長和負債。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>股價：</strong>12/2 美國國安局等機關警告，新發現會影響部分現在常用的加密方法，但不是立即、全面的威脅；市場預期企業會加買防護，資安股跟著齊漲。12/8 收盤，Akamai <span class='num'>113.62 美元</span>，比 11/20 漲 <span class='num'>33.5%</span>；Cloudflare <span class='num'>376.00 美元</span>，漲 <span class='num'>36.7%</span>；Fastly <span class='num'>20.67 美元</span>，漲 <span class='num'>38.6%</span>。</div></div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、為什麼挑這兩家</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Cloudflare 代表「長得比你快、平台比你全」，Fastly 代表「在你縮水的送貨戰場反而長大」。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最大戰場是資安：</strong>Akamai 第三季（7 到 9 月）營收 <span class='num'>11.22 億美元</span>，資安占 <span class='num'>55.4%</span>，送貨和其他雲端應用占 <span class='num'>34.9%</span>，CIS（雲端基礎設施服務，出租伺服器運算能力，也就是下面說的 AI 雲端）只占 <span class='num'>9.7%</span>，但長最快，也是公司說的重點。</li>
+<li><strong class='leadin'>Cloudflare 是資安戰場最大的威脅：</strong>它賣的網站防火牆、擋 DDoS（用大量假流量把網站塞爆的攻擊）、送貨，幾乎和 Akamai 一一重疊，還多了給工程師寫程式的平台。它不拆各產品的營收，所以這幾塊占它營收多少，公司沒揭露；但它整家公司就是做這些。它 2026 年一直買開發工具公司，12/2 買的 Varlock（幫開發者管理密碼和金鑰）沒公布金額（要盯）。</li>
+<li><strong class='leadin'>Fastly 是送貨戰場的老對手：</strong>第三季營收 <span class='num'>1.90 億美元</span>，網路服務（就是送貨）占 <span class='num'>72.6%</span>，資安占 <span class='num'>23.5%</span>。它的 10-K（年報）點名 Akamai 是「老牌 CDN」對手。客戶是不是從 Akamai 那邊搬過去的，就看它。</li>
+<li><strong class='leadin'>這次沒比的：</strong>AI 雲端戰場的亞馬遜 AWS（亞馬遜的雲端部門）和微軟 Azure（微軟的雲端部門）是對手，但它們不拆 CDN、資安或 AI 雲端的營收，整個雲端部門又比 Akamai 大幾十倍，數字對不起來。CoreWeave（專門出租繪圖晶片的雲端公司）和 Akamai 不是同一門生意，第一階段已說過只當參照。</li>
+<li><strong class='leadin'>比的是哪一季：</strong>三家都是美國公司、用美國會計準則，比的都是 2026 年第三季（9 月底結束），季度完全對齊。</li>
+<li><strong class='leadin'>有沒有合作：</strong>查了三家的 10-K、新聞稿和網路，沒找到 Akamai 和 Cloudflare 或 Fastly 互為合作夥伴。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>產品上 Akamai 沒有落後，問題不在技術，而在下面幾題的成長和錢。判決：對 Cloudflare 平手，對 Fastly 贏。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Akamai 的店開得最散：</strong>伺服器放在 4,300 個以上的地點、130 個國家。它的 AI 雲端九成以上用 CPU（一般電腦處理器），公司說同一台機器能同時做資安、送貨和運算，機器可以用比較多年，也比較省電。2026-12-01 它發表保護企業 AI 代理（替人自動辦事的 AI 程式）的資安產品，2027 年第一季上市，沒給營收預估。</li>
+<li><strong class='leadin'>Cloudflare 是一套軟體跑遍全網：</strong>它在 330 多個城市、125 個以上國家放伺服器，每台跑同一套軟體。它多了 Workers（工程師把程式直接放在 Cloudflare 網路上跑，不用自己管伺服器）和 Workers AI（在它網路上的繪圖晶片跑 AI 模型）。第三季一家沒點名、長很快的 AI 公司簽了一年 <span class='num'>1,100 萬美元</span>，用的就是 Workers。12/8 它和 AI 雲端公司 Nebius 宣布合作，把自家的擋攻擊和防火牆服務直接放進 Nebius 的雲裡賣。</li>
+<li><strong class='leadin'>Fastly 主打可以自己寫程式改規則：</strong>它的強項是讓客戶自己寫程式控制送貨和資安規則，第三季推出 AI 防火牆，和管理 AI 代理程式流量的新產品。</li>
+<li><strong class='leadin'>防「AI 和量子電腦破解加密」三家都在做：</strong>12/3 Cloudflare 把全面換成防破解新加密的期限從 2029 年提前到 2027 年；同一天 Fastly 說新加密已上線、多數客戶預設打開。Akamai 沒發新聞稿，HSBC（滙豐的券商部門）12/4 升它到「買進」，理由是企業會急著加買資安，這是券商說法。</li>
+<li><strong class='leadin'>第三方評比：</strong>Forrester（美國研究機構）2025 年第一季的網站防火牆評比，Akamai 和 Cloudflare 都在「領導者」，Fastly 在第二級「強勁表現者」。IDC（美國市場研究機構）2026 年的網站與 API（程式之間互傳資料的接口）防護評比，也把 Akamai 列在領導者。這些是評比，不是市占率。</li>
+<li><strong class='leadin'>判決理由：</strong>Akamai 贏在大企業資安的口碑，還有已經蓋好、正在出租的 CPU 雲；Cloudflare 贏在一套軟體什麼都包，給工程師用的工具多很多。Fastly 的資安評比落後一級，產品也比較窄。</li>
+<li><strong class='leadin'>專利官司：</strong>查了三家最新 10-Q（季報）、10-K 的法律程序段，Cloudflare、Fastly 的季報都沒提到 Akamai，Akamai 的也沒提到它們。也用網路搜尋過法院案件和美國國際貿易委員會（USITC，可以下令禁止進口的機關）的調查，沒有三家互告的案子。三家各自被專門靠專利收錢的公司告過，都不是對手之間的官司。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Akamai 未來幾年的營收有合約撐著，但老戰場有客戶被兩家對手挖走的跡象（案例都沒點名 Akamai）。判決：對 Cloudflare 平手，對 Fastly 贏。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Cloudflare 在搶老牌送貨業者的客戶：</strong>第三季法說會說，一家歐洲大型媒體公司簽了 5 年 <span class='num'>810 萬美元</span>，換掉用了 17 年的「老牌 CDN 業者」。公司沒點名是誰，能做 17 年的老業者不多，但不能確定就是 Akamai。</li>
+<li><strong class='leadin'>Fastly 也在搶：</strong>Fastly 說一家美國大型連鎖餐廳換掉「老牌資安業者」，改用它保護線上結帳，這也沒點名是誰。它官網還有一頁專門和 Akamai 比，說網站從 Akamai 搬過去會變快，這是 Fastly 自己的說法。</li>
+<li><strong class='leadin'>綁客戶的方法，Akamai 最強：</strong>RPO（剩餘履約義務，客戶已簽約、還沒交貨的錢）Akamai 是 <span class='num'>199 億美元</span>，Cloudflare <span class='num'>28.8 億</span>，Fastly <span class='num'>3.34 億</span>。Akamai 的長約大多來自 AI 雲端，多半是 7 年期合約，光 Anthropic（開發 Claude 的 AI 公司）一家就 <span class='num'>116 億美元</span>。</li>
+<li><strong class='leadin'>老客戶多付多少：</strong>淨留存率（老客戶今年比去年多付幾 %）Cloudflare 是 <span class='num'>122%</span>，Fastly 是 <span class='num'>119%</span>，也就是去年付 100 元的客戶，今年各付 122 元、119 元。Akamai 沒揭露這個數字。</li>
+<li><strong class='leadin'>客戶集中，Fastly 最危險：</strong>Fastly 前十大客戶占營收 <span class='num'>39%</span>，一年前是 <span class='num'>32%</span>。有一群同一家公司控制的子公司合計占 <span class='num'>12%</span>，公司沒點名是誰。前十大客戶營收年增 <span class='num'>46%</span>，其他客戶只長 <span class='num'>8%</span>。11/5 公布財報後早盤跌了約 <span class='num'>25%</span>，有媒體點出客戶太集中。執行長 12/4 在 UBS（瑞銀）的投資人會議說，明年重點是讓前十大以外的客戶長起來。</li>
+<li><strong class='leadin'>Akamai 現在分散，未來集中：</strong>Cloudflare 和 Akamai 現在都沒有單一客戶占營收一成以上。但 Akamai 已簽約金額的一半以上押在 Anthropic 一家，財務長 12/1 在 UBS 會議也說，Anthropic 會是 Akamai 第一個占營收一成以上的客戶。</li>
+<li><strong class='leadin'>判決理由：</strong>Akamai 靠長約鎖得最久、最多扳平 Cloudflare；Cloudflare 贏在新客戶和老客戶都在加碼，年付超過 <span class='num'>10 萬美元</span>的大客戶一年多 <span class='num'>25%</span>。Fastly 的成長幾乎都靠前十大，丟一家就傷很大。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Akamai 的成長故事全靠 AI 雲端，老本行在能比的戰場都比對手慢。判決：對兩家都輸。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>整家公司比：</strong>第三季營收年增，Akamai <span class='num'>6%</span>、Cloudflare <span class='num'>39%</span>、Fastly <span class='num'>20%</span>。Cloudflare 是快四年來長最快的一季。</li>
+<li><strong class='leadin'>同一個戰場比：</strong>資安年增，Akamai <span class='num'>9%</span>、Fastly <span class='num'>32%</span>。資安年增 <span class='num'>9%</span> 本身不差，但 Fastly 快三倍多。送貨年增，Akamai 純送貨（送貨和其他雲端應用裡單純的 CDN）少 <span class='num'>3%</span>，Fastly 的網路服務多 <span class='num'>16%</span>。研究 CDN 市場多年的產業分析師 Dan Rayburn 估計，整個 CDN 市場 2023 到 2026 年大約持平到少 <span class='num'>2%</span>。所以 Fastly 在一個不長的市場裡長了 <span class='num'>16%</span>，Akamai 的縮水不全是市場不好，有一部分是客戶被對手搶走。Rayburn 還說，Akamai 2025 年的送貨營收要是沒接手倒閉同業 Edgio（已破產的 CDN 公司）等的客戶合約，會少將近 <span class='num'>9%</span>。</li>
+<li><strong class='leadin'>對手長最快的地方，Akamai 也有賣：</strong>Cloudflare 長最快的是給工程師的開發平台，Akamai 2025 年 11 月買下 Fermyon（讓開發者把程式放在離使用者近的伺服器上跑）做類似的事，但沒拆這塊營收。Fastly 執行長說擋機器人和 DDoS 的產品長了一倍以上，Akamai 也賣，同樣沒拆營收。</li>
+<li><strong class='leadin'>Akamai 的目標：</strong>2026 年營收 44.40 到 <span class='num'>44.65 億美元</span>，年增約 <span class='num'>6%</span>。公司說 2027 年要長 <span class='num'>17%</span> 到 <span class='num'>22%</span>，主要來自 AI 雲端合約上線。</li>
+<li><strong class='leadin'>對手的目標：</strong>Cloudflare 預估 2026 年營收 <span class='num'>29.6 億美元</span>、年增約 <span class='num'>37%</span>；Fastly 預估 7.44 到 <span class='num'>7.48 億</span>、年增約 <span class='num'>20%</span>。兩家都還沒給 2027 年目標，下一個檢查點是 2027 年 2 月中旬三家的年度財報。</li>
+<li><strong class='leadin'>判決理由：</strong>就算 Akamai 2027 年做到 <span class='num'>22%</span>，也還追不上 Cloudflare 今年的 <span class='num'>37%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Akamai 現在最會賺錢，但毛利率一年降最多，第四階段不能拿現在的利潤率往後推。判決：對 Cloudflare 平手，對 Fastly 贏。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率 Akamai 最低：</strong>毛利率是營收扣掉直接成本後剩的比例。第三季帳面毛利率 Akamai <span class='num'>55.0%</span>、Fastly <span class='num'>63.3%</span>、Cloudflare <span class='num'>71.2%</span>。</li>
+<li><strong class='leadin'>毛利率的方向也最差：</strong>帳面毛利率一年來 Akamai 降了 <span class='num'>4.3 個百分點</span>，Cloudflare 降了 <span class='num'>2.8 個百分點</span>，Fastly 反而升了 <span class='num'>4.9 個百分點</span>。Akamai 是因為 AI 雲端要先付機房租金和伺服器折舊；Cloudflare 是向外面買的技術服務費一年多了 <span class='num'>4,300 萬美元</span>。</li>
+<li><strong class='leadin'>營業利益率 Akamai 最高：</strong>營業利益率是營收扣掉所有成本和費用後剩的比例。帳面上 Akamai <span class='num'>9.7%</span>，Cloudflare 負 <span class='num'>8.7%</span>，Fastly 負 <span class='num'>5.9%</span>，只有 Akamai 帳面賺錢。</li>
+<li><strong class='leadin'>調整後也是 Akamai 最高：</strong>調整後營業利益率是把股票獎勵（用股票代替現金發給員工的薪水）、併購攤銷（買公司多付的錢分年攤成費用）這些不用付現金的費用加回來再算。Akamai <span class='num'>25%</span>、Cloudflare <span class='num'>17.5%</span>、Fastly <span class='num'>16.4%</span>，三家加回的項目大致相同，可以直接比。</li>
+<li><strong class='leadin'>扣掉一次性費用，Cloudflare 還是虧：</strong>Cloudflare 2026 年 5 月宣布裁員約兩成，說要改成「以 AI 代理程式為主」的公司。第三季重整費用 <span class='num'>1,100 萬美元</span>，加上 <span class='num'>1,070 萬美元</span>法律準備金，合計約 2,170 萬，占營收 <span class='num'>2.8 個百分點</span>；扣掉後 Cloudflare 帳面營業利益率約負 <span class='num'>5.9%</span>，還是虧。Akamai、Fastly 第三季的一次性費用都很小。</li>
+<li><strong class='leadin'>判決理由：</strong>Akamai 贏在帳面有賺；Cloudflare 贏在每 100 元營收多留約 16 元毛利，調整後營業利益率一年從 <span class='num'>15.3%</span> 升到 <span class='num'>17.5%</span>，Akamai 財務長卻說 2027 年上半年還會再降約 <span class='num'>1 個百分點</span>。Fastly 毛利率方向比 Akamai 好，但調整後營業利益才連續五季是正的，帳面還是虧，現在賺錢能力差太多，所以判 Akamai 贏。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>兩家對手是「現金比債多、還在賺現金」，Akamai 是「借大錢蓋機房」，風險高一級。判決：對兩家都輸。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Akamai 借的比現金多很多：</strong>Akamai 現金加債券型投資 <span class='num'>42 億美元</span>，可轉債（可照約定價格換成股票的債）連 11 月新發的合計 <span class='num'>101 億</span>。</li>
+<li><strong class='leadin'>兩家對手現金比債多：</strong>Cloudflare 現金 <span class='num'>51 億美元</span>、可轉債 <span class='num'>45 億</span>；Fastly 現金 <span class='num'>3.65 億</span>、可轉債 <span class='num'>3.30 億</span>。查了 SEC 申報，9 月底到 12/9 兩家對手都沒有新借錢或發新股，只有 Akamai 11 月新發 <span class='num'>25 億美元</span>可轉債。</li>
+<li><strong class='leadin'>自由現金流：</strong>自由現金流是營業賺進的現金扣掉買設備的錢。第三季占營收，Akamai 負 <span class='num'>15%</span>、Cloudflare 正 <span class='num'>10%</span>、Fastly 正 <span class='num'>13%</span>。原因是 Akamai 第三季買設備花了營收的 <span class='num'>54%</span>，Cloudflare 是 <span class='num'>17%</span>，Fastly 不到 <span class='num'>8%</span>。</li>
+<li><strong class='leadin'>研發：</strong>研發占營收 Akamai <span class='num'>12.6%</span>、Cloudflare <span class='num'>21.5%</span>、Fastly <span class='num'>22.5%</span>。金額上 Cloudflare 一季 <span class='num'>1.68 億美元</span>，已經比 Akamai 的 <span class='num'>1.41 億</span>多；Akamai 是 Fastly 的 <span class='num'>3.3 倍</span>。</li>
+<li><strong class='leadin'>股票獎勵 Akamai 最少：</strong>股票獎勵占營收 Akamai <span class='num'>11.8%</span>、Fastly <span class='num'>18.4%</span>、Cloudflare <span class='num'>22.2%</span>（含相關薪資稅）。</li>
+<li><strong class='leadin'>股數過去最穩，往後會變多：</strong>一年來平均流通股數 Akamai 只多 <span class='num'>0.2%</span>、Cloudflare 多 <span class='num'>2.2%</span>、Fastly 多 <span class='num'>8.0%</span>。但 12/8 Akamai 股價 <span class='num'>113.62 美元</span>，已超過三檔可轉債的換股價，算每股盈餘時約要多算 <span class='num'>469 萬股</span>、占 <span class='num'>3.3%</span>；也略高於給 Anthropic 的認股權證（可用約定價格買股票的權利）履約價 <span class='num'>111.33 美元</span>，最多 <span class='num'>774 萬股</span>、占 <span class='num'>5.4%</span>。公司買的避險合約，股價在約 <span class='num'>155 美元</span>以下時，大致能抵掉可轉債實際多發的股，所以現在實際會變多的主要是認股權證。</li>
+<li><strong class='leadin'>判決理由：</strong>Akamai 過去一年稀釋最少，但研發占營收最低、金額也被 Cloudflare 超過；借款和現金流又差太多，第一階段說過，標普已把它的信用評等降到垃圾級（投資級以下，借錢利息會變高）。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Akamai 的管理層有誠意，但這次把公司押在 AI 雲端，經營風險集中在一個決定上。判決：對 Cloudflare 平手，對 Fastly 贏。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Akamai：</strong>共同創辦人 Leighton 從 2013 年當執行長，11/13 自己在 <span class='num'>85.08 美元</span>買了 <span class='num'>3 萬股</span>。一股一票。錢從買回股票轉去蓋 AI 雲端，第三季起停止買回。</li>
+<li><strong class='leadin'>Cloudflare：</strong>2009 年成立，共同創辦人 Matthew Prince 現在仍是執行長。它是雙層股權（創辦人持有的股票一股 10 票），兩位共同創辦人合計握有約 <span class='num'>50.5%</span> 的投票權，小股東說話分量小。它不買回股票，錢花在擴網路和買小公司，8 月還發了 <span class='num'>25 億美元</span>可轉債。</li>
+<li><strong class='leadin'>Fastly：</strong>2011 年成立，執行長 Kip Compton 2025 年 6 月才簽聘書上任，創辦人 Artur Bergman 現在是技術長，從 2027 年起年薪只拿 <span class='num'>1 美元</span>，改領股票。主管業務的總裁 Lovett 2027 年要退休，正在找接班人。2024 年起的股東集體訴訟，法院 2026 年 8 月駁回一部分，其餘還在打。</li>
+<li><strong class='leadin'>判決理由：</strong>Akamai 贏在一股一票、執行長自己掏錢買股；Cloudflare 贏在創辦人主導、錢沒有押在一次大賭注上。Fastly 執行長才一年多，業務主管又要換，官司也還在打。接班安排三家 10-K 都沒寫，委託書（股東會開會資料）這份研究的規則不讀，所以未查。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏的兩點：</strong>一是帳面賺錢，調整後營業利益率 <span class='num'>25%</span>，兩家對手都不到 <span class='num'>18%</span>；二是 <span class='num'>199 億美元</span>的長約，是 Cloudflare 的 <span class='num'>7 倍</span>。</li>
+<li><strong class='leadin'>輸的兩點：</strong>一是成長，<span class='num'>6%</span> 對 <span class='num'>39%</span> 和 <span class='num'>20%</span>；能分戰場比的 Fastly，送貨和資安都長得比 Akamai 快（Cloudflare 不拆產品營收）；二是財務體質，可轉債 <span class='num'>101 億</span>、自由現金流是負的，兩家對手都是現金比債多。</li>
+<li><strong class='leadin'>總分：</strong>對 Cloudflare 0 勝 4 平 2 輸，對 Fastly 4 勝 0 平 2 輸。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（用的人越多，產品越好、越離不開）：</strong>這行業不太靠這一類。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Akamai 弱：</strong>前面六題沒有這類證據。</li>
+<li><strong class='leadin'>Cloudflare 中：</strong>年報說客戶和流量越多，越容易找到新產品方向，這是公司自己的說法。</li>
+<li><strong class='leadin'>Fastly 弱：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Akamai 中：</strong><span class='num'>199 億美元</span>長約大多是 7 年期，AI 雲端客戶走不掉；但老送貨生意留不住：Fastly 在不長的市場長了 <span class='num'>16%</span>，Cloudflare 也換掉一家用了 17 年的老業者（沒點名是誰）。</li>
+<li><strong class='leadin'>Cloudflare 中：</strong>老客戶多付 <span class='num'>22%</span>，但長約只有 <span class='num'>28.8 億</span>、<span class='num'>65%</span> 一年內就交貨，綁得比 Akamai 短。</li>
+<li><strong class='leadin'>Fastly 中：</strong>老客戶多付 <span class='num'>19%</span>，但前十大占 <span class='num'>39%</span>，丟一家就傷很大。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Akamai 中：</strong>營收三家最大、伺服器遍及 130 國最多，但帳面毛利率最低，看不出量大帶來成本低。</li>
+<li><strong class='leadin'>Cloudflare 強：</strong>330 多個城市跑同一套軟體，帳面毛利率 <span class='num'>71.2%</span> 最高，研發金額已超過 Akamai。</li>
+<li><strong class='leadin'>Fastly 弱：</strong>營收只有 Akamai 六分之一，研發金額是 Akamai 的三分之一。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、評比、專利）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Akamai 強：</strong>Forrester、IDC 都列為領導者，大企業和政府客戶多。</li>
+<li><strong class='leadin'>Cloudflare 強：</strong>Forrester 也列領導者，公司說開發者用戶 2026 年 10 月超過 1,000 萬。</li>
+<li><strong class='leadin'>Fastly 中：</strong>Forrester 評比落後一級。</li>
+</ul>
+<li><strong class='leadin'>總評：</strong>Akamai 打得過規模小的 Fastly，打不過 Cloudflare；它的價值靠 AI 雲端長約，不靠在老戰場贏對手。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>倍數差很大，原因就在成長：</strong>用 12/8 收盤算，營收倍數（市值除以近四季營收）Cloudflare 約 <span class='num'>49 倍</span>、Fastly 約 <span class='num'>4.6 倍</span>、Akamai 約 <span class='num'>3.7 倍</span>；11/20 時是 <span class='num'>36 倍</span>、<span class='num'>3.3 倍</span>、<span class='num'>2.8 倍</span>，三家一起漲，相對位置沒變。Cloudflare 的倍數是給 <span class='num'>39%</span> 成長的價錢，不能拿來套 Akamai；Akamai 和 Fastly 倍數接近，但 Fastly 成長快三倍，代表市場對 Akamai 的老本行還是很悲觀。</li>
+<li><strong class='leadin'>撐得住的面向：</strong>帳面獲利、長約綁住的轉換成本和品牌，讓 Akamai 不該比 Fastly 便宜太多。</li>
+<li><strong class='leadin'>該打折的面向：</strong>成長和負債。第四階段如果用 2027 年 <span class='num'>17%</span> 到 <span class='num'>22%</span> 的成長，要記得那是公司目標，對手的成長是已經做出來的。往後可轉債和 Anthropic 認股權證會讓股數變多，算每股價值要用變多後的股數。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>老戰場的客戶流失不只是市場不好，Fastly 在持平的市場長了 <span class='num'>16%</span>，代表 Akamai 有被搶走生意。</li>
+<li><strong class='leadin'>中樞方向：</strong>第四階段 11/23 已算過，合理價中樞（第四階段算出的合理價格）<span class='num'>99.40 美元</span>。這次和對手比，三家股價一起漲、相對倍數沒變，對手比較不支持把中樞往上調；12/8 股價已高於中樞，要不要調，等「AKAM 重算合理價」看分析師新的獲利預估。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>送貨和資安的成長和對手差多少：</strong>看 2027 年 2 月中旬三家的年度財報（Akamai 估計 2/18、Cloudflare 估計 2/9、Fastly 估計 2/10）。</li>
+<li>Cloudflare 的開發平台和 Nebius 合作，會不會搶走 Akamai AI 雲端想要的推論（AI 模型實際回答問題）生意：看 Cloudflare 2 月財報有沒有講 AI 推論大客戶。</li>
+<li><strong class='leadin'>Akamai 的稀釋股數：</strong>看 2027 年 2 月 Akamai 第四季財報。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到：</strong>三家裡只有 Akamai 帳面賺錢，調整後營業利益率 <span class='num'>25%</span> 最高，還有 <span class='num'>199 億美元</span>、大多是 7 年期的已簽約金額。12/8 市場只給它約 <span class='num'>3.7 倍</span>營收，比成長比它快的 Fastly（<span class='num'>4.6 倍</span>）還便宜，等於把 AI 雲端的成功打了很大的折。只要 2027 年 AI 雲端照時程上線，它就是三家裡最便宜的賺錢公司。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到：</strong>Akamai 整家公司長得比 Cloudflare、Fastly 慢，送貨和資安兩個老戰場也都比 Fastly 慢，老客戶有被挖走的跡象。它卻是三家裡唯一借的錢比現金多、現金流是負的公司，股價漲過認股權證履約價後，股數也開始變多。對手現金比債多，可以慢慢打；Akamai 的 AI 雲端只要延遲，就沒有退路。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點是：</strong>Akamai 的 AI 雲端營收在 2027 年進來時，能不能讓整家公司的成長追上 Fastly 的 <span class='num'>20%</span>，同時讓現金流翻正。下一個會給答案的是 2027 年 2 月中旬三家的年度財報：Cloudflare、Fastly 會第一次給 2027 年目標，Akamai 會更新它的目標。</p>
+<p class='body-para'>想看 Akamai 最新一季財報裡，毛利率為什麼一直降、應收帳款為什麼長得比營收快，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、AI 雲端又慢了一拍，2027 年的…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、營收在長，每股盈餘為什麼在退？</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、燒錢蓋機房，借了 25 億之後錢夠不…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>AKAM 快速看懂　第三階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：AKAM_快速看懂_第3階段_2026-12-10.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-10（台灣），股價用 2026-12-08 週二收盤 113.62 美元；12/9 美東下午 3:55 盤中 113.75 美元，差 0.1%）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>這一季的重點是：</strong>營收延後進來，設備錢卻要先花。一，AI 雲端營收比分析師預期少約 <span class='num'>800 萬美元</span>，全年成長目標從五成以上降到四成出頭，是壞。二，每股盈餘打敗預期，但光是比去年多出的利息收入就貢獻約 13 美分，本業利潤年減 <span class='num'>11%</span>，是壞。三，自由現金流轉負，財報後借了 <span class='num'>25 億美元</span>（可換成股票的債），執行長 12/8 說錢已夠付已簽的大單，短期不缺錢。第四階段算合理價時，2027 年獲利不宜抓高，本益比也可以考慮打點折扣。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>Akamai（美國公司，幫網站把影片、網頁更快送到使用者手上，也賣網站資安）的成績單打敗預期，為什麼分析師接連砍目標價、公司四天後就借 <span class='num'>25 億美元</span>，一個月後股價卻又漲了四成多？</p>
+<p class='body-para'><strong class='leadin'>直接回答：</strong>這一季的成績單本身不差，差在接下來：AI 雲端又慢了一拍、成本先漲。之後的大漲，時間點對得上的是資安類股一起漲和券商升評等，不是公司交出新數字。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>財報隔天跑贏大盤：</strong>這是 2026 年第三季（7 月到 9 月）的財報，11/5 美股收盤後公布。11/6 漲 <span class='num'>6.7%</span>，標普 500 指數只漲 <span class='num'>0.3%</span>，Akamai 多漲約 <span class='num'>6.4 個百分點</span>。</li>
+<li><strong class='leadin'>財報後分析師砍目標價：</strong>一家大型券商 11/10 把評等降到持有、目標價從 <span class='num'>150 美元</span>砍到 <span class='num'>90 美元</span>，理由是可轉債會讓股數變多、自由現金流看不清；另一家同天把目標價從 <span class='num'>167 美元</span>降到 <span class='num'>120 美元</span>。</li>
+<li><strong class='leadin'>到 12/8 的總帳：</strong>從 11/5 收盤 <span class='num'>77.84 美元</span>到 12/8 收盤 <span class='num'>113.62 美元</span>，漲 <span class='num'>46.0%</span>。同期標普 500 跌 <span class='num'>1.3%</span>，資安股基金 CIBR（一籃子資安公司股票）漲 <span class='num'>23.7%</span>。Akamai 比資安股多漲的那一半，查了公司新聞稿頁、SEC 申報和新聞，找不到能解釋這一段的公司消息。</li>
+<li><strong class='leadin'>期間的消息：</strong>公司自己的是 11/9 到 11/12 發可轉債、11/18 宣布和微軟合作把資安功能放進手機版 Edge（微軟的瀏覽器）、12/1 發表新的 AI 資安產品、12/7 說一批企業擴大用它的雲端（沒給金額），都沒改公司自己給的營收和獲利預估（下面叫財測）。外面的是 12/2 美國國安局要求國家安全系統的擁有者、營運者和供應商加快換成新一代加密方法（防 AI 和量子電腦破解），媒體說資安股因此齊漲；12/4 一家大型券商把評等從持有升到買進，目標價從 <span class='num'>91 美元</span>調到 <span class='num'>163 美元</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、AI 雲端又慢了一拍，2027 年的 11 到 13 億美元還靠得住嗎？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>今年 AI 雲端確實一再落後，但公司給的 2027 年 AI 雲端營收目標 <span class='num'>11 億</span>到 <span class='num'>13 億美元</span>，建立在已簽約、已拿到電力和機房的合約上；要擔心的是最大那筆 Anthropic 合約哪個月開始入帳，不是有沒有客戶。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>AI 雲端這季比預期少：</strong>CIS（雲端基礎設施服務）是 Akamai 把伺服器的運算能力出租給客戶的生意，買家主要是 AI 公司。第三季 CIS 營收（賣東西入帳的收入）<span class='num'>1.09 億美元</span>，比去年同季多 <span class='num'>34%</span>。但比財報前分析師的預估少約 <span class='num'>800 萬美元</span>。</li>
+<li><strong class='leadin'>全年目標往下修：</strong>公司 5 月和 8 月都說今年 CIS 至少長 <span class='num'>50%</span>，這次改成 <span class='num'>40%</span> 到 <span class='num'>42%</span>（兩次都扣掉匯率影響）。照報表金額算的單季年增率，也從 2025 年第四季的 <span class='num'>45%</span>，一路降到今年第三季的 <span class='num'>34%</span>。</li>
+<li><strong class='leadin'>原因是機器裝慢了：</strong>公司說兩筆大單碰到供應鏈和外面機房的延誤，約 <span class='num'>3,000 萬美元</span>營收延到 2027 年（11/5 財務長說是從第四季延，12/8 執行長說是從第三、四季延，沒拆各季多少）。公司說問題已解決，合約總額不變，也沒有罰款。</li>
+<li><strong class='leadin'>第四季還是要跳一大步：</strong>就算延掉 3,000 萬，照全年至少長 <span class='num'>40%</span> 粗算（用報表金額，沒扣匯率），第四季 CIS 要做到約 <span class='num'>1.37 億美元</span>，比第三季多約 <span class='num'>26%</span>；公司只說大合約從第四季開始逐步認列營收，沒拆第四季怎麼做到。</li>
+<li><strong class='leadin'>問答被追問卻沒解釋：</strong>一位分析師直說，AI 雲端營收幾乎每季都低於或只是符合預期。財務長回答不想爭論過去、只談以後，沒說為什麼一再落後。</li>
+<li><strong class='leadin'>問答確認的進度：</strong>今年最早上線的三筆大單（不含 Anthropic 9 月那筆），有兩筆已開始入帳，這兩筆合約總值 <span class='num'>28 億美元</span>。Anthropic（開發 Claude 的 AI 公司）9 月簽的 <span class='num'>116 億美元</span>合約是最大的一筆，機房空間和電力全部簽好，硬體約七成已訂。</li>
+<li><strong class='leadin'>財報後的更新：</strong>執行長 12/8 在投資人會議說，除了最大那筆，其他三筆大單都已開始入帳。2027 年會落在 <span class='num'>11 億</span>還是 <span class='num'>13 億美元</span>那一端，要看最大那筆什麼時候開始入帳；他說「要出很多錯」才會落在下緣。財務長也說 2027 年 CIS 營收七成以上落在下半年。這是公司說法，2027 年的實際數字要等 2027 年各季財報。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、營收在長，每股盈餘為什麼在退？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>這季每股盈餘接近公司預估的上緣，比去年多出的利息收入，加上稅率、折舊兩個差異，撐了不少；本業利潤一年少 <span class='num'>11%</span>，公司還說 2027 年上半年利潤率會再降，明年每股盈餘不會跟著營收一起長。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>成績單小勝：</strong>營收 <span class='num'>11.22 億美元</span>，比去年同季多 <span class='num'>6.4%</span>，和分析師預估的約 <span class='num'>11.2 億</span>差不多。調整後每股盈餘（拿掉股票獎勵、併購攤銷、重組等公司認為不反映本業的費用後，算出的每股獲利）<span class='num'>1.77 美元</span>，公司原本預估 1.60 到 1.80，分析師預估 1.67。</li>
+<li><strong class='leadin'>比去年少：</strong>調整後每股盈餘比去年同季的 <span class='num'>1.86 美元</span>少 <span class='num'>5%</span>。</li>
+<li><strong class='leadin'>利息收入撐了約 13 美分：</strong>利息收入從去年同季約 <span class='num'>1,890 萬美元</span>跳到約 4,170 萬，是 5 月發可轉債（能換成股票的公司債）借到的錢先放著生利息。扣掉多付的利息（公司本來就加回的發債成本攤銷不算），稅後每股約多 13 美分；拿掉它，調整後每股盈餘約 <span class='num'>1.65 美元</span>，年減約 <span class='num'>11%</span>。這是和去年比；分析師原本估了多少利息收入，查了 Zacks、Yahoo、Barchart、StockStory 的財報前預覽都沒列，查不到，所以說不出打敗預期的 10 美分裡有多少靠利息。</li>
+<li><strong class='leadin'>另外兩個差異：</strong>稅率比公司原本假設的低 <span class='num'>1 個百分點</span>；折舊（買來的機器分年攤進成本的錢）比預估少約 <span class='num'>440 萬美元</span>，公司說設備延後交貨是這季資本支出偏低的主因。兩項各多約 2 美分。折舊會隨設備到貨回升；稅率第四季預估也是 <span class='num'>18%</span>，看不出會回升。</li>
+<li><strong class='leadin'>本業利潤在退：</strong>調整後營業利益（營收扣掉調整後成本和費用剩下的錢）<span class='num'>2.86 億美元</span>，比去年同季少 <span class='num'>11%</span>。調整後營業利益率（每一百元營收剩幾元）從 <span class='num'>30.5%</span> 掉到 <span class='num'>25.5%</span>。</li>
+<li><strong class='leadin'>成本漲最兇的兩項：</strong>營業成本扣掉股票獎勵、折舊攤銷和併購相關成本（公司叫現金營業成本，但不是照付款時間算），一年漲 <span class='num'>20.5%</span>，營收只漲 <span class='num'>6.4%</span>。照多出來的金額排，第一是網路建置與支援服務，漲 <span class='num'>45%</span>，季報說主因是擴大運算合作夥伴計畫的夥伴費用；第二是機房租金，漲 <span class='num'>25%</span>。兩項合計占成本增加的八成五。</li>
+<li><strong class='leadin'>2027 上半年再降：</strong>財務長說 2027 上半年利潤率會見底，比現在再低約 <span class='num'>1 個百分點</span>。原因之一是機房租約每年固定調漲，會計上要把後面較貴的租金平均攤到前面，前幾年記的租金成本比實付多。</li>
+<li><strong class='leadin'>最大的合約報酬率最低：</strong>一位分析師問 Anthropic 是不是拿到最好的價格、投資報酬率（每投入一元設備，一年賺回多少）最低，財務長承認是，因為它承諾 7 年、量也最大。他說承諾比較少的客戶報酬率會比較高。公司只公布今年大單合計的數字（稅後投資報酬率約 <span class='num'>13%</span>、調整後營業利益率約 <span class='num'>30%</span>），沒公布 Anthropic 單筆的利潤率。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、燒錢蓋機房，借了 25 億之後錢夠不夠？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>短期錢是夠的。財報後借的錢加上手上現金，公司說已夠付所有已簽大單，也夠還 2027 年到期的舊債。代價是借款更多、股數可能變多，應收帳款為什麼變多也還沒說清楚。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>自由現金流轉負：</strong>自由現金流是營業賺進的現金，扣掉買設備和開發軟體的錢。第三季是負 <span class='num'>1.72 億美元</span>，去年同季是正 <span class='num'>2.47 億</span>。今年前九個月只剩 <span class='num'>0.49 億</span>。</li>
+<li><strong class='leadin'>員工股票稅也要算：</strong>員工拿到股票時，公司扣下一部分股票、改用現金替員工繳稅，前九個月付了 <span class='num'>1.69 億美元</span>。從自由現金流再扣這筆，前九個月是負 <span class='num'>1.20 億</span>。</li>
+<li><strong class='leadin'>第四季花得更多：</strong>公司預估第四季資本支出（買機器和開發軟體的錢，照入帳算）<span class='num'>24.45 億</span>到 <span class='num'>26.45 億美元</span>，其中約 <span class='num'>17 億</span>是先替 Anthropic 那筆合約買記憶體等零件。入帳和付款會差：第三季入帳 <span class='num'>4.64 億</span>、實際付出 <span class='num'>6.05 億</span>，所以第四季實際燒多少現金，要看付款時點。</li>
+<li><strong class='leadin'>財報後馬上借錢：</strong>11/9 到 11/12 發了兩檔各 <span class='num'>12.5 億美元</span>的可轉債，2028 年和 2031 年到期，年利率 <span class='num'>1%</span>。扣掉成本和避險合約（公司買來限制股數增加的合約），淨拿到約 <span class='num'>21.75 億</span>。</li>
+<li><strong class='leadin'>問答和事後對不上：</strong>法說會上分析師問會不會再募資，執行長說需要的話可以募「適量」的錢，四天後（11/9）就宣布發 <span class='num'>22 億</span>，另給承銷商可加買 <span class='num'>3 億</span>；承銷商 11/10 全數加買，共 <span class='num'>25 億</span>。公司說一部分要用來還 2027 年到期的 <span class='num'>11.5 億</span>舊債；如果全額預留，新增可用的錢約 <span class='num'>10 億美元</span>（自己試算，公司沒說會扣多少）。</li>
+<li><strong class='leadin'>公司說錢夠了：</strong>執行長 12/8 說，所有已簽大單需要的現金都已到位，也有錢還 2027 年的舊債。9/30 現金加債券型投資 <span class='num'>42.39 億美元</span>，加上這次淨拿的錢，約 <span class='num'>64 億</span>。</li>
+<li><strong class='leadin'>借款越來越多：</strong>加上這次，公司還沒到期的可轉債本金合計約 <span class='num'>101.4 億美元</span>。信評公司標普 11/9 把 Akamai 的信用評等降到 BB+（垃圾級最高一級，借錢利息會變高）。</li>
+<li><strong class='leadin'>股數可能變多：</strong>股價 12/8 收 <span class='num'>113.62 美元</span>，已高過 2028、2031、2033 年到期三檔可轉債的轉換價（債主可以把債換成股票的價格，最低一檔 <span class='num'>93.01 美元</span>）。股價一直高過轉換價，算每股盈餘時就要多算能換出來的股票（稀釋股數），每股分到的獲利會變少。實際多算幾股，要看整季平均股價和避險合約抵掉多少（第三季避險合約讓調整後股數比帳面少算約 <span class='num'>345 萬股</span>），一天的收盤價算不出來。</li>
+<li><strong class='leadin'>沒人問的應收帳款：</strong>應收帳款（客戶該付、還沒付的錢）9/30 是 <span class='num'>9.58 億美元</span>，比 2025 年底多 <span class='num'>20.8%</span>。第三季只比第二季多約 500 萬，算是停住了；但用期末應收除以當季營收換算的收款天數，從一年前約 <span class='num'>67 天</span>拉長到約 <span class='num'>79 天</span>。應收裡含約 <span class='num'>2.05 億</span>已入帳、還沒開帳單的錢，所以不一定是客戶付款變慢。季報只寫「客戶付款時間」，法說會沒有分析師問。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <p class='lead-para'>（第四階段是下一步「算合理價」；分母是拿來除的每股盈餘預估，中樞是合理價的中間值。）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母：</strong>第四季（10 月到 12 月）公司預估調整後每股盈餘 1.50 到 <span class='num'>1.70 美元</span>，分析師平均 1.65（12/4）。2027 年每股盈餘共識（分析師預估的平均）<span class='num'>6.91 美元</span>，只比 2026 年的 6.55 多 <span class='num'>5.5%</span>，因為利潤率先降（第 2 題）。</li>
+<li><strong class='leadin'>驗營收：</strong>公司說 2027 年營收長 <span class='num'>17%</span> 到 <span class='num'>22%</span>（扣匯率），主要靠 AI 雲端放大；分析師共識 <span class='num'>53.3 億美元</span>，和這個區間的中間值差不到 <span class='num'>1%</span>（第 1 題）。</li>
+<li><strong class='leadin'>中樞往便宜調的候選理由：</strong>AI 雲端今年一再落後，2027 年的區間又取決於最大那筆合約哪個月開始入帳，能見度不如公司講的高（第 1 題）。</li>
+<li><strong class='leadin'>風險：</strong>2027 上半年利潤率再降約 <span class='num'>1 個百分點</span>；應收帳款變多、收款天數拉長的原因沒說清楚（第 2、3 題）。</li>
+<li><strong class='leadin'>現金、借款、股數：</strong>9/30 現金加債券型投資 <span class='num'>42.39 億美元</span>（其中現金及約當現金 <span class='num'>11.49 億</span>）加 11 月可轉債淨額 <span class='num'>21.75 億</span>；還沒到期的可轉債本金約 <span class='num'>101.4 億</span>。最新流通股 <span class='num'>1.442 億</span>股（2026-11-02，季報封面），股價高過轉換價，稀釋股數要照條款和整季平均股價估，不能只看一天股價（第 3 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <p class='lead-para'>（2026 年第四季，往年在 2 月中旬公布，同時會更新 2027 年目標）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收：</strong>第四季營收低於 <span class='num'>11.45 億美元</span>，就是沒做到公司預估的下限。</li>
+<li><strong class='leadin'>AI 雲端：</strong>第四季 CIS 營收低於約 <span class='num'>1.367 億美元</span>，照報表金額粗算大概沒做到全年至少長 <span class='num'>40%</span> 的目標；公司目標扣掉匯率影響，要看公司給的扣匯率成長率才能確定。</li>
+<li><strong class='leadin'>2027 年 AI 雲端目標：</strong>2 月更新時如果低於 <span class='num'>11 億美元</span>，代表 11 月給的區間被往下修。</li>
+<li><strong class='leadin'>每股盈餘：</strong>第四季調整後每股盈餘低於 <span class='num'>1.50 美元</span>，就是沒做到公司預估的下限。</li>
+<li><strong class='leadin'>應收帳款：</strong>12/31 應收帳款換算的收款天數高於 <span class='num'>78.6 天</span>（9/30 的水準），代表應收相對營收又變高；是不是客戶付款變慢，要看公司說明。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>這季成績單本身過關，財報隔天也跑贏大盤；讓分析師砍目標價的，是 AI 雲端目標往下、成本漲得比營收快，還有財報後馬上借 <span class='num'>25 億美元</span>。之後一個月漲 <span class='num'>46.0%</span>，時間點對得上的是資安類股齊漲和升評等，公司沒交新數字。</p>
+<p class='body-para'><strong class='leadin'>看多的人會說：</strong>Akamai 9/30 手上有 <span class='num'>199 億美元</span>已簽約、還沒變成營收的合約（大半是 AI 雲端，Anthropic 一筆就 <span class='num'>116 億</span>），公司說機房許可和電力訂到 2028 年，執行長又說錢夠了，燒錢只是蓋房子的過程。</p>
+<p class='body-para'><strong class='leadin'>看空的人會說：</strong>AI 雲端好幾季落後預期，最大的合約報酬率最低，本業利潤一年少 <span class='num'>11%</span>，還沒到期的可轉債本金約 <span class='num'>101.4 億美元</span>，股數還可能變多。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在於：</strong>你相信 Akamai 能照時程把機器裝好，讓 2027 年下半年的 AI 雲端營收照時程進來；還是相信它會像今年一樣一延再延。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、2028 年的跳升，該不該現在就付錢…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>AKAM 快速看懂　重算合理價：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：AKAM_快速看懂_重算合理價_2026-12-14.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-14（台灣，週一），股價用 2026-12-11 週五收盤 109.33 美元；美股 12/14 還沒開盤，12/11 盤後 109.30 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>價位幾乎沒動，換區的是股價：</strong>現價 <span class='num'>109.33 美元</span>從「合理偏便宜」換到「合理偏貴」。三區：便宜低於 <span class='num'>79.27 美元</span>，合理 79.27 到不到 117.72（中樞 99.25），過熱 117.72 以上。一，未來一年獲利預估沒變（每股 6.55 變 <span class='num'>6.54 美元</span>），漲的全是股價。二，未來一年獲利比過去一年少約 <span class='num'>4%</span>，所以中樞拿掉 2021 熱潮年，從 102.81 壓到 99.25，是壞。三，分析師估 2028 年獲利多約四成，現價可能先替它付了一部分錢，也可能只是漲過頭，數字分不出來。前提：中樞照公司自己 2022 到 2025 年底的倍數中位數給。這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>和 2026-11-23 上一版比，三個價位只各少 1 毛多，現價卻從合理偏便宜換到合理偏貴：便宜線 79.39 變 <span class='num'>79.27 美元</span>，中樞 99.40 變 99.25。過熱線 117.90 變 117.72。股價一個月漲了三成，獲利預估卻沒動，市場是提早看到 2028 年，還是漲過頭？</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現價：</strong>Akamai（幫網站送影片網頁、賣資安，也出租 AI 運算的美國公司）2026-12-11 週五收盤 <span class='num'>109.33 美元</span>，市值約 <span class='num'>158 億美元</span>。</li>
+<li><strong class='leadin'>最近兩週漲兩成：</strong>11/27 收 <span class='num'>90.62 美元</span>，到 12/11 漲 <span class='num'>20.6%</span>。</li>
+<li><strong class='leadin'>12/3 漲 <span class='num'>6.8%</span>、12/4 漲 <span class='num'>7.3%</span>：</strong>12/2 美國國安局要求國家安全系統加快換成新一代加密方法（防 AI 和量子電腦破解），媒體說資安股齊漲；12/4 匯豐銀行把評等從持有升到買進，目標價從 <span class='num'>91 美元</span>調到 <span class='num'>163 美元</span>。</li>
+<li><strong class='leadin'>12/8 漲 <span class='num'>6.0%</span>：</strong>前一天公司宣布一批企業客戶擴大用它的 AI 雲端，沒給金額；當天執行長在投資人會議重申 2027 年目標。</li>
+<li><strong class='leadin'>12/10 跌 <span class='num'>5.1%</span>：</strong>查了新聞搜尋和兩個個股動態網站，都沒有 Akamai 自己的消息；有分析網站把它連到一家輝達投資的雲端公司 Nscale 因為借不到錢、停建美國西維吉尼亞州的資料中心，市場擔心蓋 AI 機房的錢從哪來；這是媒體說法，因果沒法證實。</li>
+<li><strong class='leadin'>離高點：</strong>52 週最高是 2026 年 5 月的 <span class='num'>165.45 美元</span>，現價還低 <span class='num'>33.9%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>109.33 美元</span>在合理偏貴，比中樞高 <span class='num'>10.2%</span>、離過熱線還差 <span class='num'>7.1%</span>（比便宜線高 <span class='num'>37.9%</span>）；意思是現價比用未來十二個月獲利算的中樞貴一成，可能已替還沒入帳的雲端營收付了一部分錢。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>79.27 美元</span>（不到 <span class='num'>12.12 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong>79.27 到不到 <span class='num'>99.25 美元</span>（12.12 到不到 <span class='num'>15.18 倍</span>）</li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>99.25 美元</span>（<span class='num'>15.18 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong>99.25 到不到 <span class='num'>117.72 美元</span>（15.18 到不到 <span class='num'>18.00 倍</span>）</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>117.72 美元</span>以上（<span class='num'>18.00 倍</span>以上）</li>
+<li><strong class='leadin'>用哪把尺：</strong>本益比，也就是股價除以每股一年賺多少，代表用今天的價錢買要幾年獲利才回本。Akamai（本篇主角，送網頁和賣資安的公司）近五年每年都穩定賺錢，所以用它。</li>
+<li><strong class='leadin'>分母：</strong>分母是未來十二個月（2026 年 10 月到 2027 年 9 月）的調整後每股盈餘預估，<span class='num'>6.54 美元</span>；前兩季是分析師平均，後兩季用另一家資料網站的分析師平均。調整後每股盈餘是拿掉股票獎勵、收購攤銷這些不付現費用後的每股獲利，公司和分析師都用這個口徑。</li>
+<li><strong class='leadin'>現在幾倍：</strong>109.33 除以 6.54 是 <span class='num'>16.72 倍</span>。</li>
+<li><strong class='leadin'>照歷史中位數算：</strong>2021 到 2025 五個年底的同口徑倍數，中位數 <span class='num'>15.72 倍</span>，乘分母是 <span class='num'>102.81 美元</span>。</li>
+<li><strong class='leadin'>便宜線 <span class='num'>12.12 倍</span>：</strong>2025 年底最悲觀時的倍數，五年最低。</li>
+<li><strong class='leadin'>過熱線 <span class='num'>18.00 倍</span>：</strong>2023 年底轉型最被看好時的倍數，五年裡不算熱潮年的最高。</li>
+<li><strong class='leadin'>中樞為什麼比中位數便宜：</strong>只做一步，拿掉 2021 年疫情熱潮那一年，用 2022 到 2025 年四個年底的中位數 <span class='num'>15.18 倍</span>。理由是未來十二個月每股盈餘比過去四季的 <span class='num'>6.81 美元</span>少約 <span class='num'>4%</span>，成長是負的，不該照歷史中間價給（細節見附 3）。</li>
+<li><strong class='leadin'>把股票獎勵當成本：</strong>股票獎勵是用股票代替現金發的薪水，損益表上占營收約 <span class='num'>12%</span>，連同算進自建軟體成本的部分約 <span class='num'>16%</span>。分母扣掉它（含之後攤成費用的那部分），現價是 <span class='num'>32.32 倍</span>，一點都不便宜。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、2028 年的跳升，該不該現在就付錢？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三區只看未來十二個月，沒算 2028 年；現價比中樞貴的那 <span class='num'>10%</span>，可能是市場先替 2028 年付錢，也可能只是漲過頭，數字分不出來；能不能拿回來看 AI 雲端最大那筆合約哪個月開始入帳。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>未來十二個月不好看：</strong>分母 <span class='num'>6.54 美元</span>，比過去四季的 6.81 少約 <span class='num'>4%</span>。原因是利潤率先降，第三階段拆過：機房租金和外包夥伴成本漲得比營收快。</li>
+<li><strong class='leadin'>一年後的四季跳上去：</strong>2027 年 10 月到 2028 年 9 月的每股盈餘預估 <span class='num'>8.65 美元</span>，比分母多三成多。分析師估 2028 年全年 <span class='num'>9.47 美元</span>（10 家），比 2027 年多 <span class='num'>37%</span>；公司說 2028 年營收超過 <span class='num'>70 億美元</span>，新增的大多來自 AI 雲端大單。</li>
+<li><strong class='leadin'>預估很分散：</strong>2028 年最低 5.19、最高 <span class='num'>13.14 美元</span>，差兩倍多，代表分析師自己也不確定。</li>
+<li><strong class='leadin'>換成價格：</strong>一年後的四季乘中樞 <span class='num'>15.18 倍</span>是 <span class='num'>131 美元</span>。這只說明「如果 2028 年照預估，一年後值多少」，不是現在的合理價。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>如果 2027 年每股盈餘做到分析師平均 <span class='num'>6.92 美元</span>，一年後倍數要守在 <span class='num'>15.80 倍</span>，比中樞還貴。</li>
+<li><strong class='leadin'>華爾街的目標價：</strong>標普彙整 24 家分析師，目標價中位數 <span class='num'>122.5 美元</span>。除以一年後四季預估 <span class='num'>8.65 美元</span>是 <span class='num'>14.16 倍</span>，比中樞還低。換算起來像是用一年後的獲利乘較低的倍數，但各家怎麼算查不到（只看得到目標價），不能說他們都算進了 2028 年。</li>
+<li><strong class='leadin'>最傷情境：</strong>2/18 左右公司給 2027 年財測（公司自己給的預估），如果調整後每股盈餘中點低於 <span class='num'>6.30 美元</span>，分析師會往低標修到約 6.2，分母降到 6.03。</li>
+<li><strong class='leadin'>最傷情境的價格：</strong>倍數抓 11 到 <span class='num'>12 倍</span>，股價約 66 到 <span class='num'>72 美元</span>，跌 <span class='num'>34%</span> 到 <span class='num'>39%</span>，落在新算的便宜區。</li>
+<li><strong class='leadin'>最好情境：</strong>2027 年調整後每股盈餘財測中點在 <span class='num'>7.30 美元</span>以上，AI 雲端的營收目標也不降，分母升到 6.81。</li>
+<li><strong class='leadin'>最好情境的價格：</strong>倍數給到不算熱潮年的最高 <span class='num'>18.00 倍</span>，股價約 <span class='num'>123 美元</span>，漲 <span class='num'>12%</span>，在新算的合理偏貴上緣。</li>
+<li><strong class='leadin'>三個幅度：</strong>回到中樞 −<span class='num'>9%</span>，最好情境 <span class='num'>+12%</span>，最傷情境最多 −<span class='num'>39%</span>；往下的空間比往上大得多。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2027-01-27（估）：</strong>微軟財報，看大型雲端的機房與晶片成本。</li>
+<li><strong class='leadin'>2027-02-04（估）：</strong>亞馬遜財報，看 AWS（亞馬遜的雲端）出租運算的價格與需求。</li>
+<li><strong class='leadin'>2027-02-09、02-10（估）：</strong>Cloudflare、Fastly（兩家都是送貨與資安對手）財報，先看同業成長。</li>
+<li><strong class='leadin'>2027-02-18（估）：</strong>Akamai 第四季財報和 2027 年財測，最重要的一天。2027 年調整後每股盈餘財測中點低於 <span class='num'>6.30 美元</span>走最傷情境，<span class='num'>7.30 美元</span>以上走最好情境。</li>
+<li><strong class='leadin'>2027-03-31 前（估）：</strong>Anthropic（Claude 的開發公司）上市後第一份年報，看它花在雲端算力的錢。</li>
+<li><strong class='leadin'>2027-09-01：</strong><span class='num'>11.5 億美元</span>舊可轉債到期，公司說還款的現金已備好。</li>
+<li><strong class='leadin'>日期多半是估的：</strong>除了舊債到期日，公司都還沒公告，是照去年同期或資料網站估的。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>一個月漲三成、獲利預估沒動，是提早看到 2028 年，還是漲過頭？看多的人說：分析師估 2028 年每股盈餘 <span class='num'>9.47 美元</span>，比 2027 年多 <span class='num'>37%</span>，現價除以一年後四季預估只有 <span class='num'>12.64 倍</span>，比五年裡四個年底都便宜；照成長算，每 <span class='num'>1%</span> 營收成長只付 <span class='num'>1.11 倍</span>，比對手 Fastly（同樣做送貨和網站安全的公司）的 <span class='num'>1.56 倍</span>便宜。看空的人說：未來十二個月獲利比過去四季少 <span class='num'>4%</span>，扣掉股票獎勵是 <span class='num'>32.32 倍</span>，第三季單季自由現金流是負的（−<span class='num'>1.72 億美元</span>，近四季仍是正 <span class='num'>2.11 億</span>），借了 <span class='num'>101.4 億美元</span>可轉債；最傷情境跌 <span class='num'>34%</span> 到 <span class='num'>39%</span>，最好情境只漲 <span class='num'>12%</span>，賺賠比不好。真正的分歧只有一個：Anthropic（Claude 的開發公司）那筆 <span class='num'>116 億美元</span>合約能不能在 2027 年下半年照時程開始入帳，讓 2028 年的獲利跳上去。2/18 的 2027 年財測會給第一個答案。這是粗估，不是買點。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>AKAM 快速看懂：追蹤清單（共 10 項）</h1>
+        <div class="source-chip">來源：AKAM_快速看懂追蹤清單_2026-11-23.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">同業競爭</span>
+              <h2>1. 送貨與資安成長落後兩家對手</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-14</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>第三季 Akamai 純送貨年減 <span class='num'>3%</span>、資安年增 <span class='num'>9%</span>；Fastly 網路服務年增 <span class='num'>16%</span>、資安年增 <span class='num'>32%</span>，Cloudflare 全公司年增 <span class='num'>39%</span>；還沒查到具名丟單（Cloudflare 說一家歐洲媒體公司換掉用了 17 年的老牌送貨商，沒點名）；Akamai 資安各產品成長沒拆（原疑問第 15、16 題併入）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>送貨與其他雲端應用、資安兩塊業務</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第二動（競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">AI 推論戰場</span>
+              <h2>2. Cloudflare 的 AI 開發平台搶 AI 推論生意</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-14</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Cloudflare 有 Workers AI，第三季一家沒點名的 AI 公司簽一年 <span class='num'>1,100 萬美元</span> Workers 合約；查不到搶走 Akamai 客戶的案例，也查不到兩家價格比較（原疑問第 18 題併入）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>CIS（AI 雲端）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第二動（競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">客戶加買與稀釋</span>
+              <h2>3. Anthropic 的 90 億美元加買額度</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂重算合理價 2026-12-14</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Anthropic 可以再加買約 <span class='num'>90 億美元</span>，公司沒算進 2028 年營收超過 <span class='num'>70 億</span>的目標；財務長 12/1 在 UBS 會議說這 <span class='num'>90 億</span>要雙方重新談價格才成立，Anthropic 會是第一個占營收一成以上的客戶；12/8、12/9 收盤 113.62、113.80，曾站上認股權證履約價 111.33（最多 <span class='num'>774 萬股</span>；9/30 還沒有任何一批生效，第一批 <span class='num'>40%</span> 等 Anthropic 第一次付款，其餘要再簽 <span class='num'>90 億</span>新合約），12/11 收 109.33 又回到線下；還沒看到新合約或認股權證變動</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>CIS（AI 雲端）、Anthropic 認股權證（稀釋）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">毛利結構</span>
+              <h2>4. 小單的報酬率比大單高</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-23</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>公司說 Anthropic 以外的小單報酬率明顯更高，但沒給數字；Anthropic 那筆報酬率最低（Q3 法說會）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>CIS（AI 雲端）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">債務到期</span>
+              <h2>5. 2027 年到期的 11.5 億舊可轉債</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-12</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>11 月新借 <span class='num'>25 億</span>時沒有順便買回，公司說 2027-09-01 到期時用新債的錢還一部分；12/8 Nasdaq 倫敦投資人會議執行長說還這筆的現金已經備好；到 12/12 沒有提前買回或轉換</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>可轉債、現金（第四階段借款照 <span class='num'>101.4 億</span>、現金照 <span class='num'>64.1 億</span>算）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第四動（融資借債）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">內部人買股</span>
+              <h2>6. 執行長 Leighton 公開市場買進</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-11-28</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-11-13 執行長在公開市場買 <span class='num'>3 萬股</span>，均價 <span class='num'>85.08 美元</span>（約 <span class='num'>255 萬美元</span>），不是 10b5-1 計畫；同期另有一名業務主管 11/18 照計畫小額賣出 3,100 股、Form 144 預告 6,200 股，屬例行</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>內部人買賣（Form 4、Form 144）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第三動（管理層與治理）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">信用評等</span>
+              <h2>7. 信用評等（標普、穆迪）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-11-28</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>兩家都在 2026-11-09 降評：標普 BB+（降自 BBB-）、穆迪 Baa3（降一級，投資等級最低一檔），展望都是穩定；之後沒有再變；標普說若行使 Anthropic <span class='num'>90 億</span>加買或再有大單要借錢，可能再降</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>可轉債、借款成本與能不能續借</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第四動（融資借債）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">AI 雲端時程</span>
+              <h2>8. 2027 年 AI 雲端營收目標（11 到 13 億美元）的時程</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段重寫 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>第三季法說會公司給 2027 年 CIS 11–<span class='num'>13 億</span>、上半年只占 <span class='num'>25%</span>–<span class='num'>30%</span>；執行長 12/8 說最大那筆（Anthropic）以外三筆大單都已開始入帳，落在上緣或下緣看最大那筆何時開始入帳；今年 CIS 成長目標已從至少 <span class='num'>50%</span> 降到 <span class='num'>40%</span>–<span class='num'>42%</span>，3,000 萬營收延到 2027（11/5 說從第四季延，12/8 說從第三、四季延）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>CIS（AI 雲端）、Anthropic 合約</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">現金流與應收</span>
+              <h2>9. 應收帳款變多、收款天數拉長</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段重寫 2026-12-10</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>9/30 應收 <span class='num'>9.58 億</span>，比 2025 年底多 <span class='num'>20.8%</span>；第三季只比第二季多約 500 萬；期末應收除以當季營收換算的收款天數約 <span class='num'>79 天</span>（一年前約 <span class='num'>67 天</span>），應收含約 <span class='num'>2.05 億</span>已入帳未開帳單，不一定是客戶付款變慢；10-Q 只寫客戶付款時間，法說會沒人問</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>營運資金、自由現金流</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">銀行槓桿上限</span>
+              <h2>10. 銀行信用額度的槓桿上限逐季收緊</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂重算合理價 Gemini 回饋 2026-12-14</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>借款除以 EBITDA 的上限 2026 Q4、2027 Q1 <span class='num'>6.25 倍</span>，2027 Q2 5.75、Q3 5.00、Q4 4.50，2028 Q1 3.75、之後 <span class='num'>3.50 倍</span>；借款算帳面負債、不扣現金，可轉債算在內；現在粗估 <span class='num'>5.84 倍</span>。2027 Q2 還沒還舊債時 EBITDA 要多 <span class='num'>1.6%</span>，還掉 <span class='num'>11.5 億</span>舊債後 2027 Q4 要多 <span class='num'>15%</span>、2028 Q1 要多 <span class='num'>38%</span>（以近四季調整後 EBITDA <span class='num'>17.36 億</span>、可轉債本金粗估，合約 EBITDA 加回項目更多，實際空間大一點）；到 2028-03-31 子公司有擔保借款上限從總資產 <span class='num'>10%</span> 改 <span class='num'>3.5%</span></div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>可轉債、信用額度、CIS（AI 雲端）營收時程</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；完整研究第四動（融資借債）</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>AKAM 快速看懂：待查疑問清單（共 31 題）</h1>
+        <div class="source-chip">來源：AKAM_快速看懂疑問_2026-11-23.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 31 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (31)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">待查項目 (24)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">已結 (7)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【待查項目】 <span class="count-chip">24 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>1. 應收帳款長得比營收快：</strong>應收帳款淨額從 <span class='num'>7.94 億美元</span>（2025-12-31）到 <span class='num'>9.58 億</span>（2026-09-30），多 <span class='num'>20.8%</span>；已開帳單應收 <span class='num'>5.78 億</span>到 <span class='num'>7.62 億</span>，多 <span class='num'>31.9%</span>；同期營收年增約 <span class='num'>6%</span>。出處：Q3 10-Q（2026-11-06）資產負債表與應收帳款附註；自算：958.463÷793.666−1、762.186÷577.914−1。10-Q 沒解釋原因。要查：是不是 AI 雲端合約先開帳單、哪幾家客戶、收款天數變化；查到第四季 10-K 應收帳款附註或法說會說法才算解決。　第三階段部分回答（2026-11-23）：跳升在 Q1、Q2，Q3 只比 Q2 多約 5 百萬（953.4→958.5，出處：Q2、Q3 10-Q）；同期流動遞延收入 151.2→198.9 百萬（+47.7），推估這部分是先開帳單；其餘約 <span class='num'>1.17 億</span>（自算 164.8−47.7）推估是收款變慢，收款天數約 66.8→<span class='num'>78.6 天</span>（自算 應收÷單季營收×92）；9/30 沒有客戶占應收一成以上、呆帳準備 8.4 百萬；公司只寫「timing of customer collections」，法說會沒人問。仍未解決，等第四季 10-K。<div class='qa-note'>重算合理價 2026-12-14：沒有新揭露，仍等第四季 10-K。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text">4. 可轉債合計本金 <span class='num'>101.40 億美元</span>（9/30 的 <span class='num'>76.40 億</span>＋11 月 <span class='num'>25 億</span>），底層股數合計約 <span class='num'>7,965 萬股</span>。出處：Q3 10-Q 負債附註、8-K（2026-11-10、2026-11-12）；自算：各檔底層股數相加。現價 85.11（2026-11-20）下多發 0 股。要查：每檔避險合約（note hedge／capped call）的上限、2033 年可轉債 2031 年 5 月賣回權，股價漲回 120、<span class='num'>160 美元</span>時實際多幾股。<div class='qa-note'>重算合理價 2026-12-14：11 月新債條款 2028 年債轉換價約 112.41（8.8963 股／千元）、2031 年債約 102.37（9.7685 股／千元），避險合約涵蓋同樣股數；兩檔認股權證履約價查不到（查了 8-K 2026-11-12 本文、定價新聞稿 2026-11-10、SEC 8-K 頁、Davis Polk 案例頁、MINRK 與 Fazen Markets 報導，2026-12-14）。現價 109.33（12/11）高過 2033 年 93.01、2031 年 102.37 轉換價；2033 年認股權證 155.02 沒到，企業價值價內部分照加 0；2031 年若完全沒避險上限約 <span class='num'>0.85 億</span>（自算 12,210,625 股×（109.33−102.37））。出處：Q3 10-Q 負債附註、8-K 2026-11-10、2026-11-12。要查：第四季 10-K 的 2028、2031 年債認股權證履約價。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8. 自由現金流缺口：</strong>Q3 自由現金流 −<span class='num'>1.72 億</span>、第四季資本支出指引 24.45–<span class='num'>26.45 億</span>。出處：Q3 新聞稿與法說會。標普估 2026–2029 合計缺口超過 <span class='num'>10 億</span>（S&amp;P 2026-11-09）。要查：2027 年資本支出指引、要不要再融資或發股。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20. 每股盈餘靠利息收入：</strong>Q3 利息收入 41.7 百萬（去年同季 18.9）、利息費用 10.6（7.9），淨多 20.1 百萬、約每股 0.11（出處：Q3 新聞稿損益表；自算 20.1×0.82÷147.7）。11 月新增 <span class='num'>25 億</span> <span class='num'>1%</span> 可轉債（8-K 2026-11-12）、現金又要拿去買機器。要查：2027 年利息收入與利息費用淨額公司怎麼假設，拿掉利息後的調整後每股盈餘年增率；查到第四季法說會 2027 年指引才算解決。　第四階段補充（2026-11-23）：自算一年約 0.11×4＝<span class='num'>0.44 美元</span>，占未來十二個月分母 6.55 的 <span class='num'>6.7%</span>（分母出處：Zacks、BusinessQuant 2026-11-23）。<div class='qa-note'>重算合理價 2026-12-14：仍沒有 2027 年利息假設；照第三階段每季稅後每股 0.1263，自算 0.1263×4＝0.5052，占新分母 6.54 的 <span class='num'>7.72%</span>（分母出處：Yahoo、BusinessQuant 2026-12-14）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21. 機房與外包夥伴成本：</strong>現金營業成本 334.764 百萬、年增 <span class='num'>20.5%</span>；機房 108.501（<span class='num'>+25%</span>）、網路建置與支援服務 86.412（<span class='num'>+45%</span>，夥伴計畫）（出處：Q3 10-Q MD&amp;A）；財務長說租約固定調漲會讓明年毛利率少 1–<span class='num'>2 個百分點</span>（Q3 法說會）。要查：2027 年現金毛利率指引、夥伴計畫成本能不能轉嫁給客戶、機房租約分年付款表（10-K）。　Gemini 壓測回饋補充（2026-12-14）：第三季營收年增 67.331 百萬、帳面營業成本年增 75.158 百萬，新增營收的毛利率 −<span class='num'>11.6%</span>；前九個月營收多 181.990、成本多 186.909，−<span class='num'>2.7%</span>（出處：Q3 新聞稿損益表；自算 1,121.961−1,054.630、504.690−429.532、（67.331−75.158）÷67.331）。另 10-K 寫 2024、2025 年收購無形資產減損 23.7、22.2 百萬，記在重組費用、不在營業成本（出處：10-K 無形資產附註）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22. 股票報酬占營收升高：</strong>Q3 131.917 百萬、占營收 <span class='num'>11.8%</span>（去年 <span class='num'>10.9%</span>），前九個月 406.9 百萬、<span class='num'>12.3%</span>（出處：Q3 10-Q；自算 131.917÷1,121.961、406.9÷3,295.3）；原因是退休資格員工新福利與績效達成（Q3 10-Q）。要查：2027 年股票報酬指引，新福利是一次性提前認列還是之後每年都有。　Gemini 壓測回饋補充（2026-12-14）：前九個月另有 110.577 百萬股票報酬資本化進自建軟體，合計 517.465 百萬、占營收 <span class='num'>15.70%</span>（出處：Q3 10-Q 現金流量表補充揭露；自算（406.888＋110.577）÷3,295.253）；資本化部分之後攤成費用，調整後每股盈餘也加回攤銷（Q3 補充財務數據）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>28. 2027 第一季共識各家不同：</strong>BusinessQuant 1.60、Yahoo 1.49（17 家）、Zacks 1.48（7 家）（2026-11-23 讀）；Finabase 回 403 讀不到。第四階段本季、下季用 Zacks。要查：第四季財報（預計 2027-02-18）後各家第一季共識是否收斂，分母重算。<div class='qa-note'>重算合理價 2026-12-14 已查：仍分歧，BusinessQuant 1.60，Yahoo 1.50（17 家）、GNG 1.49、Zacks 1.47（頁面停在 12/4）；Yahoo EPS Trend <span class='num'>60 天</span>前 1.59，BusinessQuant 像沒更新，本次本季下季改用 Yahoo（1.61、1.50），分母 6.54（出處：各站 2026-12-14 讀）。第四季財報後再看是否收斂。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>30. 第四季 CIS 要比第三季多約 <span class='num'>26%</span> 才達全年目標：</strong>照全年至少長 <span class='num'>40%</span> 倒算第四季 CIS 約 <span class='num'>1.367 億</span>（自算 313.909×1.40−302.734＝136.739 百萬；出處：Q3 補充財務數據第 3 頁），第三季 <span class='num'>1.088 億</span>；公司只說大合約從第四季開始逐步認列，沒拆第四季組成。<span class='num'>1.367 億</span>是照報表金額算，公司目標扣匯率，要用公司給的扣匯率成長率判斷（2026-12-10 ChatGPT 檢查補）。查到第四季 CIS 實際數與扣匯率成長率（2027 年 2 月財報）才算解決。<div class='qa-note'>【乙】值得知道</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3. 合約全部上線後的報酬：</strong>公司說 <span class='num'>140 億美元</span>合約全部上線後年營收約 <span class='num'>22 億</span>、調整後 EBITDA 利潤率約 <span class='num'>75%</span>、稅後內部報酬率約 <span class='num'>13%</span>、資金成本約 <span class='num'>9%</span>、先期資本支出約 <span class='num'>68 億</span>。出處：Q3 法說會與 Q3 補充財報簡報（2026-11-05）。要查：補充簡報的假設（折舊年限、機房租金、硬體漲價調整機制），對一次實際毛利率。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text">5. Anthropic 認股權證最多 <span class='num'>774 萬股</span>普通股（387,051 股 B 系列特別股×20）、履約價 111.33、第一批 <span class='num'>40%</span> 在首次付款時生效、之後每多 <span class='num'>30 億美元</span>訂單各 <span class='num'>20%</span>。出處：Q3 10-Q 股東權益附註。要查：已生效幾批、會計上每季認列多少費用或營收減項（第一批公允價值 <span class='num'>1.491 億</span>）。　第三階段部分回答（2026-11-23）：9/30 還沒有任何一批生效；第一批公允價值 149.1 百萬記為資產，隨合約營收認列沖減營收（出處：Q3 10-Q 股東權益與營收附註），自算 149.1÷7＝每年約 21 百萬。之後批次的會計處理仍要查。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>6. 員工股票：</strong>前 9 個月股票報酬費用 <span class='num'>4.069 億美元</span>、占營收 <span class='num'>12.3%</span>；已發行股數 9 個月多約 <span class='num'>412 萬股</span>。出處：Q3 10-Q；自算：406.9÷3,295.7、153,828,486−149,711,094。公司第四季稀釋股數指引約 <span class='num'>1.49 億</span>（Q3 法說會）vs 流通股 <span class='num'>1.442 億</span>。要查：<span class='num'>1.49 億</span>裡包含哪些（認股權證、員工股），買回停止後每年股數增加多少。　Gemini 壓測回饋補充（2026-12-14 自己核對）：前九個月買回 4,998,432 股花 617.011 百萬（均價 123.44），員工發股 4,364,310 股（限制股解禁 3,654,102＋員工認股 463,290＋401(k) 246,918），淨減 634,122 股；9/30 剩 144,076,972 股（出處：Q3 10-Q 股東權益表；自算 617.011÷4.998432、4,998,432−4,364,310）。第三季沒買回，授權剩 564.8 百萬到 2027-06（Q3 10-Q）。11/2 封面 144,229,175 股，已比 9/30 多約 15 萬。還沒解：買回停止後每年股數增加多少。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>9. 表外承諾：</strong>還沒開始的機房租約 <span class='num'>24 億美元</span>（大部分 2027 年底前開始、租期 1–20 年）、不能取消的伺服器採購約 <span class='num'>10 億</span>。出處：Q3 10-Q 流動性段。要查：10-K 裡分年到期表，2027、2028 年各要付多少。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>10. 客戶集中：</strong>RPO <span class='num'>199 億美元</span>中 Anthropic <span class='num'>116 億</span>（自算約 <span class='num'>58%</span>）；標普估 2028 年占營收約四分之一。出處：Q3 10-Q、S&amp;P 2026-11-09。要查：Anthropic 合約能不能提前解約或減量、付款條件、<span class='num'>9 億美元</span>選擇權。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23. 帳面稅率偏低：</strong>Q3 帳面稅率 <span class='num'>15.4%</span>（21.330÷138.434）、前九個月 <span class='num'>16.0%</span> vs 去年 <span class='num'>26.4%</span>，主因股票報酬超額稅務利益、研發抵減、州抵減備抵變動（出處：Q3 10-Q 所得稅附註）。要查：股價跌到 80 幾美元後超額稅務利益會不會變成不足，第四季與 2027 年帳面稅率。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>25. CIS 每元資本支出換到的營收：</strong>法說會分析師說比第二線雲端、新雲端業者少，管理層沒給數字；Anthropic 那筆報酬率最低（Q3 法說會 2026-11-05）。要查：每兆瓦營收約 22 百萬（Q3 法說會）和對手或 CoreWeave 的對照。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>26. 未來十二個月 EBITDA 共識查不到：</strong>查了 StockAnalysis 預測頁、BusinessQuant、Zacks、Yahoo（2026-11-23），都只有營收與每股盈餘。第四階段只能用近四季調整後 EBITDA <span class='num'>17.355 億</span>（自算 457.5＋1,278.0，Q3 補充財務數據），企業價值 <span class='num'>160.0 億</span>÷17.36＝<span class='num'>9.2 倍</span>（不含租約負債）。要查：券商報告或 FactSet 的 2027 年 EBITDA 預估，算預估企業價值對 EBITDA。<div class='qa-note'>重算合理價 2026-12-14：查了 StockAnalysis 預測頁、BusinessQuant、Yahoo、GNG，仍查不到；企業價值 <span class='num'>194.95 億</span>÷近四季 <span class='num'>17.355 億</span>＝<span class='num'>11.23 倍</span>（自算）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>27. 歷年預估本益比只有五年：</strong>StockAnalysis Ratios 頁 Forward PE 只有 2021–2025（20.14、15.72、18.00、14.63、12.12，2026-11-23 讀），中位數 15.72、不含 2021 為 15.175。要查：2016–2020 同口徑（年底股價÷下一年調整後每股盈餘共識）的倍數，確認 <span class='num'>15.2 倍</span>中樞是不是偏低；找到寫明多年平均的券商或報導也算。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>29. 股票獎勵當成本後的倍數：</strong>近四季股票獎勵每股稅前 3.49（Q3 補充財務數據：0.81＋0.86＋0.95＋0.87），稅後約 2.84（自算 ×（1−<span class='num'>18.5%</span>）），分母扣掉後 3.71，本益比 <span class='num'>23.0 倍</span>（自算 85.11÷3.71）。第四季指引沒拆股票報酬每股金額（Q3 新聞稿）。要查：2027 年指引有沒有給股票報酬金額，第 22 題一起看。　Gemini 壓測回饋後改（2026-12-14）：加資本化股票報酬攤銷近四季 57.850 百萬、每股約 0.3838（出處：Q3 補充財務數據；自算 57.850÷150.7487），稅後 3.15707，分母扣掉後 3.38293，現價 109.33 時 <span class='num'>32.32 倍</span>。<div class='qa-note'>重算合理價 2026-12-14：仍用近四季 3.49，稅後 2.84435，分母扣掉後 3.69565，現價 109.33 時 <span class='num'>29.58 倍</span>（自算）。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text">31. 11/5 到 12/8 Akamai 漲 <span class='num'>46.0%</span>、資安基金 CIBR 漲 <span class='num'>23.7%</span>，多漲的一半原因：查了 Akamai 新聞稿頁、SEC EDGAR、AktienCheck、MarketBeat 新聞頁（2026-12-08），沒找到能解釋多漲的公司消息；11/18 Akamai 與微軟合作把資安功能放進手機版 Edge（出處：Akamai 新聞稿 2026-11-18），看不出能解釋多少（2026-12-10 ChatGPT 檢查補）（出處：StockAnalysis 歷史股價頁 2026-12-09；自算 113.62÷77.84−1、112.54÷91.01−1）。找到券商報告或媒體明確歸因才算解決。<div class='qa-note'>【丙】公司大概不會揭露，不主動查</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11. 另外兩家 AI 公司與機器人公司合約：</strong>公司沒點名。出處：Q3、Q2 法說會。要查：名稱、金額、上線時間。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12. 送貨業務下滑速度：</strong>2025 年送貨與其他雲端應用年減 <span class='num'>4%</span>，2026 年公司說再減個位數中段。出處：10-K、Q3 法說會。要查：單價和流量各掉多少（公司沒揭露單價）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>13. 市占率：</strong>資安與送貨市占率查不到可信第三方數字（查過 10-K、Q2／Q3 法說會、IDC MarketScape 摘要）。要查：Gartner、IDC 完整報告或其他第三方。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>14. 接班計畫與內部人質押：</strong>10-K、10-Q 沒寫；委託書（DEF 14A）沒讀，未查。要查：委託書的接班與質押段落。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17. Akamai 不揭露淨留存率：</strong>Cloudflare <span class='num'>122%</span>（Cloudflare Q3 10-Q）、Fastly <span class='num'>119%</span>（Fastly Q3 新聞稿）。要查：Akamai 有沒有在投資人日或法說會給過類似指標。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【已結】 <span class="count-chip">7 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7. 槓桿上限：</strong>信用額度第 4 次修改（2026-11-05）把上限從 <span class='num'>3.50 倍</span>放寬到 2026 Q4–2027 Q1 最高 <span class='num'>6.25 倍</span>，2028 Q1 降到 <span class='num'>3.75 倍</span>。出處：8-K（2026-11-09）附件 10.1。自算粗估：可轉債本金 <span class='num'>101.40 億</span>÷近四季調整後 EBITDA <span class='num'>17.356 億</span>＝<span class='num'>5.8 倍</span>。要查：合約的借款與 EBITDA 定義（可轉債算不算、扣不扣現金），算出合約口徑的實際倍數離上限多遠。　已查（2026-12-14 Gemini 壓測回饋，自己核對）：借款是合併帳面負債（含可轉債這類票據，帳面值，不扣現金），EBITDA 加回利息、稅、折舊攤銷、股票報酬、非現金與一次性費用、預估節省（出處：2022-11-23 8-K 附件 10.1 原信用額度合約定義、2026-11-09 8-K 附件 10.1 第 6.04(a) 條，SEC，2026-12-14 讀）。上限 2027 Q2 5.75、Q3 5.00、Q4 4.50、2028 Q1 3.75、Q2 起 3.50；到 2028-03-31 的放寬期內子公司有擔保借款上限從總資產 <span class='num'>10%</span> 改 <span class='num'>3.5%</span>。粗估（用可轉債本金、調整後 EBITDA，合約口徑通常更寬）：現在 <span class='num'>5.84 倍</span>（自算 101.40÷17.355）；2027 Q2 還沒還舊債時 EBITDA 要 <span class='num'>17.63 億</span>（比現在多 <span class='num'>1.6%</span>），還掉 <span class='num'>11.5 億</span>後 2027 Q4 要 <span class='num'>19.98 億</span>（＋<span class='num'>15.1%</span>）、2028 Q1 要 <span class='num'>23.97 億</span>（＋<span class='num'>38.1%</span>）、Q2 要 <span class='num'>25.69 億</span>（＋<span class='num'>48.0%</span>）（自算 101.40÷5.75、89.90÷4.50、89.90÷3.75、89.90÷3.50）。<div class='qa-note'>移追蹤清單第 10 件（2026-12-14 Gemini 壓測回饋）</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>2. AI 雲端營收時程：</strong>公司預估 2027 年 CIS 營收 11–<span class='num'>13 億美元</span>、2028 年全公司營收超過 <span class='num'>70 億</span>，已有 <span class='num'>3,000 萬美元</span>從 2026 年第四季延到 2027 年。出處：Q3 新聞稿與法說會（2026-11-05）。要查：每季 CIS 營收與公司說的上線進度；連兩季落後指引就算警訊。　第三階段補充（2026-11-23）：全年 CIS 成長指引 45–<span class='num'>50%</span>（2 月）→<span class='num'>50%</span> 以上（5、8 月）→40–<span class='num'>42%</span>（11 月，出處：各季新聞稿）；倒算第四季 CIS 約 136.8–143.0 百萬、要比 Q3 多 26–<span class='num'>31%</span>（自算 313.9×1.40–1.42−302.7）；2027 上半年只占全年 25–<span class='num'>30%</span>（Q3 法說會）。第四季財報先看 CIS 有沒有到 <span class='num'>1.37 億</span>。<div class='qa-note'>移追蹤清單第 8 件（2026-12-14 整理）</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15. 送貨戰場丟市占：</strong>Akamai 純送貨第三季 <span class='num'>2.978 億美元</span>、年減 <span class='num'>2.8%</span>（出處：Akamai Q3 補充財務數據 2026-11-05；自算 297.820÷306.495−1）；Fastly 網路服務 <span class='num'>1.380 億</span>、年增 <span class='num'>16%</span>（出處：Fastly Q3 新聞稿 2026-11-04）；Rayburn 估 CDN 市場 2023–2026 持平到 −<span class='num'>2%</span>（出處：Streaming Media Blog 2026-07-21）。要查：Akamai 送貨客戶流失數、對 Cloudflare／Fastly 的丟單案例（Cloudflare Q3 法說會說歐洲媒體公司換掉用了 17 年的老牌 CDN，沒點名），查到具名丟單或公司說法才算解決。第 12 題的送貨下滑也要一起看。<div class='qa-note'>移追蹤清單第 1 件（2026-12-14 整理）</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16. 資安戰場成長差距：</strong>Akamai 資安年增 <span class='num'>9%</span>（Akamai Q3 新聞稿），Fastly 資安年增 <span class='num'>32%</span>（Fastly Q3 新聞稿），Cloudflare 全公司 <span class='num'>39%</span>（Cloudflare Q3 新聞稿，不拆產品）。要查：Akamai 資安各產品（防火牆、Guardicore、API 防護）成長，和對手同類產品的成長。<div class='qa-note'>移追蹤清單第 1 件（2026-12-14 整理）</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18. Cloudflare 會不會搶 AI 推論生意：</strong>Cloudflare 有 Workers AI（在它網路上的繪圖晶片跑模型，Cloudflare 10-K 2026-02-26），第三季一家 AI 公司簽一年 <span class='num'>1,100 萬美元</span> Workers 合約（Cloudflare Q3 法說會，ppc.land 轉述）。要查：Akamai 的 AI 推論客戶有沒有同時用 Cloudflare、價格比較。<div class='qa-note'>移追蹤清單第 2 件（2026-12-14 整理）</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19. 第一階段出處更正待確認：</strong>第一階段出處寫 Akamai 10-K 競爭段點名 Cloudflare、Fastly，但第二階段用程式搜尋 10-K（2026-02-20）全文找不到「Cloudflare」「Fastly」，競爭段只寫類別、提到大型雲端公司（hyper-scaler）。要查：10-K 是否另處點名；沒有就把第一階段那條出處改成「10-K 沒點名，對手由產品重疊判斷」。已查：10-K 全文確實沒有點名，使用者 2026-11-23 同意，第一階段 TXT 出處第 3 題那條已改（出處：Akamai 10-K 2026-02-20 競爭段、Fastly 10-K 2026-02-25 競爭段，2026-11-23）。<div class='qa-note'>已查完（2026-11-23）</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-31">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-31" onchange="toggleQA('q-31', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>24. 新可轉債的用途與舊債：</strong>淨額約 2,459.7 百萬、避險淨成本 284.4 百萬（出處：8-K 2026-11-10、2026-11-12；自算 2,459.7−284.4＝2,175.3），公司說用來還 2027-09-01 到期的 <span class='num'>11.5 億</span> <span class='num'>0.375%</span> 可轉債和資本支出（Q3 10-Q 負債附註、8-K）。要查：實際買回多少舊可轉債、花多少錢，第四階段淨借款要用最新數字。　已查（第四階段 2026-11-23）：發行時沒有買回舊債。11/9 發行、11/10 定價、11/12 完成三份新聞稿都只寫到期時用來還一部分 2027 年 <span class='num'>11.5 億</span>舊可轉債（repay at maturity a portion of），沒有同時買回條文（出處：8-K 2026-11-09、11-10、11-12）；到 2026-11-23 沒看到買回公告（查 StockAnalysis 申報列表與網路新聞）。第四階段借款照可轉債本金 <span class='num'>101.40 億</span>（76.40＋25），現金 42.39＋21.75＝<span class='num'>64.14 億</span>。之後要查：第四季 10-K 有沒有提前買回或轉換。<div class='qa-note'>移追蹤清單第 5 件（2026-12-14 整理）</div></span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">開頭總評</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、財報被淡化的風險與截至研究日的新事件…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ AKAM（Akamai Technologies）下單前反方壓力測試（Gemini 務實風控閘門）</h1>
+          <div class="source-chip">來源：AKAM_反方壓力測試_2026-12-14(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）｜驗算聲明：已用程式重算，共 39 條，修正 1 處（前版壓測正文中扣股票報酬本益比漏計資本化攤銷 29.58 倍，已同步修正對齊最新版 32.32 倍；其餘 38 條全數自原始財報、簡報、8-K 合約與最新收盤價獨立重算驗證）。</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（3 條）</summary>
+          <ul><li>執行日期：2026-12-14</li><li>基準股價：美股 2026-12-11 收盤 109.33 美元（較 52 週高點 165.45 美元回檔 33.9%，但近兩週已從 11/27 的 90.62 美元急彈 20.6%、近一個月自財報日 77.84 美元暴漲 40.5%）。</li><li>空窗期核對：原報告（Claude 2026-12-14 重算合理價最新版）與今日壓測基準完全同步，無超過 10% 之空窗期偏離；12/11 另有美國券商 Oppenheimer 出具報告點名 Akamai 與對手 Cloudflare 為「後量子加密（防未來量子電腦與 AI 破解的新一代加密）」間接受惠者，但報告同時強調直接營收貢獻屬漸進式，屬於題材面推升而非短期獲利上修。</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜開頭總評</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告嚴格度評鑑：</strong>紀律紮實、偏中性微鬆。原報告（2026-12-14 重算版）拒絕跟風華爾街目標價中位數 <span class='num'>122.50 美元</span>，也沒有拿 <span class='num'>180 倍</span>本益比的對手 Cloudflare 來套用，而是剔除 2021 疫情熱潮年、以 2022～2025 年中位數 <span class='num'>15.18 倍</span>算出中樞 <span class='num'>99.25 美元</span>，且最新版已把資本化員工股票報酬攤銷算回敏感度（得出扣股票報酬後 <span class='num'>32.32 倍</span>）並把銀行槓桿上限納入追蹤。不過，<span class='num'>15.18 倍</span>中樞仍未完全反映 11 月新借 <span class='num'>25 億美元</span>後總負債破百億、標普降評至垃圾級（BB+）、本業新增營收邊際毛利率轉負，以及 AI 雲端大單簡報暗藏「6.8 年超長硬體折舊年限」的獲利美化風險。</li>
+<li><strong class='leadin'>壓測後的微調方向：</strong>遵守反過度悲觀原則，不重複亂砍，只把中樞從 <span class='num'>15.18 倍</span>溫和下調至 <span class='num'>14.0 倍</span>（<span class='num'>91.56 美元</span>，比原中樞下修 <span class='num'>7.7%</span>）。直翻原始 10-Q、10-K、Q3 補充財報簡報與 11 月信用額度修改合約（8-K）後，確認四大核心壓力：第一，銀行寬限期「槓桿上限」是以總負債（不扣現金）計算，2028 年第一季將從 <span class='num'>6.25 倍</span>斷崖掉回 <span class='num'>3.75 倍</span>，屆時息稅折舊攤銷前獲利（EBITDA）必須暴增近四成才不會違約；第二，公司簡報宣稱 <span class='num'>140 億美元</span> AI 大單營業利益率可達 <span class='num'>30%</span>，但其實是建立在「<span class='num'>68 億美元</span>硬體分 6.8 年折舊」的寬鬆假設上，若改按 AI 晶片較現實的 5 年折舊，營益率將瞬間腰斬至 <span class='num'>13.2%</span>；第三，第三季新增 <span class='num'>6,733 萬美元</span>營收，毛利竟倒賠 <span class='num'>783 萬美元</span>（邊際毛利率負 <span class='num'>11.6%</span>）；第四，前九個月員工股票報酬（含藏在資本化軟體裡的 <span class='num'>1.11 億</span>）達 <span class='num'>5.17 億美元</span>（占營收 <span class='num'>15.7%</span>），且砸 <span class='num'>6.16 億美元</span>高檔買回庫藏股幾乎全被員工新發股票吃光。</li>
+<li><strong class='leadin'>市場是否已消化利空：</strong>股價雖比 5 月高點 <span class='num'>165.45 美元</span>低 <span class='num'>33.9%</span>，但最近一個月在「未來十二個月獲利預估分母一毛沒漲（6.55 降為 <span class='num'>6.54 美元</span>）」的情況下，靠資安與後量子加密題材、加上匯豐銀行升評，股價從 <span class='num'>77.84 美元</span>暴漲四成到 <span class='num'>109.33 美元</span>，現價已比壓測中樞 <span class='num'>91.56 美元</span>貴了 <span class='num'>19.4%</span>。此時追買，往上到過熱賣出區只有 <span class='num'>+5.2%</span>～<span class='num'>+14.3%</span> 空間，往下中度反轉卻要承擔 <span class='num'>-28.5%</span> 跌幅，賠率不到 0.5 比 1，相當不划算。</li>
+<li><strong class='leadin'>操作態度：</strong>【等正常回檔小試】</li>
+</ul>
+<p class='lead-para'>不追現價，耐心等資安題材退燒、股價回測 80.00～<span class='num'>88.00 美元</span>（對應 12.2～<span class='num'>13.5 倍</span>，貼近執行長 11/13 自掏腰包抄底價 <span class='num'>85.08 美元</span>與原便宜線 <span class='num'>79.27 美元</span>）再分批小試目標倉位的 1/4～1/3，並緊盯 2027 年 2 月 18 日財報的 2027 年獲利指引與 AI 雲端交貨進度。</p>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1. 分母與倍數檢驗：</strong></h3>
+<ul class='main-list detail-block'>
+<li>原報告未來十二個月分母為調整後每股盈餘 <span class='num'>6.54 美元</span>（2026 Q4 至 2027 Q3，比過去四季 <span class='num'>6.81 美元</span>衰退 <span class='num'>4.0%</span>），與全用 BusinessQuant 的 <span class='num'>6.59 美元</span>或 Zacks 的 <span class='num'>6.53 美元</span>差異在 <span class='num'>1%</span> 以內，口徑合理，壓測沿用 <span class='num'>6.54 美元</span>。</li>
+<li><strong class='leadin'>但分母存在兩大含水問題：</strong>第一，第三季光靠借來的現金躺銀行生息，稅後淨利息收入年化就占分母 <span class='num'>6.54 美元</span>的 <span class='num'>12.11%</span>（約 <span class='num'>0.79 美元</span>），隨第四季砸約 <span class='num'>25 億美元</span>買設備，明年這塊躺賺的利息勢必大幅縮水；第二，這份分母把高達 <span class='num'>5.17 億美元</span>（前九個月損益表加資本化軟體）的員工股票報酬全踢掉，若把員工股票報酬及資本化攤銷全算回成本，現價實際本益比高達 <span class='num'>32.32 倍</span>，法定會計帳面（GAAP）本益比更高達 <span class='num'>42.54 倍</span>。</li>
+<li>考量 2027 上半年利潤率還會再降 1～<span class='num'>2 個百分點</span>、總負債攀升至 <span class='num'>101.4 億美元</span>（標普信用評等降至垃圾級 BB+），且 2028 年獲利大跳升高度仰賴單一客戶 Anthropic 的 <span class='num'>116 億美元</span>合約準時上線，在尚未看到實際入帳前，不應給到 <span class='num'>15.18 倍</span>。壓測將合理中樞由 <span class='num'>15.18 倍</span>溫和下調至【<span class='num'>14.0 倍</span> ＝ <span class='num'>91.56 美元</span>】（略低於 2024 年送貨衰退時的 <span class='num'>14.63 倍</span>，高於 2025 年最悲觀的 <span class='num'>12.12 倍</span>）。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 同業定錨反查（Cloudflare 與 Fastly）：</strong></h3>
+<ul class='main-list detail-block'>
+<li>原報告拿 Fastly（<span class='num'>24.72 倍</span>、每 <span class='num'>1%</span> 營收成長付 <span class='num'>1.56 倍</span>）與 Cloudflare（<span class='num'>179.90 倍</span>、每 <span class='num'>1%</span> 營收成長付 <span class='num'>5.41 倍</span>）做對照，得出 Akamai 每 <span class='num'>1%</span> 營收成長只付 <span class='num'>1.11 倍</span>看似便宜。但反查兩家對手最新 Q3 2026 季報：Cloudflare 單季營收加速年增 <span class='num'>39%</span>、自由現金流正 <span class='num'>8,210 萬美元</span>、淨留存率達 <span class='num'>122%</span>；Fastly 單季營收年增 <span class='num'>20%</span>、資安年增 <span class='num'>32%</span>、淨留存率升至 <span class='num'>119%</span> 並上修全年財測。</li>
+<li>兩家對手都是輕資產、老本行強勁成長的軟體／網路股；反觀 Akamai 老本行送貨年減 <span class='num'>3%</span>、資安僅年增 <span class='num'>9%</span>，為了求成長被迫轉型成「背債百億、重資本蓋機房」的算力租賃商，拿輕資產高成長同業來墊高評價並不對等，這也旁證 Akamai 壓測中樞抓 <span class='num'>14.0 倍</span>已非常公道。</li>
+</ul>
+<h3 class='st-subhead'>3. 純殺倍數情境（假設未來一年獲利分母 <span class='num'>6.54 美元</span>完全沒被砍，光是市場情緒降溫）：</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>回到壓測校準中樞 <span class='num'>14.0 倍</span>：</strong><span class='num'>91.56 美元</span>（較現價 <span class='num'>109.33 美元</span>跌 <span class='num'>16.3%</span>）。</li>
+<li><strong class='leadin'>回到 2025 年底最悲觀低谷 <span class='num'>12.12 倍</span>（原報告便宜線）：</strong><span class='num'>79.26 美元</span>（跌 <span class='num'>27.5%</span>）。</li>
+<li><strong class='leadin'>回到高盛空頭目標價隱含倍數 <span class='num'>11.16 倍</span>：</strong><span class='num'>72.99 美元</span>（跌 <span class='num'>33.2%</span>）。</li>
+<li><strong class='leadin'>殺到高槓桿轉型股折價 <span class='num'>10.0 倍</span>：</strong><span class='num'>65.40 美元</span>（跌 <span class='num'>40.2%</span>）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、財報被淡化的風險與截至研究日的新事件（附分級）</h2>
+              <h3 class='st-subhead'>1. <span class='badge tone-red'>未爆新地雷</span> 銀行信用額度暗藏「2028 年槓桿懸崖」，且寬限期內資產抵押上限被鎖死</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司為了借 <span class='num'>25 億美元</span>新債才剛求銀行把負債上限放寬到 <span class='num'>6.25 倍</span>，但合約明定 2028 年初要斷崖縮回 <span class='num'>3.75 倍</span>，只要 AI 雲端大單稍微延誤半年，公司就會面臨銀行違約或被迫發新股稀釋的危機。</div></div>
+<ul class='main-list detail-block'>
+<li>翻查 11/5 簽署的銀行信用額度第 4 次修改合約，財務條款計算的是「合併總負債除以近四季息稅折舊攤銷前獲利（EBITDA）」，注意分子是全部總負債，不能先扣掉手上現金。</li>
+<li>目前可轉債本金 <span class='num'>101.40 億美元</span>除以近四季調整後 EBITDA <span class='num'>17.36 億美元</span>，實測已達 <span class='num'>5.84 倍</span>，相當貼近銀行給的 2026 Q4～2027 Q1 寬限上限 <span class='num'>6.25 倍</span>。</li>
+<li><strong class='leadin'>合約明定上限將階梯式急速收緊：</strong>2027 Q2 降至 <span class='num'>5.75 倍</span>、Q3 降至 <span class='num'>5.00 倍</span>、Q4 降至 <span class='num'>4.50 倍</span>，2028 Q1 斷崖砍到 <span class='num'>3.75 倍</span>、2028 Q2 起回到 <span class='num'>3.50 倍</span>。就算公司 2027 年 9 月如期用現金還掉 <span class='num'>11.5 億美元</span>舊債（總債降至 <span class='num'>89.9 億</span>），到 2028 Q1 仍須讓 EBITDA 從現在的 <span class='num'>17.36 億</span>暴增 <span class='num'>38.1%</span> 到 <span class='num'>23.97 億美元</span>以上、2028 Q2 更要衝到 <span class='num'>25.69 億</span>（<span class='num'>+48.0%</span>）才不會觸犯違約條款。</li>
+<li>此外，在 2026/11/5 至 2028/3/31 的寬限期內，銀行把子公司有擔保借款與資產抵押上限從總資產 <span class='num'>10%</span> 大幅收緊到 <span class='num'>3.5%</span>，等於把日後拿機房設備去抵押借錢的後路也堵窄了。</li>
+</ul>
+<div class='st-source'>出處：AKAM_2026-11-09_8-K附件10.1信用額度合約第4次修改.pdf p2～p3。</div>
+<h3 class='st-subhead'>2. <span class='badge tone-red'>未爆新地雷</span> AI 雲端大單簡報暗藏「6.8 年超長折舊年限」，且表外 <span class='num'>24 億美元</span>新租約與 <span class='num'>68 億美元</span>資本支出還沒起跑</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司簡報把 <span class='num'>140 億美元</span> AI 大單的營業利益率畫成漂亮的 <span class='num'>30%</span>，但前提是把 AI 伺服器拉長到 6.8 年折舊；一旦折舊按業界較現實的 4～5 年重算，這批大單的帳面獲利立刻腰斬甚至轉虧，加上新增營收毛利率已轉負，未來兩年折舊與租金將持續壓扁獲利。</div></div>
+<ul class='main-list detail-block'>
+<li>檢視 Q3 補充財報簡報對 4 筆 AI 大單（合計 <span class='num'>140 億美元</span>）的全速運轉試算：先期設備投資 <span class='num'>68 億美元</span>，年營收 <span class='num'>22 億美元</span>，扣機房租金 <span class='num'>4 億</span>與支援成本 <span class='num'>1.5 億</span>後，EBITDA 為 <span class='num'>16.5 億美元</span>（<span class='num'>75%</span>），但公司只抓每年折舊 <span class='num'>10 億美元</span>，才擠出 <span class='num'>6.5 億美元</span>營業利益（營益率 <span class='num'>29.5%</span>）。</li>
+<li>用 <span class='num'>68 億美元</span>除以每年折舊 <span class='num'>10 億美元</span>，隱含硬體平均折舊年限高達 6.8 年。在 AI 繪圖晶片每 2～3 年就世代交替的環境下，若改按 5 年折舊（年折舊 <span class='num'>13.6 億</span>），年營業利益將從 <span class='num'>6.5 億</span>腰斬至 <span class='num'>2.9 億美元</span>（營益率掉到 <span class='num'>13.2%</span>）；若按 4 年折舊（年折舊 <span class='num'>17.0 億</span>），帳面營業利益甚至變成負 <span class='num'>0.5 億美元</span>。</li>
+<li>同時，第三季全公司營收年增 <span class='num'>6,733 萬美元</span>，帳面營業成本卻大增 <span class='num'>7,516 萬美元</span>，換算新增營收的「邊際毛利率」為負 <span class='num'>11.6%</span>（前九個月為負 <span class='num'>2.7%</span>）。</li>
+<li>資產負債表上的營業租約負債已升至 <span class='num'>18.81 億美元</span>（前九個月實付租約現金年增 <span class='num'>47.9%</span> 至 <span class='num'>3.47 億</span>），表外更排著 <span class='num'>24 億美元</span>「尚未起算」的機房租約（多數 2027 年底前起算）與 <span class='num'>10 億美元</span>不可取消伺服器採購；季報原文罕見鬆口「若現金流時點不如預期，可能評估各種融資方案並考量對股東的股權稀釋」。</li>
+</ul>
+<div class='st-source'>出處：AKAM_2026-11-05_Q3補充財報簡報.pdf p3；AKAM_2026-11-06_10-Q.pdf p5～p6、p9、p59。</div>
+<h3 class='st-subhead'>3. <span class='badge tone-red'>未爆新地雷</span> 管理層「法說會輕描淡寫、四天後突襲借錢」的誠信落差，加上退休配股新福利推高隱性成本</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>管理層在法說會才剛說必要時只會募「適量」資金，四天後卻一口氣借了 <span class='num'>25 億美元</span>害公司被打入垃圾債；今年還悄悄新增讓退休員工離職後繼續領完股票的新福利，把發股成本進一步墊高。</div></div>
+<ul class='main-list detail-block'>
+<li>11/5 法說會問答中，分析師直接追問會不會再募資，執行長只輕描淡寫稱必要時會募「適量（modest）」資金；結果四天後（11/9）立刻宣布發行 <span class='num'>22 億</span>加承銷商 <span class='num'>3 億</span>、合計 <span class='num'>25 億美元</span>可轉債，當日遭標普降評至垃圾級 BB+，穆迪降至投資等級最低一檔 Baa3。</li>
+<li>損益表列出的前九個月員工股票報酬為 <span class='num'>4.07 億美元</span>（占營收 <span class='num'>12.3%</span>），加上現金流量表補充揭露藏進「內部開發軟體資本化」裡的 <span class='num'>1.11 億美元</span>，實際發放總額達 <span class='num'>5.17 億美元</span>（占營收 <span class='num'>15.7%</span>）；且公司今年新增「達退休資格員工離職後仍可繼續領完未歸屬股票」的福利，直接推升了今年費用。</li>
+</ul>
+<div class='st-source'>出處：AKAM_2026-11-06_10-Q.pdf p9、p29；Akamai (AKAM) Q3 2026 Earnings Call Transcript.pdf p13。</div>
+<h3 class='st-subhead'>4. <span class='badge tone-amber'>已知硬傷／已部分反映</span> 連環併購連兩年認列減損、商譽占股東權益 <span class='num'>65%</span>，且最大合約利潤率最低</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>近三年砸超過 <span class='num'>8.6 億美元</span>現金連買四家公司，卻連續兩年發生收購資產減損，商譽堆到 <span class='num'>33.5 億美元</span>；而押上全公司身家的 Anthropic 大單，財務長坦承是報酬率最低的一筆。</div></div>
+<ul class='main-list detail-block'>
+<li>跨年度核對近兩年併購（Noname Security <span class='num'>4.52 億</span>、Edgio <span class='num'>1.58 億</span>、Fermyon <span class='num'>0.57 億</span>、今年 7 月 LayerX <span class='num'>1.93 億</span>），財報全以「不重大」為由未單獨揭露營收獲利，但 10-K 附註顯示 2024 年與 2025 年連續兩年因未來現金流不足，分別認列 2,370 萬與 <span class='num'>2,220 萬美元</span>收購無形資產減損；今年買 LayerX 花 <span class='num'>1.93 億</span>，更有 <span class='num'>1.50 億</span>（<span class='num'>78%</span>）塞進商譽，使商譽膨脹至 <span class='num'>33.53 億美元</span>（占股東權益 <span class='num'>65.1%</span>）。</li>
+<li>法說會上分析師直問 Anthropic 是不是拿到最優惠價格、報酬率最低，財務長親口承認是，並補充只公布全體大單平均稅後內部報酬率 <span class='num'>13%</span>，不拆單筆數字。</li>
+</ul>
+<div class='st-source'>出處：AKAM_2026-02-20_10-K.pdf p76～p77；AKAM_2026-11-06_10-Q.pdf p21～p22；Akamai (AKAM) Q3 2026 Earnings Call Transcript.pdf p16、p20。</div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>公道話：</strong>被市場忽略的硬底氣（僅收錄已入帳硬證據）</li>
+<ul class='sub-list'>
+<li>1. <span class='num'>199 億美元</span>不可取消長約已白紙黑字入帳，硬體採購帶有同步取消保護且無海外卡現金地雷：9 月底剩餘履約義務（已簽約、客戶不能反悔的未來訂單）跳升至 <span class='num'>199 億美元</span>（年增 <span class='num'>315%</span>），其中 <span class='num'>35%</span>（約 <span class='num'>69.7 億美元</span>）預計未來兩年認列；<span class='num'>10 億美元</span>不可取消伺服器採購明定「若客戶取消合約可同步取消」，Anthropic 合約亦內建記憶體漲價調價機制。此外，9 月底存放在美國境外的現金僅 <span class='num'>4.21 億美元</span>（占當時現金與有價證券 <span class='num'>42.39 億</span>不到一成），資金調度無海外受限現金大雷。</li>
+</ul>
+</ul>
+<div class='st-source'>出處：AKAM_2026-11-06_10-Q.pdf p32、p57、p59；Akamai (AKAM) Q3 2026 Earnings Call Transcript.pdf p14。</div>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>2. 執行長自掏腰包抄底且 2033 可轉債避險鎖住中段稀釋：</strong>執行長 Tom Leighton 於 11/13 在公開市場以均價 <span class='num'>85.08 美元</span>買進 <span class='num'>3 萬股</span>（約 <span class='num'>255 萬美元</span>，非預設自動交易計畫）；且轉換價最低的 2033 年可轉債（<span class='num'>93.01 美元</span>）已買進等額避險合約，有效把實際經濟稀釋門檻拉高至認股權證履約價 <span class='num'>155.02 美元</span>。</li>
+</ul>
+</ul>
+<div class='st-source'>出處：AKAM_2026-11-06_10-Q.pdf p27；AKAM_快速看懂追蹤清單_2026-11-23.txt 第 6 號。</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'>1. 自由現金流（FCF）扣除代繳稅與員工股票後大失血【屬 AI 建置過渡期，但槓桿警訊已亮紅燈】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳面前九個月自由現金流看似還有正 <span class='num'>4,906 萬美元</span>，但只要扣掉公司替員工代繳的股票稅或員工股票報酬，真實現金流早已大虧 <span class='num'>1.2 億</span>到 <span class='num'>4.7 億美元</span>，第四季還要再砸約 <span class='num'>25 億美元</span>買設備。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月營業現金流 <span class='num'>10.72 億美元</span>減去現金資本支出（設備 <span class='num'>7.62 億</span>加資本化軟體 <span class='num'>2.61 億</span>，合計 <span class='num'>10.23 億</span>），帳面自由現金流僅剩 <span class='num'>4,906 萬美元</span>（第三季單季已轉負 <span class='num'>1.72 億美元</span>）。</li>
+<li>加上公司用現金替員工代繳股票稅 <span class='num'>1.695 億美元</span>（較去年同期大增 <span class='num'>54.1%</span>，藏在籌資現金流不進自由現金流），前九個月真實現金流已變負 <span class='num'>1.20 億美元</span>。</li>
+<li>若進一步扣除損益表員工股票報酬 <span class='num'>4.07 億美元</span>，前九個月自由現金流為負 <span class='num'>3.58 億美元</span>；若把藏在資本化軟體裡的 <span class='num'>1.11 億</span>股票報酬一併扣除，缺口更擴大至負 <span class='num'>4.68 億美元</span>。</li>
+<li>同時，應收帳款前九個月多壓了 <span class='num'>1.77 億美元</span>現金（收款天數由 <span class='num'>67 天</span>拉長至 <span class='num'>79 天</span>），公司僅推給「客戶付款時點」而未給具體解釋。</li>
+</ul>
+<div class='st-source'>出處：AKAM_2026-11-06_10-Q.pdf p8～p9、p17。</div>
+<h3 class='st-subhead'>2. 庫藏股回購極度低效，花 <span class='num'>6.16 億美元</span>買在高點幫員工擦屁股【結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>今年前九個月公司花大錢以均價 <span class='num'>123.19 美元</span>（含稅費 <span class='num'>123.44 美元</span>）買回庫藏股，結果九成被員工新發股票吃光，每淨消滅 1 股竟然花了 <span class='num'>971 美元</span>（含代繳稅更高達 <span class='num'>1,238 美元</span>），現在停買後股數準備反彈。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月公司動用 <span class='num'>6.157 億美元</span>現金（股東權益表含 <span class='num'>1%</span> 買回稅共 <span class='num'>6.170 億</span>）買回 <span class='num'>499.8 萬股</span>，買回均價比目前股價 <span class='num'>109.33 美元</span>還買貴了 <span class='num'>12.7%</span>～<span class='num'>12.9%</span>。</li>
+<li>但同期透過員工限制型股票、員工認股計畫與退休金配股，一共新發放出 <span class='num'>436.4 萬股</span>，導致期末流通股數只從年初的 <span class='num'>1.4471 億</span>股微幅降到 <span class='num'>1.4408 億</span>股，淨減少僅 <span class='num'>63.4 萬股</span>（<span class='num'>0.44%</span>）。</li>
+<li>換算每淨消滅 1 股的真實現金代價高達 <span class='num'>971.0 美元</span>；若計入同期替員工代繳股票稅的 <span class='num'>1.695 億美元</span>現金，每淨消滅 1 股更耗費 <span class='num'>1,238.3 美元</span>。第三季起公司為蓋 AI 機房已停止買回，11/2 流通股數已悄悄回升至 <span class='num'>1.4423 億</span>股，明年將轉為淨膨脹。</li>
+</ul>
+<div class='st-source'>出處：AKAM_2026-11-06_10-Q.pdf p9、p12、p29、p58。</div>
+<h3 class='st-subhead'>3. Non-GAAP 調整灌水幅度極大，且 GAAP 與調整後本益比差逾倍【結構性常態，但不可拿調整後倍數當便宜】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司最愛強調的調整後每股盈餘，足足比法定會計帳面獲利高出 1.3～<span class='num'>1.5 倍</span>，因為它把高達 <span class='num'>5.36 億美元</span>的常態營運成本（員工股票、資本化股票攤銷與連環併購攤銷）全踢了出去。</div></div>
+<ul class='main-list detail-block'>
+<li>第三季法定帳面（GAAP）每股盈餘僅 <span class='num'>0.77 美元</span>，調整後卻變成 <span class='num'>1.77 美元</span>（高出 <span class='num'>129.9%</span>）；前九個月 GAAP 為 <span class='num'>2.00 美元</span>，調整後為 <span class='num'>4.97 美元</span>（高出 <span class='num'>148.5%</span>）。</li>
+<li>前九個月踢掉的 <span class='num'>5.36 億美元</span>營業費用裡，高達 <span class='num'>4.53 億</span>（<span class='num'>84.6%</span>）是員工股票報酬（<span class='num'>4.07 億</span>）與資本化股票攤銷（<span class='num'>0.46 億</span>），另 <span class='num'>0.77 億</span>是連環併購產生的無形資產攤銷，這些全都是每年反覆發生的真實成本，並非一次性費用。</li>
+<li>換算扣員工股票（含資本化攤銷）後預估本益比為 <span class='num'>32.32 倍</span>，法定帳面近四季本益比高達 <span class='num'>42.54 倍</span>。</li>
+</ul>
+<div class='st-source'>出處：AKAM_2026-11-06_Q3財報新聞稿EX99.1.pdf p12～p13。</div>
+<h3 class='st-subhead'>4. 帳面稅率驟降與實付現金稅落差【中度警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>今年前九個月帳面有效稅率從去年 <span class='num'>26.4%</span> 驟降到 <span class='num'>16.0%</span>，主因靠的是股價上漲帶來的員工股票超額抵稅紅利，並非結構性減稅；一旦股價回落，這筆稅務紅利會立刻反轉成稅務負擔。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月帳面所得稅費用僅 <span class='num'>5,763 萬美元</span>（有效稅率 <span class='num'>16.0%</span>），對照 2025 全年實際掏出現金繳納的所得稅高達 <span class='num'>1.435 億美元</span>（多數繳給瑞士、以色列與其他海外稅局，帳上另有 <span class='num'>8,561 萬美元</span>未決稅務準備與 2,580 萬利息罰款準備）。</li>
+<li>季報附註明言，2025 年同期因為股價偏低產生股票抵稅「不足」，才讓當時稅率飆上 <span class='num'>26.4%</span>；若股價跌回 <span class='num'>80 美元</span>附近，低稅率紅利恐隨時消失。</li>
+</ul>
+<div class='st-source'>出處：AKAM_2026-11-06_10-Q.pdf p34；AKAM_2026-02-20_10-K.pdf p96。</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史崩盤對照：</strong>Akamai 在 2022 年解封與升息時全年股價跌 <span class='num'>28%</span>，2024 年因三次財測不如預期跌 <span class='num'>19%</span>，2025 年 2 月更因財測失利單日暴跌 <span class='num'>22%</span> 並一路下殺至 <span class='num'>12.12 倍</span>本益比；而今年 5 月創下 <span class='num'>165.45 美元</span>高點後，11 月初也曾跌到 <span class='num'>77.37 美元</span>（短短半年腰斬 <span class='num'>53.2%</span>）。</li>
+<li><strong class='leadin'>檢驗原報告最傷情境：</strong>原報告算出 66.30～<span class='num'>72.32 美元</span>（較現價跌 <span class='num'>33.9%</span>～<span class='num'>39.4%</span>，較高點累計跌 <span class='num'>56.3%</span>～<span class='num'>59.9%</span>），對「標準修正」已頗具警覺，但尚未涵蓋「Anthropic 大單嚴重遞延＋2028 年銀行槓桿違約被迫發股稀釋」的極端尾部風險。</li>
+<li>程式重算三層真實壓力情境（以未來十二個月分母 <span class='num'>6.54 美元</span>、現價 <span class='num'>109.33 美元</span>與 52 週高點 <span class='num'>165.45 美元</span>對照）：</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>1. 中度反轉（2027 財測偏弱＋資安題材退燒）：</strong><span class='num'>78.22 美元</span></h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>推導：</strong>2027 年獲利分母小幅下修 <span class='num'>8%</span> 至 <span class='num'>6.02 美元</span>（貼近原報告最傷分母 <span class='num'>6.03 美元</span>，反映上半年機房租金壓毛利與利息收入減少），倍數殺回保守折價 <span class='num'>13.0 倍</span>。</li>
+<li><strong class='leadin'>跌幅：</strong>較現價 <span class='num'>109.33 美元</span>跌 <span class='num'>28.5%</span>；較 52 週高點 <span class='num'>165.45 美元</span>累計跌 <span class='num'>52.7%</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>2027/2/18 公布的 2027 年調整後每股盈餘財測中點落在 6.30～<span class='num'>6.50 美元</span>偏弱區間，或第四季 AI 雲端營收略低於 <span class='num'>1.37 億美元</span>。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 標準循環修正（AI 雲端再度延誤＋高槓桿估值重估）：</strong><span class='num'>63.93 美元</span></h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>推導：</strong>獲利分母下修 <span class='num'>15%</span> 至 <span class='num'>5.56 美元</span>（反映 2027 年 AI 雲端目標跌破 <span class='num'>11 億美元</span>下緣，加上高折舊與高利息雙重夾殺），倍數殺破 2025 年底低谷至 <span class='num'>11.5 倍</span>（貼近高盛目標隱含倍數）。</li>
+<li><strong class='leadin'>跌幅：</strong>較現價 <span class='num'>109.33 美元</span>跌 <span class='num'>41.5%</span>；較 52 週高點 <span class='num'>165.45 美元</span>累計跌 <span class='num'>61.4%</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>2027 年調整後每股盈餘財測中點跌破 <span class='num'>6.30 美元</span>，且老本行送貨加速衰退、資安成長掉回中個位數。</li>
+</ul>
+<h3 class='st-subhead'>3. 戴維斯雙殺（Anthropic 延遲或減量＋2028 槓桿危機被迫發股，極端尾部風險）：<span class='num'>49.05 美元</span></h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>推導：</strong>獲利分母大砍 <span class='num'>25%</span> 至 <span class='num'>4.91 美元</span>（本業獲利停滯且被迫發股或高息再融資應對銀行 <span class='num'>3.75 倍</span>槓桿上限），倍數殺至高槓桿轉型受挫股的 <span class='num'>10.0 倍</span>。</li>
+<li><strong class='leadin'>跌幅：</strong>較現價 <span class='num'>109.33 美元</span>跌 <span class='num'>55.1%</span>；較 52 週高點 <span class='num'>165.45 美元</span>累計跌 <span class='num'>70.4%</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>Anthropic 大單交貨嚴重卡關導致 2027 下半年營收大幅落空，信評再遭降級或銀行拒絕二次放寬槓桿上限，公司被迫折價增發新股救火。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1. 現在買不買（賠率與倉位態度）：</strong></h3>
+<ul class='main-list detail-block'>
+<li>在現價 <span class='num'>109.33 美元</span>看，往過熱賣出區（115.00～<span class='num'>125.00 美元</span>）上漲空間僅 <span class='num'>+5.2%</span>～<span class='num'>+14.3%</span>，但往中度反轉（<span class='num'>78.22 美元</span>）卻要承擔 <span class='num'>-28.5%</span> 的下跌空間，賠率不到 0.5 比 1，加上現價是近一個月在獲利預估完全沒上調下靠題材急漲四成而來，直接追買風險過高。</li>
+<li><strong class='leadin'>操作態度：</strong>【等正常回檔小試】。不追價，耐心等市場消化資安／後量子加密題材與波動，股價拉回至 80.00～<span class='num'>88.00 美元</span>再分批小額進場。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 壓測後的雙軌進場區（嚴守：</strong>恐慌加碼 ＜ 壓測試單 ≦ 壓測中樞 91.56 ＜ 過熱賣）：</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>軌道一：</strong>可觸及的試單區【80.00 ～ <span class='num'>88.00 美元</span>】</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>白話推導：</strong>對應 12.2 ～ <span class='num'>13.5 倍</span>預估本益比，剛好落在「原報告便宜線 <span class='num'>79.27 美元</span>之上、壓測中樞 <span class='num'>91.56 美元</span>之下」，並且直接對齊 11/13 執行長真金白銀抄底價 <span class='num'>85.08 美元</span>與三週前 11/20 收盤價 <span class='num'>85.11 美元</span>。</p>
+<p class='lead-para'><strong class='leadin'>落差說明與防踏空出口：</strong>試單區上緣 <span class='num'>88.00 美元</span>距現價回檔 <span class='num'>19.5%</span>（超過 <span class='num'>15%</span>），主因是現價近兩週因資安與後量子加密題材及券商升評急噴 <span class='num'>20.6%</span>，本身已比壓測中樞貴 <span class='num'>19.4%</span>。若股價一路不回頭，只要 2027/2/18 第四季財報同時達標「第四季 AI 雲端營收 ≥ <span class='num'>1.37 億美元</span>」且「2027 年調整後每股盈餘財測中點 ≥ <span class='num'>7.30 美元</span>」，屆時分母與壓測中樞將自然上移至 95～<span class='num'>100 美元</span>以上，再順勢調高試單區，不必在財報前盲目追高。</p>
+<p class='lead-para'><strong class='leadin'>建議倉位與控風險：</strong>進場目標倉位的 1/4 ～ 1/3，嚴守下方早期先跑紅線控管風險。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>軌道二：</strong>極端恐慌／敢加碼區【65.00 ～ <span class='num'>73.00 美元</span>】</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>白話推導：</strong>對應 9.9 ～ <span class='num'>11.2 倍</span>預估本益比，貼近高盛空頭目標價 <span class='num'>73 美元</span>與標準循環修正價 <span class='num'>63.93 美元</span>（距現價跌 <span class='num'>33.2%</span> ～ <span class='num'>40.5%</span>、距 52 週高點跌 <span class='num'>55.9%</span> ～ <span class='num'>60.7%</span>）。這是大盤恐慌或財報短線錯殺時的「撿屍加碼備案」，不一定等得到，絕不當成首次進場前提。</p>
+<h3 class='st-subhead'><strong class='leadin'>3. 兩種賣出時機：</strong></h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賺錢賣（過熱分批出場區）：</strong>【115.00 ～ <span class='num'>125.00 美元</span>】</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>白話推導：</strong>對應 17.6 ～ <span class='num'>19.1 倍</span>預估本益比，貼近 2023 年底轉型高點 <span class='num'>18.0 倍</span>、原報告過熱線 <span class='num'>117.72 美元</span>與華爾街目標價中位數 <span class='num'>122.50 美元</span>（距現價僅 <span class='num'>+5.2%</span> ～ <span class='num'>+14.3%</span>）。在 2028 年 AI 雲端獲利真正入帳前，股價只要衝進 <span class='num'>18 倍</span>以上且觸及 2028/2031 可轉債與 Anthropic 認股權證（<span class='num'>111.33 美元</span>）稀釋區，建議分批獲利了結。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>認錯／避險賣（早期先跑紅線，中紅線就先減碼或走人，不等股價跌爛）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 【2027-02-18 估｜第四季財報與 2027 年財測】：</strong>2027 年調整後每股盈餘財測中點低於 <span class='num'>6.30 美元</span>，或 2027 年 AI 雲端（CIS）營收目標下修至低於 <span class='num'>11 億美元</span>（代表 Anthropic 等大單再度延誤，直接威脅 2028 年銀行槓桿上限）。</li>
+<li><strong class='leadin'>2. 【2027-02-18 估｜第四季 AI 雲端交貨驗收】：</strong>第四季 CIS 營收低於 <span class='num'>1.37 億美元</span>（未達全年成長 <span class='num'>40%</span> 下限），或第四季調整後每股盈餘低於 <span class='num'>1.50 美元</span>、調整後營業利益率跌破 <span class='num'>24%</span>。</li>
+<li><strong class='leadin'>3. 【2027-02 10-K｜資產負債表與收款警訊】：</strong>12/31 應收帳款收款天數高於 <span class='num'>79 天</span>且無法用預開帳單合理解釋，或 2027 年資本支出指引大幅超出預期並暗示須再發債／增發新股。</li>
+<li><strong class='leadin'>4. 【2027 Q1～Q2｜銀行槓桿與客戶動態】：</strong>Anthropic 第一份年報（預計 2027-03-31 前）顯示算力支出縮減或延後，或標普／穆迪再度調降信用評等（穆迪若跌破 Baa3 將淪為雙垃圾級）。</li>
+</ul>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_AKAM_qa_v2';
+  const TOTAL_QA = 31;
+  const TICKER = 'AKAM';
+  const VAL_META = {"current": 109.33, "cheap": 79.27, "mid": 99.25, "hot": 117.72, "label": "合理偏貴", "note": "中樞採 2022–2025 年底 15.18x 中位數（剔除 2021 熱潮年）；扣員工股票報酬後為 32.32x", "scenarios": [{"name": "最傷情境（2027 EPS 下修 + 殺倍數 11–12x）", "price": "$66.30–$72.32", "diff": "-33.9% ～ -39.4%", "tone": "red"}, {"name": "回歸合理中樞（15.18x）", "price": "$99.25", "diff": "-9.2%", "tone": "blue"}, {"name": "最好情境（2027 指引 ≥$7.30 + 18.0x）", "price": "$122.59", "diff": "+12.1%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 109.33, "panic_low": 65, "panic_high": 73, "entry_low": 80, "entry_high": 88, "mid": 91.56, "sell_low": 115, "sell_high": 125};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  async function syncLivePrice() {
+    try {
+      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const info = data.prices && data.prices[TICKER];
+      if (!info || typeof info.price !== 'number') return;
+      const p = info.price;
+      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+      // Update Valuation Ruler
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const lowB = VAL_META.cheap * 0.82;
+        const highB = VAL_META.hot * 1.18;
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const pin = document.getElementById('valCurPin');
+        const pinTag = document.getElementById('valCurPinTag');
+        const priceEl = document.getElementById('valCurPrice');
+        const dateNote = document.getElementById('valDateNote');
+        const chgEl = document.getElementById('valChgBadge');
+        if (pin) pin.style.left = pct.toFixed(1) + '%';
+        if (pinTag) pinTag.textContent = '現價 $' + p.toFixed(2);
+        if (priceEl) priceEl.textContent = '$' + p.toFixed(2);
+        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 $${VAL_META.current.toFixed(2)}`;
+        if (chgEl && chg !== null) {
+          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+        }
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = z.label;
+            el.className = 'badge tone-' + z.tone;
+          }
+        });
+      }
+
+      // Update Stress Test Ruler
+      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+        const stPin = document.getElementById('stCurPin');
+        const stTag = document.getElementById('stCurPinTag');
+        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+        if (stTag) stTag.textContent = '現價 $' + p.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+</script>
+</body>
+</html>
