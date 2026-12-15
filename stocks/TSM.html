@@ -1,0 +1,2465 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>TSM 投資研究閱讀儀表板｜Taiwan Semiconductor Manufacturing Company Limited</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .radar-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+  .radar-meta { font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px; }
+  .radar-list { display: flex; flex-direction: column; gap: 12px; }
+  .radar-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .radar-card.is-digest { opacity: 0.88; border-style: dashed; }
+  .radar-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 12px; }
+  .r-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 11.5px; }
+  .r-chip.kind-news { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
+  .r-chip.kind-sec { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+  .r-chip.dir-bull { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .r-chip.dir-bear { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.3); }
+  .r-chip.dir-watch { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .r-chip.dir-neu { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .r-tag { color: var(--text-muted); font-size: 12px; }
+  .r-time { margin-left: auto; color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .radar-title { font-size: 16px; font-weight: 700; color: var(--text-bright); line-height: 1.45; margin-bottom: 4px; }
+  .radar-en { font-size: 12.5px; color: var(--text-muted); line-height: 1.45; margin-bottom: 8px; }
+  .radar-summary { font-size: 14px; color: var(--text); line-height: 1.7; background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px 13px; margin-top: 8px; white-space: pre-wrap; }
+  .radar-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--text-muted); }
+  .radar-link { color: var(--accent); text-decoration: none; font-weight: 700; }
+  .radar-link:hover { text-decoration: underline; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+<link rel="stylesheet" href="../assets/reader-tools.css?v=1" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="2454.html" >2454 — 聯發科 (MediaTek)</option><option value="AEHR.html" >AEHR — Aehr Test Systems</option><option value="AKAM.html" >AKAM — Akamai Technologies, Inc.</option><option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMD.html" >AMD — Advanced Micro Devices, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="AMZN.html" >AMZN — Amazon.com, Inc.</option><option value="APP.html" >APP — AppLovin Corporation</option><option value="ARM.html" >ARM — Arm Holdings plc</option><option value="ASX.html" >ASX — ASE Technology Holding Co., Ltd.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="CIEN.html" >CIEN — Ciena Corporation</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ELMT.html" >ELMT — The Elmet Group</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="GOOG.html" >GOOG — Alphabet Inc.</option><option value="IFNNY.html" >IFNNY — Infineon Technologies AG</option><option value="IOT.html" >IOT — Samsara Inc.</option><option value="KLAC.html" >KLAC — KLA Corporation</option><option value="LITE.html" >LITE — Lumentum Holdings Inc.</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MRVL.html" >MRVL — Marvell Technology, Inc.</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="MTSI.html" >MTSI — MACOM Technology Solutions</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="ONTO.html" >ONTO — Onto Innovation Inc.</option><option value="OUST.html" >OUST — Ouster, Inc.</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="RKLB.html" >RKLB — Rocket Lab Corporation</option><option value="RSKD.html" >RSKD — Riskified Ltd.</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SMTC.html" >SMTC — Semtech Corporation</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" >SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TSM.html" selected>TSM — Taiwan Semiconductor Manufacturing Company Limited</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="VSH.html" >VSH — Vishay Intertechnology, Inc.</option><option value="WMT.html" >WMT — Walmart Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">TSM</span>
+        <span class="co-name">Taiwan Semiconductor Manufacturing Company Limited</span>
+        <span class="badge tone-green" id="hdrZoneBadge">便宜區</span>
+        <span class="co-sub">全球先進晶圓代工與 AI 晶片製造龍頭（市占 74.0%）｜2026-12-16</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" onclick="syncLivePrice(true)" id="refreshPriceBtn">🔄 即時報價</button>
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openNotes()" id="notesTopBtn" title="開啟螢光筆與閱讀筆記">📝 筆記 (<span id="notesTopCount">0</span>)</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openSettings()" id="rtSettingsTopBtn" title="設定 Claude API 與平板同步">⚙️ AI/同步</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (13)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (35)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button><button class="tab-btn" id="radarTabBtn" data-tab="radar" onclick="switchTab('radar')">📡 雷達動態</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">基準股價（12/15 盤中）</div>
+          <div class="kpi-val">$319.10</div>
+          <div class="kpi-sub">市值約 $1.66 兆｜距 10/5 高點 $485.80 回檔 34.3%（ADR 溢價約 4.2%）</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">$467.2 億</div>
+          <div class="kpi-sub">美元年增 41.2%（台幣 NT$1.49 兆 +50.9%）｜HPC 占 68%</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">帳面毛利率 / 營益率</div>
+          <div class="kpi-val">66.4% / 58.7%</div>
+          <div class="kpi-sub">Q3 較 Q2 降 1.3 個百分點｜Q4 毛利率財測 65%–67%</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">2026 前三季自由現金流</div>
+          <div class="kpi-val">NT$1.11 兆</div>
+          <div class="kpi-sub">年增 75.4%｜扣暫收款與未付設備款後乾淨 FCF 為 NT$8,147 億</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">淨現金（2026/9/30）</div>
+          <div class="kpi-val">NT$2.99 兆</div>
+          <div class="kpi-sub">現金與有價證券 NT$4.02 兆｜客戶預付暫收款 NT$3,595 億（+89.3%）</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">14.11 倍</div>
+          <div class="kpi-sub">分母每 ADR 預估 EPS $22.61｜十個年底裡僅高於 2022 年底</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$319.10</span>
+            <span class="badge tone-amber" id="valZoneBadge">便宜區</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $319.10</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $384.04</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$449.60</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $520.03</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:2.0%">
+          <div class="pin-tag" id="valCurPinTag">現價 $319.10</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:23.1%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:45.5%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:31.3%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:23.1%">$384.04</div>
+        <div class="ruler-tick mid-tick" style="left:45.1%">▲ 中樞 $449.60</div>
+        <div class="ruler-tick" style="left:68.7%">$520.03</div>
+      </div>
+      <div class='val-note'>中樞採近十年年底中位數 19.89 倍（分母未來 12 月預估每 ADR EPS $22.61）；若未來四季獲利打七五折至 $16.96，中樞降至 $337.20（現價轉為合理偏便宜）</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (12.67x)</div>
+              <div class="sc-price">$264.36</div>
+              <div class="sc-diff">-17.2%</div>
+            </div>
+            
+            <div class="sc-item tone-amber">
+              <div class="sc-name">獲利打七五折中樞</div>
+              <div class="sc-price">$337.20</div>
+              <div class="sc-diff">+5.7%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (19.89x)</div>
+              <div class="sc-price">$449.60</div>
+              <div class="sc-diff">+40.9%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$560.00</div>
+              <div class="sc-diff">+75.5%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (24.28x)</div>
+              <div class="sc-price">$591.34</div>
+              <div class="sc-diff">+85.3%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-green">操作態度</span>
+            <strong class="st-verdict-text">現價可小額分批試單（嚴守紅線）｜已自高點回檔 34.3%、本益比 14.1 倍具賠率，於 $290–$320 分批建 1/4–1/3 倉，留現金應對 1/14 法說會與極端恐慌區</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-15 盤中 $319.10（台股 2330 收 NT$2,000）｜已自 10/5 高點 $485.80 回檔 34.3%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$230–260</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$290–320</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$407.00</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$465–510+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:34.5%">
+          <div class="pin-tag" id="stCurPinTag">現價 $319.10</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:8.2%"></div>
+          <div class="r-zone r-panic" style="width:8.9%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:8.9%"></div>
+          <div class="r-zone r-cheap" style="width:8.9%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:42.9%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:22.4%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:12.6%">$230–260</div>
+        <div class="ruler-tick green-tick" style="left:30.3%">$290–320</div>
+        <div class="ruler-tick mid-tick" style="left:60.5%">▲ 中樞 $407.00</div>
+        <div class="ruler-tick red-tick" style="left:77.6%">$465+</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$230.00 – $260.00</div>
+          <div class="az-sub">10.2–11.5x（台股約 NT$1,440–1,630）｜覆蓋標準循環修正的撿屍備案</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$290.00 – $320.00</div>
+          <div class="az-sub">12.8–14.2x（台股約 NT$1,820–2,005）｜分 2–3 批建 1/4–1/3 倉，嚴守紅線</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$407.00</div>
+          <div class="az-sub">18.0x（台股約 NT$2,550｜現價 +27.5%）｜剔除疫情熱潮與高 ADR 溢價（較原中樞下修 9.5%）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$465.00 – $510.00</div>
+          <div class="az-sub">20.6–22.6x（台股約 NT$2,915–3,195｜現價 +45.7%～+59.8%）｜逼近前高壓力區分批獲利</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉 (13.5x)</span>
+          <strong class="mono">$274.71</strong>
+          <span class="crash-diff">現價 -13.9%（高點 -43.5%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正 (12.67x)</span>
+          <strong class="mono">$229.17</strong>
+          <span class="crash-diff">現價 -28.2%（高點 -52.8%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺 (11.0x)</span>
+          <strong class="mono">$169.12</strong>
+          <span class="crash-diff">現價 -47.0%（高點 -65.2%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>前三季高達 NT$1.37 兆新設備剛轉入 5 年折舊（機器設備淨額 9 個月暴增 <span class='num'>61.4%</span> 至 NT$2.32 兆），另有 NT$1.16 兆在建工程排隊，Q3 新增營收邊際毛利率已驟降至 <span class='num'>59.0%</span>。</li><li>前三季實收 NT$<span class='num'>1,676 億</span>政府補助（美廠投資抵減升至 <span class='num'>35%</span>），會計上直接沖減資產成本壓低折舊、墊高毛利；若美國政治或稅法生變將抽走毛利保護傘。</li><li>在製品存貨暴增 <span class='num'>75.7%</span> 至 NT$<span class='num'>3,220 億</span>（占總存貨 <span class='num'>75.3%</span>）且背負 NT$1.53 兆不可取消採購承諾；帳面自由現金流含約 <span class='num'>26.7%</span> 客戶預付與未付設備款水分，新季配息 9 元將吃掉 <span class='num'>76.7%</span> 乾淨自由現金流。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>全球晶圓代工市占達 <span class='num'>74.0%</span>（約第二名三星 <span class='num'>13.7 倍</span>），三星與英特爾代工部門皆處於虧損，短期難以用低價搶單。</li><li>AI 需求仍遠大於產能：Q3 高效能運算營收年增 <span class='num'>81.5%</span>（占 <span class='num'>68%</span>）、11 月單月營收年增 <span class='num'>63.5%</span>，客戶為搶產能先付暫收款飆升至 NT$<span class='num'>3,595 億</span>（較去年底增 <span class='num'>89.3%</span>）。</li><li>2 奈米 2027 年產能倍增且醞釀調漲晶圓與 CoWoS 報價；財務體質極佳，手握 NT$2.99 兆淨現金、股票報酬費用占營收不到 <span class='num'>0.01%</span>。</li><li>股價自 10/5 高點 <span class='num'>$485.80</span> 回檔 <span class='num'>34.3%</span> 後，未來 12 月預估本益比僅 <span class='num'>14.11 倍</span>（ADR 溢價亦縮至約 <span class='num'>4.2%</span>），照中樞倍數反推，只要獲利不比 2026 年衰退超過 <span class='num'>8.3%</span> 即站得住。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>美國政策連環夾擊：11/19 中國新規導致部分 16 奈米以下訂單暫停（中國占 Q3 營收 <span class='num'>5.45%</span>）；12/15 背面供電新規更把 A16 製程關鍵設計軟體出口台灣改為逐案審查（日韓可簡化），另有 232 第二階段關稅懸而未決。</li><li>大客戶高度集中與外溢風險：前十大客戶占營收 <span class='num'>78%</span>，最大客戶（媒體指輝達，2026 年估占 <span class='num'>22%</span>）近期接連爆發執行長辭職回任、財報內控重大缺失與美國多部門聯合調查。</li><li>毛利率過高點且折舊壓力暴增：Q3 毛利率由 Q2 的 <span class='num'>67.7%</span> 降至 <span class='num'>66.4%</span>（新增營收邊際毛利率驟降至 <span class='num'>59.0%</span>），海外廠未來數年將稀釋毛利率 <span class='num'>3%</span>–<span class='num'>4%</span>，2026 年資本支出高達 <span class='num'>$600</span>–<span class='num'>640 億</span>。</li><li>大客戶刻意培養第二供應商：三星拿下 Tesla <span class='num'>$165.44 億</span>八年長約（AI6），英特爾 18A 背面供電早半年至一年量產並簽下首個外部客戶與微軟封裝單、拿下 Terafab 14A 授權。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-17</div><div class="tl-event">美國商務部長出席國會聽證，觀察 232 條款第二階段擴大半導體關稅是否有新進展</div></div><div class="tl-item"><div class="tl-date">2027-01-08</div><div class="tl-event">公布 2026 年 12 月營收（須達 NT$5,587 億以上才守住 Q4 財測下限 $523 億）</div></div><div class="tl-item"><div class="tl-date">2027-01-14（估）</div><div class="tl-event">2026 年第四季法說會：公布 2027 年美元營收成長目標（低於 25% 觸發最傷情境、40% 以上最好）、資本支出預算、A16 進度與 Q1 毛利率財測</div></div><div class="tl-item"><div class="tl-date">2027-01-19</div><div class="tl-event">美國商務部中國先進晶片代工新規（11/19 生效）公開意見徵詢截止</div></div><div class="tl-item"><div class="tl-date">2027-01-21～28（估）</div><div class="tl-event">主要對手財報週：英特爾（1/21 估，追蹤 18A-P 客戶與 14A 決策）、聯電（1/27 估）、三星（1/28 估，追蹤代工虧損與 2027 資本支出）</div></div><div class="tl-item"><div class="tl-date">2027-02-16</div><div class="tl-event">美國商務部背面供電（A16 關鍵）EDA 設計軟體出口台灣新規意見徵詢截止；同月下旬大客戶輝達公布財報</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>台積電生意在歷史最好的位置，股價卻從 10 月高點跌了約三成四，原因多在公司外面。三件事最要緊：第一，AI 需求還比產能大，11 月營收年增 <span class='num'>63.5%</span>，是好事。第二，最大客戶（媒體說是輝達）執行長辭職又回任，又被美國調查，是壞事。第三，美國收緊替中國客戶做先進晶片，中國約占營收 <span class='num'>5%</span>，是小壞事。第四階段算合理價時，客戶集中和政治風險要打折，算出的價格不宜偏高。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>台積電（TSM）對三星電子（005930，韓國掛牌）4 勝 2 平，對英特爾（INTC）6 勝。三家搶的是 AI 和高階手機晶片的最先進製程代工。三件事：第一，研調機構 TrendForce 算第三季代工營收，台積電年增 <span class='num'>41.3%</span>，三星代工只長 <span class='num'>7.8%</span>，對台積電是好事。第二，兩家對手的代工都在虧錢，對台積電也是好事。第三，相對的壞事是大客戶開始養第二家：Tesla 把 <span class='num'>165.44 億美元</span>長約給三星，英特爾也簽下第一個外部先進製程客戶。第四階段（算合理價）可以給比對手高的倍數（股價是每年賺的錢的幾倍），但台積電已拿下全球代工營收 <span class='num'>74.0%</span>，不該假設還會一路往上。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>台積電第三季考得好，股價卻比財報前跌了約兩成六，跌幅和整個晶片股差不多。三件事：10、11 月營收跟得上財測，分析師調高 2027 年獲利預估約 <span class='num'>7%</span>，是好事；毛利率照財測中間值看已過高點，第四季利潤率有一部分靠新台幣變弱，是小壞事；美國接連出兩道新規定，公司沒算影響，是壞事。下一步（第四階段）算合理價時，獲利可以往上，倍數要為政策風險打折，合理價偏低一點。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>台積電 ADR 現在的股價，是未來一年預估獲利的 <span class='num'>14.11 倍</span>，十個年底裡只有 2022 年底比現在便宜，落在便宜區。三區：低於 <span class='num'>384.04 美元</span>便宜、中樞 449.60、520.03 以上過熱，現價 319.10 在便宜區。中樞照台積電自己十年的倍數中位數給，不在上面多加。撐住獲利預估的是 AI 需求還比產能大（11 月營收年增 <span class='num'>63.5%</span>）；讓中樞不往上加的是美國收緊中國訂單和背面供電兩道新規定、最大客戶（媒體說是輝達）的風波、毛利率過了高點。未來一年獲利預估若打七五折，現價就只是合理偏便宜：便宜的前提，是分析師的預估站得住。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">另外查的兩件</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>TSM 快速看懂　第1階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：TSM_快速看懂_第1階段_2026-12-16.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-16 台灣時間，股價用 2026-12-15 美東上午 11:11 盤中 ADR 320.48 美元；ADR 溢價用 2026-12-14 三樣收盤：ADR 323.20 美元、台股 2,050 元、1 美元兌 33.040 元）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>台積電生意在歷史最好的位置，股價卻從 10 月高點跌了約三成四，原因多在公司外面。三件事最要緊：第一，AI 需求還比產能大，11 月營收年增 <span class='num'>63.5%</span>，是好事。第二，最大客戶（媒體說是輝達）執行長辭職又回任，又被美國調查，是壞事。第三，美國收緊替中國客戶做先進晶片，中國約占營收 <span class='num'>5%</span>，是小壞事。第四階段算合理價時，客戶集中和政治風險要打折，算出的價格不宜偏高。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>台灣積體電路製造（台積電，美國代號 TSM）1987 年由台灣政府和民間投資人合資成立，從一開始就是「專業晶圓代工廠」：自己不設計、不賣自有品牌晶片，專門替別人把設計好的晶片做出來。它像一間不開餐廳、只做菜的頂級中央廚房：輝達、Apple 這些「餐廳」自己寫食譜，台積電照食譜做出最難做的菜，而且不會轉頭開店跟客人搶生意。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>從半個手機工廠變成 AI 工廠：</strong>2023 年手機晶片還占營收 <span class='num'>38%</span>，高效能運算占 <span class='num'>43%</span>，兩邊差不多。高效能運算（HPC）主要是 AI 加速晶片和伺服器處理器。AI 熱潮之後，高效能運算 2025 年占 <span class='num'>58%</span>，2026 年第三季占 <span class='num'>68%</span>，手機掉到 <span class='num'>21%</span>。這個轉折不是換人推動的，是客戶要買的東西變了；董事長兼執行長魏哲家 2018 年 6 月起當執行長，2024 年 6 月再兼董事長。</li>
+<li><strong class='leadin'>最近的轉折在股價，不在財報：</strong>美國掛牌的是 ADR（美國存託憑證，在美國交易、代表台股的憑證），一單位 ADR 等於五股台股。ADR 2026 年 10 月 5 日收盤 <span class='num'>485.80 美元</span>是一年來最高；12 月 15 日美東上午 11:11 盤中 <span class='num'>320.48 美元</span>，跌了約 <span class='num'>34%</span>。同一段時間公司的數字還在變好：第三季營收年增 <span class='num'>50.9%</span>，11 月營收 <span class='num'>5,619.07 億</span>元（新台幣，下面沒特別寫都是新台幣），年增 <span class='num'>63.5%</span>。這兩個成長率有一部分來自新台幣變弱，用美元算會低一些（細節見第 1 題）。</li>
+<li><strong class='leadin'>跌掉的三成四，多半是公司外面的事：</strong>最大的三件是美國 11/19 起收緊對中國的晶片代工規定、輝達執行長黃仁勳 11/12 辭職又在 11/23 回任、輝達 12/9 在季報說自己被美國調查。輝達是台積電最大客戶這件事，公司沒證實，是媒體普遍的說法。三件事的細節和對營收的影響在第 5 題。</li>
+<li><strong class='leadin'>十月以來六個單日漲跌超過 <span class='num'>5%</span> 的日子：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>10/30 跌 <span class='num'>5.95%</span>：</strong>英特爾公布的財測太差，當天整個晶片股一起重挫。</li>
+<li><strong class='leadin'>11/5 跌 <span class='num'>10.78%</span>：</strong>整個晶片股和那斯達克同天大跌，市場在消化美國期中選舉民主黨拿下國會，和高通的財測警告。</li>
+<li><strong class='leadin'>11/6 漲 <span class='num'>6.33%</span>：</strong>台灣主管機關限制放空、討論設穩定基金，晶片股一起反彈。</li>
+<li><strong class='leadin'>11/16 跌 <span class='num'>6.34%</span>：</strong>美國公布新的出口管制規定，直接點名晶圓代工廠，加上黃仁勳辭職後，市場擔心輝達經營不穩、訂單延後。</li>
+<li><strong class='leadin'>11/20 跌 <span class='num'>9.48%</span>：</strong>新規定 11/19 生效，路透報導台積電暫停部分中國客戶的先進訂單；同一週台股跌 <span class='num'>17.5%</span>，是 1991 年以來最慘的一週。</li>
+<li><strong class='leadin'>11/23 漲 <span class='num'>14.08%</span>：</strong>輝達董事會讓黃仁勳回任執行長；隔天台股大漲 <span class='num'>8.99%</span>，台積電漲停。</li>
+</ul>
+</ul>
+<p class='body-para'>這幾天的漲跌都跟著輝達、美國政策和整個晶片股走，不是台積電自己的財報出問題。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>股價時點和市值：</strong>用 2026-09-30 的股數算，ADR <span class='num'>320.48 美元</span>時，台積電市值約 1.66 兆美元（用 ADR 價格算）。12 月 14 日台股收 2,050 元，換成一單位 ADR 約值 <span class='num'>310.23 美元</span>；同一天 ADR 收 <span class='num'>323.20 美元</span>，ADR 比台股貴約 <span class='num'>4.2%</span>（溢價）。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>台積電現在就是一檔 AI 股，第三季營收 <span class='num'>68%</span> 來自高效能運算，這塊一年長了八成，股價會跟著 AI 投資的景氣走。</div></div>
+<p class='lead-para'>台積電賺的是「做一片晶圓收一次錢」。晶圓是圓形的矽片，一片上面可以切出幾百顆晶片；越先進、越難做的晶圓，單價越高。第三季營收 1.49 兆元，年增 <span class='num'>50.9%</span>。換成美元是 <span class='num'>467.2 億美元</span>，年增 <span class='num'>41.2%</span>。兩個成長率差了快十個百分點，是因為新台幣變弱：第三季平均 <span class='num'>1 美元</span>兌 31.98 元，一年前是 29.91 元。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>AI 主菜高效能運算：</strong>第三季 1.01 兆元，占 <span class='num'>68%</span>。季增 <span class='num'>22%</span>，年增 <span class='num'>81.5%</span>。2025 全年 2.19 兆元，占 <span class='num'>58%</span>。這裡面是 AI 加速晶片（專門跑 AI 運算的晶片，例如輝達的 GPU）和伺服器處理器；公司不點名客戶。公司說 AI 加速晶片營收 2024 到 2029 年每年平均要長五成五到將近六成；魏哲家在 2026-10-15 法說會說「可能更高」。</li>
+<li><strong class='leadin'>老本行手機，退到第二：</strong>第三季 <span class='num'>3,124 億</span>元，占 <span class='num'>21%</span>，季增 <span class='num'>10%</span>。2025 全年 1.11 兆元，占 <span class='num'>29%</span>。iPhone 的處理器就在這一塊（媒體普遍說第二大客戶是 Apple，公司沒證實）。魏哲家在法說會提醒，零件漲價讓消費性和價格敏感的產品需求變差，這塊短期長不快。</li>
+<li><strong class='leadin'>三個小口袋，消費電子落後：</strong>物聯網和車用各占 <span class='num'>4%</span>，季增 <span class='num'>5%</span> 和 <span class='num'>23%</span>。數位消費電子（電視、遊戲機這類）只占 <span class='num'>1%</span>，季減 <span class='num'>12%</span>，是唯一往下的平台。</li>
+<li><strong class='leadin'>北美客戶占八成，中國剩 <span class='num'>5%</span>：</strong>第三季北美客戶占 <span class='num'>79%</span>，一年前是 <span class='num'>76%</span>。中國客戶只占 <span class='num'>5%</span>，一年前是 <span class='num'>8%</span>。中國占比一路縮，和美國出口管制越來越緊有關；11 月的新規定還會再壓一次（細節見第 5 題）。</li>
+<li><strong class='leadin'>越小的製程越賺：</strong>製程的「奈米」數字越小，代表電晶體越小、越先進。第三季 7 奈米以下的先進製程占晶圓營收 <span class='num'>79%</span>。3 奈米占 <span class='num'>33%</span>；最新的 2 奈米從上一季的 <span class='num'>3%</span> 跳到 <span class='num'>8%</span>。</li>
+<li><strong class='leadin'>晶圓以外的收入翻倍，但沒拆開：</strong>財報把晶圓以外的收入放在「其他」，第三季 <span class='num'>2,745 億</span>元，年增 <span class='num'>112.8%</span>；同期晶圓收入只年增 <span class='num'>41.7%</span>。「其他」占營收的比例從一年前 <span class='num'>13.0%</span> 升到 <span class='num'>18.4%</span>。這塊包括先進封裝，例如 CoWoS（台積電的先進封裝技術，把 GPU 和高頻寬記憶體封在同一塊底板上的技術，AI 晶片幾乎都要用），但公司沒揭露封裝占多少、毛利多少。</li>
+<li><strong class='leadin'>沒有按月固定收的保底收入：</strong>代工是一張訂單做一批貨，沒有像軟體那樣按月按年固定收的錢，公司也沒拆這種收入。景氣一差就沒有保底，第 4 題的上一輪谷底會看到後果。比較接近「預收」的是客戶為了保留產能先付的錢，第 2 題會寫清楚是多少（細節見第 2 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>台積電是全世界晶片設計公司共用的「中央廚房」，議價的是它；但上游機台在漲價，下游的大客戶又只有幾家。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游是少數幾家設備和材料商：</strong>最關鍵的是荷蘭 ASML（荷蘭的晶片設備大廠）的 EUV 曝光機（用極紫外光把電路「印」到晶圓上的機器）。台積電在 2026-10-15 法說會說，ASML 下一代、能印出更細電路的 High NA EUV（新一代 EUV 機台）打算 2030 年左右才用。20-F（外國公司交給美國證管會的年報）寫明部分原料只有單一供應商。財務長黃仁昭在法說會也說，機台、材料、人工都在漲價。</li>
+<li><strong class='leadin'>下游是全世界最會設計晶片的公司：</strong>2025 年台積電服務 534 家客戶、做了 12,682 種產品，但錢集中在少數幾家。前十大客戶占 2025 年營收 <span class='num'>78%</span>。最大客戶占 <span class='num'>19%</span>，約 <span class='num'>7,270 億</span>元；第二大占 <span class='num'>17%</span>。媒體普遍說最大是輝達、第二是 Apple，公司都沒證實。摩根大通（JPMorgan）估輝達占台積電 2026 年營收約 <span class='num'>22%</span>。</li>
+<li><strong class='leadin'>中央廚房，不開店搶客人：</strong>20-F 寫台積電從成立就是專業代工廠，主要拿來和對手競爭的是製程技術、生產品質和「客戶信任」。三星和英特爾也接代工，但它們自己也設計、賣晶片，客戶等於要把最機密的設計交給同時在賣晶片的公司。台積電不賣自有品牌晶片，這是它最基本的信任優勢。</li>
+<li><strong class='leadin'>客戶排隊還先付錢：</strong>資產負債表上的「暫收款」是客戶為了保留台積電產能先付的錢，等條件達成再退還或抵貨款（2026 年第三季財報附註原文）。2026 年 9 月底 <span class='num'>3,595 億</span>元，比 2025 年底的 <span class='num'>1,899 億</span>元多了 <span class='num'>89.3%</span>。魏哲家也說，台積電不准客戶把分到的產能轉租或拍賣。</li>
+<li><strong class='leadin'>產業鏈的意思：</strong>客戶先付錢、不准轉賣產能，代表在這條鏈上說話大聲的是台積電。但上游機台漲價、下游客戶集中，兩頭各吃掉一部分好處。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>七成四的代工市占和一年漲兩成的晶圓單價，是有數字的護城河；毛利率剛從高點往下，原因是新製程和海外廠，不是被對手搶走生意。</div></div>
+<p class='lead-para'>對手照戰場挑。AI 和手機用的先進製程，對手是三星的晶圓代工部門和英特爾的代工部門（Intel Foundry），兩家都是一邊替人代工、一邊賣自己的晶片。成熟製程（16 奈米和更大的製程，第三季約占台積電晶圓營收兩成），對手是中國的中芯國際和台灣的聯電。英特爾同時也是台積電的客戶：英特爾 Lunar Lake（英特爾 2024 年推出的筆電處理器）的運算晶片由台積電代工，英特爾 2024 年 9 月發表時公開說過。對手的營收、利潤和擴產細節，留到第二階段比。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>七成四市占，是有數字的護城河：</strong>研調機構 TrendForce 統計 2026 年第三季全球代工營收，台積電占 <span class='num'>74.0%</span>，約 <span class='num'>467.04 億美元</span>，上一季是 <span class='num'>72.5%</span>。第二名三星只算代工部門，占 <span class='num'>5.4%</span>，約 <span class='num'>34.31 億美元</span>。第三名中芯占 <span class='num'>5.1%</span>，約 <span class='num'>31.90 億美元</span>。用市占算，<span class='num'>74.0%</span> 除以 <span class='num'>5.4%</span>，台積電一家約是第二名的 <span class='num'>13.7 倍</span>。差距主要來自先進製程：台積電第三季晶圓營收有 <span class='num'>79%</span> 來自 7 奈米以下。</li>
+<li><strong class='leadin'>毛利率連四季在高檔，但剛轉弱：</strong>毛利率是營收扣掉直接生產成本後還剩幾成，這裡都用帳面數字（財報照會計準則算的，沒有扣掉一次性項目）。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2025 年第四季：</strong><span class='num'>62.3%</span></li>
+<li><strong class='leadin'>2026 年第一季：</strong><span class='num'>66.2%</span></li>
+<li><strong class='leadin'>2026 年第二季：</strong><span class='num'>67.7%</span></li>
+<li><strong class='leadin'>2026 年第三季：</strong><span class='num'>66.4%</span></li>
+</ul>
+</ul>
+<p class='body-para'>第三季掉 <span class='num'>1.3 個百分點</span>，公司說原因是 2 奈米還在產量拉高的初期，成本比成熟後高。第四季公司自己給的預測是 <span class='num'>65%</span> 到 <span class='num'>67%</span>，中間值 <span class='num'>66%</span>。中間值比第三季再少 <span class='num'>0.4 個百分點</span>，原因除了 2 奈米還加上海外工廠。如果第四季照中間值走，就是連兩季下滑，原因都是公司自己選的擴產，不是被對手逼降價。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>已經賣得更貴，明年還要漲：</strong>已經發生的是單價上升。把第三季晶圓營收換成美元，除以出貨的 4,476 千片（12 吋約當），每片約 <span class='num'>8,521 美元</span>；一年前約 <span class='num'>7,047 美元</span>，漲了約 <span class='num'>20.9%</span>。這包含漲價和多做先進製程兩個原因，公司沒拆。還沒發生的是 2027 年的報價：台灣科技媒體 DIGITIMES 2026-09-24 報導，台積電 2027 年 1 月起晶圓報價漲 <span class='num'>3%</span> 到 <span class='num'>6%</span>，台積電不回應。工商時報 2026-10-27 報導，CoWoS（台積電的先進封裝）報價醞釀漲價，幅度上看兩成；封裝收入算在「其他」，不在上面的每片晶圓收入裡。今年單價已經往上，明年報價再漲是同一個方向。</li>
+<li><strong class='leadin'>公司自己說的護城河，找一件事實對一次：</strong>財務長說台積電「在每個營運的地區都是成本最有效率的製造商」，這句查了 20-F、法說會和研調機構新聞，找不到外部數字能驗。能驗的是客戶有沒有跑掉。英特爾代工第三季從外部客戶收到的營收只有 <span class='num'>4.11 億美元</span>，而且英特爾說主要來自一筆不會重複的案子；同一季台積電是 <span class='num'>467.2 億美元</span>。DIGITIMES 2026-09-24 那篇漲價報導也引供應鏈說，Google、Apple、輝達轉給其他代工廠的，多是不重要或量小的晶片（報導沒寫轉給誰）。客戶確實把一些晶片轉出去，但到 2026 年第三季，對手接到的量還很小。</li>
+<li><strong class='leadin'>大客戶開始養第二家（2026-12-16 做第二階段時補）：</strong>前面沒寫到兩件事。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Tesla：</strong>三星季報寫，2025 年 7 月和 Tesla 簽了 <span class='num'>165.44 億美元</span>的代工合約，做到 2033 年底。媒體說是 Tesla 自己設計的 AI6（Tesla 自家 AI 晶片），在三星德州泰勒廠做；上一代 AI5 是台積電和三星各做一版。</li>
+<li><strong class='leadin'>Terafab（Tesla 和 SpaceX 合資的晶片廠）：</strong>付錢取得英特爾 14A 製程的授權。美國科技媒體 The Information 2026 年 12 月報導，Terafab 跟台積電談授權不太會成，因為台積電要掌控專案；Tesla 也談過 Terafab 延誤時改由英特爾工廠代工，還沒簽約。</li>
+</ul>
+</ul>
+<p class='body-para'>這代表護城河還在，但美國大客戶會刻意留一部分訂單給別家，市占不宜假設一路往上（細節見第二階段第 2 題）。</p>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>體質非常好，營收兩年內長了 <span class='num'>76%</span>、帳面毛利率六成六、淨現金近三兆元；要盯的是應收帳款長得比營收快一點，和景氣一轉時股價會先崩。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收兩年內長了 <span class='num'>76%</span>：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2023 年：</strong>2.16 兆元，年減 <span class='num'>4.5%</span></li>
+<li><strong class='leadin'>2024 年：</strong>2.89 兆元，年增 <span class='num'>33.9%</span></li>
+<li><strong class='leadin'>2025 年：</strong>3.81 兆元，年增 <span class='num'>31.6%</span></li>
+</ul>
+</ul>
+<p class='lead-para'>公司在 2026-10-15 法說會預估 2026 年美元營收年增約 <span class='num'>44%</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>利潤率一年比一年高：</strong>帳面毛利率 2023 到 2025 年依序是 <span class='num'>54.4%</span>、<span class='num'>56.1%</span>、<span class='num'>59.9%</span>。2026 年第三季帳面毛利率 <span class='num'>66.4%</span>。帳面營業利益率是再扣掉研發和管銷費用後剩幾成，2025 年 <span class='num'>50.8%</span>，第三季 <span class='num'>58.7%</span>。原因是先進製程占比和單價一起往上，需求又大於產能，工廠滿載，固定成本被攤得更薄。第三季每股盈餘 29.43 元，換成每單位 ADR 約 <span class='num'>4.60 美元</span>。</li>
+<li><strong class='leadin'>自由現金流 2025 年賺到一兆：</strong>自由現金流是營業賺進的現金扣掉蓋廠買機台的錢，這裡只扣廠房設備，不含專利等無形資產。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2023 年：</strong><span class='num'>2,922 億</span>元</li>
+<li><strong class='leadin'>2024 年：</strong><span class='num'>8,702 億</span>元</li>
+<li><strong class='leadin'>2025 年：</strong>1.00 兆元</li>
+<li><strong class='leadin'>2026 年前三季：</strong>1.11 兆元</li>
+</ul>
+</ul>
+<p class='body-para'>台積電用國際會計準則（IFRS，美國以外多數國家用的會計規則），租廠房、土地付的租金大部分記在「籌資」那一欄，不從營業賺進的現金裡扣，所以自由現金流會比美國公司的算法看起來略高一點。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>淨現金近三兆元：</strong>2026 年 9 月底，現金加有價證券 4.02 兆元，有利息的借款（多數是公司債）1.03 兆元，兩個相減，淨現金 2.99 兆元。一年內到期的長期借款 <span class='num'>2,132 億</span>元，現金就付得完。</li>
+<li><strong class='leadin'>應收帳款長得比營收快，是地雷候選：</strong>應收帳款是貨出了、錢還沒收到的部分。2026 年 9 月底 <span class='num'>4,753 億</span>元，一年前 <span class='num'>3,055 億</span>元，年增 <span class='num'>55.6%</span>；同一季營收年增 <span class='num'>50.9%</span>，應收長得快一點。公司算的收款天數從一年前 <span class='num'>25 天</span>拉長到 <span class='num'>28 天</span>，但比上一季的 <span class='num'>29 天</span>少了 <span class='num'>1 天</span>。差距不大，第四季看有沒有再拉長。</li>
+<li><strong class='leadin'>股利拿自由現金流的四成到快五成：</strong>2025 年發現金股利 <span class='num'>4,668 億</span>元，占當年自由現金流 <span class='num'>46.6%</span>；2026 年前三季發 <span class='num'>4,409 億</span>元，占 <span class='num'>39.6%</span>。買回股票只有 2024 年一次，買了 <span class='num'>320 萬股</span>後註銷，量很小。流通股從 2025 年底約 <span class='num'>259.33 億</span>股，到 2026 年 9 月底約 <span class='num'>259.32 億</span>股，幾乎沒變。每股季配息一路往上：2026 年第二季 7 元，2026-11-10 董事會通過第三季 9 元。台積電的季配息照例隔約半年才發，這次 2027 年 3 月 11 日除息（這天之前買進才領得到），4 月 8 日發放。</li>
+<li><strong class='leadin'>上一輪谷底，股價比營收先崩：</strong>2023 年客戶消化庫存，台積電營收年減 <span class='num'>4.5%</span>，用美元算年減 <span class='num'>8.7%</span>。全年帳面毛利率從 2022 年 <span class='num'>59.6%</span> 掉到 <span class='num'>54.4%</span>；單季從 2022 年第四季 <span class='num'>62.2%</span> 掉到 2023 年第四季 <span class='num'>53.0%</span>。ADR 從 2022 年 1 月 14 日收盤 <span class='num'>140.66 美元</span>，跌到 2022 年 11 月 3 日 <span class='num'>60.28 美元</span>，跌掉 <span class='num'>57.1%</span>，比營收往下的 2023 年還早一年。這代表台積電的風險不在營收崩盤，而在景氣一轉時，市場願意付的倍數會先崩。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三個動能都還在加速；地雷最該盯的是客戶太集中在輝達這條 AI 鏈，和美國政策一變就直接打到營收。</div></div>
+<p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<p class='body-para'><strong class='leadin'>三大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>需求比產能大很多：</strong>魏哲家在 2026-10-15 法說會說，AI 需求「仍遠高於台積電現在能供應的量」。第四季公司預測營收 <span class='num'>523 億</span>到 <span class='num'>543 億美元</span>。這比第三季多 <span class='num'>11.9%</span> 到 <span class='num'>16.2%</span>。11 月單月營收 <span class='num'>5,619.07 億</span>元，年增 <span class='num'>63.5%</span>。</li>
+<li><strong class='leadin'>2 奈米和漲價：</strong>2 奈米 2025 年第四季開始大量生產，第三季已占晶圓營收 <span class='num'>8%</span>，公司說 2 奈米系列的年產能 2027 年要增加一倍以上。再加上第 3 題的 2027 年報價調漲，平均每片賣得更貴。</li>
+<li><strong class='leadin'>新廠新技術排到 2028 年：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>A14（2 奈米之後的下一代製程）：</strong>2027 年試產，2028 年量產</li>
+<li><strong class='leadin'>台南新 3 奈米廠：</strong>2027 年上半年量產，再加一座 2028 年上半年量產</li>
+<li><strong class='leadin'>美國亞利桑那第二座廠：</strong>2027 年第三季量產</li>
+<li><strong class='leadin'>日本第二座廠改用 3 奈米：</strong>2028 年量產</li>
+</ul>
+</ul>
+<p class='body-para'>亞利桑那第五座廠 2026-12-04 動土；德州是否設廠還在評估，下面政府決定那段有細節。</p>
+<p class='body-para'><strong class='leadin'>三大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>客戶太集中在 AI 這條鏈：</strong>營收 <span class='num'>68%</span> 來自高效能運算，最大客戶占 <span class='num'>19%</span>，而這家客戶 11 月到 12 月接連出事（細節見下面地雷第三項）。</li>
+<li><strong class='leadin'>政府和地緣政治：</strong>美國出口管制、關稅一直在變，台海衝突會直接影響生產，20-F 的風險因素有寫。</li>
+<li><strong class='leadin'>帳面毛利率被海外廠和高成本拖：</strong>財務長說海外工廠現在讓毛利率少接近 <span class='num'>2 個百分點</span>，接下來幾年擴大到 3 到 <span class='num'>4 個百分點</span>。2026 年資本支出預算 <span class='num'>600 億</span>到 <span class='num'>640 億美元</span>；2026-11-10 董事會另核准約 <span class='num'>409.27 億美元</span>的資本預算授權，用途包括 2027 年的研發和經常性支出，和 2026 年的年度預算是兩回事。需求一旦放慢，折舊照樣要攤。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>五項裡四項有事要盯，只有稀釋沒問題。最該盯的是客戶集中（最大客戶輝達接連出事），其次是承諾支出很大、美國新規定，和政府股東的產能特權；兩件專利官司已和解或通知和解。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（沒問題）：</strong>流通股一年幾乎沒變。股票報酬費用（發給員工的股票算成的費用）2026 年前三季只有 <span class='num'>3.4 億</span>元，占同期營收 <span class='num'>0.009%</span>。同類的美國晶片公司常見三到五個百分比：輝達 2026 財年（2025 年 2 月到 2026 年 1 月）約 <span class='num'>3.0%</span>，英特爾 2025 年約 <span class='num'>4.6%</span>。借款只有一般公司債和銀行借款，沒有可轉債。</li>
+<li><strong class='leadin'>控制權與關係人交易（部分有問題）：</strong>政府股東握有一項到 2025 年底都沒用過的產能特權，萬一動用，其他股東和客戶會吃虧。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>沒問題的一半：</strong>只有一種普通股，沒有一股多票。董事、高管和大股東每月申報的股票質押變動都寫「無」（2026 年 9 月份那份）。</li>
+<li><strong class='leadin'>要盯的：</strong>行政院國家發展基金持股 <span class='num'>6.38%</span>，從創立起就有一席董事。台積電和工研院的技術合作合約寫明，政府或它指定、台積電同意的單位，可以用到台積電 <span class='num'>35%</span> 的產能，前提是不影響對客戶的承諾；財報說政府到 2025 年底沒用過。另外台積電持有新加坡合資廠 SSMC（台積電和荷蘭晶片公司恩智浦合資的晶圓廠，只替兩家股東生產）<span class='num'>38.8%</span>，兩家合計要買下它至少七成產能，這是和關聯公司之間的長期買貨承諾。</li>
+<li><strong class='leadin'>下一個檢查點：</strong>2027 年 4 月左右的新一份 20-F。</li>
+</ul>
+<li><strong class='leadin'>客戶集中（有問題）：</strong>前十大客戶占 2025 年營收 <span class='num'>78%</span>，最大客戶占 <span class='num'>19%</span>；最大客戶一出事，台積電股東直接吃虧。</li>
+<ul class='sub-list'>
+<li>前十大客戶也占 2025 年底應收帳款 <span class='num'>84%</span>。代工合約能不能提前解約，查了 20-F 客戶集中段、風險因素和季報附註，都沒寫，查不到。</li>
+<li>最大客戶媒體普遍說是輝達，公司沒證實；摩根大通估輝達占台積電 2026 年營收約 <span class='num'>22%</span>。</li>
+<li><strong class='leadin'>輝達接連出事：</strong>黃仁勳 11/12 辭職，美國參議員 Wyden 等人的信寫，起因是報導說他和一名被認為是中國情報人員的人有私人關係。11/23 輝達董事會讓他回任。12/4 輝達交了延後申報季報的通知，說內部控制有重大缺失。12/9 補交季報，揭露正在審查「涉及一家客戶、在台灣交貨的管制產品」，罰款「有合理可能而且可能很大」，金額估不出來；美國證管會、司法部、商務部都在調查。輝達也說可能要多審查客戶，可能暫停或取消部分銷售。輝達說的「台灣交貨」是它自己賣晶片給客戶的事，報導沒有說台積電涉案。</li>
+<li>12/10 台積電 ADR 跌 <span class='num'>4.80%</span>，那天正好是輝達季報揭露後的第一個交易日。</li>
+</ul>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>借款被現金蓋住，但已簽下不能取消的採購承諾很大，需求一放慢，股東要吃折舊和存貨的壓力。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>沒問題的一半：</strong>淨現金 2.99 兆元，一年內到期的借款現金就付得完。</li>
+<li><strong class='leadin'>要盯的：</strong>2025 年底不能取消的採購承諾 1.53 兆元，其中 1.22 兆元一年內要付，再加上每年 <span class='num'>600 億美元</span>以上的資本支出。</li>
+<li><strong class='leadin'>下一個檢查點：</strong>2027 年 1 月 14 日法說會公布的 2027 年資本支出預算。</li>
+</ul>
+<li><strong class='leadin'>重大事件（部分有問題）：</strong>美國新規定讓部分中國訂單暫停，影響台積電營收；官司都已和解或只剩程序。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>沒問題的一半：</strong>官司查過美國國際貿易委員會（USITC，可以下令禁止侵權產品進口的機關）和法院。Marlin（專門拿專利告人的公司）在 USITC 告台積電專利侵權的案子（337-TA-1443）已和解終止，委員會 2026-09-03 決定不再複審。另一家專利公司 AICP 在德州東區法院告台積電七項專利，法官 10/7 駁回台積電移轉法院的請求，雙方 10/27 一起請法院暫停所有期限並通知和解，和解金額沒公開。台積電自己告跳槽英特爾的前資深副總羅唯仁（2025 年 11 月提出），是公司告人，不會讓台積電賠錢。</li>
+<li><strong class='leadin'>要盯的：</strong></li>
+</ul>
+</ul>
+<p class='body-para'>1、美國 11/19 起的出口管制新規定，路透報導台積電已暫停受影響中國客戶 16 奈米和更先進製程的訂單（細節見下面「另外查的兩件」）。</p>
+<p class='body-para'>2、華盛頓西區法院有一件 Yeh 案（暫停中），性質查了法院案件摘要和新聞，查不到，不能確定會不會要賠錢。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>下一個檢查點：</strong>2027-01-14 第四季法說會管理層對中國訂單的說法。</li>
+</ul>
+<li><strong class='leadin'>順帶揭露：</strong>2026-11-10 台積電董事會通過，各以最多 <span class='num'>5 億美元</span>投資 Anthropic（AI 公司，正準備上市；台積電用它上市時的價格買普通股）和 OpenAI（買特別股）。寫這份分析的 Claude 是 Anthropic 開發的。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <p class='lead-para'>政府決定（20-F 寫了政府補助的金額，也把關稅和出口管制列為風險，所以要查；不算進地雷標籤）：</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>美國出口管制新規定（已定案，暫行生效）：</strong>美國商務部產業安全局（BIS，管出口管制的機關）2026-11-16 公布「暫行最終規定」（先生效、同時收意見，之後可能再修），11/19 生效。以前晶圓廠只要核對晶片上的電晶體數量沒超過門檻（代表不是高階 AI 晶片），就能替中國等地的設計公司生產；新規定拿掉這條路，16/14 奈米和更先進的晶片要另外審。路透報導台積電暫停受影響中國客戶的這類訂單，除非客戶拿到許可；台積電只回應會遵守法令（中央社 11/20）。下一個決定日是意見徵詢截止的 2027-01-19。公司沒算影響金額；中國客戶第三季占營收約 <span class='num'>5.45%</span>，是影響上限的參考，不是預估。台灣媒體 12/8 報導，許可來不及的話 2027 年第一季可能停止投片，未經證實。</li>
+<li><strong class='leadin'>半導體關稅，232 條款（已定案）：</strong>232 條款是美國以國家安全為由課關稅的法律。20-F 寫，232 調查 2025 年 12 月結束，對部分高階運算晶片課 <span class='num'>25%</span>，進口到美國指定用途的除外；美國律師事務所 Covington &amp; Burling（下稱 Covington）說 2026 年 1 月生效。台美協議把對台灣的關稅上限定在 <span class='num'>15%</span>，對在美國投資的台灣晶片廠給 232 優惠。範圍更廣的第二階段還沒公布；下一個看點是美國商務部長 12/17 出席國會聽證。影響金額查了 20-F、法說會和新聞，沒有公司或分析師算過。</li>
+<li><strong class='leadin'>對台灣的 301 調查（已提案）：</strong>美國貿易代表署 2026-11-25 提案，對台灣商品課最多 <span class='num'>15%</span>，諮商不順可以到 <span class='num'>25%</span>，但半導體品項豁免。意見徵詢到 2027-01-05，公聽會 2027-01-25 起。晶片豁免，所以台積電賣到美國的晶片不在這次提案範圍；影響金額查了美國貿易代表署公告和新聞，沒有人算過。</li>
+<li><strong class='leadin'>美國晶片法案補助（已定案，照進度撥款）：</strong>亞利桑那廠最多可拿 <span class='num'>66 億美元</span>直接補助、最多 <span class='num'>50 億美元</span>貸款，2024 年 11 月簽約。2026 年前三季台積電各地合計收到政府補助 <span class='num'>1,676 億</span>元。</li>
+<li><strong class='leadin'>國會換黨：</strong>2026-11-03 期中選舉民主黨拿下參眾兩院，2027 年 1 月就任。準參院財政委員會主席 Wyden 說要結束川普政府的關稅，但總統可以否決，專家認為很難推翻。出口管制方面，民主黨領袖舒默和眾院領袖傑佛瑞斯 11/23 都支持再收緊對中國的 AI 晶片出口。對台積電來說，出口管制兩黨都要收緊；關稅要推翻得過總統否決，專家認為很難。</li>
+<li><strong class='leadin'>德州新廠（還在評估）：</strong>台積電申請德州稅務減免、計畫在布拉索斯郡蓋 <span class='num'>226 億美元</span>的 2 奈米廠。學區 12/10 以 6 比 0 通過，州長要在 12/24 前同意，郡政府最快 2027 年 1 月下旬表決。台積電還沒做最後投資決定。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>經營團隊：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>老將掌舵，接班人沒公布：</strong>魏哲家 2018 年 6 月起當執行長，已八年半，2024 年 6 月起兼董事長。20-F 和官網都沒寫接班安排，查不到。現在有兩位共同營運長（秦永沛、米玉傑）和兩位副共同營運長（侯永清、張曉強），公司沒說誰接班。</li>
+<li><strong class='leadin'>最近一年的高管異動：</strong>財務長黃仁昭沒換。前財務長何麗梅 2026-04-04 退休（第三方人事頁 2026 年 7 月的資料）。8 月以後用新聞和 9 月底的高管持股申報另外查過，沒看到新的高管異動。</li>
+<li><strong class='leadin'>內部人只有買沒有賣：</strong>外國公司的董事、高管 2026-03-18 起才要申報 Form 4（內部人買賣股票要交給美國證管會的申報）。2026 年 7 月到 12 月 7 日的申報只有買進：員工持股計畫按月扣薪買股，和幾筆自己掏錢買。</li>
+<ul class='sub-list'>
+<li>董事 Ursula Burns（前全錄執行長）11/17 買 1,375 單位 ADR，約 <span class='num'>50 萬美元</span>。</li>
+<li>董事 Michael Splinter（前應用材料執行長）11/5 買 840 單位 ADR，每單位 <span class='num'>357 美元</span>。</li>
+<li>副總經理 L.C. Lu（盧立中）11/20 透過配偶買 5,000 股台股。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到的是：</strong>需求比產能大，客戶先付 <span class='num'>3,595 億</span>元保留產能，2027 年晶圓還要漲 <span class='num'>3%</span> 到 <span class='num'>6%</span>。帳面毛利率 <span class='num'>66.4%</span>，淨現金 2.99 兆元。第三季營收年增 <span class='num'>50.9%</span>，11 月營收年增 <span class='num'>63.5%</span>（都是新台幣，有一部分來自匯率），數字還在加速。股價從高點跌了約 <span class='num'>34%</span>，跌的理由大多在公司外面。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到的是：</strong>營收 <span class='num'>68%</span> 押在高效能運算，最大客戶占 <span class='num'>19%</span>，而媒體說的這家客戶（輝達）執行長才辭職又回任，又被美國調查。中國客戶約占 <span class='num'>5%</span> 的營收，被新規定卡住一部分。海外廠會讓帳面毛利率少 3 到 <span class='num'>4 個百分點</span>。上一輪景氣一轉，ADR 在 2022 年先跌掉 <span class='num'>57.1%</span>，營收到 2023 年才年減 <span class='num'>4.5%</span>。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在兩個問題：</strong>AI 客戶到 2027、2028 年還有沒有錢照計畫繼續買；美國政府的出口管制和關稅還會再緊到哪裡。台積電現在的數字沒有問題，市場怕的是這兩件事。</p>
+<p class='body-para'>想看台積電和三星、英特爾逐項比，打「對手比較」；不比對手就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、跟誰比、為什麼是這兩家</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與研發花多少</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營團隊與賺的錢怎麼用</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">結算</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-11" data-target="s2-sec-11">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>TSM 快速看懂　第2階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：TSM_快速看懂_第2階段_2026-12-16.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-16 台灣時間；三家都比 2026 年第三季（7 到 9 月）；這一階段不比倍數，沒有用到股價）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>台積電（TSM）對三星電子（005930，韓國掛牌）4 勝 2 平，對英特爾（INTC）6 勝。三家搶的是 AI 和高階手機晶片的最先進製程代工。三件事：第一，研調機構 TrendForce 算第三季代工營收，台積電年增 <span class='num'>41.3%</span>，三星代工只長 <span class='num'>7.8%</span>，對台積電是好事。第二，兩家對手的代工都在虧錢，對台積電也是好事。第三，相對的壞事是大客戶開始養第二家：Tesla 把 <span class='num'>165.44 億美元</span>長約給三星，英特爾也簽下第一個外部先進製程客戶。第四階段（算合理價）可以給比對手高的倍數（股價是每年賺的錢的幾倍），但台積電已拿下全球代工營收 <span class='num'>74.0%</span>，不該假設還會一路往上。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">台積電（TSM）</div>
+              <div class="comp-body">只替別人做菜的中央廚房，自己不開餐廳，不會轉頭跟客人搶生意。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">三星電子（005930，韓國掛牌，沒有在美國掛牌）的晶圓代工部門</div>
+              <div class="comp-body">記憶體大餐廳附設的代工廚房。老闆很有錢，但廚房也做自家的菜（三星自己的手機晶片 Exynos），客人會擔心食譜外流。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">英特爾（INTC）的代工部門（Intel Foundry）</div>
+              <div class="comp-body">老字號餐廳想改當中央廚房，現在做的菜 <span class='num'>93.9%</span> 還是給自家吃，外面的客人剛開始上門。</div>
+            </div>
+            </div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，台積電贏在「大量做出最先進晶片」的經驗、客戶信任和賺錢能力；兩家對手都在虧錢搶客人。台積電相對弱的地方，是兩家對手背後各有靠山：三星有記憶體賺的大錢，英特爾有美國政府當股東。</div></div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、跟誰比、為什麼是這兩家</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>最大的戰場是 7 奈米以下的先進製程，約占台積電營收 <span class='num'>64.5%</span>；能在這一段跟台積電搶客人的只有三星和英特爾，所以比這兩家。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先找戰場：</strong>晶圓代工就是替別人把設計好的晶片做出來。台積電營收 <span class='num'>81.6%</span> 是賣晶圓（做好晶片的那片矽圓盤），其中 7 奈米以下占 <span class='num'>79%</span>。奈米數越小代表越先進，AI 晶片和高階手機晶片都用這一段。換算起來，先進製程約占台積電全部營收 <span class='num'>64.5%</span>。</li>
+<li><strong class='leadin'>另一塊沒拆開的：</strong>營收另有 <span class='num'>18.4%</span> 記在「其他」，裡面包括先進封裝。先進封裝是把好幾顆晶片緊緊接在一起、當成一顆用的技術，台積電的招牌是 CoWoS（台積電的先進封裝技術），輝達（Nvidia）的 AI 晶片都靠它。這塊占多少，公司沒揭露。</li>
+<li><strong class='leadin'>三星代工，代工比台積電小很多、但背後集團更有錢的對手：</strong>三星沒公布代工部門營收。研調機構 TrendForce 估第三季 <span class='num'>34.31 億美元</span>，換成韓元只占三星全公司營收約 <span class='num'>2.5%</span>，三星這季大部分錢來自記憶體。它和台積電搶同一群做手機與 AI 晶片的客戶，2 奈米已經在量產。</li>
+<li><strong class='leadin'>英特爾代工，有美國政府撐腰的本土選項：</strong>第三季代工營收 <span class='num'>66.97 億美元</span>，但 <span class='num'>93.9%</span> 是做英特爾自己的晶片。外部客戶只有 <span class='num'>4.11 億美元</span>，約占英特爾全公司營收 <span class='num'>2.5%</span>。它搶的是先進製程和先進封裝兩塊。</li>
+<li><strong class='leadin'>英特爾同時是台積電的客戶：</strong>英特爾部分電腦處理器交給台積電代工，例如 Lunar Lake（英特爾的筆電處理器）。因為英特爾也是台積電的客戶，它把訂單拉回自己工廠時，台積電不只多一個對手，還會少一筆生意；這筆生意多大，台積電沒揭露。</li>
+<li><strong class='leadin'>三家怎麼對齊：</strong>三家都比 2026 年第三季，季底只差幾天（英特爾的季度到 9 月 26 日），不用調整月份。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>會計規則：</strong>台積電用台灣版國際會計準則，三星用韓國版國際會計準則，英特爾用美國會計準則。</li>
+<li>利潤率大致可比；自由現金流（做生意收進的現金，扣掉蓋廠、買機器後剩下的錢）的算法有點不同（細節見第 5 題）。</li>
+<li><strong class='leadin'>換美元：</strong>台積電用公司揭露的季平均 <span class='num'>1 美元</span>兌 31.98 元。三星沒揭露，改用美國聯準會的月平均，算出季平均 <span class='num'>1 美元</span>兌 1,416.15 韓元。</li>
+<li>營收是整季慢慢收進來的，所以用季平均；現金和借款是 9 月 30 日手上有多少，所以用那天的匯率：<span class='num'>1 美元</span>兌 31.85 新台幣、1,355.91 韓元。</li>
+</ul>
+<li><strong class='leadin'>這次沒比的：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>中芯國際（0981.HK）：</strong>主要做成熟製程（比 7 奈米舊、比較便宜的製程），第三季 <span class='num'>90.8%</span> 營收來自中國，和台積電的主力客戶重疊少；美國出口管制的事在第一階段第 5 題寫過。</li>
+<li><strong class='leadin'>聯電（UMC）：</strong>第三季沒有 14 奈米以下的營收，主力是 22 和 28 奈米。</li>
+<li><strong class='leadin'>格羅方德（GFS）：</strong>也是成熟製程，第三季市占 <span class='num'>3.0%</span>。</li>
+<li>成熟製程整塊約占台積電營收 <span class='num'>17.1%</span>，不到兩成，所以這次不比。中芯、聯電、格羅方德三家近期都沒有查到併購這類大動作。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>台積電贏兩家，它是唯一能替很多客戶大量生產 2 奈米和超大封裝的廠；但英特爾在「背面供電」新技術比台積電早量產，台積電不能再說每一項都領先。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>2 奈米跑最前面：</strong>台積電 2 奈米 2025 年第四季開始大量生產，第三季已占晶圓營收 <span class='num'>8%</span>（第一階段第 5 題）。下一個是 A16（台積電 2 奈米之後的製程），把「背面供電」加進來。背面供電是把送電的線路搬到晶片背面，正面專心傳訊號，晶片更省電、能塞更多電路。公司 10 月時說 A16 2026 年下半年可以開始量產，何時大量出貨看客戶產品；有沒有開始大量出貨，要等 2027 年 1 月法說會。</li>
+<li><strong class='leadin'>市占是第三方證據：</strong>研調機構 TrendForce 算第三季全球代工營收，台積電 <span class='num'>74.0%</span>、三星 <span class='num'>5.4%</span>。另一家研調機構 Counterpoint 只算替外部客戶代工的部分，台積電 <span class='num'>75%</span>、三星 <span class='num'>6.4%</span>。兩家算法不同，結論一樣：台積電營收約是三星代工的 12 到 <span class='num'>14 倍</span>。</li>
+<li><strong class='leadin'>三星，有 2 奈米但客人不多：</strong>三星第二代 2 奈米已經量產手機晶片，主要是 Exynos（三星自家手機晶片）。良率是做出來的晶片能用的比例，三星沒公布，媒體估 <span class='num'>55%</span> 到 <span class='num'>70%</span>，差距大，只能當傳聞。第三季三星代工成長，主要來自替自家高頻寬記憶體（HBM，AI 晶片旁邊那種疊起來的記憶體）做的底層晶片，用 4 奈米做。底層晶片是一疊記憶體最下面、負責指揮整疊的控制晶片。</li>
+<li><strong class='leadin'>英特爾，背面供電先上路：</strong>英特爾的 18A 製程（約 2 奈米級，已有背面供電）2026 年初開始大量生產。執行長陳立武 2026 年 11 月說良率約七成。改良版 18A-P 2026 年 6 月試產。再下一代 14A，英特爾說要看有沒有外部客戶承諾，才決定擴大。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>先進封裝：</strong>英特爾的 EMIB（英特爾的先進封裝技術）是 CoWoS（台積電的先進封裝）的對手。</li>
+</ul>
+<li><strong class='leadin'>台積電自己的說法（公司說法）：</strong>魏哲家在 2026 年 10 月法說會說，現在只有台積電能大量做出面積約是單顆晶片上限 <span class='num'>5 倍</span>的超大封裝（CoWoS 先進封裝）。他也承認英特爾的封裝方案「很有競爭力」；客戶如果採用英特爾的封裝，台積電也願意當他們的第二條路。</li>
+<li><strong class='leadin'>專利官司兩邊都查了：</strong>英特爾最新季報、三星最新季報的法律段落，都沒有提到台積電；在美國國際貿易委員會和新聞也沒查到台積電和這兩家互告。台積電告前資深副總羅唯仁洩漏營業秘密（第一階段第 5 題），他現在在英特爾，但英特爾不是被告；這次查中央社和新聞，沒查到新進展。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>對三星：</strong>贏。台積電替很多外部客戶量產 2 奈米，三星 2 奈米主要做自家晶片，良率沒公布。</li>
+<li><strong class='leadin'>對英特爾：</strong>贏。台積電量產規模和封裝產能大很多；但英特爾背面供電比台積電早了大約半年到一年量產。</li>
+</ul>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>台積電還是技術最穩的那家，但英特爾在個別新技術上已經跑到前面，第四階段不能用「領先好幾年」當給高倍數的理由。</div></div>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>大客戶還在台積電，但大客戶刻意培養第二家供應商的事情變多了，這是相對的壞事。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>台積電，客人排隊還先付錢：</strong>前十大客戶占 2025 年營收 <span class='num'>78%</span>，最大客戶占 <span class='num'>19%</span>（第一階段第 2 題）。客戶為了保留產能先付的錢，9 月底有 <span class='num'>3,595 億</span>新台幣（下面沒特別寫的「元」都是新台幣），這是把客戶綁住的方法。</li>
+<li><strong class='leadin'>Tesla，最明確的分單：</strong>三星季報寫，2025 年 7 月和 Tesla 簽了 <span class='num'>165.44 億美元</span>的代工合約，做到 2033 年底。媒體說這是 AI6（Tesla 自己設計的 AI 晶片），由三星德州泰勒廠做。上一代 AI5（同系列前一代），台積電和三星各做一個版本（Tesla 執行長馬斯克 2025 年 11 月說）。為什麼分給三星：業界評論說是 Tesla 要美國本土產能和第二家供應，Tesla 自己沒說。</li>
+<li><strong class='leadin'>三星自己說這是機會：</strong>第三季季報寫「對手供應短缺和漲價，正在替我們打開先進製程的大門」。意思是客人排不到台積電時，會去試三星。</li>
+<li><strong class='leadin'>三星被報導拿到的客戶：</strong></li>
+<ul class='sub-list'>
+<li>輝達的 Groq3（專門跑 AI 回答的推論晶片）用三星 4 奈米做，三星美國主管 2026 年 12 月公開說。</li>
+<li>Meta 自己設計的 HBM4E（下一代高頻寬記憶體）底層晶片用三星 2 奈米，韓國媒體報導，雙方沒證實。</li>
+<li>Amazon、Google 評估用三星 2 奈米做自家伺服器晶片，業界消息，雙方沒證實。</li>
+<li><strong class='leadin'>反向消息：</strong>高通 2026 年 9 月說，它已公布的 2 奈米晶片全部在台積電做，只是不排除三星。</li>
+</ul>
+<li><strong class='leadin'>英特爾，第一批外部客戶剛出現：</strong></li>
+<ul class='sub-list'>
+<li>陳立武 2026 年 11 月說，18A-P 簽下第一個外部客戶，沒說是誰。</li>
+<li>微軟 2026 年 11 月宣布自己設計的 Azure（微軟的雲端服務）晶片用英特爾 EMIB（英特爾的先進封裝）。</li>
+<li>陳立武 10 月說，未來兩季會宣布幾個客戶。</li>
+</ul>
+<li><strong class='leadin'>Apple 傳聞：</strong>華爾街日報 2026 年 5 月說 Apple 和英特爾談成初步代工協議，到 12 月雙方都沒證實。</li>
+<li><strong class='leadin'>Tesla 和英特爾：</strong>Tesla 和 SpaceX（馬斯克的太空公司）合資的晶片廠 Terafab，付錢取得英特爾 14A 製程的授權，也就是付錢學英特爾的做法、在自己工廠照著做，跟直接請英特爾工廠代工不一樣。美國科技媒體 The Information 2026 年 12 月報導，Terafab 若進度延誤，Tesla 談過改由英特爾工廠代工，還沒簽約。同一篇報導說，Terafab 跟台積電談授權不太會成，原因是台積電要掌控專案。</li>
+<li><strong class='leadin'>英特爾是台積電客戶的那一面：</strong>英特爾下一代桌機處理器 Nova Lake（英特爾的下一代電腦處理器）裡負責運算的那塊晶片，從曝光的晶片照片看是台積電 N2P（2 奈米改良版）做的（SemiWiki 2026 年 10 月）；但有券商說英特爾之後多數會拉回自己做，公司沒證實。要盯的是英特爾下一批處理器交給誰做。</li>
+<li><strong class='leadin'>客戶集中：</strong></li>
+<ul class='sub-list'>
+<li>三星全公司前五大客戶約占 <span class='num'>24%</span>，有 Alphabet（Google 母公司）、Amazon、Apple，多半是買記憶體和手機零件，不是代工。</li>
+<li>英特爾 2025 年前三大客戶占 <span class='num'>43%</span>，是買電腦處理器的品牌廠。</li>
+<li>英特爾代工最大的客戶是英特爾自己。</li>
+</ul>
+<li><strong class='leadin'>各家綁客戶的方法：</strong>台積電收客戶預付款；三星用 Tesla 這種八年長約；英特爾財務長 2026 年 12 月說，代工客戶對「先付款或入股換產能」有興趣。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>對三星：</strong>贏。外部大客戶幾乎都在台積電；但 Tesla 長約是三星搶走的一大塊，相對的壞事。</li>
+<li><strong class='leadin'>對英特爾：</strong>贏。英特爾外部代工營收很小，第三季還主要是一次性的案子；第一個 18A-P 客戶連名字都沒公布。</li>
+</ul>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>台積電沒有丟掉大客戶，但大客戶開始刻意分一點單給別家；從 Tesla 和 Terafab 兩個例子看，先被分走的是美國客戶要「美國本土製造」的那一部分。</div></div>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>台積電贏兩家，它的營收成長速度是三星代工的 <span class='num'>5 倍</span>多（<span class='num'>41.3%</span> 對 <span class='num'>7.8%</span>）；英特爾代工的成長幾乎都是自己的訂單。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>台積電：</strong>第三季營收用美元算年增 <span class='num'>41.2%</span>，研調機構 TrendForce 用它的代工營收算法是 <span class='num'>41.3%</span>，兩個差不多。整家公司就是代工，不用另外拆。</li>
+<li><strong class='leadin'>三星代工：</strong>研調機構 TrendForce 估第三季代工營收 <span class='num'>34.31 億美元</span>，一年前 <span class='num'>31.84 億美元</span>，年增 <span class='num'>7.8%</span>；市占從 <span class='num'>6.8%</span> 掉到 <span class='num'>5.4%</span>。三星全公司營收年增 <span class='num'>127%</span>，那是記憶體大漲撐的，不是代工。</li>
+<li><strong class='leadin'>英特爾代工：</strong>營收年增 <span class='num'>58.1%</span>，主要是英特爾自家新製程晶圓單價比較高。外部營收 <span class='num'>4.11 億美元</span>，比一年前多 <span class='num'>3.79 億美元</span>，英特爾說主要是一筆不會重複的合約。英特爾全公司營收年增 <span class='num'>20.9%</span>。</li>
+<li><strong class='leadin'>下一年的目標：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>台積電：</strong>第四季營收預測 <span class='num'>523 億</span>到 <span class='num'>543 億美元</span>；2027 年的預測還沒給，2027 年 1 月 14 日（估計）法說會會給。</li>
+<li><strong class='leadin'>三星：</strong>說第四季代工營收會有兩位數成長；2027 年泰勒一廠開始營運；全年數字沒給。</li>
+<li><strong class='leadin'>英特爾：</strong>第四季全公司營收預測 <span class='num'>150 億</span>到 <span class='num'>160 億美元</span>，代工沒有單獨給。投資人關係主管 2026 年 12 月說，外部晶圓營收要到 2028 年底才有規模，更多會落在 2029 年。</li>
+</ul>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對三星贏、對英特爾贏。</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>AI 晶片需求這一波，錢主要流進台積電；英特爾自己說外部晶圓營收要到 2028 年底以後才有規模，三星代工 2027 年還在虧。</div></div>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>台積電大贏，兩家對手的代工部門都在虧錢，2027 年也還看不到轉盈。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>台積電：</strong>帳面毛利率（營收扣掉直接生產成本後剩幾成）<span class='num'>66.4%</span>，帳面營業利益率（再扣研發和管銷）<span class='num'>58.7%</span>。台積電整家都是代工，可以直接拿來比。</li>
+<li><strong class='leadin'>三星代工，沒拆開但自己說會虧：</strong>三星把代工和晶片設計部門（System LSI）合在一起，不單獨揭露損益。</li>
+<ul class='sub-list'>
+<li>韓國券商 Kiwoom 財報前估，兩個部門第三季合計虧 0.777 兆韓元（約 <span class='num'>5.5 億美元</span>）。</li>
+<li>三星代工主管 2026 年 12 月對韓國朝鮮日報說，2026 全年虧損、2027 年也幾乎確定虧，虧在 Exynos（三星自家手機晶片）和先進製程；成熟製程有賺。</li>
+<li>泰勒廠 2027 年開始算折舊，成本會再墊高。</li>
+<li>三星全公司帳面營業利益率 <span class='num'>55.0%</span>，主要來自記憶體，不代表代工。</li>
+</ul>
+<li><strong class='leadin'>英特爾代工，虧損比例一年降一半但還在虧：</strong>第三季營業虧損 <span class='num'>18.53 億美元</span>，一年前 <span class='num'>23.21 億美元</span>，金額只少約兩成。</li>
+<ul class='sub-list'>
+<li>虧損占代工營收 <span class='num'>27.7%</span>，一年前是 <span class='num'>54.8%</span>，比例降一半是因為營收長得快。前九個月合計虧 <span class='num'>63.79 億美元</span>。財務長 2026 年 8 月說，內部目標是 2027 年底損益兩平，可能拖到 2028 年底。</li>
+<li><strong class='leadin'>算法提醒：</strong>英特爾代工的營收大多是向自家產品部門收的內部價格，和台積電向外部客戶收的價格不完全可比；只能當方向參考。</li>
+</ul>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對三星贏、對英特爾贏。</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>兩家對手都在用別的部門賺的錢補貼代工搶客人；只要它們還沒轉盈，就很難長期用低價搶走台積電的單。</div></div>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>對英特爾贏；對三星平手，三星集團口袋更深、研發金額更大，但錢要分給記憶體和手機，代工分到多少沒揭露。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>台積電：</strong>9 月底淨現金（現金減有利息的借款）2.99 兆元，約 <span class='num'>937 億美元</span>。第三季自由現金流（營業賺進的現金扣掉蓋廠買機台）<span class='num'>4,765.6 億</span>元，占營收 <span class='num'>31.9%</span>。研發 <span class='num'>889.8 億</span>元，占營收 <span class='num'>5.95%</span>，約 <span class='num'>27.8 億美元</span>。</li>
+<ul class='sub-list'>
+<li>股票獎勵（發給員工的股票算成的費用）前三季只占營收 <span class='num'>0.009%</span>，股數一年幾乎沒變（第一階段第 4 題）。</li>
+<li><strong class='leadin'>季底之後：</strong>2026 年 11 月借了 <span class='num'>148 億</span>元公司債（錢指定用在環保用途的綠色債），在今年原本規劃的借錢額度內；沒有發新股。</li>
+<li><strong class='leadin'>借錢利率：</strong>5 年期 <span class='num'>2.30%</span>、10 年期 <span class='num'>2.42%</span>，借錢成本很低。</li>
+<li><strong class='leadin'>會計提醒：</strong>台積電和三星的租金有一部分不算在營業花費裡，所以自由現金流會比美國公司的算法看起來略高一點。</li>
+</ul>
+<li><strong class='leadin'>三星（全公司數字，代工沒拆）：</strong></li>
+<ul class='sub-list'>
+<li>9 月底淨現金 197.6 兆韓元，約 <span class='num'>1,457 億美元</span>，是台積電的 <span class='num'>1.6 倍</span>。</li>
+<li>自由現金流占營收 <span class='num'>36.7%</span>。</li>
+<li>研發 14.4 兆韓元，占營收 <span class='num'>7.4%</span>。</li>
+<li>換算約 <span class='num'>102 億美元</span>，是台積電的 <span class='num'>3.7 倍</span>；但這包括記憶體、手機、電視的研發。</li>
+<li>股數一年少了 <span class='num'>1.9%</span>，因為買回註銷；公司把以前買回的自家股票發給員工當獎勵，這部分成本前九個月約占營收 <span class='num'>0.29%</span>。</li>
+<li><strong class='leadin'>季底之後：</strong>韓國媒體 2026 年 12 月說三星今年在韓國公司債市場沒有發債；三星季報也寫，今年沒發新股。</li>
+</ul>
+<li><strong class='leadin'>英特爾：</strong></li>
+<ul class='sub-list'>
+<li>9 月底現金和短期投資 <span class='num'>540.05 億美元</span>，借款 <span class='num'>501.34 億美元</span>，淨現金只有 <span class='num'>38.71 億美元</span>。</li>
+<li>自由現金流（營業現金減資本支出）占營收 <span class='num'>5.2%</span>。</li>
+<li>研發 <span class='num'>34.9 億美元</span>，占營收 <span class='num'>21.1%</span>，金額是台積電的 <span class='num'>1.25 倍</span>。</li>
+<li>股票獎勵占營收 <span class='num'>3.5%</span>。</li>
+<li><strong class='leadin'>股數一年多了 <span class='num'>16.2%</span>，來源有兩批：</strong>2025 年下半年美國政府、輝達、軟銀入股；2026 年 8 月公開增資 <span class='num'>2.42 億</span>股，每股約 <span class='num'>95 美元</span>，淨拿 <span class='num'>226 億美元</span>。</li>
+<li>季底之後查了 SEC 申報和新聞，沒查到英特爾自己發債或增資。財務長 2026 年 12 月說「我們不需要再募資」，2027 年資本支出約 <span class='num'>200 億美元</span>。</li>
+</ul>
+<li><strong class='leadin'>對照花錢規模：</strong>台積電 2026 年資本支出（蓋廠、買機器的錢）預算 <span class='num'>600 億</span>到 <span class='num'>640 億美元</span>，全部用在代工；英特爾 2027 年全公司約 <span class='num'>200 億美元</span>，代工分到多少沒揭露。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>對三星：</strong>平。三星淨現金是台積電 <span class='num'>1.6 倍</span>、研發金額 <span class='num'>3.7 倍</span>，口袋更深；台積電贏在錢全部押在代工。</li>
+<li><strong class='leadin'>對英特爾：</strong>贏。英特爾淨現金薄、自由現金流只有台積電的零頭，還一直增發新股。</li>
+</ul>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>真正能跟台積電拼錢的只有三星集團；三星肯不肯把記憶體賺的錢大量砸進代工，要看 2027 年 1 月下旬它公布的資本支出和股東回饋。</div></div>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>對英特爾贏，對三星平手；台積電掌舵者穩定、錢主要拿去蓋廠和發股利；英特爾換人不久，還靠政府和投資人輸血。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>台積電：</strong>魏哲家 2018 年 6 月起當執行長，2024 年 6 月兼董事長；接班安排沒公布（第一階段第 5 題）。錢主要拿去蓋廠和發股利，2026 年資本支出預算 <span class='num'>600 億</span>到 <span class='num'>640 億美元</span>，每季每股股利 9 元；幾乎不買回股票。</li>
+<li><strong class='leadin'>三星：</strong></li>
+<ul class='sub-list'>
+<li>三星會長是李在鎔，創辦家族第三代；家族和關係人合計持有 <span class='num'>19.69%</span> 普通股（三星季報）。</li>
+<li>全永鉉是半導體部門負責人；代工事業部長韓真晚在 2026 年 11 月底人事調整中留任。</li>
+<li><strong class='leadin'>錢的用法：</strong>2026 年股東回饋 90 兆到 110 兆韓元，已發或已排定 35 兆韓元（含第三季現金股利 30 兆）。</li>
+<li>剩下 55 兆到 75 兆韓元由 2027 年 1 月下旬董事會決定，會包括大量買回註銷。</li>
+</ul>
+<li><strong class='leadin'>英特爾：</strong></li>
+<ul class='sub-list'>
+<li>陳立武 2025 年 3 月起當執行長，在位不到兩年。</li>
+<li><strong class='leadin'>美國政府 2025 年 8 月取得約一成股份，另有認股權：</strong>如果英特爾持有自家代工部門低於 <span class='num'>51%</span>，政府可用每股 <span class='num'>20 美元</span>再買 <span class='num'>2.41 億</span>股。等於政府不讓英特爾把代工賣掉。</li>
+<li>英特爾不發股利；年報寫，14A 若沒有夠大的外部客戶，可能暫停或放棄，改把晶片交給外部代工，特別是台積電。</li>
+</ul>
+<li><strong class='leadin'>投票權：</strong>台積電普通股一股一票，國家發展基金持股 <span class='num'>6.38%</span>（第一階段）；三星家族有 <span class='num'>19.69%</span>；英特爾最大的單一股東是美國政府。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>對三星：</strong>平。三星家族掌控穩、錢多還給股東；台積電專注、穩定。兩邊各有長處。</li>
+<li><strong class='leadin'>對英特爾：</strong>贏。英特爾代工還在靠增資和政府撐，14A 能不能做下去都還沒定。</li>
+</ul>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>兩家對手的代工都不是公司裡最賺錢的部門，管理層要在「養代工」和「還錢給股東」之間取捨；台積電沒有這個拉扯。</div></div>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>結算</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>贏在哪兩點：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>賺錢能力：</strong>台積電帳面營業利益率 <span class='num'>58.7%</span>，兩家對手的代工都在虧（第 4 題）。</li>
+<li><strong class='leadin'>量產和客戶：</strong>市占 <span class='num'>74.0%</span>，大客戶都還在，客戶先付錢保留產能（第 1、2 題）。</li>
+</ul>
+<li><strong class='leadin'>輸在哪兩點：</strong>六題都沒有判輸，下面是相對比較弱的兩點。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>口袋深度輸三星集團：</strong>三星研發金額是台積電 <span class='num'>3.7 倍</span>、淨現金 <span class='num'>1.6 倍</span>（第 5 題）。</li>
+<li><strong class='leadin'>美國政治背書輸英特爾：</strong>政府是股東，Terafab（Tesla 和 SpaceX 合資晶片廠）選了英特爾授權，美國客戶要本土製造時英特爾佔便宜；英特爾背面供電也比台積電先量產（第 1、2 題）。</li>
+</ul>
+<li><strong class='leadin'>總分：</strong>對三星 4 勝 2 平 0 輸；對英特爾 6 勝 0 平 0 輸。</li>
+<li><strong class='leadin'>一句總評：</strong>生意本身台積電大幅領先；對手能威脅台積電的，主要是集團的錢和美國政治，技術上英特爾也在個別項目追上來了。</li>
+<li><strong class='leadin'>護城河（讓對手很難搶走生意的長期優勢）：</strong></li>
+</ul>
+<p class='lead-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開，像 LINE：</strong>朋友都在上面，你就換不掉）：晶圓代工不太靠這個。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>台積電、三星、英特爾：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>台積電 強：</strong>晶片設計要照特定製程重畫，換廠要重新設計和驗證；就算產能吃緊，高通 2 奈米仍全在台積電，大客戶還先付錢排隊。</li>
+<li><strong class='leadin'>三星 弱：</strong>大客戶多數留在台積電；Tesla 上一代 AI5（Tesla 自家 AI 晶片）是台積電和三星各做一版，客戶還是兩邊下單。</li>
+<li><strong class='leadin'>英特爾 弱：</strong>外部代工營收第三季只有 <span class='num'>4.11 億美元</span>，還主要是一次性；第一個 18A-P 客戶沒公布名字。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>台積電 強：</strong>市占 <span class='num'>74.0%</span>，2026 年資本支出預算 <span class='num'>600 億</span>到 <span class='num'>640 億美元</span>，同業最大，利潤率也最高。</li>
+<li><strong class='leadin'>三星 中：</strong>母公司規模很大（第三季營收 195.3 兆韓元），但代工市占只有 <span class='num'>5.4%</span>，還在虧。</li>
+<li><strong class='leadin'>英特爾 弱：</strong>代工營收大多是自家內部單，量不小但還虧 <span class='num'>27.7%</span>，看不出成本優勢。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>台積電 強：</strong>「不跟客戶搶生意」的信任，加上製程技術；這也是它告前高管洩密的原因。</li>
+<li><strong class='leadin'>三星 中：</strong>技術和專利有，但自己也做手機晶片，客戶擔心設計外流（第 1、2 題）。</li>
+<li><strong class='leadin'>英特爾 中：</strong>背面供電先量產，有美國政府背書；但外部客戶的信任才剛開始建立。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住比對手高倍數的：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>賺錢能力：</strong>兩家對手代工都在虧，三星自己說 2027 年還會虧，英特爾目標 2027 年底才損益兩平。對手在轉虧為盈之前，沒有本錢一直用低價跟台積電搶客人。</li>
+<li>轉換成本和規模優勢兩類護城河都判強。</li>
+</ul>
+<li><strong class='leadin'>該打折的：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>第二供應商在成形：</strong>Tesla 合約、三星爭取 Nvidia 和雲端大廠、英特爾第一個 18A-P 客戶和微軟的封裝單。市占 <span class='num'>74.0%</span> 已經很高，第四階段不要再假設市占一路往上。</li>
+<li><strong class='leadin'>英特爾是台積電的客戶：</strong>英特爾把晶片拉回自家工廠，台積電就少一筆營收；金額台積電沒揭露。</li>
+<li><strong class='leadin'>美國政治偏向英特爾：</strong>政府持股，Terafab（Tesla 和 SpaceX 合資晶片廠）授權也選了英特爾。</li>
+</ul>
+<li><strong class='leadin'>第一階段沒算進去的：</strong>Tesla 和三星的長約、Terafab（Tesla 和 SpaceX 合資晶片廠）選英特爾授權，第一階段沒寫；屬於競爭面的壞事，量化不出對台積電營收的影響，第四階段算合理價時，中間那個價位（合理中樞）不因為這次比較往上調。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>台積電第四季法說會（2027 年 1 月 14 日，估計）：</strong>2027 年營收成長、A16（下一代製程）量產進度、對英特爾和三星競爭的說法。</li>
+<li><strong class='leadin'>英特爾第四季財報（2027 年 1 月 21 日，估計）：</strong>陳立武說兩季內要宣布的代工客戶是誰、14A 決定。</li>
+<li><strong class='leadin'>三星第四季財報（2027 年 1 月 28 日，估計）和 1 月下旬董事會：</strong>代工虧多少、2027 年資本支出和剩下的股東回饋。</li>
+<li>三星泰勒一廠 2027 年開始營運，Tesla 下一代 AI6（Tesla 自家 AI 晶片）在這裡做。</li>
+<li>Tesla 的 AI5（自家 AI 晶片，台積電和三星都有做）馬斯克希望 2027 年第二季大量生產。</li>
+<li><strong class='leadin'>Amazon、Google 會不會正式用三星 2 奈米：</strong>目前只有業界消息，沒有日期。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-11" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到的是：</strong>兩家對手的代工都在虧錢，三星自己說 2027 年還會虧，英特爾外部營收還很小；台積電市占 <span class='num'>74.0%</span>、帳面營業利益率 <span class='num'>58.7%</span>，大客戶還先付錢排隊。只要對手虧錢，就很難長期用低價搶單，台積電值得比對手貴。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到的是：</strong>大客戶在刻意養第二家。Tesla 把八年長約給三星，英特爾簽下第一個外部 18A-P 客戶，微軟用英特爾 EMIB（先進封裝），美國政府又是英特爾股東。台積電產能越緊、漲價越多，客人越有理由去試別家。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧是：</strong>第二供應商會不會從「備胎」變成「真的分掉一成以上訂單」。下一個答案在 2027 年 1 月：14 日台積電法說會、21 日英特爾財報、28 日三星財報（都是估計日）。</p>
+<p class='body-para'>想看台積電最新一季財報的細節，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、AI 需求有沒有在減速？</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、毛利率是不是已經見頂？</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、美國接連兩道新規定，會咬掉多少？</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>TSM 快速看懂　第3階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：TSM_快速看懂_第3階段_2026-12-16.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-16 台灣時間；股價用 2026-12-15 美東中午 12:39 盤中 ADR 318.70 美元，費半、標普 500 同一時刻；分析師共識是 2026-12-07 到 12-10 的資料；最新一季是 2026 年第三季，7 到 9 月，2026-10-15 公布）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>台積電第三季考得好，股價卻比財報前跌了約兩成六，跌幅和整個晶片股差不多。三件事：10、11 月營收跟得上財測，分析師調高 2027 年獲利預估約 <span class='num'>7%</span>，是好事；毛利率照財測中間值看已過高點，第四季利潤率有一部分靠新台幣變弱，是小壞事；美國接連出兩道新規定，公司沒算影響，是壞事。下一步（第四階段）算合理價時，獲利可以往上，倍數要為政策風險打折，合理價偏低一點。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>台積電第三季營收比去年同季多五成（新台幣算；美元算約四成一），第四季還要比第三季再長一成四，美國掛牌的股價卻從財報前一天的 <span class='num'>430 美元</span>，跌到 12 月 15 日的 <span class='num'>318.70 美元</span>，少了約兩成六，市場在怕什麼？答案是：台積電大致跟著整個晶片股跌，只多跌約 <span class='num'>2.6 個百分點</span>；財報當天市場在意毛利率和資本支出，美國兩道新規定是 11 月、12 月才出的壞消息，各占跌幅多少算不出來。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>當天跑輸晶片股：</strong>ADR（美國存託憑證，在美國交易、代表台股的憑證，一單位等於五股台股）10/15 跌 <span class='num'>1.80%</span>。同一天費城半導體指數（簡稱費半，美國主要晶片股的指數）跌 <span class='num'>0.88%</span>，標普 500 漲 <span class='num'>0.33%</span>。媒體說當天市場擔心 AI 投資過熱，也特別注意到毛利率往下（細節見第 2 題）。</li>
+<li><strong class='leadin'>到今天的總帳：</strong>財報前一天到 12/15 中午，ADR 跌 <span class='num'>25.88%</span>，費半跌 <span class='num'>23.24%</span>。同期標普 500 跌 <span class='num'>10.17%</span>。</li>
+<li><strong class='leadin'>公司自己的消息多半是好的：</strong>10、11 月營收都比去年同月多約六成。台積電董事長魏哲家 12 月 4 日在亞利桑那新廠動土時說，已經沒有多的晶圓可以分給客戶。壞消息來自外面：最大客戶（媒體說是輝達，公司沒證實）執行長請辭又回任、被美國調查的風波，加上美國兩道新規定（細節見第 3 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、AI 需求有沒有在減速？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>沒有。第三季營收超過公司自己預測的上限，第四季財測再長一成四，10、11 月營收也跟得上，分析師把 2027 年獲利預估調高約 <span class='num'>7%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>超過上限：</strong>營收是公司賣東西收進來的錢。第三季營收 <span class='num'>467.2 億美元</span>，比公司 7 月給的預測上限 <span class='num'>458 億美元</span>多 <span class='num'>2.0%</span>。</li>
+<li><strong class='leadin'>每股賺的也比預期多：</strong>每股盈餘是每一股分到的獲利。第三季每單位 ADR 是 <span class='num'>4.60 美元</span>，比財報前分析師預估的平均（共識）<span class='num'>4.52 美元</span>多 <span class='num'>1.8%</span>。台積電只公布照會計準則算的帳面數字，沒有另外扣掉一次性項目的版本。</li>
+<li><strong class='leadin'>九成成長來自 HPC：</strong>第三季營收比去年同季多 <span class='num'>5,043 億</span>元（新台幣，下面沒寫都是新台幣）。高效能運算（HPC，主要是 AI 晶片和伺服器處理器）一塊就多 <span class='num'>4,554 億</span>，占九成；公司沒拆出 AI 占多少。</li>
+<li><strong class='leadin'>第四季財測再長一成四：</strong>公司預估第四季營收 <span class='num'>523 億</span>到 <span class='num'>543 億美元</span>，中間值比第三季多 <span class='num'>14%</span>。全年美元營收成長改成約 <span class='num'>44%</span>，是今年第三次往上調。</li>
+<li><strong class='leadin'>兩個月營收跟上了：</strong></li>
+<ul class='sub-list'>
+<li>財測中間值照公司假設的匯率換成新台幣，10、11 月合計已做到 <span class='num'>67.8%</span>；去年同一段占整季 <span class='num'>68.0%</span>，速度差不多。</li>
+<li>但這兩個月新台幣比公司假設弱約 <span class='num'>2.3%</span>，台幣帳被墊高；換成美元是 <span class='num'>66.3%</span>，比去年同期少 <span class='num'>1.7 個百分點</span>，還不到判斷落後的 <span class='num'>5 個百分點</span>（細節見附錄第 4 題）。</li>
+</ul>
+<li><strong class='leadin'>分析師跟著調高：</strong>2027 年每單位 ADR 盈餘共識，從財報前的 <span class='num'>21.92 美元</span>調到 <span class='num'>23.42 美元</span>，多 <span class='num'>6.8%</span>。</li>
+<li><strong class='leadin'>法說會有兩題沒答清楚：</strong>法說會是公司公布財報後和分析師開的電話會議。分析師問未來幾年產能能不能每年長一成以上，財務長說現在講太早。公司原本的目標是 AI 晶片營收 2024 到 2029 年每年平均長五成五到將近六成，分析師問要不要上調，魏哲家只說「可能更高」，沒給數字。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、毛利率是不是已經見頂？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>照財測中間值看是。帳面毛利率第二季 <span class='num'>67.7%</span>，第三季 <span class='num'>66.4%</span>，第四季財測中間值 <span class='num'>66%</span>，但財測上限 <span class='num'>67%</span> 仍高於第三季；新台幣變弱在幫忙，海外工廠之後會把毛利率拉得更低。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率是營收扣掉直接生產成本後還剩幾成，台積電只公布帳面數字，最近四季：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2025 年第四季：</strong><span class='num'>62.3%</span></li>
+<li><strong class='leadin'>2026 年第一季：</strong><span class='num'>66.2%</span></li>
+<li><strong class='leadin'>2026 年第二季：</strong><span class='num'>67.7%</span></li>
+<li><strong class='leadin'>2026 年第三季：</strong><span class='num'>66.4%</span></li>
+</ul>
+<li><strong class='leadin'>第三季為什麼掉：</strong>公司說主因是 2 奈米（目前量產中最先進的製程）剛大量生產，每片成本比成熟後高。營業成本（主要就是生產成本）季增 <span class='num'>22.4%</span>，比營收的 <span class='num'>17.6%</span> 快。</li>
+<li><strong class='leadin'>第四季再降一點：</strong>財測毛利率 <span class='num'>65%</span> 到 <span class='num'>67%</span>，中間值比第三季少 <span class='num'>0.4 個百分點</span>。營業利益率是營收再扣研發、管銷費用後剩幾成，財測中間值 <span class='num'>57.5%</span>，比第三季少 <span class='num'>1.2 個百分點</span>。公司說原因是 2 奈米加上海外工廠。</li>
+<li><strong class='leadin'>匯率在幫忙：</strong>台積電收美元、大部分成本付新台幣，新台幣變弱，帳上利潤率就變好。</li>
+<ul class='sub-list'>
+<li>20-F（外國公司交給美國證管會的年報）寫，美元每貶 <span class='num'>1%</span>，營業利益率約少 <span class='num'>0.3 個百分點</span>；美元變強就反過來加分。公司沒給匯率對毛利率的數字，但方向一樣。</li>
+<li>第三季營業利益率 <span class='num'>58.7%</span>，比一年前多 <span class='num'>8.1 個百分點</span>；同期美元升 <span class='num'>6.9%</span>，照這個比例粗算，約 <span class='num'>2.1 個百分點</span>靠匯率。</li>
+<li>第四季到 12 月中，新台幣比公司假設弱 <span class='num'>2.7%</span>。粗算第四季營業利益率會比財測多約 <span class='num'>0.8 個百分點</span>，這是匯率送的，不是本業變好。</li>
+</ul>
+<li><strong class='leadin'>海外工廠會把毛利率拉得越來越低：</strong>財務長說，今年海外工廠讓毛利率少接近 <span class='num'>2 個百分點</span>，海外廠量產五年的後半段會擴大到少 3 到 <span class='num'>4 個百分點</span>，和 7 月說法差不多。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、美國接連兩道新規定，會咬掉多少？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>公司沒算，量化不出來。中國客戶占營收約 <span class='num'>5%</span>，但受影響訂單多少沒揭露；背面供電那道打到下一代製程的客戶，影響看美國發許可快不快。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第一道，中國先進製程訂單暫停：</strong>美國商務部 11 月 19 日生效的規定，收緊晶圓廠替先進邏輯晶片接單的條件，看的是設計公司所在地和最終母公司所在地，中國設計公司的 16 奈米和更先進晶片多半要先有美國許可。</li>
+<ul class='sub-list'>
+<li>路透報導，台積電已暫停受影響的中國訂單，除非客戶拿到美國許可；台積電只說會遵守法令。</li>
+<li>中國客戶第三季占營收 <span class='num'>5.45%</span>，一年前是 <span class='num'>8%</span>。這是照客戶所在地分的，和規定看的母公司所在地不同，不能當影響金額或上限。</li>
+</ul>
+<li><strong class='leadin'>第二道，背面供電的設計軟體要許可：</strong>背面供電是把供電線路移到晶片背面的新做法，台積電下一代 A16 製程（2 奈米之後的製程）就用它。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>美國商務部 12 月 15 日生效：</strong>設計這種晶片的美國軟體（EDA，晶片公司畫電路用的軟體），和製造用的製程配方，出口到台灣要逐案申請許可。</li>
+<li>日本、韓國可以走簡化手續，台灣不行；晶片成品沒有新限制。</li>
+<li>查了美國公告、研調機構 TrendForce、科技新報和自由時報，沒看到台積電回應或影響金額。</li>
+</ul>
+<li><strong class='leadin'>第二道比較要緊：</strong>中國那道卡的是既有中國客戶，背面供電這道卡的是最新、最貴的製程。許可一慢，延後的是最新產品。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母（第四階段估價用的獲利）：</strong>第四季每單位 ADR 盈餘共識 <span class='num'>5.16 美元</span>，比照公司財測中間值推的 <span class='num'>5.08 美元</span>高 <span class='num'>1.6%</span>。2027 年共識 <span class='num'>23.42 美元</span>，財報前是 <span class='num'>21.92 美元</span>（第 1 題、第 4 題）。</li>
+<li><strong class='leadin'>中樞（合理價的中間值）往貴調的理由：</strong>需求比產能大，全年財測今年第三次上調，獲利預估還在往上加（第 1 題）。</li>
+<li><strong class='leadin'>中樞往便宜調的理由：</strong>毛利率已過高點，第四季約 <span class='num'>0.8 個百分點</span>的營業利益率是匯率送的，海外工廠拉低毛利率之後會從接近 <span class='num'>2 個百分點</span>擴大到 3 到 <span class='num'>4 個百分點</span>（第 2 題）。</li>
+<li><strong class='leadin'>新增的風險：</strong>美國兩道新規定，中國那道受影響金額沒揭露（中國客戶占營收約 <span class='num'>5%</span>），A16（下一代製程）那道量化不出來（第 3 題）。</li>
+<li><strong class='leadin'>現金流要打折：</strong>今年前九個月自由現金流（營業賺進的現金扣掉蓋廠買機台的錢）年增 <span class='num'>75%</span>。扣掉客戶為保留產能先付的錢（暫收款）後，只多約 <span class='num'>34%</span>（附錄其他查過的）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <p class='lead-para'>（12 月營收 2027-01-08 下午先公布，公司行事曆已排；第四季財報約 2027-01-14，估計，公司還沒公告）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第四季營收：</strong>低於 <span class='num'>523 億美元</span>，就是沒達財測下限；照第四季到 12/15 每日匯率的平均 32.65 粗算，12 月營收要約 <span class='num'>5,587 億</span>元以上才到得了。</li>
+<li><strong class='leadin'>第四季毛利率：</strong>低於 <span class='num'>65%</span> 是沒達下限。新台幣比假設弱，毛利率本來該偏高；如果還低於中間值 <span class='num'>66%</span>，要看公司怎麼解釋，可能是本業比財測差。</li>
+<li><strong class='leadin'>12 月底暫收款：</strong>比 9 月底的 <span class='num'>3,595 億</span>元少超過一成，就是客戶先付錢保留產能的力道變弱。</li>
+<li><strong class='leadin'>2027 年第一季財測：</strong>營收中間值照公司給的匯率假設換成新台幣，低於共識 1.74 兆元，就是比分析師保守。</li>
+<li><strong class='leadin'>第四季中國客戶營收：</strong>低於第三季的 <span class='num'>814.6 億</span>元，才算中國生意縮了；只看占比不準，總營收長大占比本來就會降。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>這份財報本身是好的，跌掉的兩成六和整個晶片股差不多，之後美國又接連出手。看多的人會說：營收超過預測上限，全年目標今年第三次上調；魏哲家 12 月還說晶圓不夠分，分析師把 2027 年獲利預估調高約 <span class='num'>7%</span>。看空的人會說：毛利率照財測看已過第二季的高點，第四季的好看有一部分靠匯率，海外工廠還會把毛利率拉得更低；美國對中國客戶和下一代 A16 製程（2 奈米之後的製程）都出手了，公司卻說不出影響多大。真正的分歧在於：你相信新規定只是多一道申請手續、需求照樣大過產能，還是相信台積電最新的製程也開始被政治卡住。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、真正的分歧：2027 年的獲利是新常…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>TSM 快速看懂　第4階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：TSM_快速看懂_第4階段_2026-12-16.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-16 台灣時間；股價用 2026-12-15 美東下午 1:24 盤中 ADR 319.10 美元，費半、標普 500 同一時刻；分析師共識是 2026-12-07 到 12-15 的資料；最新一季是 2026 年第三季，7 到 9 月，2026-10-15 公布）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>台積電 ADR 現在的股價，是未來一年預估獲利的 <span class='num'>14.11 倍</span>，十個年底裡只有 2022 年底比現在便宜，落在便宜區。三區：低於 <span class='num'>384.04 美元</span>便宜、中樞 449.60、520.03 以上過熱，現價 319.10 在便宜區。中樞照台積電自己十年的倍數中位數給，不在上面多加。撐住獲利預估的是 AI 需求還比產能大（11 月營收年增 <span class='num'>63.5%</span>）；讓中樞不往上加的是美國收緊中國訂單和背面供電兩道新規定、最大客戶（媒體說是輝達）的風波、毛利率過了高點。未來一年獲利預估若打七五折，現價就只是合理偏便宜：便宜的前提，是分析師的預估站得住。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>分析師兩個月來把台積電 2027 年獲利預估調高約 <span class='num'>7%</span>，股價卻從 10 月 5 日高點跌了 <span class='num'>34.3%</span>。這是撿到便宜，還是市場看到預估沒算進去的東西？</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最新股價：</strong>ADR（美國存託憑證，在美國交易、代表台股的憑證，一單位等於五股台股）12 月 15 日美東下午 1:24 盤中 <span class='num'>319.10 美元</span>，市值約 1.66 兆美元。</li>
+<li><strong class='leadin'>兩週跑輸晶片股：</strong>從 11 月 30 日到 12 月 15 日，台積電跌 <span class='num'>12.7%</span>，費半（費城半導體指數，美國主要晶片股的指數）跌 <span class='num'>4.6%</span>。這段期間公司自己沒有壞消息，外面有美國 12 月 15 日生效的背面供電新規定（背面供電是把供電線路移到晶片背面的新做法，台積電下一代 A16 製程要用；設計這種晶片的美國軟體出口改成要許可）等事，各占多少算不出來。</li>
+<li><strong class='leadin'>兩週內最大單日跌幅：</strong>12 月 10 日跌 <span class='num'>5.03%</span>，扣掉當天除息（發股利後股價扣掉股利）約跌 <span class='num'>4.72%</span>，費半同一天跌 <span class='num'>4.69%</span>，差不多。前一天聯準會升息，加上資料中心業者 Nscale（英國的 AI 機房公司）缺錢、暫停替 Anthropic（AI 公司，Claude 的開發者）蓋機房，市場擔心 AI 投資的錢從哪來。</li>
+<li><strong class='leadin'>先回答開頭：</strong>照分析師的預估算是便宜，但便宜全靠預估站得住。市場打折的不是這幾季的成績，而是怕這波獲利只是高峰：未來四季（2026 年 10 月到 2027 年 9 月）預估是近五年實際獲利中位數的 <span class='num'>3.6 倍</span>（細節見第 2 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>319.10 美元</span>在便宜區，漲 <span class='num'>40.9%</span> 才回到合理中樞。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>384.04 美元</span>（不到 <span class='num'>16.99 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong>384.04 到不到 <span class='num'>449.60 美元</span></li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>449.60 美元</span>（<span class='num'>19.89 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong>449.60 到不到 <span class='num'>520.03 美元</span></li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>520.03 美元</span>以上（<span class='num'>23 倍</span>以上）</li>
+</ul>
+<p class='lead-para'>（用 12 月 15 日 <span class='num'>1 美元</span>兌 33.118 元換成台股價格，約 2,544 元、2,978 元、3,444 元，沒算 ADR 和台股的價差。）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>用的尺：</strong>未來一年本益比，也就是股價除以未來四季預估每單位 ADR 賺的錢，代表幾年回本。台積電每季都賺錢，用它最直接。分母是四季分析師平均預估加起來 <span class='num'>22.61 美元</span>，現價除以它是 <span class='num'>14.11 倍</span>。</li>
+<li><strong class='leadin'>跟自己比：</strong>2016 到 2025 年十個年底的倍數中位數（排好後中間那個數）是 <span class='num'>19.89 倍</span>。拿掉 2020、2021 年疫情與缺貨的熱潮年，剩下八年的中位數 <span class='num'>16.99 倍</span>當便宜線；<span class='num'>23 倍</span>介於 2024 年底 <span class='num'>22.60 倍</span>和 2025 年底 <span class='num'>24.28 倍</span>之間，是 AI 熱潮時的水準，當過熱線。</li>
+<li><strong class='leadin'>中樞不往上加：</strong>台積電是景氣循環股（獲利跟著晶片庫存和客戶投資起落），中樞不高過自己的歷史中位數。客戶集中、美國新規定、毛利率過高點，是不往上加的理由；十年裡本來就有台海緊張、客戶集中的年份，中位數已含這些風險，所以不另外往下扣。</li>
+<li><strong class='leadin'>中樞不往下：</strong>沒改用 <span class='num'>16.99 倍</span>。十年裡倍數低於 <span class='num'>17 倍</span>的四個年底，是 2016、2018 年（獲利成長不到 <span class='num'>6%</span>）、2022 年（美國快速升息、台海緊張）和 2023 年（獲利衰退）；分析師估 2027 年全年獲利要長 <span class='num'>33.8%</span>，用那幾年的倍數量太嚴。這是我的判斷。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、真正的分歧：2027 年的獲利是新常態，還是高峰？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三區全靠分母；換成近五年實際獲利，現價會在過熱區。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>像高峰：</strong>未來四季預估 <span class='num'>22.61 美元</span>，是 2021 到 2025 年實際獲利中位數 <span class='num'>6.23 美元</span>的 <span class='num'>3.6 倍</span>。改用 <span class='num'>6.23 美元</span>當分母，合理中樞只剩 <span class='num'>123.89 美元</span>。</li>
+<li><strong class='leadin'>只當對照：</strong>台積電這五年營收從新台幣 1.59 兆元長到 3.81 兆元，獲利跟著翻倍，拿過去五年的中位數當分母本來就偏低；但 2023 年營收少 <span class='num'>4.5%</span>（新台幣）、每單位 ADR 的美元獲利少 <span class='num'>14.0%</span>，就是景氣一轉、獲利會掉的例子。</li>
+<li><strong class='leadin'>打七五折：</strong>未來四季預估只剩 <span class='num'>16.96 美元</span>時，合理中樞變 <span class='num'>337.20 美元</span>，現價落在合理偏便宜。也就是未來四季獲利比預估少四分之一，現價就離開便宜區。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>賭未來一年獲利不比 2026 年少超過 <span class='num'>8%</span>；最怕 1 月法說會說 2027 年美元營收成長不到 <span class='num'>25%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>照中樞倍數，現價只需要未來四季每單位 ADR 賺 <span class='num'>16.05 美元</span>，比 2026 年全年預估 <span class='num'>17.50 美元</span>少 <span class='num'>8.3%</span>。</li>
+<li><strong class='leadin'>華爾街：</strong>目標價中位數 <span class='num'>560 美元</span>，是一年後的價格，所以要除以一年後的四季預估（2027 年 10 月到 2028 年 9 月）<span class='num'>27.95 美元</span>，等於 <span class='num'>20.04 倍</span>，和中樞幾乎一樣。<span class='num'>560 美元</span>高過今天的過熱線，是因為分母換成一年後更高的獲利；換算出的倍數和中樞差不多，但各家用什麼倍數訂目標價沒有公開。</li>
+<li><strong class='leadin'>最傷情境：</strong>約 1 月 14 日（估計）的法說會（公司向分析師說明財報的會），公司說 2027 年美元營收成長低於 <span class='num'>25%</span>（分析師現在約估 <span class='num'>32%</span>）。假設 2027 年 1 到 9 月三季的獲利預估少一成（2026 年 10 到 12 月那季 1 月就公布，不動）、倍數掉回 2022 年谷底 <span class='num'>12.67 倍</span>，股價約 <span class='num'>264 美元</span>，再跌 <span class='num'>17.2%</span>。</li>
+<li><strong class='leadin'>最好情境：</strong>公司說 <span class='num'>40%</span> 以上。三季預估多一成、倍數回到 2025 年底 <span class='num'>24.28 倍</span>，股價約 <span class='num'>591 美元</span>，漲 <span class='num'>85.3%</span>。那年 ADR 比台股貴兩成多，倍數有一部分是這個價差墊高的，只能當上限；十年中位數也含了這種價差，現在價差只有約 <span class='num'>4%</span>。</li>
+<li><strong class='leadin'>三個幅度：</strong>回中樞 <span class='num'>+40.9%</span>、最好 <span class='num'>+85.3%</span>、最傷 −<span class='num'>17.2%</span>。上漲空間比下跌大，前提是分母不塌。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>國會聽證：</strong>12 月 17 日美國商務部長出席。232 條款（美國以國家安全為由課關稅的法律）2026 年 1 月已對部分高階運算晶片課 <span class='num'>25%</span>，更大範圍的第二步還沒定，要看這場有沒有消息。</li>
+<li><strong class='leadin'>12 月營收：</strong>2027 年 1 月 8 日，公司行事曆已排。</li>
+<li><strong class='leadin'>第四季財報：</strong>約 1 月 14 日（估計，公司還沒公告），公司會講 2027 年展望；美元營收成長低於 <span class='num'>25%</span> 是最傷情境，<span class='num'>40%</span> 以上是最好情境。</li>
+<li><strong class='leadin'>新規定收意見截止：</strong>兩道規定都是先生效、同時收外界意見，之後可能再修；中國客戶規定 1 月 19 日截止，背面供電規定 2 月 16 日截止。</li>
+<li><strong class='leadin'>對手與大客戶財報：</strong>對手英特爾約 1 月 21 日、聯電約 1 月 27 日、三星約 1 月 28 日；大客戶輝達約 2 月下旬，都是估計。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>預估一路調高、股價卻跌三成多，是便宜還是陷阱？看多的人說：倍數只剩 <span class='num'>14.11 倍</span>，照中樞倍數算，未來一年獲利只要不比 2026 年少超過 <span class='num'>8%</span>，現價就站得住；華爾街目標價換算的倍數也只和歷史中位數一樣。看空的人說：分母是 AI 投資最熱時估的，換成近五年實際獲利，現價在過熱區；美國接連出新規定，倍數掉回 2022 年的 <span class='num'>12.67 倍</span>並不難。真正的分歧只有一個：2027 年 AI 客戶還付不付得起這麼多晶片。1 月 8 日的 12 月營收先給提示，約 1 月 14 日的法說會給第一個答案。快速看懂的四個階段到這裡全部做完。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>TSM 快速看懂：追蹤清單（共 13 項）</h1>
+        <div class="source-chip">來源：TSM_快速看懂追蹤清單_2026-11-20.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">英特爾搶單</span>
+              <h2>1. 英特爾 14A、18A 外部大客戶是否正式簽約（含 Apple）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第二階段 2026-12-16</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>陳立武 2026-11-18 在德州 TomorrowX 峰會說 18A 簽下第一個外部客戶（技術長說是改良版 18A-P），沒講是誰、量多少、何時量產，另說 18A 良率約七成；同一天微軟成為英特爾先進封裝 EMIB 第一個公開客戶（CNBC、TrendForce 2026-11-19）。Apple 是不是這位客戶，雙方都沒證實；14A 外部客戶仍要等 2028 年後。對台積電的營收目前量化不出來。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>台積電先進製程大客戶（Apple、Nvidia、AMD、微軟等）與英特爾的 Nova Lake 訂單；台積電先進封裝（CoWoS）客戶</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（客戶得失，第一動；競爭，第二動）</div></div><div class='tr-row'><span class='tr-key'>疑問檔併入（2026-12-16）</span><div class='tr-val'>郭明錤說 Apple 培養英特爾當第二供應商、2027 年起量（ABMedia 2026-05-18）；華爾街日報 2026-05-08 說 Apple 和英特爾談成初步代工協議，雙方未證實；KeyBanc 說英特爾拿下多家大廠代工訂單（Wccftech 2026-10-15），公司都沒證實；英特爾 Nova Lake 運算晶片 KeyBanc 說多數改回自己做，拆解照片顯示是台積電 N2P（SemiWiki 2026-10-17）；魏哲家承認英特爾 EMIB-T 封裝有競爭力（第三季法說會）。英特爾代工第三季外部營收 <span class='num'>4.11 億美元</span>，主要是一筆不會重複的案子（英特爾 2026-10-29）。</div></div><div class='tr-row'><span class='tr-key'>第二階段補（2026-12-16）</span><div class='tr-val'>Terafab（Tesla 和 SpaceX 合資晶片廠）付費授權英特爾 14A，Tesla 談過 Terafab 延誤時改由英特爾工廠代工、沒簽約（The Information，Electrek 2026-12-02，見第 12 件）；英特爾投資人關係主管說外部晶圓營收要到 2028 年底以後才有規模（Investing.com 2026-12-08）；陳立武 10-29 說兩季內會宣布幾個客戶，下一個檢查點是 2027-01-21（估）英特爾第四季財報。</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">三星泰勒廠</span>
+              <h2>2. 三星泰勒廠 2027 年替 Tesla 量產與高通 2 奈米訂單</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第二階段 2026-12-16</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>三星第三季季報寫明和 Tesla 的代工合約 <span class='num'>165.44 億美元</span>、2025-07-26 到 2033-12-31（媒體說是 AI6）；季報也寫「對手供應短缺和漲價」給三星打進先進製程的機會。泰勒一廠 12 月中下旬試產、2027 年營運（Korea Herald 11-08、三星法說簡報）。三星美國主管說輝達 Groq3 推論晶片用三星 4 奈米（Korea Herald 12-04）；Meta HBM4E 底層晶片用三星 2 奈米、Amazon 與 Google 評估三星 2 奈米，都沒證實（TrendForce 11-25、36kr 12-06）。反向：高通 9-22 說已公布的 2 奈米晶片全在台積電做。三星代工主管說 2026、2027 年都虧（朝鮮日報 12-07）。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>台積電先進製程市占與手機、AI 晶片客戶</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（競爭與客戶得失，第一、二動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">羅唯仁洩密案</span>
+              <h2>3. 台積電告前資深副總羅唯仁營業秘密案</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-20</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>台積電 2025-11-25 在台灣智慧財產及商業法院提告（英特爾不是被告）；檢方另依國家安全法偵辦，2026 年 7 月法官說還沒進展。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>台積電先進製程技術資料、英特爾（羅唯仁現任執行副總）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（監管官司，第四動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">中國出口新規</span>
+              <h2>4. 美國出口新規定與中國客戶 16 奈米以下訂單暫停</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05（補中國雲端業者轉單與美國商務部說明）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>規定 2026-11-19 生效、意見徵詢到 2027-01-19；路透報導台積電停下受影響中國客戶 16 奈米以下訂單，限用 28、40 奈米且不得用 HBM 或先進封裝，在途貨物 12/21 前交完。11-20 台積電回應「不評論市場傳聞，已知悉新規並遵循法令」（中央社），仍沒量化；金融時報說連小米、OPPO、vivo 這類手機晶片也先停、等申請許可，業界估手機晶片可能核准但會延誤。中國客戶第三季占營收 <span class='num'>5.45%</span>。11-20 台股 2330 跌 <span class='num'>4.8%</span>、ADR 跌 <span class='num'>9.5%</span>，但同天輝達、超微跌一成三，主因是整個 AI 類股賣壓（推估）。11-22 日經說台積電也把部分非中國 IC 設計客戶的出貨先暫停、審查是否合規（Tom’s Hardware 轉述）；11-23 台積電資深副總侯永清說沒有客戶調整訂單或出貨（中央社，MLQ.ai 轉述）。12-02 路透說騰訊、阿里巴巴、字節跳動把 2027 年部分輝達晶片預算轉向中國國產晶片；12-01 美國商務部說遠端存取規定的 <span class='num'>90 天</span>寬限不含晶片出貨，台灣伺服器廠先停部分 AI 出貨（日經）。對台積電營收仍沒量化。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>台積電中國客戶營收（第三季占 <span class='num'>5%</span>）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（營收與客戶得失，第一動；監管，第四動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">德州擴廠談判</span>
+              <h2>5. Terafab 與德州擴廠談判</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-12（補學區通過租稅協議）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>魏哲家 2026-10-15 法說會證實和一位客戶談 Terafab 產能合作，條件是廠由台積電經營；另派人到德州評估設廠，都還沒結論。2026-11-25 台積電證實向德州州政府申請財產稅減免（JETI），計畫在布拉索斯郡蓋 <span class='num'>226 億美元</span>的 2 奈米廠（約占市值 <span class='num'>1.2%</span>，自算 22.6 ÷ 1,832），同時說德州投資仍在評估、也考慮亞利桑那；學區 12-10 開公聽會。12-04 亞利桑那第五期（Fab 5）動土、川普出席：魏哲家說「再加 <span class='num'>1000 億美元</span>」、川普說總額變 <span class='num'>3650 億</span>，但台積電公關當天向中央社確認，美國投資總額仍是 <span class='num'>2650 億美元</span>，那 <span class='num'>1000 億</span>是 7 月已宣布的（中央社、KTAR）；不是新的投資承諾。德州當地市長 12-04 說合約還沒簽（KBTX），川普說台積電「可能」在德州設廠。12-10 College Station 學區董事會通過 JETI 租稅協議：學區維運稅的應稅價值打五折、十年，並劃出約 3,232 英畝再投資區；還要州長 12-24 前同意，郡政府 2027 年 1 月才談郡稅減免，台積電仍沒做最後投資決定（KBTX、MLQ.ai 2026-12-11）。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>台積電美國產能、資本支出、海外廠毛利率稀釋</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（產能與大專案，第一動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">客戶預付暫收款</span>
+              <h2>6. 客戶預付保留產能的暫收款</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-12-16</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-09-30 達 <span class='num'>3,595 億</span>元，一季多 <span class='num'>1,253 億</span>、年增 <span class='num'>61%</span>，退回或抵貨款的條件沒有揭露；扣掉一年增加的 <span class='num'>1,362 億</span>後，近十二個月自由現金流收益率只有約 <span class='num'>2.2%</span>。2026-11-19 鉅亨網報導台積電收緊 AI 客戶信用額度、要求預付，公司沒證實。12/31 餘額季減超過一成要警覺（合理價檔下一季財報對照第 4 項）。11-23 侯永清說客戶沒有調整訂單；二手報導（Cryptobriefing 11-23）寫台積電在審客戶資產負債表、超過額度的訂單要先付現，我查不到台積電原文，視為未證實。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>台積電現金流、與大客戶的產能合約</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（大合約與現金，第一動、第四動）</div></div><div class='tr-row'><span class='tr-key'>第三階段補（2026-12-16）</span><div class='tr-val'>今年前九個月暫收款多 <span class='num'>1,696.2 億</span>元，自由現金流年增 <span class='num'>75.4%</span>，扣掉暫收款變化只多 <span class='num'>34.3%</span>（自算，6-K 2026-11-13）；第三季法說會沒有分析師問暫收款。</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">232 關稅風險</span>
+              <h2>7. 232 條款第二階段更廣的半導體關稅（未定案）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05（補 301 提案豁免晶片）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2025 年 12 月已對部分先進晶片課 <span class='num'>25%</span>，台美 2026 年初協議把對台上限定在 <span class='num'>15%</span>；更廣範圍的半導體關稅還沒定案，公司和分析師都沒量化影響。2026-01-14 總統公告當天台積電跌 <span class='num'>1.2%</span>、費半跌 <span class='num'>0.6%</span>。2026-11-23 川普在 CNBC 說兩年後晶片關稅 <span class='num'>200%</span>，沒有法源與生效日；11-25 美國貿易代表署（USTR）301 產能過剩調查提案：對台灣 <span class='num'>15%</span>（含原稅率、不疊加強迫勞動關稅 <span class='num'>10%</span>），諮商不順的替代方案 <span class='num'>25%</span>，意見徵詢到 2027-01-05、公聽會 2027-01-25 起；半導體 232 第二階段仍沒公布，行政院說台灣已談到赴美投資業者配額內免稅（行政院 11-26）；301 提案的豁免清單包含積體電路與大部分半導體（Airlift 2026-12-02 整理美國關稅稅則、TCN 12-03），所以晶片原則上不吃這次 301；半導體 232 第二階段仍沒公布，這次豁免不解決 232。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>台積電美國客戶訂單、亞利桑那廠擴產節奏、毛利率</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（監管，第四動；營收，第一動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">輝達調查風波</span>
+              <h2>8. 輝達執行長風波與 AI 類股劇烈震盪</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-16（併入原疑問第 1 題）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>輝達執行長黃仁勳離職約兩週後，2026-11-23 回任（Fortune、Zacks），台積電 ADR 11-20 跌 <span class='num'>9.5%</span>、11-23 漲 <span class='num'>14.1%</span>，隔天台股 2330 漲停；黃仁勳 12-03 到參議院銀行委員會作證。12-04 輝達申報延後交季報（NT 10-Q，預計 12-09 前交），說財報內控有「重大缺失」，董事會調查擴及出口管制，並重新檢查「從台灣出貨的管制產品」是否合法；說沒有造成既有財報錯誤。當天輝達跌 <span class='num'>7.8%</span>、台積電 ADR 跌 <span class='num'>4.7%</span>，同天另有華爾街日報說 OpenAI 營收停滯，AI 類股全面賣壓。對台積電訂單目前沒有影響的消息。12-09 輝達在寬限期內交出季報（10-Q）：上季營收 <span class='num'>1,158 億美元</span>，確認財報內控有重大缺失、去年年報的內控結論不能再信，但說財報數字本身沒錯；「涉及一位客戶、從台灣出貨的管制產品」仍在查，若違規會自首，罰款「可能重大」、估不出金額；同天 8-K 說黃仁勳回任後年薪降到 <span class='num'>1 美元</span>到 2028 財年（SEC 申報）。本週輝達跌約 <span class='num'>16%</span>，台積電 ADR 從 358.41（12-04）跌到 330.97（12-11），台股 2330 從 2,260 跌到 2,010，主因是整個 AI 類股賣壓（推估）。輝達沒說要砍台積電的單。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>台積電最大客戶集中風險（公司沒點名，媒體多說是輝達）、AI 類股情緒</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（客戶得失，第一動；管理層與治理，第三動）</div></div><div class='tr-row'><span class='tr-key'>疑問檔併入（2026-12-16）</span><div class='tr-val'>要查輝達會不會因審查客戶而暫停或取消部分銷售、雲端客戶 2027 年資本支出；台積電代工合約可否提前解約，20-F 客戶集中段與風險因素都沒寫。</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">3D DRAM 傳聞</span>
+              <h2>9. 輝達委託台積電做堆疊記憶體的報導</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-16（原疑問第 11 題）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 年 11 月初媒體報導輝達請台積電規劃製造 3D DRAM、評估建廠（24/7 Wall St. 2026-11-07、中央社 2026-11-07 轉述），雙方都沒證實；不知道有沒有算進資本支出。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>台積電新業務、資本支出</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（產能與大專案，第一動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">美國專利官司</span>
+              <h2>10. 台積電在美國的專利與其他官司</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第一階段重寫 2026-12-16</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Marlin 在 USITC 的 337-TA-1443 已和解終止（委員會 2026-09-03 不複審）；AICP 在德州東區法院（2:24-cv-00623，七項專利）10-07 移轉被駁回，10-27 雙方聯合聲請暫停所有期限並通知和解，金額沒公開；Yeh v. TSMC（華盛頓西區法院 3:26-cv-05388）暫停中，性質查不到。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>可能的和解金或賠償</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（監管官司，第四動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">接班與改選</span>
+              <h2>11. 接班與 2027 年董事改選</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-16（原疑問第 12 題）</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>魏哲家 2018 年 6 月起任執行長、2024 年 6 月起兼董事長，董事任期到 2027 年（20-F Item 6）；公司沒公布接班安排；兩位共同營運長（秦永沛、米玉傑）和兩位副共同營運長（侯永清、張曉強）。2026 年 8 月到 12 月沒查到新的高管異動。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>經營團隊</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（管理層與治理，第三動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">Tesla 分單</span>
+              <h2>12. Tesla 晶片分單與 Terafab 選英特爾授權</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第二階段 2026-12-16</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Tesla AI5 晶片台積電和三星各做一版，馬斯克希望 2027 年第二季大量生產；AI6 在三星泰勒廠（第 2 件的 <span class='num'>165.44 億美元</span>合約）。Terafab 付費授權英特爾 14A，Tesla 談過 Terafab 延誤時改由英特爾工廠代工，沒簽約；同一篇報導說 Terafab 跟台積電談授權不太會成，因為台積電要掌控專案（The Information，Electrek 2026-12-02）。和第 5 件魏哲家說的 Terafab 產能合作是同一個專案。對台積電營收影響量化不出來。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>台積電 Tesla 訂單、美國客戶要本土製造的先進製程訂單</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（客戶得失，第一動；競爭，第二動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">A16 背面供電新規</span>
+              <h2>13. 美國背面供電晶片設計軟體與製程技術出口要許可（A16）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-12-16</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>美國商務部暫行最終規定（聯邦公報 2026-25447）2026-12-11 公開、12-15 生效：背面供電晶片的設計軟體（EDA，Cadence、新思科技等）和含製程配方的技術，出口到台灣要逐案申請許可；日本、韓國可走簡化手續，台灣不行；晶片成品不另管；意見徵詢到 2027-02-16（ChatGPT 檢查更正，聯邦公報）。台積電下一代 A16 製程用背面供電（Super Power Rail），用它的客戶要用美國設計軟體。到 12-15 查了 TrendForce、科技新報、XenoSpectrum、VLSI Korea、自由時報，沒看到台積電回應，也沒人算影響金額。</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>台積電 A16 客戶與量產時程、美國 EDA 廠</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（營收時程，第一動；監管，第四動）</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>TSM 快速看懂：待查疑問清單（共 35 題）</h1>
+        <div class="source-chip">來源：TSM_快速看懂疑問_2026-11-20.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 35 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (35)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">甲 (6)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">乙 (10)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">丙 (4)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">已結 (15)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【甲】 <span class="count-chip">6 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>2. 毛利率是否連兩季下滑：</strong>第三季 <span class='num'>66.4%</span>、第二季 <span class='num'>67.7%</span>（出處：第三季管理報告 2026-10-15），第四季指引 <span class='num'>65%</span>–<span class='num'>67%</span>，中值 <span class='num'>66%</span>（出處：第三季財報新聞稿 2026-10-15）。海外廠稀釋 2026 年接近 <span class='num'>2%</span>、未來幾年 <span class='num'>3%</span>–<span class='num'>4%</span>（出處：第三季法說會 2026-10-15 財務長；原第 23 題併入）。要查：第四季實際值與 2027 年毛利率、海外廠稀釋說法。解決：拿到實際數與公司對 2027 年的說法。第三階段補（2026-12-16）：第四季到 12/15 每日收盤平均約 32.65，比公司假設 31.8 弱 <span class='num'>2.7%</span>（自算 51 個交易日等權平均 32.6478，出處：中央銀行每日收盤；2026-12-16 依 ChatGPT 檢查更正），照 20-F p12 美元每 <span class='num'>1%</span> 約 <span class='num'>0.3 個百分點</span>營業利益率，第四季營業利益率可能多約 <span class='num'>0.8 個百分點</span>（自算：2.67 × 0.3）；看實際值時先扣掉這部分再判斷本業。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3. 第四季中國客戶營收占比：</strong>第三季中國客戶 81,461,536 千元、占 <span class='num'>5.45%</span>（自算：81,461,536 ÷ 1,494,243,284，出處：6-K 2026-11-13 附註 20）。美國新規定與訂單暫停的事件本身見追蹤清單第 4 件。要查：第四季管理報告中國占比、公司對影響金額的說法。解決：第四季中國占比與公司量化。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>9. 應收帳款長得比營收快：</strong>2026-09-30 475,311,759 千元、2025-09-30 305,477,496 千元，年增 <span class='num'>55.6%</span>，同季營收年增 <span class='num'>50.9%</span>（自算，出處：6-K 2026-11-13）；收款天數第三季 28、第二季 29、2025 年第三季 25（出處：第三季管理報告）。要查：第四季收款天數、是否特定客戶付款變慢。解決：第四季天數回到 28 以下或公司說明。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>19. 客戶預付款（暫收款）暴增：</strong>2026-09-30 359,480,679 千元、6-30 234,225,146 千元、2025-12-31 189,858,211 千元（出處：6-K 第三季合併財報附註 20、第二季合併財報附註 20）。附註只寫是客戶為保留產能付的錢，條件達成後退回或抵應收「由雙方協議」。一年增加 136,182 百萬元，扣掉後近十二個月自由現金流 1,344.57 十億元（自算，原第 28 題併入）。收緊信用額度的傳聞見追蹤清單第 6 件。要查：哪些客戶、多少要退、12/31 餘額。解決：公司說明條款或分客戶金額；12/31 餘額季減超過一成要警覺。第三階段補（2026-12-16）：前九個月暫收款多 169,622,468 千元，自由現金流 1,112,145,948 千元對去年 633,962,313 千元（年增 <span class='num'>75.4%</span>），扣掉兩年的暫收款變化後 942,523,480 對 701,765,057（年增 <span class='num'>34.3%</span>）（自算，出處：6-K 2026-11-13 p6、p7、p23；20-F p105）；12/31 警覺線 323,532,611 千元（自算：359,480,679 × 0.9）；第三季法說會沒人問。 第四階段（2026-12-16）：警覺線寫進合理價檔「下一季財報對照」第 4 項。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>25. 資本支出：</strong>2026 年預算 600–<span class='num'>640 億美元</span>、前三季 <span class='num'>406.4 億美元</span>（出處：第三季法說會、管理報告 p5），第四季推算 193.6–<span class='num'>233.6 億美元</span>（自算）；董事會 2026-11-10 另核准資本預算約 <span class='num'>409.27 億美元</span>，用途含 2027 年研發與經常性支出（出處：台積電董事會決議新聞稿 2026-11-10）。要查：第四季實際與 2027 年資本支出預算。解決：2027-01-14 法說會。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>27. 2027 年成長指引：</strong>S&amp;P 共識 2027 年營收 7.70 兆元、年增 <span class='num'>37.87%</span>（出處：StockAnalysis TSM Forecast 2026-11-19）。要查：2027-01-14 法說會的全年美元營收成長、AI 加速器營收成長說法。解決：公司正式數字。第三階段補（2026-12-16）：S&amp;P 共識 2027 年營收 7.72 兆元、年增 <span class='num'>38.09%</span>（出處：StockAnalysis TSM Forecast，Last updated 2026-12-07）；2027 年每 ADR 盈餘共識 <span class='num'>23.42 美元</span>、13 家（出處：Finabase 2026-12-10），財報前 <span class='num'>21.92 美元</span>（出處：Yahoo EPS Trend <span class='num'>60 天</span>前，快取 2026-12-09）；公司原 AI 加速器 2024–2029 年平均成長 mid to high 50s，魏哲家說「probably will be higher」（出處：第三季法說會 2026-10-15）。 第四階段補（2026-12-16）：S&amp;P 營收共識換成美元約 <span class='num'>+32.2%</span>（自算 7.72 兆 ÷ 33.118 ＝ <span class='num'>2,331.1 億美元</span>，對 2026 約 <span class='num'>1,762.8 億</span>）；合理價檔「下一季財報對照」第 1 項：低於 <span class='num'>25%</span> 需要警覺（最傷情境）、<span class='num'>25%</span> 到不到 <span class='num'>40%</span> 符合、<span class='num'>40%</span> 以上是最好情境。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【乙】 <span class="count-chip">10 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>4. 先進封裝營收：</strong>財報只有「其他」收入，第三季 274,474,889 千元、年增 <span class='num'>112.8%</span>（自算，出處：6-K 附註 20），公司未揭露 CoWoS 占比與毛利。解決：公司或有出處的券商占比數字。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5. 漲價和產品組合各占多少：</strong>每片晶圓美元收入年增約 <span class='num'>20.9%</span>（自算：1,219,768,395 ÷ 31.98 ÷ 4,476 對 860,962,390 ÷ 29.91 ÷ 4,085，出處：6-K、管理報告），公司沒拆。2027 年報價漲 <span class='num'>3%</span>–<span class='num'>6%</span>（出處：DIGITIMES 2026-09-24，公司不回應）。解決：公司或券商的拆分。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>8. 投資 Anthropic、OpenAI：</strong>董事會核准各最多 <span class='num'>5 億美元</span>（出處：台積電董事會決議 2026-11-10）。Anthropic 已於 2026-11-19 以 IPO 價每股 <span class='num'>83 美元</span>買進 6,024,096 股、約 <span class='num'>5 億美元</span>（出處：Focus Taiwan 2026-11-19）。要查：OpenAI 實際投入、會計處理（公允價值變動進損益或其他綜合損益）。解決：第四季財報附註。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21. 匯率對獲利的貢獻：</strong>平均匯率 29.91 → 31.98（出處：第三季管理報告）；推估營業利益多約 <span class='num'>886 億</span>（自算，用財務長說約 <span class='num'>75%</span> 營業成本為新台幣，出處：2025-07-17 法說會）。解決：公司或券商的第三季匯率貢獻數字。第三階段補（2026-12-16）：20-F p12 寫美元每貶 <span class='num'>1%</span> 營業利益率約少 <span class='num'>0.3 個百分點</span>（2025 年基礎）；平均匯率年升 <span class='num'>6.92%</span>，推約 <span class='num'>2.1 個百分點</span>營業利益率來自匯率（自算：6.92 × 0.3），仍不是公司第三季數字。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22. 漲價是否適用舊合約：</strong>分析師在 2026-10-15 法說會問，魏哲家未直接回答（Sahej Singh 提問）。解決：公司或券商說明 2027 年漲價適用範圍。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>30. ADR 溢價變低：</strong>2026-11-19 約 <span class='num'>+10.5%</span>（第四階段自算），2026-12-14 約 <span class='num'>+4.2%</span>（自算：323.20 ÷（2,050 × 5 ÷ 33.040）− 1，出處：StockAnalysis、經濟日報、中央銀行），2026-06-10 至 10-19 中位數 <span class='num'>+12.8%</span>（出處：pacifictape）。要查：溢價一路收窄的原因。解決：有出處的解釋。 第四階段補（2026-12-16）：三區用 ADR 價格、不加減溢價；用台股 12/15 收盤 2,000 元換算 <span class='num'>301.95 美元</span>、<span class='num'>13.35 倍</span>（自算 2,000 × 5 ÷ 33.118 ÷ 22.61）。溢價收窄原因這次沒另查，仍待查。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>31. 歷年預估本益比口徑：</strong>GuruFocus 2016–2025 年底 Forward PE 十年中位數 <span class='num'>19.89 倍</span>（出處：GuruFocus 2026-11-20），S&amp;P 歷年數字要付費。解決：第二來源中位數差 <span class='num'>1 倍</span>以內就沿用。 第四階段補（2026-12-16）：GuruFocus 快取 2026-12-10 年底數字和 11/20 相同；GuruFocus 自己的十年日資料中位數 20.06，和年底中位數 19.885 差 <span class='num'>0.18 倍</span>，但同一來源不算第二來源。StockAnalysis Ratios 頁沒有 Forward PE 欄、BusinessQuant 和 Finabase 只有現值，第二來源仍查不到。 ChatGPT 檢查（2026-12-16）也標不確定：GuruFocus 公式允許用未來十二個月或下一完整會計年度盈餘，頁面沒說 TSM 這組用哪種、盈餘有沒有調整，無法確認和分母 22.61 同口徑。解決：找到 GuruFocus 對 TSM 的口徑說明或第二來源。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>33. A16（加背面供電的下一代製程）有沒有開始大量出貨：</strong>公司 2026-10 說 2026 年下半年可以量產、量看客戶產品（經濟日報、先探 2026-10-24），英特爾 18A 背面供電 2026 年初已量產（英特爾 10-Q 2026-10-30 p42）。要查：2027-01-14 法說會 A16 量產與客戶說法。解決：公司說已量產出貨或給出時間。第三階段補（2026-12-16）：美國 2026-12-15 起背面供電設計軟體與技術出口到台灣要逐案許可，事件見追蹤清單第 13 件；要查的公司數字：A16 量產時程有沒有因此延後、A16 客戶數。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>34. 英特爾占台積電營收多少：</strong>英特爾部分處理器在台積電做（Lunar Lake；Nova Lake 運算晶片拆解是 N2P，SemiWiki 2026-10-17），20-F 客戶段只寫代號、沒揭露英特爾占比。要查：2026 年 20-F（2027 年 4 月）客戶段、英特爾 10-K 的外部代工採購。解決：任一方揭露金額或比例。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>35. 折舊壓力：</strong>6-K p15 前九個月機器設備成本增加 1,374,647,461 千元（含在建工程轉入），機器設備淨額從 1,436,756,194 千元增到 2,318,427,775 千元（<span class='num'>+61.4%</span>，自算 p15 成本減 p15 累計折舊），在建工程還有 1,163,528,321 千元待轉；機器設備照 5 年直線折舊（20-F p83 前後的會計政策段）。第三季比第二季多出的營收，毛利率只有 <span class='num'>59.0%</span>（自算（992.38 − 860.31）÷（1,494.24 − 1,270.38），管理報告 p2）。要查：2027-01-14 法說會有沒有給 2027 年折舊年增說法、第一季毛利率財測。解決：公司給折舊成長數字，或第一季毛利率財測中值落在合理價檔對照第 3 項哪一段。（Gemini 壓測回饋 2026-12-16 補，頁碼和數字已自己核對）</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【丙】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7. 政府用 <span class='num'>35%</span> 產能的條款：</strong>工研院合約允許政府或其指定單位用到 <span class='num'>35%</span> 產能、前提是不影響客戶承諾，到 2025 年底沒用過（出處：20-F 2026-04-16 p120）；國發基金持股 <span class='num'>6.38%</span>、有一席董事（出處：20-F p14、p42）。啟用條件公司大概不會再多揭露。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>14. 三星代工單獨損益：</strong>三星沒拆開揭露（出處：三星 2026 年第三季法說會簡報 2026-10-29）；媒體估第三季虧損 1 兆至 2 兆韓元（出處：首爾經濟 2026-10-29）。第二階段補（2026-12-16）：Kiwoom 財報前估代工加 System LSI 第三季虧 0.777 兆韓元（Digital Today 2026-09-29、TrendForce 2026-10-30 轉述）；代工主管說 2026、2027 年都虧、成熟製程有賺（朝鮮日報 2026-12-07）。三星第三季季報（2026-11-16）也沒拆。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>24. 副總莊子壽 2026 年 5、6 月賣出與贈與（出處：</strong>SEC Form 4 2026-05-19、06-09、06-24）：贈與對象與原因，只是核對，不算訊號。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text">32. 聯電 2026 第二季每 ADR <span class='num'>0.54 美元</span>、市場預估 0.16（出處：MarketBeat UMC 財報紀錄），疑似一次性收益。只在第四階段用聯電當對照時才需要。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【已結】 <span class="count-chip">15 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>1. 客戶集中與輝達融資鏈：</strong>移追蹤清單第 8 件（2026-12-16）。合約可否提前解約：20-F 客戶集中段與風險因素都沒寫（2026-12-16 重查），併入追蹤清單第 8 件。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>6. ADR 收盤價：</strong>第一階段重寫改用 StockAnalysis 2026-12-15 數字，已結（2026-12-16）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>10. 第二供應商（郭明錤說 Apple 培養英特爾等）：</strong>移追蹤清單第 1 件（2026-12-16）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11. 輝達委託做堆疊記憶體的報導：</strong>移追蹤清單第 9 件（2026-12-16）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>12. 接班與 2027 年董事改選：</strong>移追蹤清單第 11 件（2026-12-16）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>13. 232 條款關稅：</strong>移追蹤清單第 7 件（2026-12-16）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15. 英特爾 Nova Lake 運算晶片由誰生產：</strong>移追蹤清單第 1 件（2026-12-16）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16. 先進封裝訂單是否流向英特爾 EMIB-T：</strong>移追蹤清單第 1 件（2026-12-16）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17. KeyBanc 說英特爾拿下多家代工訂單：</strong>移追蹤清單第 1 件（2026-12-16）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>18. Apple 與英特爾代工協議：</strong>移追蹤清單第 1 件（2026-12-16）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-31">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-31" onchange="toggleQA('q-31', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23. 海外廠毛利率稀釋：</strong>併入第 2 題（2026-12-16）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-32">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-32" onchange="toggleQA('q-32', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>28. 暫收款能不能退、會不會減少：</strong>併入第 19 題（2026-12-16）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-33">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-33" onchange="toggleQA('q-33', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>29. 台積電收緊 AI 客戶信用額度傳聞：</strong>移追蹤清單第 6 件（已在現況，2026-12-16）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-34">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-34" onchange="toggleQA('q-34', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>26. 分母的第二來源：</strong>已查，已結（第四階段 2026-12-16）。Finabase（Parallel 快取 2026-12-10）2026 Q4 5.16、2027 Q1 5.22，對 BusinessQuant 5.26、5.36，差 <span class='num'>1.9%</span>、<span class='num'>2.7%</span>；BusinessQuant 2027 四季合計 24.86 在 Finabase 2027 區間 21.45 到 25.87 內，所以分母用 Finabase 前兩季＋BusinessQuant 後兩季＝22.61。BusinessQuant 正確網址是 businessquant.com/stocks/tsm/estimates/（舊的 /tsm-estimates 回 404）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-35">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-35" onchange="toggleQA('q-35', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20. 政府補助會計處理：</strong>已查，已結（Gemini 壓測回饋 2026-12-16，自己對過頁碼）。20-F p83：以購置廠房設備為主要條件的政府補助，直接沖減相關資產帳面成本，在耐用年限內以減少折舊認列（等於之後幾年墊高毛利率）。6-K p28：亞利桑那廠投資抵減 2026-01-01 起從 <span class='num'>25%</span> 提高到 <span class='num'>35%</span>，可能是前九個月補助 167,586,589 千元的主因之一（公司沒拆金額，管理報告只說主要是美國投資抵減）。之後每年金額照季報現金流量表看。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">【開頭總評】</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、財報被淡化的風險與截至研究日的新事件…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a><a class="toc-link" href="#stress-sec-6" data-target="stress-sec-6">程式驗算紀錄：已用程式重算，共 40 條…</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ TSM（台積電 ADR）下單前反方壓力測試（務實風控閘門・Gemini 版）</h1>
+          <div class="source-chip">來源：TSM_反方壓力測試_2026-12-16(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（4 條）</summary>
+          <ul><li>壓測日期：2026-12-16（台灣時間）</li><li>原報告基準價：ADR 319.10 美元（2026-12-15 美東盤中；12/14 收盤 323.20 美元，無超過 10% 空窗期偏離）</li><li>台股對照：2330 收 2,000 元（匯率 1 美元兌 33.118 元，換算 ADR 約 301.95 美元；ADR 溢價僅約 +4.2%）</li><li>最新財報：2026 年第三季（2026-10-15 公布；6-K 合併財報 2026-11-13 申報）</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜【開頭總評】</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告嚴格度評核：</strong>Claude 原報告整體算式紮實、態度偏向中性偏嚴，沒有替高估洗白，且主動扣除了自由現金流中的客戶預付款與未付設備款，也做了「獲利打七五折」與「高峰年對照」檢驗。</li>
+<li><strong class='leadin'>但仍有兩處偏溫柔需要校準：</strong></li>
+<ul class='sub-list'>
+<li>1. 合理中樞採十年年底中位數 <span class='num'>19.89 倍</span>（<span class='num'>449.60 美元</span>），該中位數混入了 2020～2021 年疫情狂潮年，以及 2025 年底高達 <span class='num'>26%</span> 的 ADR 溢價紅利（現在溢價已縮至約 <span class='num'>4.2%</span>）；在毛利率已過高點、海外廠折舊與美國政策連環出手的當下，中樞微調至 <span class='num'>18.0 倍</span>（<span class='num'>407 美元</span>）更貼近現實。</li>
+<li>2. 最傷情境只砍 2027 年前三季獲利 <span class='num'>10%</span>（總分母僅降 <span class='num'>7.7%</span>），低估了「1.37 兆元新設備剛轉入折舊＋1.16 兆元在建工程排隊」一旦遇到景氣反轉時的固定成本反噬力道。</li>
+</ul>
+<li><strong class='leadin'>利空已消化程度：</strong>ADR 股價已從 2026 年 10 月 5 日高點 <span class='num'>485.80 美元</span>大跌 <span class='num'>34.3%</span> 至 <span class='num'>319.10 美元</span>，目前僅為未來四季預估獲利的 <span class='num'>14.11 倍</span>（台股口徑更只有 <span class='num'>13.35 倍</span>），市場已提前把輝達風波、中國新規與部分毛利率見頂定價進來，不可再拿舊利空重複打折。</li>
+<li><strong class='leadin'>賠率與操作態度：</strong>【現價可小額分批試單（嚴守紅線）】</li>
+</ul>
+<p class='lead-para'>回到壓測校準中樞 <span class='num'>407 美元</span>有 <span class='num'>+27.5%</span> 空間（過熱賣出區 <span class='num'>+45.7%</span>～<span class='num'>+59.8%</span>）；往下中度反轉約 <span class='num'>-13.9%</span>、標準循環修正約 <span class='num'>-28.2%</span>。賠率已明顯轉向有利，但 12/17 美國商務部長聽證與 1/14（估）第四季法說會（公布 2027 年展望與資本支出）就在眼前，適合在 290～<span class='num'>320 美元</span>分批小倉試單（目標倉位的 1/4～1/3），保留現金應對法說會或極端恐慌加碼區。</p>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>分母檢驗（維持原分母 <span class='num'>22.61 美元</span>，不重複打折）：</strong></li>
+<li>未來四季（2026 Q4～2027 Q3）分析師共識每 ADR 盈餘合計 <span class='num'>22.61 美元</span>。</li>
+<li><strong class='leadin'>短期有硬數據撐腰：</strong>10、11 月營收合計 1.1488 兆元，換算美元已達第四季財測中值的 <span class='num'>66.28%</span>，進度貼合去年同期，代表短期分母沒有灌水。</li>
+<li><strong class='leadin'>真正的風險在 2027 年後半段（Q2 <span class='num'>5.70 美元</span>、Q3 <span class='num'>6.53 美元</span>）：</strong>這兩季暗藏「AI 需求持續供不應求＋2 奈米產能翻倍＋漲價順利轉嫁」的順風假設，將於 2027 年 1 月 14 日（估）法說會接受第一次大考。</li>
+<li>中樞倍數校準（由 <span class='num'>19.885 倍</span>微調至 <span class='num'>18.0 倍</span>，對應 <span class='num'>406.98 美元</span>，約 <span class='num'>407 美元</span>）：</li>
+<li>原報告用十年年底中位數 <span class='num'>19.885 倍</span>，裡頭混入 2020 年（<span class='num'>29.41 倍</span>）、2021 年（<span class='num'>25.64 倍</span>）兩年疫情缺貨狂潮，且 2025 年底（<span class='num'>24.28 倍</span>）有高達約 <span class='num'>26%</span> 的 ADR 溢價墊高倍數。</li>
+<li>拿掉 2020～2021 熱潮年後的八年中位數為 <span class='num'>16.985 倍</span>；考量 2027 年獲利共識成長仍高達 <span class='num'>+33.8%</span>（遠優於 2016～2018 年的個位數成長），直接壓回 <span class='num'>16.985 倍</span>過於嚴苛。</li>
+<li>取折衷值 <span class='num'>18.0 倍</span>（較原中樞微降約 <span class='num'>9.5%</span>），既反映「ADR 溢價縮水＋毛利率過高點＋美國政策折價」，又避免對已大跌 <span class='num'>34%</span> 的股價重複砍刀。</li>
+<li><strong class='leadin'>同業定錨反查：</strong></li>
+<li>原報告未拿同業倍數強行定錨是正確做法。三星電子（預估 <span class='num'>2.45 倍</span>）獲利由記憶體循環高峰扭曲且代工部門仍在虧損；英特爾（<span class='num'>36.90 倍</span>）因代工部門前三季大虧 <span class='num'>63.79 億美元</span>導致分母極小而倍數失真；聯電（<span class='num'>11.96 倍</span>）則是負成長的成熟製程廠。三家皆不適合作為台積電估值錨點，維持以台積電自身歷史倍數為主尺。</li>
+<li><strong class='leadin'>只殺倍數、不砍分母會跌到哪？（假設未來四季獲利 <span class='num'>22.61 美元</span>完全沒被下修）：</strong></li>
+<li><strong class='leadin'>維持現價倍數（<span class='num'>14.11 倍</span>）：</strong><span class='num'>319.10 美元</span>（距 10/5 高點已跌 <span class='num'>34.3%</span>）。</li>
+<li><strong class='leadin'>殺到保守防禦倍數（<span class='num'>13.5 倍</span>）：</strong><span class='num'>305.24 美元</span>（距現價 <span class='num'>-4.3%</span>，距高點 <span class='num'>-37.2%</span>）。</li>
+<li><strong class='leadin'>殺回 2022 年升息加台海緊張谷底（<span class='num'>12.67 倍</span>）：</strong><span class='num'>286.47 美元</span>（距現價 <span class='num'>-10.2%</span>，距高點 <span class='num'>-41.0%</span>）。</li>
+<li><strong class='leadin'>殺到極端地緣政治恐慌倍數（<span class='num'>11.5 倍</span>）：</strong><span class='num'>260.01 美元</span>（距現價 <span class='num'>-18.5%</span>，距高點 <span class='num'>-46.5%</span>）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、財報被淡化的風險與截至研究日的新事件（附分級）</h2>
+              <h3 class='st-subhead'>1. <span class='badge tone-red'>未爆新地雷</span> 1.37 兆元新設備剛轉入 5 年折舊＋1.16 兆元在建工程排隊，毛利率遇逆風將被剛性折舊反噬</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>台積電今年大蓋新廠與買最貴的 2 奈米機台，一旦 AI 需求稍微放慢，龐大的固定折舊費照樣每季扣款，會讓毛利率跌得比 2023 年更痛。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年前九個月，台積電把高達 1.37 兆元的機器設備轉入提列折舊，讓機器設備淨額在短短 9 個月內暴衝 <span class='num'>+61.4%</span>（從 1.44 兆跳至 2.32 兆元）。</li>
+<li>即便如此，帳上還有 1.16 兆元的「在建工程與待驗設備」（占淨廠房設備高達 <span class='num'>25.7%</span>）排隊等著完工轉折舊，外加第四季資本支出單季將暴衝至 193.6～<span class='num'>233.6 億美元</span>（季增 <span class='num'>40%</span>～<span class='num'>69%</span>），以及 10 月再砸 <span class='num'>388 億</span>元向友達購買廠房。</li>
+<li>台積電機器設備一律採 5 年直線折舊，第三季折舊攤提已年增 <span class='num'>+35.3%</span> 至 <span class='num'>2,202 億</span>元（年化 <span class='num'>8,808 億</span>元）；財務長在法說會也直言「機台、材料與人工漲價是真實的」，2026～2028 年資本支出將顯著高於前三年。</li>
+</ul>
+<div class='st-source'>出處：TSM_2026-11-13_6K財報.pdf p15、p16；TSM_2026-04-16_20-F年度財報.pdf p80；TSM_2026-10-15_Q3管理報告.pdf p5；TSM_2026-10-15_法說會逐字稿.pdf p12、p13</div>
+<h3 class='st-subhead'>2. <span class='badge tone-red'>未爆新地雷</span> 美國 <span class='num'>35%</span> 投資抵減正悄悄幫海外廠壓低折舊，若政治或稅法生變將抽走毛利保護傘</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>台積電今年前三季領到 <span class='num'>1,676 億</span>元政府補助（暴增 <span class='num'>1.3 倍</span>），會計上是直接拿去減低廠房設備成本、逐年壓低折舊來墊高毛利率；萬一美國政策生變，這把保護傘可能縮水。</div></div>
+<ul class='main-list detail-block'>
+<li>6-K 附註揭露，2026 年前九個月實收政府補助 <span class='num'>1,675.9 億</span>元（去年同期 <span class='num'>719.0 億</span>元），且亞利桑那廠適用的美國投資稅額抵減自 2026 年 1 月 1 日起從 <span class='num'>25%</span> 調升至 <span class='num'>35%</span>。</li>
+<li><strong class='leadin'>20-F 會計政策明載：</strong>買廠房設備拿到的補助直接從資產帳面成本扣除，在折舊年限內以「減少折舊費用」的方式直接拉高毛利率；補助合約並綁定建廠時程與各項合規條件。</li>
+<li>在美國 2027 年 1 月新國會就任、232 條款第二階段關稅懸而未決、且 12/15 剛生效「背面供電設計軟體（A16 製程關鍵）出口台灣須逐案許可」的敏感期，美國對台積電的補助與出口審查都成了政治籌碼。</li>
+</ul>
+<div class='st-source'>出處：TSM_2026-11-13_6K財報.pdf p7、p28；TSM_2026-04-16_20-F年度財報.pdf p83</div>
+<h3 class='st-subhead'>3. <span class='badge tone-amber'>已知硬傷／已部分反映</span> 在製品存貨暴增 <span class='num'>75.7%</span>＋1.53 兆元不可取消採購承諾，單邊押注 AI 客戶不砍單</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>台積電把大量高價原料與半成品押在最先進的客製化 AI 晶片上，只要最大客戶（輝達）因調查或資金收緊而延後拉貨，這些半成品幾乎無法轉賣給別人。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年 9 月底總存貨達 <span class='num'>4,277.5 億</span>元（年增 <span class='num'>+48.2%</span>），其中「在製品（正在產線加工的半成品晶圓）」從 <span class='num'>1,833.0 億</span>元暴增 <span class='num'>+75.7%</span> 至 <span class='num'>3,220.4 億</span>元，占總存貨高達 <span class='num'>75.3%</span>。</li>
+<li>2025 年底台積電已簽下不能取消的設備與原物料採購承諾達 1.53 兆元（其中 1.22 兆元一年內到期），對下游卻沒有揭露客戶能否提前解約的條款。</li>
+<li>加上最大客戶（媒體指為輝達，占 2025 年營收 <span class='num'>19%</span>、2026 年估約 <span class='num'>22%</span>）剛爆出內控重大缺失與美國商務部／司法部／證管會聯合調查，並明言可能暫停或取消部分銷售，集中度風險是壓抑台積電本益比的核心原因。</li>
+</ul>
+<div class='st-source'>出處：TSM_2026-11-13_6K財報.pdf p14；TSM_2026-04-16_20-F年度財報.pdf p10、p28</div>
+<h3 class='st-subhead'>4. <span class='badge tone-amber'>已知硬傷／已部分反映</span> 中國新規與背面供電（A16）雙重夾擊，且大客戶正刻意培養第二供應商</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>短期對手搶不走 AI 主力訂單，但美國出口新規把「最先進的 A16 製程設計軟體」也納入台灣逐案審查，讓美國大客戶更有理由把部分新單分給英特爾與三星。</div></div>
+<ul class='main-list detail-block'>
+<li>美國 11/19 生效的中國新規已導致部分中國 16 奈米以下訂單暫停（中國第三季占營收 <span class='num'>5.45%</span>，約 <span class='num'>814.6 億</span>元）；12/15 生效的背面供電新規更把日、韓列入簡化程序，唯獨台灣須逐案申請許可。</li>
+<li>競爭面上，三星已拿下 Tesla 高達 <span class='num'>165.44 億美元</span>的八年長約（至 2033 年底），英特爾則在背面供電（18A）早半年至一年量產，並簽下第一個 18A-P 外部客戶與微軟先進封裝單，還拿下馬斯克合資廠 Terafab 的 14A 授權。</li>
+<li>此風險在股價自高點大跌 <span class='num'>34%</span> 後已部分反映，但會長期封頂台積電的市占想像空間（目前 <span class='num'>74.0%</span> 難以再大幅往上）。</li>
+</ul>
+<div class='st-source'>出處：TSM_2026-11-13_6K財報.pdf p22；對手/005930_2026-11-16_第三季季報.pdf p12、p23；對手/INTC_2026-10-30_10-Q.pdf p42</div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>公道話：</strong>被市場忽略的硬底氣（附原始財報硬證據）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 極低借錢成本＋近 3 兆元淨現金，完全免疫聯準會升息：</strong>截至 9 月底現金與有價證券高達 4.02 兆元、淨現金 2.99 兆元；2026 年發行 5 年～10 年期新台幣公司債票面利率僅 <span class='num'>1.72%</span>～<span class='num'>2.10%</span>（11 月綠色債 <span class='num'>2.30%</span>～<span class='num'>2.42%</span>），光前三季利息收入就賺進 <span class='num'>937.3 億</span>元（淨利息收入 <span class='num'>847.6 億</span>元），高利率環境反而是台積電的順風。</li>
+</ul>
+</ul>
+<div class='st-source'>出處：TSM_2026-11-13_6K財報.pdf p18、p23、p24；TSM_2026-10-15_Q3管理報告.pdf p4</div>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>2. 獲利與現金稅含金量極高、幾乎零股權稀釋：</strong>前九個月實付現金所得稅 <span class='num'>3,872.6 億</span>元，占帳面稅費高達 <span class='num'>92.6%</span>；同期股票報酬費用僅 <span class='num'>3.40 億</span>元（含現金交割也僅 <span class='num'>7.38 億</span>元，占營收不到 <span class='num'>0.02%</span>），對比美股晶片同業動輒 <span class='num'>3%</span>～<span class='num'>5%</span> 的股權稀釋，台積電財報極為乾淨。</li>
+</ul>
+</ul>
+<div class='st-source'>出處：TSM_2026-11-13_6K財報.pdf p6、p25、p27</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'>1. 新增營收的邊際毛利率已驟降至 <span class='num'>59.0%</span>（結構性警訊，須盯緊第四季本業表現）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>台積電第三季整體毛利率看似只小跌 <span class='num'>1.3 個百分點</span>，但拆開來看「多賣出去的新營收」毛利率只有 <span class='num'>59.0%</span>，比上一季整體水準整整薄了 <span class='num'>8.7 個百分點</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>第三季營收季增 <span class='num'>2,238.6 億</span>元，但營業成本季增 <span class='num'>917.9 億</span>元（<span class='num'>+22.4%</span>，快於營收的 <span class='num'>+17.6%</span>），毛利僅增加 <span class='num'>1,320.7 億</span>元，新增營收的邊際毛利率為 <span class='num'>59.00%</span>（1,320.7 ÷ 2,238.6），遠低於第二季的 <span class='num'>67.72%</span>。</li>
+<li>照第四季財測中值（<span class='num'>533 億美元</span>、毛利率 <span class='num'>66.0%</span>）換算，第四季季增邊際毛利率為 <span class='num'>62.92%</span>；而且這還沒扣掉第四季新台幣比公司假設（31.8）弱 <span class='num'>2.7%</span> 送出的約 <span class='num'>0.8 個百分點</span>匯率順風。2 奈米初期量產與海外廠稀釋確實正在拉薄新增業務的獲利厚度。</li>
+</ul>
+<div class='st-source'>出處：TSM_2026-10-15_Q3管理報告.pdf p1、p2；TSM_2026-10-15_Q3財報新聞稿.pdf p1</div>
+<h3 class='st-subhead'>2. 自由現金流含約 <span class='num'>26.7%</span> 過渡性水分，且新季配息 9 元將吃掉 <span class='num'>76.7%</span> 乾淨現金流（成長期過渡現象，但壓縮回饋彈性）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳面自由現金流看起來爆衝，但裡頭有近三成是「客戶先押的產能保證金」加上「還沒付錢給設備商的帳單」暫時墊出來的。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年前九個月帳面自由現金流 1.112 兆元（營業現金流 2.402 兆減資本支出 1.290 兆），但現金流量表顯示同期「客戶預付暫收款」增加 <span class='num'>1,696.2 億</span>元、資產負債表「應付設備及工程款」增加 <span class='num'>1,243.5 億</span>元（實際新增廠房設備高達 1.401 兆元，尚未全數付現），再加上國際會計準則列在籌資活動的租賃本金 <span class='num'>34.4 億</span>元。</li>
+<li>把這三項扣掉後，前九個月乾淨自由現金流為 <span class='num'>8,147 億</span>元（水分約 <span class='num'>26.7%</span>）；過去四季乾淨自由現金流為 1.216 兆元（約 <span class='num'>367.3 億美元</span>，企業價值倍數達 <span class='num'>42.6 倍</span>、收益率僅 <span class='num'>2.35%</span>）。</li>
+<li>屬成長爆發期常見的先期擴張與客戶搶產能現象，並非結構性流血；但 11/10 董事會將季配息調高至每股 9 元（年化 36 元，全年須發出 <span class='num'>9,336 億</span>元現金），已占過去四季乾淨自由現金流的 <span class='num'>76.7%</span>，在未來三年高資本支出下，這說明為何台積電幾乎不買回庫藏股，且仍持續發行低利公司債補現金。</li>
+</ul>
+<div class='st-source'>出處：TSM_2026-11-13_6K財報.pdf p6、p7、p23、p28；台積電董事會決議 2026-11-10</div>
+<h3 class='st-subhead'>3. GAAP 口徑極為乾淨，無 Non-GAAP 灌水，僅第二季含一次性處分世界先進利益</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>台積電只公布台灣國際會計準則（TIFRS）帳面數字，沒有美股常見的「排除一堆費用」美化版本，目前 <span class='num'>14.11 倍</span>本益比就是實打實的帳面本益比。</div></div>
+<ul class='main-list detail-block'>
+<li>過去四季唯一的較大一次性業外是第二季處分與重估世界先進持股利益 <span class='num'>632.0 億</span>元（稅前），僅占過去四季稅前獲利 <span class='num'>2.07%</span>，且不在第三季與未來四季分母 <span class='num'>22.61 美元</span>內，不影響估值。</li>
+</ul>
+<div class='st-source'>出處：TSM_2026-11-13_6K財報.pdf p15、p24</div>
+<h3 class='st-subhead'>4. 實付現金稅紮實，但應付所得稅年增近倍（未來幾季繳稅現金流出將放大）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>台積電沒有靠逃稅或遞延稅魔術美化獲利，前九個月帳面稅率 <span class='num'>17.00%</span>、實付現金稅率 <span class='num'>15.73%</span>（現金稅占帳面稅 <span class='num'>92.6%</span>），非常紮實。</div></div>
+<ul class='main-list detail-block'>
+<li>但隨獲利暴衝，9 月底帳上「應付所得稅」已從一年前的 <span class='num'>1,167.3 億</span>元暴增 <span class='num'>+99.6%</span> 至 <span class='num'>2,329.4 億</span>元，後續年度報稅時將產生較大的單季現金流出，屬高獲利後的正常遞延繳稅節奏。</li>
+</ul>
+<div class='st-source'>出處：TSM_2026-11-13_6K財報.pdf p3、p4、p6、p24</div>
+<h3 class='st-subhead'><strong class='leadin'>5. 庫藏股回購效率：</strong>幾乎不回購，現金優先蓋廠與發放股利</h3>
+<ul class='main-list detail-block'>
+<li>台積電近一年無大規模庫藏股回購（僅 2024 年小額買回 <span class='num'>320 萬股</span>抵銷員工限制股），流通股維持在 <span class='num'>259.32 億</span>股幾乎不動，無高檔亂買回浪費股東資金的問題。</li>
+</ul>
+<div class='st-source'>出處：TSM_2026-04-16_20-F年度財報.pdf p100、p103；TSM_2026-11-13_6K財報.pdf p19</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史反轉對照（檢驗原報告最傷情境是否太溫柔）：</strong></li>
+<li>上一輪 2022～2023 年景氣反轉，台積電 2023 年營收僅年減 <span class='num'>4.5%</span>（美元 <span class='num'>-8.7%</span>），但毛利率從 2022 Q4 的 <span class='num'>62.2%</span> 驟降至 2023 Q4 的 <span class='num'>53.0%</span>（大掉 <span class='num'>9.2 個百分點</span>），每 ADR 盈餘衰退 <span class='num'>14.0%</span>；股價更提前在 2022 年從 <span class='num'>140.66 美元</span>崩跌至 <span class='num'>60.28 美元</span>（累計重挫 <span class='num'>-57.1%</span>）。</li>
+<li>原報告最傷情境（<span class='num'>264.36 美元</span>，距現價 <span class='num'>-17.2%</span>）只砍 2027 年前三季獲利 <span class='num'>10%</span>，在折舊規模創歷史新高的當下確實偏溫柔。不過必須同時提醒：現價 <span class='num'>319.10 美元</span>已經先從 10/5 高點 <span class='num'>485.80 美元</span>跌掉 <span class='num'>34.3%</span>，計算真實跌幅時須把「距高點累計跌幅」擺在一起看。</li>
+<li>三層壓力情境試算（以基準價 <span class='num'>319.10 美元</span>、10/5 高點 <span class='num'>485.80 美元</span>對照）：</li>
+<ul class='sub-list'>
+<li>1. 【中度反轉】<span class='num'>274.71 美元</span>（距現價 <span class='num'>-13.9%</span> ｜ 距高點累計 <span class='num'>-43.5%</span>）</li>
+</ul>
+<li><strong class='leadin'>計算：</strong>未來四季 EPS 下修 <span class='num'>10%</span> 至 <span class='num'>20.35 美元</span> × 保守折價 <span class='num'>13.5 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>1/14 法說會給出 2027 年美元營收成長 <span class='num'>20%</span>～<span class='num'>25%</span>（低於市場預期 <span class='num'>32%</span>），加上 2 奈米與海外廠讓第一季毛利率財測跌破 <span class='num'>65%</span>，市場下修獲利預期但未認定 AI 泡沫破滅。</li>
+<ul class='sub-list'>
+<li>2. 【標準循環修正】<span class='num'>229.17 美元</span>（距現價 <span class='num'>-28.2%</span> ｜ 距高點累計 <span class='num'>-52.8%</span>）</li>
+</ul>
+<li><strong class='leadin'>計算：</strong>未來四季 EPS 下修 <span class='num'>20%</span> 至 <span class='num'>18.09 美元</span>（幾乎退回 2026 年 <span class='num'>17.50 美元</span>水準）× 2022 年谷底 <span class='num'>12.67 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>AI 雲端大廠（含輝達客戶）2027 年資本支出進入消化期、高折舊反噬讓毛利率滑向 <span class='num'>60%</span> 左右，加上美國 232 第二階段關稅或 A16 許可卡關，重演類似 2022～2023 年的「累計五成修正」。</li>
+<ul class='sub-list'>
+<li>3. 【戴維斯雙殺（極端尾部）】<span class='num'>169.12 美元</span>（距現價 <span class='num'>-47.0%</span> ｜ 距高點累計 <span class='num'>-65.2%</span>）</li>
+</ul>
+<li><strong class='leadin'>計算：</strong>未來四季 EPS 下修 <span class='num'>32%</span> 至 <span class='num'>15.37 美元</span>（較 2026 年實質衰退 <span class='num'>12%</span>）× <span class='num'>11.0 倍</span>（跌破 2022 谷底）。</li>
+<li><strong class='leadin'>觸發條件：</strong>全球 AI 投資急凍引發大幅砍單與存貨跌價，疊加台海地緣危機或美國重手課徵高關稅／全面斷供高階設備，屬極端系統性尾部風險。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>現在買不買（賠率與倉位態度）：</strong>【現價可小額分批試單（嚴守紅線）】</li>
+<li>向上看回壓測中樞 <span class='num'>407 美元</span>有 <span class='num'>+27.5%</span>（過熱賣點 <span class='num'>+45.7%</span>～<span class='num'>+59.8%</span>）；向下中度反轉 <span class='num'>-13.9%</span>、標準修正 <span class='num'>-28.2%</span>。因為已先從高點跌掉 <span class='num'>34.3%</span>、本益比掉到 <span class='num'>14.1 倍</span>且 ADR 溢價收斂至 <span class='num'>+4.2%</span>，不需要傻等遙遠崩盤價，但 12/17 聽證與 1/14 法說會變數未除，絕不一次梭哈。</li>
+<li><strong class='leadin'>壓測後的雙軌進場區：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 【可觸及的試單區（正常震盪買得到）】：</strong>290.00 ～ <span class='num'>320.00 美元</span>（對應台股約 1,921 ～ 2,120 元）</li>
+</ul>
+<li><strong class='leadin'>估值位置：</strong>約為未來四季預估獲利的 12.8 ～ <span class='num'>14.2 倍</span>，明顯低於壓測校準中樞 <span class='num'>407 美元</span>，上緣 <span class='num'>320 美元</span>即在現價附近，下緣 <span class='num'>290 美元</span>對應 2022 年谷底倍數（<span class='num'>12.67 倍</span>＝<span class='num'>286.5 美元</span>），正常震盪即可觸及。</li>
+<li><strong class='leadin'>執行紀律：</strong>於此區分 2～3 批建立目標倉位的 1/4 ～ 1/3（例如先在現價 315～320 買第一小筆，若 12/17 聽證或法說會前震盪回測 290～300 再補第二小筆），靠下方早期紅線控管風險，不等跌爛才反應。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2. 【極端恐慌／敢加碼區（撿屍備案，不一定等得到）】：</strong>230.00 ～ <span class='num'>260.00 美元</span>（對應台股約 1,523 ～ 1,722 元）</li>
+</ul>
+<li><strong class='leadin'>估值位置：</strong>約為未來四季原分母的 10.2 ～ <span class='num'>11.5 倍</span>，正好覆蓋「標準循環修正（<span class='num'>229.2 美元</span>）」到「原報告最傷情境（<span class='num'>264.4 美元</span>）」的極端恐慌區，已提前把獲利下修 <span class='num'>15%</span>～<span class='num'>20%</span> 與 2022 谷底倍數算進去。</li>
+<li><strong class='leadin'>定位說明：</strong>這是遇上大盤系統性崩盤、輝達重罰恐慌或 232 關稅超預期時的「撿屍加碼備案」，保留至少一半現金等這種罕見大機會，不當成首次進場前提。</li>
+<li><strong class='leadin'>兩種賣出時機：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 【賺錢賣（過熱分批出場區）】：</strong>465.00 ～ <span class='num'>510.00 美元</span>（對應台股約 3,080 ～ 3,378 元）</li>
+</ul>
+<li>對應未來四季預估獲利的 20.6 ～ <span class='num'>22.6 倍</span>，接近 2024～2025 年 AI 熱潮高峰倍數與 10/5 前高 <span class='num'>485.80 美元</span>套牢壓力區，漲到此區應分批獲利了結，不貪戀最後一段泡沫。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2. 【認錯／避險賣（早期先跑紅線，中紅線就先減碼或走人）】：</strong></li>
+</ul>
+<li><strong class='leadin'>紅線 1（12/17 商務部長聽證～1/19 中國新規截止／隨時）：</strong>美國 232 第二階段宣布對台積電赴美配額外或台灣出口晶片課徵實質高關稅（無豁免），或商務部對背面供電（A16）軟體出口台灣採取實質卡關導致客戶延後設計定案。</li>
+<li><strong class='leadin'>紅線 2（2027-01-08 公布 12 月營收）：</strong>12 月單月營收低於 <span class='num'>5,587 億</span>元（導致第四季美元營收跌破財測下限 <span class='num'>523 億美元</span>），代表 11/19 中國訂單暫停或客戶拉貨衝擊遠大於預期。</li>
+<li><strong class='leadin'>紅線 3（2027-01-14 估 Q4 法說會）：</strong>管理層給出 2027 年全年美元營收成長低於 <span class='num'>25%</span>（跌破原報告最傷門檻），或 2027 年第一季毛利率財測中值跌破 <span class='num'>63.0%</span>（證明 2 奈米與海外廠折舊稀釋失控），或第四季毛利率在新台幣貶值 <span class='num'>2.7%</span> 順風下竟仍低於 <span class='num'>65.0%</span>。</li>
+<li><strong class='leadin'>紅線 4（2027-01-14～2 月中旬 Q4 財報與輝達財報）：</strong>12 月底客戶預付暫收款季減超過一成（低於 <span class='num'>3,235 億</span>元）、應收帳款收款天數拉長破 <span class='num'>32 天</span>、在製品存貨續飆且提列大額跌價，或輝達（2 月下旬財報）因出口調查實質暫停／取消大額 AI 晶片銷售。</li>
+<li>台股 2330 實戰換算對照（以 2026-12-15 收盤 2,000 元為基準）：</li>
+<li><strong class='leadin'>溢價提醒：</strong>TSM ADR 目前比台股貴約 <span class='num'>4.2%</span>～<span class='num'>5.7%</span>（台股 2,000 元照匯率 33.118 換算 ADR 僅 <span class='num'>301.95 美元</span>，對比 ADR 盤中 <span class='num'>319.10 美元</span>）。下單台股 2330 時，建議直接以台股現價 2,000 元同幅度換算（括號內為不含溢價的純匯率對照值）。</li>
+<li><strong class='leadin'>可觸及試單區：</strong>1,820 ～ 2,005 元（純匯率對照：1,921 ～ 2,120 元）；現價 2,000 元在試單區上緣，可先分 2～3 批建立目標倉位的 1/4～1/3（例如 2,000 附近第一筆、回測 1,820～1,900 補第二筆）。</li>
+<li><strong class='leadin'>極端恐慌加碼區：</strong>1,440 ～ 1,630 元（純匯率對照：1,523 ～ 1,722 元）；保留至少一半現金作撿屍備案。</li>
+<li><strong class='leadin'>壓測校準中樞：</strong>約 2,550 元（純匯率對照：2,696 元；距現價約 <span class='num'>+27.5%</span>）。</li>
+<li><strong class='leadin'>過熱分批賣出區：</strong>2,915 ～ 3,195 元（純匯率對照：3,080 ～ 3,378 元；距現價 <span class='num'>+45.7%</span>～<span class='num'>+59.8%</span>）。</li>
+<li><strong class='leadin'>三層壓力情境對照：</strong>中度反轉（<span class='num'>-13.9%</span>）約 1,720 元（純匯率 1,820 元）；標準循環修正（<span class='num'>-28.2%</span>）約 1,435 元（純匯率 1,518 元）；戴維斯雙殺（<span class='num'>-47.0%</span>）約 1,060 元（純匯率 1,120 元）。</li>
+<li><strong class='leadin'>紅線與除息提醒：</strong>上述四條早期先跑紅線與台股 2330 完全共用；另台股 Q3 季配息每股 9 元已排定 2027-03-11 除息，屆時價位將自然下移 9 元。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-6" class="panel-card content-panel">
+              <h2>程式驗算紀錄：已用程式重算，共 40 條，修正 0 處。</h2>
+              
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-radar" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>📡 TSM 近期新聞與 SEC 雷達動態</h1>
+        <div class="source-chip">自動同步自 GitHub sec-radar（保留最近 30 天推播紀錄）</div>
+      </div>
+      <div class="radar-toolbar">
+        <div class="filter-bar" style="margin:0">
+          <button class="pill active" onclick="setRadarFilter('ALL', this)">全部</button>
+          <button class="pill" onclick="setRadarFilter('news', this)">📰 重要新聞</button>
+          <button class="pill" onclick="setRadarFilter('sec_alert', this)">📄 SEC 重要</button>
+          <button class="pill" onclick="setRadarFilter('sec_digest', this)">📋 SEC 例行</button>
+        </div>
+        <button class="ctrl-btn" id="radarRefreshBtn" onclick="loadStockRadar(true)">🔄 更新雷達</button>
+      </div>
+      <div id="stockRadarMeta" class="radar-meta">正在載入雷達動態…</div>
+      <div id="stockRadarList" class="radar-list"></div>
+    </div>
+        </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_TSM_qa_v2';
+  const TOTAL_QA = 35;
+  const TICKER = 'TSM';
+  const VAL_META = {"current": 319.1, "cheap": 384.04, "mid": 449.6, "hot": 520.03, "label": "便宜區", "note": "中樞採近十年年底中位數 19.89 倍（分母未來 12 月預估每 ADR EPS $22.61）；若未來四季獲利打七五折至 $16.96，中樞降至 $337.20（現價轉為合理偏便宜）", "scenarios": [{"name": "最傷情境 (12.67x)", "price": "$264.36", "diff": "-17.2%", "tone": "red"}, {"name": "獲利打七五折中樞", "price": "$337.20", "diff": "+5.7%", "tone": "amber"}, {"name": "合理中樞 (19.89x)", "price": "$449.60", "diff": "+40.9%", "tone": "blue"}, {"name": "華爾街目標中位", "price": "$560.00", "diff": "+75.5%", "tone": "green"}, {"name": "最好情境 (24.28x)", "price": "$591.34", "diff": "+85.3%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 319.1, "panic_low": 230, "panic_high": 260, "entry_low": 290, "entry_high": 320, "mid": 407, "sell_low": 465, "sell_high": 510};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  function fmtLivePrice(tk, val) {
+    if (/^\d{4,6}[A-Za-z]?$/.test(tk)) {
+      return 'NT$' + (Number.isInteger(val) ? val.toLocaleString('en-US') : val.toLocaleString('en-US', { maximumFractionDigits: 2 }));
+    }
+    return '$' + val.toFixed(2);
+  }
+
+  const LIVE_QUOTE_API = 'https://stock-quotes.yomin701.workers.dev/';
+
+  function applyStockQuote(info, isLive) {
+    if (!info || typeof info.price !== 'number') return;
+    const p = info.price;
+    const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+    // Update Valuation Ruler
+    if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+      const lowB = VAL_META.cheap * 0.82;
+      const highB = VAL_META.hot * 1.18;
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const pin = document.getElementById('valCurPin');
+      const pinTag = document.getElementById('valCurPinTag');
+      const priceEl = document.getElementById('valCurPrice');
+      const dateNote = document.getElementById('valDateNote');
+      const chgEl = document.getElementById('valChgBadge');
+      if (pin) pin.style.left = pct.toFixed(1) + '%';
+      if (pinTag) pinTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+      if (priceEl) priceEl.textContent = fmtLivePrice(TICKER, p);
+      if (dateNote) {
+        const sess = info.session ? `${info.session}報價` : '即時報價';
+        const tag = isLive ? `${sess} ${info.tw_time || info.date}` : `最新收盤 ${info.date}`;
+        dateNote.textContent = `${tag}｜報告基準 ${fmtLivePrice(TICKER, VAL_META.current)}`;
+      }
+      if (chgEl && chg !== null) {
+        chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+        chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+      }
+      const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+      ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = z.label;
+          el.className = 'badge tone-' + z.tone;
+        }
+      });
+    }
+
+    // Update Stress Test Ruler
+    if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+      const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+      const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const stPin = document.getElementById('stCurPin');
+      const stTag = document.getElementById('stCurPinTag');
+      if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+      if (stTag) stTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+    }
+  }
+
+  async function syncLivePrice(force = false) {
+    const btn = document.getElementById('refreshPriceBtn');
+    if (btn && force) {
+      btn.disabled = true;
+      btn.textContent = '⏳ 更新中…';
+    }
+    if (!force) {
+      try {
+        const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          applyStockQuote(data.prices && data.prices[TICKER], false);
+        }
+      } catch (e) {}
+    }
+    if (LIVE_QUOTE_API) {
+      try {
+        const url = `${LIVE_QUOTE_API}?tickers=${encodeURIComponent(TICKER)}${force ? '&nocache=1' : ''}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const info = data.prices && data.prices[TICKER];
+          if (info) applyStockQuote(info, true);
+        }
+      } catch (e) {}
+    }
+    if (btn && force) {
+      btn.disabled = false;
+      btn.textContent = '🔄 即時報價';
+    }
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+  if (location.hash === '#radar' && document.getElementById('panel-radar')) {
+    switchTab('radar');
+  }
+
+  const RADAR_BASE = 'https://raw.githubusercontent.com/alex4236701/sec-radar/main';
+  let stockRadarItems = [];
+  let stockRadarFilter = 'ALL';
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function fmtRadarSummary(s) {
+    return escHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  }
+  function dirClass(d) {
+    if (d === '利多') return 'dir-bull';
+    if (d === '利空') return 'dir-bear';
+    if (d === '中性') return 'dir-neu';
+    return 'dir-watch';
+  }
+  function setRadarFilter(f, btn) {
+    stockRadarFilter = f;
+    const bar = btn && btn.parentElement;
+    if (bar) bar.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderStockRadar();
+  }
+  function renderStockRadar() {
+    const listEl = document.getElementById('stockRadarList');
+    const metaEl = document.getElementById('stockRadarMeta');
+    if (!listEl) return;
+    const filtered = stockRadarItems.filter(it => {
+      if (stockRadarFilter === 'news') return it.kind === 'news';
+      if (stockRadarFilter === 'sec_alert') return it.kind === 'sec' && it.tier !== 'digest';
+      if (stockRadarFilter === 'sec_digest') return it.kind === 'sec' && it.tier === 'digest';
+      return true;
+    });
+    if (metaEl) {
+      metaEl.textContent = `共 ${stockRadarItems.length} 則近期動態（目前顯示 ${filtered.length} 則）`;
+    }
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="panel-card" style="color:var(--text-muted)">近 30 天內沒有符合條件的新聞或 SEC 申報紀錄。</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map(it => {
+      const kindLabel = it.kind === 'news' ? '📰 新聞' : (it.tier === 'digest' ? '📋 SEC 例行' : '📄 SEC 重要');
+      const kindCls = it.kind === 'news' ? 'kind-news' : 'kind-sec';
+      const enHtml = (it.title_en && it.title_en !== it.title_zh) ? `<div class="radar-en">${escHtml(it.title_en)}</div>` : '';
+      const sumHtml = it.summary ? `<div class="radar-summary">${fmtRadarSummary(it.summary)}</div>` : '';
+      const linkHtml = it.url ? `<a class="radar-link" href="${escHtml(it.url)}" target="_blank" rel="noopener">查看原文 ↗</a>` : '<span></span>';
+      return `<article class="radar-card ${it.tier === 'digest' ? 'is-digest' : ''}">
+        <div class="radar-top">
+          <span class="r-chip ${kindCls}">${kindLabel}</span>
+          <span class="r-chip ${dirClass(it.direction)}">${escHtml(it.direction || '留意')}</span>
+          <span class="r-tag">${escHtml(it.tag || '')}</span>
+          <span class="r-time">${escHtml(it.time || '')}</span>
+        </div>
+        <div class="radar-title">${escHtml(it.title_zh || it.title_en || '（無標題）')}</div>
+        ${enHtml}${sumHtml}
+        <div class="radar-foot">
+          <span>來源：${escHtml(it.source_name || (it.kind === 'sec' ? 'SEC EDGAR' : 'News Radar'))}</span>
+          ${linkHtml}
+        </div>
+      </article>`;
+    }).join('');
+  }
+  async function fetchRadarFeeds(force = false) {
+    const cacheKey = 'secRadarFeedCacheV1';
+    if (!force) {
+      try {
+        const raw = sessionStorage.getItem(cacheKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Date.now() - parsed.ts < 5 * 60 * 1000 && Array.isArray(parsed.items)) return parsed;
+        }
+      } catch (e) {}
+    }
+    const qs = '?t=' + Date.now();
+    const [rNews, rSec] = await Promise.all([
+      fetch(`${RADAR_BASE}/web_feed_news.json${qs}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })),
+      fetch(`${RADAR_BASE}/web_feed_sec.json${qs}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] }))
+    ]);
+    const merged = [...(rNews.items || []), ...(rSec.items || [])];
+    merged.sort((a, b) => String(b.ts || b.time || '').localeCompare(String(a.ts || a.time || '')));
+    const pack = { ts: Date.now(), items: merged, newsUpd: rNews.updated_at || '', secUpd: rSec.updated_at || '' };
+    try { sessionStorage.setItem(cacheKey, JSON.stringify(pack)); } catch (e) {}
+    return pack;
+  }
+  async function loadStockRadar(force = false) {
+    const btn = document.getElementById('radarRefreshBtn');
+    const tabBtn = document.getElementById('radarTabBtn');
+    if (!tabBtn) return;
+    if (btn && force) { btn.disabled = true; btn.textContent = '⏳ 更新中…'; }
+    try {
+      const pack = await fetchRadarFeeds(force);
+      stockRadarItems = pack.items.filter(x => String(x.ticker || '').toUpperCase() === TICKER);
+      const alertCnt = stockRadarItems.filter(x => x.tier !== 'digest').length;
+      tabBtn.textContent = stockRadarItems.length ? `📡 雷達動態 (${alertCnt || stockRadarItems.length})` : '📡 雷達動態';
+      renderStockRadar();
+    } catch (e) {
+      const metaEl = document.getElementById('stockRadarMeta');
+      if (metaEl) metaEl.textContent = '雷達資料暫時無法連線，請稍後重試。';
+    } finally {
+      if (btn && force) { btn.disabled = false; btn.textContent = '🔄 更新雷達'; }
+    }
+  }
+  loadStockRadar(false);
+</script>
+<script>
+  window.__REPORT_CTX__ = {"ticker": "TSM", "companyName": "Taiwan Semiconductor Manufacturing Company Limited", "subtitle": "全球先進晶圓代工與 AI 晶片製造龍頭（市占 74.0%）", "reportDate": "2026-12-16"};
+</script>
+<script src="../assets/reader-tools.js?v=1"></script>
+</body>
+</html>
