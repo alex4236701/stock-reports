@@ -2015,12 +2015,14 @@ def render_portal_index(registry: list[dict]):
            data-radar7="0">
           <div class="sc-top">
             <div class="sc-id">
-              <span class="ticker-pill mono">{html.escape(r['ticker'])}</span>
+              <div class="sc-left-col">
+                <span class="ticker-pill mono">{html.escape(r['ticker'])}</span>
+                <span class="radar-lamp" role="button" tabindex="0" title="點此直接查看該股雷達動態" style="display:none" onclick="openStockRadar(event, '{html.escape(r['ticker'])}')"></span>
+              </div>
               <div class="sc-title-wrap">
                 <div class="sc-co-row">
                   <span class="sc-co">{html.escape(r['company_name'])}</span>
                   <span class="sec-pill">{html.escape(sector)}</span>
-                  <span class="radar-lamp" role="button" tabindex="0" title="點此直接查看該股雷達動態" style="display:none" onclick="openStockRadar(event, '{html.escape(r['ticker'])}')"></span>
                 </div>
                 <div class="sc-sub">{html.escape(compact_subtitle(r['subtitle']))}</div>
               </div>
@@ -2286,8 +2288,10 @@ def render_portal_index(registry: list[dict]):
   .ab-chip.sell {{ background: var(--red-bg); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.45); }}
   .sc-top {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }}
   .sc-id {{ display: flex; align-items: flex-start; gap: 11px; min-width: 0; flex: 1; }}
+  .sc-left-col {{ display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }}
+  .cards-grid.list-view .sc-left-col {{ flex-direction: row; gap: 8px; }}
   .sc-title-wrap {{ min-width: 0; flex: 1; }}
-  .ticker-pill {{ background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; font-weight: 800; padding: 6px 11px; border-radius: 8px; font-size: 14.5px; letter-spacing: 0.6px; flex-shrink: 0; }}
+  .ticker-pill {{ background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; font-weight: 800; padding: 6px 11px; border-radius: 8px; font-size: 14.5px; letter-spacing: 0.6px; flex-shrink: 0; text-align: center; min-width: 62px; }}
   .sc-co {{ font-size: 15.5px; font-weight: 700; color: var(--text-bright); line-height: 1.3; }}
   .sc-sub {{ font-size: 12.5px; color: var(--text-muted); margin-top: 4px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }}
   .sc-price-box {{ text-align: right; flex-shrink: 0; }}
@@ -2349,21 +2353,21 @@ def render_portal_index(registry: list[dict]):
   .radar-link:hover {{ text-decoration: underline; }}
 
   @keyframes radarPulse {{
-    0% {{ box-shadow: 0 0 0 0 rgba(56,189,248,0.75); }}
+    0% {{ box-shadow: 0 0 0 0 rgba(56,189,248,0.85); }}
     70% {{ box-shadow: 0 0 0 7px rgba(56,189,248,0); }}
     100% {{ box-shadow: 0 0 0 0 rgba(56,189,248,0); }}
   }}
   @keyframes radarPulseHot {{
-    0% {{ box-shadow: 0 0 0 0 rgba(245,158,11,0.85); }}
-    70% {{ box-shadow: 0 0 0 8px rgba(245,158,11,0); }}
-    100% {{ box-shadow: 0 0 0 0 rgba(245,158,11,0); }}
+    0% {{ box-shadow: 0 0 0 0 rgba(251,191,36,0.95), 0 0 12px rgba(245,158,11,0.7); }}
+    70% {{ box-shadow: 0 0 0 9px rgba(251,191,36,0), 0 0 16px rgba(245,158,11,0.45); }}
+    100% {{ box-shadow: 0 0 0 0 rgba(251,191,36,0), 0 0 12px rgba(245,158,11,0.7); }}
   }}
-  .radar-lamp {{ display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer; background: rgba(56,189,248,0.16); color: #38bdf8; border: 1px solid rgba(56,189,248,0.45); transition: transform 0.12s, background 0.12s; white-space: nowrap; }}
-  .radar-lamp:hover {{ transform: scale(1.06); background: rgba(56,189,248,0.28); }}
-  .radar-lamp .rl-dot {{ width: 7px; height: 7px; border-radius: 50%; background: #38bdf8; display: inline-block; animation: radarPulse 2.2s infinite; }}
-  .radar-lamp.is-hot {{ background: rgba(245,158,11,0.18); color: #fbbf24; border-color: rgba(245,158,11,0.55); }}
-  .radar-lamp.is-hot:hover {{ background: rgba(245,158,11,0.3); }}
-  .radar-lamp.is-hot .rl-dot {{ background: #fbbf24; animation: radarPulseHot 1.5s infinite; }}
+  .radar-lamp {{ display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 3px 8px; min-width: 62px; border-radius: 7px; font-size: 11.5px; font-weight: 800; cursor: pointer; background: rgba(14,165,233,0.28); color: #e0f2fe; border: 1.5px solid #38bdf8; box-shadow: 0 0 10px rgba(56,189,248,0.28); transition: transform 0.12s, filter 0.12s; white-space: nowrap; }}
+  .radar-lamp:hover {{ transform: scale(1.07); filter: brightness(1.12); }}
+  .radar-lamp .rl-dot {{ width: 7px; height: 7px; border-radius: 50%; background: #38bdf8; display: inline-block; animation: radarPulse 2s infinite; flex-shrink: 0; }}
+  .radar-lamp.is-hot {{ background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #111827; border: 1.5px solid #fde68a; animation: radarPulseHot 1.6s infinite; }}
+  .radar-lamp.is-hot:hover {{ transform: scale(1.08); filter: brightness(1.08); }}
+  .radar-lamp.is-hot .rl-dot {{ background: #dc2626; animation: none; box-shadow: 0 0 4px rgba(220,38,38,0.8); }}
 
   .dr-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; box-shadow: var(--shadow); }}
   .dr-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }}
@@ -2875,7 +2879,7 @@ def render_portal_index(registry: list[dict]):
         if (lamp) {{
           const latestTitle = evs[0].title_zh || evs[0].title_en || '';
           lamp.classList.toggle('is-hot', isHot);
-          lamp.innerHTML = `<span class="rl-dot"></span><span>${{isHot ? '24h 雷達' : '雷達'}} ${{evs.length}}</span>`;
+          lamp.innerHTML = `<span class="rl-dot"></span><span>${{isHot ? '24h' : '7天'}} · ${{evs.length}}</span>`;
           lamp.title = `近 7 天：${{parts.join('、')}}\n最新：${{latestTitle}}\n（點此直達雷達動態分頁）`;
           lamp.style.display = 'inline-flex';
         }}
