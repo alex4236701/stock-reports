@@ -1463,6 +1463,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     .stage-ov-grid, .bb-grid {{ grid-template-columns: 1fr; }}
   }}
 </style>
+<link rel="stylesheet" href="../assets/reader-tools.css?v=1" />
 </head>
 <body>
 <header class="topbar">
@@ -1483,6 +1484,8 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
         <button class="ctrl-btn" onclick="syncLivePrice(true)" id="refreshPriceBtn">🔄 即時報價</button>
         <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
         <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openNotes()" id="notesTopBtn" title="開啟螢光筆與閱讀筆記">📝 筆記 (<span id="notesTopCount">0</span>)</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openSettings()" id="rtSettingsTopBtn" title="設定 Claude API 與平板同步">⚙️ AI/同步</button>
         <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
       </div>
     </div>
@@ -1804,6 +1807,15 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   }}
   loadStockRadar(false);
 </script>
+<script>
+  window.__REPORT_CTX__ = {json.dumps({
+    "ticker": ticker,
+    "companyName": ov.get("company_name", ""),
+    "subtitle": ov.get("subtitle", ""),
+    "reportDate": ov.get("report_date", "")
+  }, ensure_ascii=False)};
+</script>
+<script src="../assets/reader-tools.js?v=1"></script>
 </body>
 </html>
 """
