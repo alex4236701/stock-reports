@@ -2869,8 +2869,11 @@ def render_portal_index(registry: list[dict]):
         }}
         litStocks++;
         evs.sort((a, b) => String(b.ts || b.time || '').localeCompare(String(a.ts || a.time || '')));
-        const newestMs = Date.parse(evs[0].ts || evs[0].time || '');
-        const isHot = !isNaN(newestMs) && newestMs >= hotCutoff;
+        const hotCnt = evs.filter(x => {{
+          const t = Date.parse(x.ts || x.time || '');
+          return !isNaN(t) && t >= hotCutoff;
+        }}).length;
+        const isHot = hotCnt > 0;
         const nNews = evs.filter(x => x.kind === 'news').length;
         const nSec = evs.filter(x => x.kind === 'sec').length;
         const parts = [];
@@ -2879,8 +2882,8 @@ def render_portal_index(registry: list[dict]):
         if (lamp) {{
           const latestTitle = evs[0].title_zh || evs[0].title_en || '';
           lamp.classList.toggle('is-hot', isHot);
-          lamp.innerHTML = `<span class="rl-dot"></span><span>${{isHot ? '24h' : '7天'}} · ${{evs.length}}</span>`;
-          lamp.title = `近 7 天：${{parts.join('、')}}\n最新：${{latestTitle}}\n（點此直達雷達動態分頁）`;
+          lamp.innerHTML = `<span class="rl-dot"></span><span>${{isHot ? ('24h · ' + hotCnt) : ('7天 · ' + evs.length)}}</span>`;
+          lamp.title = `${{isHot ? ('24 小時內：' + hotCnt + ' 則｜') : ''}}近 7 天共 ${{evs.length}} 則（${{parts.join('、')}}）\n最新：${{latestTitle}}\n（點此直達雷達動態分頁）`;
           lamp.style.display = 'inline-flex';
         }}
       }});
