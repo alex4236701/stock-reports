@@ -1495,7 +1495,8 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
       if (pinTag) pinTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
       if (priceEl) priceEl.textContent = fmtLivePrice(TICKER, p);
       if (dateNote) {{
-        const tag = isLive ? `即時報價 ${{info.tw_time || info.date}}` : `最新收盤 ${{info.date}}`;
+        const sess = info.session ? `${{info.session}}報價` : '即時報價';
+        const tag = isLive ? `${{sess}} ${{info.tw_time || info.date}}` : `最新收盤 ${{info.date}}`;
         dateNote.textContent = `${{tag}}｜報告基準 ${{fmtLivePrice(TICKER, VAL_META.current)}}`;
       }}
       if (chgEl && chg !== null) {{
@@ -2365,7 +2366,8 @@ def render_portal_index(registry: list[dict]):
       const dEl = card.querySelector('.sc-date');
       if (dEl) {{
         const chg = typeof info.change_pct === 'number' ? ` (${{info.change_pct >= 0 ? '+' : ''}}${{info.change_pct.toFixed(2)}}%)` : '';
-        dEl.textContent = isLive ? `即時報價：${{info.tw_time || info.date}}${{chg}}` : `最新收盤：${{info.date}}${{chg}}`;
+        const sess = info.session || '即時報價';
+        dEl.textContent = isLive ? `${{sess}}：${{info.tw_time || info.date}}${{chg}}` : `最新收盤：${{info.date}}${{chg}}`;
       }}
     }});
     sortAndRenderAlerts();
