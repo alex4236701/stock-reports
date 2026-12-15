@@ -11,6 +11,7 @@ TW_SOURCE_ROOT = Path(r"C:\Users\yomin\OneDrive\Desktop\台灣個股 基本面�
 OVERVIEWS_DIR = REPO_ROOT / "data" / "overviews"
 REGISTRY_PATH = REPO_ROOT / "data" / "registry.json"
 STOCKS_OUT_DIR = REPO_ROOT / "stocks"
+LIVE_QUOTE_API = "https://stock-quotes.yomin701.workers.dev/"
 
 def is_tw_ticker(ticker: str) -> bool:
     return bool(re.fullmatch(r"\d{4,6}[A-Za-z]?", (ticker or "").strip()))
@@ -1435,6 +1436,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
       </div>
       <div class="controls">
         <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" onclick="syncLivePrice(true)" id="refreshPriceBtn">🔄 即時報價</button>
         <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
         <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
         <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
@@ -1472,55 +1474,86 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     return '$' + val.toFixed(2);
   }}
 
-  async function syncLivePrice() {{
-    try {{
-      const res = await fetch('../data/prices.json?t=' + Date.now(), {{ cache: 'no-store' }});
-      if (!res.ok) return;
-      const data = await res.json();
-      const info = data.prices && data.prices[TICKER];
-      if (!info || typeof info.price !== 'number') return;
-      const p = info.price;
-      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+  const LIVE_QUOTE_API = '{LIVE_QUOTE_API}';
 
-      // Update Valuation Ruler
-      if (VAL_META && VAL_META.cheap && VAL_META.hot) {{
-        const lowB = VAL_META.cheap * 0.82;
-        const highB = VAL_META.hot * 1.18;
-        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
-        const pin = document.getElementById('valCurPin');
-        const pinTag = document.getElementById('valCurPinTag');
-        const priceEl = document.getElementById('valCurPrice');
-        const dateNote = document.getElementById('valDateNote');
-        const chgEl = document.getElementById('valChgBadge');
-        if (pin) pin.style.left = pct.toFixed(1) + '%';
-        if (pinTag) pinTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
-        if (priceEl) priceEl.textContent = fmtLivePrice(TICKER, p);
-        if (dateNote) dateNote.textContent = `最新收盤 ${{info.date}}｜報告基準 ${{fmtLivePrice(TICKER, VAL_META.current)}}`;
-        if (chgEl && chg !== null) {{
-          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
-          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+  function applyStockQuote(info, isLive) {{
+    if (!info || typeof info.price !== 'number') return;
+    const p = info.price;
+    const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+    // Update Valuation Ruler
+    if (VAL_META && VAL_META.cheap && VAL_META.hot) {{
+      const lowB = VAL_META.cheap * 0.82;
+      const highB = VAL_META.hot * 1.18;
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const pin = document.getElementById('valCurPin');
+      const pinTag = document.getElementById('valCurPinTag');
+      const priceEl = document.getElementById('valCurPrice');
+      const dateNote = document.getElementById('valDateNote');
+      const chgEl = document.getElementById('valChgBadge');
+      if (pin) pin.style.left = pct.toFixed(1) + '%';
+      if (pinTag) pinTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+      if (priceEl) priceEl.textContent = fmtLivePrice(TICKER, p);
+      if (dateNote) {{
+        const tag = isLive ? `即時報價 ${{info.tw_time || info.date}}` : `最新收盤 ${{info.date}}`;
+        dateNote.textContent = `${{tag}}｜報告基準 ${{fmtLivePrice(TICKER, VAL_META.current)}}`;
+      }}
+      if (chgEl && chg !== null) {{
+        chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+        chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+      }}
+      const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+      ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {{
+        const el = document.getElementById(id);
+        if (el) {{
+          el.textContent = z.label;
+          el.className = 'badge tone-' + z.tone;
         }}
-        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
-        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {{
-          const el = document.getElementById(id);
-          if (el) {{
-            el.textContent = z.label;
-            el.className = 'badge tone-' + z.tone;
-          }}
-        }});
-      }}
+      }});
+    }}
 
-      // Update Stress Test Ruler
-      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {{
-        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
-        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
-        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
-        const stPin = document.getElementById('stCurPin');
-        const stTag = document.getElementById('stCurPinTag');
-        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
-        if (stTag) stTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
-      }}
-    }} catch (e) {{}}
+    // Update Stress Test Ruler
+    if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {{
+      const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+      const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const stPin = document.getElementById('stCurPin');
+      const stTag = document.getElementById('stCurPinTag');
+      if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+      if (stTag) stTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+    }}
+  }}
+
+  async function syncLivePrice(force = false) {{
+    const btn = document.getElementById('refreshPriceBtn');
+    if (btn && force) {{
+      btn.disabled = true;
+      btn.textContent = '⏳ 更新中…';
+    }}
+    if (!force) {{
+      try {{
+        const res = await fetch('../data/prices.json?t=' + Date.now(), {{ cache: 'no-store' }});
+        if (res.ok) {{
+          const data = await res.json();
+          applyStockQuote(data.prices && data.prices[TICKER], false);
+        }}
+      }} catch (e) {{}}
+    }}
+    if (LIVE_QUOTE_API) {{
+      try {{
+        const url = `${{LIVE_QUOTE_API}}?tickers=${{encodeURIComponent(TICKER)}}${{force ? '&nocache=1' : ''}}`;
+        const res = await fetch(url, {{ cache: 'no-store' }});
+        if (res.ok) {{
+          const data = await res.json();
+          const info = data.prices && data.prices[TICKER];
+          if (info) applyStockQuote(info, true);
+        }}
+      }} catch (e) {{}}
+    }}
+    if (btn && force) {{
+      btn.disabled = false;
+      btn.textContent = '🔄 即時報價';
+    }}
   }}
 
   function switchTab(id) {{
@@ -2139,6 +2172,7 @@ def render_portal_index(registry: list[dict]):
     </div>
     <div class="controls">
       <input id="qBox" class="search-box" type="search" placeholder="搜尋代號、名稱或產業關鍵字…" oninput="applyFilter()" />
+      <button class="ctrl-btn" id="refreshAllBtn" onclick="fetchLivePortalQuotes(true)">🔄 更新報價</button>
       <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">☀️ 淺色</button>
     </div>
   </div>
@@ -2181,6 +2215,7 @@ def render_portal_index(registry: list[dict]):
 
   <div class="result-meta">
     <span id="shownCount">顯示 {total_stocks} / {total_stocks} 檔</span>
+    <span id="quoteStatus" class="mono"></span>
   </div>
 
   <div class="cards-grid" id="cardsGrid">
@@ -2264,7 +2299,7 @@ def render_portal_index(registry: list[dict]):
     document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
   }}
 
-  function applyPricesData(data) {{
+  function applyPricesData(data, isLive = false) {{
     const prices = (data && data.prices) ? data.prices : {{}};
     document.querySelectorAll('.stock-card').forEach(card => {{
       const tk = card.dataset.ticker;
@@ -2330,23 +2365,84 @@ def render_portal_index(registry: list[dict]):
       const dEl = card.querySelector('.sc-date');
       if (dEl) {{
         const chg = typeof info.change_pct === 'number' ? ` (${{info.change_pct >= 0 ? '+' : ''}}${{info.change_pct.toFixed(2)}}%)` : '';
-        dEl.textContent = `最新收盤：${{info.date}}${{chg}}`;
+        dEl.textContent = isLive ? `即時報價：${{info.tw_time || info.date}}${{chg}}` : `最新收盤：${{info.date}}${{chg}}`;
       }}
     }});
     sortAndRenderAlerts();
     applyFilter();
   }}
 
+  const LIVE_QUOTE_API = '{LIVE_QUOTE_API}';
+  let liveFetching = false;
+
+  async function fetchLivePortalQuotes(force = false) {{
+    if (!LIVE_QUOTE_API || liveFetching) return;
+    liveFetching = true;
+    const btn = document.getElementById('refreshAllBtn');
+    const st = document.getElementById('quoteStatus');
+    const allTickers = Array.from(document.querySelectorAll('.stock-card'))
+      .map(c => c.dataset.ticker)
+      .filter(Boolean);
+    const total = allTickers.length;
+    if (btn) {{ btn.disabled = true; btn.textContent = '⏳ 更新中…'; }}
+    if (st) st.textContent = `⏳ 正在同步即時報價 0 / ${{total}} 檔…`;
+
+    const chunks = [];
+    for (let i = 0; i < allTickers.length; i += 10) {{
+      chunks.push(allTickers.slice(i, i + 10));
+    }}
+
+    let synced = 0;
+    const merged = {{}};
+    let cursor = 0;
+
+    async function worker() {{
+      while (cursor < chunks.length) {{
+        const batch = chunks[cursor++];
+        try {{
+          const url = `${{LIVE_QUOTE_API}}?tickers=${{encodeURIComponent(batch.join(','))}}${{force ? '&nocache=1' : ''}}`;
+          const res = await fetch(url, {{ cache: 'no-store' }});
+          if (res.ok) {{
+            const data = await res.json();
+            if (data && data.prices) {{
+              Object.assign(merged, data.prices);
+              synced = Object.keys(merged).length;
+              applyPricesData({{ prices: data.prices }}, true);
+              if (st) st.textContent = `⏳ 正在同步即時報價 ${{synced}} / ${{total}} 檔…`;
+            }}
+          }}
+        }} catch (e) {{}}
+      }}
+    }}
+
+    await Promise.all([worker(), worker()]);
+
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    if (st) {{
+      if (synced > 0) {{
+        st.textContent = `🟢 即時報價已同步 ${{synced}} / ${{total}} 檔（${{hh}}:${{mm}}）`;
+      }} else {{
+        st.textContent = '⚪ 即時報價暫時無法連線，目前顯示最新收盤價';
+      }}
+    }}
+    if (btn) {{ btn.disabled = false; btn.textContent = '🔄 更新報價'; }}
+    liveFetching = false;
+  }}
+
   async function syncPortalPrices() {{
     if (window.__INITIAL_PRICES__ && window.__INITIAL_PRICES__.prices) {{
-      applyPricesData(window.__INITIAL_PRICES__);
+      applyPricesData(window.__INITIAL_PRICES__, false);
     }}
     try {{
       const res = await fetch('data/prices.json?t=' + Date.now(), {{ cache: 'no-store' }});
-      if (!res.ok) return;
-      const data = await res.json();
-      applyPricesData(data);
+      if (res.ok) {{
+        const data = await res.json();
+        applyPricesData(data, false);
+      }}
     }} catch (e) {{}}
+    fetchLivePortalQuotes(false);
   }}
 
   function sortAndRenderAlerts() {{

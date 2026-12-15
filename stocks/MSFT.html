@@ -428,6 +428,7 @@
       </div>
       <div class="controls">
         <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" onclick="syncLivePrice(true)" id="refreshPriceBtn">🔄 即時報價</button>
         <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
         <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
         <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
@@ -1817,55 +1818,86 @@
     return '$' + val.toFixed(2);
   }
 
-  async function syncLivePrice() {
-    try {
-      const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
-      const info = data.prices && data.prices[TICKER];
-      if (!info || typeof info.price !== 'number') return;
-      const p = info.price;
-      const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+  const LIVE_QUOTE_API = 'https://stock-quotes.yomin701.workers.dev/';
 
-      // Update Valuation Ruler
-      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
-        const lowB = VAL_META.cheap * 0.82;
-        const highB = VAL_META.hot * 1.18;
-        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
-        const pin = document.getElementById('valCurPin');
-        const pinTag = document.getElementById('valCurPinTag');
-        const priceEl = document.getElementById('valCurPrice');
-        const dateNote = document.getElementById('valDateNote');
-        const chgEl = document.getElementById('valChgBadge');
-        if (pin) pin.style.left = pct.toFixed(1) + '%';
-        if (pinTag) pinTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
-        if (priceEl) priceEl.textContent = fmtLivePrice(TICKER, p);
-        if (dateNote) dateNote.textContent = `最新收盤 ${info.date}｜報告基準 ${fmtLivePrice(TICKER, VAL_META.current)}`;
-        if (chgEl && chg !== null) {
-          chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
-          chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+  function applyStockQuote(info, isLive) {
+    if (!info || typeof info.price !== 'number') return;
+    const p = info.price;
+    const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+    // Update Valuation Ruler
+    if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+      const lowB = VAL_META.cheap * 0.82;
+      const highB = VAL_META.hot * 1.18;
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const pin = document.getElementById('valCurPin');
+      const pinTag = document.getElementById('valCurPinTag');
+      const priceEl = document.getElementById('valCurPrice');
+      const dateNote = document.getElementById('valDateNote');
+      const chgEl = document.getElementById('valChgBadge');
+      if (pin) pin.style.left = pct.toFixed(1) + '%';
+      if (pinTag) pinTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+      if (priceEl) priceEl.textContent = fmtLivePrice(TICKER, p);
+      if (dateNote) {
+        const tag = isLive ? `即時報價 ${info.tw_time || info.date}` : `最新收盤 ${info.date}`;
+        dateNote.textContent = `${tag}｜報告基準 ${fmtLivePrice(TICKER, VAL_META.current)}`;
+      }
+      if (chgEl && chg !== null) {
+        chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+        chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+      }
+      const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+      ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = z.label;
+          el.className = 'badge tone-' + z.tone;
         }
-        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
-        ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) {
-            el.textContent = z.label;
-            el.className = 'badge tone-' + z.tone;
-          }
-        });
-      }
+      });
+    }
 
-      // Update Stress Test Ruler
-      if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
-        const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
-        const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
-        const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
-        const stPin = document.getElementById('stCurPin');
-        const stTag = document.getElementById('stCurPinTag');
-        if (stPin) stPin.style.left = pct.toFixed(1) + '%';
-        if (stTag) stTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
-      }
-    } catch (e) {}
+    // Update Stress Test Ruler
+    if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+      const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+      const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const stPin = document.getElementById('stCurPin');
+      const stTag = document.getElementById('stCurPinTag');
+      if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+      if (stTag) stTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+    }
+  }
+
+  async function syncLivePrice(force = false) {
+    const btn = document.getElementById('refreshPriceBtn');
+    if (btn && force) {
+      btn.disabled = true;
+      btn.textContent = '⏳ 更新中…';
+    }
+    if (!force) {
+      try {
+        const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          applyStockQuote(data.prices && data.prices[TICKER], false);
+        }
+      } catch (e) {}
+    }
+    if (LIVE_QUOTE_API) {
+      try {
+        const url = `${LIVE_QUOTE_API}?tickers=${encodeURIComponent(TICKER)}${force ? '&nocache=1' : ''}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const info = data.prices && data.prices[TICKER];
+          if (info) applyStockQuote(info, true);
+        }
+      } catch (e) {}
+    }
+    if (btn && force) {
+      btn.disabled = false;
+      btn.textContent = '🔄 即時報價';
+    }
   }
 
   function switchTab(id) {
