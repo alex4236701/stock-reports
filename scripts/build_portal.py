@@ -2008,7 +2008,8 @@ def render_portal_index(registry: list[dict]):
            data-chg="0"
            data-search="{html.escape((r['ticker'] + ' ' + r['company_name'] + ' ' + r['subtitle'] + ' ' + sector).lower())}"
            data-action="{action_cat}"
-           data-stress="{'1' if r.get('has_stress_test') else '0'}">
+           data-stress="{'1' if r.get('has_stress_test') else '0'}"
+           data-radar7="0">
           <div class="sc-top">
             <div class="sc-id">
               <span class="ticker-pill mono">{html.escape(r['ticker'])}</span>
@@ -2033,6 +2034,7 @@ def render_portal_index(registry: list[dict]):
             {vz_bar}
             {stress_chip}
           </div>
+          <div class="sc-radar-strip" style="display:none"></div>
           <div class="sc-foot">
             <span class="sc-date">資料基準：{html.escape(r.get('report_date',''))}</span>
             <span class="sc-open">開啟儀表板 →</span>
@@ -2342,6 +2344,25 @@ def render_portal_index(registry: list[dict]):
   .radar-foot {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--text-muted); }}
   .radar-link {{ color: var(--accent); text-decoration: none; font-weight: 700; }}
   .radar-link:hover {{ text-decoration: underline; }}
+
+  .sc-radar-strip {{ display: flex; flex-direction: column; gap: 4px; background: var(--accent-bg); border: 1px solid rgba(56,189,248,0.28); border-radius: 9px; padding: 7px 11px; font-size: 12px; }}
+  .sc-radar-head {{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 700; color: var(--accent); }}
+  .sc-radar-latest {{ color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }}
+  .cards-grid.list-view .sc-radar-strip {{ padding: 4px 9px; flex-direction: row; align-items: center; gap: 8px; }}
+  .cards-grid.list-view .sc-radar-latest {{ max-width: 240px; }}
+
+  .dr-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; box-shadow: var(--shadow); }}
+  .dr-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }}
+  .dr-title {{ font-size: 19px; font-weight: 800; color: var(--text-bright); margin: 0 0 4px 0; }}
+  .dr-meta {{ font-size: 12.5px; color: var(--text-muted); }}
+  .dr-tickers {{ display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }}
+  .dr-body {{ font-size: 14.5px; line-height: 1.75; color: var(--text); }}
+  .dr-body h2, .dr-body h3 {{ color: var(--text-bright); margin: 16px 0 8px 0; font-size: 16px; border-bottom: 1px solid var(--border); padding-bottom: 5px; }}
+  .dr-body p {{ margin: 0 0 10px 0; }}
+  .dr-body ul {{ margin: 0 0 12px 0; padding-left: 20px; }}
+  .dr-body li {{ margin-bottom: 6px; }}
+  .dr-body a {{ color: var(--accent); text-decoration: none; font-weight: 600; }}
+  .dr-body a:hover {{ text-decoration: underline; }}
 </style>
 </head>
 <body>
@@ -2362,7 +2383,7 @@ def render_portal_index(registry: list[dict]):
 <main class="container">
   <div class="portal-tabs">
     <button class="portal-tab active" id="ptab-stocks" onclick="switchPortalTab('stocks')">📊 個股研究總覽 <span class="pt-badge">{total_stocks}</span></button>
-    <button class="portal-tab" id="ptab-radar" onclick="switchPortalTab('radar')">📡 每日新聞與 SEC 雷達 <span class="pt-badge" id="portalRadarBadge">…</span></button>
+    <button class="portal-tab" id="ptab-radar" onclick="switchPortalTab('radar')">📋 早晚雷達整理報告 <span class="pt-badge" id="portalRadarBadge">…</span></button>
   </div>
 
   <div id="portalStocksView">
@@ -2381,6 +2402,7 @@ def render_portal_index(registry: list[dict]):
       <button class="f-btn" onclick="setMode('NEAR', this)">🟡 快到試單 (5% 內)</button>
       <button class="f-btn" onclick="setMode('WAIT', this)">🔵 觀望 / 合理</button>
       <button class="f-btn" onclick="setMode('SELL', this)">🔴 賣出 / 過熱</button>
+      <button class="f-btn" id="radarFilterBtn" onclick="setMode('RADAR7', this)">📡 近 7 天有雷達</button>
     </div>
     <div class="right-tools">
       <select id="sortSel" class="sort-select" onchange="applySort()">
@@ -2413,26 +2435,16 @@ def render_portal_index(registry: list[dict]):
   <div id="portalRadarView" style="display:none">
     <div class="radar-controls">
       <div class="filter-bar">
-        <button class="f-btn rf-kind active" onclick="setPRadarKind('IMPORTANT', this)">全部重要</button>
-        <button class="f-btn rf-kind" onclick="setPRadarKind('news', this)">📰 重要新聞</button>
-        <button class="f-btn rf-kind" onclick="setPRadarKind('sec_alert', this)">📄 SEC 重要</button>
-        <button class="f-btn rf-kind" onclick="setPRadarKind('ALL', this)">📋 含 SEC 例行</button>
+        <button class="f-btn rf-kind active" onclick="setPRadarKind('ALL', this)">全部日報</button>
+        <button class="f-btn rf-kind" onclick="setPRadarKind('news', this)">📰 新聞雷達日報</button>
+        <button class="f-btn rf-kind" onclick="setPRadarKind('sec', this)">📄 SEC 雷達日報</button>
       </div>
       <div class="right-tools">
-        <button class="ctrl-btn" id="portalRadarRefreshBtn" onclick="loadPortalRadar(true)">🔄 更新雷達</button>
+        <button class="ctrl-btn" id="portalRadarRefreshBtn" onclick="loadPortalDailyReports(true)">🔄 更新報告</button>
       </div>
     </div>
-    <div class="radar-subfilters">
-      <button class="s-btn rf-scope active" onclick="setPRadarScope('ALL', this)">全部追蹤股</button>
-      <button class="s-btn rf-scope" onclick="setPRadarScope('REPORTED', this)">📊 僅顯示已寫報告</button>
-      <span style="color:var(--border-strong)">｜</span>
-      <button class="s-btn rf-dir active" onclick="setPRadarDir('ALL', this)">全部方向</button>
-      <button class="s-btn rf-dir" onclick="setPRadarDir('利多', this)">🟢 利多</button>
-      <button class="s-btn rf-dir" onclick="setPRadarDir('利空', this)">🔴 利空</button>
-      <button class="s-btn rf-dir" onclick="setPRadarDir('留意', this)">🟡 留意</button>
-    </div>
     <div class="result-meta">
-      <span id="portalRadarCount">正在同步雷達資料…</span>
+      <span id="portalRadarCount">正在同步早晚雷達整理報告…</span>
       <span id="portalRadarUpdated" class="mono"></span>
     </div>
     <div id="portalRadarList" class="radar-list"></div>
@@ -2446,7 +2458,7 @@ def render_portal_index(registry: list[dict]):
 
   function setMode(m, btn) {{
     curMode = m;
-    document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#portalStocksView .f-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     applyFilter();
   }}
@@ -2477,6 +2489,7 @@ def render_portal_index(registry: list[dict]):
       const act = card.dataset.action || 'WAIT';
       const dist = parseFloat(card.dataset.dist || '999');
       if (curMode === 'NEAR') matchMode = (act === 'WAIT' && dist <= 5.0);
+      else if (curMode === 'RADAR7') matchMode = parseInt(card.dataset.radar7 || '0', 10) > 0;
       else if (curMode !== 'ALL') matchMode = act === curMode;
       const vis = matchKw && matchSector && matchMode;
       card.style.display = vis ? '' : 'none';
@@ -2702,10 +2715,8 @@ def render_portal_index(registry: list[dict]):
   const RADAR_BASE = '{RADAR_FEED_BASE}';
   const REPORTED_TICKERS = new Set(Array.from(document.querySelectorAll('.stock-card')).map(c => (c.dataset.ticker || '').toUpperCase()));
   let curPortalTab = 'stocks';
-  let pRadarItems = [];
-  let pRadarKind = 'IMPORTANT';
-  let pRadarScope = 'ALL';
-  let pRadarDir = 'ALL';
+  let pDailyReports = [];
+  let pRadarKind = 'ALL';
 
   function switchPortalTab(tab) {{
     curPortalTab = tab;
@@ -2713,137 +2724,164 @@ def render_portal_index(registry: list[dict]):
     document.getElementById('portalRadarView').style.display = tab === 'radar' ? '' : 'none';
     document.getElementById('ptab-stocks').classList.toggle('active', tab === 'stocks');
     document.getElementById('ptab-radar').classList.toggle('active', tab === 'radar');
-    if (tab === 'radar') renderPortalRadar();
+    if (tab === 'radar') renderPortalDailyReports();
   }}
   function onSearchInput() {{
     applyFilter();
-    if (curPortalTab === 'radar') renderPortalRadar();
+    if (curPortalTab === 'radar') renderPortalDailyReports();
   }}
   function escHtml(s) {{
     return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }}
-  function fmtRadarSummary(s) {{
-    return escHtml(s).replace(/\\*\\*(.+?)\\*\\*/g, '<strong>$1</strong>');
-  }}
-  function dirClass(d) {{
-    if (d === '利多') return 'dir-bull';
-    if (d === '利空') return 'dir-bear';
-    if (d === '中性') return 'dir-neu';
-    return 'dir-watch';
+  function renderMarkdownLite(md) {{
+    const lines = String(md || '').replace(/\\r\\n/g, '\\n').split('\\n');
+    let out = [];
+    let inUl = false;
+    function inlineFmt(str) {{
+      let s = escHtml(str);
+      s = s.replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)/g, '<a href="$2" target="_blank" rel="noopener">$1 ↗</a>');
+      s = s.replace(/\\*\\*(.+?)\\*\\*/g, '<strong>$1</strong>');
+      s = s.replace(/`([^`]+)`/g, '<code class="mono" style="background:var(--card-2);padding:1px 5px;border-radius:4px">$1</code>');
+      return s;
+    }}
+    for (const raw of lines) {{
+      const line = raw.trim();
+      if (!line) {{
+        if (inUl) {{ out.push('</ul>'); inUl = false; }}
+        continue;
+      }}
+      if (line.startsWith('### ')) {{
+        if (inUl) {{ out.push('</ul>'); inUl = false; }}
+        out.push(`<h3>${{inlineFmt(line.slice(4))}}</h3>`);
+      }} else if (line.startsWith('## ')) {{
+        if (inUl) {{ out.push('</ul>'); inUl = false; }}
+        out.push(`<h2>${{inlineFmt(line.slice(3))}}</h2>`);
+      }} else if (/^[-*•]\\s+/.test(line)) {{
+        if (!inUl) {{ out.push('<ul>'); inUl = true; }}
+        out.push(`<li>${{inlineFmt(line.replace(/^[-*•]\\s+/, ''))}}</li>`);
+      }} else {{
+        if (inUl) {{ out.push('</ul>'); inUl = false; }}
+        out.push(`<p>${{inlineFmt(line)}}</p>`);
+      }}
+    }}
+    if (inUl) out.push('</ul>');
+    return out.join('');
   }}
   function setPRadarKind(k, btn) {{
     pRadarKind = k;
     document.querySelectorAll('.rf-kind').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
-    renderPortalRadar();
+    renderPortalDailyReports();
   }}
-  function setPRadarScope(s, btn) {{
-    pRadarScope = s;
-    document.querySelectorAll('.rf-scope').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    renderPortalRadar();
-  }}
-  function setPRadarDir(d, btn) {{
-    pRadarDir = d;
-    document.querySelectorAll('.rf-dir').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    renderPortalRadar();
-  }}
-  function renderPortalRadar() {{
+  function renderPortalDailyReports() {{
     const listEl = document.getElementById('portalRadarList');
     const cntEl = document.getElementById('portalRadarCount');
     if (!listEl) return;
     const kw = (document.getElementById('qBox').value || '').trim().toLowerCase();
-    const filtered = pRadarItems.filter(it => {{
-      if (pRadarKind === 'IMPORTANT' && it.tier === 'digest') return false;
-      if (pRadarKind === 'news' && it.kind !== 'news') return false;
-      if (pRadarKind === 'sec_alert' && !(it.kind === 'sec' && it.tier !== 'digest')) return false;
-      const tk = String(it.ticker || '').toUpperCase();
-      if (pRadarScope === 'REPORTED' && !REPORTED_TICKERS.has(tk)) return false;
-      if (pRadarDir !== 'ALL' && (it.direction || '留意') !== pRadarDir) return false;
+    const filtered = pDailyReports.filter(rp => {{
+      if (pRadarKind !== 'ALL' && rp.kind !== pRadarKind) return false;
       if (kw) {{
-        const hay = `${{tk}} ${{it.title_zh || ''}} ${{it.title_en || ''}} ${{it.summary || ''}} ${{it.tag || ''}}`.toLowerCase();
+        const hay = `${{rp.title || ''}} ${{(rp.tickers || []).join(' ')}} ${{rp.body || ''}}`.toLowerCase();
         if (!hay.includes(kw)) return false;
       }}
       return true;
     }});
-    if (cntEl) cntEl.textContent = `顯示 ${{filtered.length}} / ${{pRadarItems.length}} 則動態（近 30 天）`;
+    if (cntEl) cntEl.textContent = `顯示 ${{filtered.length}} / ${{pDailyReports.length}} 份整理報告（近 14 天）`;
     if (!filtered.length) {{
-      listEl.innerHTML = '<div class="radar-card" style="color:var(--text-muted)">沒有符合條件的新聞或 SEC 申報。</div>';
+      listEl.innerHTML = pDailyReports.length
+        ? '<div class="dr-card" style="color:var(--text-muted)">沒有符合篩選條件的早晚整理報告。</div>'
+        : '<div class="dr-card" style="color:var(--text-muted)">目前尚未有早晚整理報告存檔。今晚 21:00／明早 08:30 GitHub 雷達日報送出後，完整整理報告就會自動同步顯示在這裡（保留近 14 天）。</div>';
       return;
     }}
-    const capped = filtered.slice(0, 120);
-    listEl.innerHTML = capped.map(it => {{
-      const tk = String(it.ticker || '').toUpperCase();
-      const hasRep = REPORTED_TICKERS.has(tk);
-      const tkHtml = hasRep
-        ? `<a class="r-tk mono" href="stocks/${{encodeURIComponent(tk)}}.html">${{escHtml(tk)}} <span class="r-tk-tag">📊 報告</span></a>`
-        : `<span class="r-tk no-report mono">${{escHtml(tk)}}</span>`;
-      const kindLabel = it.kind === 'news' ? '📰 新聞' : (it.tier === 'digest' ? '📋 SEC 例行' : '📄 SEC 重要');
-      const kindCls = it.kind === 'news' ? 'kind-news' : 'kind-sec';
-      const enHtml = (it.title_en && it.title_en !== it.title_zh) ? `<div class="radar-en">${{escHtml(it.title_en)}}</div>` : '';
-      const sumHtml = it.summary ? `<div class="radar-summary">${{fmtRadarSummary(it.summary)}}</div>` : '';
-      const linkHtml = it.url ? `<a class="radar-link" href="${{escHtml(it.url)}}" target="_blank" rel="noopener">查看原文 ↗</a>` : '<span></span>';
-      return `<article class="radar-card ${{it.tier === 'digest' ? 'is-digest' : ''}}">
-        <div class="radar-top">
-          ${{tkHtml}}
-          <span class="r-chip ${{kindCls}}">${{kindLabel}}</span>
-          <span class="r-chip ${{dirClass(it.direction)}}">${{escHtml(it.direction || '留意')}}</span>
-          <span class="r-tag">${{escHtml(it.tag || '')}}</span>
-          <span class="r-time">${{escHtml(it.time || '')}}</span>
+    listEl.innerHTML = filtered.map(rp => {{
+      const kindCls = rp.kind === 'sec' ? 'kind-sec' : 'kind-news';
+      const kindLbl = rp.kind === 'sec' ? '📄 SEC 日報' : '📰 新聞日報';
+      const tks = (rp.tickers || []).map(tk => {{
+        const u = String(tk).toUpperCase();
+        return REPORTED_TICKERS.has(u)
+          ? `<a class="r-tk mono" href="stocks/${{encodeURIComponent(u)}}.html">${{escHtml(u)}} <span class="r-tk-tag">📊 報告</span></a>`
+          : `<span class="r-tk no-report mono">${{escHtml(u)}}</span>`;
+      }}).join('');
+      return `<article class="dr-card">
+        <div class="dr-head">
+          <div>
+            <h2 class="dr-title">${{escHtml(rp.title || '雷達整理報告')}}</h2>
+            <div class="dr-meta">時段：${{escHtml(rp.range || rp.time || '')}}${{rp.used ? ' ｜ 撰寫：' + escHtml(rp.used) : ''}}</div>
+          </div>
+          <span class="r-chip ${{kindCls}}">${{kindLbl}}</span>
         </div>
-        <div class="radar-title">${{escHtml(it.title_zh || it.title_en || '（無標題）')}}</div>
-        ${{enHtml}}${{sumHtml}}
-        <div class="radar-foot">
-          <span>來源：${{escHtml(it.source_name || (it.kind === 'sec' ? 'SEC EDGAR' : 'News Radar'))}}</span>
-          ${{linkHtml}}
-        </div>
+        ${{tks ? `<div class="dr-tickers">${{tks}}</div>` : ''}}
+        <div class="dr-body">${{renderMarkdownLite(rp.body || '')}}</div>
       </article>`;
-    }}).join('') + (filtered.length > 120 ? `<div style="text-align:center;color:var(--text-muted);font-size:12.5px;padding:10px">僅顯示最新 120 則，可用上方搜尋框或篩選器縮小範圍。</div>` : '');
+    }}).join('');
   }}
-  async function loadPortalRadar(force = false) {{
+  async function loadPortalCardRadarBadges() {{
+    try {{
+      const qs = '?t=' + Date.now();
+      const [rNews, rSec] = await Promise.all([
+        fetch(`${{RADAR_BASE}}/web_feed_news.json${{qs}}`, {{ cache: 'no-store' }}).then(r => r.ok ? r.json() : {{ items: [] }}).catch(() => ({{ items: [] }})),
+        fetch(`${{RADAR_BASE}}/web_feed_sec.json${{qs}}`, {{ cache: 'no-store' }}).then(r => r.ok ? r.json() : {{ items: [] }}).catch(() => ({{ items: [] }}))
+      ]);
+      const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const byTicker = {{}};
+      for (const it of [...(rNews.items || []), ...(rSec.items || [])]) {{
+        if (it.tier === 'digest') continue;
+        const tms = Date.parse(it.ts || it.time || '');
+        if (!isNaN(tms) && tms < cutoff) continue;
+        const tk = String(it.ticker || '').toUpperCase();
+        if (!tk) continue;
+        (byTicker[tk] = byTicker[tk] || []).push(it);
+      }}
+      let litStocks = 0;
+      document.querySelectorAll('.stock-card').forEach(card => {{
+        const tk = (card.dataset.ticker || '').toUpperCase();
+        const evs = byTicker[tk] || [];
+        card.dataset.radar7 = String(evs.length);
+        const strip = card.querySelector('.sc-radar-strip');
+        if (!strip) return;
+        if (!evs.length) {{
+          strip.style.display = 'none';
+          return;
+        }}
+        litStocks++;
+        evs.sort((a, b) => String(b.ts || b.time || '').localeCompare(String(a.ts || a.time || '')));
+        const nNews = evs.filter(x => x.kind === 'news').length;
+        const nSec = evs.filter(x => x.kind === 'sec').length;
+        const parts = [];
+        if (nNews) parts.push(`📰 ${{nNews}} 新聞`);
+        if (nSec) parts.push(`📄 ${{nSec}} SEC`);
+        const latest = evs[0];
+        const latestTitle = latest.title_zh || latest.title_en || '';
+        strip.innerHTML = `<div class="sc-radar-head"><span>📡 近7天</span><span>${{parts.join('・')}}</span></div><div class="sc-radar-latest">${{escHtml(latestTitle)}}</div>`;
+        strip.style.display = '';
+      }});
+      const fBtn = document.getElementById('radarFilterBtn');
+      if (fBtn) fBtn.textContent = `📡 近 7 天有雷達 (${{litStocks}})`;
+      if (curMode === 'RADAR7') applyFilter();
+    }} catch (e) {{}}
+  }}
+  async function loadPortalDailyReports(force = false) {{
     const btn = document.getElementById('portalRadarRefreshBtn');
     const badge = document.getElementById('portalRadarBadge');
     const updEl = document.getElementById('portalRadarUpdated');
     if (btn && force) {{ btn.disabled = true; btn.textContent = '⏳ 更新中…'; }}
     try {{
-      const cacheKey = 'secRadarFeedCacheV1';
-      let pack = null;
-      if (!force) {{
-        try {{
-          const raw = sessionStorage.getItem(cacheKey);
-          if (raw) {{
-            const parsed = JSON.parse(raw);
-            if (Date.now() - parsed.ts < 5 * 60 * 1000 && Array.isArray(parsed.items)) pack = parsed;
-          }}
-        }} catch (e) {{}}
-      }}
-      if (!pack) {{
-        const qs = '?t=' + Date.now();
-        const [rNews, rSec] = await Promise.all([
-          fetch(`${{RADAR_BASE}}/web_feed_news.json${{qs}}`, {{ cache: 'no-store' }}).then(r => r.ok ? r.json() : {{ items: [] }}).catch(() => ({{ items: [] }})),
-          fetch(`${{RADAR_BASE}}/web_feed_sec.json${{qs}}`, {{ cache: 'no-store' }}).then(r => r.ok ? r.json() : {{ items: [] }}).catch(() => ({{ items: [] }}))
-        ]);
-        const merged = [...(rNews.items || []), ...(rSec.items || [])];
-        merged.sort((a, b) => String(b.ts || b.time || '').localeCompare(String(a.ts || a.time || '')));
-        pack = {{ ts: Date.now(), items: merged, newsUpd: rNews.updated_at || '', secUpd: rSec.updated_at || '' }};
-        try {{ sessionStorage.setItem(cacheKey, JSON.stringify(pack)); }} catch (e) {{}}
-      }}
-      pRadarItems = pack.items;
-      const impCnt = pRadarItems.filter(x => x.tier !== 'digest').length;
-      if (badge) badge.textContent = String(impCnt);
-      const latestUpd = [pack.newsUpd, pack.secUpd].filter(Boolean).sort().pop() || '';
-      if (updEl && latestUpd) updEl.textContent = `雷達最後更新：${{latestUpd.replace('T', ' ').slice(0, 16)}}`;
-      if (curPortalTab === 'radar') renderPortalRadar();
+      const res = await fetch(`${{RADAR_BASE}}/web_daily_reports.json?t=` + Date.now(), {{ cache: 'no-store' }});
+      const data = res.ok ? await res.json() : {{ items: [] }};
+      pDailyReports = Array.isArray(data.items) ? data.items : [];
+      if (badge) badge.textContent = String(pDailyReports.length);
+      if (updEl && data.updated_at) updEl.textContent = `最後同步：${{String(data.updated_at).replace('T', ' ').slice(0, 16)}}`;
+      if (curPortalTab === 'radar') renderPortalDailyReports();
     }} catch (e) {{
       if (badge) badge.textContent = '!';
       const cntEl = document.getElementById('portalRadarCount');
-      if (cntEl) cntEl.textContent = '雷達資料暫時無法連線，請稍後重試。';
+      if (cntEl) cntEl.textContent = '早晚報告暫時無法連線，請稍後重試。';
     }} finally {{
-      if (btn && force) {{ btn.disabled = false; btn.textContent = '🔄 更新雷達'; }}
+      if (btn && force) {{ btn.disabled = false; btn.textContent = '🔄 更新報告'; }}
     }}
   }}
-  loadPortalRadar(false);
+  loadPortalCardRadarBadges();
+  loadPortalDailyReports(false);
 </script>
 </body>
 </html>
