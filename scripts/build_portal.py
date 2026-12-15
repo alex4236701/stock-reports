@@ -1696,6 +1696,9 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
   loadQA();
   syncLivePrice();
+  if (location.hash === '#radar' && document.getElementById('panel-radar')) {{
+    switchTab('radar');
+  }}
 
   const RADAR_BASE = '{RADAR_FEED_BASE}';
   let stockRadarItems = [];
@@ -2017,6 +2020,7 @@ def render_portal_index(registry: list[dict]):
                 <div class="sc-co-row">
                   <span class="sc-co">{html.escape(r['company_name'])}</span>
                   <span class="sec-pill">{html.escape(sector)}</span>
+                  <span class="radar-lamp" role="button" tabindex="0" title="點此直接查看該股雷達動態" style="display:none" onclick="openStockRadar(event, '{html.escape(r['ticker'])}')"></span>
                 </div>
                 <div class="sc-sub">{html.escape(compact_subtitle(r['subtitle']))}</div>
               </div>
@@ -2034,7 +2038,7 @@ def render_portal_index(registry: list[dict]):
             {vz_bar}
             {stress_chip}
           </div>
-          <div class="sc-radar-strip" style="display:none"></div>
+          <div class="sc-radar-strip" role="button" tabindex="0" title="點此直接查看該股雷達動態" style="display:none" onclick="openStockRadar(event, '{html.escape(r['ticker'])}')"></div>
           <div class="sc-foot">
             <span class="sc-date">資料基準：{html.escape(r.get('report_date',''))}</span>
             <span class="sc-open">開啟儀表板 →</span>
@@ -2345,11 +2349,30 @@ def render_portal_index(registry: list[dict]):
   .radar-link {{ color: var(--accent); text-decoration: none; font-weight: 700; }}
   .radar-link:hover {{ text-decoration: underline; }}
 
-  .sc-radar-strip {{ display: flex; flex-direction: column; gap: 4px; background: var(--accent-bg); border: 1px solid rgba(56,189,248,0.28); border-radius: 9px; padding: 7px 11px; font-size: 12px; }}
+  .sc-radar-strip {{ display: flex; flex-direction: column; gap: 4px; background: var(--accent-bg); border: 1px solid rgba(56,189,248,0.28); border-radius: 9px; padding: 7px 11px; font-size: 12px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }}
+  .sc-radar-strip:hover {{ border-color: var(--accent); background: rgba(56,189,248,0.16); }}
   .sc-radar-head {{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 700; color: var(--accent); }}
+  .sc-radar-go {{ margin-left: auto; font-size: 11px; opacity: 0.85; }}
   .sc-radar-latest {{ color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }}
   .cards-grid.list-view .sc-radar-strip {{ padding: 4px 9px; flex-direction: row; align-items: center; gap: 8px; }}
   .cards-grid.list-view .sc-radar-latest {{ max-width: 240px; }}
+
+  @keyframes radarPulse {{
+    0% {{ box-shadow: 0 0 0 0 rgba(56,189,248,0.75); }}
+    70% {{ box-shadow: 0 0 0 7px rgba(56,189,248,0); }}
+    100% {{ box-shadow: 0 0 0 0 rgba(56,189,248,0); }}
+  }}
+  @keyframes radarPulseHot {{
+    0% {{ box-shadow: 0 0 0 0 rgba(245,158,11,0.85); }}
+    70% {{ box-shadow: 0 0 0 8px rgba(245,158,11,0); }}
+    100% {{ box-shadow: 0 0 0 0 rgba(245,158,11,0); }}
+  }}
+  .radar-lamp {{ display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer; background: rgba(56,189,248,0.16); color: #38bdf8; border: 1px solid rgba(56,189,248,0.45); transition: transform 0.12s, background 0.12s; white-space: nowrap; }}
+  .radar-lamp:hover {{ transform: scale(1.06); background: rgba(56,189,248,0.28); }}
+  .radar-lamp .rl-dot {{ width: 7px; height: 7px; border-radius: 50%; background: #38bdf8; display: inline-block; animation: radarPulse 2.2s infinite; }}
+  .radar-lamp.is-hot {{ background: rgba(245,158,11,0.18); color: #fbbf24; border-color: rgba(245,158,11,0.55); }}
+  .radar-lamp.is-hot:hover {{ background: rgba(245,158,11,0.3); }}
+  .radar-lamp.is-hot .rl-dot {{ background: #fbbf24; animation: radarPulseHot 1.5s infinite; }}
 
   .dr-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; box-shadow: var(--shadow); }}
   .dr-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }}
@@ -2815,6 +2838,11 @@ def render_portal_index(registry: list[dict]):
       </article>`;
     }}).join('');
   }}
+  function openStockRadar(ev, tk) {{
+    if (ev) {{ ev.preventDefault(); ev.stopPropagation(); }}
+    window.location.href = `stocks/${{encodeURIComponent(tk)}}.html#radar`;
+  }}
+
   async function loadPortalCardRadarBadges() {{
     try {{
       const qs = '?t=' + Date.now();
@@ -2822,7 +2850,9 @@ def render_portal_index(registry: list[dict]):
         fetch(`${{RADAR_BASE}}/web_feed_news.json${{qs}}`, {{ cache: 'no-store' }}).then(r => r.ok ? r.json() : {{ items: [] }}).catch(() => ({{ items: [] }})),
         fetch(`${{RADAR_BASE}}/web_feed_sec.json${{qs}}`, {{ cache: 'no-store' }}).then(r => r.ok ? r.json() : {{ items: [] }}).catch(() => ({{ items: [] }}))
       ]);
-      const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const nowMs = Date.now();
+      const cutoff = nowMs - 7 * 24 * 60 * 60 * 1000;
+      const hotCutoff = nowMs - 24 * 60 * 60 * 1000;
       const byTicker = {{}};
       for (const it of [...(rNews.items || []), ...(rSec.items || [])]) {{
         if (it.tier === 'digest') continue;
@@ -2838,22 +2868,31 @@ def render_portal_index(registry: list[dict]):
         const evs = byTicker[tk] || [];
         card.dataset.radar7 = String(evs.length);
         const strip = card.querySelector('.sc-radar-strip');
-        if (!strip) return;
+        const lamp = card.querySelector('.radar-lamp');
         if (!evs.length) {{
-          strip.style.display = 'none';
+          if (strip) strip.style.display = 'none';
+          if (lamp) lamp.style.display = 'none';
           return;
         }}
         litStocks++;
         evs.sort((a, b) => String(b.ts || b.time || '').localeCompare(String(a.ts || a.time || '')));
+        const newestMs = Date.parse(evs[0].ts || evs[0].time || '');
+        const isHot = !isNaN(newestMs) && newestMs >= hotCutoff;
         const nNews = evs.filter(x => x.kind === 'news').length;
         const nSec = evs.filter(x => x.kind === 'sec').length;
         const parts = [];
         if (nNews) parts.push(`📰 ${{nNews}} 新聞`);
         if (nSec) parts.push(`📄 ${{nSec}} SEC`);
-        const latest = evs[0];
-        const latestTitle = latest.title_zh || latest.title_en || '';
-        strip.innerHTML = `<div class="sc-radar-head"><span>📡 近7天</span><span>${{parts.join('・')}}</span></div><div class="sc-radar-latest">${{escHtml(latestTitle)}}</div>`;
-        strip.style.display = '';
+        if (lamp) {{
+          lamp.classList.toggle('is-hot', isHot);
+          lamp.innerHTML = `<span class="rl-dot"></span><span>${{isHot ? '24h 雷達' : '雷達'}} ${{evs.length}}</span>`;
+          lamp.style.display = 'inline-flex';
+        }}
+        if (strip) {{
+          const latestTitle = evs[0].title_zh || evs[0].title_en || '';
+          strip.innerHTML = `<div class="sc-radar-head"><span>📡 近7天</span><span>${{parts.join('・')}}</span><span class="sc-radar-go">看雷達 →</span></div><div class="sc-radar-latest">${{escHtml(latestTitle)}}</div>`;
+          strip.style.display = '';
+        }}
       }});
       const fBtn = document.getElementById('radarFilterBtn');
       if (fBtn) fBtn.textContent = `📡 近 7 天有雷達 (${{litStocks}})`;
