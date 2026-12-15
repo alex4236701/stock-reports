@@ -2368,6 +2368,9 @@ def render_portal_index(registry: list[dict]):
   .radar-lamp.is-hot {{ background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #111827; border: 1.5px solid #fde68a; animation: radarPulseHot 1.6s infinite; }}
   .radar-lamp.is-hot:hover {{ transform: scale(1.08); filter: brightness(1.08); }}
   .radar-lamp.is-hot .rl-dot {{ background: #dc2626; animation: none; box-shadow: 0 0 4px rgba(220,38,38,0.8); }}
+  #radarFilterBtn {{ background: rgba(139,92,246,0.22); border-color: #a855f7; color: #f3e8ff; font-weight: 800; box-shadow: 0 0 10px rgba(168,85,247,0.32); }}
+  #radarFilterBtn:hover {{ background: rgba(139,92,246,0.35); border-color: #d8b4fe; color: #ffffff; }}
+  #radarFilterBtn.active {{ background: linear-gradient(135deg, #7c3aed, #a855f7); border-color: #e9d5ff; color: #ffffff; box-shadow: 0 0 14px rgba(168,85,247,0.68); }}
 
   .dr-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; box-shadow: var(--shadow); }}
   .dr-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }}
