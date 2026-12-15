@@ -2353,18 +2353,18 @@ def render_portal_index(registry: list[dict]):
   .radar-link:hover {{ text-decoration: underline; }}
 
   @keyframes radarPulse {{
-    0% {{ box-shadow: 0 0 0 0 rgba(192,132,252,0.85); }}
-    70% {{ box-shadow: 0 0 0 7px rgba(192,132,252,0); }}
-    100% {{ box-shadow: 0 0 0 0 rgba(192,132,252,0); }}
+    0% {{ box-shadow: 0 0 0 0 rgba(192,132,252,0.9), 0 0 12px rgba(168,85,247,0.65); }}
+    70% {{ box-shadow: 0 0 0 8px rgba(192,132,252,0), 0 0 16px rgba(168,85,247,0.4); }}
+    100% {{ box-shadow: 0 0 0 0 rgba(192,132,252,0), 0 0 12px rgba(168,85,247,0.65); }}
   }}
   @keyframes radarPulseHot {{
     0% {{ box-shadow: 0 0 0 0 rgba(251,191,36,0.95), 0 0 12px rgba(245,158,11,0.7); }}
     70% {{ box-shadow: 0 0 0 9px rgba(251,191,36,0), 0 0 16px rgba(245,158,11,0.45); }}
     100% {{ box-shadow: 0 0 0 0 rgba(251,191,36,0), 0 0 12px rgba(245,158,11,0.7); }}
   }}
-  .radar-lamp {{ display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 3px 8px; min-width: 62px; border-radius: 7px; font-size: 11.5px; font-weight: 800; cursor: pointer; background: linear-gradient(135deg, #7c3aed, #a855f7); color: #ffffff; border: 1.5px solid #e9d5ff; box-shadow: 0 0 12px rgba(168,85,247,0.55); transition: transform 0.12s, filter 0.12s; white-space: nowrap; }}
+  .radar-lamp {{ display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 3px 8px; min-width: 62px; border-radius: 7px; font-size: 11.5px; font-weight: 800; cursor: pointer; background: linear-gradient(135deg, #7c3aed, #a855f7); color: #ffffff; border: 1.5px solid #e9d5ff; animation: radarPulse 2.4s infinite; transition: transform 0.12s, filter 0.12s; white-space: nowrap; }}
   .radar-lamp:hover {{ transform: scale(1.07); filter: brightness(1.12); }}
-  .radar-lamp .rl-dot {{ width: 7px; height: 7px; border-radius: 50%; background: #ffffff; display: inline-block; animation: radarPulse 2s infinite; flex-shrink: 0; }}
+  .radar-lamp .rl-dot {{ width: 7px; height: 7px; border-radius: 50%; background: #ffffff; display: inline-block; flex-shrink: 0; box-shadow: 0 0 4px rgba(255,255,255,0.85); }}
   .radar-lamp.is-hot {{ background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #111827; border: 1.5px solid #fde68a; animation: radarPulseHot 1.6s infinite; }}
   .radar-lamp.is-hot:hover {{ transform: scale(1.08); filter: brightness(1.08); }}
   .radar-lamp.is-hot .rl-dot {{ background: #dc2626; animation: none; box-shadow: 0 0 4px rgba(220,38,38,0.8); }}
