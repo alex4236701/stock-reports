@@ -2038,7 +2038,6 @@ def render_portal_index(registry: list[dict]):
             {vz_bar}
             {stress_chip}
           </div>
-          <div class="sc-radar-strip" role="button" tabindex="0" title="點此直接查看該股雷達動態" style="display:none" onclick="openStockRadar(event, '{html.escape(r['ticker'])}')"></div>
           <div class="sc-foot">
             <span class="sc-date">資料基準：{html.escape(r.get('report_date',''))}</span>
             <span class="sc-open">開啟儀表板 →</span>
@@ -2348,14 +2347,6 @@ def render_portal_index(registry: list[dict]):
   .radar-foot {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--text-muted); }}
   .radar-link {{ color: var(--accent); text-decoration: none; font-weight: 700; }}
   .radar-link:hover {{ text-decoration: underline; }}
-
-  .sc-radar-strip {{ display: flex; flex-direction: column; gap: 4px; background: var(--accent-bg); border: 1px solid rgba(56,189,248,0.28); border-radius: 9px; padding: 7px 11px; font-size: 12px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }}
-  .sc-radar-strip:hover {{ border-color: var(--accent); background: rgba(56,189,248,0.16); }}
-  .sc-radar-head {{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 700; color: var(--accent); }}
-  .sc-radar-go {{ margin-left: auto; font-size: 11px; opacity: 0.85; }}
-  .sc-radar-latest {{ color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }}
-  .cards-grid.list-view .sc-radar-strip {{ padding: 4px 9px; flex-direction: row; align-items: center; gap: 8px; }}
-  .cards-grid.list-view .sc-radar-latest {{ max-width: 240px; }}
 
   @keyframes radarPulse {{
     0% {{ box-shadow: 0 0 0 0 rgba(56,189,248,0.75); }}
@@ -2867,10 +2858,8 @@ def render_portal_index(registry: list[dict]):
         const tk = (card.dataset.ticker || '').toUpperCase();
         const evs = byTicker[tk] || [];
         card.dataset.radar7 = String(evs.length);
-        const strip = card.querySelector('.sc-radar-strip');
         const lamp = card.querySelector('.radar-lamp');
         if (!evs.length) {{
-          if (strip) strip.style.display = 'none';
           if (lamp) lamp.style.display = 'none';
           return;
         }}
@@ -2881,17 +2870,14 @@ def render_portal_index(registry: list[dict]):
         const nNews = evs.filter(x => x.kind === 'news').length;
         const nSec = evs.filter(x => x.kind === 'sec').length;
         const parts = [];
-        if (nNews) parts.push(`📰 ${{nNews}} 新聞`);
-        if (nSec) parts.push(`📄 ${{nSec}} SEC`);
+        if (nNews) parts.push(`新聞 ${{nNews}} 則`);
+        if (nSec) parts.push(`SEC ${{nSec}} 則`);
         if (lamp) {{
+          const latestTitle = evs[0].title_zh || evs[0].title_en || '';
           lamp.classList.toggle('is-hot', isHot);
           lamp.innerHTML = `<span class="rl-dot"></span><span>${{isHot ? '24h 雷達' : '雷達'}} ${{evs.length}}</span>`;
+          lamp.title = `近 7 天：${{parts.join('、')}}\n最新：${{latestTitle}}\n（點此直達雷達動態分頁）`;
           lamp.style.display = 'inline-flex';
-        }}
-        if (strip) {{
-          const latestTitle = evs[0].title_zh || evs[0].title_en || '';
-          strip.innerHTML = `<div class="sc-radar-head"><span>📡 近7天</span><span>${{parts.join('・')}}</span><span class="sc-radar-go">看雷達 →</span></div><div class="sc-radar-latest">${{escHtml(latestTitle)}}</div>`;
-          strip.style.display = '';
         }}
       }});
       const fBtn = document.getElementById('radarFilterBtn');
