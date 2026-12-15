@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>ELMT 投資研究閱讀儀表板｜The Elmet Group</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 30px; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 12px; color: var(--text-muted); }
+  .sc-price { font-size: 18px; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 12.5px; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 17px; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 21px; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 14.5px; }
+  .crash-diff { font-size: 12px; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 16.5px; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 12px; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 15px; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 15.5px; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 13px; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 24px; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 12.5px; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 19px; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 15px; }
+  .tk-icon { color: var(--accent); font-size: 12px; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 14.5px; margin-bottom: 6px; }
+  .comp-body { font-size: 14px; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 18px; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 12px; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .radar-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+  .radar-meta { font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px; }
+  .radar-list { display: flex; flex-direction: column; gap: 12px; }
+  .radar-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .radar-card.is-digest { opacity: 0.88; border-style: dashed; }
+  .radar-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 12px; }
+  .r-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 11.5px; }
+  .r-chip.kind-news { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
+  .r-chip.kind-sec { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+  .r-chip.dir-bull { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .r-chip.dir-bear { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.3); }
+  .r-chip.dir-watch { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .r-chip.dir-neu { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .r-tag { color: var(--text-muted); font-size: 12px; }
+  .r-time { margin-left: auto; color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .radar-title { font-size: 16px; font-weight: 700; color: var(--text-bright); line-height: 1.45; margin-bottom: 4px; }
+  .radar-en { font-size: 12.5px; color: var(--text-muted); line-height: 1.45; margin-bottom: 8px; }
+  .radar-summary { font-size: 14px; color: var(--text); line-height: 1.7; background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px 13px; margin-top: 8px; white-space: pre-wrap; }
+  .radar-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--text-muted); }
+  .radar-link { color: var(--accent); text-decoration: none; font-weight: 700; }
+  .radar-link:hover { text-decoration: underline; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 13.5px; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+<link rel="stylesheet" href="../assets/reader-tools.css?v=1" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="2454.html" >2454 — 聯發科 (MediaTek)</option><option value="AEHR.html" >AEHR — Aehr Test Systems</option><option value="AKAM.html" >AKAM — Akamai Technologies, Inc.</option><option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMD.html" >AMD — Advanced Micro Devices, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="AMZN.html" >AMZN — Amazon.com, Inc.</option><option value="APP.html" >APP — AppLovin Corporation</option><option value="ASX.html" >ASX — ASE Technology Holding Co., Ltd.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="CIEN.html" >CIEN — Ciena Corporation</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ELMT.html" selected>ELMT — The Elmet Group</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="GOOG.html" >GOOG — Alphabet Inc.</option><option value="IFNNY.html" >IFNNY — Infineon Technologies AG</option><option value="IOT.html" >IOT — Samsara Inc.</option><option value="KLAC.html" >KLAC — KLA Corporation</option><option value="LITE.html" >LITE — Lumentum Holdings Inc.</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MRVL.html" >MRVL — Marvell Technology, Inc.</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="MTSI.html" >MTSI — MACOM Technology Solutions</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="ONTO.html" >ONTO — Onto Innovation Inc.</option><option value="OUST.html" >OUST — Ouster, Inc.</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="RKLB.html" >RKLB — Rocket Lab Corporation</option><option value="RSKD.html" >RSKD — Riskified Ltd.</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SMTC.html" >SMTC — Semtech Corporation</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" >SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="VSH.html" >VSH — Vishay Intertechnology, Inc.</option><option value="WMT.html" >WMT — Walmart Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">ELMT</span>
+        <span class="co-name">The Elmet Group</span>
+        <span class="badge tone-red" id="hdrZoneBadge">過熱區</span>
+        <span class="co-sub">美國國防與醫療鎢鉬耐火金屬國家隊｜2026-12-15</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" onclick="syncLivePrice(true)" id="refreshPriceBtn">🔄 即時報價</button>
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openNotes()" id="notesTopBtn" title="開啟螢光筆與閱讀筆記">📝 筆記 (<span id="notesTopCount">0</span>)</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openSettings()" id="rtSettingsTopBtn" title="設定 Claude API 與平板同步">⚙️ AI/同步</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (10)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (53)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button><button class="tab-btn" id="radarTabBtn" data-tab="radar" onclick="switchTab('radar')">📡 雷達動態</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">基準股價（12/14 收盤）</div>
+          <div class="kpi-val">$17.26</div>
+          <div class="kpi-sub">盤後 $17.72｜離高點 $24.08 低 28.3%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">$7,956 萬</div>
+          <div class="kpi-sub">年增 55.6%｜約七成來自鎢鉬漲價</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">毛利率（2026 Q3）</div>
+          <div class="kpi-val">31.3%</div>
+          <div class="kpi-sub">CMC 31.8%｜約 6–6.5% 來自漲價加價</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">未交貨訂單（Backlog）</div>
+          <div class="kpi-val">$3.47 億</div>
+          <div class="kpi-sub">含 DLA 儲備 $1.62 億｜扣漲價大單實增約 11%</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">現金與特別股（12/14 後）</div>
+          <div class="kpi-val">$3.31 億 / $4.5 億</div>
+          <div class="kpi-sub">戰爭部撥足 2.5 億｜特別股年息 5.5% 約 $2,475 萬</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">未來 12 月預估本益比</div>
+          <div class="kpi-val">30.86 倍</div>
+          <div class="kpi-sub">扣新股息分母 EPS $0.56｜高於中樞 18x</div>
+        </div>
+        </div>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$17.26</span>
+            <span class="badge tone-amber" id="valZoneBadge">過熱區</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $17.26</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $8.40</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$10.07</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $11.75</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:98.0%">
+          <div class="pin-tag" id="valCurPinTag">現價 $17.26</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:21.4%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:47.9%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:30.7%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:21.4%">$8.40</div>
+        <div class="ruler-tick mid-tick" style="left:45.3%">▲ 中樞 $10.07</div>
+        <div class="ruler-tick" style="left:69.3%">$11.75</div>
+      </div>
+      <div class='val-note'>中樞採 18 倍（借參照公司 MTRN 20.07x 折價），分母 EPS $0.56 已扣除 12/14 新特別股股息約 $0.30/股</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (15–16.4x)</div>
+              <div class="sc-price">$6.19–$6.77</div>
+              <div class="sc-diff">-60.8%～-64.1%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (18x)</div>
+              <div class="sc-price">$10.07</div>
+              <div class="sc-diff">-41.7%</div>
+            </div>
+            
+            <div class="sc-item tone-amber">
+              <div class="sc-name">最好情境 (21x)</div>
+              <div class="sc-price">$14.82</div>
+              <div class="sc-diff">-14.1%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$29.00</div>
+              <div class="sc-diff">+68.0%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-red">操作態度</span>
+            <strong class="st-verdict-text">直接略過（現價已落在過熱出場區上緣，等回落至 $8.50–$9.80 試單區再考慮）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-14 收盤 $17.26｜已自高點 $24.08 回檔 28.3%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$5.5–6.8</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$8.5–9.8</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$10.74</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$15–17.5+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:90.0%">
+          <div class="pin-tag" id="stCurPinTag">現價 $17.26</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:4.8%"></div>
+          <div class="r-zone r-panic" style="width:9.4%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:12.3%"></div>
+          <div class="r-zone r-cheap" style="width:9.4%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:37.7%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:26.4%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:9.5%">$5.5–6.8</div>
+        <div class="ruler-tick green-tick" style="left:31.2%">$8.5–9.8</div>
+        <div class="ruler-tick red-tick" style="left:73.6%">$15+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:42.8%">▲ 中樞 $10.74</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$5.50 – $6.80</div>
+          <div class="az-sub">對應標準循環修正 $6.19（較現價 -60.6%～-68.1%）</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">基本面試單區</div>
+          <div class="az-price mono">$8.50 – $9.80</div>
+          <div class="az-sub">14.2–16.4x｜限目標倉位 1/4～1/3 分批試單，嚴守紅線</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$10.74</div>
+          <div class="az-sub">18.0x｜已計入一半閒置現金利息與全季稀釋股數</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$15.00 – $17.50</div>
+          <div class="az-sub">25–29x｜現價已落賣區上緣，持股建議分批減碼</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉 (16x)</span>
+          <strong class="mono">$8.32</strong>
+          <span class="crash-diff">現價 -51.8%（高點 -65.5%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正 (15x)</span>
+          <strong class="mono">$6.19</strong>
+          <span class="crash-diff">現價 -64.1%（高點 -74.3%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺 (14–15x)</span>
+          <strong class="mono">$3.50 – $4.50</strong>
+          <span class="crash-diff">現價 -73.9%～-79.7%（高點 -81.3%～-85.5%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>Q3 調整後獲利靠 <span class='num'>140.3%</span> 稅務調整硬灌 <span class='num'>$222.3 萬</span>（占單季調整後淨利 <span class='num'>19.5%</span>），近四季真實 GAAP 本益比高達 <span class='num'>101.5 倍</span>。</li><li>德國 OSRAM 廠交割營運資金將按市價重估滿倉高價 APT／鉬粉存貨，若鎢價高檔交割恐從倒貼變高價接盤或被迫付違約金。</li><li>第一批 <span class='num'>$2 億</span>特別股帳面折價 <span class='num'>$8,030 萬</span>（十年強制增值攤提）＋ 2027 起每年 <span class='num'>3%</span> 常青樹員工發股上限，持續稀釋普通股。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>美國戰爭部 <span class='num'>$4.5 億</span>投資已於 12/14 全數撥足，加上 DLA 最高 <span class='num'>$20 億</span>戰略儲備合約，成為美國本土鎢鉬核心供應商。</li><li>未交貨訂單年增近三倍至 <span class='num'>$3.47 億</span>，Q3 營收年增 <span class='num'>55.6%</span> 至 <span class='num'>$7,956 萬</span>、毛利率四季連升至 <span class='num'>31.3%</span>（效率改善貢獻約 3.5–<span class='num'>4%</span>）。</li><li>積極往上游綁定非中國料源：入股越南 Masan <span class='num'>4.99%</span>、簽英國 Tungsten West 年逾千噸包銷、合資重啟內華達礦與 APT 廠。</li><li>美國國防採購規則（DFARS）2027/1/1 起擴大禁用中國鎢粉與合金，長期本土轉單護城河明確。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>Q3 成長約七成來自鎢鉬漲價，出貨量僅多約 <span class='num'>15%</span>；鎢價滯後最長 9 個月反映，一旦價格反轉，毛利率與高價存貨（<span class='num'>$1.53 億</span>）恐遭雙殺。</li><li>12/14 撥足的 <span class='num'>$2.5 億</span>特別股每年須付 <span class='num'>5.5%</span> 複利股息（合計 <span class='num'>$4.5 億</span>年息約 <span class='num'>$2,475 萬</span>），即刻吃掉普通股 EPS，但新產能 2028 下半年才上線。</li><li>前九個月自由現金流大失血 <span class='num'>-$6,556 萬</span>（Q3 單季 <span class='num'>-$5,484 萬</span>），且流通股今年已暴增 <span class='num'>52.4%</span>，後續還有戰爭部 <span class='num'>756.7 萬股</span>權證可轉售。</li><li>執行副總 Scott Knoll 11/20–12/10 無計畫賣出 <span class='num'>50 萬股</span>套現，公司內控仍有兩項重大缺失，新國會與國防授權法（NDAA）也存在調查與限制變數。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2026-12-15（美東）</div><div class="tl-event">美國眾議院再表決國防授權法（NDAA）程序規則（12/31 前未過則現行授權到期）</div></div><div class="tl-item"><div class="tl-date">2027-01-01</div><div class="tl-event">美國國防採購規則（DFARS）擴大禁用中國鎢粉與合金正式生效，觀察豁免尺度</div></div><div class="tl-item"><div class="tl-date">2027-01-26（估）</div><div class="tl-event">Lockheed Martin、RTX 第四季財報（觀察國防供應鏈需求）</div></div><div class="tl-item"><div class="tl-date">2027-02～03（估）</div><div class="tl-event">ELMT 2026 Q4 財報與年報（10-K）檢驗毛利率、訂單出貨比與 $2.5 億資金去向</div></div><div class="tl-item"><div class="tl-date">2027 Q1</div><div class="tl-event">德國 OSRAM 鎢鉬廠收購預計交割（觀察鎢價對存貨營運資金調整的影響）</div></div><div class="tl-item"><div class="tl-date">2027-04 / 07（估）</div><div class="tl-event">對手廈門鎢業（約 4 月底）與奧地利 Plansee（約 7 月初）公布最新年度財報</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>ELMT 是美國少數能把鎢、鉬做成國防與醫療零件的老工廠，今年靠中國管制鎢出口和美國戰爭部入股翻身。好事是未交貨訂單一年長到 <span class='num'>3.47 億美元</span>、毛利率四季從 <span class='num'>20.3%</span> 升到 <span class='num'>31.3%</span>。壞事是成長約七成靠鎢鉬漲價。要盯的是股數從 2025 年底到 11/4 多了 <span class='num'>52%</span>、前九個月自由現金流負 6,556 萬。之後算合理價（第四階段）時，不該拿這季高毛利推全年，本益比這類倍數要打折。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>對手是奧地利 Plansee（沒上市）和中國廈門鎢業（沒有美股代號），搶的都是鎢鉬材料生意。ELMT 贏在美國國防禁用中國鎢、政府的錢和訂單都給了它，輸在規模、利潤率和財務底子。壞事是 Plansee 營收大它 <span class='num'>9 倍</span>，在美國擴產搶同一筆政府儲備的錢。廈門鎢業示範了鎢價回落時，部門利潤率兩季從 <span class='num'>24.1%</span> 掉到 <span class='num'>13.3%</span>。第四階段的倍數不該比對手高太多，鎢價回頭的風險要打折。12/5 前又有壞消息：銀行可用借款額度只剩 <span class='num'>1,810 萬美元</span>（2026-12-09 整合）。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>ELMT 第三季成績大超預期，市場卻不買帳，因為多出來的錢大多是鎢鉬漲價送的。好事是營收比分析師預估高 <span class='num'>29.9%</span>，扣掉政府儲備單（2028 年才交貨）的未交貨訂單一季多 <span class='num'>41%</span>。壞事是成長約七成靠漲價，第三季一季自由現金流就燒掉 <span class='num'>5,484 萬美元</span>，大多壓在存貨；執行副總 Knoll 財報後在市場賣了約 <span class='num'>764 萬美元</span>股票。第四階段估合理價時，不能拿這季獲利乘以四，本益比也要給得保守。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>ELMT 重算後從「合理偏貴」換到「過熱」。12/14 收盤 <span class='num'>17.26 美元</span>，三區變成低於 8.40 便宜、11.75 以上過熱、中樞 10.07，都比上一版低約三成六。主因是戰爭部 12/14 撥足 <span class='num'>2.5 億</span>：現金多了，但換來的特別股（像借款的股票）一年約 1,375 萬起、利滾利的股息，分析師 11/11 後沒改預估；利息全算進去仍過熱。前提：中樞 <span class='num'>18 倍</span>借參照公司倍數，因鎢價高峰已過往下調，有政府入股才不再壓。分析師目標價換成倍數遠高於中樞，他們看對的話三區偏低。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>ELMT 快速看懂　第1階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：ELMT_快速看懂_第1階段_2026-11-24.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-11-24，股價用美東 2026-11-23 下午 1:41 盤中價 18.64 美元，台灣時間 11/24 凌晨 2:41）</li><li>（2026-12-15 更新：戰爭部 12/14 一次撥足剩下的 2.5 億，只改受影響的句子，出處 8-K 2026-12-14；股價與其他數字仍是查詢日的）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>ELMT 是美國少數能把鎢、鉬做成國防與醫療零件的老工廠，今年靠中國管制鎢出口和美國戰爭部入股翻身。好事是未交貨訂單一年長到 <span class='num'>3.47 億美元</span>、毛利率四季從 <span class='num'>20.3%</span> 升到 <span class='num'>31.3%</span>。壞事是成長約七成靠鎢鉬漲價。要盯的是股數從 2025 年底到 11/4 多了 <span class='num'>52%</span>、前九個月自由現金流負 6,556 萬。之後算合理價（第四階段）時，不該拿這季高毛利推全年，本益比這類倍數要打折。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>The Elmet Group（代號 ELMT）是一家把鎢和鉬這兩種「耐火金屬」做成粉、棒、絲、板和精密零件的美國工廠，另外做工業與國防用的大功率微波設備。耐火金屬是熔點超高、又硬又重的金屬，鎢是所有金屬裡熔點最高的，飛彈、X 光機、核電和半導體設備都要用。它像美國國防供應鏈裡的「金屬麵粉廠兼麵包店」：把鎢粉、鉬粉這種原料，烤成客戶要的零件。</p>
+<p class='body-para'>身世很坎坷。核心公司 Elmet Technologies 1929 年就成立了，緬因州 Lewiston（路易斯頓市）廠的前一手屋主是飛利浦照明。2015 年原本的 Elmet 撐不下去，債權人照擔保品拍賣的程序把資產賣掉，現任執行長 Peter Anania 的投資公司 A&amp;A 參與買下並入股，保住兩座 1929 年起就在運轉的工廠和約 200 個工作，2021 年 A&amp;A 再取得過半股權。2023 年 11 月它又買下 H.C. Starck Solutions（德國鎢鉬材料商的北美事業）在密西根 Coldwater（冷水鎮）和俄亥俄 Euclid（克里夫蘭近郊）的工廠，公司自己說那是它「最大的對手之一」。</p>
+<p class='body-para'>2026 年 4 月 23 日以每股 <span class='num'>14 美元</span>上市，定在區間最高價，募到 <span class='num'>1.2 億美元</span>，第一天收 <span class='num'>17.99 美元</span>。最大轉折在 9 月 14 日：美國戰爭部宣布最多投資 <span class='num'>4.5 億美元</span>，先拿到 <span class='num'>2 億</span>，當天股價收漲約 <span class='num'>32.8%</span>；剩下的 <span class='num'>2.5 億</span>原訂 2027 年 3 月起分批提領，12/14 戰爭部放棄部分條件、一次撥足，<span class='num'>4.5 億</span>全部到位。戰爭部就是美國國防部，2025 年起改用這個名字。之後它用這筆錢入股越南鎢礦商 Masan（越南大型鎢礦商，越南 Masan 集團旗下）、拿下國防後勤局最高 <span class='num'>20 億美元</span>的儲備合約、簽約買下德國 Osram（歐司朗，照明與光學公司）一座鎢鉬廠，短短兩個月從「老工廠」變成「美國鎢鉬國家隊」。</p>
+<p class='body-para'>查詢日 2026 年 11 月 24 日（台灣時間），最新股價 <span class='num'>18.64 美元</span>，是美東 11 月 23 日下午 1:41 的盤中價，當天漲約 <span class='num'>4%</span>。前一個交易日 11/20 收 <span class='num'>17.92 美元</span>、跌 <span class='num'>8.1%</span>，同一天英國 Guardian Metal（鎢礦開發公司）、Almonty（在韓國開鎢礦的上市公司）等鎢礦股也一起跌。共同原因查不到：查過 Fastmarkets、鎢礦股新聞和 SEC 申報，都沒看到當天的共同消息；執行副總 Knoll 的賣股申報是收盤後才送，不是原因。現價比上市價高 <span class='num'>33%</span>，比 10/29 收盤最高 <span class='num'>24.08 美元</span>低 <span class='num'>23%</span>。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>鎢鉬材料部門（CMC）是全公司的引擎：</strong>CMC 是 Critical Materials Components（關鍵材料零件）的縮寫，就是把鎢、鉬、鈮等金屬做成粉、棒、絲、板和零件的部門。最新一季（到 2026/10/2 的第三季）營收 <span class='num'>7,155 萬美元</span>，占全公司 <span class='num'>89.9%</span>，比去年同季多 <span class='num'>64.7%</span>。2025 全年它是 <span class='num'>1.72 億</span>，占 <span class='num'>85.3%</span>，所以這塊占比還在變大。</li>
+<li>CMC 這季比上一季又多 <span class='num'>25.4%</span>，毛利率從去年同季 <span class='num'>20.1%</span> 跳到 <span class='num'>31.8%</span>：毛利率是營收扣掉直接生產成本後剩下的比例。公司說成長主要來自醫療用的鉬粉、Javelin（標槍反戰車飛彈）和 Hellfire（地獄火飛彈）等飛彈，還有民用航太；醫療那塊主要是一位長期客戶下單變多，公司沒點名。這代表國防和醫療兩條線同時在拉，不是只靠一張大單。</li>
+<li><strong class='leadin'>微波部門（EMP）是這季唯一掉隊的小口袋：</strong>EMP 是 Engineered Microwave Products（工程微波產品），做磁控管（產生微波的真空管）、微波傳輸零件和整套工業微波設備。例如工廠用來把冷凍原料回溫、加熱、烘乾的 200 千瓦大型微波系統，公司說它是美國唯一美國人自己擁有的這種磁控管廠。這季營收 801 萬，占 <span class='num'>10.1%</span>，只比去年多 <span class='num'>4.4%</span>，比上一季少 <span class='num'>14.4%</span>。</li>
+<li><strong class='leadin'>EMP 的毛利率也從 <span class='num'>30.7%</span> 掉到 <span class='num'>26.1%</span>：</strong>公司給的原因是產品組合變差、鋁和銅變貴，還有一座廠出貨卡關。不過 Raytheon 的 Patriot（愛國者）飛彈防禦系統相關訂單，和反無人機雷達公司 Echodyne 的需求都在長，這塊比較像「暫時塞車」，不是生意沒了。</li>
+<li><strong class='leadin'>用客戶行業看，國防是最大塊：</strong>航太、國防與政府這季 3,599 萬，占 <span class='num'>45.2%</span>，年增 <span class='num'>65.9%</span>；工業占 <span class='num'>32.7%</span>，醫療占 <span class='num'>17.0%</span>。半導體只有 288 萬，是唯一比上一季少的行業，但占比不到 <span class='num'>4%</span>，影響不大。地區上幾乎全在美國，歐洲這季只有 63 萬。</li>
+<li><strong class='leadin'>「重複收」那塊財報未單獨揭露：</strong>公司沒有把維修、耗材這種會一直回來的收入拆出來。財報只分「邊做邊認列」的客製合約 1,998 萬（占 <span class='num'>25%</span>）和「交貨才認列」的 5,958 萬，兩種都是一張張訂單，不是訂閱。所以景氣變差時沒有固定的底，能撐的只有手上的未交貨訂單（客戶已下單、還沒出貨的金額）<span class='num'>3.47 億</span>，大約是這一季營收的 <span class='num'>4.4 倍</span>。</li>
+<li><strong class='leadin'>這題結論：</strong>九成營收押在鎢鉬材料上，股價基本上就是跟著 CMC、也就是跟著鎢鉬的價格與國防需求走。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>從礦到飛彈的一條龍裡它在中段：</strong>鎢的流程是挖礦、選成精礦，再做成 APT（仲鎢酸銨，鎢精礦提煉出的白色化學原料），接著還原成鎢粉，最後壓、燒、鍛、抽成棒和零件。Elmet 主要做「鎢粉到零件」這一段，賣給飛彈、醫療、核電大廠。</li>
+<li><strong class='leadin'>上游供應商以前多半在國外，現在正在往上游買：</strong>公司說超過 <span class='num'>97%</span> 的鎢、鉬來源不在中國。原本的精礦主要買自越南 Masan 和西班牙一座由澳洲 EQ Resources（澳洲上市鎢礦公司）經營的礦。9 月起它入股 Masan High-Tech Materials（就是上面的越南鎢礦商）<span class='num'>4.99%</span>、和英國 Tungsten West（英國鎢礦公司）的 Hemerdon（英格蘭西南部的鎢礦）礦簽每年超過 1,000 噸精礦的包銷合約，還要和加拿大 Blue Moon Metals（加拿大礦業公司）在內華達州 Springer（內華達的舊鎢礦區）礦區，重啟以前 GE 的礦和 APT 工廠（合資公司 Elmet 預計占 <span class='num'>70%</span>）。</li>
+<li><strong class='leadin'>下游客戶是你聽過的大名字：</strong>10-Q 和上市說明書點名過 Lockheed Martin、Raytheon、GE HealthCare、Varian（放射治療設備）、Westinghouse（核電廠設計商）、BWXT（核燃料與海軍核反應爐）、ATI（特殊合金廠）、LyondellBasell（化工廠）、Los Alamos（洛斯阿拉莫斯，美國核武研究）國家實驗室和 NASA（美國太空總署）。公司說自己參與約 100 個國防計畫、約 95 個國家實驗室計畫。</li>
+<li><strong class='leadin'>用一個比喻：</strong>它原本是「美國本土少數還在營業的麵粉廠兼麵包店」，跟國外買小麥（鎢精礦和 APT），自己磨粉、烤成蛋糕（零件）賣給軍方和醫院。中國卡住小麥出口以後，美國政府出錢叫它連麥田都顧好，所以它現在同時在蓋農場、磨坊和麵包店。</li>
+<li><strong class='leadin'>這題結論：</strong>位置的好處是「美國國產、非中國料源」這張牌越來越值錢；壞處是買料成本跟著鎢價大起大落，上游還沒自己掌握前，利潤會被鎢價牽著走。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>鎢鉬材料戰場的頭號對手是奧地利 Plansee：</strong>Plansee 是奧地利的大型私人集團，沒有上市，在美國有大型鎢粉廠和加工廠，純鎢、純鉬板材大多從奧地利進口。上市說明書說這是 Elmet 在非中國對手裡最主要的一家，兩邊沒有查到合作關係。</li>
+<li><strong class='leadin'>第二群對手是轉賣中國便宜料的小貿易商：</strong>它們正被關稅、中國出口管制和美國國防授權法（NDAA，國會每年通過的國防預算與規則法）擠壓。NDAA 早就禁止國防用途買中國、俄國等四國的鎢，2025 年 12 月又把鉬加進去。</li>
+<li><strong class='leadin'>微波戰場沒有大公司稱霸：</strong>上市說明書說各產品各有幾家專業對手，點名的 AFT、Spinner、Microtech、Space Machine &amp; Engineering（四家都是微波零件公司）都沒有上市。所以 ELMT 沒有真正可比的上市對手；Materion（MTRN）也賣國防、半導體用的特殊金屬，但主力是半導體用的金屬靶材和鈹合金，不是鎢鉬，只能當參照，不是對手。</li>
+<li><strong class='leadin'>有數字證據的護城河一，政府用錢投票：</strong>戰爭部（美國國防部）9 月已經匯進 <span class='num'>2 億美元</span>，國防後勤局（DLA，管美國戰略物資儲備的單位）給了最高 <span class='num'>20 億美元</span>的不定量合約（只定上限，實際下多少單另看），9/30 又宣布另一份 3,600 萬的合約。政府在美國本土找鎢鉬廠時選了它，這是最硬的證據。</li>
+<li><strong class='leadin'>有數字證據的護城河二，訂單暴增：</strong>未交貨訂單（已下單、還沒出貨）從一年前 8,730 萬長到 <span class='num'>3.47 億</span>，其中 <span class='num'>1.62 億</span>是 DLA 合約已撥款的部分。扣掉 DLA 還有 <span class='num'>1.86 億</span>，比一年前多 <span class='num'>112%</span>。公司說這多出來的 9,810 萬裡，5,270 萬是漲價帶來的，所以真正多出來的量大約只有一半。</li>
+<li><strong class='leadin'>公司自己說的護城河：</strong>Coldwater 廠那台 5,500 噸擠壓機（像擠牙膏一樣把燒熱的金屬棒擠成管和棒），公司說是美國只有兩台還在運作的耐火金屬擠壓機之一；另一台同級的在精密鑄件大廠 PCC 旗下的 Special Metals（特殊合金公司）手上，但它主要自己用。公司還說七座廠重置成本超過 <span class='num'>10 億美元</span>，這是公司說法，沒有第三方估價。</li>
+<li><strong class='leadin'>拿事實對一次：</strong>2025 年 2 月中國把鎢列入出口管制，到 11 月 19 日金屬報價機構 Fastmarkets 的報導仍未解除，同一段時間 Elmet 的訂單從 8,730 萬漲到 <span class='num'>3.47 億</span>。2023 年它還直接買下最大對手之一 H.C. Starck Solutions 的美國廠。兩件事串起來看，「美國人自己的鎢鉬廠」確實讓客戶轉單過來，不只是公司自己講。</li>
+<li><strong class='leadin'>漲價能力，四季毛利率一路往上：</strong>2025 年第四季 <span class='num'>20.3%</span>、2026 年第一季 <span class='num'>21.2%</span>、第二季 <span class='num'>25.0%</span>、第三季 <span class='num'>31.3%</span>，沒有下滑。公司說這季毛利率多出的約 <span class='num'>10 個百分點</span>裡，約 6 到 6.5 個來自漲價時的加價，約 3.5 到 4 個來自工廠效率變好。</li>
+<li><strong class='leadin'>但漲價有一大半是鎢價本身的功勞：</strong>公司說營收成長約七成來自鎢鉬價格、三成來自需求，扣掉價格的出貨量只多約 <span class='num'>15%</span>。歐洲 APT（鎢的中間化學原料）價格 2025 年 1 月每單位約 335 到 <span class='num'>345 美元</span>，2026 年 4 月平均 <span class='num'>3,185 美元</span>，11 月中仍在 2,400 到 <span class='num'>2,900 美元</span>。公司說鎢價變動最長要 9 個月才反映到售價，鉬大多是轉嫁、賺不到差價。</li>
+<li><strong class='leadin'>對一次矛盾：</strong>公司沒揭露平均售價，所以「能漲價」有一部分其實是「用便宜時買的庫存，照現在的高價賣」。鎢價下跌時這塊會倒過來變成壓力，而 Fastmarkets 說歐洲 APT 買家已經開始抗拒高價。</li>
+<li><strong class='leadin'>市占率查不到：</strong>上市說明書、第三季法說會和網路都沒有第三方或公司給的鎢鉬市占數字。</li>
+<li><strong class='leadin'>這題結論：</strong>護城河是真的，因為政府用真金白銀選了它；但毛利率跳升有不少是鎢價紅利，不能全算成本事，股價最怕的就是鎢價回頭。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>營收從慢吞吞到突然加速：</strong>2024 年 <span class='num'>1.90 億</span>、2025 年 <span class='num'>2.02 億</span>，年增只有 <span class='num'>5.9%</span>。2026 前九個月已經 <span class='num'>2.02 億</span>，比去年同期多 <span class='num'>37.7%</span>，第三季單季 7,956 萬、年增 <span class='num'>55.6%</span>。2023 年的數字沒揭露，因為新上市小公司只需交兩年經會計師查核的財報。</li>
+<li><strong class='leadin'>毛利率在 2025 年微降、今年大升：</strong>2024 年 <span class='num'>21.2%</span>、2025 年 <span class='num'>20.3%</span>、今年前九個月 <span class='num'>26.4%</span>。2025 年下滑是 CMC 拉低的，CMC（鎢鉬材料部門）毛利率從 <span class='num'>19.9%</span> 降到 <span class='num'>18.3%</span>；EMP 反而從 <span class='num'>29.3%</span> 升到 <span class='num'>32.4%</span>，所以不能怪微波。</li>
+<li><strong class='leadin'>營業利益率被上市一次性獎酬壓住：</strong>營業利益率是營收扣掉生產成本和管銷研發費用後剩下的比例。2024 年 <span class='num'>7.5%</span>、2025 年 <span class='num'>6.0%</span>、今年前九個月只有 <span class='num'>3.1%</span>；但第三季單季是 <span class='num'>15.1%</span>。前九個月的股票報酬費用（發給員工股票或股價連動獎金的成本）有 1,687 萬；第二季上市時光發股票的獎酬就認列 1,009 萬，當季營業虧損 763 萬。</li>
+<li><strong class='leadin'>自由現金流今年大失血：</strong>自由現金流是營業現金流減資本支出，這裡的資本支出是買廠房設備扣掉政府補助後的淨額，財報沒有另列無形資產支出。2024 年 1,675 萬、2025 年 313 萬，今年前九個月是負 6,556 萬。主因是存貨從 6,970 萬暴增到 <span class='num'>1.53 億</span>，公司說增加的部分 <span class='num'>85%</span> 是原料漲價，等於同樣一堆鎢粉現在要花更多錢囤。</li>
+<li><strong class='leadin'>應收帳款長得比營收快，列為地雷候選：</strong>應收帳款是已經出貨、客戶還沒付的錢。它從去年底 2,890 萬長到 4,542 萬，多 <span class='num'>57.2%</span>；同期單季營收只多 <span class='num'>44.7%</span>。換算收款天數從約 <span class='num'>48 天</span>拉長到約 <span class='num'>52 天</span>，還不嚴重，但要盯。</li>
+<li><strong class='leadin'>現金夠用，但多半是戰爭部（美國國防部）給的：</strong>10/2 現金 <span class='num'>1.06 億</span>，另外 <span class='num'>1.25 億</span>受限現金是要付給越南鎢礦商 Masan 的股款，10/5 已經付掉，不算。10/16 又付了約 2,470 萬買加拿大 Blue Moon 的股票，扣掉後約剩 8,100 萬。12/14 戰爭部又撥進 <span class='num'>2.5 億</span>，帳上現金約變成 <span class='num'>3.31 億</span>（8,100 萬＋<span class='num'>2.5 億</span>，自算，還沒算 10 月以後的燒錢），但這筆錢依約要用在指定的擴廠和礦業案。手上 656 萬的澳洲礦商 EQ Resources 股票是股票型投資，不算現金。</li>
+<li><strong class='leadin'>借款不多，但有一筆像債的特別股：</strong>銀行借款 3,650 萬，主要是 Wells Fargo（富國銀行）循環額度 2,738 萬、利率 <span class='num'>7.75%</span>、2028/11/6 到期，公司說正在重談額度。另外戰爭部的錢是「可贖回特別股」，每年 <span class='num'>5.5%</span> 股息不付現金、直接加到本金上利滾利，10 年後或公司違約時戰爭部可以要求買回。9 月那 <span class='num'>2 億</span>的買回價值 10/2 約 <span class='num'>2.01 億</span>；12/14 再加 <span class='num'>2.5 億</span>（公司將再發 <span class='num'>25 萬股</span>），特別股合計約 <span class='num'>4.5 億</span>。</li>
+<li><strong class='leadin'>股利與買回今年沒有，流通股反而多了 <span class='num'>52%</span>（第 5 題細講）：</strong>上市前公司是稅務穿透公司（公司不繳所得稅、股東自己繳），發錢主要是讓股東繳稅。2024 年發 1,127 萬，占自由現金流 <span class='num'>67%</span>；2025 年發 715 萬，是自由現金流的 <span class='num'>2.3 倍</span>。今年沒發也沒買回，而且沒有戰爭部書面同意，現在也不能發股利或買回。</li>
+<li><strong class='leadin'>上一輪谷底就是 2015 年那次撐不下去：</strong>當時的營收和毛利率上市說明書沒揭露，查不到；股價 2026 年 4 月才有，也沒有上一輪可看。能參考的是原料價：歐洲 APT 從 2025 年初約 <span class='num'>340 美元</span>漲到 2026 年 4 月約 <span class='num'>3,185 美元</span>。壞情況就是這波漲價倒回去，毛利率退回 2025 年約兩成。</li>
+<li><strong class='leadin'>這題結論：</strong>本業剛從低利潤變成高利潤，但錢被存貨和併購吃掉，財務安全主要靠戰爭部的錢撐，不是靠自己賺。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <p class='lead-para'><strong class='leadin'>三大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>政府出錢擴廠是第一個動能：</strong>戰爭部（美國國防部）的 <span class='num'>4.5 億</span>裡，約 <span class='num'>1.65 億</span>要升級緬因、密西根、俄亥俄三座廠，公司說新國防產能 2028 年下半年開始上線。另外 <span class='num'>2.5 億</span>原本要在 2027 年 3 月到 2029 年 3 月之間分批提領，12/14 已一次撥足。</li>
+<li><strong class='leadin'>國家儲備生意是第二個動能：</strong>Elmet 新成立「精煉與貿易部門」（ERT），幫國防後勤局（DLA，管戰略物資儲備）買進和儲存鎢鉬戰略物資，公司說這塊營收從 2028 年上半年開始。這等於多一個「政府當買家」的新生意，量大但毛利率多高公司沒說。</li>
+<li><strong class='leadin'>自己掌握上游是第三個動能：</strong>英國 Tungsten West 的鎢礦包銷合約，財務長在法說會說照現價年化營收可能到「兩億上下」，三分之一到一半會自己用，時間看礦什麼時候開；內華達 Springer 的 APT 廠預計 2029 年上半年或更早重啟。德國 Osram 廠預計 2027 年第一季交割，價格公式的固定部分是負 1,800 萬歐元，等於賣方 ams OSRAM（Osram 的母公司）倒貼，最後金額還要照退休金和營運資金調整；但公司說這座廠要先整頓、會拉低利潤率，第三年現金流才轉正。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>三大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>鎢價回頭是第一個風險：</strong>營收成長約七成靠價格，鎢價最長要 9 個月才反映，所以鎢價一跌，接下來好幾季毛利率會一路往下掉，而且存貨可能要認列跌價損失。</li>
+<li><strong class='leadin'>同時做太多事是第二個風險：</strong>擴廠、合資礦、德國整頓廠、國家儲備新部門、入股三家礦業公司，全部在一年內啟動。公司 10/2 時的內部控制還有兩個重大缺失（會計師認為可能讓財報出錯的管理漏洞），一個是 EMP 的職務沒分開，一個是資訊系統控管，揭露控制也被公司自評為無效。</li>
+<li><strong class='leadin'>政治風向是第三個風險：</strong>2026/11/3 期中選舉後，民主黨拿下參眾兩院，2027/1/3 就任。民主黨議員已公開說要調查政府入股私人公司，參議院軍事委員會的國防法草案也想限制這類入股，例如上限 <span class='num'>5 億美元</span>、持股不超過 <span class='num'>40%</span>、不能拿董事席次。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷五項：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（有問題）：</strong>流通股從 2025 年底 <span class='num'>2,012 萬股</span>變成 11/4 的 <span class='num'>3,066 萬股</span>，多了 <span class='num'>52.4%</span>，主要是上市新股與上市前重組。再加上戰爭部的 <span class='num'>567.6 萬股</span>幾乎免費的認股權證（用固定價格買新股的權利；這批每股只要 <span class='num'>0.01 美元</span>）、<span class='num'>189.2 萬股</span> <span class='num'>15.92 美元</span>的權證、給 Blue Moon 的 <span class='num'>116.7 萬股</span> <span class='num'>21.42 美元</span>權證，再加承銷商權證，全部算進去約 <span class='num'>3,954 萬股</span>，再多 <span class='num'>29%</span>。前九個月股票報酬費用（發給員工的股票獎酬）1,687 萬，占營收 <span class='num'>8.4%</span>。</li>
+<li><strong class='leadin'>控制權與關係人交易（部分有問題）：</strong>沒問題的一半是關係人借款已還清、大額關係人交易要戰爭部書面同意；要盯的一半是一人持股約三成五、防併購條款多、姻親顧問費。下一個檢查點是 2027 年股東會的董事改選與關係人交易揭露。細節：Anania 一人持有約 <span class='num'>35%</span>，董事和高管上市後合計約 <span class='num'>46%</span>；戰爭部的特別股固定拿 <span class='num'>19.9%</span> 投票權，還有一席董事和一位列席觀察員。董事會分批改選（每年只改選一部分，外人很難一次換掉），另有股東權利計畫（俗稱毒丸，有人買太多就讓其他股東便宜加買來稀釋他）擋協議列為「受限制對象」的人持股到 <span class='num'>10%</span>。好的一半是上市前向董事長相關企業借的錢 2026 年都還清了，而且現在超過 <span class='num'>12 萬美元</span>的關係人交易要先拿到戰爭部書面同意；要盯的一半是董事 Kimberly Anania 是執行長的姻親，她的人資顧問公司從 2023 年就收公司的顧問費。內部人有沒有質押，上市說明書和 10-Q 都沒寫，查不到。</li>
+<li><strong class='leadin'>客戶集中（部分有問題）：</strong>沒問題的一半是 2025 年沒有任何客戶超過 <span class='num'>10%</span>，算分散；要盯的一半是這季有一位鎢鉬材料部門的客戶占營收約 <span class='num'>11%</span>，公司沒點名。國防訂單的最終買家是美國政府，政府合約可以「為了方便」提前解約，只賠已花成本和合理利潤。這位大客戶自己的合約條件，10-Q 和上市說明書都沒寫，查不到。下一個檢查點是 2027 年 3 月左右的第一份年報（10-K），看這位客戶全年是否仍超過 <span class='num'>10%</span>。</li>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>沒問題的一半是銀行借款只有 3,650 萬，12/14 戰爭部撥足 <span class='num'>2.5 億</span>後現金約 <span class='num'>3.31 億</span>，短期不缺錢。要盯的一半有三件：前九個月自由現金流負 6,556 萬，等於每季燒約 2,200 萬，照這個速度 <span class='num'>3.31 億</span>約撐 15 季，但這些錢大多要拿去擴廠、買礦，不是可以隨便花的零用錢；銀行額度剩 1,810 萬可用、還在和 Wells Fargo 重談；戰爭部特別股從 <span class='num'>2 億</span>變成約 <span class='num'>4.5 億</span>，每年利滾利 <span class='num'>5.5%</span>，等於一筆每年多約 2,475 萬的隱形債，原本只有約 1,100 萬。表外承諾方面，10-Q 只列約 1,220 萬的租約和一筆小額供料預付；Springer 合資的出資和預付款還沒簽正式合約，沒有列帳。下一個檢查點是第四季財報（約 2027 年 3 月）的現金餘額，和那 <span class='num'>2.5 億</span>實際花在哪些案子。</li>
+<li><strong class='leadin'>最近一年重大事件（部分有問題）：</strong>沒問題的一半是官司，10-Q 說沒有重大官司，也沒有已知會被告的案子。查過美國國際貿易委員會（USITC，處理進口產品侵權的機關），沒有對手告它的案子；法院紀錄只有 2020 年一件舊合約糾紛，和 Elmet 自己 2025 年向俄亥俄電力主管機關告當地電力公司，因為 Euclid 廠停電。要盯的是德國 Osram 併購：公司說德國外資審查已經通過，預計 2027 年第一季交割，還在等交割條件，這就是下一個檢查點。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>政府決定（不算地雷，但這家特別重要）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>戰爭部 <span class='num'>4.5 億</span>投資（已全數到位）：</strong>9 月 <span class='num'>2 億</span>，12/14 戰爭部放棄部分後續條件、一次撥足剩下 <span class='num'>2.5 億</span>。特別股股息每年約 2,475 萬（<span class='num'>4.5 億</span>×<span class='num'>5.5%</span>，自算），除以 <span class='num'>3,066 萬股</span>約每股 <span class='num'>0.81 美元</span>；公司和券商對每股盈餘的影響都沒算，查不到。新國會多數黨的立場就是上面第三個風險講的要調查；下一個決定點是 12/11 政府經費到期，和新國會的國防法；到 12/3 兩院的國防法還沒有妥協文本（2026-12-05 巡查）。另外戰爭部認股權證的轉售登記（S-1）12/1 已生效，但這兩批戰爭部權證共約 <span class='num'>756 萬股</span>（567.6 萬＋189.2 萬）要 2027 年 9 月後才能執行與轉售。</li>
+<li><strong class='leadin'>DLA 儲備合約（已定案）：</strong>最高 <span class='num'>20 億美元</span>，基本下單期到 2031 年 8 月、可延到 2033 年。已撥款的 <span class='num'>1.62 億</span>在未交貨訂單裡，公司說 2028 年上半年開始認列營收；上限以外實際會下多少單，合約沒有保證。</li>
+<li><strong class='leadin'>中國鎢出口管制與美國國防採購禁令（都已定案）：</strong>中國 2025 年 2 月的管制到 11 月 19 日仍有效；美國國防採購規則（DFARS）把鉬也禁用中國料的新規定 2027/1/1 生效，公司說目前還沒有因此接到確定訂單。對營收的影響，上市說明書、第三季法說會和券商報導都沒量化，查不到。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>經營團隊：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Anania 一手帶大，接班安排查不到：</strong>執行長兼董事長 Peter Anania 70 歲，1987 年創 A&amp;A，2015 年入股 Elmet、2021 年取得過半股權；上市說明書、10-Q 和網路都沒看到接班計畫。財務長 Michael Lee 2025 年 3 月才加入，這一年高層變動是董事、前 H.C. Starck 執行長 Jake Homiller 11/16 起兼任 ERT 總裁。</li>
+<li><strong class='leadin'>有高管準備賣股：</strong>執行副總兼董事 Scott Knoll 11/20 收盤後申報要賣 <span class='num'>50 萬股</span>，約他持股的 <span class='num'>32%</span>、約 <span class='num'>896 萬美元</span>。他 9 月還簽了一筆最多 <span class='num'>300 萬美元</span>的一次性現金獎金，金額看 2027/4/23 前任何連續 10 個交易日的平均市值。目前寫完後的進展（2026-12-05 巡查）：Knoll 已開始賣，到 12/4 累計約 <span class='num'>35.2 萬股</span>，約占預告的七成；上市前一天有兩位董事買進。</li>
+<li><strong class='leadin'>這題結論：</strong>成長故事很完整，但每一個動能都要等 2027 到 2029 年才看得到，中間要先撐過鎢價、執行和政治三關。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>中國卡鎢、美國國防非買不可，政府已經用 <span class='num'>4.5 億</span>現金（12/14 全數到位）和 <span class='num'>20 億</span>上限合約選了 Elmet；訂單一年變成約四倍、毛利率四季從兩成升到三成，而且公司正往上游買礦，鎢價未來就算回落，它也能從「買料的人」變成「自己有料的人」。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>這一季的好看數字大半是鎢價從 2025 年初到今年 4 月高點漲約九倍（現在回到約七到八倍）送的紅利，鎢價最長 9 個月就會反映到售價，一回頭毛利率就會掉；同時股數多了一半、今年現金流大失血、內控還有缺失，又碰上新國會要調查政府入股。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在一件事：</strong>毛利率三成裡，有多少是 Elmet 自己的本事、多少只是鎢價紅利。看接下來幾季財報價格與量怎麼變、以及鎢價接下來往哪走，才能回答這題。</p>
+<p class='body-para'>想知道 Plansee 這類對手怎麼做、Elmet 和業界比起來毛利算不算高，下一步打「對手比較」；不比對手，就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、挑哪兩家對手？（先找戰場，再看威脅）</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術（誰從頭做到尾）</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單（政府選了誰）</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長（誰長得快）</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力（同一個戰場誰賺得多）</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與投入（誰的口袋深）</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營與錢花在哪（誰比較靠得住）</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>ELMT 快速看懂　第2階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：ELMT_快速看懂_第2階段_2026-11-24.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-24，ELMT 股價沿用第一階段：美東 2026-11-23 下午 1:41 盤中價 18.64 美元；這一階段不算價格；對手數字到 2026-11-24 為止）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>對手是奧地利 Plansee（沒上市）和中國廈門鎢業（沒有美股代號），搶的都是鎢鉬材料生意。ELMT 贏在美國國防禁用中國鎢、政府的錢和訂單都給了它，輸在規模、利潤率和財務底子。壞事是 Plansee 營收大它 <span class='num'>9 倍</span>，在美國擴產搶同一筆政府儲備的錢。廈門鎢業示範了鎢價回落時，部門利潤率兩季從 <span class='num'>24.1%</span> 掉到 <span class='num'>13.3%</span>。第四階段的倍數不該比對手高太多，鎢價回頭的風險要打折。12/5 前又有壞消息：銀行可用借款額度只剩 <span class='num'>1,810 萬美元</span>（2026-12-09 整合）。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'></div><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>Plansee（沒上市）像一家奧地利家族開的「鎢鉬大賣場」：</strong>從鎢的化學原料、鎢粉做到零件和刀具，美國賓州也有大廠。廈門鎢業（沒有美股代號）像「中國的鎢業大廠」：有自己的礦、規模大好幾倍，但被美國國防市場擋在門外。ELMT（ELMT）像「被美國政府選中的本地工廠」：個子小、底子薄，手上卻拿著政府發的通行證。比下來，ELMT 贏在客戶和成長，輸在賺錢能力和財務體質；對 Plansee 2 勝 4 輸，對廈門鎢業 1 勝 3 平 2 輸。</div></div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、挑哪兩家對手？（先找戰場，再看威脅）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>ELMT 只有一個戰場：</strong>鎢鉬材料部門（CMC）是把鎢、鉬做成粉、棒、板和零件的部門，第三季占 ELMT 營收 <span class='num'>89.9%</span>，是唯一超過兩成的業務。微波部門只占一成，所以兩家對手都從鎢鉬材料這個戰場挑。</li>
+<li><strong class='leadin'>Plansee 是比你大、口袋深的對手：</strong>Plansee 是奧地利的家族企業，沒有上市。它分兩個事業部，一個做鎢鉬材料，一個是 Ceratizit。Ceratizit 是做硬質合金刀具的子集團，硬質合金就是鎢粉加鈷燒成的超硬材料，所以整個集團都靠鎢鉬吃飯。上一個會計年度營收 <span class='num'>23.5 億</span>歐元，就算歐元和美元一比一，也是 ELMT 近十二個月營收的 <span class='num'>9 倍</span>多。兩個事業部各占多少營收，財報新聞稿沒拆；光奧地利總廠 Plansee SE 一家就占集團營收約 <span class='num'>24%</span>。第一階段點名它是最主要的非中國對手。</li>
+<li><strong class='leadin'>廈門鎢業是料源本身的對手：</strong>廈門鎢業在上海上市（代號 600549），鎢鉬部門前九個月營收 <span class='num'>243 億人民幣</span>，占全公司約 <span class='num'>45%</span>，另一大塊是電池材料。第一階段沒點名它，因為 ELMT 上市說明書只說對手是「轉賣中國便宜料的小貿易商」，沒寫料是誰做的。它是查得到鎢鉬部門數字的中國上市大廠，正好代表「中國料」這個威脅。</li>
+<li><strong class='leadin'>兩種威脅不一樣：</strong>Plansee 是「在美國跟你搶同一筆政府錢」，廈門鎢業是「中國一鬆綁，便宜料就回來」。</li>
+<li><strong class='leadin'>這次沒比的：</strong>轉賣中國料的小貿易商沒上市、沒有數字；微波戰場的 AFT（微波零件廠）、Spinner（德國微波零件廠）等都沒上市，而且只占 ELMT 一成營收。Materion（MTRN）主力是半導體靶材和鈹合金，只是參照，不是對手。</li>
+<li><strong class='leadin'>口徑先講清楚：</strong>Plansee 用奧地利會計準則，會計年度是 3 月到隔年 2 月，最新一年結束在 2026 年 2 月，比 ELMT 前九個月早約 7 個月，數字用歐元、不換美元。廈門鎢業用中國企業會計準則，年度和 ELMT 一樣從 1 月起算，前九個月到 9/30，跟 ELMT 的 10/2 只差兩天；要換美元時用 <span class='num'>1 美元</span>約 6.83 人民幣粗算。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>兩家都比 ELMT 大好幾倍，ELMT 跟它們最大的不同，是「美國本土、非中國料」這個身分。</div></div>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術（誰從頭做到尾）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>ELMT 只做中段：</strong>第一階段講過，它主要做「鎢粉到零件」這段。鎢粉的原料藍色氧化鎢現在跟越南礦業公司 Masan 買，密西根州 Coldwater（小鎮名）新裝的爐子 2027 年第一季起才能自己做鎢粉。它的專利 20 件，集中在金屬 3D 列印。</li>
+<li><strong class='leadin'>Plansee 從化學原料做到零件：</strong>它在賓州 Towanda（小鎮名）的 GTP 廠（Plansee 旗下的鎢原料與鎢粉廠）約 500 人，做 APT、氧化鎢、鎢粉、硬質合金（鎢粉加鈷的超硬材料）和國防用的高比重鎢合金零件。APT（仲鎢酸銨）是鎢精礦提煉出的白色化學原料，再往下才能做鎢粉。美國《費城詢問報》說這座廠處理全球約一成的鎢。集團有 2,010 件專利和申請中專利，新產品占營收約三成。</li>
+<li><strong class='leadin'>Plansee 的料源也綁好了：</strong>Ceratizit（Plansee 的刀具子集團）說它的鎢回收率約九成，大量用回收的廢鎢當原料。Plansee 還入股擁有韓國 Sangdong（上東）鎢礦的加拿大上市礦業公司 Almonty 一成，並把這座礦第一期約九成的產量包銷 21 年。包銷就是先簽約買下礦場未來的產量。</li>
+<li><strong class='leadin'>廈門鎢業從礦做到刀具：</strong>它有三座在產鎢礦，其中一座暫停生產，其餘一年約產 8,500 噸鎢精礦；但原料自給率只有約兩成，其餘要外購和回收。下游有硬質合金、切削刀具和切太陽能矽片用的細鎢絲，公司說這種光伏鎢絲市占超過八成，這是公司說法。</li>
+<li><strong class='leadin'>ELMT 的獨門牌是美國造：</strong>美國國防授權法（NDAA，國會每年通過的國防預算與規則法）早就禁止國防用途買中國鎢。國防採購規則（DFARS，國防部買東西的細則）2027/1/1 起，再把中國的鎢粉和鎢合金擋在美國國防供應鏈外。不過 Plansee 在美國也有廠，同樣強調美國製造，也做了 ITAR（美國軍品出口管制規定）登記，所以這張牌 Plansee 也有，廈門鎢業沒有。</li>
+<li><strong class='leadin'>專利官司雙向查過：</strong>Plansee 的新聞稿和營業報告、廈門鎢業的年報、半年報和季報，都沒有提到 Elmet，也沒查到兩家跟 ELMT 有合作或一起投標。美國國際貿易委員會和法院紀錄也沒有兩邊互告的案子（第一階段已查）。廈門鎢業唯一的仲裁是向洛陽鉬業要 <span class='num'>1.16 億人民幣</span>，跟 ELMT 無關。</li>
+<li><strong class='leadin'>判決：</strong>對 Plansee 輸，輸在 Plansee 從化學原料到零件都在美國自己做、料源也綁好了，ELMT 還在跟國外買鎢粉原料。對廈門鎢業平手：廈鎢贏在有礦、規模大、深加工產品多，ELMT 贏在能賣美國國防。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>ELMT 的技術不是最強，它賣的是「身分」；但這張身分牌，Plansee 手上也有一張。</div></div>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單（政府選了誰）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>ELMT 拿到政府的錢和單：</strong>第一階段講過，戰爭部（美國國防部）最多投資 <span class='num'>4.5 億美元</span>，國防後勤局（DLA，管戰略物資儲備）給了最高 <span class='num'>20 億</span>的儲備合約，未交貨訂單（已下單、還沒出貨）<span class='num'>3.47 億</span>。這季有一位鎢鉬材料客戶占營收約 <span class='num'>11%</span>。</li>
+<li><strong class='leadin'>Plansee 也在搶同一筆儲備錢：</strong>2026/5/4，Plansee 美國公司和紐約的不動產開發與資產管理公司 Manhattan Five 簽約合資，要做美國戰略氧化鎢儲備。Plansee 要把 Towanda 的氧化鎢產能擴到每年約 1.2 萬噸，2026 年開始交貨，並說可能申請戰爭部、能源部等政府計畫。查過 Plansee 新聞稿、Ceratizit 聲明和到 11/24 的新聞，還沒看到政府給這個合資的合約。</li>
+<li><strong class='leadin'>Plansee 的客戶很分散：</strong>集團營收裡機械占 <span class='num'>25%</span>、汽車 <span class='num'>20%</span>、航太 <span class='num'>13%</span>，美洲占 <span class='num'>26%</span>。大客戶占比新聞稿和營業報告都沒寫，查不到。</li>
+<li><strong class='leadin'>廈門鎢業被擋在美國國防外：</strong>中國 2025/2/4 起出口鎢要逐單申請許可。中國商務部 6/22 公布一批美國軍方相關企業名單後，上海有色網（中國的金屬報價網站）估計直接賣到美國的硬質合金和鎢粉會接近零。廈鎢 2025 年前五大客戶占營收 <span class='num'>34.7%</span>，這包括電池材料客戶；上半年外銷占營收 <span class='num'>17.8%</span>。</li>
+<li><strong class='leadin'>中國料在民用市場還在搶：</strong>金屬報價機構 Fastmarkets 11/19 說，中國有更多成品和半成品流出，壓著下游市場。國防以外的工業客戶，ELMT 還是要跟中國料拼價格。</li>
+<li><strong class='leadin'>判決：</strong>對兩家都贏。政府已經用錢和合約選了 ELMT；Plansee 的合資還在等政府，廈鎢連國防的門都進不去。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>這是 ELMT 最硬的一題，但 Plansee 正在搶下一筆政府錢，這個贏不是永久的。</div></div>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長（誰長得快）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>ELMT 正在加速：</strong>第一階段講過，前九個月營收年增 <span class='num'>37.7%</span>，成長約七成來自價格，不全是量。這九個月鎢鉬材料部門年增 <span class='num'>42.3%</span>，第三季這個部門年增 <span class='num'>64.7%</span>。</li>
+<li><strong class='leadin'>ELMT 的天數和指引：</strong>ELMT 今年改用每季分成 4 週、4 週、5 週三段的會計曆，前九個月比去年多約兩天，扣掉後年增少不到一個百分點。2027 年管理層只說會「強勁成長」，沒給數字。</li>
+<li><strong class='leadin'>Plansee 慢很多：</strong>截至 2026 年 2 月的年度營收只多 <span class='num'>4%</span>，三年都在 22.5 到 <span class='num'>23.5 億</span>歐元之間。公司說這一年只部分反映鎢價上漲，執行長 Wex 說本年度營收會繼續成長，主要來自價格。鎢價最高的那段還沒進它的財報，下一個檢查點是照往年 7 月左右公布的年度財報。</li>
+<li><strong class='leadin'>廈門鎢業先快後慢：</strong>鎢鉬部門前九個月營收年增 <span class='num'>67.3%</span>，比 ELMT 快。但第三季只年增約 <span class='num'>42%</span>，比 ELMT 同季的 <span class='num'>64.7%</span> 慢。原因是中國國內鎢價 3 月見頂後快速回落，到 10 月初已回到年初水準。公司 2026 年目標只寫「營收和利潤總額（還沒扣所得稅的利潤）爭取成長」，沒給數字；下一個檢查點是照往年 4 月底左右公布的年報。</li>
+<li><strong class='leadin'>判決：</strong>對 Plansee 贏，ELMT 的成長率是它的九倍多，但兩邊期間差 7 個月，Plansee 的漲價還沒反映完。對廈鎢平手：廈鎢前九個月長得快，ELMT 最近一季比較快。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>ELMT 成長最快的時候，正好是西方鎢價還在高檔的時候；廈鎢已經示範了鎢價回頭時，成長會怎麼慢下來。</div></div>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力（同一個戰場誰賺得多）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>ELMT 剛從低利潤爬上來：</strong>第一階段講過，鎢鉬材料部門的毛利率（營收扣掉直接生產成本後剩下的比例）2025 年 <span class='num'>18.3%</span>、今年前九個月 <span class='num'>26.8%</span>。營業利益率（再扣掉管銷研發費用後剩下的比例）2025 年 <span class='num'>6.0%</span>，第三季單季 <span class='num'>15.1%</span>。</li>
+<li><strong class='leadin'>Plansee 賺得比較穩：</strong>奧地利總廠 Plansee SE 截至 2026 年 2 月的年度營收 <span class='num'>5.6 億</span>歐元，營業利益 6,300 萬，利潤率 <span class='num'>11.2%</span>，比 ELMT 2025 年的 <span class='num'>6.0%</span> 高約 <span class='num'>5 個百分點</span>。這是單一公司、奧地利會計準則的數字，不是整個集團，口徑不完全一樣。ELMT 第三季 <span class='num'>15.1%</span> 比較高，但那是鎢價漲價紅利最大的一季。</li>
+<li><strong class='leadin'>Plansee 集團賺多少查不到：</strong>新聞稿沒寫集團獲利，毛利率也沒揭露。集團合併報表查過奧地利官方公司登記網站和兩個商業資料庫，一個網頁不存在、一個要登入，拿不到。</li>
+<li><strong class='leadin'>廈門鎢業毛利率高一截：</strong>鎢鉬部門上半年毛利率約 <span class='num'>36.8%</span>，ELMT 鎢鉬材料部門前九個月 <span class='num'>26.8%</span>，期間不一樣，但差距很大。2025 全年是 <span class='num'>28.4%</span> 對 <span class='num'>18.3%</span>，也差約 <span class='num'>10 個百分點</span>。廈鎢多賺有兩個原因：自己的礦供應約兩成原料，鎢價高時礦場利潤大增；公司也說刀具這類深加工產品今年獲利在提升。</li>
+<li><strong class='leadin'>廈門鎢業示範鎢價回頭有多快：</strong>它的鎢鉬部門利潤總額（稅前利潤）占營收，第一季 <span class='num'>24.1%</span>、第二季 <span class='num'>17.4%</span>、第三季 <span class='num'>13.3%</span>，兩季掉了將近一半。</li>
+<li><strong class='leadin'>廈門鎢業的存貨跌價：</strong>資產減值損失是存貨等資產變得不值錢、要在帳上認列的損失。廈鎢前九個月這筆損失 <span class='num'>15.8 億人民幣</span>，去年同期只有 <span class='num'>1.13 億</span>，上半年主要是存貨跌價。</li>
+<li><strong class='leadin'>判決：</strong>對兩家都輸。輸在 ELMT 沒有自己的礦、深加工產品也少，鎢價好的時候賺得比人少；鎢價壞的時候，存貨跌價的風險一樣不少。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>ELMT 的毛利率還在往上，有一部分是漲價紅利，而公司說鎢價變動最長 9 個月才反映到售價；廈鎢的例子說明，鎢價一回頭，這種利潤率兩季就能砍半。</div></div>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與投入（誰的口袋深）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>ELMT 靠政府的錢撐：</strong>第一階段講過，前九個月自由現金流（營業現金流減資本支出）負 <span class='num'>6,556 萬美元</span>，約是營收的負 <span class='num'>32%</span>，現金約剩 8,100 萬。（2026-12-15 補：12/14 戰爭部一次撥足剩下的 <span class='num'>2.5 億</span>，現金約變 <span class='num'>3.31 億</span>；這是政府特別股、不是賣普通股，特別股變約 <span class='num'>4.5 億</span>、每年股息約 2,475 萬，下面的判決不變。出處 8-K 2026-12-14）</li>
+<li><strong class='leadin'>ELMT 股數多一半：</strong>流通股十個月多 <span class='num'>52%</span>，股票報酬費用（發給員工股票的成本）占營收 <span class='num'>8.4%</span>。</li>
+<li><strong class='leadin'>ELMT 研發很少：</strong>研發費用 2025 年 <span class='num'>336 萬美元</span>、占營收 <span class='num'>1.7%</span>；今年前九個月扣掉上市發的股票獎勵約 240 萬、占 <span class='num'>1.2%</span>。</li>
+<li><strong class='leadin'>Plansee 底子最厚：</strong>自有資本率（股東權益占總資產的比例）<span class='num'>60%</span>，截至 2026 年 2 月的年度資本支出 <span class='num'>1.45 億</span>歐元。家族持有、沒上市，沒有股數稀釋的問題。集團自由現金流查不到，原因同第 4 題。</li>
+<li><strong class='leadin'>Plansee 研發是 ELMT 的 <span class='num'>28 倍</span>：</strong>研發 9,500 萬歐元、占營收 <span class='num'>4.0%</span>。就算歐元和美元一比一，金額也是 ELMT 2025 年的 <span class='num'>28 倍</span>。</li>
+<li><strong class='leadin'>廈門鎢業的現金流只小虧：</strong>前九個月自由現金流約負 <span class='num'>20 億人民幣</span>，只占營收負 <span class='num'>3.7%</span>；第三季單季營業現金流已經轉正 <span class='num'>18.2 億</span>。</li>
+<li><strong class='leadin'>廈門鎢業存貨和借款一起漲：</strong>存貨從年初 <span class='num'>146 億</span>漲到 <span class='num'>218 億</span>，公司說主要是原料變貴。同一段時間短期借款從 <span class='num'>44 億</span>增加到 <span class='num'>117 億</span>。</li>
+<li><strong class='leadin'>廈門鎢業研發多很多：</strong>研發前九個月 <span class='num'>19.7 億人民幣</span>、占營收 <span class='num'>3.65%</span>。2025 全年 <span class='num'>17.4 億人民幣</span>，粗換約 <span class='num'>2.5 億美元</span>，是 ELMT 同年的約 <span class='num'>76 倍</span>。股數一年沒變；股票獎勵費用季報沒單獨列，查不到。</li>
+<li><strong class='leadin'>季底到今天的發債、增資（到 12/5 巡查）：</strong>ELMT 沒有新發債或增資，但正和美國大銀行 Wells Fargo 重談循環額度（銀行先答應、隨借隨還的借款上限），可用額度只剩 <span class='num'>1,810 萬美元</span>；戰爭部認股權證的 <span class='num'>756 萬股</span>轉售登記 12/1 生效，2027/9 以後才能執行和賣出，到時股數會再多。兩家對手查過，沒看到新發債或增資公告。</li>
+<li><strong class='leadin'>判決：</strong>對兩家都輸。輸在 ELMT 燒錢燒掉營收的三成多、股數一年多一半，兩家對手都不用靠發新股撐。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>ELMT 是拿政府的錢在擴張，自己賺的錢還養不起這些計畫。</div></div>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營與錢花在哪（誰比較靠得住）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>ELMT 一人帶隊：</strong>第一階段講過，執行長兼董事長 Anania 70 歲，持股約 <span class='num'>35%</span>，接班計畫查不到。沒有戰爭部（美國國防部）同意不能發股利、買回，錢都花在擴廠、入股三家礦業公司和收購德國 Osram（歐司朗照明集團）的鎢鉬廠；這座廠收購 12 月初已過德國外資審查，公司說預計 2027 年第一季交割（到 12/5 巡查）。執行副總 Knoll（公司高階主管）預告賣 <span class='num'>50 萬股</span>，到 12/5 已賣約 <span class='num'>35.2 萬股</span>。</li>
+<li><strong class='leadin'>Plansee 是家族加老團隊：</strong>集團由創辦人 Schwarzkopf 家族的私人基金會（名叫 Flatlake）百分之百持有。創辦人的孫子 Michael Schwarzkopf（家族成員） 1996 到 2017 年當執行長，現在是監事會主席；監事會是監督管理團隊的董事會。現任執行長 Karlheinz Wex 1991 年進公司、2003 年進管理委員會、2023 年當主席，四位管理委員都是 1990 年代就在公司。接班是從內部一路升上來的。</li>
+<li><strong class='leadin'>Plansee 的錢花在擴產和綁原料：</strong>一年資本支出 <span class='num'>1.45 億</span>歐元；入股智利鉬業公司 Molymet <span class='num'>31%</span>、Almonty <span class='num'>10%</span>；股利只發 1,400 萬歐元。</li>
+<li><strong class='leadin'>廈門鎢業是國資控股：</strong>福建省國資委（政府管國營企業的機關）透過福建稀土集團等合計控制 <span class='num'>30.9%</span>。2026/4/22 董事長換人，前任退休，接任的鍾可祥從廈門鎢品廠時代就在公司。股利照三年規劃每年發淨利三成以上，2025 年發 <span class='num'>9.27 億人民幣</span>、占淨利 <span class='num'>40%</span>。它的錢也花在買礦：收購九江大地 <span class='num'>69%</span>、推動收購大湖塘鎢礦，還買了德國刀具廠 Mimatic。</li>
+<li><strong class='leadin'>判決：</strong>對 Plansee 輸，輸在 ELMT 沒有接班安排，Plansee 換人也不換方向。對廈鎢平手：廈鎢贏在團隊穩、每年發股利；ELMT 贏在老闆自己持股 <span class='num'>35%</span>，利益跟小股東綁在一起。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>ELMT 的未來押在 Anania 一個人身上，這是兩家對手都沒有的風險。</div></div>
+<p class='lead-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏的兩點：</strong>客戶，因為美國政府用錢和合約選了它；成長，因為它的成長率是 Plansee 的九倍多，最近一季也比廈鎢快。</li>
+<li><strong class='leadin'>輸的兩點：</strong>賺錢能力，因為它沒有自己的礦、深加工產品少；財務體質，因為它燒錢燒掉營收三成多、股數一年多一半。</li>
+<li><strong class='leadin'>總分：</strong>對 Plansee 2 勝 0 平 4 輸，對廈門鎢業 1 勝 3 平 2 輸。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'>網路效應（鎢材料是照規格買的工業品，不太靠這類）</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>ELMT 弱：</strong>前面六題沒有這類證據。</li>
+<li><strong class='leadin'>Plansee 弱：</strong>前面六題沒有這類證據。</li>
+<li><strong class='leadin'>廈門鎢業 弱：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'>轉換成本</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>ELMT 中：</strong>國防客戶換供應商要重新驗證，且 2027/1/1 起不能換成中國料（第 1、2 題）。</li>
+<li><strong class='leadin'>Plansee 中：</strong>同樣能賣美國國防，零件要客戶認證（第 1 題）。</li>
+<li><strong class='leadin'>廈門鎢業 弱：</strong>美國國防客戶已被規則擋掉，民用客戶看價格（第 2 題）。</li>
+</ul>
+</ul>
+<p class='body-para'>規模優勢</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>ELMT 弱：</strong>營收只有 Plansee 的九分之一，沒有自己的礦（第 0、4 題）。</li>
+<li><strong class='leadin'>Plansee 強：</strong>營收 <span class='num'>23.5 億</span>歐元，從化學原料做到零件，原料有回收和包銷（第 0、1 題）。</li>
+<li><strong class='leadin'>廈門鎢業 強：</strong>有自己的礦、鎢鉬部門營收 <span class='num'>243 億人民幣</span>（第 0、1 題）。</li>
+</ul>
+</ul>
+<p class='body-para'>無形資產</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>ELMT 強：</strong>美國造加上政府投資和儲備合約，這是執照型的身分（第 2 題）。</li>
+<li><strong class='leadin'>Plansee 中：</strong>有美國廠和 ITAR 登記、2,010 件專利，但還沒拿到政府儲備合約（第 1、2 題）。</li>
+<li><strong class='leadin'>廈門鎢業 弱：</strong>光伏鎢絲市占八成是公司說法，但被美國國防擋在外（第 1、2 題）。</li>
+</ul>
+<li><strong class='leadin'>一句總評：</strong>ELMT 是靠「美國造」這個身分贏，不是靠成本或技術贏；這個身分值多少錢，要看中國管制鎢出口還撐多久。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住高倍數的面向：</strong>客戶和成長，加上無形資產這類護城河（護城河只當支持理由）。政府的錢已經投入、<span class='num'>3.47 億</span>未交貨訂單（已下單、還沒出貨）已經簽下，Plansee 的合資還沒拿到合約，對手短期內搶不走。</li>
+<li><strong class='leadin'>該打折的面向：</strong>賺錢能力和財務體質。到 12/5 銀行可用額度只剩 <span class='num'>1,810 萬美元</span>、Osram 交割還要付錢，這一面比寫稿時更緊。廈鎢示範了鎢價回頭時，部門利潤率兩季砍半、存貨大筆跌價。ELMT 的售價最長慢 9 個月才跟上鎢價，壞消息會晚一點到，但不會不到。第四階段不該拿第三季的毛利率推全年，倍數也不該比穩定賺錢的對手高太多。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險一：</strong>Plansee 在美國搶同一筆政府儲備錢。它的氧化鎢擴產一旦拿到政府合約，ELMT 就不再是美國政府唯一的選擇。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險二：</strong>中國放寬出口管制。現在西方鎢價約是中國國內的三倍，9 月鹿特丹 APT（鎢的化學原料）平均每公斤 <span class='num'>290 美元</span>，中國只有 <span class='num'>86 美元</span>。價差一收，客戶轉單 ELMT 的理由就變弱，它手上的高價存貨也會跌價。</li>
+<li><strong class='leadin'>地雷標籤不改：</strong>五項照第一階段，稀釋「有問題」，控制權、客戶集中、借款、重大事件四項「部分有問題」。這次比對手沒有發現新官司，也沒有發現客戶流失。</li>
+<li><strong class='leadin'>追蹤清單加三件：</strong>Plansee 美國儲備合資有沒有拿到政府合約；中國出口管制有沒有放寬、中外鎢價差有沒有收窄；國防採購規則（DFARS）2027/1/1 生效後，ELMT 有沒有接到新單。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>美國國防一定要非中國的鎢，國防採購規則明年 1 月再把門關緊。政府已經選了 ELMT，Plansee 的合資還在等政府，廈鎢進不來。ELMT 成長最快，而且正往上游買礦，礦一到手，毛利率就有機會往廈鎢的水準靠。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>ELMT 營收只有 Plansee 的九分之一，毛利率比有礦的廈鎢低約 <span class='num'>10 個百分點</span>，現金還在燒。廈鎢已經示範鎢價回頭時利潤兩季砍半，Plansee 又在美國擴產搶政府錢。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧有兩個：</strong>中國管制鎢出口能撐多久，還有 Plansee 會不會分走政府的錢。最先給答案的是 2027/1/1 國防採購規則生效後的訂單，和 ELMT 第四季財報；財報日公司還沒公布，財報行事曆網站 Quartr 寫 2027/3/30。</p>
+<p class='body-para'>想拆 ELMT 第三季的價格與量、看高毛利率還能撐幾季，下一步打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、這季考得好，有多少是鎢價送的？</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、現金為什麼燒得比去年兇？</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、扣掉政府大單，訂單有沒有接上？</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>ELMT 快速看懂　第3階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：ELMT_快速看懂_第3階段_2026-12-09.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-09，股價用美東 2026-12-09 上午 9:54 盤中價 17.89 美元，台灣時間 12/9 晚上 10:54）</li><li>（2026-12-15 更新：戰爭部 12/14 一次撥足剩下的 2.5 億，只改現金與特別股相關句子，出處 8-K 2026-12-14；股價與其他數字仍是查詢日的）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>ELMT 第三季成績大超預期，市場卻不買帳，因為多出來的錢大多是鎢鉬漲價送的。好事是營收比分析師預估高 <span class='num'>29.9%</span>，扣掉政府儲備單（2028 年才交貨）的未交貨訂單一季多 <span class='num'>41%</span>。壞事是成長約七成靠漲價，第三季一季自由現金流就燒掉 <span class='num'>5,484 萬美元</span>，大多壓在存貨；執行副總 Knoll 財報後在市場賣了約 <span class='num'>764 萬美元</span>股票。第四階段估合理價時，不能拿這季獲利乘以四，本益比也要給得保守。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>營收比預期高三成，股價卻從財報前一路跌掉快兩成，市場在怕什麼？</p>
+<p class='body-para'><strong class='leadin'>答案是：</strong>沒有找到直接說明下跌原因的報導；財報裡看得到的隱憂，是好成績大多是鎢價送的，現金又燒得比去年兇。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>這是哪一份成績單：</strong>ELMT（The Elmet Group，把鎢、鉬做成粉、棒、板和國防零件的美國工廠）2026 年第三季。公司的季度不是照月底切，第三季算到 10 月 2 日，11 月 9 日美東收盤後公布。隔天早上開法說會（公司對分析師說明財報、回答問題的電話會議）。</li>
+<li><strong class='leadin'>財報隔天就重挫：</strong>11/10 ELMT 收盤跌 <span class='num'>11.87%</span>。同一天標普 500（用追蹤它的 SPY 基金算）只跌 <span class='num'>0.37%</span>。REMX（追蹤稀土和戰略金屬股的指數基金，這裡代表同類股）跌 <span class='num'>3.50%</span>。</li>
+<li><strong class='leadin'>到今天的總帳：</strong>從財報前收盤 <span class='num'>21.99 美元</span>，到 12/9 盤中 <span class='num'>17.89 美元</span>，跌了 <span class='num'>18.6%</span>。同期 SPY 跌 <span class='num'>3.4%</span>，REMX 跌 <span class='num'>14.7%</span>。ELMT 比大盤多跌約 <span class='num'>15 個百分點</span>，比同類股多跌約 <span class='num'>4 個百分點</span>。</li>
+<li><strong class='leadin'>這段期間沒有增資、發債，也沒給新財測，值得注意的有兩件：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2026 年 11 月 24 日：</strong>申報轉售登記，讓戰爭部（美國國防部）以後能把認股權證（照約定價格買股票的權利）換來的最多 <span class='num'>756.7 萬股</span>賣到市場，12/1 生效。這批認股權證是 9 月 14 日戰爭部宣布投資時就約定的，2027 年 9 月 14 日之後才能換成股票，不是現在增資。</li>
+<li><strong class='leadin'>2026 年 11 月 20 日到 12 月 7 日：</strong>執行副總兼董事 Scott Knoll 在市場上陸續賣出約 <span class='num'>39.7 萬股</span>、約 <span class='num'>764 萬美元</span>，約是他持股的四分之一。申報上沒有勾「依事先排好的賣股計畫賣出」，但誰決定下單時間，申報上看不出來。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、這季考得好，有多少是鎢價送的？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>大約七成。營收多出來的錢，七成是鎢鉬漲價後跟著調價，真正多賣出去的貨只多約一成五，鎢價一回頭，這種勝法就很難重複。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>成績單大勝預期：</strong>第三季營收 <span class='num'>7,956 萬美元</span>，比去年同季多 <span class='num'>55.6%</span>。財報前共識（分析師平均預估）是 6,125 萬，實際高了 <span class='num'>29.9%</span>。調整後每股盈餘（公司把股票獎酬、交易費用、手上持股的帳面漲跌排除後算的版本）<span class='num'>0.35 美元</span>，共識只有 <span class='num'>0.16 美元</span>。公司沒給財測（公司自己預估的營收或獲利範圍）。</li>
+<li><strong class='leadin'>價格和數量，七比三：</strong>財務長在法說會說，營收年增裡約七成來自鎢鉬漲價，三成來自需求；扣掉價格後，出貨量只多約 <span class='num'>15%</span>。用比喻講：去年賣 100 元的貨，今年賣 156 元。多出來的錢裡，約 39 元是原料漲價跟著調價，真正多賣的貨只值約 17 元（公司另說出貨量約多 <span class='num'>15%</span>，和這個用金額算的比喻口徑不同）。</li>
+<li><strong class='leadin'>毛利率多 <span class='num'>9.6 個百分點</span>怎麼來：</strong>毛利率是營收扣掉直接生產成本後剩下的比例，從去年同季 <span class='num'>21.7%</span> 升到 <span class='num'>31.3%</span>。財務長在問答裡拆開：約 6 到 <span class='num'>6.5 個百分點</span>是跟著漲價加價。另外約 3.5 到 <span class='num'>4 個百分點</span>是工廠效率變好。他說效率這塊「遠比我們預期的好」。</li>
+<li><strong class='leadin'>漲價紅利怎麼來、怎麼走：</strong>漲價紅利指的是漲價多賺的利潤。公司存貨用先進先出法（先買進的料先算成本）和平均成本法計價，漲價前買的便宜鎢料照新價格賣，價差就變利潤。財務長說鎢價變動最長要 9 個月才完全反映到損益。反過來，鎢價下跌時，貴的庫存會變成成本，毛利率會被往下拉。</li>
+<li><strong class='leadin'>鎢價跌了一段後又回升：</strong>APT（仲鎢酸銨，鎢礦提煉出的白色原料）是鎢的主要報價，單位是 MTU（約 10 公斤三氧化鎢）。歐洲 APT 在今年高點附近的 4/9 平均約每 MTU <span class='num'>3,185 美元</span>，11/24 跌到約 <span class='num'>2,650 美元</span>。12/3 鹿特丹報價又回到 2,800 到 <span class='num'>3,000 美元</span>，只比 4 月低 <span class='num'>6%</span> 到 <span class='num'>12%</span>。中國業界協會公布的 12 月 APT 參考價也比 11 月高。照財務長說的最長 9 個月延遲算，12 月的高價會一路影響到 2027 年，紅利退潮可能比 11 月時看起來的晚；鎢價之後怎麼走，沒有人能保證。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、現金為什麼燒得比去年兇？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>錢被鎢價吸進了存貨。財務長說今年以來存貨增加的 <span class='num'>85%</span> 是漲價造成，但單看第三季，分不出多少是料變貴、多少是料變多；存貨跌價提列又突然變大，公司沒解釋，法說會也沒人問，這是小警訊。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>燒錢的規模：</strong>自由現金流是營業現金流減掉買廠房設備的錢（設備支出已扣政府補助）。第三季一季負 <span class='num'>5,484 萬美元</span>，去年同季只負 887 萬。</li>
+<li><strong class='leadin'>錢卡在哪：</strong>第三季一季，存貨多壓了 5,275 萬，應收帳款（客戶還沒付的貨款）多了 1,109 萬。</li>
+<li><strong class='leadin'>存貨跌價提列突然變大：</strong>存貨跌價提列是公司估計某些存貨用不到、或賣不到原價，先認列的損失。第三季一季提列 237 萬，上半年合計只有 3.3 萬，金額約等於營收的 <span class='num'>3%</span>。原因公司沒說，列在哪個損益項目、對毛利率影響多少，也沒有揭露。</li>
+<li><strong class='leadin'>現金夠撐多久：</strong>10/2 帳上現金 <span class='num'>1.0571 億</span>，10/16 又付約 2,470 萬買 Blue Moon（加拿大礦業公司，和 ELMT 合作開內華達鎢礦）的股票，剩約 8,100 萬。全公司的借款額度還能借 1,810 萬（大部分是富國銀行的循環額度，也就是可以隨借隨還的信用額度）。12/14 戰爭部又一次撥進原本 2027 年 3 月起才能分批提領的 <span class='num'>2.5 億</span>，現金加額度變成約 <span class='num'>3.49 億</span>。照最近四季平均每季燒約 1,450 萬算，約撐 24 季；照第三季一季燒 5,484 萬的速度算，約撐 6.4 季（撥款前分別只有 6.8 季、1.8 季）。但這筆錢依約要用在指定的擴廠和礦業案，真正能自由運用的比這少。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、扣掉政府大單，訂單有沒有接上？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>只接上一部分。總數很漂亮，扣掉政府儲備單、一張大單和漲價後，訂單只比去年多約一成；2027 年國防禁用中國鎢的新規，還沒帶來明顯的新訂單。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>總數很漂亮：</strong>未交貨訂單（客戶已下單、還沒出貨的金額）<span class='num'>3.474 億美元</span>，比上季多 <span class='num'>164%</span>。去年同季只有 8,730 萬，一年多了 <span class='num'>298%</span>。</li>
+<li><strong class='leadin'>扣掉政府儲備單：</strong>其中 <span class='num'>1.619 億</span>是國防後勤局（DLA，管美國戰略物資儲備的單位）給新設的精煉與貿易部門（負責買礦和提煉）的儲備單，2028 年才開始交貨。扣掉後，鎢鉬材料和微波兩個老部門是 <span class='num'>1.855 億</span>，比上季多 <span class='num'>41%</span>。</li>
+<li><strong class='leadin'>再扣大單和漲價：</strong>老部門裡還有一張 3,560 萬、主要是鉬料的 DLA 一次性大單。公司說訂單年增的 9,810 萬裡，有 5,270 萬是漲價。兩個都扣掉，粗算比去年同季只多約 <span class='num'>11%</span>，比這季出貨量多 <span class='num'>15%</span> 還慢；公司沒說兩者有沒有重疊，有重疊的話會高一些。</li>
+<li><strong class='leadin'>國防以外幾乎沒長：</strong>國防以外的老部門訂單只比去年同季多 <span class='num'>3.5%</span>，公司說是最大醫療客戶下單時間不固定。</li>
+<li><strong class='leadin'>法說會最直接的壞消息：</strong>DFARS（美國國防採購規則）2027 年 1 月 1 日起擴大限制來自中國等國的特定鎢產品。分析師問客戶有沒有反應，財務長說還沒看到明顯跟它有關的訂單，執行長補一句「還沒拿到原本預期那麼多的確定訂單」。</li>
+<li><strong class='leadin'>補庫存的大單也還沒來：</strong>分析師問國防補充物資庫存的需求有沒有反映到銷售，財務長回答「沒有」，要等國會後續撥款。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母（第四階段估價用的每股盈餘）：</strong>公司沒給財測。財報後共識 2026 年調整後每股盈餘 <span class='num'>0.98 美元</span>，2027 年 <span class='num'>0.86 美元</span>（頁面 2026-11-11 更新），2027 年比 2026 年低 <span class='num'>12.2%</span>（第 1 題）。</li>
+<li><strong class='leadin'>第四季共識：</strong>營收 7,203 萬、調整後每股盈餘 <span class='num'>0.19 美元</span>（2026-12-04）。</li>
+<li><strong class='leadin'>中樞（第四階段合理價的中間值）往便宜調的理由：</strong>成長約七成靠漲價，扣掉大單和漲價後訂單只多約一成（第 1、3 題）。往貴調的候選理由：12 月鎢價回升，紅利退潮可能比預期晚（第 1 題）。</li>
+<li><strong class='leadin'>風險：</strong>存貨跌價提列變大；短期缺錢的風險因 12/14 戰爭部撥足 <span class='num'>2.5 億</span>而解除（照第三季燒錢速度約撐 6.4 季，第 2 題），換來的是特別股變約 <span class='num'>4.5 億</span>、每年股息約 2,475 萬。執行副總 Knoll 財報後在市場賣約 <span class='num'>764 萬美元</span>股票，沒勾事先排好的賣股計畫（開頭段）。</li>
+<li><strong class='leadin'>股數：</strong>流通股 30,660,942 股（2026-11-04，第三季季報封面）；戰爭部認股權證最多 <span class='num'>756.7 萬股</span>已登記轉售（開頭段）。</li>
+<li><strong class='leadin'>現金與借款：</strong>付完 Blue Moon 後現金約 8,100 萬，12/14 戰爭部再撥 <span class='num'>2.5 億</span>後約 <span class='num'>3.31 億</span>；銀行借款 3,650 萬（第 2 題、第一階段）。戰爭部的 <span class='num'>2 億</span>加 12/14 的 <span class='num'>2.5 億</span>共約 <span class='num'>4.5 億</span>，都是可贖回特別股（像借錢：除非公司違約或清算，戰爭部 2036 年 9 月 14 日前不能要求公司買回，公司則可隨時買回），每年 <span class='num'>5.5%</span> 股息不付現金，累加到特別股金額上，<span class='num'>4.5 億</span>一年約 2,475 萬（第一階段）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <p class='lead-para'>介於兩個門檻之間算普通。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率（公司沒給指引，只是試算）：</strong>照去年第四季 <span class='num'>20.3%</span> 加效率改善算，紅利全退約 <span class='num'>23.8%</span> 到 <span class='num'>24.3%</span>，低於 <span class='num'>24.3%</span> 算需要警覺。紅利只退一半約 <span class='num'>26.8%</span> 到 <span class='num'>27.6%</span>，<span class='num'>26.8%</span> 以上算符合預期。</li>
+<li><strong class='leadin'>調整後每股盈餘：</strong>低於 <span class='num'>0.17 美元</span>（照共識最低值算）算需要警覺，<span class='num'>0.19 美元</span>以上（照共識算）算符合預期。</li>
+<li><strong class='leadin'>營收：</strong>低於 <span class='num'>6,679 萬美元</span>（照共識最低值算）算需要警覺，7,002 萬以上（照另一家全年共識減前三季算）算符合預期。</li>
+<li><strong class='leadin'>扣掉儲備單的訂單出貨比：</strong>訂單出貨比是這季新接訂單除以這季營收，第三季是 1.68。低於 1 代表新接的單比出貨少，訂單沒接上（照第三季實際算）。</li>
+<li><strong class='leadin'>存貨：</strong>比第三季的 <span class='num'>1.528 億</span>再增加，或一季跌價提列超過 237 萬，算需要警覺（照第三季實際算）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>財報隔天跌 <span class='num'>11.9%</span>、一個月跌快兩成，沒有找到直接說明原因的報導；財報裡看得到的隱憂是好成績大多是鎢價送的、現金燒得更快，財報後高管又在賣股。</p>
+<p class='body-para'><strong class='leadin'>看多的人會說：</strong>毛利率衝到三成，效率改善有數字；扣掉儲備單後訂單一季多四成；12 月鎢價又回升，2027 年國防禁用中國鎢以後，訂單可能再來一波。</p>
+<p class='body-para'><strong class='leadin'>看空的人會說：</strong>出貨量只多一成五，扣掉漲價和大單後訂單只多一成；分析師也預估 2027 年每股盈餘比 2026 年低；執行副總財報後賣掉約四分之一持股。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在於：</strong>鎢價紅利退潮的時候，國防新訂單能不能剛好接上。第四階段 11/24 已算過；要用這版加進的鎢價、賣股和毛利率門檻重算，打「ELMT 重算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、多出來的 2.5 億現金，該不該算進…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>ELMT 快速看懂　重算合理價：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：ELMT_快速看懂_重算合理價_2026-12-15.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-15，股價用美東 2026-12-14 收盤 17.26 美元；查詢時美股還沒開盤）</li><li>財年對照：ELMT 會計年度大致等於日曆年，2026 財年從 2026-01-01 到 2027-01-01；這次用的最新一季是第三季，2026-07-04 到 2026-10-02。</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>ELMT 重算後從「合理偏貴」換到「過熱」。12/14 收盤 <span class='num'>17.26 美元</span>，三區變成低於 8.40 便宜、11.75 以上過熱、中樞 10.07，都比上一版低約三成六。主因是戰爭部 12/14 撥足 <span class='num'>2.5 億</span>：現金多了，但換來的特別股（像借款的股票）一年約 1,375 萬起、利滾利的股息，分析師 11/11 後沒改預估；利息全算進去仍過熱。前提：中樞 <span class='num'>18 倍</span>借參照公司倍數，因鎢價高峰已過往下調，有政府入股才不再壓。分析師目標價換成倍數遠高於中樞，他們看對的話三區偏低。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>和 11/24 上一版比，現價從「合理偏貴」換到「過熱」，三條線都少約 <span class='num'>35.8%</span>：</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>便宜線：</strong>13.08 降到 <span class='num'>8.40 美元</span></li>
+<li><strong class='leadin'>中樞：</strong>15.70 降到 <span class='num'>10.07 美元</span></li>
+<li><strong class='leadin'>過熱線：</strong>18.31 降到 <span class='num'>11.75 美元</span></li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>先丟一個問題：</strong>戰爭部多給了 <span class='num'>2.5 億美元</span>現金，為什麼合理價反而少了三成六？</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現價 <span class='num'>17.26 美元</span>：</strong>12/14 美東收盤，當天跌 <span class='num'>2.21%</span>。撥款的 8-K（公司向美國證券交易委員會申報重大事件的文件）收盤後才公布，盤後 <span class='num'>17.72 美元</span>，真正反應要看 12/15。</li>
+<li>市值約 <span class='num'>6.27 億美元</span>（含戰爭部幾乎免費的認股權證），股價比 10/29 收盤最高 <span class='num'>24.08 美元</span>低 <span class='num'>28.3%</span>。</li>
+<li>兩週跌 <span class='num'>9.4%</span>（從 11/30 的 <span class='num'>19.05 美元</span>起算），兩天大動都跟同類股一起：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>12/1 漲 <span class='num'>5.09%</span>：</strong>REMX（稀土和戰略金屬股基金）漲 <span class='num'>4.53%</span>，起因是泰國要禁止採礦化學品出口到緬甸。</li>
+<li><strong class='leadin'>12/7 跌 <span class='num'>7.15%</span>：</strong>12/4 彭博報導五角大廈（美國國防部）新規生效後急用時仍會核准中國關鍵礦物（12/4 ELMT 跌 <span class='num'>3.77%</span>）；12/7 美股也因就業數據差而跌。查過 TIKR、Yahoo、StockStory 轉述，都沒直接說 ELMT 跌的原因。</li>
+</ul>
+<li><strong class='leadin'>執行副總賣完了：</strong>執行副總兼董事 Scott Knoll 從 11/20 到 12/10 在市場賣出 <span class='num'>50 萬股</span>，正好是他預告的數量。</li>
+<li><strong class='leadin'>換區是分母造成的：</strong>分母是「未來十二個月每股盈餘」。股價比上一版（11/24 寫，用美東 11/23 收盤 18.24）只少 <span class='num'>5.4%</span>，分母卻從 0.872 降到 0.559，倍數從 <span class='num'>20.92 倍</span>升到 <span class='num'>30.86 倍</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>17.26 美元</span>在過熱區，比過熱線 11.75 高 <span class='num'>46.9%</span>，比中樞 10.07 高 <span class='num'>71.4%</span>，比便宜線 8.40 高 <span class='num'>105.5%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>8.40 美元</span>（不到 <span class='num'>15 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong>8.40 到不到 <span class='num'>10.07 美元</span>（15 到不到 <span class='num'>18 倍</span>）</li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>10.07 美元</span>（<span class='num'>18 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong>10.07 到不到 <span class='num'>11.75 美元</span>（18 到不到 <span class='num'>21 倍</span>）</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>11.75 美元</span>以上（<span class='num'>21 倍</span>以上）</li>
+<li><strong class='leadin'>用哪把尺：</strong>未來十二個月預估本益比（股價除以每股一年賺多少，代表幾年回本），期間是 2026 年第四季加 2027 年前三季。不用營收算，因為營收成長約七成靠鎢鉬漲價。</li>
+<li><strong class='leadin'>分母 <span class='num'>0.56 美元</span>：</strong>用分析師共識（預估的平均）推的四季合計 0.86（兩季是單季共識、兩季是我拆全年共識），再扣新特別股股息每股約 0.30。股數用 <span class='num'>3,679 萬股</span>，把戰爭部每股 <span class='num'>0.001 美元</span>的認股權證整季算進去。</li>
+<li><strong class='leadin'>為什麼要自己扣：</strong>特別股是戰爭部（美國國防部）買的、每年固定拿 <span class='num'>5.5%</span> 股息的股票，很像借款。股息不付現金、利滾利加上去，但公司的調整後每股盈餘本來就先扣它。分析師 11/11 之後沒改預估，這筆新股息我整筆自己扣，這是假設，分析師就算有算原約的分批股息，也只約每股 0.04。</li>
+<li><strong class='leadin'>借來的中位數是 <span class='num'>11.23 美元</span>：</strong>ELMT 2026 年 4 月才上市，借參照公司 Materion（美國特殊金屬材料公司，參照不是對手）2021 到 2025 年底預估本益比中位數 <span class='num'>20.07 倍</span>。</li>
+<li><strong class='leadin'>中樞取 <span class='num'>18 倍</span>，因為鎢價高峰已過：</strong>分析師估 ELMT 2027 年每股盈餘少 <span class='num'>12.2%</span>，Materion 卻多 <span class='num'>20.1%</span>，所以往 Materion 低檔靠一半，這是我的判斷。不再往下壓，是因為有美國政府入股，2027 年營收預估還長 <span class='num'>29.2%</span>。</li>
+<li><span class='num'>15 倍</span>低於 Materion 五年最低 <span class='num'>16.40 倍</span>，<span class='num'>21 倍</span>高於它五年最高 <span class='num'>20.32 倍</span>。</li>
+<li><strong class='leadin'>保守算法更貴：</strong>獲利打七五折是 <span class='num'>41.14 倍</span>，再扣股票獎酬（公司用自家股票發的薪水）是 <span class='num'>44.95 倍</span>，都過熱。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、多出來的 2.5 億現金，該不該算進獲利？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>主算不算，所以現價貴很多；就算全算進去，現價還是過熱。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>買下整家公司的價錢幾乎沒變：</strong>企業價值（市值加借款、租約和特別股，減現金）從約 <span class='num'>7.03 億</span>變約 <span class='num'>7.51 億</span>，多的約 <span class='num'>7%</span> 是這次把戰爭部認股權證算進股數；<span class='num'>2.5 億</span>同時加進現金和特別股，本身不改變它。</li>
+<li><strong class='leadin'>每股盈餘卻變少：</strong>股息從特別股實際發行日起算（8-K 只說將發行，我假設 12/14），錢要拿去升級工廠、投資礦，公司說新產能 2028 年下半年才上線。</li>
+<li><strong class='leadin'>利息全算的上限：</strong>假設 <span class='num'>2.5 億</span>在估值期間（到 2027 年第三季底）都沒花、全放三個月期美國國庫券（12/11 年利率 <span class='num'>4.26%</span>），稅後每股約 0.18，抵掉新股息約六成；過熱線變 <span class='num'>15.53 美元</span>，現價還高 <span class='num'>11.1%</span>。錢會陸續花掉，實際利息更少。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價要成立，獲利得比分析師現在估的再多一成，還要當作新股息不存在；連最好情境算出來都比現價低。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>照中樞 <span class='num'>18 倍</span>，現價要未來十二個月每股賺 <span class='num'>0.96 美元</span>，比扣完新股息的分母多 <span class='num'>71.4%</span>，比沒扣的共識 0.86 也多 <span class='num'>11.1%</span>。</li>
+<li><strong class='leadin'>目標價換成倍數：</strong>分析師 11 月的目標價中位數 <span class='num'>29 美元</span>，除以 2027 年扣新股息後的每股約 0.48，是 <span class='num'>60.74 倍</span>；我解讀要靠 2028 年以後的新產能才撐得住（分析師沒這樣寫），且是撥款前定的。2028 年預估一個網站要付費、一個讀不到，用 2027 年近似。</li>
+<li><strong class='leadin'>最傷情境：</strong>第四季帳面毛利率（營收扣直接成本後剩的比例）低於 <span class='num'>24.3%</span>，扣政府儲備單後的訂單出貨比（新接訂單除以出貨）低於 1。分析師把 2027 年往最低 0.67 靠，分母剩 0.41，倍數 15 到 <span class='num'>16.4 倍</span>，股價約 6.2 到 <span class='num'>6.8 美元</span>。</li>
+<li><strong class='leadin'>最好情境：</strong>帳面毛利率 <span class='num'>26.8%</span> 以上、訂單出貨比 1 以上，2027 年往最高 1.05 調，分母 0.71，撐在 <span class='num'>21 倍</span>也只有約 <span class='num'>14.8 美元</span>。</li>
+<li><strong class='leadin'>三個幅度：</strong>回到中樞跌 <span class='num'>41.7%</span>，最好情境跌 <span class='num'>14.1%</span>，最傷情境跌 <span class='num'>60.8%</span> 到 <span class='num'>64.1%</span>。</li>
+<li><strong class='leadin'>現金流反推不適用：</strong>近十二個月自由現金流（營業現金扣買設備，設備已扣政府補助）是負的。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>12/15（美東）：</strong>眾議院再表決國防授權法（每年定國防預算和規則的法案）的程序規則，12/10 那次沒過；12/31 前沒通過，現行授權就到期。</li>
+<li><strong class='leadin'>2027/1/1：</strong>DFARS（美國國防採購規則）限制中國鎢的規定生效，要看五角大廈的豁免開得多寬。</li>
+<li><strong class='leadin'>約 2027/1/26（估計）：</strong>Lockheed Martin（美國最大國防承包商）、RTX（愛國者飛彈製造商）第四季財報。</li>
+<li><strong class='leadin'>2027 年 2 到 3 月：</strong>ELMT 第四季財報（公司沒公布日期，網站估 2/8 到 3/3），對第 3 題的帳面毛利率和訂單出貨比門檻，也看 <span class='num'>2.5 億</span>花在哪。</li>
+<li><strong class='leadin'>2027 年第一季：</strong>德國 Osram（歐司朗）鎢鉬廠交割。</li>
+<li><strong class='leadin'>對手年報：</strong>廈門鎢業（中國鎢鉬大廠）約 2027/4/24，Plansee（奧地利鎢鉬大廠，沒上市）約 2027/7/7，照去年同一天推。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>多了 <span class='num'>2.5 億</span>，合理價為什麼少三成六？因為這筆錢要付 <span class='num'>5.5%</span> 股息，今天就開始算，變成獲利卻要等 2028 年下半年。</p>
+<p class='body-para'><strong class='leadin'>看多的人說：</strong><span class='num'>4.5 億</span>全部到位，擴廠買礦不用等分批撥款或低價增資；用企業價值看，只比上一版多約 <span class='num'>7%</span>，多的是權證股數。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong><span class='num'>4.5 億</span>特別股一年股息約 <span class='num'>2,475 萬美元</span>起、還會利滾利，利息全算也還過熱，最好情境都比現價低。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>這 <span class='num'>4.5 億</span>換來的產能和礦，2028 年以後能不能賺得比每年約 2,475 萬起的股息多。第一個答案在 2027 年 2 到 3 月的第四季財報。之後有新財報或大事，打「ELMT 重算合理價」就好。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>ELMT 快速看懂：追蹤清單（共 10 項）</h1>
+        <div class="source-chip">來源：ELMT_快速看懂追蹤清單_2026-11-24.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">對手競爭</span>
+              <h2>1. Plansee 美國戰略氧化鎢儲備合資</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-24</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Plansee 美國公司與 Manhattan Five 2026/5/4 簽合資框架，Towanda 氧化鎢產能擴到約每年 1.2 萬噸、2026 年開始交貨，到 11/24 還沒看到政府合約</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>ELMT 的國防後勤局儲備合約（最高 <span class='num'>20 億美元</span>）、戰爭部後續資金、鎢鉬材料部門的政府訂單</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（競爭與產品，第二動）；Plansee 拿到政府合約，ELMT 就不是美國政府唯一的鎢鉬選擇</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">原料價格</span>
+              <h2>2. 中國鎢出口管制與中外鎢價差</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-24</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>中國 2025/2/4 起鎢出口要逐單許可，到 11/20 仍有效；9 月鹿特丹 APT 每公斤約 <span class='num'>290 美元</span>，約是中國國內 <span class='num'>86 美元</span>的三倍</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>ELMT 的客戶轉單理由、鎢鉬材料部門售價與毛利率、存貨價值</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（營收與客戶，第一動）；管制放寬或價差收窄，訂單和毛利率都會往下，存貨可能要跌價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">法規／訂單</span>
+              <h2>3. 美國國防採購規則（DFARS）2027/1/1 禁用中國鎢粉與鎢合金</h2>
+            </div>
+            <span class='upd-chip'>更新：重算合理價 2026-12-15</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2027/1/1 生效；ELMT 說目前還沒有因此接到確定訂單。12/4 彭博報導，五角大廈在新規生效後，急用時仍會核准國防承包商用中國關鍵礦物（豁免），12/7 ELMT 跌 <span class='num'>7.15%</span>、同類股 REMX 同期也跌；豁免開多寬還沒有正式文件</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>ELMT 國防客戶的新訂單、未交貨訂單</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（營收與客戶，第一動）；生效後國防客戶轉單多少，看 2027 年第一季訂單和未交貨訂單</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">內部人賣股</span>
+              <h2>4. 執行副總 Scott Knoll 預告賣 50 萬股</h2>
+            </div>
+            <span class='upd-chip'>更新：重算合理價 2026-12-15</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>已賣完：12/14 申報的 Form 4 顯示 12/10 再賣 30,000 股（均價 <span class='num'>17.83 美元</span>），11/20 起合計賣出 500,000 股（397,078 + 72,922 + 30,000），正好是 11/20 Form 144 預告的數量，現持 1,087,307 股；申報上沒寫預設賣股計畫（10b5-1）日期。另一位主管 Chandler 12/10 申報 Form 144 預告賣 <span class='num'>2 萬股</span>，還沒看到 Form 4</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>內部人持股、股價賣壓、管理層對股價的看法</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（風險與治理，第二動）；真的全數賣出又沒有預設計畫，是內部人看法的負面訊號</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">產能併購</span>
+              <h2>5. 德國 Osram 鎢鉬廠收購交割</h2>
+            </div>
+            <span class='upd-chip'>更新：重算合理價 Gemini 回饋 2026-12-15</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>德國外資審查已核准，公司說預計 2027 年第一季交割（第三季法說會，2026-11-10）。價格不是固定的：負 1,800 萬歐元起算，再加交割當月營運資金，Osram 廠裡大量 APT、鉬粉、半成品和成品照交割時市價計價；公司在 10-Q 風險因素說，鎢價大漲可能讓收購價大增，划不來時可能放棄交易並付違約金（第三季 10-Q，2026-11-09）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>ELMT 營收規模、利潤率、退休金負債與現金</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（營收與利潤率，第二動）；交割後先拉低利潤率，第三年現金流才轉正（公司說法）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">新部門／礦源</span>
+              <h2>6. 新的精煉與貿易部門（ERT）營收和 Tungsten West 出貨</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-24</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>英國 Tungsten West 礦還沒出貨；財務長不給 ERT 明年營收數字，只說照現價年化營收可能兩億上下；DLA 儲備單 <span class='num'>1.619 億</span> 2028 年上半年才開始交貨</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>ERT 部門營收、未交貨訂單、鎢原料自製比例</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（營收與客戶，第一動）；礦開出來的時間決定明年營收多少，晚開就拉低明年預估</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">銀行額度</span>
+              <h2>7. Wells Fargo 銀行額度重談</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-24</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>法說會說正在重談銀行額度；目前循環額度 2,738 萬、利率 <span class='num'>7.75%</span>、可用 1,810 萬、2028/11/6 到期（10-Q，2026-11-09）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>ELMT 的現金與借款能力；第三季單季自由現金流 －5,484 萬</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（現金與稀釋，第二動）；額度沒放大、存貨繼續吃現金，增資的機會就變大</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">政治風險</span>
+              <h2>8. 國防授權法限制政府入股（第 1051 條）</h2>
+            </div>
+            <span class='upd-chip'>更新：重算合理價 2026-12-15</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>12/14 仍沒成為法律：12/8 是眾議院（H.R. 11244）和參議院各自公布文本，不是兩院妥協版（更正 12/9 的寫法）；眾院版第 906 條要國防部長證明在被投資公司沒有有表決權的董事席或控制權，ELMT 特別股有權選一席獨立董事、<span class='num'>19.9%</span> 表決權，條文通過後怎麼處理查不到說法。12/10 眾院程序規則（H.Res.1691）197 比 224 沒過，ELMT 當天跌 <span class='num'>3.21%</span>；12/14 規則委員會 8 比 3 報出新規則，美東 12/15 再表決；12/31 前沒通過，現行授權到期。臨時撥款案已延到 2027/3/19（12/12 簽署）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>戰爭部在 ELMT 的特別股（12/14 撥足後約 <span class='num'>4.5 億</span>）、低價認股權證和一席董事；剩下 <span class='num'>2.5 億</span>已在 12/14 一次撥足，這條若回頭適用，影響的是已發的特別股與董事席</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（監管，第四動）；若回頭適用，戰爭部資金或董事席可能要改，撐住倍數的政府溢價會打折</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">政府資金</span>
+              <h2>9. 戰爭部剩下 2.5 億的提領（已完成）</h2>
+            </div>
+            <span class='upd-chip'>更新：重算合理價 2026-12-15</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>12/14 戰爭部一次撥足剩下 <span class='num'>2.5 億</span>，公司再發 250,000 股 A 類特別股，<span class='num'>4.5 億</span>全部到位（8-K 2026-12-14）；特別股約 <span class='num'>4.5 億</span>、<span class='num'>5.5%</span> 不付現金的股息一年約 2,475 萬。重算合理價已把新股息扣進分母（未來十二個月每股約 0.35），合理價三條線少約四成；剩下只追這 <span class='num'>2.5 億</span>花在哪些案子（看第四季財報）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>ELMT 擴廠資金、特別股餘額（每年 <span class='num'>5.5%</span> 股息）、現金</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（融資借債，第四動）；已全額撥入，擴廠有錢、短期不缺現金，但股息每年從約 1,100 萬變約 2,475 萬，分母會被吃掉更多，合理價要重算</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">股本稀釋</span>
+              <h2>10. 戰爭部認股權證 S-1 轉售登記</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>S-1 已於 2026-12-01 生效、同日申報 424B3 轉售說明書（內容同 S-1）；2026-11-24 公司申報 S-1，登記戰爭部持有的認股權證所對應最多 7,567,341 股轉售：象徵價認股權證（每股 <span class='num'>0.001 美元</span>）5,675,506 股、履約價 <span class='num'>15.92 美元</span>的認股權證 1,891,835 股；兩種都是 2027/9/14 之後才能執行，2036/9/14 到期。公司不收轉售款，全數現金執行才收約 <span class='num'>3,010 萬美元</span>；同日 8-K 補附 2025 與 2024 年審計財報（因共同控制重組追溯調整）、11/25 另申報 S-8</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>股數（7,567,341 股約等於現有 30,660,942 股的 <span class='num'>24.7%</span>）、戰爭部的賣壓</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（現金與稀釋，第二動）；這筆認股權在 9/14 簽約時就公布，不是新增股數，但登記轉售代表 2027/9 之後可能賣到市場；分母每股盈餘若沒扣這筆，攤薄後每股盈餘會比共識低</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>ELMT 快速看懂：待查疑問清單（共 53 題）</h1>
+        <div class="source-chip">來源：ELMT_快速看懂疑問_2026-11-24.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 53 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (53)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">待查項目 (38)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">已結 (15)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【待查項目】 <span class="count-chip">38 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text">1. 第三季毛利率 <span class='num'>31.3%</span> 裡，鎢價紅利占多少、鎢價回落時會掉回哪裡。公司說毛利率增加的約 <span class='num'>10 個百分點</span>中，6 到 6.5 個來自漲價加價、3.5 到 4 個來自營運（出處：第三季法說會逐字稿，2026-11-09）；鎢價變動最長 9 個月才反映到售價（同出處）。四季毛利率 <span class='num'>20.3%</span>、<span class='num'>21.2%</span>、<span class='num'>25.0%</span>、<span class='num'>31.3%</span>（自算：各季毛利÷營收，424B4 與 10-Q 2026-08-13、2026-11-09）。查到公司揭露存貨成本與售價差，或看到鎢價回落那幾季的實際毛利率才算解決。（2026-12-15 重算：沒新揭露，第四季財報看；第 49 題併入：12 月歐洲 APT 回升到 2,800～<span class='num'>3,000 美元</span>／MTU，出處 SMM 2026-12-03。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>37. DFARS 2027/1/1 禁用中國鎢後的國防新訂單：</strong>執行長說「還沒拿到原本預期那麼多的確定訂單」，國防補庫存要等國會撥款（出處：第三季法說會，2026-11-10）。2027 年第一、二季未交貨訂單扣掉 DLA 儲備單後的季增率要看。（2026-12-15 重算：見追蹤清單第 3 件；這題只查公司數字，第四季扣 DLA 的訂單出貨比低於 1 是重算合理價最傷情境的條件之一。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>42. 分析師的每股盈餘有沒有扣特別股股息：</strong>公司調整後口徑已扣（出處：第三季財報新聞稿調節表）；由下往上估第四季扣一整季股息約 0.23，和共識 0.19～0.22 對得上（自算，算式見第四階段出處第 1 題），但沒有券商報告明寫。看到券商模型或公司說明才算解決；若分析師沒扣，分母要少約 0.40（自算：12.86÷32.3）。（已查 2026-12-15 重算，部分：舊那 <span class='num'>2 億</span>的股息仍照公司調整後口徑當作已扣；12/14 新撥的 <span class='num'>2.5 億</span>股息，S&amp;P 共識 11/11 後沒改（出處：StockAnalysis ELMT Forecast，讀取 2026-12-15），預測頁和券商報導摘要都沒寫，分母自己扣每股 0.3455（自算：11,161.386 千美元÷32,300.797 千股）。看到券商模型或分析師改預估才算解決。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>43. 戰爭部低價認股權證（交易後 <span class='num'>19.9%</span> 普通股）怎麼進股數：</strong>履約時照權證價值減少特別股餘額（出處：投資人簡報第 5 頁，2026-10-02 8-K）。第四階段特別股整筆當借款、股數不加權證。要查權證張數、履約價和會計處理（10-Q 特別股附註），以及共識用的股數有沒有含權證。（2026-12-15 重算：仍沒拆；第三季稀釋加權股數 32,300,797 只含部分季度的 5,675,506 股象徵價權證（出處：第三季財報新聞稿），第四季起整季進股數會讓每股盈餘再低；共識用幾股查過 StockAnalysis、Yahoo 都沒標，查不到。第四季財報的稀釋加權股數出來才算解決。）（2026-12-15 改規則後：重算主算已把 5,675,506 股整季算進股數 36,791,307（三區 8.40／10.07／11.75），假設共識已用新股數；共識若用舊股數，三區是 6.82／8.17／9.54。仍要查共識用幾股。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text">51. 新撥那批 250,000 股特別股的增值（帳面價和買回價值差額每季攤提）多少：舊那批第三季增值 8.3 萬（出處：第三季財報新聞稿調節表），新那批的帳面價、和權證拆分的價值 8-K 沒寫（出處：8-K 2026-12-14）。重算合理價分母沒扣這項。第四季 10-K 特別股附註揭露才算解決。（2026-12-15 Gemini 回饋補：舊那批 <span class='num'>2 億</span>帳面 119.7 百萬，折價 80.3 百萬，照利息法十年攤到買回價值；Tranche Right 71.8 百萬列減資本公積（出處：第三季 10-Q 附註 14）。新那批 <span class='num'>25 萬股</span>的帳面價和每季增值仍沒揭露。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>52. <span class='num'>2.5 億</span>現金花在哪些案子、多快花掉、放著期間利息多少：</strong>公司說新國防產能 2028 年下半年才上線（出處：8-K 2026-12-14）；重算合理價把全年放國庫券 <span class='num'>4.26%</span> 當利息上限，稅後每股 0.2050（自算，見重算合理價附錄）。第四季財報和法說會講用途、時程才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-7">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-7" onchange="toggleQA('q-7', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>53. 調整後淨利的稅務調整方向：</strong>第三季調整項的稅務影響是正 222.3 萬，等於調整後淨利 1,142.7 萬的 <span class='num'>19.5%</span>、每股約 0.069；註 6 寫調整後口徑有效稅率 <span class='num'>140.3%</span>，帳面 <span class='num'>39.9%</span>，差異來自重組、股票獎酬、高管薪酬抵稅上限等（出處：第三季財報新聞稿調節表與註 6，2026-11-09；自算 2,223 ÷ 11,427、2,223 ÷ 32,300,797）。共識若照這種口徑估，未來調整後每股盈餘可能被稅務調整墊高。第四季財報調節表的稅務調整方向和公司說明，才算解決。<div class='qa-note'>【乙】值得知道</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-8">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-8" onchange="toggleQA('q-8', this.checked)" />
+                <span class="qa-text">2. 平均售價沒揭露，只知道鎢的出貨占比從 <span class='num'>14.8%</span> 升到 <span class='num'>33.6%</span>、鉬從 <span class='num'>59.4%</span> 降到 <span class='num'>50.3%</span>（出處：第三季法說會，2026-11-09）。查到每公斤或每單位售價、或價格與量的逐季拆分才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-9">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-9" onchange="toggleQA('q-9', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3. 營收成長約七成來自價格、三成來自需求，扣價格的量只多約 <span class='num'>15%</span>（出處：</strong>第三季法說會，2026-11-09）。要查第四季和 2027 年指引是否維持這個比例。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-10">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-10" onchange="toggleQA('q-10', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5. DLA 儲備合約的認列方式（毛額還是淨額）和毛利率：</strong>公司只說 2028 年上半年開始有營收（出處：第三季法說會、8-K 2026-11-10）；已撥款 <span class='num'>1.619 億</span>在未交貨訂單裡（出處：第三季財報新聞稿，2026-11-09）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-11">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-11" onchange="toggleQA('q-11', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>6. Tungsten West 包銷的營收時間表：</strong>財務長說照現價年化營收可能「兩億上下」、三分之一到一半自用（出處：第三季法說會，2026-11-09），時間看礦什麼時候開。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-12">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-12" onchange="toggleQA('q-12', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>7. 德國 Osram 廠的營收規模、虧損和退休金負債：</strong>價格公式固定 －1,800 萬歐元、加減退休金與營運資金調整、再減 100 萬歐元整頓預付（出處：8-K，2026-09-08）；公司說第三年現金流轉正（出處：第三季法說會）。交割後第一份財報看。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-13">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-13" onchange="toggleQA('q-13', this.checked)" />
+                <span class="qa-text">8. 流通股 20,122,721 股（2025/12/31）→30,660,942 股（2026/11/4），多 <span class='num'>52.4%</span>（出處：10-Q 封面與權益變動表，2026-11-09；自算：30,660,942÷20,122,721－1）。全部權證算進去 39,543,110 股，多 <span class='num'>29.0%</span>（自算：30,660,942＋5,675,506＋1,891,835＋1,166,970＋147,857，權證出處 10-Q 附註）。要確認上市前重組各自發了多少股。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-14">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-14" onchange="toggleQA('q-14', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>11. 股票報酬費用前九個月 1,687 萬、占營收 <span class='num'>8.4%</span>（出處：</strong>10-Q 2026-11-09；自算 16,872÷201,968），其中第二季股票獎酬 1,009 萬（出處：10-Q 2026-08-13）。要查之後每季常態水準。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-15">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-15" onchange="toggleQA('q-15', this.checked)" />
+                <span class="qa-text">12. 第三季占營收約 <span class='num'>11%</span> 的那位 CMC 客戶是誰、合約能不能提前解約（出處：10-Q 集中度附註，2026-11-09；424B4 和 10-Q 都沒寫合約條件）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-16">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-16" onchange="toggleQA('q-16', this.checked)" />
+                <span class="qa-text">13. 醫療營收年增 <span class='num'>49.4%</span> 主要來自「一位長期客戶」，是誰、是否可持續（出處：10-Q MD&amp;A、第三季法說會，2026-11-09）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-17">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-17" onchange="toggleQA('q-17', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>14. 半導體營收 288 萬、季減 <span class='num'>21.6%</span>（自算：</strong>2,875÷3,666－1；出處 10-Q 2026-08-13、2026-11-09），原因沒說。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-18">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-18" onchange="toggleQA('q-18', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>15. EMP 毛利率 <span class='num'>30.7%</span>→<span class='num'>26.1%</span>，其中一座廠出貨卡關何時解決（出處：</strong>10-Q MD&amp;A，2026-11-09）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-19">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-19" onchange="toggleQA('q-19', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>17. 前九個月自由現金流 －6,556 萬（自算：</strong>營業現金流 －60,727－淨資本支出 4,829，出處 10-Q 2026-11-09）；存貨 6,970 萬→<span class='num'>1.5277 億</span>、增加部分 <span class='num'>85%</span> 是價格（出處：10-Q）。鎢價回落時的存貨跌價損失風險要盯。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-20">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-20" onchange="toggleQA('q-20', this.checked)" />
+                <span class="qa-text">18. 現金 <span class='num'>1.0571 億</span>（10/2）裡，多少是指定給戰爭部擴廠專案的錢（10-Q 沒拆）；扣 10/16 Blue Moon 約 2,470 萬後約 8,100 萬（自算：105.714－24.7）。（2026-12-15 重算：12/14 撥入 <span class='num'>2.5 億</span>後現金約 <span class='num'>3.31 億</span>（自算：10/2 現金 105.714 − 10/16 Blue Moon 約 24.7 + 250 = 331.014 百萬），指定用途仍沒拆，併第 52 題查。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-21">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-21" onchange="toggleQA('q-21', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20. Springer 合資：</strong>Elmet 預計 <span class='num'>70%</span>、約 7,500 萬（出處：投資人簡報，8-K 2026-10-02 附件）；正式合約預計 2026/9/11 起 12 個月內完成，還沒認列負債（出處：10-Q 附註 20）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-22">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-22" onchange="toggleQA('q-22', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>23. 兩個重大缺失（EMP 職務沒分開、資訊系統控管）的改善進度（出處：</strong>10-Q Item 4，2026-11-09）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-23">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-23" onchange="toggleQA('q-23', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>30. ELMT 鎢鉬材料部門和廈門鎢業鎢鉬業務毛利率差距：</strong>2025 年 <span class='num'>18.3%</span> 對 <span class='num'>28.38%</span>（出處：424B4、廈門鎢業 2025 年報 2026-04-24）；ELMT 前九個月 <span class='num'>26.8%</span> 對廈鎢上半年約 <span class='num'>36.8%</span>（自算：1－102.10÷161.51，出處：廈鎢半年報 2026-08-21）。要查 ELMT 原料自製（Coldwater 鎢粉 2027 年第一季、Tungsten West 包銷）後能縮小多少。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-24">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-24" onchange="toggleQA('q-24', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>31. 鎢價回頭的速度參考：</strong>廈鎢鎢鉬業務利潤總額占營收第一季 <span class='num'>24.1%</span>、第二季 <span class='num'>17.4%</span>、第三季 <span class='num'>13.3%</span>（自算：17.63÷73.21、15.33÷88.30、10.86÷81.56；出處：廈鎢第一季、半年、第三季報告），前九個月資產減值損失 <span class='num'>15.80 億</span>（去年同期 <span class='num'>1.13 億</span>，出處：第三季報告 2026-10-27）。ELMT 售價最長落後鎢價 9 個月（出處：第三季法說會 2026-11-09）。要看西方 APT 價格回落時，ELMT 毛利率和存貨跌價的實際反應。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-25">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-25" onchange="toggleQA('q-25', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>34. 第三季存貨跌價提列 237 萬、占營收 <span class='num'>3.0%</span>，原因沒說：</strong>前九個月 240.4 萬、上半年只有 3.3 萬（出處：10-Q 現金流量表 2026-11-09 與 2026-08-13；自算 2,404－33＝2,371、2,371÷79,560）；存貨準備 620 萬→840 萬（出處：10-Q 存貨附註）。法說會沒人問（出處：第三季法說會逐字稿，Motley Fool 2026-11-10）。公司說明是哪些料、是不是鎢價回落開始反映，才算解決；第四季提列再變大要當鎢價退潮的訊號。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-26">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-26" onchange="toggleQA('q-26', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>35. 稅率 <span class='num'>39.9%</span> 會不會回到正常：</strong>聯邦 <span class='num'>21%</span>＋州 <span class='num'>1.2%</span>＝<span class='num'>22.2%</span>，高管薪酬超過抵稅上限加 <span class='num'>11.5 個百分點</span>、股票獎酬加 <span class='num'>5.7 個百分點</span>（出處：10-Q 所得稅附註稅率調節表，2026-11-09）；這季多繳約 244 萬、每股 0.076（自算：(<span class='num'>39.9%</span><span class='num'>－22.2%</span>)×13,795、2,442÷32,300,797）。第四階段要決定用幾 % 的稅率算常態獲利；調整後獲利隱含約 <span class='num'>26%</span>（自算：見第三階段出處第 3 題）。（第四階段 2026-11-24：扣股票獎酬的敏感度用法定 <span class='num'>22.2%</span>；主算用分析師共識，不自己算常態稅率。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-27">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-27" onchange="toggleQA('q-27', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>36. 分析師預估第四季營收約 7,002 萬、比第三季少 <span class='num'>12%</span> 的理由（自算：</strong>全年共識 271.99－前九個月 201.968；出處 StockAnalysis 2026-11-16 版本、10-Q）；BusinessQuant 第四季共識 7,203 萬（讀取 2026-11-24）。查過 StockAnalysis、MarketBeat、TheFly 標題，沒有公開報告內容。第四季財報出來對照才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-28">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-28" onchange="toggleQA('q-28', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>41. 沒有自家歷年倍數：</strong>ELMT 2026/4 上市，StockAnalysis Ratios 頁只有 Current 欄、沒有年底預估本益比（讀取 2026-11-24）。第四階段暫借 Materion 2021～2025 年底預估本益比中位數 <span class='num'>20.07 倍</span>（出處：StockAnalysis MTRN Ratios 頁，讀取 2026-11-24），再因 2027 年獲利預估 <span class='num'>－12.2%</span> 壓到 <span class='num'>18 倍</span>（自算：(20.07＋(16.40＋16.88)÷2)÷2＝18.36，取 18）。ELMT 有兩個完整年底的預估本益比（2026、2027 年底）後，改用自己的中位數才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-29">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-29" onchange="toggleQA('q-29', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>44. 2027 年逐季共識：</strong>BusinessQuant 2027 年逐季合計 0.57，低於 StockAnalysis 最低 0.67（自算：0.98×(1－<span class='num'>31.6%</span>)），像財報前沒更新（出處：BusinessQuant ELMT Estimates、StockAnalysis Forecast，讀取 2026-11-24）；Finabase 回 403、GNG Research 回 404。分母用全年 0.86 乘 <span class='num'>77.55%</span> 推（自算：0.76÷0.98）。找到財報後更新的逐季共識才算解決。（2026-12-15 重算：BusinessQuant 回 404；2027 年第一季改用 Yahoo 0.14（2 家），其餘照 2026 年第二到四季比重拆，出處見重算合理價附錄。）<div class='qa-note'>【丙】公司大概不會揭露，不主動查</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-30">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-30" onchange="toggleQA('q-30', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>4. 2023 年以前的財務數字和 2015 年谷底時的營收、毛利率：</strong>424B4 只有 2024、2025 年兩年查核數字（出處：424B4，2026-04-23）。找到前公司 Elmet Technologies Inc. 的歷史數字才算解決；景氣循環的壞情況目前只能用 APT 價格（2025 年 1 月 335 到 <span class='num'>345 美元</span>、2026/4/9 平均 <span class='num'>3,185 美元</span>，出處：Nami）當替代。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-31">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-31" onchange="toggleQA('q-31', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>16. 鎢鉬市占率：</strong>424B4、第三季法說會、網路都查不到。找到第三方產業報告才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-32">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-32" onchange="toggleQA('q-32', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21. 內部人質押：</strong>424B4、10-Q 都沒寫；公司還沒發過年度委託書。發委託書後查。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-33">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-33" onchange="toggleQA('q-33', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>22. 接班計畫：</strong>424B4、10-Q、網路都沒有。Anania 70 歲（出處：424B4）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-34">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-34" onchange="toggleQA('q-34', this.checked)" />
+                <span class="qa-text">25. 11/20 鎢礦股一起跌（ELMT <span class='num'>－8.10%</span>、Guardian Metal <span class='num'>－11.63%</span>）的共同原因：查過 Fastmarkets、鎢礦股新聞和 SEC 申報都沒找到（出處：StockAnalysis、各報價網站，2026-11-20）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-35">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-35" onchange="toggleQA('q-35', this.checked)" />
+                <span class="qa-text">27. 董事 Kimberly Anania 的 KMA HR Consulting 顧問費每年多少（出處：424B4 關係人交易段，2026-04-23，第一階段沒抄金額）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-36">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-36" onchange="toggleQA('q-36', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>28. Plansee 集團合併獲利、毛利率和自由現金流：</strong>財報新聞稿只給營收 <span class='num'>23.5 億</span>歐元、資本支出 <span class='num'>1.45 億</span>、研發 9,500 萬、自有資本率 <span class='num'>60%</span>（出處：Plansee 財報新聞稿，2026-07-07）；可比的只有單一公司 Plansee SE 的營業利益 6,300 萬、營收 <span class='num'>5.601 億</span>（自算：<span class='num'>11.2%</span>，出處：Plansee SE 營業報告，2026-07-13）。集團合併報表查過 evi.gv.at、firmenatlas（404）、firmenmonitor（要登入）都拿不到。拿到 Plansee Holding 集團合併報表（Konzernabschluss）才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-37">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-37" onchange="toggleQA('q-37', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>33. 廈門鎢業進入美國市場的程度：</strong>上半年境外收入 <span class='num'>62.22 億</span>、占 <span class='num'>17.8%</span>（出處：廈鎢半年報 2026-08-21；自算 62.22÷350.14），沒有拆到美國。上海有色網 2026-06-25 估計對美直接出口硬質合金與鎢粉接近零。查到廈鎢對美銷售金額才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-38">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-38" onchange="toggleQA('q-38', this.checked)" />
+                <span class="qa-text">39. 11/10 財報隔天 ELMT 跌 <span class='num'>11.87%</span>，比 Almonty 的 <span class='num'>－7.24%</span> 多跌 <span class='num'>4.63 個百分點</span>（自算 11.87－7.24），原因查不到：查過 MarketBeat、Markets Daily、Earnings Whispers（Finviz 轉載）、SEC EDGAR、StockAnalysis（2026-11-10 到 11-24）。看到券商報告或媒體歸因才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【已結】 <span class="count-chip">15 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-39">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-39" onchange="toggleQA('q-39', this.checked)" />
+                <span class="qa-text">9. 戰爭部 <span class='num'>0.01 美元</span>權證行使時，會減少特別股清算優先權（約內含價值的 <span class='num'>45%</span> 到 <span class='num'>65%</span>）（出處：10-Q 附註，2026-11-09）。要算清楚對普通股股東的實際淨稀釋。（已查 2026-12-15 Gemini 回饋：10-Q 特別股附註 Shared Upside Penny Warrant Recognition Mechanism，行使時照 30 日均價下權證內含價值扣 <span class='num'>45%</span> 到 <span class='num'>65%</span> 特別股清算優先權；現價 17.26 時內含價值 97.95 百萬，扣 44.08 到 63.67 百萬；稀釋企業價值 731.8 到 751.4 百萬，自算見重算合理價附錄。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-40">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-40" onchange="toggleQA('q-40', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>10. 戰爭部可贖回特別股：</strong>買回價值 <span class='num'>2.0055 億</span>、帳面 <span class='num'>1.2038 億</span>、<span class='num'>5.5%</span> 實物股息複利、10 年或違約可要求買回（出處：10-Q，2026-11-09）。第四階段算市值和企業價值時，要決定當債還是當權益；每年約 1,100 萬（自算：200.551×<span class='num'>5.5%</span>）。（第四階段 2026-11-24：企業價值把特別股買回價值 200.551 百萬整筆當借款；調整後每股盈餘已扣股息，出處：第三季財報新聞稿調節表。）（已查 2026-11-24 第四階段當借款；2026-12-15 重算：12/14 再發 250,000 股，買回價值約 450.551 百萬，企業價值照舊整筆當借款，出處：8-K 2026-12-14。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-41">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-41" onchange="toggleQA('q-41', this.checked)" />
+                <span class="qa-text">19. Wells Fargo 額度重談結果；目前可用 1,810 萬、循環額度 2,738 萬利率 <span class='num'>7.75%</span>、2028/11/6 到期（出處：10-Q，2026-11-09）。（移追蹤清單第 7 件（疑問檔整理 2026-12-15））</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-42">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-42" onchange="toggleQA('q-42', this.checked)" />
+                <span class="qa-text">24. 新國會（2027/1/3 就任）對政府入股的調查、參議院軍事委員會國防法草案限制（上限 <span class='num'>5 億</span>、<span class='num'>40%</span>、不能拿董事席）最後版本，以及會不會影響戰爭部另外 <span class='num'>2.5 億</span>（出處：S&amp;P Global 2026-09-22；參議院軍事委員會草案報導）。（移追蹤清單第 8 件（疑問檔整理 2026-12-15））</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-43">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-43" onchange="toggleQA('q-43', this.checked)" />
+                <span class="qa-text">26. Scott Knoll Form 144 申報要賣 <span class='num'>50 萬股</span>、約 <span class='num'>896 萬美元</span>（出處：SEC Form 144，2026-11-20）。之後 Form 4 看有沒有真的賣、賣價多少。（移追蹤清單第 4 件；已查 2026-12-15：Form 4 2026-12-14 顯示 11/20 起合計賣滿 <span class='num'>50 萬股</span>，現持 1,087,307 股）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-44">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-44" onchange="toggleQA('q-44', this.checked)" />
+                <span class="qa-text">29. Plansee 與 Manhattan Five 美國戰略氧化鎢儲備合資有沒有拿到政府合約、金額多少；Towanda 氧化鎢產能擴到約 12,000 噸／年（出處：Plansee 新聞稿 2026-05-04）。到 2026-11-24 查新聞稿與網路新聞都沒看到政府合約。看到戰爭部、能源部或 DLA 公告才算解決；要比較和 ELMT 的 DLA 合約（最高 <span class='num'>20 億</span>）是不是搶同一筆錢。（移追蹤清單第 1 件（疑問檔整理 2026-12-15））</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-45">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-45" onchange="toggleQA('q-45', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>32. 中外鎢價差：</strong>鹿特丹 APT 9 月平均每公斤 <span class='num'>290.06 美元</span>、中國 <span class='num'>86.02 美元</span>（出處：MetalMiner，Canadian Mining Journal 2026-11-04；自算 <span class='num'>3.4 倍</span>）；歐洲 APT 11/20 每單位 2,400 到 <span class='num'>2,900 美元</span>（出處：中國鎢業協會網站 2026-11-20）。中國放寬鎢出口許可或價差收窄時，要查 ELMT 訂單和售價的變化。（移追蹤清單第 2 件（疑問檔整理 2026-12-15））</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-46">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-46" onchange="toggleQA('q-46', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>38. 調整後每股盈餘算法第三季起改了：</strong>不含投資評價利益，上半年有 330 萬評價利益沒排除（出處：第三季法說會財務長發言、10-Q MD&amp;A）；第一、二季調整後每股盈餘 0.23、0.18（出處：BusinessQuant、第二季財報新聞稿）。第四階段用近十二個月或全年調整後每股盈餘時，要把前兩季改成同一把尺。（第四階段 2026-11-24：分母用未來十二個月共識，不用近十二個月調整後每股盈餘；近十二個月 0.89 只當參考，出處：第三季財報新聞稿。）（已查 2026-11-24：第三季起新口徑，第一、二季只當比重近似；重算合理價 2026-12-15 照舊，出處：第三季財報新聞稿。）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-47">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-47" onchange="toggleQA('q-47', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>40. 第三季存貨又多壓 5,275 萬、單季自由現金流 －5,484 萬（出處：</strong>10-Q 現金流量表 2026-11-09；自算見第三階段出處第 3 題），接第 17 題：要看第四季存貨是開始下降（鎢價落後效果走完），還是繼續往上堆。（併入第 17 題（同一件事））</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-48">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-48" onchange="toggleQA('q-48', this.checked)" />
+                <span class="qa-text">45. 國防授權法第 1051 條（每家最多 <span class='num'>5 億</span>、最多 <span class='num'>40%</span> 股權、不得拿董事席）會不會回頭適用 ELMT 已簽的戰爭部投資與一席董事（出處：Cato Institute、Strategic MI、Traverse Intel 報導，讀取 2026-11-24；第一階段出處），12 月最後版本出來才算解決。也要看會不會影響剩下 <span class='num'>2.5 億</span>的提領。（移追蹤清單第 8 件（疑問檔整理 2026-12-15））</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-49">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-49" onchange="toggleQA('q-49', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>46. Osram 德國廠的營收、價格與合併後倍數：</strong>被併廠營收沒揭露，價格公式從負 1,800 萬歐元起算（出處：8-K 2026-09-08、第三季 10-Q）。交割（預計 2027 年第一季）後的 8-K 或 10-K 揭露營收與承接的退休金負債，才算解決。（併入第 7 題（同一件事），交割時間見追蹤清單第 5 件）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-50">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-50" onchange="toggleQA('q-50', this.checked)" />
+                <span class="qa-text">47. 第三季存貨跌價提列 237 萬（上半年 3.3 萬）是哪些存貨、會不會續增：自算 2,404－33＝2,371 千美元（出處：第三季 10-Q 與第二季 10-Q 現金流量表）；存貨準備 620 萬到 840 萬（出處：第三季 10-Q 存貨附註）。查到第四季提列金額和公司說明才算解決。（併入第 34 題（同一件事））</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-51">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-51" onchange="toggleQA('q-51', this.checked)" />
+                <span class="qa-text">48. Knoll 財報後其他賣出 397,078 股、約 <span class='num'>764 萬美元</span>、約持股 <span class='num'>25%</span>，沒勾 10b5-1（出處：Form 4 2026-11-24、11-27、12-02、12-04、12-08）；Form 144 預告 <span class='num'>50 萬股</span>（2026-11-20），還剩約 <span class='num'>10.3 萬股</span>（自算 500,000－397,078）。查到他賣完或公司說明原因才算解決。（移追蹤清單第 4 件；已查 2026-12-15：12/10 再賣 30,000 股，合計 500,000 股賣完（出處：Form 4 2026-12-14））</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-52">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-52" onchange="toggleQA('q-52', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>49. 12 月鎢價回升對第四季、2027 年上半年毛利率：</strong>歐洲 APT 11/24 約 2,650、12/3 鹿特丹 2,800～<span class='num'>3,000 美元</span>／MTU（出處：Reuters／Argus 2026-11-24、SMM 2026-12-03）；公司說最長 9 個月反映（出處：第三季法說會）。第四季財報的毛利率與公司說法出來才算解決。（併入第 1 題（同一件事））</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-53">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-53" onchange="toggleQA('q-53', this.checked)" />
+                <span class="qa-text">50. 國防授權法妥協版第 906 條（2027 年經費用在經濟防衛協調單位前，要證明國防部在被投資公司沒有、也無權持有有表決權董事席）會不會逼戰爭部放棄在 ELMT 的獨立董事選任權或 <span class='num'>19.9%</span> 表決權（出處：H.R. 11244 原文第 906(b)(3) 條，govinfo，讀取 2026-12-09；ELMT 特別股條款：第三季 10-Q）。查到法案通過版本和公司或國防部說法才算解決。（移追蹤清單第 8 件（疑問檔整理 2026-12-15））</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">開頭總評</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、財報被淡化的風險與截至研究日的新事件…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a><a class="toc-link" href="#stress-sec-6" data-target="stress-sec-6">程式驗算紀錄</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ ELMT（The Elmet Group）下單前反方壓力測試報告（務實風控閘門）</h1>
+          <div class="source-chip">來源：ELMT_反方壓力測試_2026-12-15(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（4 條）</summary>
+          <ul><li>壓測日期：2026-12-15（台灣時間）</li><li>股價基準：17.26 美元（美東 2026-12-14 收盤，較 10/29 收盤高點 24.08 美元已回檔 28.3%）</li><li>空窗期核對：原報告（2026-12-15 重算合理價）同日產出，股價基準一致，無空窗期偏離。</li><li>對照原報告：ELMT_快速看懂合理價_2026-12-15.txt、ELMT_快速看懂_重算合理價_2026-12-15.txt</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜開頭總評</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告嚴格度評價：</strong>Claude 2026-12-15 重算版本本身已經相當嚴格，不該為了演黑臉再無條件砍倍數。它把美國戰爭部（原美國國防部）12/14 提前撥足的 <span class='num'>2.5 億美元</span>特別股股息（每年 <span class='num'>5.5%</span> 利滾利）全額從未來四季獲利分母扣掉，又對參照公司 Materion（美國特殊金屬材料廠）的歷史中位數 <span class='num'>20.07 倍</span>主動打折到 <span class='num'>18 倍</span>，得出中樞 <span class='num'>9.31 美元</span>。</li>
+<li><strong class='leadin'>雙向校準（既抓新坑、也不重複打折）：</strong>直翻 10-Q 季報、8-K 公告與法說會逐字稿後，確實抓到三個原報告沒算進主算的硬傷——第四季起稀釋股數將直接跳增 <span class='num'>13.9%</span>、第三季調整後獲利靠「<span class='num'>140.3%</span> 稅務魔術」硬灌近兩成水分、以及德國 OSRAM 廠交割日必須按市價接盤高價鎢鉬存貨的陷阱。但公道來說，原報告把 <span class='num'>2.5 億美元</span>閒置現金的利息算成零，也略偏嚴格；若把「一半閒置現金生息」與「全季稀釋股數」同時校準進去，壓測合理中樞為 <span class='num'>10.74 美元</span>（仍維持 <span class='num'>18 倍</span>，不重複殺倍數）。</li>
+<li><strong class='leadin'>利空消化與賠率判斷：</strong>股價雖已從高點 <span class='num'>24.08 美元</span>回檔 <span class='num'>28.3%</span>，但這只消化了部分鎢價見頂與高管賣股的擔憂，完全還沒反映「2027 年獲利空窗期＋每年 <span class='num'>2,475 萬美元</span>起複利特別股股息」的雙重擠壓。現價 <span class='num'>17.26 美元</span>比壓測中樞 <span class='num'>10.74 美元</span>仍高出 <span class='num'>60.7%</span>，連中度反轉都會跌掉一半，上方空間卻被沉重股息與新產能要等 2028 下半年封死。</li>
+<li><strong class='leadin'>操作態度：</strong>直接略過（現價已落在過熱出場區上緣，不追高、不急著接刀，等股價真正回落至 8.50～<span class='num'>9.80 美元</span>基本面試單區，或等 2027 年初財報證明獲利大超預期再重估）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1. 中樞倍數與同業定錨反查：</strong>沿用原中樞 <span class='num'>18 倍</span></h3>
+<ul class='main-list detail-block'>
+<li>ELMT 2026 年 4 月才上市，沒有自家歷史倍數，原報告借用美國特殊金屬材料廠 Materion（MTRN）2021～2025 年底預估本益比中位數 <span class='num'>20.07 倍</span>，並因 ELMT 2027 年共識獲利預估年減 <span class='num'>12.2%</span>，向下折價至 <span class='num'>18 倍</span>。</li>
+<li><strong class='leadin'>同業定錨反查確認沒有失真：</strong>Materion 2026 年受惠半導體與國防需求雙引擎，全年調整後每股盈餘指引大增約 <span class='num'>33%</span>，目前正處高景氣階段，並沒有因擴產燒錢或財報踩雷導致歷史倍數扭曲。拿它低檔年與中位數折衷出的 <span class='num'>18 倍</span>來定錨「剛過鎢價高峰、明年獲利下滑」的 ELMT，已經很公道，壓測直接沿用 <span class='num'>18 倍</span>，不額外砍倍數。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 分母雙向校準：</strong>從 <span class='num'>0.5172 美元</span>微調至 <span class='num'>0.5967 美元</span>（中樞 <span class='num'>10.74 美元</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告主算分母 <span class='num'>0.5172 美元</span>有兩處方向相反的誤差：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>偏鬆處：</strong>第三季稀釋加權股數 <span class='num'>3,230.1 萬股</span>，只算了 <span class='num'>18 天</span>的戰爭部 <span class='num'>0.001 美元</span>超低價認股權證（加權僅 <span class='num'>118.5 萬股</span>）；從 2026 年第四季起，這批 <span class='num'>567.6 萬股</span>會整季計入基本股數，稀釋股數直接跳到 <span class='num'>3,679.1 萬股</span>（多 <span class='num'>13.9%</span>），且現價 <span class='num'>17.26 美元</span>已超過另一批 <span class='num'>189.2 萬股</span>權證的 <span class='num'>15.92 美元</span>履約價，還會再多出約 <span class='num'>14.7 萬股</span>稀釋。</li>
+<li><strong class='leadin'>偏嚴處：</strong>12/14 入帳的 <span class='num'>2.5 億美元</span>現金要到 2028 下半年才全面投產，未來四季閒置期間不可能一毛利息都沒有。若保守假設平均有一半資金（<span class='num'>50%</span>）放在年息 <span class='num'>4.26%</span> 的美國國庫券，稅後可為未來四季貢獻約 <span class='num'>331 萬美元</span>（每股約 <span class='num'>0.090 美元</span>）。</li>
+</ul>
+<li>程式將「分析師是否已用新股數」的兩種情況（<span class='num'>0.5441 美元</span>與 <span class='num'>0.6494 美元</span>）取中點，得出壓測校準分母為 <span class='num'>0.5967 美元</span>，對應 <span class='num'>18 倍</span>合理中樞為 <span class='num'>10.74 美元</span>（<span class='num'>15 倍</span>為 <span class='num'>8.95 美元</span>、<span class='num'>21 倍</span>為 <span class='num'>12.53 美元</span>）。</li>
+</ul>
+<h3 class='st-subhead'>3. 假設分母還沒被砍、光是市場不買單殺倍數的跌幅</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>用原報告分母 <span class='num'>0.5172 美元</span>算（現價 <span class='num'>33.4 倍</span>）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>殺回 <span class='num'>21 倍</span>（過熱線）：</strong><span class='num'>10.86 美元</span>（跌幅 <span class='num'>-37.1%</span>）</li>
+<li><strong class='leadin'>殺回 <span class='num'>18 倍</span>（合理中樞）：</strong><span class='num'>9.31 美元</span>（跌幅 <span class='num'>-46.1%</span>）</li>
+<li><strong class='leadin'>殺回 <span class='num'>15 倍</span>（便宜線）：</strong><span class='num'>7.76 美元</span>（跌幅 <span class='num'>-55.1%</span>）</li>
+</ul>
+<li><strong class='leadin'>用壓測校準分母 <span class='num'>0.5967 美元</span>算（現價 <span class='num'>28.9 倍</span>）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>殺回 <span class='num'>21 倍</span>：</strong><span class='num'>12.53 美元</span>（跌幅 <span class='num'>-27.4%</span>）</li>
+<li><strong class='leadin'>殺回 <span class='num'>18 倍</span>（壓測中樞）：</strong><span class='num'>10.74 美元</span>（跌幅 <span class='num'>-37.8%</span>）</li>
+<li><strong class='leadin'>殺回 <span class='num'>15 倍</span>（循環低檔）：</strong><span class='num'>8.95 美元</span>（跌幅 <span class='num'>-48.1%</span>）</li>
+<li><strong class='leadin'>殺回 <span class='num'>13 倍</span>（景氣退潮折價）：</strong><span class='num'>7.76 美元</span>（跌幅 <span class='num'>-55.1%</span>）</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、財報被淡化的風險與截至研究日的新事件（附分級）</h2>
+              <h3 class='st-subhead'>1. <span class='badge tone-red'>未爆新地雷</span> 德國 OSRAM 廠收購暗藏「高點存貨計價陷阱」，恐從倒貼變高價接盤</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>原本看起來像賣方倒貼 1,800 萬歐元送你一座廠，但合約規定滿倉庫的鎢鉬存貨要按交割日市價現金買單，鎢價高檔交割反而會大失血。</div></div>
+<ul class='main-list detail-block'>
+<li>10-Q 風險因素自爆，OSRAM 德國廠交割價至今根本算不出來，因為廠裡有大量仲鎢酸銨（APT，鎢的中間原料）、鉬粉、在製品與成品，交割時全部照當時市價算進營運資金，超過 387.5 萬歐元的部分全由 ELMT 補現金。</li>
+<li>12 月歐洲 APT 報價又反彈回每單位 2,800～<span class='num'>3,000 美元</span>（逼近歷史高峰 <span class='num'>3,185 美元</span>），若 2027 年第一季交割時鎢價還在天價，ELMT 將被迫在最高點花大筆現金吃下滿倉高價存貨。</li>
+<li>若價格飆到不划算想反悔放棄，10-Q 明確寫出公司可能要付違約金給 OSRAM；硬吞下去則除了背上虧損廠（第三年現金流才轉正）、德國工會與退休金負債，之後鎢價一回落還會立刻吞存貨跌價虧損。</li>
+</ul>
+<div class='st-source'>出處：ELMT_2026-11-09_10-Q.pdf p19、p155；ELMT_2026-09-08_8-K簽約收購Osram德國廠.pdf p9</div>
+<h3 class='st-subhead'>2. <span class='badge tone-red'>未爆新地雷</span> 特別股帳面折價高達 <span class='num'>8,030 萬美元</span>，未來十年強制增值費用將越滾越大</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>戰爭部的 <span class='num'>4.5 億美元</span>特別股不只每年吃掉 <span class='num'>5.5%</span> 複利股息，還有龐大的「折價攤提」會逐年擴大扣掉普通股股東的每股盈餘。</div></div>
+<ul class='main-list detail-block'>
+<li>第一批 <span class='num'>2 億美元</span>特別股因為附帶了價值 <span class='num'>1.432 億美元</span>的認股權證，扣除發行費後，特別股在帳上只記了 <span class='num'>1.197 億美元</span>，但十年後（2036 年）戰爭部有權要求按全額本金加複利股息買回。</li>
+<li>這中間高達 <span class='num'>8,030 萬美元</span>的帳面差額，公司必須用有效利率法在十年內逐季攤提成「特別股增值費用」，直接從歸屬普通股的淨利裡扣掉（第三季只扣 <span class='num'>8.3 萬美元</span>是因為只過了 <span class='num'>18 天</span>）。</li>
+<li>12/14 新撥的 <span class='num'>2.5 億美元</span>原本對應權益減項 <span class='num'>7,180 萬美元</span>的提領權，未來交割入帳後還會帶來新一波增值攤提，公司至今未揭露每季會多扣多少，這顆定時炸彈 2026 年報才會完全曝光。</li>
+</ul>
+<div class='st-source'>出處：ELMT_2026-11-09_10-Q.pdf p60、p62、p70</div>
+<h3 class='st-subhead'>3. <span class='badge tone-amber'>已知硬傷／已部分反映</span> 戰爭部握有「<span class='num'>100%</span> 產能緊急徵用權」與股東分紅否決權，加上政治變數</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>拿了美國政府的 <span class='num'>4.5 億美元</span>，公司本質上已經變成半國營的國防優先工廠，普通股股東排在國家利益後面。</div></div>
+<ul class='main-list detail-block'>
+<li>投資人權利協議明文規定，專案擴建產能必須優先賣給戰爭部（獨家議價權），其次才輪到美國軍工大廠與盟國；一旦官方認定有國防或軍事緊急需求，可隨時發通知徵用專案 <span class='num'>100%</span> 產能與庫存。</li>
+<li>只要戰爭部維持最低持股，未經其書面同意，ELMT 不能發普通股股利、不能買回庫藏股、也不能發行同等級或更優先的證券。</li>
+<li>戰爭部 12/14 突然豁免原訂條件提前撥足 <span class='num'>2.5 億美元</span>，時機點緊貼 2027 年 1 月 3 日民主黨掌控的新國會就任前，雖然先鎖定資金，但也讓國防授權法限制政府入股與董事席次（眾院版第 906 條）的政治調查風險更受矚目。</li>
+</ul>
+<div class='st-source'>出處：ELMT_2026-09-14_8-K戰爭部投資4.5億.pdf p7、p8；ELMT_2026-12-14_8-K戰爭部撥足2.5億.pdf p2</div>
+<h3 class='st-subhead'>4. <span class='badge tone-amber'>已知硬傷／已部分反映</span> 執行副總無計畫賣光 <span class='num'>50 萬股</span>，加上高層內控兩大重大缺失與常青樹稀釋水龍頭</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>最懂工廠出貨狀況的內部人趁高點直接套現，同時公司帳務內控還沒修好，明年起每年還有 <span class='num'>3%</span> 員工股權自動增發上限。</div></div>
+<ul class='main-list detail-block'>
+<li>執行副總兼董事 Scott Knoll 在 11/20～12/10 之間未採用預先排程賣股計畫，直接在市場賣滿 <span class='num'>50 萬股</span>（約他持股的三分之一，賣出均價約 17.8～<span class='num'>19.9 美元</span>），另一位主管 Chandler 也在 12/10 預告賣 <span class='num'>2 萬股</span>。</li>
+<li>公司 10/2 止仍存在兩項會計師認定的內控重大缺失（微波部門缺乏職務分工、資訊系統一般控管不足），且第三季內控改善進度「沒有實質變化」，卻同時在一年內推進擴廠、買德國廠、入股三家礦商與成立貿易新部門。</li>
+<li><strong class='leadin'>2026 年員工股權激勵計畫暗藏「常青樹自動增發條款」：</strong>2027 年起至 2036 年，每年 1 月 1 日自動增加前年底流通股的 <span class='num'>3%</span> 作為發股池，加上發給 Blue Moon 的 <span class='num'>116.7 萬股</span>權證享有「賺錢一起分、賠錢不用扛」的參與分配權，普通股稀釋壓力長期存在。</li>
+</ul>
+<div class='st-source'>出處：ELMT_2026-11-09_10-Q.pdf p63、p66、p69、p154</div>
+<h3 class='st-subhead'><strong class='leadin'>【公道話：</strong>被市場忽略的硬底氣】</h3>
+<h3 class='st-subhead'>1. 戰爭部權證內建「共享上漲抵減條款」，不會讓股東被雙重剝皮</h3>
+<ul class='main-list detail-block'>
+<li>市場常把「<span class='num'>567.6 萬股</span>幾乎免費的認股權證」和「<span class='num'>4.5 億美元</span>特別股負債」同時算進最壞負擔，其實附註明寫：只要戰爭部行使這批權證，公司欠戰爭部的特別股買回金額就會按股價漲幅扣減權證內含價值的 <span class='num'>45%</span>～<span class='num'>65%</span>。</li>
+<li>用現價 <span class='num'>17.26 美元</span>驗算，這批權證內含價值 <span class='num'>9,795 萬美元</span>，行使時可直接幫 ELMT 消滅 4,408 萬～<span class='num'>6,367 萬美元</span>的特別股負債，實質大幅減輕雙重稀釋傷害。</li>
+</ul>
+<div class='st-source'>出處：ELMT_2026-11-09_10-Q.pdf p60</div>
+<h3 class='st-subhead'>2. 12/14 提前拿滿 <span class='num'>2.5 億美元</span>，徹底解除短期資金斷鏈與低價增資危機</h3>
+<ul class='main-list detail-block'>
+<li>第三季單季燒掉 <span class='num'>5,484 萬美元</span>自由現金流，原本帳上可用現金加銀行額度剩不到 <span class='num'>1 億美元</span>，照這速度撐不到兩季。如今 <span class='num'>2.5 億美元</span>提前落袋，現金加額度暴增到 <span class='num'>3.49 億美元</span>，短期內不會因為周轉不靈被迫低價增資。</li>
+</ul>
+<div class='st-source'>出處：ELMT_2026-12-14_8-K戰爭部撥足2.5億.pdf p2；ELMT_2026-11-09_10-Q.pdf p15</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'>1. Non-GAAP 調整後獲利靠「<span class='num'>140.3%</span> 稅務魔術」硬灌近兩成（結構性警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>第三季調整後每股盈餘 <span class='num'>0.35 美元</span>之所以大超預期，有近兩成是靠會計稅率魔術洗出來的，不是本業多賺的。</div></div>
+<ul class='main-list detail-block'>
+<li>第三季稅前調整項目（加回股票報酬 207.4 萬、交易費 92.8 萬，扣掉投資評價利益 141.8 萬）合計只多加了 <span class='num'>158.4 萬美元</span>；按正常 <span class='num'>22.2%</span> 稅率，稅務調整本來應該要「扣掉 <span class='num'>35.2 萬美元</span>」才合理。</li>
+<li>但公司財報新聞稿的稅務調整行竟然是「正 <span class='num'>222.3 萬美元</span>」（等於對調整項套用高達 <span class='num'>140.3%</span> 的有效稅率），單靠這一行就硬幫調整後淨利多灌了 <span class='num'>222.3 萬美元</span>（占單季調整後淨利 <span class='num'>19.5%</span>，每股多出 <span class='num'>0.069 美元</span>；對比正常稅率落差更高達 <span class='num'>0.080 美元</span>）。</li>
+<li>原因在於公司把「高管年薪超過 <span class='num'>100 萬美元</span>依法永遠不能抵稅（稅法第 162(m) 條，本季多繳 <span class='num'>158 萬美元</span>）」和股票報酬稅盾落差全部當成非經常性項目洗掉。只要公司維持上市後的高管薪酬結構，這筆高稅率就是常態成本。換算近四季實際帳面（GAAP）每股盈餘僅 <span class='num'>0.17 美元</span>，現價真實帳面本益比高達 <span class='num'>101.5 倍</span>。</li>
+</ul>
+<div class='st-source'>出處：ELMT_2026-11-09_Q3財報新聞稿EX99.1.pdf p16、p17；ELMT_2026-11-09_10-Q.pdf p76</div>
+<h3 class='st-subhead'><strong class='leadin'>2. 現金稅與帳面稅落差：</strong>未來幾季將面臨數百萬美元現金補稅（短期現金流警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳上第三季提了 <span class='num'>635 萬美元</span>當期應繳所得稅，但前九個月實際付出去的現金稅只有 <span class='num'>133 萬美元</span>，這筆稅帳很快要掏真金白銀出來補繳。</div></div>
+<ul class='main-list detail-block'>
+<li>公司 2026 年初上市重組前是不繳企業所得稅的穿透實體，轉成一般公司後，第三季單季當期應繳聯邦與州稅高達 <span class='num'>635.2 萬美元</span>，但前九個月現金流量表實付所得稅僅 <span class='num'>133.0 萬美元</span>（第三季僅付 <span class='num'>63 萬美元</span>），代表第四季至 2027 年初報稅季會有額外數百萬美元現金流出。</li>
+</ul>
+<div class='st-source'>出處：ELMT_2026-11-09_10-Q.pdf p15、p74</div>
+<h3 class='st-subhead'>3. 自由現金流大失血與營運資金墊水（成長與漲價混雜的過渡現象，但須防反噬）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>今年前九個月自由現金流慘賠 <span class='num'>6,556 萬美元</span>，若拿掉客戶預付款與延後付款的撐腰，實際本業現金失血超過 <span class='num'>8,393 萬美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月營業現金流負 <span class='num'>6,072.7 萬美元</span>，扣除已減去政府補助的資本支出 <span class='num'>482.9 萬美元</span>，自由現金流為負 <span class='num'>6,555.6 萬美元</span>；若再扣掉非現金股票報酬 <span class='num'>1,280.9 萬美元</span>，達負 <span class='num'>7,836.5 萬美元</span>；若扣掉融資活動中幫員工代繳股票稅的 <span class='num'>437.1 萬美元</span>，則為負 <span class='num'>6,992.7 萬美元</span>。</li>
+<li>這段期間營業現金流還靠「客戶預付遞延收入＋1,077.8 萬、應計費用＋771.0 萬、應付帳款＋471.2 萬」合計 <span class='num'>2,320 萬美元</span>硬撐，否則失血高達負 <span class='num'>8,392.7 萬美元</span>。</li>
+<li><strong class='leadin'>客觀分類：</strong>這筆失血有 <span class='num'>8,551.1 萬美元</span>是壓在存貨（公司稱 <span class='num'>85%</span> 是鎢價大漲所致），屬於原料暴漲與接單擴張期的過渡現象，不等於公司生意垮掉；但高價存貨一旦碰上鎢價反轉，就會從「過渡墊款」立刻變成「跌價虧損」。</li>
+</ul>
+<div class='st-source'>出處：ELMT_2026-11-09_10-Q.pdf p14、p15</div>
+<h3 class='st-subhead'>4. 新增營收邊際毛利率高達 <span class='num'>48.4%</span>，反證獲利高度依賴鎢價紅利（景氣循環警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>第三季多賣出來的每一塊錢營收竟然賺進將近五毛錢毛利，這絕不是一般金屬加工廠的常態，證明高毛利大半是「低價庫存照高價賣」送的暴利。</div></div>
+<ul class='main-list detail-block'>
+<li>第三季營收比去年同期增加 <span class='num'>2,843.6 萬美元</span>，毛利同步暴增 <span class='num'>1,377.3 萬美元</span>，算出來新增營收的邊際毛利率高達 <span class='num'>48.44%</span>（遠超公司過去約 <span class='num'>20%</span> 的常態毛利率）。</li>
+<li>管理層坦承營收成長約七成靠漲價、三成靠出貨量，且鎢價變動最長延遲 9 個月反映到損益；一旦鎢價回頭，高價庫存轉成成本時，邊際毛利就會反向急縮。</li>
+</ul>
+<div class='st-source'>出處：ELMT_2026-11-09_10-Q.pdf p9；Elmet Group (ELMT) Q3 2026 Earnings Call Transcript.pdf p3、p10</div>
+<h3 class='st-subhead'><strong class='leadin'>5. 庫藏股回購效率：</strong>無回購、反而大幅稀釋（結構性警訊）</h3>
+<ul class='main-list detail-block'>
+<li>公司今年沒有任何庫藏股回購（且依戰爭部協議未獲同意不得回購），流通股反而從 2025 年底的 <span class='num'>2,012.3 萬股</span>暴增 <span class='num'>52.4%</span> 到 <span class='num'>3,066.1 萬股</span>，加上戰爭部與合作夥伴權證後，完全稀釋股數逼近 <span class='num'>3,954 萬股</span>。</li>
+</ul>
+<div class='st-source'>出處：ELMT_2026-11-09_10-Q.pdf p1、p70、p72</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史景氣反轉對照：</strong>ELMT 前身在 2015 年鎢價低潮時曾撐不下去遭資產拍賣，雖然當時財務數字未公開，但這波歐洲 APT 報價是從 2025 年 1 月每單位 <span class='num'>330 美元</span>飆漲 <span class='num'>949%</span> 到 2026 年高點 <span class='num'>3,185 美元</span>，而公司自己的 2031 年長期規劃假設也只敢抓 <span class='num'>1,500 美元</span>（腰斬以上）。原報告最傷情境算到 5.56～<span class='num'>6.08 美元</span>（跌 <span class='num'>65%</span>～<span class='num'>68%</span>），對應標準循環修正其實已經相當痛；但若遇上鎢價急崩加存貨跌價與德國廠拖累的極端雙殺，底部還會更低。</li>
+<li><strong class='leadin'>三層壓力情境程式重算（對照現價 <span class='num'>17.26 美元</span>／高點 <span class='num'>24.08 美元</span>）：</strong></li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>1. 第一層：</strong>中度反轉（成長放緩＋殺回保守倍數）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>觸發條件：</strong>鎢價溫和回落，毛利率從 <span class='num'>31.3%</span> 滑向 <span class='num'>25%</span>～<span class='num'>26%</span>，扣股息前未來四季每股盈餘下修 <span class='num'>15%</span>（<span class='num'>0.733 美元</span>），按全季稀釋股數 <span class='num'>3,679 萬股</span>扣掉新特別股股息（<span class='num'>0.303 美元</span>）並保留一半閒置現金利息（<span class='num'>0.090 美元</span>），分母降至 <span class='num'>0.520 美元</span>，市場給予 <span class='num'>16 倍</span>保守本益比。</li>
+<li><strong class='leadin'>目標股價：</strong><span class='num'>8.32 美元</span>（較現價跌 <span class='num'>-51.8%</span>，較高點 24.08 累計跌 <span class='num'>-65.5%</span>）。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 第二層：</strong>標準循環修正（獲利明顯下修＋倍數修正）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>觸發條件：</strong>鎢價紅利全退（毛利率跌破 <span class='num'>24.3%</span>）、國防新規（DFARS）豁免放寬導致新單青黃不接，2027 年獲利落向分析師最低共識 <span class='num'>0.67 美元</span>，閒置現金加速投入擴廠與德國廠而少掉利息緩衝，分母剩 <span class='num'>0.413 美元</span>，殺回 <span class='num'>15 倍</span>。</li>
+<li><strong class='leadin'>目標股價：</strong><span class='num'>6.19 美元</span>（較現價跌 <span class='num'>-64.1%</span>，較高點 24.08 累計跌 <span class='num'>-74.3%</span>）。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3. 第三層：</strong>戴維斯雙殺（極端尾部風險）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>觸發條件：</strong>中國放寬鎢出口管制或中外價差快速收斂，歐洲 APT 跌向公司長期假設的 1,500～<span class='num'>1,800 美元</span>，毛利率退回 2025 年的 <span class='num'>20%</span> 水準、爆出大額存貨跌價與 OSRAM 廠整合虧損，扣股息前獲利腰斬剩 0.45～<span class='num'>0.55 美元</span>，扣除每年固定 <span class='num'>0.303 美元</span>新股息後普通股每股盈餘縮至 0.25～<span class='num'>0.30 美元</span>，倍數壓到 14～<span class='num'>15 倍</span>。</li>
+<li><strong class='leadin'>目標股價：</strong>3.50～<span class='num'>4.50 美元</span>（較現價跌 <span class='num'>-79.7%</span>～<span class='num'>-73.9%</span>，較高點 24.08 累計跌 <span class='num'>-85.5%</span>～<span class='num'>-81.3%</span>）。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <h3 class='st-subhead'>1. 現在買不買（賠率與倉位態度）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上漲 vs 下跌空間對比：</strong>就算把 <span class='num'>2.5 億美元</span>全放國庫券生息、給到 <span class='num'>21 倍</span>過熱倍數，上限也只有 <span class='num'>15.17 美元</span>（比現價還低 <span class='num'>12%</span>）；往下看，光是中度反轉就會跌到 <span class='num'>8.32 美元</span>（<span class='num'>-51.8%</span>），標準循環修正看 <span class='num'>6.19 美元</span>（<span class='num'>-64.1%</span>）。</li>
+<li><strong class='leadin'>操作態度：</strong>直接略過，現在零倉位觀望。現價 <span class='num'>17.26 美元</span>已經落在「過熱分批出場區上緣」，風險報酬比極度不利。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 壓測後的雙軌進場區（嚴守由下往上：</strong>恐慌加碼 &lt; 基本面試單 &lt;= 壓測中樞 &lt; 過熱賣）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>壓測合理中樞：</strong><span class='num'>10.74 美元</span>（校準分母 <span class='num'>0.5967 美元</span> × <span class='num'>18 倍</span>，已公道計入一半閒置現金利息，避免重複打折）。</li>
+<li><strong class='leadin'>基本面試單區（等合理回檔再小試）：</strong>8.50～<span class='num'>9.80 美元</span>（較現價 <span class='num'>-43.2%</span>～<span class='num'>-50.8%</span>）。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應校準分母 14.2～<span class='num'>16.4 倍</span>，落在 Materion 歷史低檔倍數與第一層中度反轉價位（<span class='num'>8.32 美元</span>）之上緣，安全邊際足夠。若未來真的回測此區，限目標倉位 1/4～1/3 分批試單，並嚴守下方紅線停損。</li>
+</ul>
+<li><strong class='leadin'>極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>5.50～<span class='num'>6.80 美元</span>（較現價 <span class='num'>-60.6%</span>～<span class='num'>-68.1%</span>）。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應第二層標準循環修正（<span class='num'>6.19 美元</span>）與原報告最傷情境（5.56～<span class='num'>6.08 美元</span>），已提前把鎢價紅利全退算進去，屬於市場恐慌錯殺時的加碼區，不當作首次進場前提。</li>
+</ul>
+<li>【遠距試單防踏空說明】</li>
+<ul class='sub-list'>
+<li>市場現在憑什麼給這麼貴？華爾街與資金目前是用「美國鎢鉬國家隊＋<span class='num'>4.5 億</span>政府全額到位＋2028 年後產能翻倍與國防儲備最高 <span class='num'>20 億</span>上限」的遠期故事在定價，刻意跳過了 2027 年長達一年半的獲利空窗期與每年 <span class='num'>2,475 萬美元</span>起的複利股息拖累。</li>
+<li><strong class='leadin'>誠實風險：</strong>如果資金持續願意替國防戰略稀缺資產買單、提前定價 2028～2030 年獲利，等 8.50～<span class='num'>9.80 美元</span>確實有可能踏空。</li>
+<li><strong class='leadin'>防踏空條件（達標才上調中樞與買點）：</strong>2027 年 2～3 月第四季財報必須同時證明三件事——① 帳面毛利率穩守 <span class='num'>26.8%</span> 以上（確認鎢價紅利沒急退）；② 扣掉儲備單的訂單出貨比大於 1.2，且 2027/1/1 國防禁用中國鎢新規（DFARS）開始轉化為確定大單；③ 精煉貿易新部門（ERT）給出明確 2027 年營收與獲利指引。</li>
+</ul>
+</ul>
+<h3 class='st-subhead'>3. 兩種賣出時機</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賺錢賣（過熱分批出場區）：</strong>15.00～<span class='num'>17.50 美元</span>（對應「<span class='num'>2.5 億</span>全額放國庫券生息上限的 <span class='num'>21 倍</span>過熱線 <span class='num'>15.17 美元</span>」至「現價附近的 25～<span class='num'>29 倍</span>情緒高點」；現價 <span class='num'>17.26 美元</span>已在賣區上緣，有持股者建議分批減碼）。</li>
+<li><strong class='leadin'>認錯／避險賣（早期先跑紅線，中紅線就先減碼或走人，不等股價跌爛）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 2026/12/31 前～2027/1 月初（政策與豁免關卡）：</strong>國會國防授權法（NDAA）最終版本若回頭限制戰爭部在 ELMT 的特別股或董事席次，或 2027/1/1 禁用中國鎢新規（DFARS）生效後五角大廈大開豁免後門（來源：國會法案文本、國防部公告）。</li>
+<li><strong class='leadin'>2. 2027 年 2～3 月（第四季財報與法說會）：</strong>帳面毛利率跌破 <span class='num'>24.3%</span>，或扣掉儲備單的訂單出貨比跌破 1.0，或調整後每股盈餘低於 <span class='num'>0.15 美元</span>（來源：Q4 財報新聞稿與法說會）。</li>
+<li><strong class='leadin'>3. 2027 年 3 月（2026 年報 10-K 驗收）：</strong>單季存貨跌價提列超過 <span class='num'>237 萬美元</span>（代表高價庫存開始反噬）、存貨續增突破 <span class='num'>1.53 億美元</span>，或年報揭露新一批 <span class='num'>2.5 億</span>特別股的每季增值攤提遠超預期（來源：2026 10-K 現金流量表與特別股附註）。</li>
+<li><strong class='leadin'>4. 2027 年第一季（德國 OSRAM 廠交割公告）：</strong>因交割日鎢價高檔導致營運資金調整暴衝、迫使 ELMT 掏出大筆現金高價接盤存貨或改為毀約賠款，或法說會透露英國 Tungsten West 礦再度延後出貨（來源：交割 8-K 與法說會）。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-6" class="panel-card content-panel">
+              <h2>程式驗算紀錄</h2>
+              <p class='lead-para'><strong class='leadin'>已用程式重算，共 28 條，修正 3 處（原報告主算式均正確無誤；本次修正為：</strong>① 納入 <span class='num'>2.5 億</span>閒置現金一半國庫券利息與 Q4 全季 3,679 萬稀釋股數，將壓測校準中樞由 9.31 上調至 <span class='num'>10.74 美元</span>避免重複打折；② 補算 Q3 Non-GAAP <span class='num'>140.3%</span> 稅務調整灌水 <span class='num'>222.3 萬美元</span>／占調整後淨利 <span class='num'>19.5%</span>；③ 補算戰爭部權證共享上漲抵減條款 4,408 萬～<span class='num'>6,367 萬美元</span>，算出稀釋後企業價值 <span class='num'>7.51 億美元</span>／<span class='num'>19.74 倍</span>近四季 EBITDA）。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-radar" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>📡 ELMT 近期新聞與 SEC 雷達動態</h1>
+        <div class="source-chip">自動同步自 GitHub sec-radar（保留最近 30 天推播紀錄）</div>
+      </div>
+      <div class="radar-toolbar">
+        <div class="filter-bar" style="margin:0">
+          <button class="pill active" onclick="setRadarFilter('ALL', this)">全部</button>
+          <button class="pill" onclick="setRadarFilter('news', this)">📰 重要新聞</button>
+          <button class="pill" onclick="setRadarFilter('sec_alert', this)">📄 SEC 重要</button>
+          <button class="pill" onclick="setRadarFilter('sec_digest', this)">📋 SEC 例行</button>
+        </div>
+        <button class="ctrl-btn" id="radarRefreshBtn" onclick="loadStockRadar(true)">🔄 更新雷達</button>
+      </div>
+      <div id="stockRadarMeta" class="radar-meta">正在載入雷達動態…</div>
+      <div id="stockRadarList" class="radar-list"></div>
+    </div>
+        </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_ELMT_qa_v2';
+  const TOTAL_QA = 53;
+  const TICKER = 'ELMT';
+  const VAL_META = {"current": 17.26, "cheap": 8.4, "mid": 10.07, "hot": 11.75, "label": "過熱區", "note": "中樞採 18 倍（借參照公司 MTRN 20.07x 折價），分母 EPS $0.56 已扣除 12/14 新特別股股息約 $0.30/股", "scenarios": [{"name": "最傷情境 (15–16.4x)", "price": "$6.19–$6.77", "diff": "-60.8%～-64.1%", "tone": "red"}, {"name": "合理中樞 (18x)", "price": "$10.07", "diff": "-41.7%", "tone": "blue"}, {"name": "最好情境 (21x)", "price": "$14.82", "diff": "-14.1%", "tone": "amber"}, {"name": "華爾街目標中位", "price": "$29.00", "diff": "+68.0%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 17.26, "panic_low": 5.5, "panic_high": 6.8, "entry_low": 8.5, "entry_high": 9.8, "mid": 10.74, "sell_low": 15.0, "sell_high": 17.5};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  function fmtLivePrice(tk, val) {
+    if (/^\d{4,6}[A-Za-z]?$/.test(tk)) {
+      return 'NT$' + (Number.isInteger(val) ? val.toLocaleString('en-US') : val.toLocaleString('en-US', { maximumFractionDigits: 2 }));
+    }
+    return '$' + val.toFixed(2);
+  }
+
+  const LIVE_QUOTE_API = 'https://stock-quotes.yomin701.workers.dev/';
+
+  function applyStockQuote(info, isLive) {
+    if (!info || typeof info.price !== 'number') return;
+    const p = info.price;
+    const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+    // Update Valuation Ruler
+    if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+      const lowB = VAL_META.cheap * 0.82;
+      const highB = VAL_META.hot * 1.18;
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const pin = document.getElementById('valCurPin');
+      const pinTag = document.getElementById('valCurPinTag');
+      const priceEl = document.getElementById('valCurPrice');
+      const dateNote = document.getElementById('valDateNote');
+      const chgEl = document.getElementById('valChgBadge');
+      if (pin) pin.style.left = pct.toFixed(1) + '%';
+      if (pinTag) pinTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+      if (priceEl) priceEl.textContent = fmtLivePrice(TICKER, p);
+      if (dateNote) {
+        const sess = info.session ? `${info.session}報價` : '即時報價';
+        const tag = isLive ? `${sess} ${info.tw_time || info.date}` : `最新收盤 ${info.date}`;
+        dateNote.textContent = `${tag}｜報告基準 ${fmtLivePrice(TICKER, VAL_META.current)}`;
+      }
+      if (chgEl && chg !== null) {
+        chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+        chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+      }
+      const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+      ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = z.label;
+          el.className = 'badge tone-' + z.tone;
+        }
+      });
+    }
+
+    // Update Stress Test Ruler
+    if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+      const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+      const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const stPin = document.getElementById('stCurPin');
+      const stTag = document.getElementById('stCurPinTag');
+      if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+      if (stTag) stTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+    }
+  }
+
+  async function syncLivePrice(force = false) {
+    const btn = document.getElementById('refreshPriceBtn');
+    if (btn && force) {
+      btn.disabled = true;
+      btn.textContent = '⏳ 更新中…';
+    }
+    if (!force) {
+      try {
+        const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          applyStockQuote(data.prices && data.prices[TICKER], false);
+        }
+      } catch (e) {}
+    }
+    if (LIVE_QUOTE_API) {
+      try {
+        const url = `${LIVE_QUOTE_API}?tickers=${encodeURIComponent(TICKER)}${force ? '&nocache=1' : ''}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const info = data.prices && data.prices[TICKER];
+          if (info) applyStockQuote(info, true);
+        }
+      } catch (e) {}
+    }
+    if (btn && force) {
+      btn.disabled = false;
+      btn.textContent = '🔄 即時報價';
+    }
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const fontSizes = ['15.5px', '17px', '19px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function cycleFont() {
+    fontIdx = (fontIdx + 1) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    document.getElementById('fontBtn').textContent = fontLabels[fontIdx];
+  }
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+  if (location.hash === '#radar' && document.getElementById('panel-radar')) {
+    switchTab('radar');
+  }
+
+  const RADAR_BASE = 'https://raw.githubusercontent.com/alex4236701/sec-radar/main';
+  let stockRadarItems = [];
+  let stockRadarFilter = 'ALL';
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function fmtRadarSummary(s) {
+    return escHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  }
+  function dirClass(d) {
+    if (d === '利多') return 'dir-bull';
+    if (d === '利空') return 'dir-bear';
+    if (d === '中性') return 'dir-neu';
+    return 'dir-watch';
+  }
+  function setRadarFilter(f, btn) {
+    stockRadarFilter = f;
+    const bar = btn && btn.parentElement;
+    if (bar) bar.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderStockRadar();
+  }
+  function renderStockRadar() {
+    const listEl = document.getElementById('stockRadarList');
+    const metaEl = document.getElementById('stockRadarMeta');
+    if (!listEl) return;
+    const filtered = stockRadarItems.filter(it => {
+      if (stockRadarFilter === 'news') return it.kind === 'news';
+      if (stockRadarFilter === 'sec_alert') return it.kind === 'sec' && it.tier !== 'digest';
+      if (stockRadarFilter === 'sec_digest') return it.kind === 'sec' && it.tier === 'digest';
+      return true;
+    });
+    if (metaEl) {
+      metaEl.textContent = `共 ${stockRadarItems.length} 則近期動態（目前顯示 ${filtered.length} 則）`;
+    }
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="panel-card" style="color:var(--text-muted)">近 30 天內沒有符合條件的新聞或 SEC 申報紀錄。</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map(it => {
+      const kindLabel = it.kind === 'news' ? '📰 新聞' : (it.tier === 'digest' ? '📋 SEC 例行' : '📄 SEC 重要');
+      const kindCls = it.kind === 'news' ? 'kind-news' : 'kind-sec';
+      const enHtml = (it.title_en && it.title_en !== it.title_zh) ? `<div class="radar-en">${escHtml(it.title_en)}</div>` : '';
+      const sumHtml = it.summary ? `<div class="radar-summary">${fmtRadarSummary(it.summary)}</div>` : '';
+      const linkHtml = it.url ? `<a class="radar-link" href="${escHtml(it.url)}" target="_blank" rel="noopener">查看原文 ↗</a>` : '<span></span>';
+      return `<article class="radar-card ${it.tier === 'digest' ? 'is-digest' : ''}">
+        <div class="radar-top">
+          <span class="r-chip ${kindCls}">${kindLabel}</span>
+          <span class="r-chip ${dirClass(it.direction)}">${escHtml(it.direction || '留意')}</span>
+          <span class="r-tag">${escHtml(it.tag || '')}</span>
+          <span class="r-time">${escHtml(it.time || '')}</span>
+        </div>
+        <div class="radar-title">${escHtml(it.title_zh || it.title_en || '（無標題）')}</div>
+        ${enHtml}${sumHtml}
+        <div class="radar-foot">
+          <span>來源：${escHtml(it.source_name || (it.kind === 'sec' ? 'SEC EDGAR' : 'News Radar'))}</span>
+          ${linkHtml}
+        </div>
+      </article>`;
+    }).join('');
+  }
+  async function fetchRadarFeeds(force = false) {
+    const cacheKey = 'secRadarFeedCacheV1';
+    if (!force) {
+      try {
+        const raw = sessionStorage.getItem(cacheKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Date.now() - parsed.ts < 5 * 60 * 1000 && Array.isArray(parsed.items)) return parsed;
+        }
+      } catch (e) {}
+    }
+    const qs = '?t=' + Date.now();
+    const [rNews, rSec] = await Promise.all([
+      fetch(`${RADAR_BASE}/web_feed_news.json${qs}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })),
+      fetch(`${RADAR_BASE}/web_feed_sec.json${qs}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] }))
+    ]);
+    const merged = [...(rNews.items || []), ...(rSec.items || [])];
+    merged.sort((a, b) => String(b.ts || b.time || '').localeCompare(String(a.ts || a.time || '')));
+    const pack = { ts: Date.now(), items: merged, newsUpd: rNews.updated_at || '', secUpd: rSec.updated_at || '' };
+    try { sessionStorage.setItem(cacheKey, JSON.stringify(pack)); } catch (e) {}
+    return pack;
+  }
+  async function loadStockRadar(force = false) {
+    const btn = document.getElementById('radarRefreshBtn');
+    const tabBtn = document.getElementById('radarTabBtn');
+    if (!tabBtn) return;
+    if (btn && force) { btn.disabled = true; btn.textContent = '⏳ 更新中…'; }
+    try {
+      const pack = await fetchRadarFeeds(force);
+      stockRadarItems = pack.items.filter(x => String(x.ticker || '').toUpperCase() === TICKER);
+      const alertCnt = stockRadarItems.filter(x => x.tier !== 'digest').length;
+      tabBtn.textContent = stockRadarItems.length ? `📡 雷達動態 (${alertCnt || stockRadarItems.length})` : '📡 雷達動態';
+      renderStockRadar();
+    } catch (e) {
+      const metaEl = document.getElementById('stockRadarMeta');
+      if (metaEl) metaEl.textContent = '雷達資料暫時無法連線，請稍後重試。';
+    } finally {
+      if (btn && force) { btn.disabled = false; btn.textContent = '🔄 更新雷達'; }
+    }
+  }
+  loadStockRadar(false);
+</script>
+<script>
+  window.__REPORT_CTX__ = {"ticker": "ELMT", "companyName": "The Elmet Group", "subtitle": "美國國防與醫療鎢鉬耐火金屬國家隊", "reportDate": "2026-12-15"};
+</script>
+<script src="../assets/reader-tools.js?v=1"></script>
+</body>
+</html>
