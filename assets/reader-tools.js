@@ -100,7 +100,7 @@
   function loadSettings() {
     const defaults = {
       claudeApiKey: '',
-      claudeModel: 'claude-sonnet-4-5',
+      claudeModel: 'claude-sonnet-5-5',
       claudeCustomModel: '',
       gistToken: '',
       gistId: '',
@@ -146,7 +146,7 @@
   }
 
   function getActiveModel() {
-    return (settings.claudeCustomModel || '').trim() || settings.claudeModel || 'claude-sonnet-4-5';
+    return (settings.claudeCustomModel || '').trim() || settings.claudeModel || 'claude-sonnet-5-5';
   }
 
   /* ---------- UI Injection ---------- */
@@ -253,15 +253,15 @@
           <div class="rt-field">
             <label for="rtSetClaudeModel">Claude 模型</label>
             <select id="rtSetClaudeModel">
-              <option value="claude-sonnet-4-5">Claude Sonnet 4.5（推薦・解釋最細膩白話）</option>
-              <option value="claude-haiku-4-5">Claude Haiku 4.5（最快・費用最省）</option>
-              <option value="claude-sonnet-4-0">Claude Sonnet 4</option>
-              <option value="claude-3-5-haiku-latest">Claude 3.5 Haiku</option>
+              <option value="claude-sonnet-5-5">Claude Sonnet 5.5（推薦・速度與白話講解最佳平衡）</option>
+              <option value="claude-haiku-5-5">Claude Haiku 5.5（最快・費用最省）</option>
+              <option value="claude-opus-5-5">Claude Opus 5.5（旗艦深度推理・費用較高）</option>
+              <option value="claude-sonnet-4-5">Claude Sonnet 4.5（舊版）</option>
             </select>
           </div>
           <div class="rt-field">
             <label for="rtSetClaudeCustom">自訂模型 ID（選填，留空則使用上方選項）</label>
-            <input id="rtSetClaudeCustom" type="text" placeholder="例如：claude-sonnet-4-6" autocomplete="off" />
+            <input id="rtSetClaudeCustom" type="text" placeholder="例如：claude-fable-5-2" autocomplete="off" />
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
             <button id="rtBtnTestClaude" class="rt-bar-btn" type="button">🔌 測試 Claude 連線</button>
@@ -971,7 +971,9 @@
 
   function openSettingsModal() {
     document.getElementById('rtSetClaudeKey').value = settings.claudeApiKey || '';
-    document.getElementById('rtSetClaudeModel').value = settings.claudeModel || 'claude-sonnet-4-5';
+    const modelSel = document.getElementById('rtSetClaudeModel');
+    const savedModel = settings.claudeModel || 'claude-sonnet-5-5';
+    modelSel.value = Array.from(modelSel.options).some(o => o.value === savedModel) ? savedModel : 'claude-sonnet-5-5';
     document.getElementById('rtSetClaudeCustom').value = settings.claudeCustomModel || '';
     document.getElementById('rtSetGistToken').value = settings.gistToken || '';
     document.getElementById('rtSetGistId').value = settings.gistId || '';
