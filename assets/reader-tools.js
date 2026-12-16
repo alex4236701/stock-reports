@@ -46,19 +46,48 @@
       .replace(/'/g, '&#39;');
   }
 
+  function formatInlineMd(s) {
+    return s
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+
   function renderSimpleMarkdown(md) {
     const safe = escapeHtml(md);
     const lines = safe.split(/\r?\n/);
     let html = '';
     let inList = false;
+    let tableRows = [];
+
+    function flushTable() {
+      if (!tableRows.length) return;
+      const bodyRows = tableRows.filter(r => !/^\|?[\s:-]+(\|[\s:-]+)+\|?$/.test(r));
+      if (bodyRows.length) {
+        html += '<div class="rt-table-wrap"><table class="rt-table">';
+        bodyRows.forEach((row, idx) => {
+          const cells = row.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+          const tag = idx === 0 ? 'th' : 'td';
+          html += '<tr>' + cells.map(c => `<${tag}>${formatInlineMd(c)}</${tag}>`).join('') + '</tr>';
+        });
+        html += '</table></div>';
+      }
+      tableRows = [];
+    }
+
     for (let i = 0; i < lines.length; i++) {
-      let line = lines[i].trim();
-      if (!line) {
+      const raw = lines[i].trim();
+      if (!raw) {
         if (inList) { html += '</ul>'; inList = false; }
+        flushTable();
         continue;
       }
-      line = line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-      line = line.replace(/`([^`]+)`/g, '<code>$1</code>');
+      if (raw.startsWith('|') && raw.endsWith('|') && raw.includes('|', 1)) {
+        if (inList) { html += '</ul>'; inList = false; }
+        tableRows.push(raw);
+        continue;
+      }
+      flushTable();
+      const line = formatInlineMd(raw);
       if (/^[-*•]\s+/.test(line) || /^\d+\.\s+/.test(line)) {
         if (!inList) { html += '<ul>'; inList = true; }
         html += '<li>' + line.replace(/^([-*•]|\d+\.)\s+/, '') + '</li>';
@@ -71,6 +100,7 @@
       }
     }
     if (inList) html += '</ul>';
+    flushTable();
     return html || '<p>…</p>';
   }
 
@@ -845,7 +875,7 @@
         },
         body: JSON.stringify({
           model: getActiveModel(),
-          max_tokens: 1024,
+          max_tokens: 4096,
           stream: true,
           system: buildSystemPrompt(),
           messages: apiPayloadMessages
