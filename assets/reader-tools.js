@@ -252,12 +252,13 @@
             </div>
             <div id="rtAiMessages" class="rt-ai-messages"></div>
             <div id="rtAiQuick" class="rt-ai-quick" style="display:none">
+              <button class="rt-mini-btn" data-q="請用台灣白話幫我解釋這段內容，有專有名詞請一起翻譯，並說明對投資人是好消息、壞消息還是風險提醒。" type="button">✨ 一鍵白話解釋</button>
               <button class="rt-mini-btn" data-q="可以舉一個日常生活中的白話比喻來解釋這段嗎？" type="button">💡 舉生活比喻</button>
               <button class="rt-mini-btn" data-q="這段對投資這家公司來說，偏向好消息還是壞消息？為什麼？" type="button">⚖️ 利多還是利空？</button>
               <button id="rtBtnSaveAiToNote" class="rt-mini-btn" type="button">📌 存進這段筆記</button>
             </div>
             <form id="rtAiForm" class="rt-ai-input-row">
-              <input id="rtAiInput" class="rt-ai-input" type="text" placeholder="針對這段或這檔股票繼續追問…" autocomplete="off" />
+              <input id="rtAiInput" class="rt-ai-input" type="text" placeholder="針對上面選取的段落輸入你的問題…" autocomplete="off" />
               <button id="rtAiSendBtn" class="rt-bar-btn primary" type="submit">送出</button>
             </form>
           </div>
@@ -794,8 +795,10 @@
           <button class="rt-bar-btn primary" type="button" onclick="window.__RT__.openSettings()">⚙️ 填入 Claude API Key</button>
           <div style="margin-top:10px;font-size:12px;">或直接點右上角「📋 複製提問」，貼到你慣用的 AI 視窗也能用。</div>
         </div>`;
+      } else if (aiContextQuote) {
+        box.innerHTML = `<div class="rt-empty">已帶入上方選取的段落！<br>請在下方輸入你想問這段的特定問題後送出，或直接點「✨ 一鍵白話解釋」。</div>`;
       } else {
-        box.innerHTML = `<div class="rt-empty">反白文章中看不懂的段落，點下方「🤖 問 Claude」，就會在這裡用台灣白話幫你拆解；也可以直接在下方輸入框發問。</div>`;
+        box.innerHTML = `<div class="rt-empty">反白文章中看不懂的段落，點下方「🤖 問 Claude」，就會帶入該段讓你直接針對它發問；也可以直接在下方輸入框提問。</div>`;
       }
       return;
     }
@@ -830,8 +833,10 @@
       showToast('請先在設定填入 Claude API Key，或點「複製提問」');
       return;
     }
-    const prompt = `請幫我白話解釋上面這段報告內容：「${quote}」\n1. 它在講什麼？（若有專有名詞請一起翻成白話）\n2. 對這家公司的投資人來說，這是好消息、壞消息還是風險提醒？`;
-    sendToClaude(prompt, '請幫我白話解釋這段內容');
+    setTimeout(() => {
+      const inp = document.getElementById('rtAiInput');
+      if (inp) inp.focus();
+    }, 240);
   }
 
   async function sendToClaude(userText, displayText = null) {
