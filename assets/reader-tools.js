@@ -555,7 +555,10 @@
       const localStart = Math.max(0, startOffset - item.start);
       const localEnd = Math.min(item.node.nodeValue.length, endOffset - item.start);
       if (localEnd > localStart) {
-        targets.push({ node: item.node, localStart, localEnd });
+        const sliceText = item.node.nodeValue.slice(localStart, localEnd);
+        if (sliceText.trim()) {
+          targets.push({ node: item.node, localStart, localEnd });
+        }
       }
     }
 
