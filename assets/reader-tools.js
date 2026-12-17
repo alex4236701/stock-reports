@@ -25,6 +25,7 @@
   let notes = []; // [{id, tabId, sectionId, quote, prefix, suffix, color, note, createdAt, updatedAt, deletedAt?}]
   let settings = loadSettings();
   let pendingSel = null;
+  let activeHlId = null;
   let activeColorFilter = 'ALL';
   let syncTimer = null;
   let syncStateText = '';
@@ -118,13 +119,28 @@
   }
 
   let toastTimer = null;
-  function showToast(msg) {
+  function showToast(msg, actionOpts = null) {
     const el = document.getElementById('rtToast');
     if (!el) return;
-    el.textContent = msg;
+    el.innerHTML = '';
+    const span = document.createElement('span');
+    span.textContent = msg;
+    el.appendChild(span);
+    if (actionOpts && actionOpts.label && typeof actionOpts.onClick === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rt-toast-action';
+      btn.textContent = actionOpts.label;
+      btn.addEventListener('click', () => {
+        clearTimeout(toastTimer);
+        el.classList.remove('open');
+        actionOpts.onClick();
+      });
+      el.appendChild(btn);
+    }
     el.classList.add('open');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('open'), 2600);
+    toastTimer = setTimeout(() => el.classList.remove('open'), actionOpts ? 4500 : 2600);
   }
 
   function loadSettings() {
@@ -195,6 +211,21 @@
         <button id="rtBtnAskAi" class="rt-bar-btn primary" type="button">🤖 問 Claude</button>
         <button id="rtBtnCopyPrompt" class="rt-bar-btn" type="button" title="複製白話提問詞到剪貼簿">📋 複製問</button>
         <button id="rtBtnCloseBar" class="rt-bar-close" type="button" title="關閉">✕</button>
+      </div>
+
+      <!-- Bottom Existing Highlight Action Bar -->
+      <div id="rtHlBar" class="rt-selbar" role="toolbar" aria-label="已劃記段落操作工具">
+        <span id="rtHlPreview" class="rt-selbar-preview"></span>
+        <div class="rt-color-group" title="切換螢光筆顏色">
+          <button class="rt-color-btn" data-color="yellow" title="黃色：重點"></button>
+          <button class="rt-color-btn" data-color="green" title="綠色：利多／機會"></button>
+          <button class="rt-color-btn" data-color="red" title="紅色：風險／警訊"></button>
+          <button class="rt-color-btn" data-color="blue" title="藍色：疑問"></button>
+        </div>
+        <button id="rtBtnHlNote" class="rt-bar-btn" type="button">📝 編輯筆記</button>
+        <button id="rtBtnHlAsk" class="rt-bar-btn primary" type="button">🤖 問 Claude</button>
+        <button id="rtBtnHlDelete" class="rt-bar-btn danger" type="button">🗑️ 取消劃記</button>
+        <button id="rtBtnCloseHlBar" class="rt-bar-close" type="button" title="關閉">✕</button>
       </div>
 
       <!-- Backdrop -->
@@ -392,11 +423,40 @@
     if (preview) {
       preview.textContent = '「' + (rawText.length > 18 ? rawText.slice(0, 18) + '…' : rawText) + '」';
     }
+    hideHlBar();
     document.getElementById('rtSelBar').classList.add('open');
   }
 
   function hideSelBar() {
     const bar = document.getElementById('rtSelBar');
+    if (bar) bar.classList.remove('open');
+  }
+
+  function openHlBar(id) {
+    const item = notes.find(n => n.id === id && !n.deletedAt);
+    if (!item) return;
+    hideSelBar();
+    activeHlId = id;
+    const bar = document.getElementById('rtHlBar');
+    if (!bar) return;
+    const preview = document.getElementById('rtHlPreview');
+    const cleanQuote = (item.quote || '').replace(/\s+/g, ' ').trim();
+    if (preview) {
+      preview.textContent = '「' + (cleanQuote.length > 18 ? cleanQuote.slice(0, 18) + '…' : cleanQuote) + '」';
+    }
+    bar.querySelectorAll('.rt-color-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.color === (item.color || 'yellow'));
+    });
+    const noteBtn = document.getElementById('rtBtnHlNote');
+    if (noteBtn) {
+      noteBtn.textContent = (item.note && item.note.trim()) ? '📝 查看筆記' : '📝 編輯筆記';
+    }
+    bar.classList.add('open');
+  }
+
+  function hideHlBar() {
+    activeHlId = null;
+    const bar = document.getElementById('rtHlBar');
     if (bar) bar.classList.remove('open');
   }
 
@@ -550,7 +610,10 @@
         if (ta) { ta.focus(); ta.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       }, 240);
     } else {
-      showToast(`已加上${COLOR_LABELS[item.color] || ''}螢光筆`);
+      showToast(`已加上${COLOR_LABELS[item.color] || ''}螢光筆`, {
+        label: '復原',
+        onClick: () => deleteNote(item.id, true)
+      });
     }
     return item;
   }
@@ -563,15 +626,34 @@
     renderAllHighlights();
   }
 
-  function deleteNote(id) {
+  function restoreNote(id) {
+    const item = notes.find(n => n.id === id);
+    if (!item) return;
+    delete item.deletedAt;
+    item.updatedAt = new Date().toISOString();
+    saveNotesLocal(true);
+    renderAllHighlights();
+    renderNotesList();
+    showToast('已復原劃記');
+  }
+
+  function deleteNote(id, isUndoCreate = false) {
     const item = notes.find(n => n.id === id);
     if (!item) return;
     item.deletedAt = new Date().toISOString();
     item.updatedAt = item.deletedAt;
+    if (activeHlId === id) hideHlBar();
     saveNotesLocal(true);
     renderAllHighlights();
     renderNotesList();
-    showToast('已刪除標記');
+    if (isUndoCreate) {
+      showToast('已取消剛才的劃記');
+    } else {
+      showToast('已取消劃記', {
+        label: '復原',
+        onClick: () => restoreNote(id)
+      });
+    }
   }
 
   function jumpToHighlight(note) {
@@ -1073,14 +1155,22 @@
     });
     document.getElementById('rtBtnCloseBar').addEventListener('click', clearBrowserSelection);
 
-    // Click existing highlight in page -> open notes drawer & focus it
-    document.addEventListener('click', e => {
-      const mark = e.target.closest && e.target.closest('mark.rt-hl');
-      if (!mark) return;
-      const sel = window.getSelection();
-      if (sel && !sel.isCollapsed) return; // user is selecting text
-      const id = mark.dataset.hlId;
+    // Existing highlight quick action bar
+    const hlBar = document.getElementById('rtHlBar');
+    hlBar.addEventListener('mousedown', e => { e.preventDefault(); });
+    hlBar.querySelectorAll('.rt-color-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!activeHlId) return;
+        updateNote(activeHlId, { color: btn.dataset.color });
+        renderNotesList();
+        hlBar.querySelectorAll('.rt-color-btn').forEach(b => b.classList.toggle('active', b === btn));
+        showToast(`已改為${COLOR_LABELS[btn.dataset.color] || ''}螢光筆`);
+      });
+    });
+    document.getElementById('rtBtnHlNote').addEventListener('click', () => {
+      const id = activeHlId;
       if (!id) return;
+      hideHlBar();
       openDrawer('notes');
       setTimeout(() => {
         const card = document.querySelector(`.rt-note-card[data-card-id="${id}"]`);
@@ -1090,6 +1180,37 @@
           if (ta) ta.focus();
         }
       }, 220);
+    });
+    document.getElementById('rtBtnHlAsk').addEventListener('click', () => {
+      const id = activeHlId;
+      if (!id) return;
+      const item = notes.find(n => n.id === id && !n.deletedAt);
+      hideHlBar();
+      if (item) startAiForQuote(item.quote, item.id);
+    });
+    document.getElementById('rtBtnHlDelete').addEventListener('click', () => {
+      if (!activeHlId) return;
+      deleteNote(activeHlId);
+    });
+    document.getElementById('rtBtnCloseHlBar').addEventListener('click', hideHlBar);
+
+    // Click existing highlight in page -> show quick bar; click outside -> hide it
+    document.addEventListener('click', e => {
+      if (e.target.closest && e.target.closest('#rtHlBar')) return;
+      const mark = e.target.closest && e.target.closest('mark.rt-hl');
+      if (!mark) {
+        if (activeHlId) hideHlBar();
+        return;
+      }
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed) return; // user is selecting text
+      const id = mark.dataset.hlId;
+      if (!id) return;
+      openHlBar(id);
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && activeHlId) hideHlBar();
     });
 
     // Drawer controls
