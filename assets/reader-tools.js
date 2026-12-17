@@ -351,7 +351,11 @@
           </div>
           <div class="rt-field">
             <label for="rtSetClaudeKey">Anthropic API Key（sk-ant-...）</label>
-            <input id="rtSetClaudeKey" type="password" placeholder="sk-ant-api03-..." autocomplete="off" />
+            <div class="rt-secret-row">
+              <input id="rtSetClaudeKey" type="password" placeholder="sk-ant-api03-..." autocomplete="off" />
+              <button class="rt-secret-btn" type="button" data-toggle-vis="rtSetClaudeKey" title="顯示或隱藏金鑰">👁️ 顯示</button>
+              <button class="rt-secret-btn" type="button" data-copy-input="rtSetClaudeKey" title="複製金鑰">📋 複製</button>
+            </div>
           </div>
           <div class="rt-field">
             <label for="rtSetClaudeModel">Claude 模型</label>
@@ -379,11 +383,18 @@
           </div>
           <div class="rt-field">
             <label for="rtSetGistToken">GitHub Token（僅需 gist 權限）</label>
-            <input id="rtSetGistToken" type="password" placeholder="ghp_... 或 github_pat_..." autocomplete="off" />
+            <div class="rt-secret-row">
+              <input id="rtSetGistToken" type="password" placeholder="ghp_... 或 github_pat_..." autocomplete="off" />
+              <button class="rt-secret-btn" type="button" data-toggle-vis="rtSetGistToken" title="顯示或隱藏 Token">👁️ 顯示</button>
+              <button class="rt-secret-btn" type="button" data-copy-input="rtSetGistToken" title="複製 Token">📋 複製</button>
+            </div>
           </div>
           <div class="rt-field">
             <label for="rtSetGistId">私密 Gist ID（留空會自動尋找或建立）</label>
-            <input id="rtSetGistId" type="text" placeholder="留空按同步即自動建立／綁定" autocomplete="off" />
+            <div class="rt-secret-row">
+              <input id="rtSetGistId" type="text" placeholder="留空按同步即自動建立／綁定" autocomplete="off" />
+              <button class="rt-secret-btn" type="button" data-copy-input="rtSetGistId" title="複製 Gist ID">📋 複製</button>
+            </div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
             <button id="rtBtnModalSync" class="rt-bar-btn" type="button">☁️ 立即建立／同步</button>
@@ -1297,6 +1308,12 @@
 
   function closeSettingsModal() {
     document.getElementById('rtModal').classList.remove('open');
+    ['rtSetClaudeKey', 'rtSetGistToken'].forEach(id => {
+      const inp = document.getElementById(id);
+      if (inp) inp.type = 'password';
+      const btn = document.querySelector(`[data-toggle-vis="${id}"]`);
+      if (btn) btn.textContent = '👁️ 顯示';
+    });
     syncBackdrop();
   }
 
@@ -1629,6 +1646,40 @@
     });
 
     // Settings Modal buttons
+    document.getElementById('rtModal').addEventListener('click', async e => {
+      const toggleBtn = e.target.closest('[data-toggle-vis]');
+      if (toggleBtn) {
+        const inp = document.getElementById(toggleBtn.dataset.toggleVis);
+        if (inp) {
+          const show = inp.type === 'password';
+          inp.type = show ? 'text' : 'password';
+          toggleBtn.textContent = show ? '🙈 隱藏' : '👁️ 顯示';
+        }
+        return;
+      }
+      const copyBtn = e.target.closest('[data-copy-input]');
+      if (copyBtn) {
+        const inp = document.getElementById(copyBtn.dataset.copyInput);
+        const val = inp ? inp.value.trim() : '';
+        if (!val) {
+          showToast('目前這個欄位是空的');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(val);
+          showToast('已複製到剪貼簿');
+        } catch {
+          if (inp) {
+            const origType = inp.type;
+            inp.type = 'text';
+            inp.select();
+            document.execCommand('copy');
+            inp.type = origType;
+            showToast('已複製到剪貼簿');
+          }
+        }
+      }
+    });
     document.getElementById('rtBtnSaveSettings').addEventListener('click', () => {
       readModalToSettings();
       closeSettingsModal();
