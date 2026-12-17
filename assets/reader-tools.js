@@ -26,6 +26,7 @@
   let settings = loadSettings();
   let pendingSel = null;
   let activeHlId = null;
+  let activeModalNoteId = null;
   let activeColorFilter = 'ALL';
   let syncTimer = null;
   let syncStateText = '';
@@ -95,7 +96,7 @@
         html += '<li>' + line.replace(/^([-*•]|\d+\.)\s+/, '') + '</li>';
       } else if (/^#{1,4}\s+/.test(line)) {
         if (inList) { html += '</ul>'; inList = false; }
-        html += '<p><strong>' + line.replace(/^#{1,4}\s+/, '') + '</strong></p>';
+        html += '<h4 class="rt-md-h">' + line.replace(/^#{1,4}\s+/, '') + '</h4>';
       } else {
         if (inList) { html += '</ul>'; inList = false; }
         html += '<p>' + line + '</p>';
@@ -215,27 +216,51 @@
         <button id="rtBtnCloseBar" class="rt-bar-close" type="button" title="關閉">✕</button>
       </div>
 
-      <!-- Bottom Existing Highlight Floating Card -->
-      <div id="rtHlBar" class="rt-selbar rt-hl-card" role="dialog" aria-label="已劃記段落筆記與操作工具">
-        <div id="rtHlNoteBox" class="rt-hl-note-box">
-          <div class="rt-hl-note-head">
-            <span>📝 筆記內容（可直接修改，自動儲存）</span>
-            <button id="rtBtnHlDrawer" class="rt-mini-btn" type="button">↗ 在側欄開啟</button>
-          </div>
-          <textarea id="rtHlNoteInput" class="rt-hl-note-input" placeholder="寫下這段重點的筆記或疑問…"></textarea>
+      <!-- Bottom Existing Highlight Action Bar (for highlights without notes) -->
+      <div id="rtHlBar" class="rt-selbar" role="toolbar" aria-label="已劃記段落操作工具">
+        <span id="rtHlPreview" class="rt-selbar-preview"></span>
+        <div class="rt-color-group" title="切換螢光筆顏色">
+          <button class="rt-color-btn" data-color="yellow" title="黃色：重點"></button>
+          <button class="rt-color-btn" data-color="green" title="綠色：利多／機會"></button>
+          <button class="rt-color-btn" data-color="red" title="紅色：風險／警訊"></button>
+          <button class="rt-color-btn" data-color="blue" title="藍色：疑問"></button>
         </div>
-        <div class="rt-hl-row">
-          <span id="rtHlPreview" class="rt-selbar-preview"></span>
+        <button id="rtBtnHlNote" class="rt-bar-btn" type="button">📝 寫筆記</button>
+        <button id="rtBtnHlAsk" class="rt-bar-btn primary" type="button">🤖 問 Claude</button>
+        <button id="rtBtnHlDelete" class="rt-bar-btn danger" type="button">🗑️ 取消劃記</button>
+        <button id="rtBtnCloseHlBar" class="rt-bar-close" type="button" title="關閉">✕</button>
+      </div>
+
+      <!-- Centered Reading Modal for Highlight Notes -->
+      <div id="rtNoteModal" class="rt-note-modal" role="dialog" aria-modal="true" aria-label="筆記閱讀視窗">
+        <div class="rt-nm-head">
+          <div class="rt-nm-meta">
+            <span id="rtNmDot" class="rt-nm-dot" data-color="yellow"></span>
+            <span id="rtNmLabel">重點</span>
+            <span id="rtNmTime" class="rt-nm-time"></span>
+          </div>
+          <div class="rt-nm-head-actions">
+            <button id="rtBtnNmToggleEdit" class="rt-mini-btn" type="button">✏️ 編輯</button>
+            <button id="rtBtnNmDrawer" class="rt-mini-btn" type="button" title="在右側筆記列表開啟">↗ 全部筆記</button>
+            <button id="rtBtnCloseNoteModal" class="rt-bar-close" type="button" title="關閉">✕</button>
+          </div>
+        </div>
+        <div id="rtNmQuote" class="rt-nm-quote" title="點擊展開或收合劃記原文"></div>
+        <div class="rt-nm-body">
+          <div id="rtNmView" class="rt-nm-view"></div>
+          <textarea id="rtNmEdit" class="rt-nm-edit" placeholder="寫下你的想法、疑問或重點備註（支援 Markdown 排版，自動儲存）…"></textarea>
+        </div>
+        <div class="rt-nm-foot">
           <div class="rt-color-group" title="切換螢光筆顏色">
             <button class="rt-color-btn" data-color="yellow" title="黃色：重點"></button>
             <button class="rt-color-btn" data-color="green" title="綠色：利多／機會"></button>
             <button class="rt-color-btn" data-color="red" title="紅色：風險／警訊"></button>
             <button class="rt-color-btn" data-color="blue" title="藍色：疑問"></button>
           </div>
-          <button id="rtBtnHlNote" class="rt-bar-btn" type="button">📝 寫筆記</button>
-          <button id="rtBtnHlAsk" class="rt-bar-btn primary" type="button">🤖 問 Claude</button>
-          <button id="rtBtnHlDelete" class="rt-bar-btn danger" type="button">🗑️ 取消劃記</button>
-          <button id="rtBtnCloseHlBar" class="rt-bar-close" type="button" title="關閉">✕</button>
+          <div class="rt-nm-foot-actions">
+            <button id="rtBtnNmAsk" class="rt-bar-btn primary" type="button">🤖 問 Claude</button>
+            <button id="rtBtnNmDelete" class="rt-bar-btn danger" type="button">🗑️ 取消劃記</button>
+          </div>
         </div>
       </div>
 
@@ -459,14 +484,9 @@
     bar.querySelectorAll('.rt-color-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.color === (item.color || 'yellow'));
     });
-    const noteBox = document.getElementById('rtHlNoteBox');
-    const noteInput = document.getElementById('rtHlNoteInput');
     const noteBtn = document.getElementById('rtBtnHlNote');
-    const hasNote = !!(item.note && item.note.trim());
-    if (noteInput) noteInput.value = item.note || '';
-    if (noteBox) noteBox.classList.toggle('open', hasNote);
     if (noteBtn) {
-      noteBtn.textContent = hasNote ? '📝 收合筆記' : '📝 寫筆記';
+      noteBtn.textContent = (item.note && item.note.trim()) ? '📝 看筆記' : '📝 寫筆記';
     }
     bar.classList.add('open');
   }
@@ -475,8 +495,80 @@
     activeHlId = null;
     const bar = document.getElementById('rtHlBar');
     if (bar) bar.classList.remove('open');
-    const noteBox = document.getElementById('rtHlNoteBox');
-    if (noteBox) noteBox.classList.remove('open');
+  }
+
+  function syncBackdrop() {
+    const anyOpen = ['rtDrawer', 'rtModal', 'rtNoteModal'].some(id => {
+      const el = document.getElementById(id);
+      return el && el.classList.contains('open');
+    });
+    const bd = document.getElementById('rtBackdrop');
+    if (bd) bd.classList.toggle('open', anyOpen);
+  }
+
+  function setNoteModalEditing(isEditing) {
+    const modal = document.getElementById('rtNoteModal');
+    const toggleBtn = document.getElementById('rtBtnNmToggleEdit');
+    const editEl = document.getElementById('rtNmEdit');
+    const viewEl = document.getElementById('rtNmView');
+    if (!modal) return;
+    modal.classList.toggle('editing', isEditing);
+    if (toggleBtn) toggleBtn.textContent = isEditing ? '👀 閱讀排版' : '✏️ 編輯';
+    if (isEditing) {
+      if (editEl) setTimeout(() => editEl.focus(), 60);
+    } else if (viewEl && editEl) {
+      const txt = editEl.value.trim();
+      viewEl.innerHTML = txt
+        ? renderSimpleMarkdown(txt)
+        : '<p style="color:var(--text-muted)">尚未填寫筆記內容，點右上角「✏️ 編輯」即可輸入。</p>';
+    }
+  }
+
+  function openNoteModal(id, startEditing = false) {
+    const item = notes.find(n => n.id === id && !n.deletedAt);
+    if (!item) return;
+    hideSelBar();
+    hideHlBar();
+    activeModalNoteId = id;
+
+    const modal = document.getElementById('rtNoteModal');
+    if (!modal) return;
+    const color = item.color || 'yellow';
+    const dot = document.getElementById('rtNmDot');
+    const lbl = document.getElementById('rtNmLabel');
+    const tm = document.getElementById('rtNmTime');
+    const quoteEl = document.getElementById('rtNmQuote');
+    const viewEl = document.getElementById('rtNmView');
+    const editEl = document.getElementById('rtNmEdit');
+
+    if (dot) dot.dataset.color = color;
+    if (lbl) lbl.textContent = COLOR_LABELS[color] || '重點';
+    if (tm) tm.textContent = fmtTime(item.updatedAt || item.createdAt);
+    if (quoteEl) {
+      quoteEl.classList.remove('expanded');
+      quoteEl.textContent = '原文：「' + (item.quote || '').replace(/\s+/g, ' ').trim() + '」';
+    }
+    if (editEl) editEl.value = item.note || '';
+    if (viewEl) {
+      const txt = (item.note || '').trim();
+      viewEl.innerHTML = txt
+        ? renderSimpleMarkdown(txt)
+        : '<p style="color:var(--text-muted)">尚未填寫筆記內容，點右上角「✏️ 編輯」即可輸入。</p>';
+    }
+    modal.querySelectorAll('.rt-color-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.color === color);
+    });
+
+    setNoteModalEditing(startEditing);
+    modal.classList.add('open');
+    syncBackdrop();
+  }
+
+  function closeNoteModal() {
+    activeModalNoteId = null;
+    const modal = document.getElementById('rtNoteModal');
+    if (modal) modal.classList.remove('open');
+    syncBackdrop();
   }
 
   function clearBrowserSelection() {
@@ -665,6 +757,7 @@
     item.deletedAt = new Date().toISOString();
     item.updatedAt = item.deletedAt;
     if (activeHlId === id) hideHlBar();
+    if (activeModalNoteId === id) closeNoteModal();
     saveNotesLocal(true);
     renderAllHighlights();
     renderNotesList();
@@ -1122,16 +1215,14 @@
 
   /* ---------- Drawer & Modal Controls ---------- */
   function openDrawer(tab = 'notes') {
-    document.getElementById('rtBackdrop').classList.add('open');
     document.getElementById('rtDrawer').classList.add('open');
+    syncBackdrop();
     switchDrawerTab(tab);
   }
 
   function closeDrawer() {
     document.getElementById('rtDrawer').classList.remove('open');
-    if (!document.getElementById('rtModal').classList.contains('open')) {
-      document.getElementById('rtBackdrop').classList.remove('open');
-    }
+    syncBackdrop();
   }
 
   function switchDrawerTab(tab) {
@@ -1156,15 +1247,13 @@
     document.getElementById('rtSetGistId').value = settings.gistId || '';
     document.getElementById('rtClaudeTestStatus').textContent = '';
     document.getElementById('rtGistTestStatus').textContent = '';
-    document.getElementById('rtBackdrop').classList.add('open');
     document.getElementById('rtModal').classList.add('open');
+    syncBackdrop();
   }
 
   function closeSettingsModal() {
     document.getElementById('rtModal').classList.remove('open');
-    if (!document.getElementById('rtDrawer').classList.contains('open')) {
-      document.getElementById('rtBackdrop').classList.remove('open');
-    }
+    syncBackdrop();
   }
 
   function readModalToSettings() {
@@ -1215,14 +1304,9 @@
     });
     document.getElementById('rtBtnCloseBar').addEventListener('click', clearBrowserSelection);
 
-    // Existing highlight quick action bar & floating note card
+    // Existing highlight quick action bar (for highlights without notes)
     const hlBar = document.getElementById('rtHlBar');
-    const hlNoteBox = document.getElementById('rtHlNoteBox');
-    const hlNoteInput = document.getElementById('rtHlNoteInput');
-    const hlNoteBtn = document.getElementById('rtBtnHlNote');
-    hlBar.addEventListener('mousedown', e => {
-      if (!e.target.closest('textarea, input')) e.preventDefault();
-    });
+    hlBar.addEventListener('mousedown', e => { e.preventDefault(); });
     hlBar.querySelectorAll('.rt-color-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         if (!activeHlId) return;
@@ -1232,38 +1316,13 @@
         showToast(`已改為${COLOR_LABELS[btn.dataset.color] || ''}螢光筆`);
       });
     });
-    hlNoteBtn.addEventListener('click', () => {
-      if (!activeHlId || !hlNoteBox) return;
-      const isOpen = hlNoteBox.classList.toggle('open');
-      hlNoteBtn.textContent = isOpen ? '📝 收合筆記' : '📝 寫筆記';
-      if (isOpen && hlNoteInput) hlNoteInput.focus();
-    });
-    document.getElementById('rtBtnHlDrawer').addEventListener('click', () => {
+    document.getElementById('rtBtnHlNote').addEventListener('click', () => {
       const id = activeHlId;
       if (!id) return;
-      hideHlBar();
-      openDrawer('notes');
-      setTimeout(() => {
-        const card = document.querySelector(`.rt-note-card[data-card-id="${id}"]`);
-        if (card) {
-          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          const ta = card.querySelector('textarea');
-          if (ta) ta.focus();
-        }
-      }, 220);
+      const item = notes.find(n => n.id === id && !n.deletedAt);
+      const hasNote = !!(item && item.note && item.note.trim());
+      openNoteModal(id, !hasNote);
     });
-    let hlNoteTimer = null;
-    if (hlNoteInput) {
-      hlNoteInput.addEventListener('input', () => {
-        const id = activeHlId;
-        if (!id) return;
-        clearTimeout(hlNoteTimer);
-        hlNoteTimer = setTimeout(() => {
-          updateNote(id, { note: hlNoteInput.value });
-          renderNotesList();
-        }, 400);
-      });
-    }
     document.getElementById('rtBtnHlAsk').addEventListener('click', () => {
       const id = activeHlId;
       if (!id) return;
@@ -1277,9 +1336,73 @@
     });
     document.getElementById('rtBtnCloseHlBar').addEventListener('click', hideHlBar);
 
-    // Click existing highlight in page -> show quick bar; click outside -> hide it
+    // Centered Reading Modal events
+    const noteModal = document.getElementById('rtNoteModal');
+    const nmEdit = document.getElementById('rtNmEdit');
+    const nmQuote = document.getElementById('rtNmQuote');
+    if (nmQuote) {
+      nmQuote.addEventListener('click', () => nmQuote.classList.toggle('expanded'));
+    }
+    document.getElementById('rtBtnNmToggleEdit').addEventListener('click', () => {
+      if (!noteModal) return;
+      setNoteModalEditing(!noteModal.classList.contains('editing'));
+    });
+    document.getElementById('rtBtnCloseNoteModal').addEventListener('click', closeNoteModal);
+    document.getElementById('rtBtnNmDrawer').addEventListener('click', () => {
+      const id = activeModalNoteId;
+      if (!id) return;
+      closeNoteModal();
+      openDrawer('notes');
+      setTimeout(() => {
+        const card = document.querySelector(`.rt-note-card[data-card-id="${id}"]`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          const ta = card.querySelector('textarea');
+          if (ta) ta.focus();
+        }
+      }, 220);
+    });
+    noteModal.querySelectorAll('.rt-color-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!activeModalNoteId) return;
+        const c = btn.dataset.color;
+        updateNote(activeModalNoteId, { color: c });
+        renderNotesList();
+        noteModal.querySelectorAll('.rt-color-btn').forEach(b => b.classList.toggle('active', b === btn));
+        const dot = document.getElementById('rtNmDot');
+        const lbl = document.getElementById('rtNmLabel');
+        if (dot) dot.dataset.color = c;
+        if (lbl) lbl.textContent = COLOR_LABELS[c] || '重點';
+        showToast(`已改為${COLOR_LABELS[c] || ''}螢光筆`);
+      });
+    });
+    document.getElementById('rtBtnNmAsk').addEventListener('click', () => {
+      const id = activeModalNoteId;
+      if (!id) return;
+      const item = notes.find(n => n.id === id && !n.deletedAt);
+      closeNoteModal();
+      if (item) startAiForQuote(item.quote, item.id);
+    });
+    document.getElementById('rtBtnNmDelete').addEventListener('click', () => {
+      if (!activeModalNoteId) return;
+      deleteNote(activeModalNoteId);
+    });
+    let nmEditTimer = null;
+    if (nmEdit) {
+      nmEdit.addEventListener('input', () => {
+        const id = activeModalNoteId;
+        if (!id) return;
+        clearTimeout(nmEditTimer);
+        nmEditTimer = setTimeout(() => {
+          updateNote(id, { note: nmEdit.value });
+          renderNotesList();
+        }, 400);
+      });
+    }
+
+    // Click existing highlight in page -> open reading modal if it has a note, otherwise quick bar
     document.addEventListener('click', e => {
-      if (e.target.closest && e.target.closest('#rtHlBar')) return;
+      if (e.target.closest && e.target.closest('#rtHlBar, #rtNoteModal')) return;
       const mark = e.target.closest && e.target.closest('mark.rt-hl');
       if (!mark) {
         if (activeHlId) hideHlBar();
@@ -1289,15 +1412,24 @@
       if (sel && !sel.isCollapsed) return; // user is selecting text
       const id = mark.dataset.hlId;
       if (!id) return;
-      openHlBar(id);
+      const item = notes.find(n => n.id === id && !n.deletedAt);
+      if (item && item.note && item.note.trim()) {
+        openNoteModal(id, false);
+      } else {
+        openHlBar(id);
+      }
     });
 
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && activeHlId) hideHlBar();
+      if (e.key === 'Escape') {
+        if (activeModalNoteId) closeNoteModal();
+        if (activeHlId) hideHlBar();
+      }
     });
 
-    // Drawer controls
+    // Drawer & Modal backdrop
     document.getElementById('rtBackdrop').addEventListener('click', () => {
+      closeNoteModal();
       closeSettingsModal();
       closeDrawer();
     });
