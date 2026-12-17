@@ -870,6 +870,7 @@
 
   async function findExistingGist(token) {
     const res = await fetch('https://api.github.com/gists?per_page=100', {
+      cache: 'no-store',
       headers: {
         'Authorization': 'Bearer ' + token,
         'Accept': 'application/vnd.github+json'
@@ -902,6 +903,7 @@
       let remoteData = { version: 1, stocks: {} };
       if (gistId) {
         const res = await fetch('https://api.github.com/gists/' + encodeURIComponent(gistId), {
+          cache: 'no-store',
           headers: {
             'Authorization': 'Bearer ' + token,
             'Accept': 'application/vnd.github+json'
@@ -1702,6 +1704,12 @@
     if (settings.gistToken) {
       syncWithGist(true);
     }
+    // Also auto-sync when switching back to this tab (e.g., from PC to tablet)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && settings.gistToken) {
+        syncWithGist(true);
+      }
+    });
   }
 
   if (document.readyState === 'loading') {
