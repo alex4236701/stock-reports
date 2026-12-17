@@ -1475,7 +1475,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     .stage-ov-grid, .bb-grid {{ grid-template-columns: 1fr; }}
   }}
 </style>
-<link rel="stylesheet" href="../assets/reader-tools.css?v=10" />
+<link rel="stylesheet" href="../assets/reader-tools.css?v=11" />
 </head>
 <body>
 <header class="topbar">
@@ -1861,7 +1861,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     "reportDate": ov.get("report_date", "")
   }, ensure_ascii=False)};
 </script>
-<script src="../assets/reader-tools.js?v=10"></script>
+<script src="../assets/reader-tools.js?v=11"></script>
 </body>
 </html>
 """

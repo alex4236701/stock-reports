@@ -247,7 +247,9 @@
             <button id="rtBtnCloseNoteModal" class="rt-bar-close" type="button" title="關閉">✕</button>
           </div>
         </div>
-        <div id="rtNmQuote" class="rt-nm-quote" title="點擊展開或收合劃記原文"></div>
+        <div class="rt-nm-quote-wrap" id="rtNmQuoteWrap" title="點擊展開或收合劃記原文">
+          <div id="rtNmQuote" class="rt-nm-quote"></div>
+        </div>
         <div class="rt-nm-body">
           <div id="rtNmView" class="rt-nm-view"></div>
           <textarea id="rtNmEdit" class="rt-nm-edit" placeholder="寫下你的想法、疑問或重點備註（支援 Markdown 排版，自動儲存）…"></textarea>
@@ -536,6 +538,7 @@
     const modal = document.getElementById('rtNoteModal');
     if (!modal) return;
     const color = item.color || 'yellow';
+    modal.dataset.color = color;
     const dot = document.getElementById('rtNmDot');
     const lbl = document.getElementById('rtNmLabel');
     const tm = document.getElementById('rtNmTime');
@@ -1392,8 +1395,9 @@
     const noteModal = document.getElementById('rtNoteModal');
     const nmEdit = document.getElementById('rtNmEdit');
     const nmQuote = document.getElementById('rtNmQuote');
-    if (nmQuote) {
-      nmQuote.addEventListener('click', () => nmQuote.classList.toggle('expanded'));
+    const nmQuoteWrap = document.getElementById('rtNmQuoteWrap');
+    if (nmQuoteWrap && nmQuote) {
+      nmQuoteWrap.addEventListener('click', () => nmQuote.classList.toggle('expanded'));
     }
     document.getElementById('rtBtnNmToggleEdit').addEventListener('click', () => {
       if (!noteModal) return;
@@ -1420,6 +1424,7 @@
         const c = btn.dataset.color;
         updateNote(activeModalNoteId, { color: c });
         renderNotesList();
+        noteModal.dataset.color = c;
         noteModal.querySelectorAll('.rt-color-btn').forEach(b => b.classList.toggle('active', b === btn));
         const dot = document.getElementById('rtNmDot');
         const lbl = document.getElementById('rtNmLabel');
