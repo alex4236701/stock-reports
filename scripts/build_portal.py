@@ -845,9 +845,21 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     )
 
     kpi_html = ""
+    live_kpi_bound = False
     for kpi in ov.get("kpis", []):
         tone = kpi.get("tone", "blue")
-        kpi_html += f"""
+        is_price_kpi = (not live_kpi_bound) and bool(re.search(r"股價|收盤價|現價", kpi.get("label", "")))
+        if is_price_kpi:
+            live_kpi_bound = True
+            kpi_html += f"""
+        <div class="kpi-card tone-{tone}" id="kpiLivePriceCard">
+          <div class="kpi-label" id="kpiLivePriceLabel">{html.escape(kpi['label'])}</div>
+          <div class="kpi-val" id="kpiLivePriceVal">{html.escape(kpi['value'])}</div>
+          <div class="kpi-sub" id="kpiLivePriceSub">{html.escape(kpi['sub'])}</div>
+        </div>
+        """
+        else:
+            kpi_html += f"""
         <div class="kpi-card tone-{tone}">
           <div class="kpi-label">{html.escape(kpi['label'])}</div>
           <div class="kpi-val">{html.escape(kpi['value'])}</div>
@@ -1527,6 +1539,40 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     if (!info || typeof info.price !== 'number') return;
     const p = info.price;
     const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+    // Update Top KPI Price Card
+    const kpiCard = document.getElementById('kpiLivePriceCard');
+    if (kpiCard) {{
+      const kpiLabel = document.getElementById('kpiLivePriceLabel');
+      const kpiVal = document.getElementById('kpiLivePriceVal');
+      const kpiSub = document.getElementById('kpiLivePriceSub');
+      const sess = info.session ? `${{info.session}}報價` : '即時報價';
+      const timeTag = isLive ? `${{sess}} ${{info.tw_time || info.date}}` : `${{info.date}} 收盤`;
+      if (kpiLabel) kpiLabel.textContent = `最新股價（${{timeTag}}）`;
+      if (kpiVal) kpiVal.textContent = fmtLivePrice(TICKER, p);
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {{
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        kpiCard.className = 'kpi-card tone-' + z.tone;
+      }}
+      if (kpiSub) {{
+        const parts = [];
+        if (chg !== null) {{
+          parts.push(`當日 ${{chg >= 0 ? '+' : ''}}${{chg.toFixed(2)}}%`);
+        }}
+        if (VAL_META && typeof VAL_META.mid === 'number' && VAL_META.mid > 0) {{
+          const diffPct = (p - VAL_META.mid) / VAL_META.mid * 100;
+          if (Math.abs(diffPct) < 0.05) {{
+            parts.push('貼近合理中樞');
+          }} else {{
+            parts.push(`比中樞${{diffPct >= 0 ? '高' : '低'}} ${{Math.abs(diffPct).toFixed(1)}}%`);
+          }}
+        }}
+        if (VAL_META && typeof VAL_META.current === 'number') {{
+          parts.push(`報告基準 ${{fmtLivePrice(TICKER, VAL_META.current)}}`);
+        }}
+        if (parts.length) kpiSub.textContent = parts.join('｜');
+      }}
+    }}
 
     // Update Valuation Ruler
     if (VAL_META && VAL_META.cheap && VAL_META.hot) {{

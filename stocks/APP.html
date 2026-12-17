@@ -469,10 +469,10 @@
   <div id="panel-ov" class="tab-panel active">
     <div class="ov-container">
       <div class="kpi-grid">
-        <div class="kpi-card tone-blue">
-          <div class="kpi-label">基準股價（12/9 收盤）</div>
-          <div class="kpi-val">$437.00</div>
-          <div class="kpi-sub">離 52 週高點 $738.01 差 40.8%｜距中樞 +10.8%</div>
+        <div class="kpi-card tone-blue" id="kpiLivePriceCard">
+          <div class="kpi-label" id="kpiLivePriceLabel">基準股價（12/9 收盤）</div>
+          <div class="kpi-val" id="kpiLivePriceVal">$437.00</div>
+          <div class="kpi-sub" id="kpiLivePriceSub">離 52 週高點 $738.01 差 40.8%｜距中樞 +10.8%</div>
         </div>
         
         <div class="kpi-card tone-green">
@@ -1957,6 +1957,40 @@
     if (!info || typeof info.price !== 'number') return;
     const p = info.price;
     const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+    // Update Top KPI Price Card
+    const kpiCard = document.getElementById('kpiLivePriceCard');
+    if (kpiCard) {
+      const kpiLabel = document.getElementById('kpiLivePriceLabel');
+      const kpiVal = document.getElementById('kpiLivePriceVal');
+      const kpiSub = document.getElementById('kpiLivePriceSub');
+      const sess = info.session ? `${info.session}報價` : '即時報價';
+      const timeTag = isLive ? `${sess} ${info.tw_time || info.date}` : `${info.date} 收盤`;
+      if (kpiLabel) kpiLabel.textContent = `最新股價（${timeTag}）`;
+      if (kpiVal) kpiVal.textContent = fmtLivePrice(TICKER, p);
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        kpiCard.className = 'kpi-card tone-' + z.tone;
+      }
+      if (kpiSub) {
+        const parts = [];
+        if (chg !== null) {
+          parts.push(`當日 ${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`);
+        }
+        if (VAL_META && typeof VAL_META.mid === 'number' && VAL_META.mid > 0) {
+          const diffPct = (p - VAL_META.mid) / VAL_META.mid * 100;
+          if (Math.abs(diffPct) < 0.05) {
+            parts.push('貼近合理中樞');
+          } else {
+            parts.push(`比中樞${diffPct >= 0 ? '高' : '低'} ${Math.abs(diffPct).toFixed(1)}%`);
+          }
+        }
+        if (VAL_META && typeof VAL_META.current === 'number') {
+          parts.push(`報告基準 ${fmtLivePrice(TICKER, VAL_META.current)}`);
+        }
+        if (parts.length) kpiSub.textContent = parts.join('｜');
+      }
+    }
 
     // Update Valuation Ruler
     if (VAL_META && VAL_META.cheap && VAL_META.hot) {
