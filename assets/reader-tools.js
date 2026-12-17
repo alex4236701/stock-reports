@@ -49,6 +49,7 @@
 
   function formatInlineMd(s) {
     return s
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
       .replace(/`([^`]+)`/g, '<code>$1</code>');
   }
@@ -148,6 +149,7 @@
       claudeApiKey: '',
       claudeModel: 'claude-sonnet-5-5',
       claudeCustomModel: '',
+      claudeWebSearch: true,
       gistToken: '',
       gistId: '',
       lastSyncAt: ''
@@ -272,7 +274,8 @@
           <div id="rtPaneAi" class="rt-pane">
             <div class="rt-sync-strip">
               <span>目前模型：<strong id="rtAiModelLabel"></strong></span>
-              <div style="display:flex;gap:5px;">
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button id="rtBtnAiWebSearch" class="rt-mini-btn active" type="button" title="開啟後 Claude 可自動聯網搜尋最新新聞與資訊（單次最多 5 次搜尋）">🌐 聯網：開</button>
                 <button id="rtBtnAiClear" class="rt-mini-btn" type="button">清空對話</button>
                 <button id="rtBtnAiCopy" class="rt-mini-btn" type="button">📋 複製提問</button>
               </div>
@@ -951,6 +954,23 @@
 
     aiAbortCtrl = new AbortController();
     try {
+      const reqBody = {
+        model: getActiveModel(),
+        max_tokens: 4096,
+        stream: true,
+        system: buildSystemPrompt(),
+        messages: apiPayloadMessages
+      };
+      if (settings.claudeWebSearch !== false) {
+        reqBody.tools = [
+          {
+            type: 'web_search_20250305',
+            name: 'web_search',
+            max_uses: 5
+          }
+        ];
+      }
+
       const res = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         signal: aiAbortCtrl.signal,
@@ -960,13 +980,7 @@
           'anthropic-version': '2023-06-01',
           'anthropic-dangerous-direct-browser-access': 'true'
         },
-        body: JSON.stringify({
-          model: getActiveModel(),
-          max_tokens: 4096,
-          stream: true,
-          system: buildSystemPrompt(),
-          messages: apiPayloadMessages
-        })
+        body: JSON.stringify(reqBody)
       });
 
       if (!res.ok) {
@@ -979,6 +993,9 @@
       }
 
       assistantMsg.content = '';
+      let showingSearchStatus = false;
+      const webSources = [];
+      const seenUrls = new Set();
       const reader = res.body.getReader();
       const decoder = new TextDecoder('utf-8');
       let buffer = '';
@@ -996,12 +1013,36 @@
           if (!payload || payload === '[DONE]') continue;
           try {
             const evt = JSON.parse(payload);
-            if (evt.type === 'content_block_delta' && evt.delta && evt.delta.type === 'text_delta') {
+            if (evt.type === 'content_block_start' && evt.content_block) {
+              if (evt.content_block.type === 'server_tool_use' && evt.content_block.name === 'web_search') {
+                if (!assistantMsg.content) {
+                  showingSearchStatus = true;
+                  assistantMsg.content = '🌐 正在聯網搜尋最新資料…';
+                  renderAiMessages();
+                }
+              } else if (evt.content_block.type === 'web_search_tool_result' && Array.isArray(evt.content_block.content)) {
+                for (const item of evt.content_block.content) {
+                  if (item && item.type === 'web_search_result' && item.url && !seenUrls.has(item.url)) {
+                    seenUrls.add(item.url);
+                    webSources.push({ title: item.title || item.url, url: item.url });
+                  }
+                }
+              }
+            } else if (evt.type === 'content_block_delta' && evt.delta && evt.delta.type === 'text_delta') {
+              if (showingSearchStatus) {
+                assistantMsg.content = '';
+                showingSearchStatus = false;
+              }
               assistantMsg.content += evt.delta.text;
               renderAiMessages();
             }
           } catch {}
         }
+      }
+      if (showingSearchStatus) assistantMsg.content = '';
+      if (webSources.length) {
+        const srcLines = webSources.slice(0, 6).map(s => `- [${s.title.replace(/[\[\]]/g, '')}](${s.url})`).join('\n');
+        assistantMsg.content = (assistantMsg.content ? assistantMsg.content + '\n\n' : '') + '**🔎 聯網參考來源**\n' + srcLines;
       }
       if (!assistantMsg.content) assistantMsg.content = '（未收到回覆內容）';
       renderAiMessages();
@@ -1314,6 +1355,22 @@
       sendToClaude(btn.dataset.q);
     });
     document.getElementById('rtBtnSaveAiToNote').addEventListener('click', saveLastAiReplyToNote);
+    const webSearchBtn = document.getElementById('rtBtnAiWebSearch');
+    function syncWebSearchBtn() {
+      if (!webSearchBtn) return;
+      const on = settings.claudeWebSearch !== false;
+      webSearchBtn.classList.toggle('active', on);
+      webSearchBtn.textContent = on ? '🌐 聯網：開' : '🌐 聯網：關';
+    }
+    syncWebSearchBtn();
+    if (webSearchBtn) {
+      webSearchBtn.addEventListener('click', () => {
+        const next = settings.claudeWebSearch === false;
+        saveSettings({ claudeWebSearch: next });
+        syncWebSearchBtn();
+        showToast(next ? '已開啟 Claude 聯網搜尋' : '已關閉 Claude 聯網搜尋（僅依原文回答）');
+      });
+    }
     document.getElementById('rtBtnAiClear').addEventListener('click', () => {
       if (aiAbortCtrl) aiAbortCtrl.abort();
       aiMessages = [];
