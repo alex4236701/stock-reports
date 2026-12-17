@@ -644,13 +644,8 @@
     return fullText.indexOf(q);
   }
 
-  function applyHighlightToDom(note) {
-    let container = null;
-    if (note.sectionId) container = document.getElementById(note.sectionId);
-    if (!container && note.tabId) container = document.getElementById(note.tabId);
-    if (!container) container = document.querySelector('.main-wrap');
+  function applyHighlightInContainer(container, note) {
     if (!container) return false;
-
     const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         if (!node.parentElement) return NodeFilter.FILTER_REJECT;
@@ -705,6 +700,21 @@
       mark.appendChild(textNode);
     }
     return targets.length > 0;
+  }
+
+  function applyHighlightToDom(note) {
+    const candidates = [];
+    const addCandidate = el => {
+      if (el && !candidates.includes(el)) candidates.push(el);
+    };
+    if (note.sectionId) addCandidate(document.getElementById(note.sectionId));
+    if (note.tabId) addCandidate(document.getElementById(note.tabId));
+    addCandidate(document.querySelector('.main-wrap'));
+
+    for (let i = 0; i < candidates.length; i++) {
+      if (applyHighlightInContainer(candidates[i], note)) return true;
+    }
+    return false;
   }
 
   function renderAllHighlights() {
