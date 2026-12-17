@@ -215,19 +215,28 @@
         <button id="rtBtnCloseBar" class="rt-bar-close" type="button" title="關閉">✕</button>
       </div>
 
-      <!-- Bottom Existing Highlight Action Bar -->
-      <div id="rtHlBar" class="rt-selbar" role="toolbar" aria-label="已劃記段落操作工具">
-        <span id="rtHlPreview" class="rt-selbar-preview"></span>
-        <div class="rt-color-group" title="切換螢光筆顏色">
-          <button class="rt-color-btn" data-color="yellow" title="黃色：重點"></button>
-          <button class="rt-color-btn" data-color="green" title="綠色：利多／機會"></button>
-          <button class="rt-color-btn" data-color="red" title="紅色：風險／警訊"></button>
-          <button class="rt-color-btn" data-color="blue" title="藍色：疑問"></button>
+      <!-- Bottom Existing Highlight Floating Card -->
+      <div id="rtHlBar" class="rt-selbar rt-hl-card" role="dialog" aria-label="已劃記段落筆記與操作工具">
+        <div id="rtHlNoteBox" class="rt-hl-note-box">
+          <div class="rt-hl-note-head">
+            <span>📝 筆記內容（可直接修改，自動儲存）</span>
+            <button id="rtBtnHlDrawer" class="rt-mini-btn" type="button">↗ 在側欄開啟</button>
+          </div>
+          <textarea id="rtHlNoteInput" class="rt-hl-note-input" placeholder="寫下這段重點的筆記或疑問…"></textarea>
         </div>
-        <button id="rtBtnHlNote" class="rt-bar-btn" type="button">📝 編輯筆記</button>
-        <button id="rtBtnHlAsk" class="rt-bar-btn primary" type="button">🤖 問 Claude</button>
-        <button id="rtBtnHlDelete" class="rt-bar-btn danger" type="button">🗑️ 取消劃記</button>
-        <button id="rtBtnCloseHlBar" class="rt-bar-close" type="button" title="關閉">✕</button>
+        <div class="rt-hl-row">
+          <span id="rtHlPreview" class="rt-selbar-preview"></span>
+          <div class="rt-color-group" title="切換螢光筆顏色">
+            <button class="rt-color-btn" data-color="yellow" title="黃色：重點"></button>
+            <button class="rt-color-btn" data-color="green" title="綠色：利多／機會"></button>
+            <button class="rt-color-btn" data-color="red" title="紅色：風險／警訊"></button>
+            <button class="rt-color-btn" data-color="blue" title="藍色：疑問"></button>
+          </div>
+          <button id="rtBtnHlNote" class="rt-bar-btn" type="button">📝 寫筆記</button>
+          <button id="rtBtnHlAsk" class="rt-bar-btn primary" type="button">🤖 問 Claude</button>
+          <button id="rtBtnHlDelete" class="rt-bar-btn danger" type="button">🗑️ 取消劃記</button>
+          <button id="rtBtnCloseHlBar" class="rt-bar-close" type="button" title="關閉">✕</button>
+        </div>
       </div>
 
       <!-- Backdrop -->
@@ -450,9 +459,14 @@
     bar.querySelectorAll('.rt-color-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.color === (item.color || 'yellow'));
     });
+    const noteBox = document.getElementById('rtHlNoteBox');
+    const noteInput = document.getElementById('rtHlNoteInput');
     const noteBtn = document.getElementById('rtBtnHlNote');
+    const hasNote = !!(item.note && item.note.trim());
+    if (noteInput) noteInput.value = item.note || '';
+    if (noteBox) noteBox.classList.toggle('open', hasNote);
     if (noteBtn) {
-      noteBtn.textContent = (item.note && item.note.trim()) ? '📝 查看筆記' : '📝 編輯筆記';
+      noteBtn.textContent = hasNote ? '📝 收合筆記' : '📝 寫筆記';
     }
     bar.classList.add('open');
   }
@@ -461,6 +475,8 @@
     activeHlId = null;
     const bar = document.getElementById('rtHlBar');
     if (bar) bar.classList.remove('open');
+    const noteBox = document.getElementById('rtHlNoteBox');
+    if (noteBox) noteBox.classList.remove('open');
   }
 
   function clearBrowserSelection() {
@@ -1199,9 +1215,14 @@
     });
     document.getElementById('rtBtnCloseBar').addEventListener('click', clearBrowserSelection);
 
-    // Existing highlight quick action bar
+    // Existing highlight quick action bar & floating note card
     const hlBar = document.getElementById('rtHlBar');
-    hlBar.addEventListener('mousedown', e => { e.preventDefault(); });
+    const hlNoteBox = document.getElementById('rtHlNoteBox');
+    const hlNoteInput = document.getElementById('rtHlNoteInput');
+    const hlNoteBtn = document.getElementById('rtBtnHlNote');
+    hlBar.addEventListener('mousedown', e => {
+      if (!e.target.closest('textarea, input')) e.preventDefault();
+    });
     hlBar.querySelectorAll('.rt-color-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         if (!activeHlId) return;
@@ -1211,7 +1232,13 @@
         showToast(`已改為${COLOR_LABELS[btn.dataset.color] || ''}螢光筆`);
       });
     });
-    document.getElementById('rtBtnHlNote').addEventListener('click', () => {
+    hlNoteBtn.addEventListener('click', () => {
+      if (!activeHlId || !hlNoteBox) return;
+      const isOpen = hlNoteBox.classList.toggle('open');
+      hlNoteBtn.textContent = isOpen ? '📝 收合筆記' : '📝 寫筆記';
+      if (isOpen && hlNoteInput) hlNoteInput.focus();
+    });
+    document.getElementById('rtBtnHlDrawer').addEventListener('click', () => {
       const id = activeHlId;
       if (!id) return;
       hideHlBar();
@@ -1225,6 +1252,18 @@
         }
       }, 220);
     });
+    let hlNoteTimer = null;
+    if (hlNoteInput) {
+      hlNoteInput.addEventListener('input', () => {
+        const id = activeHlId;
+        if (!id) return;
+        clearTimeout(hlNoteTimer);
+        hlNoteTimer = setTimeout(() => {
+          updateNote(id, { note: hlNoteInput.value });
+          renderNotesList();
+        }, 400);
+      });
+    }
     document.getElementById('rtBtnHlAsk').addEventListener('click', () => {
       const id = activeHlId;
       if (!id) return;
