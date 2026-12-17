@@ -34,6 +34,8 @@
   // Claude AI conversation state
   let aiContextQuote = '';
   let aiContextNoteId = null;
+  let aiContextExistingNote = '';
+  let lastModalSelection = '';
   let aiMessages = []; // [{role:'user'|'assistant', content:'...'}]
   let aiStreaming = false;
   let aiAbortCtrl = null;
@@ -566,6 +568,7 @@
 
   function closeNoteModal() {
     activeModalNoteId = null;
+    lastModalSelection = '';
     const modal = document.getElementById('rtNoteModal');
     if (modal) modal.classList.remove('open');
     syncBackdrop();
@@ -1011,9 +1014,11 @@
     box.scrollTop = box.scrollHeight;
   }
 
-  function startAiForQuote(quote, noteId = null) {
+  function startAiForQuote(quote, noteId = null, prefillSelected = '') {
     aiContextQuote = quote;
     aiContextNoteId = noteId;
+    const existingItem = noteId ? notes.find(n => n.id === noteId && !n.deletedAt) : null;
+    aiContextExistingNote = existingItem && existingItem.note ? existingItem.note.trim().slice(0, 3200) : '';
     aiMessages = [];
     const qBox = document.getElementById('rtAiQuoteBox');
     const qText = document.getElementById('rtAiQuoteText');
@@ -1026,13 +1031,21 @@
     openDrawer('ai');
     renderAiMessages();
 
+    const inp = document.getElementById('rtAiInput');
+    if (inp) {
+      const cleanPrefill = (prefillSelected || '').replace(/\s+/g, ' ').trim();
+      inp.value = cleanPrefill ? `針對「${cleanPrefill}」，請進一步用白話說明` : '';
+    }
+
     if (!settings.claudeApiKey) {
       showToast('請先在設定填入 Claude API Key，或點「複製提問」');
       return;
     }
     setTimeout(() => {
-      const inp = document.getElementById('rtAiInput');
-      if (inp) inp.focus();
+      if (inp) {
+        inp.focus();
+        if (inp.value) inp.setSelectionRange(inp.value.length, inp.value.length);
+      }
     }, 240);
   }
 
@@ -1047,7 +1060,11 @@
 
     let fullUserMsg = userText;
     if (!aiMessages.length && aiContextQuote && !userText.includes(aiContextQuote)) {
-      fullUserMsg = `針對這段報告原文：「${aiContextQuote}」\n\n問題：${userText}`;
+      if (aiContextExistingNote) {
+        fullUserMsg = `針對這段報告原文：「${aiContextQuote}」\n\n（以下是先前已整理在這段下的筆記內容，請接續這個脈絡回答，不必重複已講過的基本介紹）：\n${aiContextExistingNote}\n\n使用者追問：${userText}`;
+      } else {
+        fullUserMsg = `針對這段報告原文：「${aiContextQuote}」\n\n問題：${userText}`;
+      }
     }
 
     aiMessages.push({ role: 'user', content: fullUserMsg, display: displayText || userText });
@@ -1172,22 +1189,44 @@
   }
 
   function saveLastAiReplyToNote() {
-    const lastAi = [...aiMessages].reverse().find(m => m.role === 'assistant' && m.content);
-    if (!lastAi) {
+    let lastAiIdx = -1;
+    for (let i = aiMessages.length - 1; i >= 0; i--) {
+      if (aiMessages[i].role === 'assistant' && aiMessages[i].content) {
+        lastAiIdx = i;
+        break;
+      }
+    }
+    if (lastAiIdx === -1) {
       showToast('目前還沒有 Claude 的回覆可存');
       return;
     }
-    const aiText = '【Claude 解釋】\n' + lastAi.content.trim();
+    const lastAi = aiMessages[lastAiIdx];
+    let lastUserQ = '';
+    for (let i = lastAiIdx - 1; i >= 0; i--) {
+      if (aiMessages[i].role === 'user') {
+        lastUserQ = (aiMessages[i].display || aiMessages[i].content || '').replace(/\s+/g, ' ').trim();
+        break;
+      }
+    }
+    if (lastUserQ.length > 60) lastUserQ = lastUserQ.slice(0, 60) + '…';
+
     if (aiContextNoteId) {
       const existing = notes.find(n => n.id === aiContextNoteId && !n.deletedAt);
       if (existing) {
-        const mergedNote = existing.note ? (existing.note + '\n\n' + aiText) : aiText;
+        const hasPrev = !!(existing.note && existing.note.trim());
+        const heading = hasPrev
+          ? (lastUserQ ? `### 追問：${lastUserQ}` : '### Claude 補充解釋')
+          : '### Claude 白話解釋';
+        const aiText = `${heading}\n${lastAi.content.trim()}`;
+        const mergedNote = hasPrev ? (existing.note.trimEnd() + '\n\n' + aiText) : aiText;
         updateNote(existing.id, { note: mergedNote });
+        aiContextExistingNote = mergedNote.slice(0, 3200);
         renderNotesList();
-        showToast('已將 Claude 解釋附加到這段筆記');
+        showToast('已附加到這段筆記最下方');
         return;
       }
     }
+    const aiText = (lastUserQ ? `### 提問：${lastUserQ}\n` : '### Claude 白話解釋\n') + lastAi.content.trim();
     if (aiContextQuote) {
       const now = new Date().toISOString();
       const item = {
@@ -1273,6 +1312,19 @@
     // Selection listener (debounced for desktop + iPad touch selection)
     let selTimer = null;
     document.addEventListener('selectionchange', () => {
+      if (activeModalNoteId) {
+        try {
+          const sel = window.getSelection();
+          if (sel && !sel.isCollapsed && sel.rangeCount > 0) {
+            const node = sel.getRangeAt(0).commonAncestorContainer;
+            const el = node.nodeType === 3 ? node.parentElement : node;
+            if (el && el.closest && el.closest('#rtNoteModal')) {
+              const t = sel.toString().replace(/\s+/g, ' ').trim();
+              if (t.length >= 2) lastModalSelection = t;
+            }
+          }
+        } catch {}
+      }
       clearTimeout(selTimer);
       selTimer = setTimeout(captureSelection, 140);
     });
@@ -1376,12 +1428,22 @@
         showToast(`已改為${COLOR_LABELS[c] || ''}螢光筆`);
       });
     });
-    document.getElementById('rtBtnNmAsk').addEventListener('click', () => {
+    const nmAskBtn = document.getElementById('rtBtnNmAsk');
+    nmAskBtn.addEventListener('mousedown', e => { e.preventDefault(); });
+    nmAskBtn.addEventListener('click', () => {
       const id = activeModalNoteId;
       if (!id) return;
       const item = notes.find(n => n.id === id && !n.deletedAt);
+      let picked = lastModalSelection;
+      try {
+        const sel = window.getSelection();
+        if (sel && !sel.isCollapsed) {
+          const t = sel.toString().replace(/\s+/g, ' ').trim();
+          if (t.length >= 2) picked = t;
+        }
+      } catch {}
       closeNoteModal();
-      if (item) startAiForQuote(item.quote, item.id);
+      if (item) startAiForQuote(item.quote, item.id, picked);
     });
     document.getElementById('rtBtnNmDelete').addEventListener('click', () => {
       if (!activeModalNoteId) return;
