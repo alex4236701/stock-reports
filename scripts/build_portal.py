@@ -1778,7 +1778,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
       locale: 'zh_TW',
       allow_symbol_change: false,
       calendar: false,
-      studies: ['STD;BB', 'STD;RSI', 'STD;MACD'],
+      studies: ['STD;Bollinger_Bands', 'STD;RSI', 'STD;MACD'],
       support_host: 'https://www.tradingview.com'
     }});
     container.appendChild(script);
@@ -3525,7 +3525,7 @@ def render_portal_index(registry: list[dict]):
       locale: 'zh_TW',
       allow_symbol_change: false,
       calendar: false,
-      studies: ['STD;BB', 'STD;RSI', 'STD;MACD'],
+      studies: ['STD;Bollinger_Bands', 'STD;RSI', 'STD;MACD'],
       support_host: 'https://www.tradingview.com'
     }});
     container.appendChild(script);
