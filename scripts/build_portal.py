@@ -2778,9 +2778,10 @@ def render_portal_index(registry: list[dict]):
       <div class="filter-bar">
         <button class="f-btn sig-fbtn active" onclick="setSigFilter('ALL', this)">全部</button>
         <button class="f-btn sig-fbtn" onclick="setSigFilter('RESONANCE', this)">💎 便宜＋轉強共振</button>
+        <button class="f-btn sig-fbtn" onclick="setSigFilter('OVERHEAT', this)">🔥 過熱警戒</button>
         <button class="f-btn sig-fbtn" onclick="setSigFilter('CHANGED', this)">⚡ 今日剛切換</button>
         <button class="f-btn sig-fbtn" onclick="setSigFilter('BUY', this)">🟢 多頭買進</button>
-        <button class="f-btn sig-fbtn" onclick="setSigFilter('REBOUND', this)">🔵 跌深反彈</button>
+        <button class="f-btn sig-fbtn" onclick="setSigFilter('REBOUND', this)">🔵 弱轉強／反彈</button>
         <button class="f-btn sig-fbtn" onclick="setSigFilter('WAIT', this)">🟡 觀望</button>
         <button class="f-btn sig-fbtn" onclick="setSigFilter('SELL', this)">🔴 轉弱</button>
       </div>
@@ -3327,20 +3328,24 @@ def render_portal_index(registry: list[dict]):
       const fm = fundMap[s.ticker] || null;
       const valAction = fm ? ((fm.action === 'WAIT' && fm.dist <= 5.0) ? 'NEAR' : fm.action) : '';
       const isResonance = (valAction === 'BUY' || valAction === 'NEAR') && (s.signal === 'BUY' || s.signal === 'REBOUND');
+      const isOverheat = valAction === 'SELL' && (Boolean(s.chase_warning) || (typeof s.rsi === 'number' && s.rsi >= 70));
       return Object.assign({{}}, s, {{
         valAction,
         valBadge: fm ? fm.badge : '',
         displaySector: (fm && fm.sector) || s.sector || (s.is_tw ? '台股' : '美股'),
         isResonance,
+        isOverheat,
       }});
     }});
     const q = (document.getElementById('qBox')?.value || '').trim().toLowerCase();
 
-    // Render transition & resonance alert banner
+    // Render transition, resonance & overheat alert banner
     const resList = allList.filter(s => s.isResonance).sort((a,b) => a.ticker.localeCompare(b.ticker));
     const upBuy = allList.filter(s => s.change_dir === 'UP' && s.signal === 'BUY').sort((a,b) => a.ticker.localeCompare(b.ticker));
     const upReb = allList.filter(s => s.change_dir === 'UP' && s.signal === 'REBOUND').sort((a,b) => a.ticker.localeCompare(b.ticker));
+    const overheatList = allList.filter(s => s.isOverheat).sort((a,b) => a.ticker.localeCompare(b.ticker));
     const downList = allList.filter(s => s.change_dir === 'DOWN').sort((a,b) => a.ticker.localeCompare(b.ticker));
+    const sellNowList = allList.filter(s => s.signal === 'SELL').sort((a,b) => a.ticker.localeCompare(b.ticker));
     if (banner) {{
       const parts = [];
       if (resList.length) {{
@@ -3350,10 +3355,15 @@ def render_portal_index(registry: list[dict]):
         parts.push(`<div class="ab-group"><span class="ab-title">🟢 今日剛轉多頭買進 (${{upBuy.length}})：</span>${{upBuy.map(s => `<a class="ab-chip entry mono" href="javascript:void(0)" onclick="jumpToSignalCard('${{s.ticker}}')">${{s.ticker}}</a>`).join('')}}</div>`);
       }}
       if (upReb.length) {{
-        parts.push(`<div class="ab-group"><span class="ab-title">🔵 今日轉跌深反彈 (${{upReb.length}})：</span>${{upReb.map(s => `<a class="ab-chip near mono" href="javascript:void(0)" onclick="jumpToSignalCard('${{s.ticker}}')">${{s.ticker}}</a>`).join('')}}</div>`);
+        parts.push(`<div class="ab-group"><span class="ab-title">🔵 今日弱轉強／反彈 (${{upReb.length}})：</span>${{upReb.map(s => `<a class="ab-chip near mono" href="javascript:void(0)" onclick="jumpToSignalCard('${{s.ticker}}')">${{s.ticker}}</a>`).join('')}}</div>`);
+      }}
+      if (overheatList.length) {{
+        parts.push(`<div class="ab-group"><span class="ab-title">🔥 過熱賣出警戒 (${{overheatList.length}})：</span>${{overheatList.map(s => `<a class="ab-chip sell mono" href="javascript:void(0)" onclick="jumpToSignalCard('${{s.ticker}}')">${{s.ticker}}</a>`).join('')}}</div>`);
       }}
       if (downList.length) {{
         parts.push(`<div class="ab-group"><span class="ab-title">🔴 今日剛轉弱 (${{downList.length}})：</span>${{downList.map(s => `<a class="ab-chip sell mono" href="javascript:void(0)" onclick="jumpToSignalCard('${{s.ticker}}')">${{s.ticker}}</a>`).join('')}}</div>`);
+      }} else if (sellNowList.length) {{
+        parts.push(`<div class="ab-group"><span class="ab-title">🔴 弱勢避開中 (${{sellNowList.length}})：</span>${{sellNowList.map(s => `<a class="ab-chip sell mono" href="javascript:void(0)" onclick="jumpToSignalCard('${{s.ticker}}')">${{s.ticker}}</a>`).join('')}}</div>`);
       }}
       if (parts.length) {{
         banner.innerHTML = parts.join('');
@@ -3365,6 +3375,7 @@ def render_portal_index(registry: list[dict]):
 
     let list = allList.filter(s => {{
       if (curSigFilter === 'RESONANCE' && !s.isResonance) return false;
+      if (curSigFilter === 'OVERHEAT' && !s.isOverheat) return false;
       if (curSigFilter === 'CHANGED' && s.change_dir === 'NONE') return false;
       if (curSigFilter === 'BUY' && s.signal !== 'BUY') return false;
       if (curSigFilter === 'REBOUND' && s.signal !== 'REBOUND') return false;
