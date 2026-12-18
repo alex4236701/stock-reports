@@ -2662,9 +2662,21 @@ def render_portal_index(registry: list[dict]):
   .sig-ind.tone-blue {{ color: var(--accent); background: var(--accent-bg); border-color: rgba(56,189,248,0.28); }}
   .sig-summary {{ font-size: 12.5px; color: var(--text); background: var(--card-2); border-radius: 8px; padding: 7px 10px; line-height: 1.5; }}
   .sig-foot {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); }}
-  .sig-links {{ display: flex; gap: 10px; align-items: center; }}
+  .sig-links {{ display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }}
   .sig-link {{ color: var(--accent); text-decoration: none; font-weight: 700; }}
   .sig-link:hover {{ text-decoration: underline; }}
+  .sig-chart-btn {{ background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.38); border-radius: 7px; padding: 3px 9px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit; transition: filter 0.12s; }}
+  .sig-chart-btn:hover {{ filter: brightness(1.15); }}
+
+  .tv-modal-backdrop {{ position: fixed; inset: 0; background: rgba(2,6,23,0.78); backdrop-filter: blur(4px); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 18px; }}
+  .tv-modal-backdrop.open {{ display: flex; }}
+  .tv-modal {{ width: min(1140px, 95vw); height: min(760px, 88vh); background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.55); display: flex; flex-direction: column; overflow: hidden; }}
+  .tv-modal-head {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--border); background: var(--card); }}
+  .tv-modal-title {{ font-size: 16px; font-weight: 800; color: var(--text-bright); display: flex; align-items: center; gap: 8px; }}
+  .tv-modal-actions {{ display: flex; align-items: center; gap: 10px; }}
+  .tv-modal-close {{ background: var(--card-2); color: var(--text-bright); border: 1px solid var(--border-strong); border-radius: 8px; padding: 5px 12px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }}
+  .tv-modal-close:hover {{ border-color: var(--red); color: var(--red); }}
+  .tv-modal-body {{ flex: 1; min-height: 0; background: var(--bg); }}
 </style>
 </head>
 <body>
@@ -2786,6 +2798,19 @@ def render_portal_index(registry: list[dict]):
     <div id="signalsGrid" class="sig-grid"></div>
   </div>
 </main>
+
+<div id="tvModal" class="tv-modal-backdrop" onclick="if(event.target===this) closePortalTvModal()">
+  <div class="tv-modal">
+    <div class="tv-modal-head">
+      <div class="tv-modal-title" id="tvModalTitle">📈 互動 K 線圖</div>
+      <div class="tv-modal-actions">
+        <a id="tvModalExt" class="sig-link" href="#" target="_blank" rel="noopener" style="font-size:13px">TradingView 完整版 ↗</a>
+        <button type="button" class="tv-modal-close" onclick="closePortalTvModal()">✕ 關閉 (ESC)</button>
+      </div>
+    </div>
+    <div class="tv-modal-body" id="tvModalBody"></div>
+  </div>
+</div>
 
 <script>
   window.__INITIAL_PRICES__ = {initial_prices_json};
@@ -3424,8 +3449,9 @@ def render_portal_index(registry: list[dict]):
         <div class="sig-foot">
           <span class="mono">${{escHtml(s.date)}} 收盤</span>
           <div class="sig-links">
+            <button type="button" class="sig-chart-btn" onclick="openPortalTvModal('${{escHtml(s.tv_symbol || s.ticker)}}', '${{escHtml(s.ticker)}}', '${{escHtml((s.name || '').replace(/'/g, ''))}}')">📈 看K線</button>
             ${{repLink}}
-            <a class="sig-link" href="${{tvUrl}}" target="_blank" rel="noopener">TradingView ↗</a>
+            <a class="sig-link" href="${{tvUrl}}" target="_blank" rel="noopener" title="開新分頁到 TradingView">TV ↗</a>
           </div>
         </div>
       </div>`;
@@ -3464,6 +3490,58 @@ def render_portal_index(registry: list[dict]):
       if (curPortalTab === 'signals') renderPortalSignals();
     }} catch (e) {{}}
   }}
+
+  function openPortalTvModal(tvSymbol, ticker, name) {{
+    const modal = document.getElementById('tvModal');
+    const titleEl = document.getElementById('tvModalTitle');
+    const extEl = document.getElementById('tvModalExt');
+    const body = document.getElementById('tvModalBody');
+    if (!modal || !body) return;
+    if (titleEl) titleEl.innerHTML = `<span class="mono">${{escHtml(ticker)}}</span><span style="font-weight:600;color:var(--text-muted);font-size:13.5px">${{escHtml(name)}}</span>`;
+    if (extEl) extEl.href = `https://www.tradingview.com/chart/?symbol=${{encodeURIComponent(tvSymbol || ticker)}}`;
+    body.innerHTML = '';
+    const theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    const container = document.createElement('div');
+    container.className = 'tradingview-widget-container';
+    container.style.cssText = 'height:100%;width:100%';
+    const inner = document.createElement('div');
+    inner.className = 'tradingview-widget-container__widget';
+    inner.style.cssText = 'height:calc(100% - 32px);width:100%';
+    container.appendChild(inner);
+    const script = document.createElement('script');
+    script.type = 'text/javascript';
+    script.async = true;
+    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+    script.textContent = JSON.stringify({{
+      autosize: true,
+      symbol: tvSymbol || ticker,
+      interval: 'D',
+      timezone: 'Asia/Taipei',
+      theme: theme,
+      style: '1',
+      locale: 'zh_TW',
+      allow_symbol_change: false,
+      calendar: false,
+      studies: ['STD;SMA', 'STD;RSI', 'STD;MACD'],
+      support_host: 'https://www.tradingview.com'
+    }});
+    container.appendChild(script);
+    body.appendChild(container);
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }}
+
+  function closePortalTvModal() {{
+    const modal = document.getElementById('tvModal');
+    const body = document.getElementById('tvModalBody');
+    if (modal) modal.classList.remove('open');
+    if (body) body.innerHTML = '';
+    document.body.style.overflow = '';
+  }}
+
+  document.addEventListener('keydown', e => {{
+    if (e.key === 'Escape') closePortalTvModal();
+  }});
 
   loadPortalCardRadarBadges();
   loadPortalDailyReports(false);
