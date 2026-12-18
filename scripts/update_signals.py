@@ -328,6 +328,24 @@ def analyze_bars(ticker: str, bars: list[dict], tv_symbol: str, meta_info: dict)
     hist_val = round(hist[i], 3) if hist[i] is not None else None
     hist_prev = hist[i - 1] if i >= 1 and hist[i - 1] is not None else 0.0
 
+    # Volume ratio (today volume / prior 20-day average volume)
+    cur_vol = bars[i].get("volume", 0)
+    prev_vols = [b.get("volume", 0) for b in bars[max(0, i - 20) : i] if b.get("volume", 0) > 0]
+    avg_vol_20 = (sum(prev_vols) / len(prev_vols)) if prev_vols else 0.0
+    vol_ratio = round(cur_vol / avg_vol_20, 2) if (avg_vol_20 > 0 and cur_vol > 0) else None
+    if vol_ratio is None:
+        vol_label, vol_tone = "—", "muted"
+    elif day_chg_pct > 0 and vol_ratio >= 1.3:
+        vol_label, vol_tone = f"{vol_ratio:.1f}x 帶量", "green"
+    elif day_chg_pct > 0 and vol_ratio < 0.8:
+        vol_label, vol_tone = f"{vol_ratio:.1f}x 無量", "amber"
+    elif day_chg_pct < 0 and vol_ratio >= 1.5:
+        vol_label, vol_tone = f"{vol_ratio:.1f}x 出貨", "red"
+    elif vol_ratio < 0.7:
+        vol_label, vol_tone = f"{vol_ratio:.1f}x 量縮", "muted"
+    else:
+        vol_label, vol_tone = f"{vol_ratio:.1f}x 正常", "blue"
+
     # Chase / overextended warning
     bias_ma20 = round((last_close / m20_val - 1.0) * 100.0, 1) if m20_val else 0.0
     chase_reasons = []
@@ -422,6 +440,13 @@ def analyze_bars(ticker: str, bars: list[dict], tv_symbol: str, meta_info: dict)
         else:
             summary = "均線與動能尚未同步，先觀望等待方向表態。"
 
+    if vol_tone == "red":
+        summary += "（今日帶量下殺，留意大戶出貨賣壓）"
+    elif vol_tone == "amber" and cur_state in ("BUY", "REBOUND"):
+        summary += "（今日量能偏縮，上漲續航力仍待補量確認）"
+    elif vol_tone == "green" and change_dir == "UP":
+        summary += "（今日帶量放大，買盤確認度較高）"
+
     return {
         "ticker": ticker,
         "name": meta_info.get("name") or "",
@@ -454,6 +479,9 @@ def analyze_bars(ticker: str, bars: list[dict], tv_symbol: str, meta_info: dict)
         "macd_hist": hist_val,
         "macd_label": macd_label,
         "macd_tone": macd_tone,
+        "vol_ratio": vol_ratio,
+        "vol_label": vol_label,
+        "vol_tone": vol_tone,
         "summary": summary,
     }
 
@@ -548,7 +576,7 @@ def main():
     out = {
         "updated_at": tw_now,
         "counts": counts,
-        "rule_note": "多頭買進＝同時站上 20MA/60MA ＋ MACD>0 ＋ RSI≥50；跌深反彈＝站上 20MA 但在 60MA 季線下；轉弱＝跌破 20/60MA 且動能偏空；停損＝月線／1.5×ATR（-4%～-10%）。",
+        "rule_note": "多頭買進＝同時站上 20MA/60MA ＋ MACD>0 ＋ RSI≥50；跌深反彈＝站上 20MA 但在 60MA 季線下；轉弱＝跌破 20/60MA 且動能偏空；停損＝月線／1.5×ATR（-4%～-10%）；量比＝今日量÷20日均量。",
         "signals": signals,
     }
     SIGNALS_PATH.parent.mkdir(parents=True, exist_ok=True)

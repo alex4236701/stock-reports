@@ -1738,6 +1738,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
           <span class="tech-ind tone-${{s.ma_tone}}">均線：${{s.ma_label}}</span>
           <span class="tech-ind tone-${{s.rsi_tone}} mono">RSI(14)：${{s.rsi_label}}</span>
           <span class="tech-ind tone-${{s.macd_tone}}">MACD：${{s.macd_label}}</span>
+          ${{s.vol_label ? `<span class="tech-ind tone-${{s.vol_tone || 'muted'}} mono">量能：${{s.vol_label}}</span>` : ''}}
         </div>
         <div class="tech-summary">${{s.summary}}</div>
         <div class="tv-chart-wrap" id="tvChartWrap" style="display:none" data-symbol="${{s.tv_symbol || TICKER}}">
@@ -3458,6 +3459,7 @@ def render_portal_index(registry: list[dict]):
           <span class="sig-ind tone-${{s.ma_tone}}">均線 ${{escHtml(s.ma_label)}}</span>
           <span class="sig-ind tone-${{s.rsi_tone}} mono">RSI ${{escHtml(s.rsi_label)}}</span>
           <span class="sig-ind tone-${{s.macd_tone}}">MACD ${{escHtml(s.macd_label)}}</span>
+          ${{s.vol_label ? `<span class="sig-ind tone-${{s.vol_tone || 'muted'}} mono">量 ${{escHtml(s.vol_label)}}</span>` : ''}}
         </div>
         <div class="sig-summary">${{escHtml(s.summary)}}</div>
         <div class="sig-foot">
