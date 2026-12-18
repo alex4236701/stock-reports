@@ -1778,7 +1778,13 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
       locale: 'zh_TW',
       allow_symbol_change: false,
       calendar: false,
-      studies: ['STD;SMA', 'STD;RSI', 'STD;MACD'],
+      studies: [
+        {{ id: 'MASimple@tv-basicstudies', inputs: {{ length: 20 }} }},
+        {{ id: 'MASimple@tv-basicstudies', inputs: {{ length: 60 }} }},
+        {{ id: 'MASimple@tv-basicstudies', inputs: {{ length: 200 }} }},
+        'STD;RSI',
+        'STD;MACD'
+      ],
       support_host: 'https://www.tradingview.com'
     }});
     container.appendChild(script);
@@ -3525,7 +3531,13 @@ def render_portal_index(registry: list[dict]):
       locale: 'zh_TW',
       allow_symbol_change: false,
       calendar: false,
-      studies: ['STD;SMA', 'STD;RSI', 'STD;MACD'],
+      studies: [
+        {{ id: 'MASimple@tv-basicstudies', inputs: {{ length: 20 }} }},
+        {{ id: 'MASimple@tv-basicstudies', inputs: {{ length: 60 }} }},
+        {{ id: 'MASimple@tv-basicstudies', inputs: {{ length: 200 }} }},
+        'STD;RSI',
+        'STD;MACD'
+      ],
       support_host: 'https://www.tradingview.com'
     }});
     container.appendChild(script);
