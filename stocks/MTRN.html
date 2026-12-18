@@ -442,8 +442,14 @@
   .tech-chg-chip { font-size: 0.82rem; font-weight: 700; padding: 3px 10px; border-radius: 8px; background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border); }
   .tech-chg-chip.dir-UP { background: var(--green-bg); color: var(--green); border-color: rgba(16,185,129,0.35); }
   .tech-chg-chip.dir-DOWN { background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.35); }
-  .tech-tv-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 700; color: var(--accent); text-decoration: none; padding: 5px 11px; border-radius: 8px; background: var(--accent-bg); border: 1px solid rgba(56,189,248,0.32); }
+  .tech-tv-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 700; color: var(--accent); text-decoration: none; padding: 5px 11px; border-radius: 8px; background: var(--accent-bg); border: 1px solid rgba(56,189,248,0.32); cursor: pointer; font-family: inherit; }
   .tech-tv-btn:hover { filter: brightness(1.1); }
+  .tech-head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tech-chart-btn { background: var(--card-2); color: var(--text-bright); border-color: var(--border-strong); }
+  .tech-chart-btn.active { background: var(--accent-bg); color: var(--accent); border-color: rgba(56,189,248,0.45); }
+  .tv-chart-wrap { margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card-2); }
+  .tv-chart-box { width: 100%; height: 480px; }
+  @media (max-width: 700px) { .tv-chart-box { height: 380px; } }
   .tech-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
   .tech-m { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; }
   .tech-m-k { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
@@ -2150,7 +2156,10 @@
             <span class="tech-sig-badge sig-${s.signal}">${dot} ${s.signal_label}</span>
             <span class="tech-chg-chip dir-${s.change_dir}">${s.change_text}</span>
           </div>
-          <a class="tech-tv-btn" href="${tvUrl}" target="_blank" rel="noopener">📈 開啟 TradingView K線 ↗</a>
+          <div class="tech-head-right">
+            <button type="button" class="tech-tv-btn tech-chart-btn" id="toggleTvChartBtn" onclick="toggleTvChart()">📊 展開互動 K 線圖</button>
+            <a class="tech-tv-btn" href="${tvUrl}" target="_blank" rel="noopener">📈 TradingView ↗</a>
+          </div>
         </div>
         ${chaseHtml}
         <div class="tech-metrics">
@@ -2160,7 +2169,7 @@
             <div class="tech-m-sub mono" style="color:${chgColor}">當日 ${s.change_pct >= 0 ? '+' : ''}${s.change_pct.toFixed(2)}%</div>
           </div>
           <div class="tech-m">
-            <div class="tech-m-k">ATR 移動停損價</div>
+            <div class="tech-m-k">移動停損價</div>
             <div class="tech-m-v mono">${fmtLivePrice(TICKER, s.stop_price)}</div>
             <div class="tech-m-sub mono" style="color:var(--red)">距現價 ${s.stop_pct.toFixed(1)}%</div>
           </div>
@@ -2176,10 +2185,67 @@
           <span class="tech-ind tone-${s.macd_tone}">MACD：${s.macd_label}</span>
         </div>
         <div class="tech-summary">${s.summary}</div>
+        <div class="tv-chart-wrap" id="tvChartWrap" style="display:none" data-symbol="${s.tv_symbol || TICKER}">
+          <div class="tv-chart-box" id="tvChartBox"></div>
+        </div>
         <div class="tech-meta">規則參考：${data.rule_note || ''}｜更新：${data.updated_at || ''}</div>
       `;
       panel.style.display = '';
     } catch (e) {}
+  }
+
+  let tvChartLoadedTheme = null;
+  function mountTvWidget(symbol, theme) {
+    const box = document.getElementById('tvChartBox');
+    if (!box) return;
+    box.innerHTML = '';
+    const container = document.createElement('div');
+    container.className = 'tradingview-widget-container';
+    container.style.cssText = 'height:100%;width:100%';
+    const inner = document.createElement('div');
+    inner.className = 'tradingview-widget-container__widget';
+    inner.style.cssText = 'height:calc(100% - 32px);width:100%';
+    container.appendChild(inner);
+    const script = document.createElement('script');
+    script.type = 'text/javascript';
+    script.async = true;
+    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+    script.textContent = JSON.stringify({
+      autosize: true,
+      symbol: symbol,
+      interval: 'D',
+      timezone: 'Asia/Taipei',
+      theme: theme,
+      style: '1',
+      locale: 'zh_TW',
+      allow_symbol_change: false,
+      calendar: false,
+      studies: ['STD;SMA', 'STD;RSI', 'STD;MACD'],
+      support_host: 'https://www.tradingview.com'
+    });
+    container.appendChild(script);
+    box.appendChild(container);
+    tvChartLoadedTheme = theme;
+  }
+
+  function toggleTvChart() {
+    const wrap = document.getElementById('tvChartWrap');
+    const btn = document.getElementById('toggleTvChartBtn');
+    if (!wrap || !btn) return;
+    const isHidden = wrap.style.display === 'none';
+    if (isHidden) {
+      wrap.style.display = '';
+      btn.classList.add('active');
+      btn.textContent = '🔼 收合 K 線圖';
+      const curTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      if (tvChartLoadedTheme !== curTheme) {
+        mountTvWidget(wrap.dataset.symbol || TICKER, curTheme);
+      }
+    } else {
+      wrap.style.display = 'none';
+      btn.classList.remove('active');
+      btn.textContent = '📊 展開互動 K 線圖';
+    }
   }
 
   function switchTab(id) {
@@ -2192,6 +2258,10 @@
     const next = cur === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
     document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+    const wrap = document.getElementById('tvChartWrap');
+    if (wrap && wrap.style.display !== 'none' && tvChartLoadedTheme !== next) {
+      mountTvWidget(wrap.dataset.symbol || TICKER, next);
+    }
   }
   function toggleSpeed() {
     const on = document.body.classList.toggle('speed-mode');
