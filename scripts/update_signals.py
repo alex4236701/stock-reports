@@ -1,5 +1,4 @@
 import json
-import math
 import re
 import time
 import urllib.request
@@ -10,6 +9,42 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 REGISTRY_PATH = REPO_ROOT / "data" / "registry.json"
 WATCHLIST_PATH = REPO_ROOT / "data" / "watchlist.json"
 SIGNALS_PATH = REPO_ROOT / "data" / "signals.json"
+
+SECTOR_MAP = {
+    "NVDA": "半導體／設備", "AMD": "半導體／設備", "QCOM": "半導體／設備", "TXN": "半導體／設備",
+    "MRVL": "半導體／設備", "KLAC": "半導體／設備", "ONTO": "半導體／設備", "AMKR": "半導體／設備",
+    "ASX": "半導體／設備", "UCTT": "半導體／設備", "AEHR": "半導體／設備", "CRUS": "半導體／設備",
+    "SWKS": "半導體／設備", "SMTC": "半導體／設備", "MTSI": "半導體／設備", "MTRN": "半導體／設備",
+    "IFNNY": "半導體／設備", "VSH": "半導體／設備", "ARM": "半導體／設備", "TSM": "半導體／設備",
+    "2454": "半導體／設備", "ELMT": "半導體／設備",
+    "COHR": "光通訊／互連", "LITE": "光通訊／互連", "CIEN": "光通訊／互連", "GLW": "光通訊／互連",
+    "VIAV": "光通訊／互連", "CRDO": "光通訊／互連", "ALAB": "光通訊／互連",
+    "MSFT": "軟體／雲端", "GOOG": "軟體／雲端", "AMZN": "軟體／雲端", "PLTR": "軟體／雲端",
+    "SNOW": "軟體／雲端", "NET": "軟體／雲端", "SHOP": "軟體／雲端", "APP": "軟體／雲端",
+    "ZETA": "軟體／雲端", "AKAM": "軟體／雲端", "IOT": "軟體／雲端", "WMT": "軟體／雲端",
+    "ETN": "電力／工業", "GEV": "電力／工業", "PWR": "電力／工業", "BE": "電力／工業",
+    "CAT": "電力／工業", "SOLS": "電力／工業",
+    "V": "金融／支付", "MA": "金融／支付", "RSKD": "金融／支付",
+    "TSLA": "航太／自駕", "RKLB": "航太／自駕", "SPCX": "航太／自駕", "OUST": "航太／自駕",
+}
+
+
+def classify_sector(ticker: str, subtitle: str = "") -> str:
+    tk = (ticker or "").upper()
+    if tk in SECTOR_MAP:
+        return SECTOR_MAP[tk]
+    s = subtitle or ""
+    if any(k in s for k in ("光通訊", "光纖", "雷射", "光模組", "電纜", "互連", "光學")):
+        return "光通訊／互連"
+    if any(k in s for k in ("支付", "刷卡", "銀行", "金融", "防盜刷", "信用卡")):
+        return "金融／支付"
+    if any(k in s for k in ("火箭", "衛星", "太空", "電動車", "自駕", "機器人", "光達")):
+        return "航太／自駕"
+    if any(k in s for k in ("電力", "電網", "渦輪", "電池", "配電", "機械", "冷媒", "能源", "發電")):
+        return "電力／工業"
+    if any(k in s for k in ("軟體", "雲端", "電商", "廣告", "資料平台", "網路安全", "作業系統", "行銷")):
+        return "軟體／雲端"
+    return "半導體／設備"
 
 
 def is_tw_ticker(ticker: str) -> bool:
@@ -119,8 +154,7 @@ def calc_rsi(closes: list[float], period: int = 14) -> list[float | None]:
     out = [None] * n
     if n <= period:
         return out
-    gains = []
-    losses = []
+    gains, losses = [], []
     for i in range(1, period + 1):
         diff = closes[i] - closes[i - 1]
         gains.append(max(diff, 0.0))
@@ -190,10 +224,11 @@ def classify_day_signal(
     hist: list[float | None],
 ) -> str:
     """
-    Transparent daily signal rule combining MA20/MA60, RSI(14), and MACD(12,26,9):
-    - BUY: Close > MA20 AND MACD Hist > 0 AND RSI >= 50 AND (Close > MA60 or MA20 rising)
-    - SELL: Close < MA20 AND (MA60 is None or Close < MA60) AND MACD Hist < 0 AND RSI < 48
-    - WAIT: Otherwise (consolidation, pullback test, mixed signals)
+    Strict 4-tier daily signal rule:
+    - BUY (多頭買進): Close > MA20 AND Close > MA60 AND MACD Hist > 0 AND RSI >= 50
+    - REBOUND (跌深反彈): Close > MA20 AND Close <= MA60 AND MACD Hist > 0 AND RSI >= 48
+    - SELL (轉弱避開): Close < MA20 AND Close < MA60 AND MACD Hist < 0 AND RSI < 48
+    - WAIT (觀望盤整): Otherwise
     """
     c = closes[idx]
     m20 = ma20[idx]
@@ -203,14 +238,18 @@ def classify_day_signal(
     if m20 is None or r is None or h is None:
         return "WAIT"
 
-    m20_prev = ma20[idx - 1] if idx >= 1 and ma20[idx - 1] is not None else m20
-    m20_rising = m20 >= m20_prev
-
     above_m20 = c > m20
-    above_m60 = (c > m60) if m60 is not None else True
+    if m60 is not None:
+        above_m60 = c > m60
+    else:
+        m20_prev = ma20[idx - 1] if idx >= 1 and ma20[idx - 1] is not None else m20
+        above_m60 = m20 >= m20_prev
 
-    if above_m20 and h > 0 and r >= 50.0 and (above_m60 or m20_rising):
+    if above_m20 and above_m60 and h > 0 and r >= 50.0:
         return "BUY"
+
+    if above_m20 and (not above_m60) and h > 0 and r >= 48.0:
+        return "REBOUND"
 
     if (not above_m20) and (not above_m60) and h < 0 and r < 48.0:
         return "SELL"
@@ -236,16 +275,19 @@ def analyze_bars(ticker: str, bars: list[dict], tv_symbol: str, meta_info: dict)
     cur_state = states[i]
     prev_state = states[i - 1] if i >= 1 else cur_state
 
-    # Streak count
     streak = 1
     j = i - 1
     while j >= 0 and states[j] == cur_state:
         streak += 1
         j -= 1
 
-    # State transition label
-    state_zh = {"BUY": "買進", "WAIT": "觀望", "SELL": "轉弱"}
-    rank = {"SELL": 0, "WAIT": 1, "BUY": 2}
+    state_zh = {
+        "BUY": "多頭買進",
+        "REBOUND": "跌深反彈",
+        "WAIT": "觀望",
+        "SELL": "轉弱",
+    }
+    rank = {"SELL": 0, "WAIT": 1, "REBOUND": 2, "BUY": 3}
     if cur_state != prev_state:
         if rank[cur_state] > rank[prev_state]:
             change_dir = "UP"
@@ -261,29 +303,42 @@ def analyze_bars(ticker: str, bars: list[dict], tv_symbol: str, meta_info: dict)
     prev_close = closes[i - 1] if i >= 1 else last_close
     day_chg_pct = round((last_close / prev_close - 1.0) * 100.0, 2) if prev_close else 0.0
 
-    # 3-month return (~63 trading days)
     idx_3m = max(0, i - 63)
     base_3m = closes[idx_3m]
     ret_3m_pct = round((last_close / base_3m - 1.0) * 100.0, 1) if base_3m else 0.0
 
-    # Dynamic ATR trailing stop (Chandelier-style)
-    cur_atr = atr[i] if atr[i] is not None else last_close * 0.035
-    recent_high = max(b["high"] for b in bars[max(0, i - 9) : i + 1])
-    stop_from_high = recent_high - 2.2 * cur_atr
-    stop_from_close = last_close - 2.0 * cur_atr
-    raw_stop = min(max(stop_from_high, stop_from_close), last_close * 0.965)
-    # Clamp stop distance to reasonable [-15%, -3.5%]
-    stop_price = max(raw_stop, last_close * 0.85)
-    stop_price = min(stop_price, last_close * 0.965)
+    # Tighter practical stop loss: structural 20MA*0.99 vs 1.5*ATR, clamped to [-10%, -4%]
+    cur_atr = atr[i] if atr[i] is not None else last_close * 0.03
+    m20_val = round(ma20[i], 2) if ma20[i] is not None else None
+    m60_val = round(ma60[i], 2) if ma60[i] is not None else None
+
+    atr_stop = last_close - 1.5 * cur_atr
+    if m20_val is not None and last_close > m20_val:
+        ma_stop = m20_val * 0.99
+        raw_stop = max(atr_stop, ma_stop)
+    else:
+        raw_stop = atr_stop
+
+    stop_price = max(raw_stop, last_close * 0.90)
+    stop_price = min(stop_price, last_close * 0.96)
     stop_price = round(stop_price, 2)
     stop_pct = round((stop_price / last_close - 1.0) * 100.0, 1)
 
-    # Indicator readable summaries
-    m20_val = round(ma20[i], 2) if ma20[i] is not None else None
-    m60_val = round(ma60[i], 2) if ma60[i] is not None else None
     rsi_val = round(rsi[i], 1) if rsi[i] is not None else None
     hist_val = round(hist[i], 3) if hist[i] is not None else None
     hist_prev = hist[i - 1] if i >= 1 and hist[i - 1] is not None else 0.0
+
+    # Chase / overextended warning
+    bias_ma20 = round((last_close / m20_val - 1.0) * 100.0, 1) if m20_val else 0.0
+    chase_reasons = []
+    if day_chg_pct >= 7.0:
+        chase_reasons.append(f"單日大漲 {day_chg_pct:+.1f}%")
+    if bias_ma20 >= 10.0:
+        chase_reasons.append(f"離月線 +{bias_ma20:.1f}%")
+    if rsi_val is not None and rsi_val >= 75.0:
+        chase_reasons.append(f"RSI {rsi_val:.0f} 過熱")
+    chase_warning = bool(chase_reasons) and cur_state in ("BUY", "REBOUND")
+    chase_text = f"⚠️ 漲多勿追（{'・'.join(chase_reasons)}），等回測" if chase_warning else ""
 
     # MA label
     if m20_val is not None and m60_val is not None:
@@ -311,69 +366,61 @@ def analyze_bars(ticker: str, bars: list[dict], tv_symbol: str, meta_info: dict)
 
     # RSI label
     if rsi_val is None:
-        rsi_label = "—"
-        rsi_tone = "muted"
+        rsi_label, rsi_tone = "—", "muted"
     elif rsi_val >= 75:
-        rsi_label = f"{rsi_val:.0f} 過熱"
-        rsi_tone = "amber"
+        rsi_label, rsi_tone = f"{rsi_val:.0f} 過熱", "amber"
     elif rsi_val >= 55:
-        rsi_label = f"{rsi_val:.0f} 偏強"
-        rsi_tone = "green"
+        rsi_label, rsi_tone = f"{rsi_val:.0f} 偏強", "green"
     elif rsi_val >= 45:
-        rsi_label = f"{rsi_val:.0f} 中性"
-        rsi_tone = "blue"
+        rsi_label, rsi_tone = f"{rsi_val:.0f} 中性", "blue"
     elif rsi_val >= 30:
-        rsi_label = f"{rsi_val:.0f} 偏弱"
-        rsi_tone = "amber"
+        rsi_label, rsi_tone = f"{rsi_val:.0f} 偏弱", "amber"
     else:
-        rsi_label = f"{rsi_val:.0f} 超賣"
-        rsi_tone = "red"
+        rsi_label, rsi_tone = f"{rsi_val:.0f} 超賣", "red"
 
     # MACD label
     if hist_val is None:
-        macd_label = "—"
-        macd_tone = "muted"
+        macd_label, macd_tone = "—", "muted"
     elif hist_val > 0 and hist_prev <= 0:
-        macd_label = "剛黃金交叉"
-        macd_tone = "green"
+        macd_label, macd_tone = "剛黃金交叉", "green"
     elif hist_val < 0 and hist_prev >= 0:
-        macd_label = "剛死亡交叉"
-        macd_tone = "red"
+        macd_label, macd_tone = "剛死亡交叉", "red"
     elif hist_val > 0 and hist_val >= hist_prev:
-        macd_label = "多頭擴大"
-        macd_tone = "green"
+        macd_label, macd_tone = "多頭擴大", "green"
     elif hist_val > 0:
-        macd_label = "多頭收斂"
-        macd_tone = "blue"
+        macd_label, macd_tone = "多頭收斂", "blue"
     elif hist_val < 0 and hist_val > hist_prev:
-        macd_label = "空頭收斂"
-        macd_tone = "amber"
+        macd_label, macd_tone = "空頭收斂", "amber"
     else:
-        macd_label = "空頭擴大"
-        macd_tone = "red"
+        macd_label, macd_tone = "空頭擴大", "red"
 
     # Plain-Chinese summary comment
     if cur_state == "BUY":
-        if change_dir == "UP":
-            summary = "剛轉強站回多頭節奏，可觀察進場；跌破停損價離場。"
-        elif rsi_val is not None and rsi_val >= 75:
-            summary = "多頭強勢但 RSI 短線過熱，不宜追高，守停損續抱。"
+        if chase_warning:
+            summary = "站穩月季線呈多頭，但短線急漲乖離偏大，建議等拉回測支撐再看，勿直接追高。"
+        elif change_dir == "UP":
+            summary = "剛站穩月季線且動能轉強，可觀察進場；若跌破停損價則嚴守紀律離場。"
         else:
-            summary = "均線與 MACD 維持多頭格局，沿移動停損價操作。"
+            summary = "月季線與 MACD 維持多頭格局，沿移動停損價操作。"
+    elif cur_state == "REBOUND":
+        if chase_warning:
+            summary = "屬季線下急漲反彈且乖離偏大，留意季線反壓，切忌追高。"
+        else:
+            summary = "剛站上月線轉強，但仍在季線（60MA）下方，先當跌深反彈看待，站上季線才確認翻多。"
     elif cur_state == "SELL":
         if change_dir == "DOWN":
             summary = "剛跌破月季線且動能轉空，先避開或嚴守停損。"
         elif rsi_val is not None and rsi_val <= 30:
-            summary = "弱勢格局但 RSI 進入超賣區，留意反彈但勿急著摸底。"
+            summary = "空頭格局但 RSI 進入超賣區，留意反彈但勿急著摸底。"
         else:
-            summary = "均線下彎且動能偏空，等重新站回月線再看。"
+            summary = "月季線下彎且動能偏空，等重新站回月線再觀察。"
     else:
         if change_dir == "DOWN":
-            summary = "剛從多頭轉為觀望，留意是否守住月線／停損價。"
+            summary = "剛轉為觀望，留意是否守住月線／停損價。"
         elif change_dir == "UP":
-            summary = "止跌回穩轉為觀望，等待站上月線與 MACD 翻正。"
+            summary = "止跌回穩轉觀望，等待站上月線與 MACD 翻正。"
         else:
-            summary = "方向尚不明朗，均線與動能未同步，先觀望等待表態。"
+            summary = "均線與動能尚未同步，先觀望等待方向表態。"
 
     return {
         "ticker": ticker,
@@ -394,6 +441,9 @@ def analyze_bars(ticker: str, bars: list[dict], tv_symbol: str, meta_info: dict)
         "streak": streak,
         "stop_price": stop_price,
         "stop_pct": stop_pct,
+        "bias_ma20": bias_ma20,
+        "chase_warning": chase_warning,
+        "chase_text": chase_text,
         "ma20": m20_val,
         "ma60": m60_val,
         "ma_label": ma_label,
@@ -416,10 +466,11 @@ def load_universe() -> list[dict]:
             tk = (r.get("ticker") or "").strip().upper()
             if not tk:
                 continue
+            sec = r.get("sector") or classify_sector(tk, r.get("subtitle", ""))
             items[tk] = {
                 "ticker": tk,
                 "name": r.get("company_name") or "",
-                "sector": r.get("sector") or "",
+                "sector": sec,
                 "has_report": True,
             }
 
@@ -471,8 +522,9 @@ def main():
                 signals[tk] = res
                 ok_cnt += 1
                 mark = f" [{res['change_text']}]" if res["change_dir"] != "NONE" else ""
+                warn = " [勿追]" if res["chase_warning"] else ""
                 print(
-                    f"[OK] {tk:6s} {res['signal_label']} close={res['close']} stop={res['stop_price']} ({res['stop_pct']}%) RSI={res['rsi']} MACD={res['macd_label']}{mark}"
+                    f"[OK] {tk:6s} {res['signal_label']:4s} ({res['sector']}) close={res['close']} stop={res['stop_price']} ({res['stop_pct']}%) RSI={res['rsi']}{mark}{warn}"
                 )
             else:
                 print(f"[SKIP] {tk}: insufficient bars")
@@ -481,12 +533,11 @@ def main():
         if (idx + 1) % 10 == 0:
             time.sleep(0.3)
 
-    # Prune tickers no longer in registry or watchlist
     valid_tks = {m["ticker"] for m in universe}
     signals = {k: v for k, v in signals.items() if k in valid_tks}
 
     tw_now = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
-    counts = {"BUY": 0, "WAIT": 0, "SELL": 0, "CHANGED_UP": 0, "CHANGED_DOWN": 0}
+    counts = {"BUY": 0, "REBOUND": 0, "WAIT": 0, "SELL": 0, "CHANGED_UP": 0, "CHANGED_DOWN": 0}
     for s in signals.values():
         counts[s["signal"]] = counts.get(s["signal"], 0) + 1
         if s["change_dir"] == "UP":
@@ -497,7 +548,7 @@ def main():
     out = {
         "updated_at": tw_now,
         "counts": counts,
-        "rule_note": "買進＝站上 20MA ＋ MACD 多頭(柱>0) ＋ RSI≥50；轉弱＝跌破 20/60MA ＋ MACD 空頭 ＋ RSI<48；停損價採 ATR(14) 移動停損。",
+        "rule_note": "多頭買進＝同時站上 20MA/60MA ＋ MACD>0 ＋ RSI≥50；跌深反彈＝站上 20MA 但在 60MA 季線下；轉弱＝跌破 20/60MA 且動能偏空；停損＝月線／1.5×ATR（-4%～-10%）。",
         "signals": signals,
     }
     SIGNALS_PATH.parent.mkdir(parents=True, exist_ok=True)

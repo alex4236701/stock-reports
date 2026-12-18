@@ -428,14 +428,17 @@
 
   .tech-panel { border-left: 4px solid var(--accent); }
   .tech-panel.sig-BUY { border-left-color: var(--green); }
+  .tech-panel.sig-REBOUND { border-left-color: var(--accent); }
   .tech-panel.sig-WAIT { border-left-color: var(--amber); }
   .tech-panel.sig-SELL { border-left-color: var(--red); }
   .tech-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
   .tech-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .tech-sig-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 800; }
   .tech-sig-badge.sig-BUY { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .tech-sig-badge.sig-REBOUND { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
   .tech-sig-badge.sig-WAIT { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
   .tech-sig-badge.sig-SELL { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .tech-chase-warn { font-size: 0.82rem; font-weight: 700; color: var(--amber); background: var(--amber-bg); border: 1px solid rgba(245,158,11,0.38); border-radius: 8px; padding: 7px 12px; margin-bottom: 10px; }
   .tech-chg-chip { font-size: 0.82rem; font-weight: 700; padding: 3px 10px; border-radius: 8px; background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border); }
   .tech-chg-chip.dir-UP { background: var(--green-bg); color: var(--green); border-color: rgba(16,185,129,0.35); }
   .tech-chg-chip.dir-DOWN { background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.35); }
@@ -2186,13 +2189,14 @@
       const data = await res.json();
       const s = data.signals && data.signals[TICKER];
       if (!s) return;
-      const dot = s.signal === 'BUY' ? '🟢' : (s.signal === 'SELL' ? '🔴' : '🟡');
+      const dot = s.signal === 'BUY' ? '🟢' : (s.signal === 'REBOUND' ? '🔵' : (s.signal === 'SELL' ? '🔴' : '🟡'));
       const tvUrl = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s.tv_symbol || TICKER)}`;
       const chgColor = s.change_pct >= 0 ? 'var(--green)' : 'var(--red)';
       const r3Color = s.ret_3m_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const chaseHtml = s.chase_warning && s.chase_text ? `<div class="tech-chase-warn">${s.chase_text}</div>` : '';
       panel.className = `panel-card tech-panel sig-${s.signal}`;
       panel.innerHTML = `
-        <div class="section-label accent">TECHNICAL SIGNAL｜日 K 線技術訊號（均線・RSI・MACD・ATR 停損）</div>
+        <div class="section-label accent">TECHNICAL SIGNAL｜日 K 線技術訊號（均線・RSI・MACD・移動停損）</div>
         <div class="tech-head">
           <div class="tech-head-left">
             <span class="tech-sig-badge sig-${s.signal}">${dot} ${s.signal_label}</span>
@@ -2200,6 +2204,7 @@
           </div>
           <a class="tech-tv-btn" href="${tvUrl}" target="_blank" rel="noopener">📈 開啟 TradingView K線 ↗</a>
         </div>
+        ${chaseHtml}
         <div class="tech-metrics">
           <div class="tech-m">
             <div class="tech-m-k">收盤價（${s.date}）</div>

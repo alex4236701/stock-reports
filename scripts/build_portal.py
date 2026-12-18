@@ -1472,14 +1472,17 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
 
   .tech-panel {{ border-left: 4px solid var(--accent); }}
   .tech-panel.sig-BUY {{ border-left-color: var(--green); }}
+  .tech-panel.sig-REBOUND {{ border-left-color: var(--accent); }}
   .tech-panel.sig-WAIT {{ border-left-color: var(--amber); }}
   .tech-panel.sig-SELL {{ border-left-color: var(--red); }}
   .tech-head {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }}
   .tech-head-left {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
   .tech-sig-badge {{ display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 800; }}
   .tech-sig-badge.sig-BUY {{ background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }}
+  .tech-sig-badge.sig-REBOUND {{ background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }}
   .tech-sig-badge.sig-WAIT {{ background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }}
   .tech-sig-badge.sig-SELL {{ background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }}
+  .tech-chase-warn {{ font-size: 0.82rem; font-weight: 700; color: var(--amber); background: var(--amber-bg); border: 1px solid rgba(245,158,11,0.38); border-radius: 8px; padding: 7px 12px; margin-bottom: 10px; }}
   .tech-chg-chip {{ font-size: 0.82rem; font-weight: 700; padding: 3px 10px; border-radius: 8px; background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border); }}
   .tech-chg-chip.dir-UP {{ background: var(--green-bg); color: var(--green); border-color: rgba(16,185,129,0.35); }}
   .tech-chg-chip.dir-DOWN {{ background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.35); }}
@@ -1689,13 +1692,14 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
       const data = await res.json();
       const s = data.signals && data.signals[TICKER];
       if (!s) return;
-      const dot = s.signal === 'BUY' ? '🟢' : (s.signal === 'SELL' ? '🔴' : '🟡');
+      const dot = s.signal === 'BUY' ? '🟢' : (s.signal === 'REBOUND' ? '🔵' : (s.signal === 'SELL' ? '🔴' : '🟡'));
       const tvUrl = `https://www.tradingview.com/chart/?symbol=${{encodeURIComponent(s.tv_symbol || TICKER)}}`;
       const chgColor = s.change_pct >= 0 ? 'var(--green)' : 'var(--red)';
       const r3Color = s.ret_3m_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const chaseHtml = s.chase_warning && s.chase_text ? `<div class="tech-chase-warn">${{s.chase_text}}</div>` : '';
       panel.className = `panel-card tech-panel sig-${{s.signal}}`;
       panel.innerHTML = `
-        <div class="section-label accent">TECHNICAL SIGNAL｜日 K 線技術訊號（均線・RSI・MACD・ATR 停損）</div>
+        <div class="section-label accent">TECHNICAL SIGNAL｜日 K 線技術訊號（均線・RSI・MACD・移動停損）</div>
         <div class="tech-head">
           <div class="tech-head-left">
             <span class="tech-sig-badge sig-${{s.signal}}">${{dot}} ${{s.signal_label}}</span>
@@ -1703,6 +1707,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
           </div>
           <a class="tech-tv-btn" href="${{tvUrl}}" target="_blank" rel="noopener">📈 開啟 TradingView K線 ↗</a>
         </div>
+        ${{chaseHtml}}
         <div class="tech-metrics">
           <div class="tech-m">
             <div class="tech-m-k">收盤價（${{s.date}}）</div>
@@ -2542,6 +2547,7 @@ def render_portal_index(registry: list[dict]):
 
   .sc-tech-pill {{ font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-2); color: var(--text-muted); white-space: nowrap; }}
   .sc-tech-pill.sig-BUY {{ background: var(--green-bg); color: var(--green); border-color: rgba(16,185,129,0.35); }}
+  .sc-tech-pill.sig-REBOUND {{ background: var(--accent-bg); color: var(--accent); border-color: rgba(56,189,248,0.35); }}
   .sc-tech-pill.sig-WAIT {{ background: var(--amber-bg); color: var(--amber); border-color: rgba(245,158,11,0.35); }}
   .sc-tech-pill.sig-SELL {{ background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.35); }}
 
@@ -2550,18 +2556,27 @@ def render_portal_index(registry: list[dict]):
   .sig-card {{ background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--amber); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; transition: transform 0.14s, border-color 0.14s; }}
   .sig-card:hover {{ transform: translateY(-2px); border-color: var(--accent); }}
   .sig-card.sig-BUY {{ border-left-color: var(--green); }}
+  .sig-card.sig-REBOUND {{ border-left-color: var(--accent); }}
   .sig-card.sig-WAIT {{ border-left-color: var(--amber); }}
   .sig-card.sig-SELL {{ border-left-color: var(--red); }}
   .sig-top {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }}
-  .sig-id {{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }}
+  .sig-id {{ display: flex; flex-direction: column; gap: 3px; min-width: 0; }}
   .sig-title-row {{ display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }}
   .sig-tk {{ font-size: 18px; font-weight: 900; color: var(--text-bright); letter-spacing: 0.4px; }}
   .sig-name {{ font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }}
+  .sig-sub-row {{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }}
   .sig-sec {{ font-size: 11.5px; color: var(--text-muted); }}
-  .sig-badge {{ display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; white-space: nowrap; flex-shrink: 0; }}
+  .sig-val-pill {{ font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); }}
+  .sig-val-pill.val-BUY {{ background: var(--green-bg); color: var(--green); border-color: rgba(16,185,129,0.35); }}
+  .sig-val-pill.val-NEAR {{ background: var(--amber-bg); color: var(--amber); border-color: rgba(245,158,11,0.35); }}
+  .sig-val-pill.val-WAIT {{ background: var(--accent-bg); color: var(--accent); border-color: rgba(56,189,248,0.3); }}
+  .sig-val-pill.val-SELL {{ background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.35); }}
+  .sig-badge {{ display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0; }}
   .sig-badge.sig-BUY {{ background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }}
+  .sig-badge.sig-REBOUND {{ background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }}
   .sig-badge.sig-WAIT {{ background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }}
   .sig-badge.sig-SELL {{ background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }}
+  .sig-chase {{ font-size: 12px; font-weight: 700; color: var(--amber); background: var(--amber-bg); border: 1px solid rgba(245,158,11,0.35); border-radius: 8px; padding: 5px 9px; line-height: 1.4; }}
   .sig-change {{ font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }}
   .sig-change.dir-UP {{ color: var(--green); }}
   .sig-change.dir-DOWN {{ color: var(--red); }}
@@ -2677,12 +2692,12 @@ def render_portal_index(registry: list[dict]):
     <div class="toolbar-row">
       <div class="filter-bar">
         <button class="f-btn sig-fbtn active" onclick="setSigFilter('ALL', this)">全部</button>
+        <button class="f-btn sig-fbtn" onclick="setSigFilter('RESONANCE', this)">💎 便宜＋轉強共振</button>
         <button class="f-btn sig-fbtn" onclick="setSigFilter('CHANGED', this)">⚡ 今日剛切換</button>
-        <button class="f-btn sig-fbtn" onclick="setSigFilter('BUY', this)">🟢 買進</button>
+        <button class="f-btn sig-fbtn" onclick="setSigFilter('BUY', this)">🟢 多頭買進</button>
+        <button class="f-btn sig-fbtn" onclick="setSigFilter('REBOUND', this)">🔵 跌深反彈</button>
         <button class="f-btn sig-fbtn" onclick="setSigFilter('WAIT', this)">🟡 觀望</button>
         <button class="f-btn sig-fbtn" onclick="setSigFilter('SELL', this)">🔴 轉弱</button>
-        <button class="f-btn sig-fbtn" onclick="setSigFilter('WATCHLIST', this)">⭐ 自選觀察</button>
-        <button class="f-btn sig-fbtn" onclick="setSigFilter('REPORTED', this)">📊 有基本面報告</button>
       </div>
       <div class="right-tools">
         <select id="sigSortSel" class="sort-select" onchange="renderPortalSignals()">
@@ -3182,26 +3197,58 @@ def render_portal_index(registry: list[dict]):
     renderPortalSignals();
   }}
 
+  function getFundamentalMetaMap() {{
+    const m = {{}};
+    document.querySelectorAll('#cardsGrid .stock-card').forEach(c => {{
+      const tk = (c.dataset.ticker || '').toUpperCase();
+      if (!tk) return;
+      const badgeEl = c.querySelector('.sc-price-box .badge');
+      const secEl = c.querySelector('.sec-pill');
+      m[tk] = {{
+        action: c.dataset.action || 'WAIT',
+        dist: parseFloat(c.dataset.dist || '999'),
+        badge: badgeEl ? badgeEl.textContent.trim() : '',
+        sector: secEl ? secEl.textContent.trim() : '',
+      }};
+    }});
+    return m;
+  }}
+
   function renderPortalSignals() {{
     const grid = document.getElementById('signalsGrid');
     const cntEl = document.getElementById('sigShownCount');
     const banner = document.getElementById('sigAlertBanner');
     if (!grid || !pSignalsData) return;
 
-    const allList = Object.values(pSignalsData.signals || {{}});
+    const fundMap = getFundamentalMetaMap();
+    const allList = Object.values(pSignalsData.signals || {{}}).map(s => {{
+      const fm = fundMap[s.ticker] || null;
+      const valAction = fm ? ((fm.action === 'WAIT' && fm.dist <= 5.0) ? 'NEAR' : fm.action) : '';
+      const isResonance = (valAction === 'BUY' || valAction === 'NEAR') && (s.signal === 'BUY' || s.signal === 'REBOUND');
+      return Object.assign({{}}, s, {{
+        valAction,
+        valBadge: fm ? fm.badge : '',
+        displaySector: (fm && fm.sector) || s.sector || (s.is_tw ? '台股' : '美股'),
+        isResonance,
+      }});
+    }});
     const q = (document.getElementById('qBox')?.value || '').trim().toLowerCase();
 
-    // Render transition alert banner
+    // Render transition & resonance alert banner
+    const resList = allList.filter(s => s.isResonance).sort((a,b) => a.ticker.localeCompare(b.ticker));
     const upBuy = allList.filter(s => s.change_dir === 'UP' && s.signal === 'BUY').sort((a,b) => a.ticker.localeCompare(b.ticker));
-    const upOther = allList.filter(s => s.change_dir === 'UP' && s.signal !== 'BUY').sort((a,b) => a.ticker.localeCompare(b.ticker));
+    const upReb = allList.filter(s => s.change_dir === 'UP' && s.signal === 'REBOUND').sort((a,b) => a.ticker.localeCompare(b.ticker));
     const downList = allList.filter(s => s.change_dir === 'DOWN').sort((a,b) => a.ticker.localeCompare(b.ticker));
     if (banner) {{
       const parts = [];
-      if (upBuy.length) {{
-        parts.push(`<div class="ab-group"><span class="ab-title">🟢 今日剛轉買進 (${{upBuy.length}})：</span>${{upBuy.map(s => `<a class="ab-chip entry mono" href="javascript:void(0)" onclick="jumpToSignalCard('${{s.ticker}}')">${{s.ticker}}</a>`).join('')}}</div>`);
+      if (resList.length) {{
+        parts.push(`<div class="ab-group"><span class="ab-title">💎 基本面便宜＋技術轉強 (${{resList.length}})：</span>${{resList.map(s => `<a class="ab-chip panic mono" href="javascript:void(0)" onclick="jumpToSignalCard('${{s.ticker}}')">${{s.ticker}}</a>`).join('')}}</div>`);
       }}
-      if (upOther.length) {{
-        parts.push(`<div class="ab-group"><span class="ab-title">🟡 止跌轉觀望 (${{upOther.length}})：</span>${{upOther.map(s => `<a class="ab-chip near mono" href="javascript:void(0)" onclick="jumpToSignalCard('${{s.ticker}}')">${{s.ticker}}</a>`).join('')}}</div>`);
+      if (upBuy.length) {{
+        parts.push(`<div class="ab-group"><span class="ab-title">🟢 今日剛轉多頭買進 (${{upBuy.length}})：</span>${{upBuy.map(s => `<a class="ab-chip entry mono" href="javascript:void(0)" onclick="jumpToSignalCard('${{s.ticker}}')">${{s.ticker}}</a>`).join('')}}</div>`);
+      }}
+      if (upReb.length) {{
+        parts.push(`<div class="ab-group"><span class="ab-title">🔵 今日轉跌深反彈 (${{upReb.length}})：</span>${{upReb.map(s => `<a class="ab-chip near mono" href="javascript:void(0)" onclick="jumpToSignalCard('${{s.ticker}}')">${{s.ticker}}</a>`).join('')}}</div>`);
       }}
       if (downList.length) {{
         parts.push(`<div class="ab-group"><span class="ab-title">🔴 今日剛轉弱 (${{downList.length}})：</span>${{downList.map(s => `<a class="ab-chip sell mono" href="javascript:void(0)" onclick="jumpToSignalCard('${{s.ticker}}')">${{s.ticker}}</a>`).join('')}}</div>`);
@@ -3215,34 +3262,36 @@ def render_portal_index(registry: list[dict]):
     }}
 
     let list = allList.filter(s => {{
+      if (curSigFilter === 'RESONANCE' && !s.isResonance) return false;
       if (curSigFilter === 'CHANGED' && s.change_dir === 'NONE') return false;
       if (curSigFilter === 'BUY' && s.signal !== 'BUY') return false;
+      if (curSigFilter === 'REBOUND' && s.signal !== 'REBOUND') return false;
       if (curSigFilter === 'WAIT' && s.signal !== 'WAIT') return false;
       if (curSigFilter === 'SELL' && s.signal !== 'SELL') return false;
-      if (curSigFilter === 'WATCHLIST' && s.has_report) return false;
-      if (curSigFilter === 'REPORTED' && !s.has_report) return false;
       if (q) {{
-        const hay = `${{s.ticker}} ${{s.name}} ${{s.sector}} ${{s.signal_label}} ${{s.macd_label}}`.toLowerCase();
+        const hay = `${{s.ticker}} ${{s.name}} ${{s.displaySector}} ${{s.signal_label}} ${{s.macd_label}} ${{s.valBadge}}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }}
       return true;
     }});
 
     const sortMode = document.getElementById('sigSortSel')?.value || 'CHANGED';
-    const sigOrder = {{ BUY: 0, WAIT: 1, SELL: 2 }};
+    const sigOrder = {{ BUY: 0, REBOUND: 1, WAIT: 2, SELL: 3 }};
     const chgOrder = {{ UP: 0, DOWN: 1, NONE: 2 }};
     list.sort((a, b) => {{
       if (sortMode === 'CHANGED') {{
-        const c = chgOrder[a.change_dir] - chgOrder[b.change_dir];
-        if (c !== 0) return c;
         const s = sigOrder[a.signal] - sigOrder[b.signal];
         if (s !== 0) return s;
+        const c = chgOrder[a.change_dir] - chgOrder[b.change_dir];
+        if (c !== 0) return c;
         return a.ticker.localeCompare(b.ticker);
       }}
       if (sortMode === 'BUY_FIRST') {{
+        const r = (b.isResonance ? 1 : 0) - (a.isResonance ? 1 : 0);
+        if (r !== 0) return r;
         const s = sigOrder[a.signal] - sigOrder[b.signal];
         if (s !== 0) return s;
-        return chgOrder[a.change_dir] - chgOrder[b.change_dir] || a.ticker.localeCompare(b.ticker);
+        return a.ticker.localeCompare(b.ticker);
       }}
       if (sortMode === 'RSI_DESC') return (b.rsi || 0) - (a.rsi || 0);
       if (sortMode === 'RET3M_DESC') return (b.ret_3m_pct || -999) - (a.ret_3m_pct || -999);
@@ -3256,10 +3305,17 @@ def render_portal_index(registry: list[dict]):
     }}
 
     grid.innerHTML = list.map(s => {{
-      const dot = s.signal === 'BUY' ? '🟢' : (s.signal === 'SELL' ? '🔴' : '🟡');
+      const dot = s.signal === 'BUY' ? '🟢' : (s.signal === 'REBOUND' ? '🔵' : (s.signal === 'SELL' ? '🔴' : '🟡'));
       const tvUrl = `https://www.tradingview.com/chart/?symbol=${{encodeURIComponent(s.tv_symbol || s.ticker)}}`;
       const dayColor = s.change_pct >= 0 ? 'var(--green)' : 'var(--red)';
       const r3Color = s.ret_3m_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const valIcon = s.valAction === 'BUY' ? '💎' : (s.valAction === 'NEAR' ? '🟡' : (s.valAction === 'SELL' ? '🔥' : '⚖️'));
+      const valPill = s.valBadge
+        ? `<span class="sig-val-pill val-${{s.valAction || 'WAIT'}}">${{valIcon}} 基本面：${{escHtml(s.valBadge)}}</span>`
+        : '';
+      const chaseHtml = s.chase_warning && s.chase_text
+        ? `<div class="sig-chase">${{escHtml(s.chase_text)}}</div>`
+        : '';
       const repLink = s.has_report
         ? `<a class="sig-link" href="stocks/${{encodeURIComponent(s.ticker)}}.html">📊 研究報告</a>`
         : `<span style="font-size:11.5px;color:var(--amber);font-weight:700">⭐ 自選觀察</span>`;
@@ -3271,11 +3327,15 @@ def render_portal_index(registry: list[dict]):
               <span class="sig-tk mono">${{escHtml(s.ticker)}}</span>
               <span class="sig-name">${{escHtml(s.name || '')}}</span>
             </div>
-            <span class="sig-sec">${{escHtml(s.sector || (s.is_tw ? '台股' : '美股'))}}</span>
+            <div class="sig-sub-row">
+              <span class="sig-sec">${{escHtml(s.displaySector)}}</span>
+              ${{valPill}}
+            </div>
           </div>
           <span class="sig-badge sig-${{s.signal}}">${{dot}} ${{escHtml(s.signal_label)}}</span>
         </div>
         <div class="sig-change dir-${{s.change_dir}}">${{escHtml(s.change_text)}}</div>
+        ${{chaseHtml}}
         <div class="sig-metrics mono">
           <span>收盤 <strong>${{fmtSigPrice(s.ticker, s.close)}}</strong> <span style="font-size:12px;color:${{dayColor}}">(${{s.change_pct >= 0 ? '+' : ''}}${{s.change_pct.toFixed(2)}}%)</span></span>
           <span>停損價 <strong>${{fmtSigPrice(s.ticker, s.stop_price)}}</strong> <span style="font-size:12px;color:var(--text-muted)">(${{s.stop_pct.toFixed(1)}}%)</span></span>
@@ -3306,24 +3366,24 @@ def render_portal_index(registry: list[dict]):
       const map = pSignalsData.signals || {{}};
       const allList = Object.values(map);
       const upBuyCnt = allList.filter(s => s.change_dir === 'UP' && s.signal === 'BUY').length;
+      const buyCnt = allList.filter(s => s.signal === 'BUY').length;
       const badge = document.getElementById('portalSigBadge');
-      if (badge) badge.textContent = upBuyCnt > 0 ? `⚡${{upBuyCnt}} 轉買 / ${{allList.length}}` : String(allList.length);
+      if (badge) badge.textContent = upBuyCnt > 0 ? `🟢${{buyCnt}} (⚡${{upBuyCnt}}新)` : `🟢${{buyCnt}} / ${{allList.length}}`;
       const noteEl = document.getElementById('sigRuleNote');
       if (noteEl && pSignalsData.rule_note) noteEl.textContent = '📌 規則：' + pSignalsData.rule_note;
       const updEl = document.getElementById('sigUpdatedAt');
       if (updEl && pSignalsData.updated_at) updEl.textContent = '更新：' + pSignalsData.updated_at;
 
-      // Also stamp compact K-line pill onto each Stock Overview card
       document.querySelectorAll('#cardsGrid .stock-card').forEach(card => {{
         const tk = (card.dataset.ticker || '').toUpperCase();
         const s = map[tk];
         const pill = card.querySelector('.sc-tech-pill');
         if (!s || !pill) return;
-        const dot = s.signal === 'BUY' ? '🟢' : (s.signal === 'SELL' ? '🔴' : '🟡');
+        const dot = s.signal === 'BUY' ? '🟢' : (s.signal === 'REBOUND' ? '🔵' : (s.signal === 'SELL' ? '🔴' : '🟡'));
         const bolt = s.change_dir === 'UP' ? ' ↑' : (s.change_dir === 'DOWN' ? ' ↓' : '');
         pill.className = `sc-tech-pill sig-${{s.signal}}`;
         pill.textContent = `K線 ${{dot}} ${{s.signal_label}}${{bolt}}`;
-        pill.title = `${{s.change_text}}｜停損 ${{fmtSigPrice(tk, s.stop_price)}} (${{s.stop_pct}}%)｜RSI ${{s.rsi_label}}｜MACD ${{s.macd_label}}`;
+        pill.title = `${{s.change_text}}｜停損 ${{fmtSigPrice(tk, s.stop_price)}} (${{s.stop_pct}}%)｜RSI ${{s.rsi_label}}｜MACD ${{s.macd_label}}${{s.chase_warning ? '｜' + s.chase_text : ''}}`;
         pill.style.display = 'inline-block';
       }});
 
