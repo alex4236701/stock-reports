@@ -2262,6 +2262,7 @@ def render_portal_index(registry: list[dict]):
                 <span class="sc-chg mono"></span>
               </div>
               <span class="badge tone-{badge_tone}">{html.escape(badge_label)}</span>
+              <span class="sc-tech-pill" style="display:none"></span>
             </div>
           </div>
           <div class="sc-visuals">
@@ -2270,7 +2271,6 @@ def render_portal_index(registry: list[dict]):
           </div>
           <div class="sc-foot">
             <span class="sc-date">資料基準：{html.escape(r.get('report_date',''))}</span>
-            <span class="sc-tech-pill" style="display:none"></span>
             <span class="sc-open">開啟儀表板 →</span>
           </div>
         </a>
@@ -2524,7 +2524,7 @@ def render_portal_index(registry: list[dict]):
   .ticker-pill {{ background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; font-weight: 800; padding: 6px 11px; border-radius: 8px; font-size: 14.5px; letter-spacing: 0.6px; flex-shrink: 0; text-align: center; min-width: 62px; }}
   .sc-co {{ font-size: 15.5px; font-weight: 700; color: var(--text-bright); line-height: 1.3; }}
   .sc-sub {{ font-size: 12.5px; color: var(--text-muted); margin-top: 4px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }}
-  .sc-price-box {{ text-align: right; flex-shrink: 0; }}
+  .sc-price-box {{ text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }}
   .sc-cur {{ font-size: 19px; font-weight: 800; color: var(--text-bright); }}
 
   .badge {{ display: inline-flex; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; margin-top: 3px; white-space: nowrap; }}
