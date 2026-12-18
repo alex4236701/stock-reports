@@ -3328,7 +3328,7 @@ def render_portal_index(registry: list[dict]):
       const fm = fundMap[s.ticker] || null;
       const valAction = fm ? ((fm.action === 'WAIT' && fm.dist <= 5.0) ? 'NEAR' : fm.action) : '';
       const isResonance = (valAction === 'BUY' || valAction === 'NEAR') && (s.signal === 'BUY' || s.signal === 'REBOUND');
-      const isOverheat = valAction === 'SELL' && (Boolean(s.chase_warning) || (typeof s.rsi === 'number' && s.rsi >= 70));
+      const isOverheat = s.signal === 'BUY' && valAction === 'SELL' && (Boolean(s.chase_warning) || (typeof s.rsi === 'number' && s.rsi >= 70));
       return Object.assign({{}}, s, {{
         valAction,
         valBadge: fm ? fm.badge : '',
