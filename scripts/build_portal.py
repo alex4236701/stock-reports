@@ -2355,6 +2355,7 @@ def render_portal_index(registry: list[dict]):
   .ab-chip:hover {{ opacity: 0.8; }}
   .ab-chip.panic {{ background: rgba(167, 139, 250, 0.20); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.5); }}
   .ab-chip.entry {{ background: var(--green-bg); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.45); }}
+  .ab-chip.near {{ background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.45); }}
   .ab-chip.sell {{ background: var(--red-bg); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.45); }}
   .sc-top {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }}
   .sc-id {{ display: flex; align-items: flex-start; gap: 11px; min-width: 0; flex: 1; }}
@@ -2769,16 +2770,20 @@ def render_portal_index(registry: list[dict]):
   function sortAndRenderAlerts() {{
     applySort();
     const cards = Array.from(document.querySelectorAll('#cardsGrid .stock-card'));
-    const panicList = [], entryList = [], sellList = [];
+    const panicList = [], entryList = [], nearList = [], sellList = [];
     cards.forEach(c => {{
       const tk = c.dataset.ticker;
       const href = c.getAttribute('href');
+      const act = c.dataset.action || 'WAIT';
+      const dist = parseFloat(c.dataset.dist || '999');
       if (c.classList.contains('alert-panic')) panicList.push({{ tk, href }});
       else if (c.classList.contains('alert-entry')) entryList.push({{ tk, href }});
       else if (c.classList.contains('alert-sell')) sellList.push({{ tk, href }});
+      else if (act === 'WAIT' && dist <= 5.0) nearList.push({{ tk, href, dist }});
     }});
+    nearList.sort((a, b) => a.dist - b.dist);
     const banner = document.getElementById('alertBanner');
-    if (!panicList.length && !entryList.length && !sellList.length) {{
+    if (!panicList.length && !entryList.length && !nearList.length && !sellList.length) {{
       banner.style.display = 'none';
       return;
     }}
@@ -2788,6 +2793,9 @@ def render_portal_index(registry: list[dict]):
     }}
     if (entryList.length) {{
       htmlParts.push(`<div class="ab-group"><span class="ab-title">🟢 試單／便宜區：</span>${{entryList.map(x => `<a class="ab-chip entry mono" href="${{x.href}}">${{x.tk}}</a>`).join('')}}</div>`);
+    }}
+    if (nearList.length) {{
+      htmlParts.push(`<div class="ab-group"><span class="ab-title">🟡 快到試單 (5% 內)：</span>${{nearList.map(x => `<a class="ab-chip near mono" href="${{x.href}}" title="距試單區約 +${{x.dist.toFixed(1)}}%">${{x.tk}}</a>`).join('')}}</div>`);
     }}
     if (sellList.length) {{
       htmlParts.push(`<div class="ab-group"><span class="ab-title">🔴 賣出／過熱區：</span>${{sellList.map(x => `<a class="ab-chip sell mono" href="${{x.href}}">${{x.tk}}</a>`).join('')}}</div>`);
