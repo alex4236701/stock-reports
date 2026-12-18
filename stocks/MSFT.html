@@ -426,6 +426,35 @@
   .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
   .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 0.84rem; color: var(--text-muted); }
 
+  .tech-panel { border-left: 4px solid var(--accent); }
+  .tech-panel.sig-BUY { border-left-color: var(--green); }
+  .tech-panel.sig-WAIT { border-left-color: var(--amber); }
+  .tech-panel.sig-SELL { border-left-color: var(--red); }
+  .tech-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tech-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tech-sig-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 800; }
+  .tech-sig-badge.sig-BUY { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .tech-sig-badge.sig-WAIT { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .tech-sig-badge.sig-SELL { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .tech-chg-chip { font-size: 0.82rem; font-weight: 700; padding: 3px 10px; border-radius: 8px; background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border); }
+  .tech-chg-chip.dir-UP { background: var(--green-bg); color: var(--green); border-color: rgba(16,185,129,0.35); }
+  .tech-chg-chip.dir-DOWN { background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.35); }
+  .tech-tv-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 700; color: var(--accent); text-decoration: none; padding: 5px 11px; border-radius: 8px; background: var(--accent-bg); border: 1px solid rgba(56,189,248,0.32); }
+  .tech-tv-btn:hover { filter: brightness(1.1); }
+  .tech-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .tech-m { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; }
+  .tech-m-k { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+  .tech-m-v { font-size: 1.08rem; font-weight: 800; color: var(--text-bright); margin-top: 2px; }
+  .tech-m-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+  .tech-ind-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .tech-ind { font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
+  .tech-ind.tone-green { color: var(--green); background: var(--green-bg); border-color: rgba(16,185,129,0.3); }
+  .tech-ind.tone-red { color: var(--red); background: var(--red-bg); border-color: rgba(244,63,94,0.3); }
+  .tech-ind.tone-amber { color: var(--amber); background: var(--amber-bg); border-color: rgba(245,158,11,0.3); }
+  .tech-ind.tone-blue { color: var(--accent); background: var(--accent-bg); border-color: rgba(56,189,248,0.3); }
+  .tech-summary { font-size: 0.88rem; color: var(--text); background: var(--card-2); border-radius: 8px; padding: 9px 13px; border: 1px solid var(--border); }
+  .tech-meta { font-size: 0.74rem; color: var(--text-muted); margin-top: 8px; }
+
   @media (max-width: 900px) {
     .stage-layout { grid-template-columns: 1fr; }
     .toc-sidebar { position: static; max-height: none; }
@@ -648,6 +677,7 @@
       </div>
     </section>
     
+      <section class="panel-card tech-panel" id="techSignalPanel" style="display:none"></section>
       <div class="bb-grid">
         <section class="panel-card bull-panel">
           <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
@@ -1977,6 +2007,58 @@
     }
   }
 
+  async function syncStockTechSignal() {
+    const panel = document.getElementById('techSignalPanel');
+    if (!panel) return;
+    try {
+      const res = await fetch('../data/signals.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const s = data.signals && data.signals[TICKER];
+      if (!s) return;
+      const dot = s.signal === 'BUY' ? '🟢' : (s.signal === 'SELL' ? '🔴' : '🟡');
+      const tvUrl = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s.tv_symbol || TICKER)}`;
+      const chgColor = s.change_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const r3Color = s.ret_3m_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      panel.className = `panel-card tech-panel sig-${s.signal}`;
+      panel.innerHTML = `
+        <div class="section-label accent">TECHNICAL SIGNAL｜日 K 線技術訊號（均線・RSI・MACD・ATR 停損）</div>
+        <div class="tech-head">
+          <div class="tech-head-left">
+            <span class="tech-sig-badge sig-${s.signal}">${dot} ${s.signal_label}</span>
+            <span class="tech-chg-chip dir-${s.change_dir}">${s.change_text}</span>
+          </div>
+          <a class="tech-tv-btn" href="${tvUrl}" target="_blank" rel="noopener">📈 開啟 TradingView K線 ↗</a>
+        </div>
+        <div class="tech-metrics">
+          <div class="tech-m">
+            <div class="tech-m-k">收盤價（${s.date}）</div>
+            <div class="tech-m-v mono">${fmtLivePrice(TICKER, s.close)}</div>
+            <div class="tech-m-sub mono" style="color:${chgColor}">當日 ${s.change_pct >= 0 ? '+' : ''}${s.change_pct.toFixed(2)}%</div>
+          </div>
+          <div class="tech-m">
+            <div class="tech-m-k">ATR 移動停損價</div>
+            <div class="tech-m-v mono">${fmtLivePrice(TICKER, s.stop_price)}</div>
+            <div class="tech-m-sub mono" style="color:var(--red)">距現價 ${s.stop_pct.toFixed(1)}%</div>
+          </div>
+          <div class="tech-m">
+            <div class="tech-m-k">近 3 個月漲跌幅</div>
+            <div class="tech-m-v mono" style="color:${r3Color}">${s.ret_3m_pct >= 0 ? '+' : ''}${s.ret_3m_pct.toFixed(1)}%</div>
+            <div class="tech-m-sub mono">20MA ${s.ma20 ? fmtLivePrice(TICKER, s.ma20) : '—'}</div>
+          </div>
+        </div>
+        <div class="tech-ind-row">
+          <span class="tech-ind tone-${s.ma_tone}">均線：${s.ma_label}</span>
+          <span class="tech-ind tone-${s.rsi_tone} mono">RSI(14)：${s.rsi_label}</span>
+          <span class="tech-ind tone-${s.macd_tone}">MACD：${s.macd_label}</span>
+        </div>
+        <div class="tech-summary">${s.summary}</div>
+        <div class="tech-meta">規則參考：${data.rule_note || ''}｜更新：${data.updated_at || ''}</div>
+      `;
+      panel.style.display = '';
+    } catch (e) {}
+  }
+
   function switchTab(id) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
@@ -2084,6 +2166,7 @@
   document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
   loadQA();
   syncLivePrice();
+  syncStockTechSignal();
   if (location.hash === '#radar' && document.getElementById('panel-radar')) {
     switchTab('radar');
   }

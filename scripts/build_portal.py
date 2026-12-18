@@ -908,6 +908,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
       <div class="kpi-grid">{kpi_html}</div>
       {build_valuation_html(ov.get('valuation'), ticker)}
       {build_stress_overview_card(ov.get('stress_test'), ticker) if (stress_data and ov.get('stress_test')) else ''}
+      <section class="panel-card tech-panel" id="techSignalPanel" style="display:none"></section>
       <div class="bb-grid">
         <section class="panel-card bull-panel">
           <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
@@ -1469,6 +1470,35 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   .qa-row.checked .qa-text {{ opacity: 0.48; text-decoration: line-through; }}
   .qa-note {{ margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 0.84rem; color: var(--text-muted); }}
 
+  .tech-panel {{ border-left: 4px solid var(--accent); }}
+  .tech-panel.sig-BUY {{ border-left-color: var(--green); }}
+  .tech-panel.sig-WAIT {{ border-left-color: var(--amber); }}
+  .tech-panel.sig-SELL {{ border-left-color: var(--red); }}
+  .tech-head {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }}
+  .tech-head-left {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
+  .tech-sig-badge {{ display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 800; }}
+  .tech-sig-badge.sig-BUY {{ background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }}
+  .tech-sig-badge.sig-WAIT {{ background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }}
+  .tech-sig-badge.sig-SELL {{ background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }}
+  .tech-chg-chip {{ font-size: 0.82rem; font-weight: 700; padding: 3px 10px; border-radius: 8px; background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border); }}
+  .tech-chg-chip.dir-UP {{ background: var(--green-bg); color: var(--green); border-color: rgba(16,185,129,0.35); }}
+  .tech-chg-chip.dir-DOWN {{ background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.35); }}
+  .tech-tv-btn {{ display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 700; color: var(--accent); text-decoration: none; padding: 5px 11px; border-radius: 8px; background: var(--accent-bg); border: 1px solid rgba(56,189,248,0.32); }}
+  .tech-tv-btn:hover {{ filter: brightness(1.1); }}
+  .tech-metrics {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }}
+  .tech-m {{ background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; }}
+  .tech-m-k {{ font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }}
+  .tech-m-v {{ font-size: 1.08rem; font-weight: 800; color: var(--text-bright); margin-top: 2px; }}
+  .tech-m-sub {{ font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }}
+  .tech-ind-row {{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }}
+  .tech-ind {{ font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: var(--card-2); border: 1px solid var(--border); color: var(--text); }}
+  .tech-ind.tone-green {{ color: var(--green); background: var(--green-bg); border-color: rgba(16,185,129,0.3); }}
+  .tech-ind.tone-red {{ color: var(--red); background: var(--red-bg); border-color: rgba(244,63,94,0.3); }}
+  .tech-ind.tone-amber {{ color: var(--amber); background: var(--amber-bg); border-color: rgba(245,158,11,0.3); }}
+  .tech-ind.tone-blue {{ color: var(--accent); background: var(--accent-bg); border-color: rgba(56,189,248,0.3); }}
+  .tech-summary {{ font-size: 0.88rem; color: var(--text); background: var(--card-2); border-radius: 8px; padding: 9px 13px; border: 1px solid var(--border); }}
+  .tech-meta {{ font-size: 0.74rem; color: var(--text-muted); margin-top: 8px; }}
+
   @media (max-width: 900px) {{
     .stage-layout {{ grid-template-columns: 1fr; }}
     .toc-sidebar {{ position: static; max-height: none; }}
@@ -1650,6 +1680,58 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     }}
   }}
 
+  async function syncStockTechSignal() {{
+    const panel = document.getElementById('techSignalPanel');
+    if (!panel) return;
+    try {{
+      const res = await fetch('../data/signals.json?t=' + Date.now(), {{ cache: 'no-store' }});
+      if (!res.ok) return;
+      const data = await res.json();
+      const s = data.signals && data.signals[TICKER];
+      if (!s) return;
+      const dot = s.signal === 'BUY' ? '🟢' : (s.signal === 'SELL' ? '🔴' : '🟡');
+      const tvUrl = `https://www.tradingview.com/chart/?symbol=${{encodeURIComponent(s.tv_symbol || TICKER)}}`;
+      const chgColor = s.change_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const r3Color = s.ret_3m_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      panel.className = `panel-card tech-panel sig-${{s.signal}}`;
+      panel.innerHTML = `
+        <div class="section-label accent">TECHNICAL SIGNAL｜日 K 線技術訊號（均線・RSI・MACD・ATR 停損）</div>
+        <div class="tech-head">
+          <div class="tech-head-left">
+            <span class="tech-sig-badge sig-${{s.signal}}">${{dot}} ${{s.signal_label}}</span>
+            <span class="tech-chg-chip dir-${{s.change_dir}}">${{s.change_text}}</span>
+          </div>
+          <a class="tech-tv-btn" href="${{tvUrl}}" target="_blank" rel="noopener">📈 開啟 TradingView K線 ↗</a>
+        </div>
+        <div class="tech-metrics">
+          <div class="tech-m">
+            <div class="tech-m-k">收盤價（${{s.date}}）</div>
+            <div class="tech-m-v mono">${{fmtLivePrice(TICKER, s.close)}}</div>
+            <div class="tech-m-sub mono" style="color:${{chgColor}}">當日 ${{s.change_pct >= 0 ? '+' : ''}}${{s.change_pct.toFixed(2)}}%</div>
+          </div>
+          <div class="tech-m">
+            <div class="tech-m-k">ATR 移動停損價</div>
+            <div class="tech-m-v mono">${{fmtLivePrice(TICKER, s.stop_price)}}</div>
+            <div class="tech-m-sub mono" style="color:var(--red)">距現價 ${{s.stop_pct.toFixed(1)}}%</div>
+          </div>
+          <div class="tech-m">
+            <div class="tech-m-k">近 3 個月漲跌幅</div>
+            <div class="tech-m-v mono" style="color:${{r3Color}}">${{s.ret_3m_pct >= 0 ? '+' : ''}}${{s.ret_3m_pct.toFixed(1)}}%</div>
+            <div class="tech-m-sub mono">20MA ${{s.ma20 ? fmtLivePrice(TICKER, s.ma20) : '—'}}</div>
+          </div>
+        </div>
+        <div class="tech-ind-row">
+          <span class="tech-ind tone-${{s.ma_tone}}">均線：${{s.ma_label}}</span>
+          <span class="tech-ind tone-${{s.rsi_tone}} mono">RSI(14)：${{s.rsi_label}}</span>
+          <span class="tech-ind tone-${{s.macd_tone}}">MACD：${{s.macd_label}}</span>
+        </div>
+        <div class="tech-summary">${{s.summary}}</div>
+        <div class="tech-meta">規則參考：${{data.rule_note || ''}}｜更新：${{data.updated_at || ''}}</div>
+      `;
+      panel.style.display = '';
+    }} catch (e) {{}}
+  }}
+
   function switchTab(id) {{
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
@@ -1757,6 +1839,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
   loadQA();
   syncLivePrice();
+  syncStockTechSignal();
   if (location.hash === '#radar' && document.getElementById('panel-radar')) {{
     switchTab('radar');
   }}
@@ -2112,6 +2195,7 @@ def render_portal_index(registry: list[dict]):
           </div>
           <div class="sc-foot">
             <span class="sc-date">資料基準：{html.escape(r.get('report_date',''))}</span>
+            <span class="sc-tech-pill" style="display:none"></span>
             <span class="sc-open">開啟儀表板 →</span>
           </div>
         </a>
@@ -2455,6 +2539,47 @@ def render_portal_index(registry: list[dict]):
   .dr-body li {{ margin-bottom: 6px; }}
   .dr-body a {{ color: var(--accent); text-decoration: none; font-weight: 600; }}
   .dr-body a:hover {{ text-decoration: underline; }}
+
+  .sc-tech-pill {{ font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-2); color: var(--text-muted); white-space: nowrap; }}
+  .sc-tech-pill.sig-BUY {{ background: var(--green-bg); color: var(--green); border-color: rgba(16,185,129,0.35); }}
+  .sc-tech-pill.sig-WAIT {{ background: var(--amber-bg); color: var(--amber); border-color: rgba(245,158,11,0.35); }}
+  .sc-tech-pill.sig-SELL {{ background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.35); }}
+
+  .sig-rule-bar {{ background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }}
+  .sig-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }}
+  .sig-card {{ background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--amber); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; transition: transform 0.14s, border-color 0.14s; }}
+  .sig-card:hover {{ transform: translateY(-2px); border-color: var(--accent); }}
+  .sig-card.sig-BUY {{ border-left-color: var(--green); }}
+  .sig-card.sig-WAIT {{ border-left-color: var(--amber); }}
+  .sig-card.sig-SELL {{ border-left-color: var(--red); }}
+  .sig-top {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }}
+  .sig-id {{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }}
+  .sig-title-row {{ display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }}
+  .sig-tk {{ font-size: 18px; font-weight: 900; color: var(--text-bright); letter-spacing: 0.4px; }}
+  .sig-name {{ font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }}
+  .sig-sec {{ font-size: 11.5px; color: var(--text-muted); }}
+  .sig-badge {{ display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; white-space: nowrap; flex-shrink: 0; }}
+  .sig-badge.sig-BUY {{ background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }}
+  .sig-badge.sig-WAIT {{ background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }}
+  .sig-badge.sig-SELL {{ background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }}
+  .sig-change {{ font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }}
+  .sig-change.dir-UP {{ color: var(--green); }}
+  .sig-change.dir-DOWN {{ color: var(--red); }}
+  .sig-change.dir-NONE {{ color: var(--text-muted); font-weight: 600; font-size: 12px; }}
+  .sig-metrics {{ display: flex; flex-wrap: wrap; gap: 14px; align-items: baseline; font-size: 13.5px; color: var(--text); }}
+  .sig-metrics strong {{ color: var(--text-bright); font-size: 15px; }}
+  .sig-3m {{ font-size: 13px; font-weight: 700; }}
+  .sig-ind-row {{ display: flex; flex-wrap: wrap; gap: 6px; }}
+  .sig-ind {{ font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 7px; background: var(--card-2); border: 1px solid var(--border); color: var(--text); }}
+  .sig-ind.tone-green {{ color: var(--green); background: var(--green-bg); border-color: rgba(16,185,129,0.28); }}
+  .sig-ind.tone-red {{ color: var(--red); background: var(--red-bg); border-color: rgba(244,63,94,0.28); }}
+  .sig-ind.tone-amber {{ color: var(--amber); background: var(--amber-bg); border-color: rgba(245,158,11,0.28); }}
+  .sig-ind.tone-blue {{ color: var(--accent); background: var(--accent-bg); border-color: rgba(56,189,248,0.28); }}
+  .sig-summary {{ font-size: 12.5px; color: var(--text); background: var(--card-2); border-radius: 8px; padding: 7px 10px; line-height: 1.5; }}
+  .sig-foot {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); }}
+  .sig-links {{ display: flex; gap: 10px; align-items: center; }}
+  .sig-link {{ color: var(--accent); text-decoration: none; font-weight: 700; }}
+  .sig-link:hover {{ text-decoration: underline; }}
 </style>
 </head>
 <body>
@@ -2475,6 +2600,7 @@ def render_portal_index(registry: list[dict]):
 <main class="container">
   <div class="portal-tabs">
     <button class="portal-tab active" id="ptab-stocks" onclick="switchPortalTab('stocks')">📊 個股研究總覽 <span class="pt-badge">{total_stocks}</span></button>
+    <button class="portal-tab" id="ptab-signals" onclick="switchPortalTab('signals')">📈 K線技術訊號 <span class="pt-badge" id="portalSigBadge">…</span></button>
     <button class="portal-tab" id="ptab-radar" onclick="switchPortalTab('radar')">📋 早晚雷達整理報告 <span class="pt-badge" id="portalRadarBadge">…</span></button>
   </div>
 
@@ -2540,6 +2666,39 @@ def render_portal_index(registry: list[dict]):
       <span id="portalRadarUpdated" class="mono"></span>
     </div>
     <div id="portalRadarList" class="radar-list"></div>
+  </div>
+
+  <div id="portalSignalsView" style="display:none">
+    <div id="sigAlertBanner" class="alert-banner"></div>
+    <div class="sig-rule-bar">
+      <span id="sigRuleNote">載入 K 線技術訊號中…</span>
+      <span id="sigUpdatedAt" class="mono"></span>
+    </div>
+    <div class="toolbar-row">
+      <div class="filter-bar">
+        <button class="f-btn sig-fbtn active" onclick="setSigFilter('ALL', this)">全部</button>
+        <button class="f-btn sig-fbtn" onclick="setSigFilter('CHANGED', this)">⚡ 今日剛切換</button>
+        <button class="f-btn sig-fbtn" onclick="setSigFilter('BUY', this)">🟢 買進</button>
+        <button class="f-btn sig-fbtn" onclick="setSigFilter('WAIT', this)">🟡 觀望</button>
+        <button class="f-btn sig-fbtn" onclick="setSigFilter('SELL', this)">🔴 轉弱</button>
+        <button class="f-btn sig-fbtn" onclick="setSigFilter('WATCHLIST', this)">⭐ 自選觀察</button>
+        <button class="f-btn sig-fbtn" onclick="setSigFilter('REPORTED', this)">📊 有基本面報告</button>
+      </div>
+      <div class="right-tools">
+        <select id="sigSortSel" class="sort-select" onchange="renderPortalSignals()">
+          <option value="CHANGED">排序：剛切換優先</option>
+          <option value="BUY_FIRST">排序：買進優先</option>
+          <option value="RSI_DESC">排序：RSI 由高到低</option>
+          <option value="RET3M_DESC">排序：3 個月漲幅</option>
+          <option value="TICKER">排序：代號 A–Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="result-meta">
+      <span id="sigShownCount">載入中…</span>
+      <span class="mono" style="font-size:12px">每日美股收盤後自動更新（台灣時間 06:17）</span>
+    </div>
+    <div id="signalsGrid" class="sig-grid"></div>
   </div>
 </main>
 
@@ -2820,14 +2979,18 @@ def render_portal_index(registry: list[dict]):
   function switchPortalTab(tab) {{
     curPortalTab = tab;
     document.getElementById('portalStocksView').style.display = tab === 'stocks' ? '' : 'none';
+    document.getElementById('portalSignalsView').style.display = tab === 'signals' ? '' : 'none';
     document.getElementById('portalRadarView').style.display = tab === 'radar' ? '' : 'none';
     document.getElementById('ptab-stocks').classList.toggle('active', tab === 'stocks');
+    document.getElementById('ptab-signals').classList.toggle('active', tab === 'signals');
     document.getElementById('ptab-radar').classList.toggle('active', tab === 'radar');
     if (tab === 'radar') renderPortalDailyReports();
+    if (tab === 'signals') renderPortalSignals();
   }}
   function onSearchInput() {{
     applyFilter();
     if (curPortalTab === 'radar') renderPortalDailyReports();
+    if (curPortalTab === 'signals') renderPortalSignals();
   }}
   function escHtml(s) {{
     return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -2993,8 +3156,184 @@ def render_portal_index(registry: list[dict]):
       if (btn && force) {{ btn.disabled = false; btn.textContent = '🔄 更新報告'; }}
     }}
   }}
+  let pSignalsData = null;
+  let curSigFilter = 'ALL';
+
+  function fmtSigPrice(tk, val) {{
+    if (typeof val !== 'number') return '—';
+    if (/^\\d{{4,6}}[A-Za-z]?$/.test(tk)) {{
+      return 'NT$' + (Number.isInteger(val) ? val.toLocaleString('en-US') : val.toLocaleString('en-US', {{ maximumFractionDigits: 2 }}));
+    }}
+    return '$' + val.toFixed(2);
+  }}
+
+  function setSigFilter(mode, btn) {{
+    curSigFilter = mode;
+    document.querySelectorAll('.sig-fbtn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderPortalSignals();
+  }}
+
+  function jumpToSignalCard(tk) {{
+    const qBox = document.getElementById('qBox');
+    if (qBox) qBox.value = tk;
+    curSigFilter = 'ALL';
+    document.querySelectorAll('.sig-fbtn').forEach((b, idx) => b.classList.toggle('active', idx === 0));
+    renderPortalSignals();
+  }}
+
+  function renderPortalSignals() {{
+    const grid = document.getElementById('signalsGrid');
+    const cntEl = document.getElementById('sigShownCount');
+    const banner = document.getElementById('sigAlertBanner');
+    if (!grid || !pSignalsData) return;
+
+    const allList = Object.values(pSignalsData.signals || {{}});
+    const q = (document.getElementById('qBox')?.value || '').trim().toLowerCase();
+
+    // Render transition alert banner
+    const upBuy = allList.filter(s => s.change_dir === 'UP' && s.signal === 'BUY').sort((a,b) => a.ticker.localeCompare(b.ticker));
+    const upOther = allList.filter(s => s.change_dir === 'UP' && s.signal !== 'BUY').sort((a,b) => a.ticker.localeCompare(b.ticker));
+    const downList = allList.filter(s => s.change_dir === 'DOWN').sort((a,b) => a.ticker.localeCompare(b.ticker));
+    if (banner) {{
+      const parts = [];
+      if (upBuy.length) {{
+        parts.push(`<div class="ab-group"><span class="ab-title">🟢 今日剛轉買進 (${{upBuy.length}})：</span>${{upBuy.map(s => `<a class="ab-chip entry mono" href="javascript:void(0)" onclick="jumpToSignalCard('${{s.ticker}}')">${{s.ticker}}</a>`).join('')}}</div>`);
+      }}
+      if (upOther.length) {{
+        parts.push(`<div class="ab-group"><span class="ab-title">🟡 止跌轉觀望 (${{upOther.length}})：</span>${{upOther.map(s => `<a class="ab-chip near mono" href="javascript:void(0)" onclick="jumpToSignalCard('${{s.ticker}}')">${{s.ticker}}</a>`).join('')}}</div>`);
+      }}
+      if (downList.length) {{
+        parts.push(`<div class="ab-group"><span class="ab-title">🔴 今日剛轉弱 (${{downList.length}})：</span>${{downList.map(s => `<a class="ab-chip sell mono" href="javascript:void(0)" onclick="jumpToSignalCard('${{s.ticker}}')">${{s.ticker}}</a>`).join('')}}</div>`);
+      }}
+      if (parts.length) {{
+        banner.innerHTML = parts.join('');
+        banner.style.display = 'flex';
+      }} else {{
+        banner.style.display = 'none';
+      }}
+    }}
+
+    let list = allList.filter(s => {{
+      if (curSigFilter === 'CHANGED' && s.change_dir === 'NONE') return false;
+      if (curSigFilter === 'BUY' && s.signal !== 'BUY') return false;
+      if (curSigFilter === 'WAIT' && s.signal !== 'WAIT') return false;
+      if (curSigFilter === 'SELL' && s.signal !== 'SELL') return false;
+      if (curSigFilter === 'WATCHLIST' && s.has_report) return false;
+      if (curSigFilter === 'REPORTED' && !s.has_report) return false;
+      if (q) {{
+        const hay = `${{s.ticker}} ${{s.name}} ${{s.sector}} ${{s.signal_label}} ${{s.macd_label}}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }}
+      return true;
+    }});
+
+    const sortMode = document.getElementById('sigSortSel')?.value || 'CHANGED';
+    const sigOrder = {{ BUY: 0, WAIT: 1, SELL: 2 }};
+    const chgOrder = {{ UP: 0, DOWN: 1, NONE: 2 }};
+    list.sort((a, b) => {{
+      if (sortMode === 'CHANGED') {{
+        const c = chgOrder[a.change_dir] - chgOrder[b.change_dir];
+        if (c !== 0) return c;
+        const s = sigOrder[a.signal] - sigOrder[b.signal];
+        if (s !== 0) return s;
+        return a.ticker.localeCompare(b.ticker);
+      }}
+      if (sortMode === 'BUY_FIRST') {{
+        const s = sigOrder[a.signal] - sigOrder[b.signal];
+        if (s !== 0) return s;
+        return chgOrder[a.change_dir] - chgOrder[b.change_dir] || a.ticker.localeCompare(b.ticker);
+      }}
+      if (sortMode === 'RSI_DESC') return (b.rsi || 0) - (a.rsi || 0);
+      if (sortMode === 'RET3M_DESC') return (b.ret_3m_pct || -999) - (a.ret_3m_pct || -999);
+      return a.ticker.localeCompare(b.ticker);
+    }});
+
+    if (cntEl) cntEl.textContent = `顯示 ${{list.length}} / ${{allList.length}} 檔`;
+    if (!list.length) {{
+      grid.innerHTML = `<div class="radar-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted)">目前篩選條件下沒有符合的股票。</div>`;
+      return;
+    }}
+
+    grid.innerHTML = list.map(s => {{
+      const dot = s.signal === 'BUY' ? '🟢' : (s.signal === 'SELL' ? '🔴' : '🟡');
+      const tvUrl = `https://www.tradingview.com/chart/?symbol=${{encodeURIComponent(s.tv_symbol || s.ticker)}}`;
+      const dayColor = s.change_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const r3Color = s.ret_3m_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const repLink = s.has_report
+        ? `<a class="sig-link" href="stocks/${{encodeURIComponent(s.ticker)}}.html">📊 研究報告</a>`
+        : `<span style="font-size:11.5px;color:var(--amber);font-weight:700">⭐ 自選觀察</span>`;
+      return `
+      <div class="sig-card sig-${{s.signal}}">
+        <div class="sig-top">
+          <div class="sig-id">
+            <div class="sig-title-row">
+              <span class="sig-tk mono">${{escHtml(s.ticker)}}</span>
+              <span class="sig-name">${{escHtml(s.name || '')}}</span>
+            </div>
+            <span class="sig-sec">${{escHtml(s.sector || (s.is_tw ? '台股' : '美股'))}}</span>
+          </div>
+          <span class="sig-badge sig-${{s.signal}}">${{dot}} ${{escHtml(s.signal_label)}}</span>
+        </div>
+        <div class="sig-change dir-${{s.change_dir}}">${{escHtml(s.change_text)}}</div>
+        <div class="sig-metrics mono">
+          <span>收盤 <strong>${{fmtSigPrice(s.ticker, s.close)}}</strong> <span style="font-size:12px;color:${{dayColor}}">(${{s.change_pct >= 0 ? '+' : ''}}${{s.change_pct.toFixed(2)}}%)</span></span>
+          <span>停損價 <strong>${{fmtSigPrice(s.ticker, s.stop_price)}}</strong> <span style="font-size:12px;color:var(--text-muted)">(${{s.stop_pct.toFixed(1)}}%)</span></span>
+        </div>
+        <div class="sig-3m mono" style="color:${{r3Color}}">3 個月 ${{s.ret_3m_pct >= 0 ? '+' : ''}}${{s.ret_3m_pct.toFixed(1)}}%</div>
+        <div class="sig-ind-row">
+          <span class="sig-ind tone-${{s.ma_tone}}">均線 ${{escHtml(s.ma_label)}}</span>
+          <span class="sig-ind tone-${{s.rsi_tone}} mono">RSI ${{escHtml(s.rsi_label)}}</span>
+          <span class="sig-ind tone-${{s.macd_tone}}">MACD ${{escHtml(s.macd_label)}}</span>
+        </div>
+        <div class="sig-summary">${{escHtml(s.summary)}}</div>
+        <div class="sig-foot">
+          <span class="mono">${{escHtml(s.date)}} 收盤</span>
+          <div class="sig-links">
+            ${{repLink}}
+            <a class="sig-link" href="${{tvUrl}}" target="_blank" rel="noopener">TradingView ↗</a>
+          </div>
+        </div>
+      </div>`;
+    }}).join('');
+  }}
+
+  async function loadPortalTechSignals() {{
+    try {{
+      const res = await fetch('data/signals.json?t=' + Date.now(), {{ cache: 'no-store' }});
+      if (!res.ok) return;
+      pSignalsData = await res.json();
+      const map = pSignalsData.signals || {{}};
+      const allList = Object.values(map);
+      const upBuyCnt = allList.filter(s => s.change_dir === 'UP' && s.signal === 'BUY').length;
+      const badge = document.getElementById('portalSigBadge');
+      if (badge) badge.textContent = upBuyCnt > 0 ? `⚡${{upBuyCnt}} 轉買 / ${{allList.length}}` : String(allList.length);
+      const noteEl = document.getElementById('sigRuleNote');
+      if (noteEl && pSignalsData.rule_note) noteEl.textContent = '📌 規則：' + pSignalsData.rule_note;
+      const updEl = document.getElementById('sigUpdatedAt');
+      if (updEl && pSignalsData.updated_at) updEl.textContent = '更新：' + pSignalsData.updated_at;
+
+      // Also stamp compact K-line pill onto each Stock Overview card
+      document.querySelectorAll('#cardsGrid .stock-card').forEach(card => {{
+        const tk = (card.dataset.ticker || '').toUpperCase();
+        const s = map[tk];
+        const pill = card.querySelector('.sc-tech-pill');
+        if (!s || !pill) return;
+        const dot = s.signal === 'BUY' ? '🟢' : (s.signal === 'SELL' ? '🔴' : '🟡');
+        const bolt = s.change_dir === 'UP' ? ' ↑' : (s.change_dir === 'DOWN' ? ' ↓' : '');
+        pill.className = `sc-tech-pill sig-${{s.signal}}`;
+        pill.textContent = `K線 ${{dot}} ${{s.signal_label}}${{bolt}}`;
+        pill.title = `${{s.change_text}}｜停損 ${{fmtSigPrice(tk, s.stop_price)}} (${{s.stop_pct}}%)｜RSI ${{s.rsi_label}}｜MACD ${{s.macd_label}}`;
+        pill.style.display = 'inline-block';
+      }});
+
+      if (curPortalTab === 'signals') renderPortalSignals();
+    }} catch (e) {{}}
+  }}
+
   loadPortalCardRadarBadges();
   loadPortalDailyReports(false);
+  loadPortalTechSignals();
 </script>
 </body>
 </html>
