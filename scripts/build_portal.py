@@ -906,9 +906,9 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     overview_html = f"""
     <div class="ov-container">
       <div class="kpi-grid">{kpi_html}</div>
+      <section class="panel-card tech-panel" id="techSignalPanel" style="display:none"></section>
       {build_valuation_html(ov.get('valuation'), ticker)}
       {build_stress_overview_card(ov.get('stress_test'), ticker) if (stress_data and ov.get('stress_test')) else ''}
-      <section class="panel-card tech-panel" id="techSignalPanel" style="display:none"></section>
       <div class="bb-grid">
         <section class="panel-card bull-panel">
           <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
@@ -1492,7 +1492,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   .tech-chart-btn {{ background: var(--card-2); color: var(--text-bright); border-color: var(--border-strong); }}
   .tech-chart-btn.active {{ background: var(--accent-bg); color: var(--accent); border-color: rgba(56,189,248,0.45); }}
   .tv-chart-wrap {{ margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card-2); }}
-  .tv-chart-box {{ width: 100%; height: 560px; }}
+  .tv-chart-box {{ width: 100%; height: 460px; }}
   @media (max-width: 700px) {{ .tv-chart-box {{ height: 380px; }} }}
   .tech-metrics {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }}
   .tech-m {{ background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; }}
