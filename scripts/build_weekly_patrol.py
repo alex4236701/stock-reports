@@ -1,0 +1,509 @@
+r"""
+自動讀取本機最新一份「每週巡查總表\Gemini巡查總表_YYYY-MM-DD_全部彙整.txt」
+與各股最新巡查結果檔之所在區間，產出獨立的每週巡檢快報頁：
+  C:\Users\yomin\stock-reports\weekly-patrol.html
+自動濾除內部工作流備註（duet、研究庫、暫停巡查、SEC 403 等），不公開持股股數或金額。
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+OVERVIEWS_DIR = REPO_ROOT / "data" / "overviews"
+STOCKS_DIR = REPO_ROOT / "stocks"
+US_RESEARCH_ROOT = Path(r"C:\Users\yomin\OneDrive\Desktop\美股個股 基本面研究PDF資料")
+PATROL_SUMMARY_DIR = US_RESEARCH_ROOT / "每週巡查總表"
+
+
+def find_latest_merged_summary() -> Path | None:
+    if not PATROL_SUMMARY_DIR.exists():
+        return None
+    candidates = sorted(
+        PATROL_SUMMARY_DIR.glob("Gemini巡查總表_*_全部彙整.txt"),
+        key=lambda p: p.name,
+        reverse=True,
+    )
+    return candidates[0] if candidates else None
+
+
+def extract_zone_from_patrol(ticker: str) -> tuple[str, str]:
+    """Read latest Gemini巡查結果_*.txt to get current valuation zone + tone."""
+    patrol_dir = US_RESEARCH_ROOT / ticker / "每週巡查"
+    if patrol_dir.exists():
+        files = sorted(patrol_dir.rglob("*Gemini巡查結果*.txt"), key=lambda p: p.stat().st_mtime, reverse=True)
+        for f in files[:2]:
+            try:
+                head = "\n".join(f.read_text(encoding="utf-8-sig", errors="ignore").splitlines()[:8])
+            except OSError:
+                continue
+            m = re.search(r"所在區[：:]\s*([^\s｜|（(，,。]+)", head)
+            if m:
+                raw_z = m.group(1).strip()
+                return normalize_zone(raw_z)
+
+    # Fallback to overview JSON if available
+    ov_path = OVERVIEWS_DIR / f"{ticker}.json"
+    if ov_path.exists():
+        try:
+            ov = json.loads(ov_path.read_text(encoding="utf-8"))
+            sb = ov.get("status_badge", "")
+            if sb:
+                return normalize_zone(sb)
+        except Exception:
+            pass
+    return ("", "muted")
+
+
+def normalize_zone(raw: str) -> tuple[str, str]:
+    if "過熱" in raw:
+        return ("過熱區", "red")
+    if "偏貴" in raw:
+        return ("合理偏貴", "amber")
+    if "偏便宜" in raw:
+        return ("合理偏便宜", "blue")
+    if "便宜" in raw:
+        return ("便宜區", "green")
+    if "合理" in raw:
+        return ("合理區", "blue")
+    return (raw[:8], "muted")
+
+
+def clean_event_text(text: str) -> tuple[str, bool]:
+    """Strip internal item numbers like '改第 7 件（...）' / '新增第 13 件（...）'."""
+    is_close = "收掉第" in text or text.startswith("收掉")
+    # Split clauses by '；'
+    parts = [p.strip() for p in re.split(r"[；;]+", text) if p.strip()]
+    cleaned = []
+    for p in parts:
+        # Remove internal '等套用新版追蹤清單時補入' notes
+        p = re.sub(r"[；;，,、]*\s*等套用新版追蹤清單.*", "", p)
+        # Convert '收掉第 9 件（...）' -> '【結案】...'
+        m_close = re.match(r"^收掉第\s*\d+\s*件[（(](.+)[）)]$", p)
+        if m_close:
+            cleaned.append("【結案】" + m_close.group(1).strip())
+            continue
+        # Convert '改第 5 件（...）、第 6 件（...）、第 9 件（...）'
+        sub = re.sub(r"(?:改|新增)第\s*\d+\s*件[（(]([^）)]+)[）)]", r"\1", p)
+        sub = re.sub(r"第\s*\d+\s*件[（(]([^）)]+)[）)]", r"\1", sub)
+        sub = re.sub(r"^(?:改|新增)第\s*\d+\s*件[：:\s]*", "", sub)
+        sub = sub.strip(" 、；;，,")
+        if sub:
+            cleaned.append(sub)
+    return ("；".join(cleaned) if cleaned else text, is_close)
+
+
+def parse_merged_summary(summary_path: Path) -> dict:
+    m_date = re.search(r"(\d{4}-\d{2}-\d{2})", summary_path.name)
+    report_date = m_date.group(1) if m_date else ""
+    existing_pages = {p.stem.upper() for p in STOCKS_DIR.glob("*.html")} if STOCKS_DIR.exists() else set()
+
+    text = summary_path.read_text(encoding="utf-8-sig")
+    lines = text.splitlines()
+
+    section = None
+    items = []
+    high_priority = []
+
+    for raw in lines:
+        line = raw.strip()
+        if line.startswith("【建議重算】"):
+            section = "recalc"
+            continue
+        if line.startswith("【基準不完整】"):
+            section = "incomplete"
+            continue
+        if line.startswith("【有通知，不用重算】"):
+            section = "notify"
+            continue
+        if line.startswith("【沒事，不用重算】"):
+            section = "ok"
+            continue
+        if line.startswith("■ 一、高優先建議併回"):
+            section = "hp"
+            continue
+        if line.startswith("■ 二、") or line.startswith("■ 三、") or line.startswith("■ 四、") or line.startswith("備註："):
+            section = None
+            continue
+        if "｜" not in line:
+            continue
+
+        parts = [p.strip() for p in line.split("｜")]
+        if section in ("recalc", "incomplete", "notify", "ok") and len(parts) >= 4:
+            t, st, grp, note = parts[0].upper(), parts[1], parts[2], "｜".join(parts[3:])
+            # Strip minor internal wording from public view
+            note = re.sub(r"[；;，,]?\s*Finabase無連線", "", note).strip(" ；;，,")
+            zone, ztone = extract_zone_from_patrol(t)
+            items.append({
+                "ticker": t,
+                "status": st,
+                "cat": section,
+                "group": grp,
+                "note": note,
+                "zone": zone,
+                "ztone": ztone,
+                "hasPage": t in existing_pages,
+            })
+        elif section == "hp" and len(parts) >= 2:
+            t, raw_note = parts[0].upper(), "｜".join(parts[1:])
+            clean_note, is_close = clean_event_text(raw_note)
+            high_priority.append({
+                "ticker": t,
+                "note": clean_note,
+                "isClose": is_close,
+                "hasPage": t in existing_pages,
+            })
+
+    # Enrich high_priority with recalc flag + zone from items map
+    item_map = {x["ticker"]: x for x in items}
+    for hp in high_priority:
+        base = item_map.get(hp["ticker"])
+        if base:
+            hp["isRecalc"] = base["cat"] == "recalc"
+            hp["zone"] = base["zone"]
+            hp["ztone"] = base["ztone"]
+            hp["group"] = base["group"]
+        else:
+            hp["isRecalc"] = False
+            zone, ztone = extract_zone_from_patrol(hp["ticker"])
+            hp["zone"] = zone
+            hp["ztone"] = ztone
+            hp["group"] = ""
+        # Assign clear visual tag
+        if hp["isRecalc"]:
+            hp["hpKind"] = "recalc"
+        elif hp["isClose"]:
+            hp["hpKind"] = "close"
+        else:
+            hp["hpKind"] = "hp"
+
+    return {
+        "date": report_date,
+        "items": items,
+        "hp": high_priority,
+    }
+
+
+def render_weekly_patrol() -> Path | None:
+    summary_path = find_latest_merged_summary()
+    if not summary_path:
+        print("[weekly-patrol] No merged patrol summary found, skipping.")
+        return None
+
+    data = parse_merged_summary(summary_path)
+    items = data["items"]
+    hp = data["hp"]
+
+    c_total = len(items)
+    c_recalc = sum(1 for x in items if x["cat"] == "recalc")
+    c_notify = sum(1 for x in items if x["cat"] == "notify")
+    c_ok = sum(1 for x in items if x["cat"] == "ok")
+    c_hp = len(hp)
+    report_date = data["date"] or "最新一週"
+
+    data_json = json.dumps({"items": items, "hp": hp}, ensure_ascii=False)
+
+    template = """<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>每週巡檢快報｜__DATE__｜美股快速看懂</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17; --bg-elev: #111827; --card: #151d2e; --card-2: #1b2538;
+    --border: rgba(148,163,184,0.14); --border-strong: rgba(148,163,184,0.28);
+    --text: #e2e8f0; --text-bright: #f8fafc; --text-muted: #94a3b8;
+    --accent: #38bdf8; --accent-bg: rgba(56,189,248,0.12);
+    --green: #10b981; --green-bg: rgba(16,185,129,0.12);
+    --red: #f43f5e; --red-bg: rgba(244,63,94,0.12);
+    --amber: #f59e0b; --amber-bg: rgba(245,158,11,0.12);
+    --shadow: 0 8px 24px rgba(0,0,0,0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8; --bg-elev: #ffffff; --card: #ffffff; --card-2: #f8fafc;
+    --border: #e2e8f0; --border-strong: #cbd5e1;
+    --text: #1e293b; --text-bright: #0f172a; --text-muted: #64748b;
+    --accent: #0284c7; --accent-bg: #f0f9ff;
+    --green: #059669; --green-bg: #ecfdf5;
+    --red: #e11d48; --red-bg: #fff1f2;
+    --amber: #d97706; --amber-bg: #fffbeb;
+    --shadow: 0 4px 16px rgba(15,23,42,0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.58;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .topbar {
+    background: var(--bg-elev); border-bottom: 1px solid var(--border);
+    padding: 16px 24px; position: sticky; top: 0; z-index: 20;
+  }
+  .topbar-inner {
+    max-width: 1160px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand h1 { margin: 0; font-size: 1.22rem; color: var(--text-bright); }
+  .brand p { margin: 3px 0 0; font-size: 0.84rem; color: var(--text-muted); }
+  .actions { display: flex; gap: 8px; align-items: center; }
+  .ctrl-btn {
+    padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border-strong);
+    background: var(--card); color: var(--text); cursor: pointer; text-decoration: none;
+    font-size: 0.84rem; font-weight: 600; font-family: inherit;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 20px 24px 64px; }
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px; margin-bottom: 20px;
+  }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; box-shadow: var(--shadow); cursor: pointer; transition: border-color 0.15s;
+  }
+  .kpi:hover { border-color: var(--border-strong); }
+  .kpi .label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+  .kpi .val { font-size: 1.65rem; font-weight: 800; color: var(--text-bright); margin-top: 2px; }
+  .kpi.red .val { color: var(--red); }
+  .kpi.amber .val { color: var(--amber); }
+  .kpi.blue .val { color: var(--accent); }
+  .kpi.green .val { color: var(--green); }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .tabs, .zone-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .zone-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; font-size: 0.82rem; color: var(--text-muted);
+  }
+  .tab, .zbtn {
+    padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text-muted); cursor: pointer;
+    font-size: 0.83rem; font-family: inherit; font-weight: 600;
+  }
+  .tab.active { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+  .zbtn { padding: 4px 11px; font-size: 0.78rem; }
+  .zbtn.active { background: var(--card-2); border-color: var(--border-strong); color: var(--text-bright); }
+  .search {
+    padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border-strong);
+    background: var(--card); color: var(--text); min-width: 220px; font-size: 0.86rem; font-family: inherit;
+  }
+  .list { display: grid; gap: 8px; }
+  .row {
+    display: grid; grid-template-columns: 96px 110px 92px 1fr; gap: 10px; align-items: center;
+    padding: 12px 15px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 11px; transition: border-color 0.15s, background 0.15s;
+  }
+  .row:hover { border-color: var(--border-strong); background: var(--card-2); }
+  .row.is-recalc { border-left: 3px solid var(--red); }
+  .ticker {
+    font-weight: 800; font-size: 0.98rem; color: var(--accent); text-decoration: none;
+    letter-spacing: 0.02em;
+  }
+  .ticker:hover { text-decoration: underline; }
+  .ticker.plain { color: var(--text-bright); }
+  .badge, .zbadge {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 3px 9px; border-radius: 999px; font-size: 0.75rem;
+    font-weight: 700; white-space: nowrap;
+  }
+  .badge.recalc { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.32); }
+  .badge.hp { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.32); }
+  .badge.close { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.32); }
+  .badge.notify { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.28); }
+  .badge.ok { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.28); }
+  .badge.incomplete { background: rgba(148,163,184,0.14); color: var(--text-muted); }
+  .zbadge.tone-green { background: var(--green-bg); color: var(--green); }
+  .zbadge.tone-blue { background: var(--accent-bg); color: var(--accent); }
+  .zbadge.tone-amber { background: var(--amber-bg); color: var(--amber); }
+  .zbadge.tone-red { background: var(--red-bg); color: var(--red); }
+  .zbadge.tone-muted { background: var(--card-2); color: var(--text-muted); }
+  .note { font-size: 0.9rem; color: var(--text); }
+  .count-hint { font-size: 0.8rem; color: var(--text-muted); }
+  @media (max-width: 740px) {
+    .wrap { padding: 14px 12px 48px; }
+    .topbar { padding: 12px 14px; }
+    .row { grid-template-columns: auto auto auto; grid-template-rows: auto auto; gap: 6px 8px; }
+    .note { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <h1>🗓️ 每週巡檢快報｜__DATE__</h1>
+      <p>涵蓋全組共 __TOTAL__ 檔・點擊藍色代號直接開啟個股深度報告</p>
+    </div>
+    <div class="actions">
+      <a class="ctrl-btn" href="index.html">← 總覽大廳</a>
+      <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">☀️ 淺色</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="kpis">
+    <div class="kpi red" onclick="setTab('recalc')"><div class="label">建議重算</div><div class="val mono">__RECALC__</div></div>
+    <div class="kpi amber" onclick="setTab('hp')"><div class="label">高優先重點事件</div><div class="val mono">__HP__</div></div>
+    <div class="kpi blue" onclick="setTab('notify')"><div class="label">有通知，不用重算</div><div class="val mono">__NOTIFY__</div></div>
+    <div class="kpi green" onclick="setTab('ok')"><div class="label">沒事，不用重算</div><div class="val mono">__OK__</div></div>
+    <div class="kpi" onclick="setTab('all')"><div class="label">巡檢總檔數</div><div class="val mono">__TOTAL__</div></div>
+  </div>
+
+  <div class="controls">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-filter="hp">高優先重點 (__HP__)</button>
+      <button class="tab" data-filter="recalc">建議重算 (__RECALC__)</button>
+      <button class="tab" data-filter="notify">有通知 (__NOTIFY__)</button>
+      <button class="tab" data-filter="ok">沒事 (__OK__)</button>
+      <button class="tab" data-filter="all">全部 (__TOTAL__)</button>
+    </div>
+    <input class="search" id="search" type="search" placeholder="搜尋代號、區間或事件關鍵字…" />
+  </div>
+
+  <div class="zone-bar">
+    <div class="zone-filters" id="zoneFilters">
+      <span>估值區間：</span>
+      <button class="zbtn active" data-zone="all">全部</button>
+      <button class="zbtn" data-zone="cheap">便宜／偏便宜</button>
+      <button class="zbtn" data-zone="expensive">偏貴</button>
+      <button class="zbtn" data-zone="hot">過熱區</button>
+    </div>
+    <span class="count-hint" id="countHint"></span>
+  </div>
+
+  <div class="list" id="list"></div>
+</main>
+
+<script>
+const DATA = __DATA__;
+let currentTab = 'hp';
+let currentZone = 'all';
+
+const badgeLabel = {
+  recalc: '🔴 建議重算',
+  hp: '⚡ 重點事件',
+  close: '✅ 結案收尾',
+  notify: '有通知',
+  ok: '沒事',
+  incomplete: '待補基準'
+};
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, function(c) {
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+function matchZone(zone, filter) {
+  if (filter === 'all') return true;
+  if (filter === 'cheap') return zone.indexOf('便宜') >= 0;
+  if (filter === 'expensive') return zone.indexOf('偏貴') >= 0;
+  if (filter === 'hot') return zone.indexOf('過熱') >= 0;
+  return true;
+}
+
+function setTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(function(b) {
+    b.classList.toggle('active', b.dataset.filter === tab);
+  });
+  render();
+}
+
+function render() {
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const list = document.getElementById('list');
+
+  let rows = currentTab === 'hp'
+    ? DATA.hp.map(function(x) { return Object.assign({}, x, { tagKind: x.hpKind }); })
+    : DATA.items
+        .filter(function(x) { return currentTab === 'all' ? true : x.cat === currentTab; })
+        .map(function(x) { return Object.assign({}, x, { tagKind: x.cat, isRecalc: x.cat === 'recalc' }); });
+
+  rows = rows.filter(function(x) { return matchZone(x.zone || '', currentZone); });
+
+  if (q) {
+    rows = rows.filter(function(x) {
+      return (x.ticker + ' ' + (x.zone || '') + ' ' + x.note).toLowerCase().indexOf(q) >= 0;
+    });
+  }
+
+  document.getElementById('countHint').textContent = '顯示 ' + rows.length + ' 檔';
+
+  list.innerHTML = rows.map(function(x) {
+    const tk = x.hasPage
+      ? '<a class="ticker mono" href="stocks/' + encodeURIComponent(x.ticker) + '.html">' + esc(x.ticker) + ' ↗</a>'
+      : '<span class="ticker plain mono">' + esc(x.ticker) + '</span>';
+    const zHtml = x.zone
+      ? '<span class="zbadge tone-' + esc(x.ztone || 'muted') + '">' + esc(x.zone) + '</span>'
+      : '<span class="zbadge tone-muted">—</span>';
+    const cls = x.isRecalc ? 'row is-recalc' : 'row';
+    return '<div class="' + cls + '">'
+      + '<div>' + tk + '</div>'
+      + '<div><span class="badge ' + esc(x.tagKind) + '">' + badgeLabel[x.tagKind] + '</span></div>'
+      + '<div>' + zHtml + '</div>'
+      + '<div class="note">' + esc(x.note) + '</div>'
+      + '</div>';
+  }).join('') || '<div class="row"><div class="note" style="grid-column:1/-1;color:var(--text-muted)">沒有符合條件的股票。</div></div>';
+}
+
+document.querySelectorAll('.tab').forEach(function(btn) {
+  btn.addEventListener('click', function() { setTab(btn.dataset.filter); });
+});
+document.querySelectorAll('.zbtn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.zbtn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    currentZone = btn.dataset.zone;
+    render();
+  });
+});
+document.getElementById('search').addEventListener('input', render);
+
+function initTheme() {
+  const saved = localStorage.getItem('sr_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', saved);
+  document.getElementById('themeBtn').textContent = saved === 'dark' ? '☀️ 淺色' : '🌙 深色';
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('sr_theme', next);
+  document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+}
+
+initTheme();
+render();
+</script>
+</body>
+</html>
+"""
+
+    page = (
+        template
+        .replace("__DATE__", report_date)
+        .replace("__TOTAL__", str(c_total))
+        .replace("__RECALC__", str(c_recalc))
+        .replace("__HP__", str(c_hp))
+        .replace("__NOTIFY__", str(c_notify))
+        .replace("__OK__", str(c_ok))
+        .replace("__DATA__", data_json)
+    )
+
+    out_path = REPO_ROOT / "weekly-patrol.html"
+    out_path.write_text(page, encoding="utf-8-sig")
+    print(f"Rendered weekly patrol: {out_path} ({c_total} tickers, {c_hp} high-priority, date={report_date})")
+    return out_path
+
+
+if __name__ == "__main__":
+    render_weekly_patrol()

@@ -2692,6 +2692,7 @@ def render_portal_index(registry: list[dict]):
     </div>
     <div class="controls">
       <input id="qBox" class="search-box" type="search" placeholder="搜尋代號、名稱、新聞或 SEC 關鍵字…" oninput="onSearchInput()" />
+      <a class="ctrl-btn" href="weekly-patrol.html" style="text-decoration:none">🗓️ 每週巡檢快報</a>
       <button class="ctrl-btn" id="refreshAllBtn" onclick="fetchLivePortalQuotes(true)">🔄 更新報價</button>
       <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">☀️ 淺色</button>
     </div>
@@ -3597,6 +3598,11 @@ def main():
     REGISTRY_PATH.parent.mkdir(parents=True, exist_ok=True)
     REGISTRY_PATH.write_text(json.dumps(registry, ensure_ascii=False, indent=2), encoding="utf-8")
     render_portal_index(registry)
+    try:
+        from build_weekly_patrol import render_weekly_patrol
+        render_weekly_patrol()
+    except Exception as exc:
+        print(f"[weekly-patrol] skipped: {exc}")
 
 if __name__ == "__main__":
     main()
