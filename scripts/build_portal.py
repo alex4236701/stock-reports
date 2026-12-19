@@ -2231,6 +2231,8 @@ def render_portal_index(registry: list[dict]):
             stress_chip = f'<div class="stress-tag"><div>🛡️ 反方壓測行動區間{entry_txt}</div>{st_mini_bar}</div>'
 
         price_str = fmt_price(r['current_price'], r['ticker']) if r.get("current_price") is not None else "-"
+        ov_file = OVERVIEWS_DIR / f"{r['ticker']}.json"
+        uploaded_ts = int(ov_file.stat().st_mtime) if ov_file.exists() else 0
         cards_html += f"""
         <a class="stock-card" href="stocks/{r['ticker']}.html"
            data-ticker="{html.escape(r['ticker'])}"
@@ -2241,6 +2243,7 @@ def render_portal_index(registry: list[dict]):
            data-prio="{init_prio}"
            data-dist="{init_dist:.2f}"
            data-chg="0"
+           data-uploaded="{uploaded_ts}"
            data-search="{html.escape((r['ticker'] + ' ' + r['company_name'] + ' ' + r['subtitle'] + ' ' + sector).lower())}"
            data-action="{action_cat}"
            data-stress="{'1' if r.get('has_stress_test') else '0'}"
@@ -2735,6 +2738,7 @@ def render_portal_index(registry: list[dict]):
     <div class="right-tools">
       <select id="sortSel" class="sort-select" onchange="applySort()">
         <option value="PRIO">排序：離買點最近</option>
+        <option value="UPLOADED">排序：最新上傳優先</option>
         <option value="CHG_ASC">排序：今日跌幅優先</option>
         <option value="CHG_DESC">排序：今日漲幅優先</option>
         <option value="TICKER">排序：代號 A–Z</option>
@@ -2879,6 +2883,11 @@ def render_portal_index(registry: list[dict]):
     const grid = document.getElementById('cardsGrid');
     const cards = Array.from(grid.querySelectorAll('.stock-card'));
     cards.sort((a, b) => {{
+      if (mode === 'UPLOADED') {{
+        const diff = parseInt(b.dataset.uploaded || '0', 10) - parseInt(a.dataset.uploaded || '0', 10);
+        if (diff !== 0) return diff;
+        return (a.dataset.ticker || '').localeCompare(b.dataset.ticker || '');
+      }}
       if (mode === 'TICKER') {{
         return (a.dataset.ticker || '').localeCompare(b.dataset.ticker || '');
       }}
