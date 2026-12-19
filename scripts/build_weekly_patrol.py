@@ -185,6 +185,23 @@ def parse_merged_summary(summary_path: Path) -> dict:
     }
 
 
+def get_weekly_patrol_badge() -> str:
+    """Return short badge text for portal index tab, e.g. '🔴 3重算 (⚡ 13重點)'."""
+    summary_path = find_latest_merged_summary()
+    if not summary_path:
+        return ""
+    data = parse_merged_summary(summary_path)
+    c_recalc = sum(1 for x in data["items"] if x["cat"] == "recalc")
+    c_hp = len(data["hp"])
+    if c_recalc > 0 and c_hp > 0:
+        return f"🔴 {c_recalc}重算 (⚡ {c_hp}重點)"
+    if c_recalc > 0:
+        return f"🔴 {c_recalc}重算"
+    if c_hp > 0:
+        return f"⚡ {c_hp}重點"
+    return "✅ 0重算"
+
+
 def render_weekly_patrol() -> Path | None:
     summary_path = find_latest_merged_summary()
     if not summary_path:

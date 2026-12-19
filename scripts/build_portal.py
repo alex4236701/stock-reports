@@ -2286,6 +2286,14 @@ def render_portal_index(registry: list[dict]):
         if cnt > 0:
             sector_btns_html += f'\n    <button class="s-btn" onclick="setSector(\'{html.escape(sec)}\', this)">{html.escape(sec)} ({cnt})</button>'
 
+    weekly_badge_text = ""
+    try:
+        from build_weekly_patrol import get_weekly_patrol_badge
+        weekly_badge_text = get_weekly_patrol_badge()
+    except Exception:
+        weekly_badge_text = ""
+    weekly_badge_html = f' <span class="pt-badge">{html.escape(weekly_badge_text)}</span>' if weekly_badge_text else ""
+
     index_html = f"""<!DOCTYPE html>
 <html lang="zh-Hant" data-theme="dark">
 <head>
@@ -2703,7 +2711,7 @@ def render_portal_index(registry: list[dict]):
     <button class="portal-tab active" id="ptab-stocks" onclick="switchPortalTab('stocks')">📊 個股研究總覽 <span class="pt-badge">{total_stocks}</span></button>
     <button class="portal-tab" id="ptab-signals" onclick="switchPortalTab('signals')">📈 K線技術訊號 <span class="pt-badge" id="portalSigBadge">…</span></button>
     <button class="portal-tab" id="ptab-radar" onclick="switchPortalTab('radar')">📋 早晚雷達整理報告 <span class="pt-badge" id="portalRadarBadge">…</span></button>
-    <a class="portal-tab" href="weekly-patrol.html" style="text-decoration:none">🗓️ 每週巡檢快報</a>
+    <a class="portal-tab" href="weekly-patrol.html" style="text-decoration:none">🗓️ 每週巡檢快報{weekly_badge_html}</a>
   </div>
 
   <div id="portalStocksView">
