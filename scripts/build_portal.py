@@ -2754,7 +2754,7 @@ def render_portal_index(registry: list[dict]):
   <div class="toolbar-row">
     <div class="filter-bar">
       <button class="f-btn active" onclick="setMode('ALL', this)">全部 ({total_stocks})</button>
-      <button class="f-btn" id="modeBtnBuy" onclick="setMode('BUY', this)">🟢 試單 / 加碼</button>
+      <button class="f-btn" id="modeBtnBuy" onclick="setMode('BUY', this)">🟢 試單 / 便宜</button>
       <button class="f-btn" id="modeBtnNear" onclick="setMode('NEAR', this)">🟡 快到試單 5% 內</button>
       <button class="f-btn" id="modeBtnWait" onclick="setMode('WAIT', this)">🔵 觀望 / 合理</button>
       <button class="f-btn" id="modeBtnSell" onclick="setMode('SELL', this)">🔴 賣出 / 過熱</button>
@@ -2901,7 +2901,7 @@ def render_portal_index(registry: list[dict]):
     const bNear = document.getElementById('modeBtnNear');
     const bWait = document.getElementById('modeBtnWait');
     const bSell = document.getElementById('modeBtnSell');
-    if (bBuy) bBuy.textContent = `🟢 試單 / 加碼 (${{cBuy}})`;
+    if (bBuy) bBuy.textContent = `🟢 試單 / 便宜 (${{cBuy}})`;
     if (bNear) bNear.textContent = `🟡 快到試單 5% 內 (${{cNear}})`;
     if (bWait) bWait.textContent = `🔵 觀望 / 合理 (${{cWait}})`;
     if (bSell) bSell.textContent = `🔴 賣出 / 過熱 (${{cSell}})`;
