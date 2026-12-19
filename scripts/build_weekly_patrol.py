@@ -1,6 +1,6 @@
 r"""
-自動讀取本機最新一份「每週巡查總表\Gemini巡查總表_YYYY-MM-DD_全部彙整.txt」
-與各股最新巡查結果檔之所在區間，產出獨立的每週巡檢快報頁：
+自動讀取本機最近 12 份「每週巡查總表\Gemini巡查總表_YYYY-MM-DD_全部彙整.txt」
+與各股最新巡查結果檔之所在區間，產出支援「歷史週次切換」的每週巡檢快報頁：
   C:\Users\yomin\stock-reports\weekly-patrol.html
 自動濾除內部工作流備註（duet、研究庫、暫停巡查、SEC 403 等），不公開持股股數或金額。
 """
@@ -15,45 +15,23 @@ OVERVIEWS_DIR = REPO_ROOT / "data" / "overviews"
 STOCKS_DIR = REPO_ROOT / "stocks"
 US_RESEARCH_ROOT = Path(r"C:\Users\yomin\OneDrive\Desktop\美股個股 基本面研究PDF資料")
 PATROL_SUMMARY_DIR = US_RESEARCH_ROOT / "每週巡查總表"
+MAX_WEEKS = 12
 
 
-def find_latest_merged_summary() -> Path | None:
+def find_merged_summaries(limit: int = MAX_WEEKS) -> list[Path]:
     if not PATROL_SUMMARY_DIR.exists():
-        return None
+        return []
     candidates = sorted(
         PATROL_SUMMARY_DIR.glob("Gemini巡查總表_*_全部彙整.txt"),
         key=lambda p: p.name,
         reverse=True,
     )
-    return candidates[0] if candidates else None
+    return candidates[:limit]
 
 
-def extract_zone_from_patrol(ticker: str) -> tuple[str, str]:
-    """Read latest Gemini巡查結果_*.txt to get current valuation zone + tone."""
-    patrol_dir = US_RESEARCH_ROOT / ticker / "每週巡查"
-    if patrol_dir.exists():
-        files = sorted(patrol_dir.rglob("*Gemini巡查結果*.txt"), key=lambda p: p.stat().st_mtime, reverse=True)
-        for f in files[:2]:
-            try:
-                head = "\n".join(f.read_text(encoding="utf-8-sig", errors="ignore").splitlines()[:8])
-            except OSError:
-                continue
-            m = re.search(r"所在區[：:]\s*([^\s｜|（(，,。]+)", head)
-            if m:
-                raw_z = m.group(1).strip()
-                return normalize_zone(raw_z)
-
-    # Fallback to overview JSON if available
-    ov_path = OVERVIEWS_DIR / f"{ticker}.json"
-    if ov_path.exists():
-        try:
-            ov = json.loads(ov_path.read_text(encoding="utf-8"))
-            sb = ov.get("status_badge", "")
-            if sb:
-                return normalize_zone(sb)
-        except Exception:
-            pass
-    return ("", "muted")
+def find_latest_merged_summary() -> Path | None:
+    files = find_merged_summaries(limit=1)
+    return files[0] if files else None
 
 
 def normalize_zone(raw: str) -> tuple[str, str]:
@@ -70,21 +48,49 @@ def normalize_zone(raw: str) -> tuple[str, str]:
     return (raw[:8], "muted")
 
 
+def extract_zone_from_patrol(ticker: str, target_date: str = "") -> tuple[str, str]:
+    """Read Gemini巡查結果_*.txt (matching target_date if available, else latest) to get valuation zone."""
+    patrol_dir = US_RESEARCH_ROOT / ticker / "每週巡查"
+    if patrol_dir.exists():
+        files = sorted(patrol_dir.rglob("*Gemini巡查結果*.txt"), key=lambda p: p.name, reverse=True)
+        # Prefer file matching or just before target_date when rendering historical weeks
+        ordered = files
+        if target_date:
+            matching = [f for f in files if target_date in f.name or target_date in str(f.parent)]
+            if matching:
+                ordered = matching + [f for f in files if f not in matching]
+        for f in ordered[:2]:
+            try:
+                head = "\n".join(f.read_text(encoding="utf-8-sig", errors="ignore").splitlines()[:8])
+            except OSError:
+                continue
+            m = re.search(r"所在區[：:]\s*([^\s｜|（(，,。]+)", head)
+            if m:
+                return normalize_zone(m.group(1).strip())
+
+    ov_path = OVERVIEWS_DIR / f"{ticker}.json"
+    if ov_path.exists():
+        try:
+            ov = json.loads(ov_path.read_text(encoding="utf-8"))
+            sb = ov.get("status_badge", "")
+            if sb:
+                return normalize_zone(sb)
+        except Exception:
+            pass
+    return ("", "muted")
+
+
 def clean_event_text(text: str) -> tuple[str, bool]:
     """Strip internal item numbers like '改第 7 件（...）' / '新增第 13 件（...）'."""
     is_close = "收掉第" in text or text.startswith("收掉")
-    # Split clauses by '；'
     parts = [p.strip() for p in re.split(r"[；;]+", text) if p.strip()]
     cleaned = []
     for p in parts:
-        # Remove internal '等套用新版追蹤清單時補入' notes
         p = re.sub(r"[；;，,、]*\s*等套用新版追蹤清單.*", "", p)
-        # Convert '收掉第 9 件（...）' -> '【結案】...'
         m_close = re.match(r"^收掉第\s*\d+\s*件[（(](.+)[）)]$", p)
         if m_close:
             cleaned.append("【結案】" + m_close.group(1).strip())
             continue
-        # Convert '改第 5 件（...）、第 6 件（...）、第 9 件（...）'
         sub = re.sub(r"(?:改|新增)第\s*\d+\s*件[（(]([^）)]+)[）)]", r"\1", p)
         sub = re.sub(r"第\s*\d+\s*件[（(]([^）)]+)[）)]", r"\1", sub)
         sub = re.sub(r"^(?:改|新增)第\s*\d+\s*件[：:\s]*", "", sub)
@@ -96,7 +102,7 @@ def clean_event_text(text: str) -> tuple[str, bool]:
 
 def parse_merged_summary(summary_path: Path) -> dict:
     m_date = re.search(r"(\d{4}-\d{2}-\d{2})", summary_path.name)
-    report_date = m_date.group(1) if m_date else ""
+    report_date = m_date.group(1) if m_date else summary_path.stem
     existing_pages = {p.stem.upper() for p in STOCKS_DIR.glob("*.html")} if STOCKS_DIR.exists() else set()
 
     text = summary_path.read_text(encoding="utf-8-sig")
@@ -132,9 +138,8 @@ def parse_merged_summary(summary_path: Path) -> dict:
         parts = [p.strip() for p in line.split("｜")]
         if section in ("recalc", "incomplete", "notify", "ok") and len(parts) >= 4:
             t, st, grp, note = parts[0].upper(), parts[1], parts[2], "｜".join(parts[3:])
-            # Strip minor internal wording from public view
             note = re.sub(r"[；;，,]?\s*Finabase無連線", "", note).strip(" ；;，,")
-            zone, ztone = extract_zone_from_patrol(t)
+            zone, ztone = extract_zone_from_patrol(t, report_date)
             items.append({
                 "ticker": t,
                 "status": st,
@@ -155,7 +160,6 @@ def parse_merged_summary(summary_path: Path) -> dict:
                 "hasPage": t in existing_pages,
             })
 
-    # Enrich high_priority with recalc flag + zone from items map
     item_map = {x["ticker"]: x for x in items}
     for hp in high_priority:
         base = item_map.get(hp["ticker"])
@@ -166,11 +170,10 @@ def parse_merged_summary(summary_path: Path) -> dict:
             hp["group"] = base["group"]
         else:
             hp["isRecalc"] = False
-            zone, ztone = extract_zone_from_patrol(hp["ticker"])
+            zone, ztone = extract_zone_from_patrol(hp["ticker"], report_date)
             hp["zone"] = zone
             hp["ztone"] = ztone
             hp["group"] = ""
-        # Assign clear visual tag
         if hp["isRecalc"]:
             hp["hpKind"] = "recalc"
         elif hp["isClose"]:
@@ -182,6 +185,13 @@ def parse_merged_summary(summary_path: Path) -> dict:
         "date": report_date,
         "items": items,
         "hp": high_priority,
+        "counts": {
+            "total": len(items),
+            "recalc": sum(1 for x in items if x["cat"] == "recalc"),
+            "hp": len(high_priority),
+            "notify": sum(1 for x in items if x["cat"] == "notify"),
+            "ok": sum(1 for x in items if x["cat"] == "ok"),
+        },
     }
 
 
@@ -191,8 +201,8 @@ def get_weekly_patrol_badge() -> str:
     if not summary_path:
         return ""
     data = parse_merged_summary(summary_path)
-    c_recalc = sum(1 for x in data["items"] if x["cat"] == "recalc")
-    c_hp = len(data["hp"])
+    c_recalc = data["counts"]["recalc"]
+    c_hp = data["counts"]["hp"]
     if c_recalc > 0 and c_hp > 0:
         return f"🔴 {c_recalc}重算 (⚡ {c_hp}重點)"
     if c_recalc > 0:
@@ -203,23 +213,14 @@ def get_weekly_patrol_badge() -> str:
 
 
 def render_weekly_patrol() -> Path | None:
-    summary_path = find_latest_merged_summary()
-    if not summary_path:
+    summary_files = find_merged_summaries(limit=MAX_WEEKS)
+    if not summary_files:
         print("[weekly-patrol] No merged patrol summary found, skipping.")
         return None
 
-    data = parse_merged_summary(summary_path)
-    items = data["items"]
-    hp = data["hp"]
-
-    c_total = len(items)
-    c_recalc = sum(1 for x in items if x["cat"] == "recalc")
-    c_notify = sum(1 for x in items if x["cat"] == "notify")
-    c_ok = sum(1 for x in items if x["cat"] == "ok")
-    c_hp = len(hp)
-    report_date = data["date"] or "最新一週"
-
-    data_json = json.dumps({"items": items, "hp": hp}, ensure_ascii=False)
+    weeks = [parse_merged_summary(p) for p in summary_files]
+    latest = weeks[0]
+    weeks_json = json.dumps(weeks, ensure_ascii=False)
 
     template = """<!DOCTYPE html>
 <html lang="zh-Hant" data-theme="dark">
@@ -228,7 +229,7 @@ def render_weekly_patrol() -> Path | None:
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="color-scheme" content="dark light" />
 <meta name="darkreader-lock" />
-<title>每週巡檢快報｜__DATE__｜美股快速看懂</title>
+<title>每週巡檢快報｜__LATEST_DATE__｜美股快速看懂</title>
 <style>
   :root, [data-theme="dark"] {
     --bg: #0b0f17; --bg-elev: #111827; --card: #151d2e; --card-2: #1b2538;
@@ -267,13 +268,14 @@ def render_weekly_patrol() -> Path | None:
   }
   .brand h1 { margin: 0; font-size: 1.22rem; color: var(--text-bright); }
   .brand p { margin: 3px 0 0; font-size: 0.84rem; color: var(--text-muted); }
-  .actions { display: flex; gap: 8px; align-items: center; }
-  .ctrl-btn {
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .ctrl-btn, .week-sel {
     padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border-strong);
     background: var(--card); color: var(--text); cursor: pointer; text-decoration: none;
     font-size: 0.84rem; font-weight: 600; font-family: inherit;
   }
-  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn:hover, .week-sel:hover { border-color: var(--accent); color: var(--accent); }
+  .week-sel { padding-right: 10px; }
   .wrap { max-width: 1160px; margin: 0 auto; padding: 20px 24px 64px; }
   .kpis {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -355,10 +357,11 @@ def render_weekly_patrol() -> Path | None:
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <h1>🗓️ 每週巡檢快報｜__DATE__</h1>
-      <p>涵蓋全組共 __TOTAL__ 檔・點擊藍色代號直接開啟個股深度報告</p>
+      <h1 id="pageTitle">🗓️ 每週巡檢快報｜__LATEST_DATE__</h1>
+      <p id="pageSub">涵蓋全組共 __TOTAL__ 檔・點擊藍色代號直接開啟個股深度報告</p>
     </div>
     <div class="actions">
+      <select class="week-sel mono" id="weekSel" title="切換歷史週次巡檢快報"></select>
       <a class="ctrl-btn" href="index.html">← 總覽大廳</a>
       <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">☀️ 淺色</button>
     </div>
@@ -367,20 +370,20 @@ def render_weekly_patrol() -> Path | None:
 
 <main class="wrap">
   <div class="kpis">
-    <div class="kpi red" onclick="setTab('recalc')"><div class="label">建議重算</div><div class="val mono">__RECALC__</div></div>
-    <div class="kpi amber" onclick="setTab('hp')"><div class="label">高優先重點事件</div><div class="val mono">__HP__</div></div>
-    <div class="kpi blue" onclick="setTab('notify')"><div class="label">有通知，不用重算</div><div class="val mono">__NOTIFY__</div></div>
-    <div class="kpi green" onclick="setTab('ok')"><div class="label">沒事，不用重算</div><div class="val mono">__OK__</div></div>
-    <div class="kpi" onclick="setTab('all')"><div class="label">巡檢總檔數</div><div class="val mono">__TOTAL__</div></div>
+    <div class="kpi red" onclick="setTab('recalc')"><div class="label">建議重算</div><div class="val mono" id="kpiRecalc">0</div></div>
+    <div class="kpi amber" onclick="setTab('hp')"><div class="label">高優先重點事件</div><div class="val mono" id="kpiHp">0</div></div>
+    <div class="kpi blue" onclick="setTab('notify')"><div class="label">有通知，不用重算</div><div class="val mono" id="kpiNotify">0</div></div>
+    <div class="kpi green" onclick="setTab('ok')"><div class="label">沒事，不用重算</div><div class="val mono" id="kpiOk">0</div></div>
+    <div class="kpi" onclick="setTab('all')"><div class="label">巡檢總檔數</div><div class="val mono" id="kpiTotal">0</div></div>
   </div>
 
   <div class="controls">
     <div class="tabs" id="tabs">
-      <button class="tab active" data-filter="hp">高優先重點 (__HP__)</button>
-      <button class="tab" data-filter="recalc">建議重算 (__RECALC__)</button>
-      <button class="tab" data-filter="notify">有通知 (__NOTIFY__)</button>
-      <button class="tab" data-filter="ok">沒事 (__OK__)</button>
-      <button class="tab" data-filter="all">全部 (__TOTAL__)</button>
+      <button class="tab active" data-filter="hp" id="tabHp">高優先重點 (0)</button>
+      <button class="tab" data-filter="recalc" id="tabRecalc">建議重算 (0)</button>
+      <button class="tab" data-filter="notify" id="tabNotify">有通知 (0)</button>
+      <button class="tab" data-filter="ok" id="tabOk">沒事 (0)</button>
+      <button class="tab" data-filter="all" id="tabAll">全部 (0)</button>
     </div>
     <input class="search" id="search" type="search" placeholder="搜尋代號、區間或事件關鍵字…" />
   </div>
@@ -400,7 +403,8 @@ def render_weekly_patrol() -> Path | None:
 </main>
 
 <script>
-const DATA = __DATA__;
+const WEEKS = __WEEKS__;
+let weekIdx = 0;
 let currentTab = 'hp';
 let currentZone = 'all';
 
@@ -427,6 +431,37 @@ function matchZone(zone, filter) {
   return true;
 }
 
+function initWeekSelector() {
+  const sel = document.getElementById('weekSel');
+  sel.innerHTML = WEEKS.map(function(w, i) {
+    const tag = i === 0 ? '（最新）' : '';
+    return '<option value="' + i + '">📅 ' + esc(w.date) + tag + '</option>';
+  }).join('');
+  sel.addEventListener('change', function() {
+    weekIdx = parseInt(sel.value, 10) || 0;
+    syncWeekHeader();
+    render();
+  });
+}
+
+function syncWeekHeader() {
+  const w = WEEKS[weekIdx];
+  const c = w.counts;
+  document.title = '每週巡檢快報｜' + w.date + '｜美股快速看懂';
+  document.getElementById('pageTitle').textContent = '🗓️ 每週巡檢快報｜' + w.date;
+  document.getElementById('pageSub').textContent = '涵蓋全組共 ' + c.total + ' 檔（收錄最近 ' + WEEKS.length + ' 週紀錄）・點擊藍色代號直接開啟個股深度報告';
+  document.getElementById('kpiRecalc').textContent = c.recalc;
+  document.getElementById('kpiHp').textContent = c.hp;
+  document.getElementById('kpiNotify').textContent = c.notify;
+  document.getElementById('kpiOk').textContent = c.ok;
+  document.getElementById('kpiTotal').textContent = c.total;
+  document.getElementById('tabHp').textContent = '高優先重點 (' + c.hp + ')';
+  document.getElementById('tabRecalc').textContent = '建議重算 (' + c.recalc + ')';
+  document.getElementById('tabNotify').textContent = '有通知 (' + c.notify + ')';
+  document.getElementById('tabOk').textContent = '沒事 (' + c.ok + ')';
+  document.getElementById('tabAll').textContent = '全部 (' + c.total + ')';
+}
+
 function setTab(tab) {
   currentTab = tab;
   document.querySelectorAll('.tab').forEach(function(b) {
@@ -436,12 +471,13 @@ function setTab(tab) {
 }
 
 function render() {
+  const w = WEEKS[weekIdx];
   const q = document.getElementById('search').value.trim().toLowerCase();
   const list = document.getElementById('list');
 
   let rows = currentTab === 'hp'
-    ? DATA.hp.map(function(x) { return Object.assign({}, x, { tagKind: x.hpKind }); })
-    : DATA.items
+    ? w.hp.map(function(x) { return Object.assign({}, x, { tagKind: x.hpKind }); })
+    : w.items
         .filter(function(x) { return currentTab === 'all' ? true : x.cat === currentTab; })
         .map(function(x) { return Object.assign({}, x, { tagKind: x.cat, isRecalc: x.cat === 'recalc' }); });
 
@@ -499,6 +535,8 @@ function toggleTheme() {
 }
 
 initTheme();
+initWeekSelector();
+syncWeekHeader();
 render();
 </script>
 </body>
@@ -507,18 +545,14 @@ render();
 
     page = (
         template
-        .replace("__DATE__", report_date)
-        .replace("__TOTAL__", str(c_total))
-        .replace("__RECALC__", str(c_recalc))
-        .replace("__HP__", str(c_hp))
-        .replace("__NOTIFY__", str(c_notify))
-        .replace("__OK__", str(c_ok))
-        .replace("__DATA__", data_json)
+        .replace("__LATEST_DATE__", latest["date"])
+        .replace("__TOTAL__", str(latest["counts"]["total"]))
+        .replace("__WEEKS__", weeks_json)
     )
 
     out_path = REPO_ROOT / "weekly-patrol.html"
     out_path.write_text(page, encoding="utf-8-sig")
-    print(f"Rendered weekly patrol: {out_path} ({c_total} tickers, {c_hp} high-priority, date={report_date})")
+    print(f"Rendered weekly patrol: {out_path} ({len(weeks)} week(s), latest={latest['date']}, {latest['counts']['total']} tickers)")
     return out_path
 
 
