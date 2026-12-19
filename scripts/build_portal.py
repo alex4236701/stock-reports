@@ -3208,7 +3208,7 @@ def render_portal_index(registry: list[dict]):
       }}
       return true;
     }});
-    if (cntEl) cntEl.textContent = `顯示 ${{filtered.length}} / ${{pDailyReports.length}} 份整理報告（近 14 天）`;
+    if (cntEl) cntEl.textContent = `顯示 ${{filtered.length}} / ${{pDailyReports.length}} 份最新早晚整理報告（僅保留最新早／晚兩輪）`;
     if (!filtered.length) {{
       listEl.innerHTML = pDailyReports.length
         ? '<div class="dr-card" style="color:var(--text-muted)">沒有符合篩選條件的早晚整理報告。</div>'
@@ -3304,7 +3304,17 @@ def render_portal_index(registry: list[dict]):
     try {{
       const res = await fetch(`${{RADAR_BASE}}/web_daily_reports.json?t=` + Date.now(), {{ cache: 'no-store' }});
       const data = res.ok ? await res.json() : {{ items: [] }};
-      pDailyReports = Array.isArray(data.items) ? data.items : [];
+      const rawItems = Array.isArray(data.items) ? data.items : [];
+      // 只保留最新 2 個時段（最新早盤＋最新晚盤），不把舊報告堆在網頁上
+      const slots = [];
+      for (const it of rawItems) {{
+        const slot = String(it.time || it.ts || '').slice(0, 16);
+        if (slot && !slots.includes(slot)) slots.push(slot);
+        if (slots.length >= 2) break;
+      }}
+      pDailyReports = slots.length
+        ? rawItems.filter(it => slots.includes(String(it.time || it.ts || '').slice(0, 16)))
+        : rawItems.slice(0, 4);
       if (badge) badge.textContent = String(pDailyReports.length);
       if (updEl && data.updated_at) updEl.textContent = `最後同步：${{String(data.updated_at).replace('T', ' ').slice(0, 16)}}`;
       if (curPortalTab === 'radar') renderPortalDailyReports();
