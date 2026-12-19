@@ -11,13 +11,13 @@ WATCHLIST_PATH = REPO_ROOT / "data" / "watchlist.json"
 SIGNALS_PATH = REPO_ROOT / "data" / "signals.json"
 
 SECTOR_MAP = {
-    # AI 晶片／半導體 (12)
+    # AI 晶片／半導體 (11)
     "NVDA": "AI 晶片／半導體", "AMD": "AI 晶片／半導體", "TSM": "AI 晶片／半導體", "AVGO": "AI 晶片／半導體",
-    "ARM": "AI 晶片／半導體", "2454": "AI 晶片／半導體", "QCOM": "AI 晶片／半導體", "TXN": "AI 晶片／半導體",
+    "ARM": "AI 晶片／半導體", "QCOM": "AI 晶片／半導體", "TXN": "AI 晶片／半導體",
     "CRUS": "AI 晶片／半導體", "SWKS": "AI 晶片／半導體", "IFNNY": "AI 晶片／半導體", "VSH": "AI 晶片／半導體",
-    # 設備／封測／量測 (7)
+    # 設備／封測／量測 (8)
     "KLAC": "設備／封測／量測", "ONTO": "設備／封測／量測", "AEHR": "設備／封測／量測", "UCTT": "設備／封測／量測",
-    "AMKR": "設備／封測／量測", "ASX": "設備／封測／量測", "KEYS": "設備／封測／量測",
+    "AMKR": "設備／封測／量測", "ASX": "設備／封測／量測", "KEYS": "設備／封測／量測", "FORM": "設備／封測／量測",
     # 光通訊／互連 (11)
     "COHR": "光通訊／互連", "LITE": "光通訊／互連", "GLW": "光通訊／互連", "ALAB": "光通訊／互連",
     "CRDO": "光通訊／互連", "MRVL": "光通訊／互連", "MTSI": "光通訊／互連", "SMTC": "光通訊／互連",
@@ -41,7 +41,9 @@ SECTOR_MAP = {
 
 
 def classify_sector(ticker: str, subtitle: str = "") -> str:
-    tk = (ticker or "").upper()
+    tk = (ticker or "").strip().upper()
+    if re.fullmatch(r"\d{4,6}[A-Za-z]?", tk):
+        return "台股"
     if tk in SECTOR_MAP:
         return SECTOR_MAP[tk]
     s = subtitle or ""
