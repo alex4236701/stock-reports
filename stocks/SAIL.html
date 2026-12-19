@@ -1,0 +1,2286 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>SAIL 投資研究閱讀儀表板｜SailPoint, Inc.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 0.8125rem; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 1.625rem; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 1.875rem; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.84rem; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 0.75rem; color: var(--text-muted); }
+  .sc-price { font-size: 1.125rem; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 0.78rem; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 1.0625rem; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 1.3125rem; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 0.75rem; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 0.8125rem; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 0.91rem; }
+  .crash-diff { font-size: 0.75rem; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 0.8125rem; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 1.03rem; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 0.94rem; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 0.78rem; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 0.84rem; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 0.8125rem; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 0.69rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 0.97rem; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 0.91rem; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 0.8125rem; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 1.5rem; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 0.78rem; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 1.19rem; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 1rem; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { font-size: 1rem; margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; font-size: 1rem; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 0.94rem; }
+  .tk-icon { color: var(--accent); font-size: 0.75rem; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 0.91rem; margin-bottom: 6px; }
+  .comp-body { font-size: 0.875rem; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 1.125rem; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 0.75rem; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; font-size: 1rem; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 0.75rem; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .radar-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+  .radar-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px; }
+  .radar-list { display: flex; flex-direction: column; gap: 12px; }
+  .radar-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .radar-card.is-digest { opacity: 0.88; border-style: dashed; }
+  .radar-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 0.75rem; }
+  .r-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.72rem; }
+  .r-chip.kind-news { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
+  .r-chip.kind-sec { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+  .r-chip.dir-bull { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .r-chip.dir-bear { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.3); }
+  .r-chip.dir-watch { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .r-chip.dir-neu { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .r-tag { color: var(--text-muted); font-size: 0.75rem; }
+  .r-time { margin-left: auto; color: var(--text-muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  .radar-title { font-size: 1rem; font-weight: 700; color: var(--text-bright); line-height: 1.45; margin-bottom: 4px; }
+  .radar-en { font-size: 0.78rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 8px; }
+  .radar-summary { font-size: 0.875rem; color: var(--text); line-height: 1.7; background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px 13px; margin-top: 8px; white-space: pre-wrap; }
+  .radar-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 0.75rem; color: var(--text-muted); }
+  .radar-link { color: var(--accent); text-decoration: none; font-weight: 700; }
+  .radar-link:hover { text-decoration: underline; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 0.84rem; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 0.8125rem; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; font-size: 1rem; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 0.84rem; color: var(--text-muted); }
+
+  .tech-panel { border-left: 4px solid var(--accent); }
+  .tech-panel.sig-BUY { border-left-color: var(--green); }
+  .tech-panel.sig-REBOUND { border-left-color: var(--accent); }
+  .tech-panel.sig-WAIT { border-left-color: var(--amber); }
+  .tech-panel.sig-SELL { border-left-color: var(--red); }
+  .tech-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tech-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tech-sig-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 800; }
+  .tech-sig-badge.sig-BUY { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .tech-sig-badge.sig-REBOUND { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .tech-sig-badge.sig-WAIT { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .tech-sig-badge.sig-SELL { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .tech-chase-warn { font-size: 0.82rem; font-weight: 700; color: var(--amber); background: var(--amber-bg); border: 1px solid rgba(245,158,11,0.38); border-radius: 8px; padding: 7px 12px; margin-bottom: 10px; }
+  .tech-chg-chip { font-size: 0.82rem; font-weight: 700; padding: 3px 10px; border-radius: 8px; background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border); }
+  .tech-chg-chip.dir-UP { background: var(--green-bg); color: var(--green); border-color: rgba(16,185,129,0.35); }
+  .tech-chg-chip.dir-DOWN { background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.35); }
+  .tech-tv-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 700; color: var(--accent); text-decoration: none; padding: 5px 11px; border-radius: 8px; background: var(--accent-bg); border: 1px solid rgba(56,189,248,0.32); cursor: pointer; font-family: inherit; }
+  .tech-tv-btn:hover { filter: brightness(1.1); }
+  .tech-head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tech-chart-btn { background: var(--card-2); color: var(--text-bright); border-color: var(--border-strong); }
+  .tech-chart-btn.active { background: var(--accent-bg); color: var(--accent); border-color: rgba(56,189,248,0.45); }
+  .tv-chart-wrap { margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card-2); }
+  .tv-chart-box { width: 100%; height: 460px; }
+  @media (max-width: 700px) { .tv-chart-box { height: 380px; } }
+  .tech-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .tech-m { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; }
+  .tech-m-k { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+  .tech-m-v { font-size: 1.08rem; font-weight: 800; color: var(--text-bright); margin-top: 2px; }
+  .tech-m-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+  .tech-ind-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .tech-ind { font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
+  .tech-ind.tone-green { color: var(--green); background: var(--green-bg); border-color: rgba(16,185,129,0.3); }
+  .tech-ind.tone-red { color: var(--red); background: var(--red-bg); border-color: rgba(244,63,94,0.3); }
+  .tech-ind.tone-amber { color: var(--amber); background: var(--amber-bg); border-color: rgba(245,158,11,0.3); }
+  .tech-ind.tone-blue { color: var(--accent); background: var(--accent-bg); border-color: rgba(56,189,248,0.3); }
+  .tech-summary { font-size: 0.88rem; color: var(--text); background: var(--card-2); border-radius: 8px; padding: 9px 13px; border: 1px solid var(--border); }
+  .tech-meta { font-size: 0.74rem; color: var(--text-muted); margin-top: 8px; }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+<link rel="stylesheet" href="../assets/reader-tools.css?v=14" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="2454.html" >2454 — 聯發科 (MediaTek)</option><option value="AAPL.html" >AAPL — Apple Inc.</option><option value="AEHR.html" >AEHR — Aehr Test Systems</option><option value="AKAM.html" >AKAM — Akamai Technologies, Inc.</option><option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMD.html" >AMD — Advanced Micro Devices, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="AMZN.html" >AMZN — Amazon.com, Inc.</option><option value="APP.html" >APP — AppLovin Corporation</option><option value="ARM.html" >ARM — Arm Holdings plc</option><option value="ASX.html" >ASX — ASE Technology Holding Co., Ltd.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="CIEN.html" >CIEN — Ciena Corporation</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ELMT.html" >ELMT — The Elmet Group</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="GOOG.html" >GOOG — Alphabet Inc.</option><option value="IFNNY.html" >IFNNY — Infineon Technologies AG</option><option value="IOT.html" >IOT — Samsara Inc.</option><option value="KEYS.html" >KEYS — Keysight Technologies, Inc.</option><option value="KLAC.html" >KLAC — KLA Corporation</option><option value="LITE.html" >LITE — Lumentum Holdings Inc.</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MRVL.html" >MRVL — Marvell Technology, Inc.</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="MTSI.html" >MTSI — MACOM Technology Solutions</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="ONTO.html" >ONTO — Onto Innovation Inc.</option><option value="OUST.html" >OUST — Ouster, Inc.</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="RKLB.html" >RKLB — Rocket Lab Corporation</option><option value="RSKD.html" >RSKD — Riskified Ltd.</option><option value="SAIL.html" selected>SAIL — SailPoint, Inc.</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SMTC.html" >SMTC — Semtech Corporation</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" >SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TSM.html" >TSM — Taiwan Semiconductor Manufacturing Company Limited</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="VSH.html" >VSH — Vishay Intertechnology, Inc.</option><option value="WMT.html" >WMT — Walmart Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">SAIL</span>
+        <span class="co-name">SailPoint, Inc.</span>
+        <span class="badge tone-amber" id="hdrZoneBadge">合理偏貴</span>
+        <span class="co-sub">企業身分治理軟體大廠（雲端搬家＋AI 代理權限管理）｜2026-12-19</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" onclick="syncLivePrice(true)" id="refreshPriceBtn">🔄 即時報價</button>
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openNotes()" id="notesTopBtn" title="開啟螢光筆與閱讀筆記">📝 筆記 (<span id="notesTopCount">0</span>)</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openSettings()" id="rtSettingsTopBtn" title="設定 Claude API 與平板同步">⚙️ AI/同步</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (7)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (3)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button><button class="tab-btn" id="radarTabBtn" data-tab="radar" onclick="switchTab('radar')">📡 雷達動態</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-amber" id="kpiLivePriceCard">
+          <div class="kpi-label" id="kpiLivePriceLabel">基準股價（12/18 收盤）</div>
+          <div class="kpi-val" id="kpiLivePriceVal">$27.39</div>
+          <div class="kpi-sub" id="kpiLivePriceSub">距 52 週高點 $27.86 低 1.7%｜財報後大漲 16.2%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（FY27 Q3）</div>
+          <div class="kpi-val">$3.29 億</div>
+          <div class="kpi-sub">年增 16.5%｜雲端訂閱 $2.09 億（占 63.7%、年增 34.3%）</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">總 ARR（年度合約）</div>
+          <div class="kpi-val">$12.99 億</div>
+          <div class="kpi-sub">年增 25.0%｜雲端 ARR $9.16 億（年增 36.9%）</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">調整後營業利益率（Q3）</div>
+          <div class="kpi-val">18.9%</div>
+          <div class="kpi-sub">帳面 -17.7%｜遠低於 Okta 的 26.7%</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">自由現金流（Q3 / FY27 估）</div>
+          <div class="kpi-val">$4,680 萬</div>
+          <div class="kpi-sub">Q3 年減 4.6%｜全年預估 $1.75 億（扣股票酬勞轉負）</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">企業價值 / 未來四季營收</div>
+          <div class="kpi-val">10.59 倍</div>
+          <div class="kpi-sub">未來四季營收估 $14.54 億｜中樞 9.77 倍（$25.34）</div>
+        </div>
+        </div>
+      <section class="panel-card tech-panel" id="techSignalPanel" style="display:none"></section>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$27.39</span>
+            <span class="badge tone-amber" id="valZoneBadge">合理偏貴</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $27.39</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $21.43</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$25.34</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $30.00</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:55.0%">
+          <div class="pin-tag" id="valCurPinTag">現價 $27.39</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:21.5%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:48.1%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:30.3%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:21.5%">$21.43</div>
+        <div class="ruler-tick mid-tick" style="left:43.5%">▲ 中樞 $25.34</div>
+        <div class="ruler-tick" style="left:69.7%">$30.00</div>
+      </div>
+      <div class='val-note'>2025 年 2 月才重新上市、缺乏三年歷史估值區間，中樞採分析師目標價中位數 $30 除以一年後四季營收反推的 9.77 倍 EV/營收；扣員工股票報酬後 FY28 EPS 估 -$0.02</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (6.68x)</div>
+              <div class="sc-price">$17.72</div>
+              <div class="sc-diff">-35.3%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">便宜線 (8.23x)</div>
+              <div class="sc-price">$21.43</div>
+              <div class="sc-diff">-21.8%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (9.77x)</div>
+              <div class="sc-price">$25.34</div>
+              <div class="sc-diff">-7.5%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (Okta 10.51x)</div>
+              <div class="sc-price">$29.15</div>
+              <div class="sc-diff">+6.4%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位 (27 家)</div>
+              <div class="sc-price">$30.00</div>
+              <div class="sc-diff">+9.5%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（不追高，等回檔進 $20.50–$22.50 再分批小試）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-18 收盤 $27.39｜距 52 週高點 $27.86 僅 1.7%，距 4 月低點已漲 170.5%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$15.5–17.5</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$20.5–22.5</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$22.88</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$29–31.5+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:69.6%">
+          <div class="pin-tag" id="stCurPinTag">現價 $27.39</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:9.4%"></div>
+          <div class="r-zone r-panic" style="width:10.1%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:15.2%"></div>
+          <div class="r-zone r-cheap" style="width:10.1%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:32.9%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:22.2%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:14.5%">$15.5–17.5</div>
+        <div class="ruler-tick green-tick" style="left:39.8%">$20.5–22.5</div>
+        <div class="ruler-tick red-tick" style="left:77.8%">$29+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:46.8%">▲ 中樞 $22.88</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$15.50 – $17.50</div>
+          <div class="az-sub">5.88–6.67x｜對齊 1 月底熊市底 $15.69 與原最傷 $17.72</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$20.50 – $22.50</div>
+          <div class="az-sub">7.86–8.65x｜低於大股東賣股價 $24.49，投入 1/4~1/3 倉</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$22.88</div>
+          <div class="az-sub">8.80x × 未來四季營收（較原中樞 9.77x 下修約 10%）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$29.00 – $31.50</div>
+          <div class="az-sub">11.22–12.21x｜對齊華爾街目標價中位 $30 至高標 $32</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$19.02</strong>
+          <span class="crash-diff">現價 -30.5%（高點 -31.7%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$15.21</strong>
+          <span class="crash-diff">現價 -44.5%（高點 -45.4%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$10.65</strong>
+          <span class="crash-diff">現價 -61.1%（高點 -61.8%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>業務佣金資本化暴增 <span class='num'>164.5%</span>：前九個月實付並藏入資產負債表的佣金達 <span class='num'>$1.21 億</span>，損益表僅攤提 <span class='num'>$4,692 萬</span>，淨差額 <span class='num'>$7,406 萬</span>讓當期營業利益偏高，未來攤提壓力將持續爬升。</li><li>Q3 自由現金流八成靠延後付帳：單季 <span class='num'>$4,680 萬</span>自由現金流中，有 <span class='num'>$3,794 萬</span>來自應計負債增加，扣掉後僅剩 <span class='num'>$886 萬</span>；同時預收現金的遞延營收前九個月淨流出 <span class='num'>$2,060 萬</span>。</li><li>雲端五年 <span class='num'>$7.21 億</span>保底合約＋大股東 <span class='num'>$124 億</span>籌碼壓頂：第一年保底 <span class='num'>$1.07 億</span>占年化現金訂閱成本高達 <span class='num'>48.1%</span>；Thoma Bravo 握 <span class='num'>78.9%</span> 股權且未認列員工股票餘額暴增 <span class='num'>61.5%</span>。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>雲端轉型與 AI 代理產品加速：雲端訂閱 ARR 年增 <span class='num'>36.9%</span> 至 <span class='num'>$9.16 億</span>，AI 代理產品（Agentic Fabric）單季新增約 <span class='num'>$5,000 萬</span> ARR、累計破 <span class='num'>$1.2 億</span>，提前達標年底目標。</li><li>大客戶黏著度與護城河扎實：淨留存率達 <span class='num'>113%</span>、年付破百萬美元客戶增至 255 家（年增 <span class='num'>31%</span>），合約多為三年不可取消且串接逾 1,200 種系統，未來 12 個月已簽合約涵蓋率約 <span class='num'>82%</span>。</li><li>成長速度明顯快於 Okta：未來四季營收預估年增 <span class='num'>19.94%</span>，約為 Okta（<span class='num'>10.95%</span>）的 <span class='num'>1.82 倍</span>；每 <span class='num'>1%</span> 成長只付 <span class='num'>0.53 倍</span>營收，約為 Okta（<span class='num'>0.96 倍</span>）的一半多。</li><li>財務槓桿已歸零且目標明確：帳上現金 <span class='num'>$3.68 億</span>、零借款（另有 <span class='num'>$2.5 億</span>未動用信用額度），2029 財年目標 ARR 至少 <span class='num'>$21 億</span>、自由現金流至少 <span class='num'>$4 億</span>。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>私募大股東 Thoma Bravo 掌控近八成股權與賣壓：持股仍達 <span class='num'>78.9%</span>（約 <span class='num'>4.54 億</span>股）、可提名全部董事，12/8 才剛折價倒貨 <span class='num'>$6.36 億</span>，公司坦言後續可能還會賣。</li><li>獲利與現金流明顯落後同業：Q3 調整後營業利益率 <span class='num'>18.9%</span>、自由現金流率 <span class='num'>14.2%</span>，遠低於 Okta 的 <span class='num'>26.7%</span> 與 <span class='num'>27.0%</span>；員工股票酬勞占營收逾兩成，扣完後前三季自由現金流為 <span class='num'>-$9,046 萬</span>。</li><li>總 ARR 成長卡關在 <span class='num'>25%</span> 且 AI 產品較晚上市：連三季 ARR 年增率停在 <span class='num'>25.6%</span>～<span class='num'>25.8%</span>，微軟、Okta 與 Palo Alto 的 AI 代理產品皆比 SailPoint 早 3～4 個月上市，面臨大平台打包搶單。</li><li>併購傳聞消耗現金與稀釋風險：傳聞以 <span class='num'>$3.5</span>～<span class='num'>4 億</span>洽談收購 Akeyless，恐耗盡帳上 <span class='num'>$3.68 億</span>現金；同時員工股票計畫每年 2 月自動擴增最多 <span class='num'>5%</span> 額度，未認列股票報酬較年初暴增 <span class='num'>61.5%</span>。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2027-01-19</div><div class="tl-event">Topia 專利上訴案：原告上訴理由書到期，關注是否有不利進展</div></div><div class="tl-item"><div class="tl-date">2027-02-16</div><div class="tl-event">Palo Alto Networks（資安大平台對手）財報（估）：觀察 Idira 身分部門成長與綁售搶單說法</div></div><div class="tl-item"><div class="tl-date">2027-03-03</div><div class="tl-event">Okta（登入與身分管理大廠）財報（估）：觀察 OIG 治理產品搶客與資安板塊倍數變化</div></div><div class="tl-item"><div class="tl-date">2027-03-17</div><div class="tl-event">SailPoint FY27 Q4 財報與 FY28 首度財測（估）：關鍵看 FY28 營收財測是否守住 $14.70 億（最傷）或突破 $15.60 億（最好）</div></div><div class="tl-item"><div class="tl-date">2027-03</div><div class="tl-event">FY27 10-K 年報附註：檢查全年自由現金流 $1.75 億、員工股票計畫 2/1 自動加發股數及雲端保底合約用量</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>SailPoint 替大企業管「誰能開哪扇門」，正把客戶從機房版搬上雲，帳面還虧，但自由現金流已轉正、零借款。好的是雲端訂閱的年度合約一年多 <span class='num'>37%</span>，AI 新產品一季多約 <span class='num'>5,000 萬美元</span>年度合約。壞的是私募大股東握約 <span class='num'>79%</span> 股票、能提名全部董事，12 月剛賣約 <span class='num'>6.4 億美元</span>；大型資安對手的 AI 身分產品也比它早上市。大股東控制權太集中、股票報酬偏高，第四階段算合理價時不該給太高的估值倍數。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>SailPoint 對 Okta（OKTA）三勝三輸、對 Palo Alto Networks（PANW）三平三輸：治理最深、長得比 Okta 快，但最不賺錢。三家搶的是替大企業管員工系統權限的生意。好事是老客戶加購比 Okta 多；壞事是 Okta 執行長說兩年內要當這行最大，Palo Alto 一季有一百多家老客戶加買它的身分產品。SailPoint 獲利最低，第四階段估值倍數不該給到大平台水準。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>這季成績中上，但沒有改變前兩階段的看法：</strong>合約長得穩、利潤偏低、控股股東想賣股。好消息是雲端合約一年多 <span class='num'>37%</span>，AI 新產品一季多了約 <span class='num'>5,000 萬美元</span>年度合約。壞消息有三個。第一，總合約成長還是卡在 <span class='num'>25%</span>。第二，營收多 <span class='num'>16.5%</span>，自由現金流（營業收進的現金扣掉投資支出）反而少 <span class='num'>4.6%</span>。第三，控股的私募基金財報當晚賣了 <span class='num'>6.36 億美元</span>股票，公司說之後可能還會賣。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>SailPoint 現在 <span class='num'>27.39 美元</span>，在「合理偏貴」：</strong>比中樞 <span class='num'>25.34 美元</span>貴 <span class='num'>8%</span>，比過熱線 <span class='num'>30.00 美元</span>低 <span class='num'>9%</span>，便宜線是 <span class='num'>21.43 美元</span>。推高價格的是營收一年預估長兩成，是 Okta 的將近兩倍；壓低價格的是利潤率比 Okta 低一截，把員工股票酬勞算成成本還在虧。財報後股價漲 <span class='num'>16%</span>，明年營收預估只多 <span class='num'>0.7%</span>，變貴主要是股價漲。三區的前提：公司 2025 年才再上市，自己的估值歷史太短，中樞改用分析師目標價推。這是粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">另外查的兩件</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>SAIL 快速看懂　第1階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：SAIL_快速看懂_第1階段_2026-12-19.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-19，股價用 2026-12-18 收盤）</li><li>財年對照：SailPoint 財年從 2 月到隔年 1 月；這次用的最新一季是 2027 財年第三季（2026 年 8 月到 10 月）。</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>SailPoint 替大企業管「誰能開哪扇門」，正把客戶從機房版搬上雲，帳面還虧，但自由現金流已轉正、零借款。好的是雲端訂閱的年度合約一年多 <span class='num'>37%</span>，AI 新產品一季多約 <span class='num'>5,000 萬美元</span>年度合約。壞的是私募大股東握約 <span class='num'>79%</span> 股票、能提名全部董事，12 月剛賣約 <span class='num'>6.4 億美元</span>；大型資安對手的 AI 身分產品也比它早上市。大股東控制權太集中、股票報酬偏高，第四階段算合理價時不該給太高的估值倍數。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>SailPoint（代號 SAIL，在那斯達克交易）是創辦人兼執行長 Mark McClain 2005 年 12 月在德州奧斯汀共同創立的公司。McClain 之前創過身分管理公司 Waveset，2003 年賣給昇陽電腦。SailPoint 做的事業界叫「身分治理」：替企業管每個員工、每支程式能進哪些系統、拿多大權限。員工到職自動開帳號，調部門自動改權限，離職當天收回，還定期請主管確認誰該有什麼權限，交給稽核看。</p>
+<p class='body-para'>它 2017 年 11 月第一次在紐約證交所上市。2022 年 8 月，私募基金 Thoma Bravo（專買軟體公司的投資公司）用每股 <span class='num'>65.25 美元</span>、總價約 <span class='num'>69 億美元</span>全現金把它買下下市。2025 年 2 月它以每股 <span class='num'>23 美元</span>重新上市，公司拿到約 <span class='num'>12 億美元</span>，同年 2 月到 3 月把剩下的 <span class='num'>10.4 億美元</span>貸款還清。</p>
+<p class='body-para'>最近最大的轉折是換軌加押注 AI。換軌是把客戶從裝在自家機房的 IdentityIQ（機房版），搬到 SailPoint 雲端上的 Identity Security Cloud（雲端版）。押注 AI 是管「AI 代理」的身分。AI 代理是會自己登入系統、替人辦事的 AI 程式，它也需要帳號和權限，權限給太多一樣會出事。2026 年 6 月它花 <span class='num'>1.226 億美元</span>現金買下以色列公司 Entro（專管程式和 AI 的帳號密碼），8 月推出 Agentic Fabric（管 AI 代理的產品）。結果到 2026 年 10 月底，雲端訂閱的年度合約金額 <span class='num'>9.163 億美元</span>，一年多 <span class='num'>36.9%</span>。</p>
+<p class='body-para'>股價 2026 年 12 月 18 日收 <span class='num'>27.39 美元</span>，市值約 <span class='num'>157.6 億美元</span>。一年內最低是 2026 年 4 月 10 日盤中 <span class='num'>10.30 美元</span>，最高是 12 月 3 日盤中 <span class='num'>27.86 美元</span>。大漲大跌多半是整個資安或軟體股一起動：</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>6 月 9 日跌 <span class='num'>11.5%</span>：</strong>公布第一季財報，公司說匯率會壓低年度合約的成長。</li>
+<li><strong class='leadin'>8 月 27 日漲 <span class='num'>12.2%</span>：</strong>Salesforce（企業客戶管理軟體公司）執行長說軟體股被賣過頭，軟體股一起反彈；9 月 14 日漲 <span class='num'>15.3%</span>、11 月 18 日漲 <span class='num'>10.3%</span>，都是同業一起漲。</li>
+<li><strong class='leadin'>12 月 3 日漲 <span class='num'>17.65%</span>：</strong>美國國家安全局（NSA）呼籲加快換成防得住量子電腦和 AI 破解的加密，資安股全面大漲；SailPoint 當天沒有自己的消息。</li>
+<li><strong class='leadin'>12 月 7 日跌 <span class='num'>10.28%</span>：</strong>資安股漲多回吐，資安公司 CrowdStrike 當天也跌 <span class='num'>8.4%</span>；GuruFocus 當天報導寫沒有 SailPoint 自己的消息。</li>
+<li><strong class='leadin'>12 月 17 日、18 日連漲 <span class='num'>7.58%</span>、<span class='num'>6.66%</span>：</strong>查了 Stocknear、GuruFocus 和 Benzinga 的新聞列表，沒找到公司自己的消息。</li>
+</ul>
+<p class='body-para'>12 月 8 日第三季財報當天和隔天的股價反應，留到第三階段。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>六成多營收來自雲端訂閱，而且一年多三成；機房版授權和維護費在縮，是客戶搬上雲，不是客戶跑掉。</div></div>
+<p class='lead-para'>先講兩個詞。年度經常性收入（ARR）是把現在所有有效合約換算成一年會收多少錢；營收則是照會計規則這一季認列的錢。SailPoint 正在換軌，所以 ARR 比營收更看得出生意大小。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最大引擎雲端訂閱（Identity Security Cloud）：</strong>軟體放在 SailPoint 的雲端，客戶按年付費、用瀏覽器就能設定。</li>
+<ul class='sub-list'>
+<li>2027 財年第三季營收 <span class='num'>2.094 億美元</span>，占 <span class='num'>63.7%</span>，年增 <span class='num'>34.3%</span></li>
+<li>季增 <span class='num'>8.0%</span>；2026 財年（2025 年 2 月到 2026 年 1 月）<span class='num'>6.021 億</span>，占 <span class='num'>56.2%</span></li>
+</ul>
+<li><strong class='leadin'>正在退場的機房版授權（IdentityIQ）：</strong>客戶把軟體裝在自己機房，一次買三年使用權，簽約時大部分營收一次認列。</li>
+<ul class='sub-list'>
+<li>第三季 <span class='num'>5,950 萬美元</span>，占 <span class='num'>18.1%</span>，年減 <span class='num'>8.6%</span></li>
+<li>季增 <span class='num'>5.9%</span>；2026 財年 <span class='num'>2.293 億</span>，占 <span class='num'>21.4%</span></li>
+</ul>
+<li><strong class='leadin'>老客戶的維護費：</strong>買斷舊版軟體的客戶每年付的維護和支援費。</li>
+<ul class='sub-list'>
+<li>第三季 <span class='num'>3,410 萬美元</span>，占 <span class='num'>10.4%</span>，年減 <span class='num'>10.3%</span></li>
+<li>季減 <span class='num'>3.9%</span>；2026 財年 <span class='num'>1.509 億</span>，占 <span class='num'>14.1%</span></li>
+</ul>
+<li><strong class='leadin'>兩個小配角：</strong>其他訂閱（例如雲端附加服務）第三季 <span class='num'>1,030 萬美元</span>，年增 <span class='num'>44.3%</span>；顧問導入服務 <span class='num'>1,530 萬美元</span>，年減 <span class='num'>3.0%</span>、季增 <span class='num'>12.5%</span>。</li>
+<li><strong class='leadin'>機房版縮水的原因：</strong>財務長說，客戶每從機房版換 <span class='num'>500 萬美元</span>合約到雲端，當季營收就少認約 <span class='num'>1,000 萬美元</span>。因為機房版簽約時，好幾年的授權金額大部分一次認列，雲端版則每月慢慢認列。所以第三季營收只年增 <span class='num'>16.5%</span>，ARR 卻年增 <span class='num'>25.0%</span>，到 <span class='num'>12.995 億美元</span>。</li>
+<li><strong class='leadin'>按月按年固定收的底：</strong>第三季照時間慢慢認列的營收 <span class='num'>2.911 億美元</span>，占 <span class='num'>88.6%</span>，年增 <span class='num'>23.8%</span>；機房版授權裡簽約當下一次認列的只有 3,750 萬，其餘也按時間認列。合約一般三年、不能取消；未來 12 個月已經簽好的合約有 <span class='num'>9.903 億美元</span>。這大約是最近四季營收合計 <span class='num'>12.12 億</span>的 <span class='num'>82%</span>。景氣變差時，未來一年大約八成營收已經在手上。</li>
+<li><strong class='leadin'>產品怎麼賣：</strong>公司沒拆各產品營收，只公布 AI 類產品的年度合約超過 <span class='num'>1.2 億美元</span>。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>基本盤：</strong>雲端版分標準、商務、商務加強三個等級，加上一千兩百多個「連接器」，接上客戶的人資、財務、雲端系統</li>
+<li><strong class='leadin'>AI 新品：</strong>Agentic Fabric（AI 代理管理產品）管 AI 代理的帳號和權限；Human Fabric 是公司 2026 年 8 月把雲端版改名升級後、管員工權限的那一套；Harbor Pilot 是它內建的 AI 助手</li>
+<li><strong class='leadin'>客戶例子：</strong>2026 年 12 月法說會說，一家歐洲大銀行做完試用、比稿贏了對手，簽下七位數美元的新合約；一家跨國保險公司要用它管最多 20 萬個非人類帳號和 AI 代理</li>
+</ul>
+<li><strong class='leadin'>美國最慢、海外較快：</strong>第三季美國營收 <span class='num'>2.170 億美元</span>，年增 <span class='num'>14.6%</span>、季增 <span class='num'>5.8%</span>；歐洲中東非洲 6,450 萬，年增 <span class='num'>22.3%</span>、季增 <span class='num'>3.3%</span>；其他地區 4,700 萬，年增 <span class='num'>18.0%</span>、季增 <span class='num'>14.0%</span>。公司沒解釋原因，我推論是海外客戶上雲起步較晚、正在補。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>它不是門口驗身分的保全，而是決定每張門禁卡能開哪幾層的管理處，夾在雲端機房和大企業之間。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游：</strong>雲端機房和軟體合作夥伴。2026 年 2 月它和一家沒點名的雲端供應商簽了五年最低採購 <span class='num'>7.21 億美元</span>的合約；年報說平台和AWS（亞馬遜的雲端服務）、郵件資安公司 Proofpoint、企業管理軟體 SAP、企業流程軟體 ServiceNow 等系統整合。</li>
+<li><strong class='leadin'>賣法：</strong>靠顧問公司和系統整合商帶客戶，2026 財年九成以上的新客戶交易有合作夥伴參與。</li>
+<li><strong class='leadin'>下游：</strong>2026 年 10 月底約 3,335 家大企業和政府機關。2026 年 1 月底時，美國《財星》500 大公司裡有 <span class='num'>53%</span> 是它的客戶。</li>
+<li><strong class='leadin'>和身分提供者分工：</strong>Okta（身分管理公司）、微軟 Entra 管「登入時你是不是本人」；SailPoint 管「你該不該有這把鑰匙、什麼時候收回」。</li>
+<li><strong class='leadin'>比喻：</strong>一棟大樓的門禁卡管理處。門口保全刷卡確認你是誰，管理處決定這張卡能開哪幾層、哪幾間；你調部門就改，離職當天停卡，每季把清單交給稽核。現在大樓多了一批會自己跑來跑去的機器人（AI 代理），它們也要發卡、也要管。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>有數字撐的護城河是「大客戶多、黏、會加購」；但公司說對手比不上它，在 AI 代理這個新戰場只對一半，因為對手產品比它早上市。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Okta（Okta Identity Governance）：</strong>身分管理是 Okta 的本業，從登入往權限治理延伸，搶同一群大企業。</li>
+<li>Palo Alto Networks（2026 年 2 月 11 日買下 CyberArk）：CyberArk 本來管最高權限帳號，2025 年 2 月花 <span class='num'>1.65 億美元</span>買權限治理新創 Zilla（新創公司），2026 年 5 月推出 Idira（Palo Alto 的身分管理平台）；SailPoint 年報同時把 CyberArk 列為整合夥伴。</li>
+<li><strong class='leadin'>Saviynt（沒上市）：</strong>最像的純權限治理對手，2025 年 12 月以約 <span class='num'>30 億美元</span>估值募資，2026 年 7 月自報年度經常性收入超過 <span class='num'>3 億美元</span>（沒經會計師查帳）。</li>
+<li><strong class='leadin'>微軟 Entra ID Governance：</strong>會搶單，也是最大的價格壓力，它把權限治理綁在 Entra 裡，每人每月 <span class='num'>7 美元</span>；但身分管理只是微軟很小一塊生意，第二階段不拿它當比較對象，只當參照。</li>
+<li><strong class='leadin'>市占沒有乾淨的數字：</strong>IDC（市場研究機構）估 2025 年全球身分治理軟體市場 <span class='num'>25 億美元</span>，查了 IDC 摘要頁，各家排名只在要付費的完整報告裡，所以查不到。市調公司 Douglas Insights 估 2025 年整個身分與存取管理市場（含登入驗證），前三名是微軟 <span class='num'>15.0%</span>、Okta <span class='num'>12.0%</span>、Palo Alto <span class='num'>5.5%</span>，SailPoint <span class='num'>4.6%</span> 排第四；微軟和 Okta 靠登入驗證量大，這不是專算權限治理的排名。SailPoint 一年營收 <span class='num'>10.714 億</span>，但 IDC 只算其中屬於身分治理的部分，切法看不到，所以不自己算市占。KuppingerCole（歐洲研究機構）2026 年 5 月的身分治理評比，把 SailPoint、Saviynt、Okta、IBM 都列為全面領先者。</li>
+<li><strong class='leadin'>有數字的護城河，客戶越用越多：</strong>淨留存率（同一批訂閱客戶一年後付的錢除以一年前）<span class='num'>113%</span>，一年前 <span class='num'>114%</span>；一年付超過 <span class='num'>100 萬美元</span>的客戶 255 家，年增 <span class='num'>31%</span>。</li>
+<li><strong class='leadin'>有數字的護城河，換不掉：</strong>合約一般三年、不能取消；平台接了一千兩百多種系統，換供應商等於重接一次。</li>
+<li><strong class='leadin'>漲價能力，帳面毛利率（營收扣掉直接成本後剩下的比例）最近四季：</strong></li>
+<ul class='sub-list'>
+<li>2026 財年第四季（2025 年 11 月到 2026 年 1 月）<span class='num'>67.3%</span></li>
+<li>2027 財年第一季（2026 年 2 月到 4 月）<span class='num'>64.7%</span></li>
+<li>第二季（2026 年 5 月到 7 月）<span class='num'>66.5%</span></li>
+<li>第三季 <span class='num'>67.6%</span>，一年前同季 <span class='num'>66.3%</span></li>
+</ul>
+</ul>
+<p class='lead-para'>沒有連續兩季下滑。調整後毛利率（扣掉股票報酬和收購攤提）第三季和一年前都是 <span class='num'>77.9%</span>，看不出明顯漲價。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>公司自己說的定價權：</strong>同規模客戶升級到 AI 版約多付三成，用了 AI 產品的客戶年支出多五成以上。拿單價對一次：2026 年 10 月底每家客戶平均年度合約約 <span class='num'>39 萬美元</span>（<span class='num'>12.995 億</span>除以 3,335 家），和公司說的「接近 40 萬」相符。公司說一年多 <span class='num'>19%</span>，一年前的數字這次文件沒給，我沒辦法自己重算；每個帳號收多少錢也沒揭露。</li>
+<li><strong class='leadin'>公司說的「對手比不上」只對一半：</strong>管 AI 代理的產品，微軟 Entra Agent ID（管 AI 代理帳號的功能）2026 年 4 月正式上市，Okta for AI Agents（Okta 管 AI 代理的產品）5 月，Palo Alto 的 Idira 5 月 12 日，SailPoint 的 Agentic Fabric（管 AI 代理的產品）8 月 4 日才正式上市，晚了三到四個月。它的優勢是權限治理做得最深，所以 AI 年度合約仍一季多約 <span class='num'>5,000 萬美元</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>帳面還在虧，主因是 2022 年被收購留下的攤提和發給員工的股票；扣掉這些不花現金的費用，自由現金流已經轉正，而且零借款。</div></div>
+<p class='lead-para'>先講三個詞。營業利益率是營收扣掉所有營運成本後剩下的比例；自由現金流是營業賺進的現金，扣掉買設備和開發軟體的花費（這裡也扣掉公司把軟體開發費用記成資產的部分，和公司算法相同）；股票報酬是發給員工的股票，帳上算費用但不花現金，代價是股數變多。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收和帳面毛利率，一年一行：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2024 財年（2023 年 2 月到 2024 年 1 月）：</strong><span class='num'>6.996 億美元</span>，帳面毛利率 <span class='num'>60.5%</span></li>
+<li><strong class='leadin'>2025 財年（2024 年 2 月到 2025 年 1 月）：</strong><span class='num'>8.616 億</span>，年增 <span class='num'>23.2%</span>，帳面毛利率 <span class='num'>64.5%</span></li>
+<li><strong class='leadin'>2026 財年：</strong><span class='num'>10.714 億</span>，年增 <span class='num'>24.4%</span>，帳面毛利率 <span class='num'>64.5%</span></li>
+<li><strong class='leadin'>2027 財年第三季：</strong><span class='num'>3.286 億</span>，年增 <span class='num'>16.5%</span>，帳面毛利率 <span class='num'>67.6%</span></li>
+</ul>
+<li><strong class='leadin'>帳面營業利益率和自由現金流，一年一行：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2024 財年：</strong>帳面營業利益率 −<span class='num'>47.6%</span>，自由現金流 −<span class='num'>2.529 億美元</span></li>
+<li><strong class='leadin'>2025 財年：</strong>−<span class='num'>21.9%</span>，自由現金流 −<span class='num'>1.200 億</span></li>
+<li><strong class='leadin'>2026 財年：</strong>−<span class='num'>28.7%</span>，自由現金流 +5,175 萬</li>
+<li><strong class='leadin'>2027 財年第三季：</strong>−<span class='num'>17.7%</span>，自由現金流 +4,680 萬，占營收 <span class='num'>14.2%</span></li>
+</ul>
+<li><strong class='leadin'>2026 財年虧損反而變大的原因：</strong>上市時一次認列 <span class='num'>1.138 億美元</span>股票報酬，管理費用從 <span class='num'>1.080 億</span>跳到 <span class='num'>2.005 億</span>。2024、2025 財年現金流很差，是因為每年要付約 <span class='num'>1.87 億美元</span>利息；貸款還清後，2027 財年前九個月利息只剩 79 萬。</li>
+<li><strong class='leadin'>第三季虧在哪：</strong>收購留下的無形資產攤提 <span class='num'>5,181 萬美元</span>，占營收 <span class='num'>15.8%</span>。股票報酬 7,073 萬，占 <span class='num'>21.5%</span>。兩項加起來超過 <span class='num'>17.7%</span> 的帳面虧損率。攤提是把當年收購價逐年攤成費用，不花現金。</li>
+<li><strong class='leadin'>現金和借款：</strong>2026 年 10 月底現金 <span class='num'>3.679 億美元</span>，沒有借款；另有 <span class='num'>2.5 億美元</span>銀行循環額度（可以隨借隨還的備用借款）沒動用，2030 年 6 月到期。</li>
+<li><strong class='leadin'>應收帳款（地雷候選）：</strong>10 月底 <span class='num'>2.685 億美元</span>，年增 <span class='num'>24.5%</span>，比營收年增 <span class='num'>16.5%</span> 快。我推論和換軌有關：客戶照合約每年先付款，ARR（年度經常性收入）年增 <span class='num'>25.0%</span>、未來 12 個月合約年增 <span class='num'>26%</span>，應收跟著帳單長，營收卻慢慢認列；這是推論，公司沒解釋，下季要看會不會繼續拉開。</li>
+<li><strong class='leadin'>股利與買回：</strong>2026 財年和 2027 財年前九個月都沒發股利、沒買回，沒花錢回饋股東，流通股反而增加。</li>
+<li><strong class='leadin'>公司自己給的預測：</strong>2027 財年自由現金流約 <span class='num'>1.75 億美元</span>。這已經扣掉第四季最多 <span class='num'>2,500 萬美元</span>的一次性稅款，是把 Entro（6 月買下的以色列公司）的技術所有權移到 SailPoint 時要繳的稅。</li>
+<li><strong class='leadin'>不是景氣循環股：</strong>生意靠三年期訂閱合約，所以不比上一輪景氣谷底。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>動能是雲端搬家、AI 代理、獲利率爬升三件事同時在走；風險排第一的是大股東賣股和控制權，其次是 AI 戰場被大平台包圍。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>動能一，雲端搬家還有很長的路：</strong>還在機房版的年度合約約 <span class='num'>3.832 億美元</span>（<span class='num'>12.995 億</span>減雲端 <span class='num'>9.163 億</span>），公司假設每年約一成搬上雲。公司說，總 ARR（年度經常性收入）一年長 <span class='num'>25.0%</span>，其中搬家（含換約時加價）貢獻不到 <span class='num'>4 個百分點</span>；只看雲端，不算搬過來的合約，雲端年度合約一年也長三成以上。</li>
+<li><strong class='leadin'>動能二，AI 代理（Agentic Fabric 這類 AI 產品）：</strong>AI 類年度合約超過 <span class='num'>1.2 億美元</span>，第三季多了約 5,000 萬，提前超過年底 <span class='num'>1 億</span>的目標。2026 年 6 月投資人日定下 2029 財年（2028 年 2 月到 2029 年 1 月）至少 <span class='num'>8 億</span>。</li>
+<li><strong class='leadin'>動能三，獲利率往上：</strong>公司預測 2027 財年全年調整後營業利益率（扣掉股票報酬和攤提）<span class='num'>19.3%</span> 到 <span class='num'>19.4%</span>，2029 財年目標至少 <span class='num'>22%</span>，自由現金流至少 <span class='num'>4 億美元</span>。第四季預測 <span class='num'>23.2%</span> 到 <span class='num'>23.7%</span> 比全年高，是因為第四季營收最多。</li>
+<li><strong class='leadin'>風險一，Thoma Bravo（控股的私募基金）賣股和控制權：</strong>持股約 <span class='num'>78.9%</span>，12 月 8 日一次賣 <span class='num'>6.36 億美元</span>，合約還讓它可以要求公司幫它向證管會登記股票、方便大量賣出（細節見下面控制權那項）。</li>
+<li><strong class='leadin'>風險二，AI 戰場被大平台包圍：</strong>微軟、Okta（身分管理公司）、Palo Alto（資安公司）的 AI 代理身分產品比它早上市，微軟還能用便宜的套裝價綁著賣。</li>
+<li><strong class='leadin'>風險三，股票報酬偏高：</strong>第三季股票報酬占營收 <span class='num'>21.5%</span>，員工股票計畫每年還能自動加最多 <span class='num'>5%</span> 的股數。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>控制權有問題，稀釋和借款各有一半要盯，客戶集中沒問題，重大事件查過的沒問題但有一件官司查不到最新進度；最該盯 Thoma Bravo 接下來還賣不賣。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（部分有問題）：</strong>股票報酬占營收兩成多，股數一年多 <span class='num'>2.6%</span>，老股東被慢慢稀釋。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>沒問題的一半：</strong>沒有可轉債，也沒有在市場上隨時增發新股的額度。</li>
+<li><strong class='leadin'>要盯的：</strong>第三季股票報酬 <span class='num'>7,073 萬美元</span>，占營收 <span class='num'>21.5%</span>。同類資安軟體公司大約在 <span class='num'>15%</span> 到 <span class='num'>25%</span>，SailPoint 在中間偏高。例如 Okta 2026 財年 <span class='num'>18.6%</span>、Palo Alto <span class='num'>15.5%</span>、Zscaler（雲端資安公司）<span class='num'>24.5%</span>。還沒發下去的限制股 <span class='num'>2,530 萬股</span>，約流通股 <span class='num'>4.4%</span>。員工股票計畫每年 2 月 1 日自動加最多 <span class='num'>5%</span>，2026 年 2 月加了 <span class='num'>2,819 萬股</span>。</li>
+<li><strong class='leadin'>下一個檢查點：</strong>2027 年 3 月的年報，看全年股票報酬和 2027 年 2 月自動加多少股。</li>
+</ul>
+<li><strong class='leadin'>控制權與關係人交易（有問題）：</strong>單一大股東握近八成股票，小股東選不動董事，大股東賣股的時機也由它決定。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>為什麼讀委託書：</strong>單一股東持股超過兩成，就要讀 2026 年 4 月的委託書（給股東開會用的說明書）裡的投票權和關係人交易段。</li>
+<li><strong class='leadin'>持股：</strong>2026 年 4 月委託書寫 <span class='num'>4.798 億</span>股、<span class='num'>84.6%</span>；12 月 8 日它以每股 <span class='num'>24.49 美元</span>賣 <span class='num'>2,599 萬股</span>。賣完剩 <span class='num'>4.539 億</span>股，約 <span class='num'>78.9%</span>。申報寫明不是事先排好的賣股計畫。</li>
+<li><strong class='leadin'>董事：</strong>公司是「受控公司」，可以不照那斯達克的獨立董事過半規定。只要 Thoma Bravo 手上還有它上市時自己持股數的四成以上，全部董事人選都由它提名；9 位董事裡有 4 位是 Thoma Bravo 的員工。它現在 <span class='num'>4.539 億</span>股，比 2026 年 4 月只少約 <span class='num'>5%</span>，離四成這條線還很遠。</li>
+<li><strong class='leadin'>登記賣股：</strong>註冊權協議讓 Thoma Bravo 可以要求公司向證管會登記它的股票，方便它一次大量賣給市場，費用由公司付。</li>
+<li><strong class='leadin'>關係人交易：</strong>上市時付清 <span class='num'>930 萬美元</span>顧問費並終止合約；2024 年 12 月花 <span class='num'>1,640 萬美元</span>買下 Thoma Bravo 控股的 Imprivata（醫療業身分管理公司）的權限治理業務；和 Thoma Bravo 旗下公司的日常買賣，前九個月賣出 110 萬、買進 150 萬，金額很小。</li>
+<li><strong class='leadin'>內部人：</strong>公司政策禁止員工和董事質押股票。執行長 2026 年 10 月 15 日設了賣股計畫，最多賣 <span class='num'>57 萬股</span>；總裁 Mills 12 月 3 日賣 <span class='num'>24 萬股</span>，財務長 Carolan 同日賣 <span class='num'>6 萬股</span>，都是事先排好的計畫。</li>
+</ul>
+<li><strong class='leadin'>客戶集中（沒問題）：</strong>沒有任何客戶占營收一成以上，合約一般三年、不能取消；只有政府客戶依法可以提前解約。</li>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>零借款、現金流已轉正，但雲端主機的最低採購合約五年 <span class='num'>7.21 億美元</span>，用量沒長上去也要付。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>沒問題的一半：</strong>沒有借款，現金 <span class='num'>3.679 億美元</span>，前九個月自由現金流 <span class='num'>1.167 億</span>。</li>
+<li><strong class='leadin'>要盯的：</strong>最低採購第一年 <span class='num'>1.07 億</span>、第五年 <span class='num'>1.78 億</span>，合計 <span class='num'>7.21 億美元</span>；第一年大約是現在一年訂閱成本的三成。雲端客戶長得比預期慢時，這筆固定支出會壓毛利率。</li>
+<li><strong class='leadin'>下一個檢查點：</strong>2027 年 3 月年報的承諾附註，和帳面訂閱毛利率。</li>
+</ul>
+<li><strong class='leadin'>重大事件（查過的沒問題，部分未查）：</strong>查過的併購和官司都沒有要賠錢或減損；查了法院案件網站和季報（10-Q），沒查到的是一件網站追蹤官司的最新進度。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>沒查的一半：</strong>下面那件網站追蹤官司的最新進度，原因是法院案件網站後續紀錄要付費；補查方法是看 2027 年 3 月年報的法律段。</li>
+<li><strong class='leadin'>併購：</strong>2026 年 6 月 29 日買下 Entro（以色列資安公司）全部股權，付 <span class='num'>1.226 億美元</span>現金，不發新股，股東沒被稀釋，代價是現金變少；另承諾給留任員工最多 <span class='num'>730 萬美元</span>限制股。商譽（買價超過帳面資產的部分）9,870 萬。12 月法說會說已整合進 Agentic Fabric，當初的理由還在，沒有減損。更小的還有 2025 年 9 月買 Security Savvy（管雲端應用程式權限風險的公司）的資產 1,840 萬、2024 年 4 月買 Double Zero（資安小公司）540 萬。</li>
+<li><strong class='leadin'>專利官司：</strong>Topia Technology（軟體公司）告 SailPoint 等公司侵權，2026 年 10 月 13 日一審判被告勝訴；Topia 上訴，聯邦巡迴上訴法院 11 月 19 日立案，Topia 要在 2027 年 1 月 19 日前交上訴理由書。輸了才會賠，現在不用賠。</li>
+<li><strong class='leadin'>網站追蹤官司：</strong>一位叫 Pham 的人 2025 年 7 月 18 日在加州沙加緬度法院，告 SailPoint 官網追蹤訪客的做法違反加州隱私法，查了 Trellis 法院案件網站和 10-Q，看得到的最新一步是 2025 年 7 月 21 日的分案通知，之後的紀錄要付費才看得到、10-Q 也沒寫，所以最新進度查不到。</li>
+<li><strong class='leadin'>股東集體訴訟：</strong>至少四家律師事務所在 2026 年 3 月、6 月、11 月宣布「調查」，查了 Levi &amp; Korsinsky 的案件頁和新聞，到 12 月 17 日沒找到正式提告。</li>
+<li><strong class='leadin'>其他：</strong>查過美國國際貿易委員會（USITC，管進口侵權的機關），沒有告 SailPoint 的案子；公司 2026 年 3 月和告的前員工和解撤案；10-Q 沒寫稅務爭議。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>政府政策：</strong>要政府付的錢占營收兩成以上、或公司算過某項政策的影響才展開；SailPoint 沒揭露政府客戶占比，也沒算過任何政策影響，所以不展開。12 月 NSA（美國國家安全局）的加密呼籲讓股價大漲，但公司沒說對營收有多少影響。</li>
+<li><strong class='leadin'>經營團隊：</strong>McClain 從 2005 年 12 月創立做到現在，約 21 年，2022 年下市期間也續任執行長，現年 63 歲。委託書、年報都沒寫接班安排，新聞也查不到。最近一年高管沒換：財務長 Carolan 2022 年 12 月上任，總裁 Mills 2024 年 6 月升任。董事會 2026 年 6 月由 Collin Gallagher（Thoma Bravo 主管）接替 Nabil Hamade（也是 Thoma Bravo 的人）。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的理由：</strong>雲端訂閱年增 <span class='num'>36.9%</span>、ARR（年度經常性收入）年增 <span class='num'>25.0%</span>。未來 12 個月已簽合約 <span class='num'>9.903 億美元</span>；現金流轉正、零借款，AI 產品一季多收約 <span class='num'>5,000 萬美元</span>的年度合約，2029 財年目標 ARR 至少 <span class='num'>21 億</span>。</p>
+<p class='body-para'><strong class='leadin'>看空的理由：</strong>Thoma Bravo（大股東私募基金）握約 <span class='num'>78.9%</span>，12 月剛賣 <span class='num'>6.36 億美元</span>，之後每次賣都壓股價；股票報酬占營收 <span class='num'>21.5%</span>，帳面一直虧；AI 代理的身分產品，微軟、Okta（身分管理公司）、Palo Alto（資安公司）都比它早上市。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點：</strong>管 AI 代理權限，會變成 SailPoint 這種專做權限治理公司的地盤，還是被身分提供者和資安大平台順手做掉。要看 AI 年度合約能不能從 <span class='num'>1.2 億</span>照計畫長到 <span class='num'>8 億</span>，以及 Thoma Bravo 下一次什麼時候賣。</p>
+<p class='body-para'>想看它和 Okta、Palo Alto（CyberArk）逐項比，打「對手比較」；不比對手就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、挑哪兩家、為什麼</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與研發花多少</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營團隊與賺的錢怎麼用</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>SAIL 快速看懂　第2階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：SAIL_快速看懂_第2階段_2026-12-19.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-19；這一階段不比股價和倍數，沒有用到股價）</li><li>財年對照：SailPoint、Okta 財年都是 2 月到隔年 1 月，這次用 2027 財年第三季（2026 年 8 月到 10 月）；Palo Alto Networks 財年是 8 月到隔年 7 月，這次用 2027 財年第一季，同樣是 2026 年 8 月到 10 月，三家不差月。</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>SailPoint 對 Okta（OKTA）三勝三輸、對 Palo Alto Networks（PANW）三平三輸：治理最深、長得比 Okta 快，但最不賺錢。三家搶的是替大企業管員工系統權限的生意。好事是老客戶加購比 Okta 多；壞事是 Okta 執行長說兩年內要當這行最大，Palo Alto 一季有一百多家老客戶加買它的身分產品。SailPoint 獲利最低，第四階段估值倍數不該給到大平台水準。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">SailPoint（SAIL）像大樓裡專管門禁卡的管理處</div>
+              <div class="comp-body">只做一件事，決定每張卡能開哪幾扇門、什麼時候停卡，創辦人帶了 21 年。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">Okta（OKTA）像大樓門口刷卡驗身分的保全公司</div>
+              <div class="comp-body">本業是登入驗證，現在順手把管理處的工作也接過來做。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">Palo Alto Networks（PANW）像包下整棟大樓保全的集團</div>
+              <div class="comp-body">防火牆、監控中心都是它的；2026 年 2 月買下專管最高權限鑰匙的 CyberArk（高權限帳號公司），把身分業務改名 Idira（Palo Alto 的身分部門），和其他產品打包賣。</div>
+            </div>
+            </div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，SailPoint 贏在權限管理最專、成長比 Okta 快；輸在獲利最低、整家公司規模最小，還要同時擋兩家用「打包」來搶。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div>先講三個詞。權限治理（業界叫 IGA）是決定每個員工、每支程式能進哪些系統，定期請主管確認、交給稽核看，這是 SailPoint 全部的生意。登入驗證（單一登入加多重驗證）是確認「你是不是本人」，這是 Okta 的本業。高權限帳號管理（業界叫 PAM）是看管系統管理員這種能改設定的超級帳號，這是 CyberArk 的本業。</div></div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、挑哪兩家、為什麼</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>SailPoint 只有權限治理一個戰場，所以兩家都從這裡挑；Okta（登入大廠）代表「從登入順手做治理」，Palo Alto（資安大平台）代表「口袋深的大平台打包賣」。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>只有一個戰場：</strong>SailPoint 的雲端訂閱、機房版授權、維護費和顧問服務，賣的全是權限治理；雲端訂閱占營收 <span class='num'>63.7%</span>（第一階段第 1 題）。</li>
+<li><strong class='leadin'>Okta 在治理上正面搶：</strong>Okta Identity Governance（簡稱 OIG，Okta 的權限治理產品）是 Okta 新產品裡賣最好的。Okta 全公司只賣身分相關產品，登入驗證和權限治理都算在內。它沒拆 OIG 占多少營收，只說新產品占第三季簽約金額三成以上，OIG 排第一。</li>
+<li><strong class='leadin'>Palo Alto 用 Idira（Palo Alto 的身分部門）搶：</strong>Idira 是 Palo Alto 的身分安全部門，主力是 CyberArk（高權限帳號公司）的高權限帳號管理，再加上 CyberArk 2025 年 2 月花 <span class='num'>1.65 億美元</span>買的 Zilla（權限治理新創公司）。</li>
+<ul class='sub-list'>
+<li>Idira 同一季（Palo Alto 的 2027 財年第一季）營收 <span class='num'>3.53 億美元</span>，占 Palo Alto 營收 <span class='num'>10.2%</span></li>
+<li>SailPoint 同一季營收 <span class='num'>3.29 億美元</span>，兩邊規模差不多</li>
+<li>Palo Alto 2026 年 9 月的年報直接點名 SailPoint 是競爭對手</li>
+</ul>
+<li><strong class='leadin'>Saviynt（純治理公司）沒比：</strong>Saviynt 最像 SailPoint，但沒上市，2026 年 7 月自報年度合約超過 <span class='num'>3 億美元</span>，沒經會計師查帳，拿不到財報。</li>
+<li><strong class='leadin'>微軟沒比：</strong>Entra ID Governance（微軟的權限治理功能）會搶單也壓價，但身分管理只是微軟很小一塊、數字沒拆；它的價格壓力第一階段寫過，這裡不再比。</li>
+<li><strong class='leadin'>其他沒比：</strong>IBM、Oracle 的治理產品在自家占比太小、數字沒拆；ServiceNow（企業流程軟體公司）2026 年 3 月買下身分安全公司 Veza，還沒公布這塊營收；One Identity（身分管理公司）沒上市。</li>
+<li><strong class='leadin'>要盯：</strong>Palo Alto 2026 年 11 月 18 日宣布用 <span class='num'>45 億美元</span>股票買 AI 模型公司 Applied Compute，預計 2027 年 2 月到 4 月完成；這筆跟 SailPoint 的生意無關，列出來是因為 Palo Alto 要再發新股（細節見第 5 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>只看權限治理，第三方評分 SailPoint 比 Okta（登入大廠）高；Palo Alto（資安大平台）強在高權限帳號，兩邊各有地盤；但管 AI 代理的產品，兩家都比 SailPoint 早推出。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>SailPoint 專做治理：</strong>一千兩百多個連接器（接上客戶各種系統的轉接頭），自己寫、自己維護；2026 年 8 月正式推出 Agentic Fabric（管 AI 代理帳號的產品）。AI 代理是會自己登入系統替人辦事的 AI 程式。</li>
+<li><strong class='leadin'>Okta 從登入往治理延伸：</strong>OIG（Okta 的治理產品）把開帳號、申請權限、定期審核做在同一個 Okta 平台上，已經用 Okta 登入的公司打開就能用。</li>
+<li><strong class='leadin'>Okta 執行長的話：</strong>McKinnon（Okta 共同創辦人）2026 年 12 月 1 日法說會說，兩年內 Okta 會成為治理最大的廠商，超過現在的龍頭。他沒點名是哪一家。這只是 Okta 的目標，不是已發生的事。</li>
+<li><strong class='leadin'>Palo Alto 把四樣東西綁成一套：</strong>Idira（它的身分部門）包含高權限帳號、登入驗證、機器帳號（程式和伺服器用的帳號）和權限治理，2026 年 5 月 12 日正式推出；8 到 10 月又推出給 AI 代理用的登入服務，直接接到自家 AI 防護產品。它的強項是高權限帳號，治理是買 Zilla（權限治理新創）來的，起步晚。</li>
+<li><strong class='leadin'>管 AI 代理的產品：</strong>Okta for AI Agents（Okta 管 AI 代理的產品）2026 年 5 月、Idira 5 月 12 日就正式推出，SailPoint 的 Agentic Fabric 8 月 4 日才推出，晚了約三個月（第一階段第 3 題）。</li>
+<li><strong class='leadin'>第三方評價：</strong></li>
+<ul class='sub-list'>
+<li>Gartner Peer Insights（研究機構 Gartner 的用戶評分網站）治理類：SailPoint 4.7 顆星、890 則評論；Okta 4.4 顆星、37 則</li>
+<li><strong class='leadin'>KuppingerCole（歐洲研究機構）2026 年 5 月治理評比：</strong>SailPoint、Okta 都列全面領先者，名單上沒有 Palo Alto 或 CyberArk（高權限帳號公司）</li>
+<li><strong class='leadin'>ETR（美國科技支出調查公司）2026 年 2 月問了 310 位企業資訊主管：</strong>SailPoint 從「進步中」改列「領先」那一組，代表用的企業變多，但打算多用的比例比前一年低；Palo Alto 和 CyberArk 被評為最容易和其他系統接起來、客戶不容易換掉</li>
+</ul>
+<li><strong class='leadin'>市占：</strong>查了 IDC（市場研究機構）治理軟體報告的摘要頁，各家排名只在付費版裡，查不到（第一階段也查過）。</li>
+<li><strong class='leadin'>專利與官司：</strong>在兩家年報、季報裡搜 SailPoint，只出現在競爭名單；法院案件網站和美國國際貿易委員會（管進口侵權的機關）也查過，三家之間沒有互告的案子。</li>
+<li><strong class='leadin'>判決：</strong>對 Okta 贏，治理做得比較深，有第三方評分撐；對 Palo Alto 平手，SailPoint 贏在治理深度，Palo Alto 贏在高權限帳號和整套綁在一起。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>SailPoint 的產品優勢只在「治理」這一段，兩家都想把治理變成套裝裡的一個功能，SailPoint 要一直保持領先才擋得住。</div></div>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>老客戶加購 SailPoint 比 Okta（登入大廠）多；但 Palo Alto（資安大平台）能向七萬五千多家自家客戶直接推銷，這是 SailPoint 沒有的通路。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>SailPoint：</strong>淨留存率（同一批客戶一年後付的錢除以一年前）<span class='num'>113%</span>；一年付超過 <span class='num'>100 萬美元</span>的客戶 255 家，年增 <span class='num'>31%</span>。合約一般三年、不能取消（第一階段第 3 題）。</li>
+<li><strong class='leadin'>Okta：</strong>淨留存率 <span class='num'>109%</span>，一年前 <span class='num'>106%</span>，正在變好；年付超過 <span class='num'>10 萬美元</span>的客戶 5,370 家，年增 <span class='num'>6.8%</span>。已簽約、還沒認列的合約金額（業界叫 RPO）<span class='num'>50.19 億美元</span>，年增 <span class='num'>17%</span>。</li>
+<li><strong class='leadin'>Palo Alto：</strong>原本買它其他產品的客戶裡，一季有一百多家第一次加買 Idira（它的身分部門），是買下 CyberArk（高權限帳號公司）後最多的一季。一家全球金融機構簽下 <span class='num'>8,300 萬美元</span>的大單，其中身分部分是 CyberArk 史上最大單（公司法說會說法）。全公司 RPO <span class='num'>210 億美元</span>，年增 <span class='num'>35%</span>。</li>
+<li><strong class='leadin'>搶單事件：</strong></li>
+<ul class='sub-list'>
+<li>Okta 營運長 2026 年 12 月 1 日法說會說，OIG（Okta 的治理產品）正在換掉客戶機房裡的舊系統；沒點名換掉的是誰，沒有證據顯示是 IdentityIQ（SailPoint 的機房版）</li>
+<li>SailPoint 執行長 2026 年 9 月說，Okta 做治理五年沒動到它的大企業生意，Okta 贏的多是比較小的公司；CyberArk 買 Zilla（權限治理新創）也沒傷到它（公司說法）</li>
+<li>SailPoint 2026 年 9 月法說會說，有接手對手「導入失敗」的客戶，沒點名</li>
+<li>查了新聞和三家法說會，2024 到 2026 年沒查到點名的客戶在 SailPoint 和這兩家之間換來換去</li>
+</ul>
+<li><strong class='leadin'>客戶為什麼會換：</strong>Okta 的說法是治理和登入綁在同一個平台、買一套就好；SailPoint 的說法是大企業系統複雜，要很深的治理。兩邊都是公司說法，沒有第三方統計。</li>
+<li><strong class='leadin'>也是夥伴：</strong>SailPoint 年報把 Palo Alto 列為整合夥伴；SailPoint 官網說很多大企業用 Okta 管登入、SailPoint 管治理，兩家常一起用（公司說法）。</li>
+<li><strong class='leadin'>客戶集中：</strong>三家都沒有單一客戶占營收一成以上；Palo Alto 有兩家經銷商各占 2026 財年營收 <span class='num'>15%</span>，但它們是轉手賣給終端客戶的中間商。</li>
+<li><strong class='leadin'>判決：</strong>對 Okta 贏，老客戶加購比較多；對 Palo Alto 輸，輸在 Palo Alto 有現成的大客戶群可以一起推銷。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>目前沒有 SailPoint 丟單的證據；我推論風險在大平台把治理放進大單裡一起賣，SailPoint 連比稿的機會都拿不到，要看之後的淨留存率和新客戶數來驗證。</div></div>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>比營收，SailPoint 年增 <span class='num'>16.5%</span> 比 Okta（登入大廠）<span class='num'>12.4%</span> 快；比 Idira（Palo Alto 的身分部門）的 <span class='num'>23%</span> 慢，但 SailPoint 營收被雲端搬家壓低，一年合約金額其實長 <span class='num'>25%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>SailPoint：</strong>年度經常性收入（ARR，把有效合約換算成一年會收多少錢）年增 <span class='num'>25.0%</span>，其中雲端部分年增 <span class='num'>36.9%</span>；營收只年增 <span class='num'>16.5%</span>，因為客戶從機房版（裝在客戶自己機房的版本）搬上雲：機房版簽約時好幾年的授權大多一次認列，雲端版按月慢慢認列（第一階段第 1 題）。</li>
+<li><strong class='leadin'>Okta：</strong>第三季營收 <span class='num'>8.34 億美元</span>，年增 <span class='num'>12.4%</span>；未來 12 個月會認列的已簽合約年增 <span class='num'>14.7%</span>。Okta 沒公布 ARR，治理也沒拆開。</li>
+<li><strong class='leadin'>Palo Alto（資安大平台）的 Idira：</strong>同一季營收年增 <span class='num'>23%</span>；這是公司假設 CyberArk（高權限帳號公司）去年同季就已併入來比的成長率（業界叫 pro forma）。Palo Alto 全公司營收年增 <span class='num'>39.2%</span>，多半是併購加進來的，不是自己長的。</li>
+<li><strong class='leadin'>公司自己給的預測：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>SailPoint：</strong>2027 財年 ARR <span class='num'>13.85 億</span>到 <span class='num'>13.95 億美元</span>，2029 財年目標至少 <span class='num'>21 億</span></li>
+<li><strong class='leadin'>Okta：</strong>2027 財年營收年增 <span class='num'>11%</span>，第四季 <span class='num'>10%</span> 到 <span class='num'>11%</span></li>
+<li><strong class='leadin'>Palo Alto：</strong>2027 財年營收年增 <span class='num'>26%</span> 到 <span class='num'>27%</span>，Idira 沒單獨給</li>
+</ul>
+<li><strong class='leadin'>下一個檢查點：</strong>三家都還沒給下一個財年的預測。Okta 約 2027 年 3 月 3 日、SailPoint 約 3 月 17 日公布第四季財報，那時會給；Palo Alto 下一次財報約 2027 年 2 月 16 日（都是估計日期，公司還沒公告）。</li>
+<li><strong class='leadin'>AI 代理這塊正在長的市場：</strong>Okta 第三季 AI 客戶數翻倍以上，沒公布金額；Palo Alto 沒公布 Idira 的 AI 金額；SailPoint 的 AI 類年度合約超過 <span class='num'>1.2 億美元</span>，第三季多了約 5,000 萬（第一階段第 5 題）。</li>
+<li><strong class='leadin'>判決：</strong>對 Okta 贏，營收長得比 Okta 快，一年合約金額年增 <span class='num'>25%</span> 也比 Okta 已簽合約的 <span class='num'>14.7%</span> 快；對 Palo Alto 平手，SailPoint 的 ARR 年增 <span class='num'>25%</span> 和 Idira 營收年增 <span class='num'>23%</span> 差不多，但一個算合約、一個算營收，不能硬比。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>成長是 SailPoint 最拿得出手的地方；Okta 把治理當未來幾年的成長來源，SailPoint 能不能守住這個速度，2027 年 2 到 3 月三家財報會先給答案。</div></div>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三家裡 SailPoint 最不賺錢，調整後營業利益率還比一年前低一點，數字本身不差，但輸給兩家，這是相對的壞事。</div></div>
+<p class='lead-para'>先講三個詞。毛利率是營收扣掉直接成本後剩下的比例；營業利益率是再扣掉研發、業務、管理費用後剩下的比例；調整後是不算股票報酬和收購攤提（買公司時多付的錢分年攤成費用）這兩項不花現金的費用，所以會比帳面數字高。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>帳面毛利率：</strong>SailPoint <span class='num'>67.6%</span>、Okta（登入大廠）<span class='num'>80.0%</span>、Palo Alto（資安大平台）<span class='num'>68.0%</span>。Palo Alto 全公司較低，是因為它也賣防火牆硬體。</li>
+<li><strong class='leadin'>同戰場比毛利：</strong>Idira（Palo Alto 的身分部門）的調整後毛利率 <span class='num'>90.1%</span>，SailPoint 調整後毛利率 <span class='num'>77.9%</span>，Idira 高約 <span class='num'>12 個百分點</span>。兩邊算法接近，差在 Idira 沒算顧問服務，SailPoint 有算；所以這 <span class='num'>12 個百分點</span>不能全算成 Idira 比較會賺。</li>
+<li><strong class='leadin'>帳面營業利益率：</strong>SailPoint −<span class='num'>17.7%</span>、Okta <span class='num'>12.4%</span>、Palo Alto <span class='num'>2.8%</span>。</li>
+<li><strong class='leadin'>調整後營業利益率：</strong></li>
+<ul class='sub-list'>
+<li>SailPoint <span class='num'>18.9%</span>，一年前 <span class='num'>19.8%</span></li>
+<li>Okta <span class='num'>26.7%</span>，一年前 <span class='num'>24%</span></li>
+<li>Palo Alto 全公司 <span class='num'>30.7%</span>；公司原本預計買下後 18 到 24 個月，讓 Idira 的利益率追上 Palo Alto 其他業務，現在說大約一半時間就做得到</li>
+</ul>
+<li><strong class='leadin'>判決：</strong>對 Okta 輸，對 Palo Alto 也輸；兩家都比 SailPoint 賺，Okta 的利益率還在往上。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>SailPoint 正在花錢衝 AI 和雲端搬家，利益率暫時被壓住；2029 財年目標調整後營業利益率至少 <span class='num'>22%</span>，就算達標，也還低於 Okta 現在的 <span class='num'>26.7%</span>。</div></div>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>SailPoint 現金最少、研發金額最小；它的股數也在增加，但 Palo Alto（資安大平台）因為發股買公司，股數增加得更多。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現金和借款：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>SailPoint：</strong>現金 <span class='num'>3.679 億美元</span>，沒有借款</li>
+<li><strong class='leadin'>Okta（登入大廠）：</strong>現金和短期投資 <span class='num'>22.51 億美元</span>；2026 年 6 月用現金還清最後 <span class='num'>3.5 億美元</span>可轉債，現在沒有借款</li>
+<li><strong class='leadin'>Palo Alto：</strong>現金和各種投資合計 <span class='num'>91.35 億美元</span>；還有 <span class='num'>11 億美元</span>面額的可轉債（可以換成股票的債券），到 2026 年 12 月底這一季，持有人可以申請轉換</li>
+</ul>
+<li><strong class='leadin'>自由現金流（營業賺進的現金扣掉買設備等支出）占營收：</strong>SailPoint <span class='num'>14.2%</span>、Okta <span class='num'>27.0%</span>、Palo Alto <span class='num'>53.5%</span>。Palo Alto 第一季是收款旺季，全年預測調整後是 <span class='num'>38%</span>。</li>
+<li><strong class='leadin'>研發：</strong></li>
+<ul class='sub-list'>
+<li>SailPoint <span class='num'>6,574 萬美元</span>，占營收 <span class='num'>20.0%</span></li>
+<li>Okta <span class='num'>1.71 億美元</span>，占 <span class='num'>20.5%</span>；比例差不多，金額是 SailPoint 的 <span class='num'>2.6 倍</span></li>
+<li>Palo Alto 全公司 <span class='num'>7.98 億美元</span>，占 <span class='num'>23.2%</span>；金額是 SailPoint 的 <span class='num'>12.1 倍</span>，沒拆 Idira（身分部門）</li>
+</ul>
+<li><strong class='leadin'>股票報酬（發給員工的股票，算費用但不花現金，代價是股數變多）占營收：</strong>SailPoint <span class='num'>21.5%</span>、Okta <span class='num'>13.3%</span>、Palo Alto <span class='num'>18.1%</span>。</li>
+<li><strong class='leadin'>平均流通股數一年變化：</strong></li>
+<ul class='sub-list'>
+<li>SailPoint 多 <span class='num'>2.6%</span></li>
+<li>Okta 少 <span class='num'>0.9%</span>，因為前九個月花 <span class='num'>4.26 億美元</span>買回 <span class='num'>489 萬股</span></li>
+<li>Palo Alto 多 <span class='num'>20.6%</span>，主要是 2026 年 2 月發新股買 CyberArk（高權限帳號公司）</li>
+</ul>
+<li><strong class='leadin'>季底到今天的發債增資：</strong>查了三家 2026 年 11 月以來的證管會申報，都沒有發債或公開增資。</li>
+<li><strong class='leadin'>Palo Alto 另外會再發股：</strong>11 月 18 日簽約，用約 <span class='num'>1,335 萬股</span>買 Applied Compute（AI 模型公司），約占流通股 <span class='num'>1.6%</span>；12 月 8 日股東會又多核准 <span class='num'>1,500 萬股</span>給員工股票計畫。</li>
+<li><strong class='leadin'>判決：</strong>對 Okta 輸，Okta 現金多、賺現金能力強、股數還在減少；對 Palo Alto 也輸，輸在現金和研發規模，雖然 Palo Alto 的股數稀釋更多。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>SailPoint 不缺錢，但研發金額只有 Palo Alto 全公司的十二分之一（Palo Alto 的研發也花在防火牆等其他產品）；在 AI 代理這種新戰場，要跟大平台拚推新產品的速度，資源明顯吃虧。</div></div>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>SailPoint 有創辦人坐鎮，但被私募大股東控制；Okta（登入大廠）創辦人也還在，而且一直買回股票；Palo Alto（資安大平台）由外聘的專業經理人帶，錢大多拿去買公司。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>SailPoint：</strong>創辦人 McClain 當執行長約 21 年，沒公布接班安排。Thoma Bravo（專買軟體公司的私募基金）持股約 <span class='num'>78.9%</span>、提名全部董事（第一階段查過控制權，讀過委託書）。錢花在現金買 Entro（以色列資安公司）<span class='num'>1.226 億美元</span>，沒買回、沒發股利。</li>
+<li><strong class='leadin'>Okta：</strong>共同創辦人 McKinnon 現任執行長兼董事長，另一位共同創辦人 Kerrest 是董事會副主席。Okta 有雙重股權（上市前股東的 B 股一股十票），董事、高管和相關人合計握 <span class='num'>32%</span> 投票權，所有 B 股股東加起來接近一半；年報說這種控制到 2027 年 4 月 12 日上市滿十年為止。錢花在買回：前九個月買回 <span class='num'>4.26 億美元</span>，額度還剩 <span class='num'>4.95 億</span>；2026 年 8 月另花 <span class='num'>1.37 億美元</span>現金買 Permiso（偵測身分攻擊的公司）。</li>
+<li><strong class='leadin'>Palo Alto：</strong>執行長 Arora 2018 年 6 月起當執行長兼董事長，約 8 年半；創辦人 Nir Zuk 2025 年 8 月退休。錢大多花在併購：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>CyberArk（高權限帳號公司）：</strong>總價 <span class='num'>211 億美元</span>（現金加股票），2026 年 2 月 11 日完成</li>
+<li><strong class='leadin'>Chronosphere（系統監控公司）：</strong>總價 <span class='num'>30 億美元</span>，2026 年 1 月 29 日完成</li>
+<li><strong class='leadin'>Applied Compute：</strong><span class='num'>45 億美元</span>股票，2026 年 11 月 18 日宣布，還沒完成</li>
+</ul>
+<li><strong class='leadin'>Palo Alto 的買回：</strong>第一季沒買回，額度剩 <span class='num'>10 億美元</span>，期限延到 2027 年底。</li>
+<li><strong class='leadin'>判決：</strong>對 Okta 輸，Okta 創辦人在、沒有單一大股東、還把錢還給股東；對 Palo Alto 平手，SailPoint 贏在創辦人坐鎮、只做一件事，Palo Alto 贏在沒有單一大股東。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>控制權握在私募基金手上，是三家裡 SailPoint 獨有的問題。</div></div>
+<p class='lead-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏的第一點，治理產品比較深：</strong>用戶評分網站上 SailPoint 4.7 顆星，Okta（登入大廠）4.4 顆星。</li>
+<li><strong class='leadin'>贏的第二點，長得比較快：</strong>營收年增 <span class='num'>16.5%</span>，Okta <span class='num'>12.4%</span>；淨留存率（老客戶一年後付的錢比例）<span class='num'>113%</span>，也比 Okta 高。</li>
+<li><strong class='leadin'>輸的第一點，最不賺錢：</strong>調整後營業利益率（扣掉不花現金費用）SailPoint <span class='num'>18.9%</span>，Okta <span class='num'>26.7%</span>，Palo Alto（資安大平台）<span class='num'>30.7%</span>。</li>
+<li><strong class='leadin'>輸的第二點，口袋和通路最小：</strong>研發金額只有 Palo Alto 全公司的十二分之一，也沒有現成的大客戶群可以一起推銷。</li>
+<li><strong class='leadin'>總分：</strong>對 Okta 三勝零平三輸，對 Palo Alto 零勝三平三輸。總評：SailPoint 像最專業的門禁管理處，技術和成長站得住；但兩家大保全公司都開始兼做門禁管理，它得靠做得更深一直領先。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong>企業軟體不太靠這個；SailPoint 的一千兩百多個連接器是自己寫的，不是別人搶著來接，所以不算。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>SailPoint：</strong>前面六題沒有這類證據</li>
+<li><strong class='leadin'>Okta 中：</strong>7,000 多個現成整合，軟體廠商願意接 Okta 是因為很多企業在用（公司說法，所以只給中）</li>
+<li><strong class='leadin'>Palo Alto：</strong>前面六題沒有這類證據</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>SailPoint 強：</strong>三年合約不能取消、淨留存率 <span class='num'>113%</span>；平台接了一千兩百多種系統，換供應商等於全部重接</li>
+<li><strong class='leadin'>Okta 中：</strong>淨留存率 <span class='num'>109%</span>；它說正在換掉別家的機房舊系統（沒點名），代表舊治理系統搬得動，這對 SailPoint 的機房版客戶也是提醒</li>
+<li><strong class='leadin'>Palo Alto 強：</strong>打包買多樣產品的客戶淨留存率超過 <span class='num'>120%</span>（全公司），ETR（科技支出調查公司）調查也說客戶不容易換掉</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>SailPoint 弱：</strong>三家營收和研發都最小，研發一季 <span class='num'>6,574 萬美元</span></li>
+<li><strong class='leadin'>Okta 中：</strong>2026 財年營收 <span class='num'>29.19 億美元</span>，研發是 SailPoint 的 <span class='num'>2.6 倍</span></li>
+<li><strong class='leadin'>Palo Alto 強：</strong>2026 財年營收 <span class='num'>114.80 億美元</span>，研發是 SailPoint 的 <span class='num'>12.1 倍</span></li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>SailPoint 強：</strong>治理類評論 890 則、4.7 顆星；《財星》500 大公司有 <span class='num'>53%</span> 是它的客戶（第一階段）</li>
+<li><strong class='leadin'>Okta 中：</strong>登入品牌強，治理評分 4.4 顆星、評論 37 則，還在建立</li>
+<li><strong class='leadin'>Palo Alto 中：</strong>資安品牌強，但治理這段是買來的 Zilla（權限治理新創），前面六題沒有治理評分證據</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住的：</strong>成長和轉換成本。SailPoint 營收長得比 Okta（登入大廠）快，一年合約金額年增 <span class='num'>25%</span>，客戶黏，估值倍數（股價是營收或獲利的幾倍）不該比 Okta 低太多。</li>
+<li><strong class='leadin'>該打折的：</strong>賺錢能力和規模。調整後營業利益率三家最低、研發資源最少，倍數不該接近 Palo Alto（資安大平台）。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>第一階段只寫到兩家管 AI 代理的產品比較早推出；這一階段多看到兩個「打包搶治理」的動作，Okta 執行長公開說要當治理最大，Palo Alto 一季有一百多家老客戶第一次加買它的身分產品。這讓第四階段要算的合理價中間值（中樞）不該往上調。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li>約 2027 年 2 月 16 日（估計）Palo Alto 2027 財年第二季財報：Idira（它的身分部門）成長率有沒有超過 SailPoint 的 ARR（一年合約金額）成長，Applied Compute（AI 模型公司）有沒有完成</li>
+<li><strong class='leadin'>約 2027 年 3 月 3 日（估計）Okta 2027 財年第四季財報：</strong>有沒有公布治理營收或客戶數、淨留存率能不能再往上</li>
+<li>約 2027 年 3 月 17 日（估計）SailPoint 2027 財年第四季財報：淨留存率和雲端 ARR 成長有沒有被兩家拉下來</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的理由：</strong>在權限治理這一段，SailPoint 的用戶評分最高、營收年增 <span class='num'>16.5%</span> 比 Okta（登入大廠）快，一年合約金額年增 <span class='num'>25%</span>；淨留存率（老客戶一年後付的錢比例）<span class='num'>113%</span> 也比 Okta 高。三家之間沒有官司，SailPoint 和 Palo Alto（資安大平台）還是整合夥伴，大企業常常 Okta 管登入、SailPoint 管治理一起用。</p>
+<p class='body-para'><strong class='leadin'>看空的理由：</strong>兩家都在把治理變成套裝裡的一個功能。Okta 執行長說兩年內要當治理最大；Palo Alto 全公司研發是 SailPoint 的 <span class='num'>12 倍</span>，一季就有一百多家老客戶第一次加買它的身分產品。SailPoint 調整後營業利益率 <span class='num'>18.9%</span> 三家最低，控制權又在私募基金手上。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧：</strong>大企業會不會為了省事，改買「登入加治理」或「資安加治理」的套裝，不再單獨買最深的治理軟體。第一個答案在 2027 年 2 月到 3 月三家的財報：看 SailPoint 淨留存率守不守得住 <span class='num'>113%</span>，Idira（Palo Alto 的身分部門）和 Okta 的成長有沒有加速。</p>
+<p class='body-para'>想看 SailPoint 最新一季財報的細節，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、AI 一季多 5,000 萬，總合約…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、營收多 16.5%，為什麼自由現金流…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、控股基金開始賣，公司又在談收購，股東…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>SAIL 快速看懂　第3階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：SAIL_快速看懂_第3階段_2026-12-19.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-19，股價用 2026-12-18 收盤）</li><li>財年對照：SailPoint（替大企業管員工和程式帳號權限的軟體公司）財年是 2 月到隔年 1 月。這次看 2027 財年第三季（2026 年 8 月到 10 月）；下一季是 2027 財年第四季（2026 年 11 月到 2027 年 1 月）；2028 財年是 2027 年 2 月到 2028 年 1 月。</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>這季成績中上，但沒有改變前兩階段的看法：</strong>合約長得穩、利潤偏低、控股股東想賣股。好消息是雲端合約一年多 <span class='num'>37%</span>，AI 新產品一季多了約 <span class='num'>5,000 萬美元</span>年度合約。壞消息有三個。第一，總合約成長還是卡在 <span class='num'>25%</span>。第二，營收多 <span class='num'>16.5%</span>，自由現金流（營業收進的現金扣掉投資支出）反而少 <span class='num'>4.6%</span>。第三，控股的私募基金財報當晚賣了 <span class='num'>6.36 億美元</span>股票，公司說之後可能還會賣。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>AI 新產品一季多賣了約 <span class='num'>5,000 萬美元</span>年度合約，為什麼股價漲一天、隔天就吐掉八成多？媒體給的理由是利潤率和老客戶加購這兩個數字變差、財測沒驚喜；我的讀法是，市場等的「總合約成長變快」這季也沒出現，所以算是好壞參半的一季。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>財報日：</strong>2026 年 12 月 8 日美東開盤前公布 2027 財年第三季。</li>
+<li><strong class='leadin'>當天：</strong>收 <span class='num'>26.19 美元</span>，漲 <span class='num'>11.1%</span>。同一天大盤（標普 500 指數）只漲 <span class='num'>0.5%</span>，資安類股指數（一籃子資安公司股票，SailPoint 屬於資安業）漲 <span class='num'>4.6%</span>，那天整個資安股都在漲。</li>
+<li><strong class='leadin'>隔天：</strong>12 月 9 日跌 <span class='num'>8.6%</span>，大盤持平，資安類股指數跌 <span class='num'>2.6%</span>。媒體說是財報後獲利了結：利潤率比去年低、淨留存率（老客戶今年付的錢是去年的幾 %）小幅下降、財測只和預期差不多。</li>
+<li><strong class='leadin'>賣股和下跌：</strong>前一晚控股基金大量賣股（第 3 題），時間對得上；但查了四篇解釋當天下跌的報導，都沒把下跌歸給賣股。</li>
+<li><strong class='leadin'>到 12 月 18 日：</strong>從財報前一天的 <span class='num'>23.57 美元</span>算起，漲了 <span class='num'>16.2%</span>。</li>
+<li><strong class='leadin'>同期對照：</strong>大盤漲 <span class='num'>1.1%</span>，資安類股指數漲 <span class='num'>8.1%</span>。這段期間公司沒發新聞稿；12 月 13 日有以色列媒體報導公司在談收購（第 3 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、AI 一季多 5,000 萬，總合約成長為什麼還卡在 25%？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>AI 新產品賣得比公司預期快，但總合約一年成長率連三季都在 <span class='num'>25.6%</span> 到 <span class='num'>25.8%</span>，沒有變快。第四季財測照中間值算，總合約成長會降到 <span class='num'>24.8%</span>，第四季新增合約只比去年同季多 <span class='num'>13%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先懂三個詞：</strong>ARR（一年合約金額）是所有客戶一年要付的訂閱錢加總，下面說的「總合約」就是它；「新增合約」是這一季 ARR 比上一季多出來的部分；「機房版」是裝在客戶自己機房的版本，「雲端版」是 SailPoint 代管的版本。</li>
+<li><strong class='leadin'>AI 產品是什麼：</strong>管「程式帳號」的新功能。程式帳號是伺服器、程式和 AI 助理用來登入公司系統的帳號，數量比員工帳號多很多。</li>
+<li><strong class='leadin'>AI 合約怎麼算：</strong>公司說第三季 AI 產品的年度合約多了約 <span class='num'>5,000 萬美元</span>，累計超過 <span class='num'>1.2 億</span>，提前達成財年底（2027 年 1 月）<span class='num'>1 億</span>的目標。但公司把整套升級版套裝（員工帳號和程式帳號一起管）全部算進 AI 合約。老客戶升級時，原本就在付的錢算進去多少，公司沒拆。</li>
+<li><strong class='leadin'>升級加價：</strong>公司說同樣功能升級後，價格高約三成；公司目標 2029 財年 AI 合約至少 <span class='num'>8 億</span>。</li>
+<li><strong class='leadin'>總合約成長沒變快：</strong>第三季 ARR <span class='num'>12.99 億美元</span>。今年前三季一年成長率 <span class='num'>25.8%</span>、<span class='num'>25.6%</span>、<span class='num'>25.7%</span>，幾乎一樣。這季新增合約 <span class='num'>7,350 萬美元</span>，比去年同季多 <span class='num'>26.7%</span>。</li>
+<li><strong class='leadin'>匯率算法改了：</strong>公司 12 月起改用簽約當天的匯率換算海外合約，不再每季照季底匯率重算；上面的數字都用新算法，第三季新舊只差 30 萬。</li>
+<li><strong class='leadin'>雲端變快，一部分是機房客戶搬過去：</strong>雲端合約一年多 <span class='num'>37%</span>。這季新增合約 7,350 萬裡，雲端占 7,250 萬（<span class='num'>98.6%</span>），機房版和其他合約只多約 100 萬。公司說，客戶從機房搬上雲，貢獻雲端成長約 <span class='num'>5 個百分點</span>。</li>
+<li><strong class='leadin'>法說會上，三件事沒答清楚：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>閃避：</strong>一位分析師問「最近三季合約成長都在 <span class='num'>25%</span>，拿掉 AI 甚至在變慢，AI 什麼時候讓總成長變快？」執行長先反駁說雲端已經變快。</li>
+<li><strong class='leadin'>同一題：</strong>執行長接著說客戶買的是整套、不該拆開看，沒回答 2028 財年會不會變快。另一位分析師追問明年，財務長也只說 AI 會是主要引擎，沒給數字。</li>
+<li><strong class='leadin'>沒答：</strong>有分析師問為什麼總客戶數沒變多，回答的總裁只講客戶很急、商機很多，沒提客戶數。總客戶 3,335 家，一季只多 25 家，一年多 <span class='num'>5.2%</span>。</li>
+<li><strong class='leadin'>說法對不上：</strong>財務長說 AI 是「淨留存率一年來上升」的最大原因，但季報寫淨留存率從一年前的 <span class='num'>114%</span> 降到 <span class='num'>113%</span>。</li>
+</ul>
+<li><strong class='leadin'>第四季財測：</strong>全年 ARR 財測中間值 <span class='num'>13.9 億美元</span>，比去年多 <span class='num'>24.8%</span>，比第三季的 <span class='num'>25.7%</span> 慢一點。</li>
+<li><strong class='leadin'>倒算第四季新增合約：</strong>照財測中間值約 9,080 萬，比去年同季多 <span class='num'>13.4%</span>；照財測下限只多 <span class='num'>7.1%</span>，上限多 <span class='num'>19.6%</span>。</li>
+<li><strong class='leadin'>照過去超標推：</strong>公司過去 5 季 ARR 實際數平均比財測中間值高 826 萬。照這個幅度，第四季新增合約會比去年同季多 <span class='num'>23.7%</span>，總合約一年成長 <span class='num'>25.5%</span>，大致守住 <span class='num'>25%</span>。但去年第四季只比財測高 280 萬，照去年推，新增合約只多 <span class='num'>16.9%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、營收多 16.5%，為什麼自由現金流反而少了？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>營收多賺的錢沒有變成更多現金，營業收進的現金和去年同季差不多，多出來的被預付佣金和業務人員薪水用掉；買設備和開發軟體的支出又多了 247 萬，自由現金流因此少 <span class='num'>4.6%</span>。股票獎勵不花現金，但它是實際的成本，把它也扣掉，今年前三季的自由現金流是負 <span class='num'>9,046 萬美元</span>。調整後利潤率比公司預告好，但比去年差。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>利潤率：</strong>調整後營業利益率（本業利潤 ÷ 營收；利潤先加回股票獎勵，和買公司後每年攤提的費用）<span class='num'>18.9%</span>，去年同季 <span class='num'>19.8%</span>。公司 9 月預告是 <span class='num'>17.4%</span> 到 <span class='num'>17.9%</span>，所以比預告好、比去年差。</li>
+<li><strong class='leadin'>差在業務行銷：</strong>調整後業務行銷費占營收 <span class='num'>37.6%</span>，去年 <span class='num'>36.5%</span>。季報說主要是業務人員變多，用來打進新產業和新地區。</li>
+<li><strong class='leadin'>自由現金流：</strong>營業收進的現金，扣掉買設備和自己開發軟體的支出，這季 <span class='num'>4,680 萬美元</span>，比去年同季 4,905 萬少 <span class='num'>4.6%</span>。</li>
+<li><strong class='leadin'>拆開看：</strong>營業收進的現金 5,380 萬，只比去年同季多 22 萬；買設備和開發軟體的支出 700 萬，比去年多 247 萬。</li>
+<li><strong class='leadin'>最大一筆是預付佣金：</strong>業務簽約時公司先付的佣金，這季付出 5,483 萬，去年同季只有 1,911 萬，多付了約 3,572 萬。</li>
+<li><strong class='leadin'>為什麼營業現金沒變少：</strong>其他項目補回來，例如這季該付、還沒付出去的費用多了 3,794 萬，這筆錢之後還是要付。</li>
+<li><strong class='leadin'>預付佣金累積：</strong>這筆錢會在合約期間慢慢攤成費用。帳上累積的預付佣金，從今年 1 月底 <span class='num'>1.66 億</span>漲到 <span class='num'>2.40 億</span>，多了 <span class='num'>44.7%</span>。</li>
+<li><strong class='leadin'>股票獎勵：</strong>這季 <span class='num'>6,976 萬美元</span>，占營收 <span class='num'>21.2%</span>，比去年同季多 <span class='num'>42.3%</span>。</li>
+<li><strong class='leadin'>全年預估：</strong>公司說 2027 財年股票獎勵會占營收 <span class='num'>20%</span> 到 <span class='num'>22%</span>。把它當成本扣掉，這季自由現金流是負 2,296 萬。</li>
+<li><strong class='leadin'>第四季利潤率要跳：</strong>財測的調整後營業利益率 <span class='num'>23.2%</span> 到 <span class='num'>23.7%</span>，比第三季高 4 到 <span class='num'>5 個百分點</span>。</li>
+<li><strong class='leadin'>比去年也高：</strong>去年同季是 <span class='num'>20.6%</span>。</li>
+<li><strong class='leadin'>跳的原因：</strong>公司估第四季有約 5,000 萬「簽約當下就入帳」的營收，主要來自機房版的三年期授權；公司說這類營收的增減，大部分會直接反映在調整後利潤。</li>
+<li><strong class='leadin'>搬雲會壓低第四季營收和利潤：</strong>公司說，客戶每把 <span class='num'>500 萬美元</span>年度合約從機房版改簽雲端版，當季營收就少約 1,000 萬，大部分直接少在調整後利潤。原因是機房版授權簽約當下就先認列一大筆，雲端版要照月份慢慢認列。</li>
+<li><strong class='leadin'>該問沒人問：</strong>利潤率比去年低、預付佣金跳升，整場法說會沒有分析師問。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、控股基金開始賣，公司又在談收購，股東要注意什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>控股的私募基金 Thoma Bravo 財報當晚賣了 <span class='num'>6.36 億美元</span>股票，公司說之後可能還會賣，時間和規模不知道。另有媒體報導公司在談 <span class='num'>3.5 億</span>到 <span class='num'>4 億美元</span>的收購，公司沒證實。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賣了多少：</strong>Thoma Bravo（私募基金，賣之前持股約八成三）12 月 8 日用每股 <span class='num'>24.49 美元</span>賣 <span class='num'>2,599 萬股</span>，比當天收盤低 <span class='num'>6.5%</span>。</li>
+<li><strong class='leadin'>賣完還有多少：</strong>持股 <span class='num'>78.9%</span>，約 <span class='num'>4.54 億</span>股。</li>
+<li><strong class='leadin'>怎麼賣的：</strong>這是沒向證管會登記的大宗交易，合法、常見；公司說是銀行主動來問，買方和後續怎麼轉賣沒有公開。</li>
+<li><strong class='leadin'>公司怎麼說：</strong>隔天在一場券商研討會上，公司說這是基金看銀行主動來問、順勢賣的。又說「我們相信之後可能還會有更多」，時間和規模不知道。法說會在賣股前開，沒人問到。</li>
+<li><strong class='leadin'>其他內部人：</strong>過去六個月沒有人在市場上買進。除了 Thoma Bravo，主管賣股都是事先排好時間的計畫，或是拿到股票獎勵後賣一部分來繳稅，不算訊號。</li>
+<li><strong class='leadin'>收購傳聞：</strong>以色列財經媒體 12 月 13 日報導，SailPoint 在談收購 Akeyless（以色列新創，替程式保管密碼和登入用的密鑰），價格約 <span class='num'>3.5 億</span>到 <span class='num'>4 億美元</span>。兩家公司都沒證實。</li>
+<li><strong class='leadin'>錢夠不夠：</strong>公司 10 月底現金 <span class='num'>3.68 億美元</span>，加上沒動用的 <span class='num'>2.5 億</span>信用額度，共約 <span class='num'>6.18 億</span>。全用現金付，最少也要用掉現有現金的 <span class='num'>95%</span>。</li>
+<li><strong class='leadin'>之前買過類似的：</strong>今年 6 月才花 <span class='num'>1.226 億</span>買了 Entro（以色列新創，幫企業找出所有程式帳號）；法說會上執行長說，會繼續買小型技術公司來補產品。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母（第四階段估值用的營收、獲利）：</strong>2027 財年營收財測 <span class='num'>12.68 億</span>到 <span class='num'>12.72 億美元</span>，分析師平均預估（共識）<span class='num'>12.7 億</span>（12 月 18 日），兩者一樣。</li>
+<li><strong class='leadin'>2028 財年共識：</strong>營收財報後 <span class='num'>15.2 億</span>、財報前 <span class='num'>15.1 億</span>；每股盈餘財報後 0.41、財報前 <span class='num'>0.40 美元</span>（附錄第 4 題）。</li>
+<li><strong class='leadin'>合理價中間值往便宜調的理由：</strong>總合約成長沒變快，第四季財測照中間值算新增合約只多 <span class='num'>13%</span>（第 1 題）；扣掉股票獎勵後的自由現金流是負的（第 2 題）。</li>
+<li><strong class='leadin'>風險變大：</strong>控股基金開始賣，公司說還可能再賣（第 3 題）。</li>
+<li><strong class='leadin'>現金和股數：</strong>10 月底現金 <span class='num'>3.68 億</span>、沒有借款。流通股 <span class='num'>5.753 億</span>股（2026 年 12 月 4 日），一年多 <span class='num'>2.4%</span>，每股分到的獲利會被稀釋。若全用現金買 Akeyless，現金幾乎用光（第 3 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <p class='lead-para'>約 2027 年 3 月 17 日（估計，公司還沒公告）公布 2027 財年第四季：</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>ARR：</strong>低於 <span class='num'>13.85 億美元</span>，就是沒達財測下限；照過去 5 季平均超標，要到 <span class='num'>13.98 億</span>以上才算延續。</li>
+<li><strong class='leadin'>第四季新增合約：</strong>用第四季 ARR 減第三季的 <span class='num'>12.992 億</span>。少於 9,080 萬就是低於財測中間值；少於 8,010 萬就是比去年同季還少。</li>
+<li><strong class='leadin'>調整後營業利益：</strong>低於 <span class='num'>8,210 萬美元</span>，就是沒達財測下限。</li>
+<li><strong class='leadin'>2028 財年 ARR 財測：</strong>公司在 2026 年 6 月投資人日訂了 2029 財年 ARR 至少 <span class='num'>21 億</span>的目標，從 <span class='num'>13.9 億</span>算起每年要長 <span class='num'>22.9%</span>；財測低於這個速度，就是跟不上自己的目標。</li>
+<li><strong class='leadin'>自由現金流：</strong>公司說全年約 <span class='num'>1.75 億</span>，這已經扣掉要付的 2,500 萬稅款；第四季要做到 5,827 萬，低於這個就是沒達公司說法。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>股價漲一天、隔天吐掉八成多。這季證明 AI 賣得動，卻沒證明總成長會變快。到 12 月 18 日股價又漲到 <span class='num'>27.39 美元</span>，漲幅是資安類股的兩倍，公司這段沒發新聞稿。</p>
+<p class='body-para'><strong class='leadin'>看多的人會說：</strong>AI 合約提前一季達標，升級後價格高約三成，總成長變快只是時間問題。</p>
+<p class='body-para'><strong class='leadin'>看空的人會說：</strong>AI 合約裡多少是老客戶原本就在付的錢，公司沒拆；現金被佣金吃掉，股票獎勵又占營收兩成；控股基金手上還有 <span class='num'>4.54 億</span>股，公司說還可能再賣。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧是：</strong>AI 合約是「新增的錢」，還是「老客戶換成貴一點的套裝」。第四季財報先看新增合約有沒有超過財測中間值 9,080 萬；再看公司肯不肯拆出 AI 合約裡新客戶的錢有多少。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、真正的分歧：SailPoint 該和…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>SAIL 快速看懂　第4階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：SAIL_快速看懂_第4階段_2026-12-19.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-19，股價用 2026-12-18 收盤）</li><li>財年對照：SailPoint 財年是 2 月到隔年 1 月，最新一季是 2027 財年第三季（2026 年 8 月到 10 月）；Okta 財年同樣是 2 月到隔年 1 月，不差月；Palo Alto Networks 財年是 8 月到隔年 7 月，最新一季同樣是 2026 年 8 月到 10 月。</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>SailPoint 現在 <span class='num'>27.39 美元</span>，在「合理偏貴」：</strong>比中樞 <span class='num'>25.34 美元</span>貴 <span class='num'>8%</span>，比過熱線 <span class='num'>30.00 美元</span>低 <span class='num'>9%</span>，便宜線是 <span class='num'>21.43 美元</span>。推高價格的是營收一年預估長兩成，是 Okta 的將近兩倍；壓低價格的是利潤率比 Okta 低一截，把員工股票酬勞算成成本還在虧。財報後股價漲 <span class='num'>16%</span>，明年營收預估只多 <span class='num'>0.7%</span>，變貴主要是股價漲。三區的前提：公司 2025 年才再上市，自己的估值歷史太短，中樞改用分析師目標價推。這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>股價一年從 <span class='num'>10 美元</span>漲到 <span class='num'>27 美元</span>，現在和 Okta 幾乎一樣貴，可是同樣的營收，Okta 留下的利潤多得多。現在買 SailPoint（幫企業管每個員工能進哪些系統的軟體公司），到底在賭什麼？</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>股價：</strong>2026 年 12 月 18 日收盤 <span class='num'>27.39 美元</span>，市值約 <span class='num'>157.58 億美元</span>。</li>
+<li><strong class='leadin'>離高點：</strong>比 52 週最高（2026 年 12 月 3 日盤中 <span class='num'>27.86 美元</span>）只低 <span class='num'>1.7%</span>。</li>
+<li><strong class='leadin'>最近兩週（12 月 4 日到 18 日）漲 <span class='num'>4.3%</span>，中間大起大落：</strong></li>
+<ul class='sub-list'>
+<li>12 月 7 日跌 <span class='num'>10.3%</span>（資安股回吐）、8 日漲 <span class='num'>11.1%</span>、9 日跌 <span class='num'>8.6%</span>（財報當天漲、隔天獲利了結）。</li>
+<li><strong class='leadin'>12 月 11 日漲 <span class='num'>5.3%</span>：</strong>公司沒發新聞，報導歸給財報後多家券商調高目標價。</li>
+<li><strong class='leadin'>12 月 17 日漲 <span class='num'>7.6%</span>：</strong>大盤同一天漲 <span class='num'>3.2%</span>，公司沒新聞。</li>
+<li><strong class='leadin'>12 月 18 日漲 <span class='num'>6.7%</span>：</strong>資安類股基金同一天漲 <span class='num'>4.3%</span>，公司沒新聞；同一週放空部位少了 <span class='num'>25%</span>，空頭回補也推了一把，這是我的推論。</li>
+</ul>
+<li><strong class='leadin'>落點：</strong>現價在合理偏貴區。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>27.39 美元</span>在合理偏貴區。它比中樞 <span class='num'>25.34 美元</span>貴 <span class='num'>8.1%</span>，比過熱線 <span class='num'>30.00 美元</span>低 <span class='num'>8.7%</span>。比便宜線 <span class='num'>21.43 美元</span>高 <span class='num'>27.8%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>21.43 美元</span>（低於 <span class='num'>8.23 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong>21.43 到不到 <span class='num'>25.34 美元</span></li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>25.34 美元</span>（<span class='num'>9.77 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong>25.34 到不到 <span class='num'>30.00 美元</span></li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>30.00 美元</span>以上（<span class='num'>11.62 倍</span>以上）</li>
+<li><strong class='leadin'>用哪把尺：</strong>企業價值營收比。企業價值是買下整家公司、扣掉帳上現金後要付的錢；營收比是它等於未來一年營收的幾倍。公司帳面還在虧，所以用營收。</li>
+<li><strong class='leadin'>現價幾倍：</strong>未來四季（2026 年 11 月到 2027 年 10 月）營收預估 <span class='num'>14.54 億美元</span>，現價是 <span class='num'>10.59 倍</span>。前兩季是分析師平均預估，後兩季用 2028 財年全年預估拆。公司財年到 1 月底結束，2028 財年是 2027 年 2 月到 2028 年 1 月，下面說的「明年」都指這一年。</li>
+<li><strong class='leadin'>自己的歷史：</strong>公司 2025 年 2 月才再次上市，年底倍數只有一個，2026 年 1 月底 <span class='num'>6.68 倍</span>。那時軟體股正因為「AI 會取代軟體」的擔心大跌。</li>
+<li><strong class='leadin'>中樞怎麼來：</strong>分析師目標價中位數 <span class='num'>30 美元</span>，除以一年後的四季營收預估是 <span class='num'>9.77 倍</span>；把這個倍數套到今天的四季營收，就是中樞 <span class='num'>25.34 美元</span>。</li>
+<li><strong class='leadin'>中樞為什麼不更高：</strong>比 1 月底高，因為未來一年營收成長比今年快。不往 Okta 的倍數靠，是因為利潤差一截（第 2 題）。利潤差這件事已經反映在選較低的倍數上，不再重複打折。取這個倍數是我的判斷。</li>
+<li><strong class='leadin'>便宜線：</strong>倍數取 1 月底的 <span class='num'>6.68 倍</span>和中樞 <span class='num'>9.77 倍</span>的正中間，倍數比中樞低 <span class='num'>15.8%</span>。</li>
+<li><strong class='leadin'>過熱線：</strong>今天就付 <span class='num'>30 美元</span>，等於假設接下來一年營收照預估長，市場還願意給和今天差不多高的倍數，中間不能出差錯。倍數比中樞高 <span class='num'>18.9%</span>。</li>
+<li><strong class='leadin'>財報前後：</strong>財報前一天收盤 <span class='num'>23.57 美元</span>，到現在漲了 <span class='num'>16.2%</span>，明年營收預估只多 <span class='num'>0.7%</span>，倍數變高主要是股價漲。</li>
+<li><strong class='leadin'>算進員工股票酬勞：</strong>公司發給員工的股票約占營收兩成多。把它當成本扣掉，明年每股大約虧 <span class='num'>0.02 美元</span>，本益比算不出來。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、真正的分歧：SailPoint 該和 Okta 一樣貴嗎？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價幾乎等於給它 Okta 的 <span class='num'>10.51 倍</span>，換算約 <span class='num'>27.21 美元</span>。三區的前提是：利潤差的扣分比成長快的加分大一點；如果你認為兩者剛好抵銷，合理價就接近現價。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Okta 的價錢：</strong>Okta（身分登入大廠）是 <span class='num'>10.51 倍</span>。它的營收一年預估長 <span class='num'>10.95%</span>，每 <span class='num'>1%</span> 成長付 <span class='num'>0.96 倍</span>。</li>
+<li><strong class='leadin'>SailPoint 的價錢：</strong>營收一年預估長 <span class='num'>19.94%</span>，每 <span class='num'>1%</span> 成長只付 <span class='num'>0.53 倍</span>，單看成長很便宜。如果每 <span class='num'>1%</span> 成長也付 <span class='num'>0.96 倍</span>，股價會是 <span class='num'>49 美元</span>，只當上限參考。</li>
+<li><strong class='leadin'>但利潤差一截：</strong>不把員工股票酬勞和收購攤提算成成本時，本業利潤率 SailPoint <span class='num'>18.9%</span>、Okta <span class='num'>26.7%</span>。</li>
+<li><strong class='leadin'>現金也差一截：</strong>同樣花一筆錢買下整家公司，照今年度（2027 財年）的現金預估，Okta 每年生出的現金是 SailPoint 的 <span class='num'>2.2 倍</span>。</li>
+<li><strong class='leadin'>Palo Alto 只當對照：</strong>Palo Alto Networks（資安大平台）的成長含買下 CyberArk（管高權限帳號的公司）的部分，不拿來推價格。</li>
+<li><strong class='leadin'>成長最快的業務：</strong>雲端訂閱的一年合約金額年增 <span class='num'>37%</span>，這塊對手也是 Okta 和 Palo Alto。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>最好情境只多 <span class='num'>6%</span>，最傷情境要跌 <span class='num'>35%</span>，上下很不對稱。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推一：</strong>照中樞 <span class='num'>9.77 倍</span>，今天的未來四季營收得有 <span class='num'>15.75 億美元</span>，現價才合理，比預估多 <span class='num'>8.3%</span>。</li>
+<li><strong class='leadin'>倒推二：</strong>一年後營收照預估長到 <span class='num'>17.29 億</span>，市場只要給 <span class='num'>8.91 倍</span>以上，現價就站得住；前提是成長照預估走。</li>
+<li><strong class='leadin'>反推成長：</strong>自由現金流是公司付完開銷和設備錢後真正剩下的現金。把未來每年的現金換算成今天的價值（假設每年折 <span class='num'>10%</span>、十年後每年長 <span class='num'>3%</span>），現價要它未來十年每年長 <span class='num'>28%</span>，是激進的假設。把員工股票酬勞算成成本，起點是負的，算不出來。</li>
+<li><strong class='leadin'>目標價：</strong>中位數 <span class='num'>30 美元</span>除以一年後四季營收預估是 <span class='num'>9.77 倍</span>。這等於假設營收再長兩成，市場給的倍數從 <span class='num'>10.59 倍</span>降到 <span class='num'>9.77 倍</span>。</li>
+<li><strong class='leadin'>最傷情境：</strong>2027 年 3 月公司給的明年營收財測中間值低於 <span class='num'>14.70 億美元</span>（分析師現在估 <span class='num'>15.2 億</span>）。這代表成長掉到約 <span class='num'>16%</span>，倍數退回 1 月底，股價約 <span class='num'>18 美元</span>，跌 <span class='num'>35%</span>。</li>
+<li><strong class='leadin'>最好情境：</strong>明年營收財測中間值 <span class='num'>15.60 億美元</span>以上，約等於成長 <span class='num'>23%</span>。倍數維持在 Okta 現在的 <span class='num'>10.51 倍</span>左右，靠營收基數變大，股價約 <span class='num'>29 美元</span>，漲 <span class='num'>6%</span>。這是財測一公布就反映的價位，所以比一年後的目標價 <span class='num'>30 美元</span>低。</li>
+<li><strong class='leadin'>三個幅度：</strong>到中樞 −<span class='num'>7.5%</span>、最好情境 <span class='num'>+6.4%</span>、最傷情境 −<span class='num'>35.3%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>約 2027 年 2 月 16 日（估計）Palo Alto 財報：</strong>它買 CyberArk 得來的身分業務若長得比 SailPoint 快，搶客戶壓力就變大。</li>
+<li><strong class='leadin'>約 2027 年 3 月 3 日（估計）Okta 財報：</strong>Okta 如果變便宜，「該和 Okta 一樣貴」的理由變弱，現價會顯得更貴。</li>
+<li><strong class='leadin'>約 2027 年 3 月 17 日（估計）SailPoint 財報和明年財測：</strong>營收財測中間值低於 <span class='num'>14.70 億美元</span>是最傷情境，<span class='num'>15.60 億美元</span>以上是最好情境。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>現在買 SailPoint，是在賭它值得和 Okta 一樣貴。看多的人說：營收成長是 Okta 的將近兩倍，每 <span class='num'>1%</span> 成長只付 Okta 的一半多，最好情境還有 <span class='num'>6%</span> 的空間。看空的人說：本業利潤率比 Okta 低 <span class='num'>7.8 個百分點</span>，把員工股票酬勞算成成本每股還在虧；財報後股價已漲 <span class='num'>16%</span>，控股的私募基金 Thoma Bravo 已開始賣股，公司說之後可能還會賣，最傷情境會跌 <span class='num'>35%</span>。能不能和 Okta 一樣貴，關鍵看明年營收成長守不守得住兩成。2027 年 3 月 17 日左右的明年財測，會給第一個答案。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>SAIL 快速看懂：追蹤清單（共 7 項）</h1>
+        <div class="source-chip">來源：SAIL_快速看懂追蹤清單_2026-12-19.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">專利上訴</span>
+              <h2>1. Topia 專利官司上訴</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-10-13 一審判 SailPoint 等被告勝訴，Topia 已上訴，聯邦巡迴上訴法院 11-19 立案。輸了才要賠，現在不用賠。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027-01-19 Topia 上訴理由書到期</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>身分治理產品在美國的銷售</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；二審改判且求償金額大才要重算</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">隱私官司</span>
+              <h2>2. Pham 網站追蹤隱私官司</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2025-07-18 在加州沙加緬度法院起訴，告官網追蹤訪客違反加州隱私法；之後的紀錄要付費才看得到，10-Q 也沒寫，最新進度查不到（2026-12-19）。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>10-K 或 10-Q 法律段提到時</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>官網行銷資料處理</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；金額通常小，有和解或判賠金額再看</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">大股東賣股</span>
+              <h2>3. Thoma Bravo 後續賣股</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>大股東 Thoma Bravo 持約 <span class='num'>78.9%</span>，2026-12-08 用沒登記的大宗交易賣 <span class='num'>2,599 萬股</span>、<span class='num'>6.36 億美元</span>；公司 12-09 在券商研討會說之後可能還會賣，時間和規模不知道；註冊權協議讓它可要求公司登記股票方便大量賣。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>Thoma Bravo 新的 Form 4 或公司登記賣股文件（S-3、424B）出現時</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>股數流通量、控制權（持股四成以上可提名全部董事）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">律師調查</span>
+              <h2>4. 律師事務所股東訴訟調查</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>至少四家律師事務所 2026 年 3、6、11 月宣布「調查」，到 12-17 沒找到正式提告。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>有人正式提起股東集體訴訟時</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>公司揭露與上市後股價</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；正式提告且求償大才要看</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">Okta搶單</span>
+              <h2>5. Okta 搶權限治理生意</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Okta 執行長 12-01 法說會說兩年內要當治理最大廠，治理產品是它新產品裡賣最好的，正在換掉大企業的舊系統。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027-03 Okta 第四季財報（日期是估計），看治理產品和換掉舊系統的說法</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>身分治理新客戶與續約</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；Okta 說開始從 SailPoint 手上搶客戶、或 SailPoint 老客戶加購變慢時要重算</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">PANW綁售</span>
+              <h2>6. Palo Alto 把 Idira 綁進大平台賣</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Palo Alto 買下 CyberArk 改名 Idira，最近一季營收 <span class='num'>3.53 億美元</span>、一百多家老客戶第一次加買；還要用 <span class='num'>45 億美元</span>股票買 Applied Compute。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027-02 Palo Alto 第二季財報（日期是估計），看 Idira 成長和綁售說法</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>大企業身分治理與高權限帳號的預算</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；Idira 開始打權限治理、搶 SailPoint 大客戶時要重算</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">併購傳聞</span>
+              <h2>7. Akeyless 收購洽談</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>以色列媒體 2026-12-13 報導 SailPoint 在談用約 <span class='num'>3.5 億</span>到 <span class='num'>4 億美元</span>買 Akeyless（替程式保管密碼和密鑰的以色列新創），兩家公司都沒證實；SailPoint 10 月底現金 <span class='num'>3.68 億</span>，另有 <span class='num'>2.5 億</span>信用額度沒動用。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>SailPoint 宣布收購（8-K、新聞稿）時，或 2027-03 第四季財報（日期是估計）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>現金、借款、可能發股付款；管程式帳號的產品線</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；確定收購並公布付款方式時，要重看現金、借款和股數</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>SAIL 快速看懂：待查疑問清單（共 3 題）</h1>
+        <div class="source-chip">來源：SAIL_快速看懂疑問_2026-12-19.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 3 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (3)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">甲 (3)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">乙 (0)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">丙 (0)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">已結 (0)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【甲】 <span class="count-chip">3 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text">1. 應收帳款年增率高於營收年增率，是帳單時間差還是收款變慢？<div class='qa-note'>數字：2026-10-31 應收帳款 268,542 千美元，2025-10-31 為 215,628 千美元（出處：SAIL_2026-12-09_10-Q.pdf p3；SEC XBRL AccountsReceivableNetCurrent，2025-12-10 申報的 10-Q）。自算：(268,542 − 215,628) ÷ 215,628 ＝ <span class='num'>24.54%</span>；同季營收年增 (328,554 − 281,942) ÷ 281,942 ＝ <span class='num'>16.53%</span>（出處：SAIL_2026-12-09_10-Q.pdf p4）。</div><div class='qa-note'>查清楚會改到什麼：自由現金流的品質判斷，連帶第四階段分母要不要打折。</div><div class='qa-note'>查到什麼算解決：2027 財年第四季（2026-11 到 2027-01）的應收帳款年增率回到和 ARR、未來 12 個月合約同步，或公司說明帳單時間；應收周轉天數沒變長。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text">2. 雲端主機最低採購承諾的實際用量追不追得上？<div class='qa-note'>數字：2026-02-01 起五年最低採購 107.0、127.0、147.0、162.0、<span class='num'>178.0 百萬美元</span>，合計 721.0（出處：SAIL_2026-12-09_10-Q.pdf p15）；第三季訂閱成本 87,349 千美元（出處：同檔 p4）。自算：107,000 ÷ (87,349 × 4) ＝ <span class='num'>30.62%</span>。扣掉非現金：訂閱成本裡股票酬勞 4,030 千美元（同檔 p19），取得無形資產攤提整個營收成本共 27,650 千美元（同檔 p40，沒拆訂閱與服務）。自算：107,000 ÷ ((87,349 − 4,030 − 27,650) × 4) ＝ <span class='num'>48.05%</span>，攤提若有一部分在服務成本，實際比例會低一點（Gemini 壓測 2026-12-19 提出）。</div><div class='qa-note'>查清楚會改到什麼：帳面與調整後訂閱毛利率，連帶第四階段的利潤率假設。</div><div class='qa-note'>查到什麼算解決：年報寫第一年有沒有不足額要補付、雲端毛利率有沒有被壓低。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text">4. 2028 財年股票報酬和股數會增加多少？<div class='qa-note'>數字：第三季股票報酬 70,727 千美元，占營收 <span class='num'>21.53%</span>（自算：70,727 ÷ 328,554；出處：SAIL_2026-12-09_10-Q.pdf p18、p4）；股票計畫每年 2 月 1 日自動加最多 <span class='num'>5%</span>，2026 年加 28,189,081 股（出處：同檔 p17、p18）。</div><div class='qa-note'>查清楚會改到什麼：第四階段每股數字的分母（稀釋後股數）。</div><div class='qa-note'>查到什麼算解決：2027-03 財報給的 2028 財年股數預測、2027-02-01 實際自動加的股數，和股票報酬占營收比例。</div></span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【乙】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【丙】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【已結】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">段落 1</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ SAIL（SailPoint）下單前反方壓力測試報告（Gemini 壓測版）</h1>
+          <div class="source-chip">來源：SAIL_反方壓力測試_2026-12-19(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）｜驗算聲明：已用程式重算，共 38 條，修正 0 處（原報告算式均無誤，本次調整為中樞倍數校準與口徑深化）。</div>
+        </div>
+        
+        
+            <article id="stress-sec-0" class="panel-card content-panel">
+              <h2>段落 1</h2>
+              <p class='lead-para'><strong class='leadin'>執行日期：</strong>2026-12-19</p>
+<p class='lead-para'><strong class='leadin'>基準股價：</strong><span class='num'>27.39 美元</span>（2026-12-18 收盤，與原報告同日無空窗期；距 52 週高點 <span class='num'>27.86 美元</span>僅差 <span class='num'>1.7%</span>，距 4 月低點 <span class='num'>10.30 美元</span>已狂漲 <span class='num'>170.5%</span>）</p>
+<p class='lead-para'><strong class='leadin'>最新財報：</strong>2027 財年第三季（2026 年 8 月至 10 月），2026-12-08 盤前公布</p>
+<p class='lead-para'><strong class='leadin'>操作態度：</strong>等正常回檔小試（不追高，等回檔進 20.50～<span class='num'>22.50 美元</span>再分批小試）</p>
+<h3 class='st-subhead'>【開頭總評】</h3>
+<p class='lead-para'><strong class='leadin'>先說公道話：</strong>Claude 原報告的架構與算式非常紮實，沒有犯下拿高成長畫大餅的毛病。它拒絕直接套用同業 Okta（企業登入與身分管理大廠）的「成長價」算出 <span class='num'>49 美元</span>，也誠實揭露把員工股票酬勞算進成本後，公司明年每股其實還在虧損，且自由現金流為負，最後把合理中樞壓在 <span class='num'>25.34 美元</span>（<span class='num'>9.77 倍</span>未來四季營收），比現價低 <span class='num'>7.5%</span>。</p>
+<p class='lead-para'><strong class='leadin'>但這份原報告有一個必須點破的「定錨偏差」：</strong>因為 SailPoint 2025 年 2 月才重新上市、缺乏三年歷史估值區間，原報告改拿「華爾街分析師目標價中位數 <span class='num'>30 美元</span>」與「Okta 現價 <span class='num'>10.51 倍</span>」來定錨。翻查同業後發現，Okta 今年股價已狂飆 <span class='num'>157%</span>，在營收成長僅 <span class='num'>11%</span> 下竟被推上 <span class='num'>10.51 倍</span>（連估值模型都亮起顯著高估紅燈），等於整個資安板塊在 2026 年底正處於 AI 代理題材的估值狂潮中。</p>
+<p class='lead-para'>把「板塊狂潮溢價」與私募大股東 Thoma Bravo（控股近八成的私募股權基金）手握 <span class='num'>124 億美元</span>待賣籌碼的折價算進來，壓測將合理中樞從 <span class='num'>9.77 倍</span>微調下修約 <span class='num'>10%</span>，校準至 <span class='num'>8.80 倍</span>（對應股價 <span class='num'>22.88 美元</span>，剛好貼近 12/7 財報前收盤價 <span class='num'>23.57 美元</span>，且低於大股東 12/8 大宗賣股價 <span class='num'>24.49 美元</span>）。</p>
+<p class='lead-para'><strong class='leadin'>賠率非常不對稱：</strong>現價 <span class='num'>27.39 美元</span>往上到過熱賣出下緣 <span class='num'>29.00 美元</span>只剩 <span class='num'>+5.9%</span>（到上緣 <span class='num'>31.50 美元</span>為 <span class='num'>+15.0%</span>），到壓測中樞 <span class='num'>22.88 美元</span>反而是 <span class='num'>-16.5%</span>；但只要成長稍不如預期或板塊降溫，中度反轉就會跌到 <span class='num'>19.02 美元</span>（<span class='num'>-30.5%</span>），標準循環修正更會跌到 <span class='num'>15.21 美元</span>（<span class='num'>-44.5%</span>）。因此操作態度定為「等正常回檔小試」，現價不追高。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>遠距試單提醒與下季開獎日（約 2027-03-17）雙向劇本：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>市場現在憑什麼給 <span class='num'>10.59 倍</span>：</strong>雲端訂閱合約（SaaS ARR）年增率加速到 <span class='num'>37%</span>、AI 代理身分合約單季暴增 <span class='num'>5,000 萬美元</span>突破 <span class='num'>1.2 億美元</span>，加上近兩週空頭回補與資安類股狂潮推升股價。</li>
+<li><strong class='leadin'>踏空風險先講明：</strong>如果 AI 身分安全真的讓資安股高倍數成為新常態，堅持等 <span class='num'>22.50 美元</span>以下確實可能踏空。</li>
+<li>開獎前不盲賭，2027 年 3 月中旬第四季財報與 2028 財年首度財測的雙向劇本：</li>
+</ul>
+</ul>
+<p class='lead-para'><strong class='leadin'>劇本 A（回檔撿便宜）：</strong>若財報前因 Thoma Bravo 再度宣告賣股或大盤震盪，股價拉回 20.50～<span class='num'>22.50 美元</span>區間，可先用目標倉位的 1/4～1/3 分批試單，嚴守早期紅線。</p>
+<p class='lead-para'><strong class='leadin'>劇本 B（基本面硬扛過關再上調）：</strong>若 3 月公布的 2028 財年營收財測中間值直接給到 <span class='num'>15.60 億美元</span>以上（年增逾 <span class='num'>22.8%</span>）、同時第四季新增合約破 <span class='num'>9,900 萬美元</span>，且調整後營業利益率穩在 <span class='num'>20%</span> 以上，才證明成長動能真有上修，屆時再名正言順把壓測中樞與試單區往上調，不必現在用 <span class='num'>10.59 倍</span>先幫市場買單。</p>
+<p class='lead-para'>一、估值假設與中樞倍數校準</p>
+<h3 class='st-subhead'><strong class='leadin'>1. 原報告中樞的盲點：</strong>混入 2026 年底資安板塊狂潮</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>同業定錨反查：</strong>原報告把 Okta 現價 <span class='num'>10.51 倍</span>當主要對照，並用華爾街目標價中位數 <span class='num'>30 美元</span>反推出 <span class='num'>9.77 倍</span>中樞（<span class='num'>25.34 美元</span>）。</li>
+<li>但查核發現，Okta 2026 年以來股價暴漲逾 <span class='num'>157%</span>，在營收年增僅 <span class='num'>10.95%</span> 下被炒到 <span class='num'>10.51 倍</span>，Palo Alto Networks（資安大平台）更飆到 <span class='num'>25.95 倍</span>，整個資安板塊明顯處於題材狂熱期。</li>
+<li>SailPoint 在 12/8 公布財報後，華爾街對 2028 財年營收共識只微幅調高 <span class='num'>0.66%</span>（從 <span class='num'>15.1 億</span>變 <span class='num'>15.2 億</span>），股價卻因空頭回補與板塊齊漲急噴 <span class='num'>16.2%</span>（從 23.57 漲到 <span class='num'>27.39 美元</span>），變貴幾乎全靠情緒拉抬。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 結構性折價理由：</strong>為何不能給到 <span class='num'>9.77 倍</span></h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>獲利與現金流低一截：</strong>SailPoint 第三季調整後營業利益率 <span class='num'>18.9%</span>、自由現金流率 <span class='num'>14.2%</span>，遠低於 Okta 的 <span class='num'>26.7%</span> 與 <span class='num'>27.0%</span>。</li>
+<li><strong class='leadin'>籌碼與稀釋雙重壓頂：</strong>Thoma Bravo 仍握有 <span class='num'>78.9%</span> 股權（約 <span class='num'>124.3 億美元</span>），12/8 才剛用 <span class='num'>24.49 美元</span>倒貨 <span class='num'>6.36 億美元</span>；加上員工股票酬勞占營收逾兩成且未認列餘額暴增，未來數年都會持續壓抑股價倍數。</li>
+<li><strong class='leadin'>完全稀釋股數影響：</strong>原報告用基本股數 <span class='num'>5.753 億</span>股算出現價為 <span class='num'>10.59 倍</span>；若加計帳上尚未解鎖的 <span class='num'>2,603 萬股</span>員工股票（10-Q p19），完全稀釋股數達 <span class='num'>6.014 億</span>股，實質企業價值營收比已高達 <span class='num'>11.08 倍</span>。</li>
+</ul>
+<h3 class='st-subhead'>3. 壓測中樞校準與純殺倍數試算</h3>
+<ul class='main-list detail-block'>
+<li>考量雲端與 AI 訂單確實加速，壓測不把中樞砍回 2026 年 1 月底軟體股恐慌底（<span class='num'>6.68 倍</span>），而是將原中樞 <span class='num'>9.77 倍</span>下修約 <span class='num'>10%</span>，校準至 <span class='num'>8.80 倍</span>未來四季營收（對應股價 <span class='num'>22.88 美元</span>）。</li>
+<li>假設未來四季營收 <span class='num'>14.54 億美元</span>一毛都沒被砍，光是市場冷靜下來「純殺倍數」，股價就會掉到以下位置：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>殺回原報告中樞 <span class='num'>9.77 倍</span>：</strong><span class='num'>25.33 美元</span>（比現價跌 <span class='num'>7.5%</span>）</li>
+<li><strong class='leadin'>殺回壓測校準中樞 <span class='num'>8.80 倍</span>：</strong><span class='num'>22.88 美元</span>（比現價跌 <span class='num'>16.5%</span>）</li>
+<li><strong class='leadin'>殺回成長放緩折價 <span class='num'>8.00 倍</span>：</strong><span class='num'>20.86 美元</span>（比現價跌 <span class='num'>23.9%</span>）</li>
+<li><strong class='leadin'>殺回 2026 年 1 月底 <span class='num'>6.68 倍</span>：</strong><span class='num'>17.53 美元</span>（比現價跌 <span class='num'>36.0%</span>）</li>
+<li><strong class='leadin'>殺回保守軟體倍數 <span class='num'>5.50 倍</span>：</strong><span class='num'>14.54 美元</span>（比現價跌 <span class='num'>46.9%</span>）</li>
+</ul>
+</ul>
+<p class='lead-para'>二、財報被淡化的風險與截至研究日的新事件（附分級）</p>
+<h3 class='st-subhead'>1. <span class='badge tone-red'>未爆新地雷</span> 業務佣金資本化暴增 <span class='num'>165%</span>，損益表少認列 <span class='num'>7,406 萬美元</span>費用</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司把大量付給業務的獎金先藏在資產負債表裡分五年慢慢攤，讓當期營業利益看起來比較好看，未來幾年攤提費用會越滾越大、吃掉利潤率。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月現金流量表上，公司實付並資本化的業務佣金高達 <span class='num'>1.210 億美元</span>，比去年同期的 <span class='num'>4,574 萬美元</span>暴增 <span class='num'>164.5%</span>（單單第三季就飆出 <span class='num'>5,483 萬美元</span>，年增 <span class='num'>186.9%</span>）。</li>
+<li>但同期損益表只認列了 <span class='num'>4,692 萬美元</span>的佣金攤提，等於光這九個月就有 <span class='num'>7,406 萬美元</span>的實付獎金沒進損益表，直接把帳上遞延佣金資產從年初 <span class='num'>1.655 億美元</span>推高 <span class='num'>44.7%</span> 到 <span class='num'>2.396 億美元</span>。</li>
+<li>由於 2022 年私有化時舊的遞延佣金全數歸零，現在才剛進入五年攤提期的中段，未來每年損益表要扛的佣金攤提會持續爬升。</li>
+</ul>
+<div class='st-source'>出處：SAIL_2026-12-09_10-Q.pdf p3、p7；SAIL_2026-03-19_10-K.pdf p107</div>
+<h3 class='st-subhead'>2. <span class='badge tone-red'>未爆新地雷</span> AI 賣得熱鬧但總合約成長卡死在 <span class='num'>25%</span>，且管理層閃避關鍵追問</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>如果扣除單季新增 <span class='num'>5,000 萬美元</span>的 AI 合約，原有核心業務的成長其實正在放緩，而總經理與財務長在法說會上對這點避而不答。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>法說會上，滿地可銀行（BMO）分析師直接戳破核心矛盾：</strong>連續三季總年度經常性合約（ARR）年增率都卡在 <span class='num'>25%</span>，既然 AI 賣這麼好，為什麼總成長沒有加速？這是否代表非 AI 核心業務正在減速？</li>
+<li>管理層沒有正面給出非 AI 業務的成長率，只反覆強調「人類與 AI 是一起賣的、不能拆開看」，並拿雲端合約加速到 <span class='num'>37%</span> 轉移焦點；同時對派珀桑德勒（Piper）分析師追問「為什麼客戶總數成長沒跟上大單熱度」也未直接回答。</li>
+<li>此外，公司同時宣布第四季起更改 ARR 匯率算法（改鎖交易日匯率），且第四季財測中間值換算新增合約約 <span class='num'>9,080 萬美元</span>，年增幅明顯放緩。</li>
+</ul>
+<div class='st-source'>出處：SAIL_2026-12-08_2027Q3法說會逐字稿.pdf p7、p9、p10</div>
+<h3 class='st-subhead'>3. <span class='badge tone-red'>未爆新地雷</span> Entro 併購後遺症＋Akeyless 傳聞收購，帳上現金恐見底轉舉債</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳上 <span class='num'>3.68 億美元</span>現金看似充裕，但馬上要吐 2,500 萬稅金；若真花 3.5～<span class='num'>4 億美元</span>買下 Akeyless，不是燒光現金背高利貸，就是發新股稀釋散戶。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年 6 月底花 <span class='num'>1.226 億美元</span>現金買下 Entro（管機器與 AI 密碼的新創），其中高達 <span class='num'>9,870 萬美元</span>（占 <span class='num'>80.5%</span>）全記成商譽，另承諾分三年發 <span class='num'>730 萬美元</span>限制股留人，第四季還因移轉智財權要多付最高 <span class='num'>2,500 萬美元</span>現金稅，直接讓全年自由現金流財測從 <span class='num'>2 億</span>砍到 <span class='num'>1.75 億美元</span>。</li>
+<li>12 月 13 日以色列媒體再爆 SailPoint 洽談以 3.5～<span class='num'>4 億美元</span>收購同類新創 Akeyless；對照帳上 <span class='num'>3.68 億美元</span>現金（扣稅後剩約 <span class='num'>3.43 億</span>），若拍板成交，勢必動用 <span class='num'>2.5 億美元</span>高利循環信貸（基準利率加碼 <span class='num'>1.5%</span>～<span class='num'>2.5%</span>）或增發新股。</li>
+<li>加上 2022 年私有化留下的巨額商譽（<span class='num'>52.50 億美元</span>）與無形資產（<span class='num'>12.45 億美元</span>），兩者合計 <span class='num'>64.95 億美元</span>，占總資產高達 <span class='num'>85.2%</span>，一旦併購整合失利，減損風險極高。</li>
+</ul>
+<div class='st-source'>出處：SAIL_2026-12-09_10-Q.pdf p3、p14、p15；SAIL_2026-12-08_2027Q3法說會逐字稿.pdf p2、p8</div>
+<h3 class='st-subhead'>4. <span class='badge tone-amber'>已知硬傷／已部分反映</span> Thoma Bravo <span class='num'>124 億美元</span>倒貨天花板＋雲端五年 <span class='num'>7.21 億</span>保底硬承諾</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>私募大股東隨時能倒出將近八成的股票，同時公司今年初剛簽下 <span class='num'>7.21 億美元</span>雲端主機保底合約，固定成本門檻大幅拉高。</div></div>
+<ul class='main-list detail-block'>
+<li>Thoma Bravo 12/8 剛以 <span class='num'>24.49 美元</span>大宗倒貨 <span class='num'>2,599 萬股</span>（套現 <span class='num'>6.36 億美元</span>），手上仍握有 <span class='num'>4.539 億</span>股（占 <span class='num'>78.9%</span>，市值約 <span class='num'>124.3 億美元</span>），只要持股超過 <span class='num'>40%</span> 就掌握全數董事提名權，且握有隨時要求公司登記賣股的註冊權，每漲一波都有龐大解套賣壓。</li>
+<li>2026 年 2 月 1 日剛改簽的五年雲端主機最低採購合約高達 <span class='num'>7.21 億美元</span>（第一年 <span class='num'>1.07 億</span>，逐年跳升到第五年 <span class='num'>1.78 億</span>，沒用完要補差額）。若扣除訂閱成本中的非現金攤提與股票酬勞，第一年 <span class='num'>1.07 億美元</span>就占了目前年化現金訂閱成本（<span class='num'>2.23 億美元</span>）高達 <span class='num'>48.1%</span>，第五年更占目前水準近八成，一旦雲端成長放緩將直接重傷毛利。</li>
+</ul>
+<div class='st-source'>出處：SAIL_2026-12-09_10-Q.pdf p4、p15、p33；SAIL_2026-04-24_DEF14A.pdf p20、p60</div>
+<h3 class='st-subhead'><strong class='leadin'>【公道話：</strong>被市場忽略的硬底氣】</h3>
+<h3 class='st-subhead'><strong class='leadin'>1. 帳面大虧其實有將近八成是 2022 年私有化的歷史攤提（非現金流出）：</strong>前九個月帳面營業虧損 <span class='num'>1.97 億美元</span>中，高達 <span class='num'>1.536 億美元</span>（年化約 <span class='num'>2.05 億美元</span>）是收購無形資產的帳面攤提；依年報攤銷表，這筆費用在 2030 財年會驟降至 <span class='num'>1.49 億</span>、2031 財年再腰斬至 <span class='num'>9,473 萬美元</span>，長期帳面獲利會自然浮現。（出處：SAIL_2026-12-09_10-Q.pdf p33；SAIL_2026-03-19_10-K.pdf p119）</h3>
+<h3 class='st-subhead'><strong class='leadin'>2. 雲端轉型會計認列延遲＋訂單能見度真實偏強：</strong>每有 <span class='num'>500 萬美元</span>合約從地端授權（一次性認列）轉為雲端訂閱（分期認列），短期會壓低當期營收約 <span class='num'>1,000 萬美元</span>；但實際上未認列合約餘額（RPO）已年增 <span class='num'>29%</span> 突破 <span class='num'>20 億美元</span>，未來 12 個月可認列合約（cRPO）年增 <span class='num'>26%</span> 至 <span class='num'>9.90 億美元</span>，且自由現金流已如實扣完 <span class='num'>1.21 億</span>先期業務獎金，並非空殼炒作。（出處：SAIL_2026-12-09_10-Q.pdf p11；SAIL_2026-12-08_2027Q3法說會逐字稿.pdf p7）</h3>
+<p class='lead-para'>三、分母與口徑暗坑</p>
+<h3 class='st-subhead'><strong class='leadin'>1. 自由現金流（FCF）：</strong>扣完員工股票酬勞仍是深負，第三季更靠延後付帳撐場（結構性警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳面自由現金流看似轉正，但扣掉印給員工的股票後其實大虧；而且第三季 <span class='num'>4,680 萬美元</span>現金流裡，有八成是靠「延後付帳」擠出來的。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月帳面自由現金流為 <span class='num'>1.167 億美元</span>，但扣掉 <span class='num'>2.072 億美元</span>員工股票酬勞後，實質自由現金流是負 <span class='num'>9,046 萬美元</span>（第三季單季扣完也是負 <span class='num'>2,296 萬美元</span>）。</li>
+<li><strong class='leadin'>更要留意營運資金水分：</strong>第三季單季「應計費用與其他負債」大增 <span class='num'>3,794 萬美元</span>（代表欠員工與供應商的款項還沒付），若把這筆延後付款扣除，第三季自由現金流會從 4,680 萬驟降到只剩 <span class='num'>886 萬美元</span>；同時代表預收現金的「遞延營收」前九個月竟淨流出 <span class='num'>2,060 萬美元</span>（第三季單季 -875 萬），對比去年同期是淨流入 1,105 萬，收現節奏明顯轉弱。</li>
+<li>此外，10 月底應收帳款 <span class='num'>2.685 億美元</span>（年增 <span class='num'>24.5%</span>，快過營收的 <span class='num'>16.5%</span>），加上尚未開帳單的「合約資產」<span class='num'>1.297 億美元</span>（比年初增加 <span class='num'>16.0%</span>），兩者合計 <span class='num'>3.983 億美元</span>，須緊盯下季收款是否變慢。</li>
+</ul>
+<div class='st-source'>出處：SAIL_2026-12-09_10-Q.pdf p3、p7、p44；SAIL_2026-12-08_2027Q3財報新聞稿.pdf p12、p16</div>
+<h3 class='st-subhead'><strong class='leadin'>2. Non-GAAP 排除項目：</strong>把「常態發股」與「真現金稅」都踢出去，GAAP 與調整後相差近四成營收（結構性警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司口中的「賺錢」是靠把每年近三億美元的員工股票與真金白銀的薪資稅全數忽略才算出来的，按標準會計準則（GAAP）還在擴大虧損。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月 GAAP 營業虧損 <span class='num'>1.970 億美元</span>，調整後營業利益卻高達 <span class='num'>1.629 億美元</span>，一來一往差距達 <span class='num'>3.599 億美元</span>，高達前九個月營收的 <span class='num'>39.2%</span>。</li>
+<li>除了 2022 年私有化的無形資產攤提（<span class='num'>1.536 億</span>，可理解為非現金歷史包袱）外，公司排除了高達 <span class='num'>2.072 億美元</span>的員工股票酬勞（第三季單季 6,976 萬，年增 <span class='num'>42.3%</span>，遠超營收年增 <span class='num'>16.5%</span>），連「因員工領股票而產生的薪資稅」（前九個月 <span class='num'>505 萬美元</span>，公司在新聞稿 p6 親口承認是真金白銀的現金費用）和重組費（246 萬）也全數排除。</li>
+<li>以現價 <span class='num'>27.39 美元</span>換算，2027 財年調整後本益比高達 <span class='num'>84.3 倍</span>、2028 財年為 <span class='num'>66.8 倍</span>；若改用 GAAP 本益比則因持續虧損根本算不出來。</li>
+</ul>
+<div class='st-source'>出處：SAIL_2026-12-08_2027Q3財報新聞稿.pdf p6、p15、p17；SAIL_2026-12-09_10-Q.pdf p4、p18</div>
+<h3 class='st-subhead'><strong class='leadin'>3. 員工股票稀釋加速：</strong>未認列餘額 9 個月暴增 <span class='num'>61.5%</span>，且每年自動擴編 <span class='num'>5%</span> 額度（結構性警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司沒有實施庫藏股回購（回購效率不適用），反而正高速印股票發給員工，散戶持股每年被穩定稀釋。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月一口氣發出 <span class='num'>2,588 萬股</span>限制型股票單位（RSU），讓帳上還沒認列的股票報酬餘額從年初 <span class='num'>2.313 億美元</span>暴增 <span class='num'>61.5%</span> 到 <span class='num'>3.736 億美元</span>；目前未解鎖的員工股票總計 <span class='num'>2,603 萬股</span>，占基本股數 <span class='num'>4.52%</span>。</li>
+<li>根據員工激勵計畫的「常青條款」，每年 2 月 1 日可發行額度會自動再增加最多 <span class='num'>5%</span> 流通股數（2026 年 2 月剛加 <span class='num'>2,819 萬股</span>），員工購股計畫（ESPP）每年再自動加 <span class='num'>1%</span> 且讓員工打 85 折買股，長期稀釋壓力極大。</li>
+</ul>
+<div class='st-source'>出處：SAIL_2026-12-09_10-Q.pdf p17、p18、p19；SAIL_2026-03-19_10-K.pdf p127</div>
+<h3 class='st-subhead'><strong class='leadin'>4. 實付現金稅 vs 帳面所得稅利益：</strong>帳上看起來退稅，口袋其實要掏錢（過渡與併購警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>損益表上每年都寫著幾千萬美元的「所得稅利益」幫虧損止血，但實際上公司在海外獲利都要繳真現金稅，第四季還要多吐 2,500 萬併購稅。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月損益表認列了 <span class='num'>1,889 萬美元</span>的所得稅利益（2026 財年更認列 5,595 萬利益），但這主要是無形資產攤提產生的帳面遞延稅利益；同一期間公司口袋其實實付了 <span class='num'>754 萬美元</span>現金稅（2026 財年實付 689 萬，主要繳給印度、英國、澳洲等海外稅局）。</li>
+<li>加上第四季因 Entro 智財轉移要一次付掉最高 <span class='num'>2,500 萬美元</span>現金稅，2027 財年實付現金稅將衝破 <span class='num'>3,200 萬美元</span>。</li>
+</ul>
+<div class='st-source'>出處：SAIL_2026-12-09_10-Q.pdf p4、p8、p21；SAIL_2026-03-19_10-K.pdf p101、p131</div>
+<h3 class='st-subhead'><strong class='leadin'>5. 毛利率與新增營收邊際毛利率檢驗：</strong>並無惡化（健康過關）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>第三季營收成長並沒有靠殺價犧牲毛利，新增加的雲端與 AI 營收毛利品質維持在水準之上。</div></div>
+<ul class='main-list detail-block'>
+<li>第三季帳面毛利率從 <span class='num'>66.3%</span> 升至 <span class='num'>67.6%</span>，新增營收的邊際帳面毛利率高達 <span class='num'>75.6%</span>；調整後毛利率持平在 <span class='num'>77.9%</span>，邊際調整後毛利率為 <span class='num'>77.7%</span>，業外收益亦無異常灌水（利息淨收入僅 <span class='num'>254 萬美元</span>）。</li>
+</ul>
+<div class='st-source'>出處：SAIL_2026-12-09_10-Q.pdf p4；SAIL_2026-12-08_2027Q3財報新聞稿.pdf p14</div>
+<p class='lead-para'>四、原本的最傷情境夠不夠痛？三層真實跌幅</p>
+<p class='lead-para'><strong class='leadin'>先看真實歷史教訓：</strong>SailPoint 在 2025 年 2 月 13 日以 <span class='num'>23.00 美元</span>重新上市，2026 年 1 月底跌到 <span class='num'>15.69 美元</span>（跌 <span class='num'>31.8%</span>），到了 2026 年 4 月 10 日軟體股拋售潮更一度殺到盤中 <span class='num'>10.30 美元</span>（比上市價大跌 <span class='num'>55.2%</span>）。之後短短八個月暴漲 <span class='num'>170.5%</span> 衝上 <span class='num'>27.86 美元</span>，目前 <span class='num'>27.39 美元</span>幾乎貼著高點（距高點僅跌 <span class='num'>1.7%</span>），市場完全沒有提前定價任何壞消息。</p>
+<p class='lead-para'>對照之下，原報告把最傷情境設在 <span class='num'>17.72 美元</span>（<span class='num'>-35.3%</span>），對應的是「成長小幅放緩＋殺回今年 1 月底 <span class='num'>6.68 倍</span>」，這其實只相當於「中度偏標準的修正」，遠遠還不到真正軟體股熊市或戴維斯雙殺的痛度。以下用程式算出三層真實壓力跌幅（以基本股數 <span class='num'>5.753 億</span>股與帳上現金 <span class='num'>3.679 億美元</span>計）：</p>
+<h3 class='st-subhead'><strong class='leadin'>1. 第一層：</strong>中度反轉（成長略放緩＋資安板塊降溫＋大股東續賣）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>觸發條件：</strong>2028 財年營收財測略低於共識，未來四季營收微修 <span class='num'>3%</span> 至 <span class='num'>14.10 億美元</span>（成長降到約 <span class='num'>16%</span>），倍數從 <span class='num'>10.59 倍</span>回落至 <span class='num'>7.50 倍</span>。</li>
+<li><strong class='leadin'>對應股價：</strong><span class='num'>19.02 美元</span>（比現價跌 <span class='num'>30.5%</span>，距 52 週高點跌 <span class='num'>31.7%</span>）。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 第二層：</strong>標準循環修正（企業 IT 預算緊縮＋Okta 與 Palo Alto 搶單）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>觸發條件：</strong>總 ARR 成長跌破 <span class='num'>20%</span>、未來四季營收下修 <span class='num'>7%</span> 至 <span class='num'>13.52 億美元</span>，倍數殺回 2026 年 1 月底熊市水準以下的 <span class='num'>6.20 倍</span>。</li>
+<li><strong class='leadin'>對應股價：</strong><span class='num'>15.21 美元</span>（比現價跌 <span class='num'>44.5%</span>，距 52 週高點跌 <span class='num'>45.4%</span>）。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3. 第三層：</strong>戴維斯雙殺（AI 變現不如預期＋Thoma Bravo 連續折價倒貨）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>觸發條件：</strong>AI 代理身分需求雷聲大雨點小、成長率跌向 <span class='num'>10%</span> 以下，未來四季營收下修 <span class='num'>12%</span> 至 <span class='num'>12.79 億美元</span>，倍數殺回 2026 年 4 月極端恐慌低谷的 <span class='num'>4.50 倍</span>。</li>
+<li><strong class='leadin'>對應股價：</strong><span class='num'>10.65 美元</span>（比現價跌 <span class='num'>61.1%</span>，距 52 週高點跌 <span class='num'>61.8%</span>，貼近今年 4 月低點 <span class='num'>10.30 美元</span>）。</li>
+</ul>
+<p class='lead-para'>五、下單前行動價位卡（買得到、控得住）</p>
+<h3 class='st-subhead'><strong class='leadin'>【現在買不買：</strong>賠率與操作態度】</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>往上空間：</strong>到壓測中樞 <span class='num'>22.88 美元</span>為 <span class='num'>-16.5%</span>；到過熱賣出下緣 <span class='num'>29.00 美元</span>為 <span class='num'>+5.9%</span>（到上緣 <span class='num'>31.50 美元</span>為 <span class='num'>+15.0%</span>）。</li>
+<li><strong class='leadin'>往下空間：</strong>中度反轉 <span class='num'>19.02 美元</span>（<span class='num'>-30.5%</span>）、標準循環修正 <span class='num'>15.21 美元</span>（<span class='num'>-44.5%</span>）。</li>
+<li><strong class='leadin'>操作態度：</strong>等正常回檔小試。現價剛噴完一波、貼近 52 週高點，且上面頂著大股東 <span class='num'>124 億美元</span>賣壓，現在追高賠率極差；耐心等回檔或等 2027 年 3 月財測開獎再動作。</li>
+</ul>
+<h3 class='st-subhead'>【開獎日雙向操作劇本（約 2027-03-17 第四季財報與 2028 財年首度財測）】</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>開獎前不盲賭：</strong>不因短線題材追價，但把鬧鐘設在 <span class='num'>22.50 美元</span>。</li>
+<li><strong class='leadin'>劇本 A（跌進試單區撿便宜）：</strong>若財報前因 Thoma Bravo 宣布再次倒貨或板塊回吐，股價落回 20.50～<span class='num'>22.50 美元</span>，用目標倉位的 1/4～1/3 分批試單，踩紅線就認錯撤退。</li>
+<li><strong class='leadin'>劇本 B（基本面硬扛過關再上調）：</strong>若 3 月開出的 2028 財年營收財測中間值超過 <span class='num'>15.60 億美元</span>（年增逾 <span class='num'>22.8%</span>）、第四季新增合約破 <span class='num'>9,900 萬美元</span>且調整後營業利益率守住 <span class='num'>20%</span> 以上，才證明成長邏輯升級，屆時重算並上調中樞與買點。</li>
+</ul>
+<h3 class='st-subhead'>【壓測後的雙軌進場區】</h3>
+<h3 class='st-subhead'><strong class='leadin'>1. 可觸及的試單區：</strong>20.50 ～ <span class='num'>22.50 美元</span>（對應 7.86 ～ <span class='num'>8.65 倍</span>未來四季營收，比現價回檔 <span class='num'>17.9%</span> ～ <span class='num'>25.2%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>白話推導與歷史可達性：</strong>此區間緊貼壓測中樞 <span class='num'>22.88 美元</span>下方，且低於大股東 12/8 大宗賣股價 <span class='num'>24.49 美元</span>。就在兩週前（12/7 與 12/10），股價才收在 23.38～<span class='num'>23.57 美元</span>，該股單週波動動輒 <span class='num'>15%</span>～<span class='num'>20%</span>，只要板塊降溫或大股東再賣一次，20.50～<span class='num'>22.50 美元</span>是真實市場買得到的位置。</li>
+<li><strong class='leadin'>建議倉位與控風險：</strong>進區間後僅投入目標倉位的 1/4～1/3 分批建倉，不靠硬扛暴跌，而是靠下方早期紅線嚴格控損。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 極端恐慌／敢加碼區：</strong>15.50 ～ <span class='num'>17.50 美元</span>（對應 5.88 ～ <span class='num'>6.67 倍</span>未來四季營收，比現價跌 <span class='num'>36.1%</span> ～ <span class='num'>43.4%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>白話推導：</strong>剛好對齊 2026 年 1 月底軟體股熊市低點 <span class='num'>15.69 美元</span>與原報告最傷情境 <span class='num'>17.72 美元</span>，屬於已提前把景氣修正算進去的大安全邊際區。此區為大跌撿屍備案，不一定等得到，不作為首次進場前提。</li>
+</ul>
+<h3 class='st-subhead'>【兩種賣出時機】</h3>
+<h3 class='st-subhead'><strong class='leadin'>1. 賺錢賣（過熱分批出場區）：</strong>29.00 ～ <span class='num'>31.50 美元</span>（對應 11.22 ～ <span class='num'>12.21 倍</span>未來四季營收，比現價上漲 <span class='num'>5.9%</span> ～ <span class='num'>15.0%</span>）</h3>
+<ul class='main-list detail-block'>
+<li>對應華爾街分析師目標價中位數 <span class='num'>30 美元</span>至高標 <span class='num'>32 美元</span>，也是本輪資安狂潮的明顯過熱區，若持有或短線衝高至此區間應分批獲利了結，切勿戀戰。</li>
+</ul>
+<h3 class='st-subhead'>2. 認錯／避險賣（早期先跑紅線，按時間順序，中一條就先減碼或離場）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>紅線 1（隨時～2027 年 1 月中）：</strong>Thoma Bravo 遞交 S-3 登記賣股或再度折價大宗倒貨逾 <span class='num'>2,500 萬股</span>；或公司證實以逾 <span class='num'>3.5 億美元</span>收購 Akeyless 且採「大舉舉債或增發新股」付款；或 1/19 Topia 專利上訴案出現不利進展。</li>
+<li><strong class='leadin'>紅線 2（約 2027-02-16 與 2027-03-03 同業開獎）：</strong>Palo Alto 財報顯示 Idira 身分部門成長明顯快過 SailPoint 並點名搶奪企業治理大單；或 Okta 財報點名治理產品開始從 SailPoint 手上搶走老客戶，或 Okta 股價大跌導致身分資安板塊倍數集體下修。</li>
+<li><strong class='leadin'>紅線 3（約 2027-03-17 第四季財報與 2028 財年財測）：</strong>2028 財年營收財測中間值低於 <span class='num'>14.70 億美元</span>（成長跌破 <span class='num'>16%</span>）；或第四季新增合約低於 <span class='num'>8,010 萬美元</span>（比去年同期衰退）；或第四季調整後營業利益低於 <span class='num'>8,210 萬美元</span>。</li>
+<li><strong class='leadin'>紅線 4（2027 年 3 月底 10-K 年報附註）：</strong>全年自由現金流低於 <span class='num'>1.75 億美元</span>、應收帳款年增率持續高於營收增速且遞延營收轉為淨流出、2027 年 2 月 1 日員工股票計畫自動加發額度拉高全年 SBC 占營收破 <span class='num'>22%</span>，或雲端保底合約第一年出現未達標補差額。</li>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-radar" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>📡 SAIL 近期新聞與 SEC 雷達動態</h1>
+        <div class="source-chip">自動同步自 GitHub sec-radar（保留最近 30 天推播紀錄）</div>
+      </div>
+      <div class="radar-toolbar">
+        <div class="filter-bar" style="margin:0">
+          <button class="pill active" onclick="setRadarFilter('ALL', this)">全部</button>
+          <button class="pill" onclick="setRadarFilter('news', this)">📰 重要新聞</button>
+          <button class="pill" onclick="setRadarFilter('sec_alert', this)">📄 SEC 重要</button>
+          <button class="pill" onclick="setRadarFilter('sec_digest', this)">📋 SEC 例行</button>
+        </div>
+        <button class="ctrl-btn" id="radarRefreshBtn" onclick="loadStockRadar(true)">🔄 更新雷達</button>
+      </div>
+      <div id="stockRadarMeta" class="radar-meta">正在載入雷達動態…</div>
+      <div id="stockRadarList" class="radar-list"></div>
+    </div>
+        </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_SAIL_qa_v2';
+  const TOTAL_QA = 3;
+  const TICKER = 'SAIL';
+  const VAL_META = {"current": 27.39, "cheap": 21.43, "mid": 25.34, "hot": 30.0, "label": "合理偏貴", "note": "2025 年 2 月才重新上市、缺乏三年歷史估值區間，中樞採分析師目標價中位數 $30 除以一年後四季營收反推的 9.77 倍 EV/營收；扣員工股票報酬後 FY28 EPS 估 -$0.02", "scenarios": [{"name": "最傷情境 (6.68x)", "price": "$17.72", "diff": "-35.3%", "tone": "red"}, {"name": "便宜線 (8.23x)", "price": "$21.43", "diff": "-21.8%", "tone": "green"}, {"name": "合理中樞 (9.77x)", "price": "$25.34", "diff": "-7.5%", "tone": "blue"}, {"name": "最好情境 (Okta 10.51x)", "price": "$29.15", "diff": "+6.4%", "tone": "green"}, {"name": "華爾街目標中位 (27 家)", "price": "$30.00", "diff": "+9.5%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 27.39, "panic_low": 15.5, "panic_high": 17.5, "entry_low": 20.5, "entry_high": 22.5, "mid": 22.88, "sell_low": 29.0, "sell_high": 31.5};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  function fmtLivePrice(tk, val) {
+    if (/^\d{4,6}[A-Za-z]?$/.test(tk)) {
+      return 'NT$' + (Number.isInteger(val) ? val.toLocaleString('en-US') : val.toLocaleString('en-US', { maximumFractionDigits: 2 }));
+    }
+    return '$' + val.toFixed(2);
+  }
+
+  const LIVE_QUOTE_API = 'https://stock-quotes.yomin701.workers.dev/';
+
+  function applyStockQuote(info, isLive) {
+    if (!info || typeof info.price !== 'number') return;
+    const p = info.price;
+    const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+    // Update Top KPI Price Card
+    const kpiCard = document.getElementById('kpiLivePriceCard');
+    if (kpiCard) {
+      const kpiLabel = document.getElementById('kpiLivePriceLabel');
+      const kpiVal = document.getElementById('kpiLivePriceVal');
+      const kpiSub = document.getElementById('kpiLivePriceSub');
+      const sess = info.session ? `${info.session}報價` : '即時報價';
+      const timeTag = isLive ? `${sess} ${info.tw_time || info.date}` : `${info.date} 收盤`;
+      if (kpiLabel) kpiLabel.textContent = `最新股價（${timeTag}）`;
+      if (kpiVal) kpiVal.textContent = fmtLivePrice(TICKER, p);
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        kpiCard.className = 'kpi-card tone-' + z.tone;
+      }
+      if (kpiSub) {
+        const parts = [];
+        if (chg !== null) {
+          parts.push(`當日 ${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`);
+        }
+        if (VAL_META && typeof VAL_META.mid === 'number' && VAL_META.mid > 0) {
+          const diffPct = (p - VAL_META.mid) / VAL_META.mid * 100;
+          if (Math.abs(diffPct) < 0.05) {
+            parts.push('貼近合理中樞');
+          } else {
+            parts.push(`比中樞${diffPct >= 0 ? '高' : '低'} ${Math.abs(diffPct).toFixed(1)}%`);
+          }
+        }
+        if (VAL_META && typeof VAL_META.current === 'number') {
+          parts.push(`報告基準 ${fmtLivePrice(TICKER, VAL_META.current)}`);
+        }
+        if (parts.length) kpiSub.textContent = parts.join('｜');
+      }
+    }
+
+    // Update Valuation Ruler
+    if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+      const lowB = VAL_META.cheap * 0.82;
+      const highB = VAL_META.hot * 1.18;
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const pin = document.getElementById('valCurPin');
+      const pinTag = document.getElementById('valCurPinTag');
+      const priceEl = document.getElementById('valCurPrice');
+      const dateNote = document.getElementById('valDateNote');
+      const chgEl = document.getElementById('valChgBadge');
+      if (pin) pin.style.left = pct.toFixed(1) + '%';
+      if (pinTag) pinTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+      if (priceEl) priceEl.textContent = fmtLivePrice(TICKER, p);
+      if (dateNote) {
+        const sess = info.session ? `${info.session}報價` : '即時報價';
+        const tag = isLive ? `${sess} ${info.tw_time || info.date}` : `最新收盤 ${info.date}`;
+        dateNote.textContent = `${tag}｜報告基準 ${fmtLivePrice(TICKER, VAL_META.current)}`;
+      }
+      if (chgEl && chg !== null) {
+        chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+        chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+      }
+      const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+      ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = z.label;
+          el.className = 'badge tone-' + z.tone;
+        }
+      });
+    }
+
+    // Update Stress Test Ruler
+    if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+      const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+      const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const stPin = document.getElementById('stCurPin');
+      const stTag = document.getElementById('stCurPinTag');
+      if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+      if (stTag) stTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+    }
+  }
+
+  async function syncLivePrice(force = false) {
+    const btn = document.getElementById('refreshPriceBtn');
+    if (btn && force) {
+      btn.disabled = true;
+      btn.textContent = '⏳ 更新中…';
+    }
+    if (!force) {
+      try {
+        const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          applyStockQuote(data.prices && data.prices[TICKER], false);
+        }
+      } catch (e) {}
+    }
+    if (LIVE_QUOTE_API) {
+      try {
+        const url = `${LIVE_QUOTE_API}?tickers=${encodeURIComponent(TICKER)}${force ? '&nocache=1' : ''}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const info = data.prices && data.prices[TICKER];
+          if (info) applyStockQuote(info, true);
+        }
+      } catch (e) {}
+    }
+    if (btn && force) {
+      btn.disabled = false;
+      btn.textContent = '🔄 即時報價';
+    }
+  }
+
+  async function syncStockTechSignal() {
+    const panel = document.getElementById('techSignalPanel');
+    if (!panel) return;
+    try {
+      const res = await fetch('../data/signals.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const s = data.signals && data.signals[TICKER];
+      if (!s) return;
+      const dot = s.signal === 'BUY' ? '🟢' : (s.signal === 'REBOUND' ? '🔵' : (s.signal === 'SELL' ? '🔴' : '🟡'));
+      const tvUrl = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s.tv_symbol || TICKER)}`;
+      const chgColor = s.change_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const r3Color = s.ret_3m_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const chaseHtml = s.chase_warning && s.chase_text ? `<div class="tech-chase-warn">${s.chase_text}</div>` : '';
+      panel.className = `panel-card tech-panel sig-${s.signal}`;
+      panel.innerHTML = `
+        <div class="section-label accent">TECHNICAL SIGNAL｜日 K 線技術訊號（均線・RSI・MACD・移動停損）</div>
+        <div class="tech-head">
+          <div class="tech-head-left">
+            <span class="tech-sig-badge sig-${s.signal}">${dot} ${s.signal_label}</span>
+            <span class="tech-chg-chip dir-${s.change_dir}">${s.change_text}</span>
+          </div>
+          <div class="tech-head-right">
+            <button type="button" class="tech-tv-btn tech-chart-btn" id="toggleTvChartBtn" onclick="toggleTvChart()">📊 展開互動 K 線圖</button>
+            <a class="tech-tv-btn" href="${tvUrl}" target="_blank" rel="noopener">📈 TradingView ↗</a>
+          </div>
+        </div>
+        ${chaseHtml}
+        <div class="tech-metrics">
+          <div class="tech-m">
+            <div class="tech-m-k">收盤價（${s.date}）</div>
+            <div class="tech-m-v mono">${fmtLivePrice(TICKER, s.close)}</div>
+            <div class="tech-m-sub mono" style="color:${chgColor}">當日 ${s.change_pct >= 0 ? '+' : ''}${s.change_pct.toFixed(2)}%</div>
+          </div>
+          <div class="tech-m">
+            <div class="tech-m-k">移動停損價</div>
+            <div class="tech-m-v mono">${fmtLivePrice(TICKER, s.stop_price)}</div>
+            <div class="tech-m-sub mono" style="color:var(--red)">距現價 ${s.stop_pct.toFixed(1)}%</div>
+          </div>
+          <div class="tech-m">
+            <div class="tech-m-k">近 3 個月漲跌幅</div>
+            <div class="tech-m-v mono" style="color:${r3Color}">${s.ret_3m_pct >= 0 ? '+' : ''}${s.ret_3m_pct.toFixed(1)}%</div>
+            <div class="tech-m-sub mono">20MA ${s.ma20 ? fmtLivePrice(TICKER, s.ma20) : '—'}</div>
+          </div>
+        </div>
+        <div class="tech-ind-row">
+          <span class="tech-ind tone-${s.ma_tone}">均線：${s.ma_label}</span>
+          <span class="tech-ind tone-${s.rsi_tone} mono">RSI(14)：${s.rsi_label}</span>
+          <span class="tech-ind tone-${s.macd_tone}">MACD：${s.macd_label}</span>
+          ${s.vol_label ? `<span class="tech-ind tone-${s.vol_tone || 'muted'} mono">量能：${s.vol_label}</span>` : ''}
+        </div>
+        <div class="tech-summary">${s.summary}</div>
+        <div class="tv-chart-wrap" id="tvChartWrap" style="display:none" data-symbol="${s.tv_symbol || TICKER}">
+          <div class="tv-chart-box" id="tvChartBox"></div>
+        </div>
+        <div class="tech-meta">規則參考：${data.rule_note || ''}｜更新：${data.updated_at || ''}</div>
+      `;
+      panel.style.display = '';
+      if (window.innerWidth >= 700) {
+        toggleTvChart();
+      }
+    } catch (e) {}
+  }
+
+  let tvChartLoadedTheme = null;
+  function mountTvWidget(symbol, theme) {
+    const box = document.getElementById('tvChartBox');
+    if (!box) return;
+    box.innerHTML = '';
+    const container = document.createElement('div');
+    container.className = 'tradingview-widget-container';
+    container.style.cssText = 'height:100%;width:100%';
+    const inner = document.createElement('div');
+    inner.className = 'tradingview-widget-container__widget';
+    inner.style.cssText = 'height:calc(100% - 32px);width:100%';
+    container.appendChild(inner);
+    const script = document.createElement('script');
+    script.type = 'text/javascript';
+    script.async = true;
+    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+    script.textContent = JSON.stringify({
+      autosize: true,
+      symbol: symbol,
+      interval: 'D',
+      timezone: 'Asia/Taipei',
+      theme: theme,
+      style: '1',
+      locale: 'zh_TW',
+      allow_symbol_change: false,
+      calendar: false,
+      studies: ['STD;Bollinger_Bands', 'STD;RSI', 'STD;MACD'],
+      support_host: 'https://www.tradingview.com'
+    });
+    container.appendChild(script);
+    box.appendChild(container);
+    tvChartLoadedTheme = theme;
+  }
+
+  function toggleTvChart() {
+    const wrap = document.getElementById('tvChartWrap');
+    const btn = document.getElementById('toggleTvChartBtn');
+    if (!wrap || !btn) return;
+    const isHidden = wrap.style.display === 'none';
+    if (isHidden) {
+      wrap.style.display = '';
+      btn.classList.add('active');
+      btn.textContent = '🔼 收合 K 線圖';
+      const curTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      if (tvChartLoadedTheme !== curTheme) {
+        mountTvWidget(wrap.dataset.symbol || TICKER, curTheme);
+      }
+    } else {
+      wrap.style.display = 'none';
+      btn.classList.remove('active');
+      btn.textContent = '📊 展開互動 K 線圖';
+    }
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+    const wrap = document.getElementById('tvChartWrap');
+    if (wrap && wrap.style.display !== 'none' && tvChartLoadedTheme !== next) {
+      mountTvWidget(wrap.dataset.symbol || TICKER, next);
+    }
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const FONT_STORAGE_KEY = 'stock_reader_font_idx';
+  const fontSizes = ['16px', '18.5px', '21px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function applyFont(idx) {
+    fontIdx = ((idx % fontSizes.length) + fontSizes.length) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    const btn = document.getElementById('fontBtn');
+    if (btn) btn.textContent = fontLabels[fontIdx];
+  }
+  function cycleFont() {
+    applyFont(fontIdx + 1);
+    try { localStorage.setItem(FONT_STORAGE_KEY, String(fontIdx)); } catch (e) {}
+  }
+  (function initFont() {
+    try {
+      const saved = parseInt(localStorage.getItem(FONT_STORAGE_KEY) || '0', 10);
+      if (!isNaN(saved) && saved >= 0 && saved < fontSizes.length) applyFont(saved);
+    } catch (e) {}
+  })();
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+  syncStockTechSignal();
+  if (location.hash === '#radar' && document.getElementById('panel-radar')) {
+    switchTab('radar');
+  }
+
+  const RADAR_BASE = 'https://raw.githubusercontent.com/alex4236701/sec-radar/main';
+  let stockRadarItems = [];
+  let stockRadarFilter = 'ALL';
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function fmtRadarSummary(s) {
+    return escHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  }
+  function dirClass(d) {
+    if (d === '利多') return 'dir-bull';
+    if (d === '利空') return 'dir-bear';
+    if (d === '中性') return 'dir-neu';
+    return 'dir-watch';
+  }
+  function setRadarFilter(f, btn) {
+    stockRadarFilter = f;
+    const bar = btn && btn.parentElement;
+    if (bar) bar.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderStockRadar();
+  }
+  function renderStockRadar() {
+    const listEl = document.getElementById('stockRadarList');
+    const metaEl = document.getElementById('stockRadarMeta');
+    if (!listEl) return;
+    const filtered = stockRadarItems.filter(it => {
+      if (stockRadarFilter === 'news') return it.kind === 'news';
+      if (stockRadarFilter === 'sec_alert') return it.kind === 'sec' && it.tier !== 'digest';
+      if (stockRadarFilter === 'sec_digest') return it.kind === 'sec' && it.tier === 'digest';
+      return true;
+    });
+    if (metaEl) {
+      metaEl.textContent = `共 ${stockRadarItems.length} 則近期動態（目前顯示 ${filtered.length} 則）`;
+    }
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="panel-card" style="color:var(--text-muted)">近 30 天內沒有符合條件的新聞或 SEC 申報紀錄。</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map(it => {
+      const kindLabel = it.kind === 'news' ? '📰 新聞' : (it.tier === 'digest' ? '📋 SEC 例行' : '📄 SEC 重要');
+      const kindCls = it.kind === 'news' ? 'kind-news' : 'kind-sec';
+      const enHtml = (it.title_en && it.title_en !== it.title_zh) ? `<div class="radar-en">${escHtml(it.title_en)}</div>` : '';
+      const sumHtml = it.summary ? `<div class="radar-summary">${fmtRadarSummary(it.summary)}</div>` : '';
+      const linkHtml = it.url ? `<a class="radar-link" href="${escHtml(it.url)}" target="_blank" rel="noopener">查看原文 ↗</a>` : '<span></span>';
+      return `<article class="radar-card ${it.tier === 'digest' ? 'is-digest' : ''}">
+        <div class="radar-top">
+          <span class="r-chip ${kindCls}">${kindLabel}</span>
+          <span class="r-chip ${dirClass(it.direction)}">${escHtml(it.direction || '留意')}</span>
+          <span class="r-tag">${escHtml(it.tag || '')}</span>
+          <span class="r-time">${escHtml(it.time || '')}</span>
+        </div>
+        <div class="radar-title">${escHtml(it.title_zh || it.title_en || '（無標題）')}</div>
+        ${enHtml}${sumHtml}
+        <div class="radar-foot">
+          <span>來源：${escHtml(it.source_name || (it.kind === 'sec' ? 'SEC EDGAR' : 'News Radar'))}</span>
+          ${linkHtml}
+        </div>
+      </article>`;
+    }).join('');
+  }
+  async function fetchRadarFeeds(force = false) {
+    const cacheKey = 'secRadarFeedCacheV1';
+    if (!force) {
+      try {
+        const raw = sessionStorage.getItem(cacheKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Date.now() - parsed.ts < 5 * 60 * 1000 && Array.isArray(parsed.items)) return parsed;
+        }
+      } catch (e) {}
+    }
+    const qs = '?t=' + Date.now();
+    const [rNews, rSec] = await Promise.all([
+      fetch(`${RADAR_BASE}/web_feed_news.json${qs}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })),
+      fetch(`${RADAR_BASE}/web_feed_sec.json${qs}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] }))
+    ]);
+    const merged = [...(rNews.items || []), ...(rSec.items || [])];
+    merged.sort((a, b) => String(b.ts || b.time || '').localeCompare(String(a.ts || a.time || '')));
+    const pack = { ts: Date.now(), items: merged, newsUpd: rNews.updated_at || '', secUpd: rSec.updated_at || '' };
+    try { sessionStorage.setItem(cacheKey, JSON.stringify(pack)); } catch (e) {}
+    return pack;
+  }
+  async function loadStockRadar(force = false) {
+    const btn = document.getElementById('radarRefreshBtn');
+    const tabBtn = document.getElementById('radarTabBtn');
+    if (!tabBtn) return;
+    if (btn && force) { btn.disabled = true; btn.textContent = '⏳ 更新中…'; }
+    try {
+      const pack = await fetchRadarFeeds(force);
+      stockRadarItems = pack.items.filter(x => String(x.ticker || '').toUpperCase() === TICKER);
+      const alertCnt = stockRadarItems.filter(x => x.tier !== 'digest').length;
+      tabBtn.textContent = stockRadarItems.length ? `📡 雷達動態 (${alertCnt || stockRadarItems.length})` : '📡 雷達動態';
+      renderStockRadar();
+    } catch (e) {
+      const metaEl = document.getElementById('stockRadarMeta');
+      if (metaEl) metaEl.textContent = '雷達資料暫時無法連線，請稍後重試。';
+    } finally {
+      if (btn && force) { btn.disabled = false; btn.textContent = '🔄 更新雷達'; }
+    }
+  }
+  loadStockRadar(false);
+</script>
+<script>
+  window.__REPORT_CTX__ = {"ticker": "SAIL", "companyName": "SailPoint, Inc.", "subtitle": "企業身分治理軟體大廠（雲端搬家＋AI 代理權限管理）", "reportDate": "2026-12-19"};
+</script>
+<script src="../assets/reader-tools.js?v=14"></script>
+</body>
+</html>
