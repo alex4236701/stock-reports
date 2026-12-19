@@ -2772,6 +2772,9 @@ def render_portal_index(registry: list[dict]):
         <button class="f-btn rf-kind" onclick="setPRadarKind('sec', this)">📄 SEC 雷達日報</button>
       </div>
       <div class="right-tools">
+        <select id="portalRadarDateSel" class="sort-select" onchange="onPRadarDateChange()" title="選擇要查看的報告日期">
+          <option value="LATEST">📅 最新早晚報告</option>
+        </select>
         <button class="ctrl-btn" id="portalRadarRefreshBtn" onclick="loadPortalDailyReports(true)">🔄 更新報告</button>
       </div>
     </div>
@@ -3189,18 +3192,59 @@ def render_portal_index(registry: list[dict]):
     if (inUl) out.push('</ul>');
     return out.join('');
   }}
+  let pRadarDate = 'LATEST';
   function setPRadarKind(k, btn) {{
     pRadarKind = k;
     document.querySelectorAll('.rf-kind').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
     renderPortalDailyReports();
   }}
+  function onPRadarDateChange() {{
+    const sel = document.getElementById('portalRadarDateSel');
+    pRadarDate = sel ? sel.value : 'LATEST';
+    renderPortalDailyReports();
+  }}
+  function getLatestRadarSlots(items) {{
+    const slots = [];
+    for (const it of items) {{
+      const slot = String(it.time || it.ts || '').slice(0, 16);
+      if (slot && !slots.includes(slot)) slots.push(slot);
+      if (slots.length >= 2) break;
+    }}
+    return slots;
+  }}
+  function populatePRadarDateSelector(items) {{
+    const sel = document.getElementById('portalRadarDateSel');
+    if (!sel) return;
+    const dates = [];
+    for (const it of items) {{
+      const d = String(it.time || it.ts || '').slice(0, 10);
+      if (d && !dates.includes(d)) dates.push(d);
+    }}
+    const opts = ['<option value="LATEST">📅 最新早晚（預設）</option>'];
+    for (const d of dates) {{
+      opts.push(`<option value="${{escHtml(d)}}">📅 ${{escHtml(d)}}</option>`);
+    }}
+    opts.push(`<option value="ALL">📅 全部（近 14 天，共 ${{items.length}} 份）</option>`);
+    sel.innerHTML = opts.join('');
+    sel.value = pRadarDate;
+    if (!sel.value) {{ pRadarDate = 'LATEST'; sel.value = 'LATEST'; }}
+  }}
   function renderPortalDailyReports() {{
     const listEl = document.getElementById('portalRadarList');
     const cntEl = document.getElementById('portalRadarCount');
     if (!listEl) return;
     const kw = (document.getElementById('qBox').value || '').trim().toLowerCase();
-    const filtered = pDailyReports.filter(rp => {{
+    const latestSlots = getLatestRadarSlots(pDailyReports);
+    const dateFiltered = pDailyReports.filter(rp => {{
+      if (pRadarDate === 'ALL') return true;
+      if (pRadarDate === 'LATEST') {{
+        const slot = String(rp.time || rp.ts || '').slice(0, 16);
+        return latestSlots.length ? latestSlots.includes(slot) : true;
+      }}
+      return String(rp.time || rp.ts || '').slice(0, 10) === pRadarDate;
+    }});
+    const filtered = dateFiltered.filter(rp => {{
       if (pRadarKind !== 'ALL' && rp.kind !== pRadarKind) return false;
       if (kw) {{
         const hay = `${{rp.title || ''}} ${{(rp.tickers || []).join(' ')}} ${{rp.body || ''}}`.toLowerCase();
@@ -3208,7 +3252,10 @@ def render_portal_index(registry: list[dict]):
       }}
       return true;
     }});
-    if (cntEl) cntEl.textContent = `顯示 ${{filtered.length}} / ${{pDailyReports.length}} 份最新早晚整理報告（僅保留最新早／晚兩輪）`;
+    const scopeLbl = pRadarDate === 'LATEST'
+      ? '最新早／晚兩輪，可由右側選單切換歷史日期'
+      : (pRadarDate === 'ALL' ? '近 14 天全部' : `${{pRadarDate}} 當日`);
+    if (cntEl) cntEl.textContent = `顯示 ${{filtered.length}} / ${{dateFiltered.length}} 份整理報告（${{scopeLbl}}）`;
     if (!filtered.length) {{
       listEl.innerHTML = pDailyReports.length
         ? '<div class="dr-card" style="color:var(--text-muted)">沒有符合篩選條件的早晚整理報告。</div>'
@@ -3304,18 +3351,13 @@ def render_portal_index(registry: list[dict]):
     try {{
       const res = await fetch(`${{RADAR_BASE}}/web_daily_reports.json?t=` + Date.now(), {{ cache: 'no-store' }});
       const data = res.ok ? await res.json() : {{ items: [] }};
-      const rawItems = Array.isArray(data.items) ? data.items : [];
-      // 只保留最新 2 個時段（最新早盤＋最新晚盤），不把舊報告堆在網頁上
-      const slots = [];
-      for (const it of rawItems) {{
-        const slot = String(it.time || it.ts || '').slice(0, 16);
-        if (slot && !slots.includes(slot)) slots.push(slot);
-        if (slots.length >= 2) break;
-      }}
-      pDailyReports = slots.length
-        ? rawItems.filter(it => slots.includes(String(it.time || it.ts || '').slice(0, 16)))
-        : rawItems.slice(0, 4);
-      if (badge) badge.textContent = String(pDailyReports.length);
+      pDailyReports = Array.isArray(data.items) ? data.items : [];
+      populatePRadarDateSelector(pDailyReports);
+      const latestSlots = getLatestRadarSlots(pDailyReports);
+      const latestCnt = latestSlots.length
+        ? pDailyReports.filter(it => latestSlots.includes(String(it.time || it.ts || '').slice(0, 16))).length
+        : pDailyReports.length;
+      if (badge) badge.textContent = String(latestCnt);
       if (updEl && data.updated_at) updEl.textContent = `最後同步：${{String(data.updated_at).replace('T', ' ').slice(0, 16)}}`;
       if (curPortalTab === 'radar') renderPortalDailyReports();
     }} catch (e) {{
