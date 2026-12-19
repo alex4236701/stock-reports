@@ -2729,10 +2729,10 @@ def render_portal_index(registry: list[dict]):
   <div class="toolbar-row">
     <div class="filter-bar">
       <button class="f-btn active" onclick="setMode('ALL', this)">全部 ({total_stocks})</button>
-      <button class="f-btn" onclick="setMode('BUY', this)">🟢 試單 / 加碼</button>
-      <button class="f-btn" onclick="setMode('NEAR', this)">🟡 快到試單 (5% 內)</button>
-      <button class="f-btn" onclick="setMode('WAIT', this)">🔵 觀望 / 合理</button>
-      <button class="f-btn" onclick="setMode('SELL', this)">🔴 賣出 / 過熱</button>
+      <button class="f-btn" id="modeBtnBuy" onclick="setMode('BUY', this)">🟢 試單 / 加碼</button>
+      <button class="f-btn" id="modeBtnNear" onclick="setMode('NEAR', this)">🟡 快到試單 5% 內</button>
+      <button class="f-btn" id="modeBtnWait" onclick="setMode('WAIT', this)">🔵 觀望 / 合理</button>
+      <button class="f-btn" id="modeBtnSell" onclick="setMode('SELL', this)">🔴 賣出 / 過熱</button>
       <button class="f-btn" id="radarFilterBtn" onclick="setMode('RADAR7', this)">📡 近 7 天有雷達</button>
     </div>
     <div class="right-tools">
@@ -2855,6 +2855,28 @@ def render_portal_index(registry: list[dict]):
     document.getElementById('vCard').classList.toggle('active', v === 'card');
     document.getElementById('vList').classList.toggle('active', v === 'list');
     try {{ localStorage.setItem('portalView', v); }} catch(e) {{}}
+  }}
+
+  function updateModeCounts() {{
+    let cBuy = 0, cNear = 0, cWait = 0, cSell = 0;
+    document.querySelectorAll('.stock-card').forEach(card => {{
+      const act = card.dataset.action || 'WAIT';
+      const dist = parseFloat(card.dataset.dist || '999');
+      if (act === 'BUY') cBuy++;
+      else if (act === 'SELL') cSell++;
+      else {{
+        cWait++;
+        if (dist <= 5.0) cNear++;
+      }}
+    }});
+    const bBuy = document.getElementById('modeBtnBuy');
+    const bNear = document.getElementById('modeBtnNear');
+    const bWait = document.getElementById('modeBtnWait');
+    const bSell = document.getElementById('modeBtnSell');
+    if (bBuy) bBuy.textContent = `🟢 試單 / 加碼 (${{cBuy}})`;
+    if (bNear) bNear.textContent = `🟡 快到試單 5% 內 (${{cNear}})`;
+    if (bWait) bWait.textContent = `🔵 觀望 / 合理 (${{cWait}})`;
+    if (bSell) bSell.textContent = `🔴 賣出 / 過熱 (${{cSell}})`;
   }}
 
   function applyFilter() {{
@@ -2987,6 +3009,7 @@ def render_portal_index(registry: list[dict]):
       }}
     }});
     sortAndRenderAlerts();
+    updateModeCounts();
     applyFilter();
   }}
 
@@ -3577,6 +3600,7 @@ def render_portal_index(registry: list[dict]):
     if (e.key === 'Escape') closePortalTvModal();
   }});
 
+  updateModeCounts();
   loadPortalCardRadarBadges();
   loadPortalDailyReports(false);
   loadPortalTechSignals();
