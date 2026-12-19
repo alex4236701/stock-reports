@@ -1,0 +1,2153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>FROG 投資研究閱讀儀表板｜JFrog Ltd.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 0.8125rem; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 1.625rem; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 1.875rem; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.84rem; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 0.75rem; color: var(--text-muted); }
+  .sc-price { font-size: 1.125rem; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 0.78rem; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 1.0625rem; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 1.3125rem; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 0.75rem; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 0.8125rem; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 0.91rem; }
+  .crash-diff { font-size: 0.75rem; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 0.8125rem; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 1.03rem; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 0.94rem; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 0.78rem; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 0.84rem; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 0.8125rem; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 0.69rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 0.97rem; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 0.91rem; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 0.8125rem; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 1.5rem; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 0.78rem; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 1.19rem; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 1rem; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { font-size: 1rem; margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; font-size: 1rem; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 0.94rem; }
+  .tk-icon { color: var(--accent); font-size: 0.75rem; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 0.91rem; margin-bottom: 6px; }
+  .comp-body { font-size: 0.875rem; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 1.125rem; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 0.75rem; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; font-size: 1rem; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 0.75rem; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .radar-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+  .radar-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px; }
+  .radar-list { display: flex; flex-direction: column; gap: 12px; }
+  .radar-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .radar-card.is-digest { opacity: 0.88; border-style: dashed; }
+  .radar-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 0.75rem; }
+  .r-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.72rem; }
+  .r-chip.kind-news { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
+  .r-chip.kind-sec { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+  .r-chip.dir-bull { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .r-chip.dir-bear { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.3); }
+  .r-chip.dir-watch { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .r-chip.dir-neu { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .r-tag { color: var(--text-muted); font-size: 0.75rem; }
+  .r-time { margin-left: auto; color: var(--text-muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  .radar-title { font-size: 1rem; font-weight: 700; color: var(--text-bright); line-height: 1.45; margin-bottom: 4px; }
+  .radar-en { font-size: 0.78rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 8px; }
+  .radar-summary { font-size: 0.875rem; color: var(--text); line-height: 1.7; background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px 13px; margin-top: 8px; white-space: pre-wrap; }
+  .radar-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 0.75rem; color: var(--text-muted); }
+  .radar-link { color: var(--accent); text-decoration: none; font-weight: 700; }
+  .radar-link:hover { text-decoration: underline; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 0.84rem; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 0.8125rem; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; font-size: 1rem; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 0.84rem; color: var(--text-muted); }
+
+  .tech-panel { border-left: 4px solid var(--accent); }
+  .tech-panel.sig-BUY { border-left-color: var(--green); }
+  .tech-panel.sig-REBOUND { border-left-color: var(--accent); }
+  .tech-panel.sig-WAIT { border-left-color: var(--amber); }
+  .tech-panel.sig-SELL { border-left-color: var(--red); }
+  .tech-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tech-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tech-sig-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 800; }
+  .tech-sig-badge.sig-BUY { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .tech-sig-badge.sig-REBOUND { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .tech-sig-badge.sig-WAIT { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .tech-sig-badge.sig-SELL { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .tech-chase-warn { font-size: 0.82rem; font-weight: 700; color: var(--amber); background: var(--amber-bg); border: 1px solid rgba(245,158,11,0.38); border-radius: 8px; padding: 7px 12px; margin-bottom: 10px; }
+  .tech-chg-chip { font-size: 0.82rem; font-weight: 700; padding: 3px 10px; border-radius: 8px; background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border); }
+  .tech-chg-chip.dir-UP { background: var(--green-bg); color: var(--green); border-color: rgba(16,185,129,0.35); }
+  .tech-chg-chip.dir-DOWN { background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.35); }
+  .tech-tv-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 700; color: var(--accent); text-decoration: none; padding: 5px 11px; border-radius: 8px; background: var(--accent-bg); border: 1px solid rgba(56,189,248,0.32); cursor: pointer; font-family: inherit; }
+  .tech-tv-btn:hover { filter: brightness(1.1); }
+  .tech-head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tech-chart-btn { background: var(--card-2); color: var(--text-bright); border-color: var(--border-strong); }
+  .tech-chart-btn.active { background: var(--accent-bg); color: var(--accent); border-color: rgba(56,189,248,0.45); }
+  .tv-chart-wrap { margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card-2); }
+  .tv-chart-box { width: 100%; height: 460px; }
+  @media (max-width: 700px) { .tv-chart-box { height: 380px; } }
+  .tech-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .tech-m { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; }
+  .tech-m-k { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+  .tech-m-v { font-size: 1.08rem; font-weight: 800; color: var(--text-bright); margin-top: 2px; }
+  .tech-m-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+  .tech-ind-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .tech-ind { font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
+  .tech-ind.tone-green { color: var(--green); background: var(--green-bg); border-color: rgba(16,185,129,0.3); }
+  .tech-ind.tone-red { color: var(--red); background: var(--red-bg); border-color: rgba(244,63,94,0.3); }
+  .tech-ind.tone-amber { color: var(--amber); background: var(--amber-bg); border-color: rgba(245,158,11,0.3); }
+  .tech-ind.tone-blue { color: var(--accent); background: var(--accent-bg); border-color: rgba(56,189,248,0.3); }
+  .tech-summary { font-size: 0.88rem; color: var(--text); background: var(--card-2); border-radius: 8px; padding: 9px 13px; border: 1px solid var(--border); }
+  .tech-meta { font-size: 0.74rem; color: var(--text-muted); margin-top: 8px; }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+<link rel="stylesheet" href="../assets/reader-tools.css?v=14" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="2454.html" >2454 — 聯發科 (MediaTek)</option><option value="AAPL.html" >AAPL — Apple Inc.</option><option value="AEHR.html" >AEHR — Aehr Test Systems</option><option value="AKAM.html" >AKAM — Akamai Technologies, Inc.</option><option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMD.html" >AMD — Advanced Micro Devices, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="AMZN.html" >AMZN — Amazon.com, Inc.</option><option value="APP.html" >APP — AppLovin Corporation</option><option value="ARM.html" >ARM — Arm Holdings plc</option><option value="ASX.html" >ASX — ASE Technology Holding Co., Ltd.</option><option value="AVGO.html" >AVGO — Broadcom Inc.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="CIEN.html" >CIEN — Ciena Corporation</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="ELMT.html" >ELMT — The Elmet Group</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="FROG.html" selected>FROG — JFrog Ltd.</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="GOOG.html" >GOOG — Alphabet Inc.</option><option value="IFNNY.html" >IFNNY — Infineon Technologies AG</option><option value="IOT.html" >IOT — Samsara Inc.</option><option value="KEYS.html" >KEYS — Keysight Technologies, Inc.</option><option value="KLAC.html" >KLAC — KLA Corporation</option><option value="LITE.html" >LITE — Lumentum Holdings Inc.</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MRVL.html" >MRVL — Marvell Technology, Inc.</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="MTSI.html" >MTSI — MACOM Technology Solutions</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="ONTO.html" >ONTO — Onto Innovation Inc.</option><option value="OUST.html" >OUST — Ouster, Inc.</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="RKLB.html" >RKLB — Rocket Lab Corporation</option><option value="RSKD.html" >RSKD — Riskified Ltd.</option><option value="SAIL.html" >SAIL — SailPoint, Inc.</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SMTC.html" >SMTC — Semtech Corporation</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" >SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TSM.html" >TSM — Taiwan Semiconductor Manufacturing Company Limited</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="VSH.html" >VSH — Vishay Intertechnology, Inc.</option><option value="WMT.html" >WMT — Walmart Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">FROG</span>
+        <span class="co-name">JFrog Ltd.</span>
+        <span class="badge tone-red" id="hdrZoneBadge">過熱區</span>
+        <span class="co-sub">企業級軟體成品倉庫與供應鏈資安平台（AI 代理寫程式越多的間接受惠股）｜2026-12-20</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" onclick="syncLivePrice(true)" id="refreshPriceBtn">🔄 即時報價</button>
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openNotes()" id="notesTopBtn" title="開啟螢光筆與閱讀筆記">📝 筆記 (<span id="notesTopCount">0</span>)</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openSettings()" id="rtSettingsTopBtn" title="設定 Claude API 與平板同步">⚙️ AI/同步</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (6)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (5)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button><button class="tab-btn" id="radarTabBtn" data-tab="radar" onclick="switchTab('radar')">📡 雷達動態</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-red" id="kpiLivePriceCard">
+          <div class="kpi-label" id="kpiLivePriceLabel">基準股價（12/18 收盤）</div>
+          <div class="kpi-val" id="kpiLivePriceVal">$120.49</div>
+          <div class="kpi-sub" id="kpiLivePriceSub">市值約 $150.2 億｜企業價值 $141.3 億，52 週高點 $124.12</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">$1.79 億</div>
+          <div class="kpi-sub">年增 31%｜雲端版 $1.015 億（占 57%、年增 60%）</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">剩餘履約義務（RPO）</div>
+          <div class="kpi-val">$8.12 億</div>
+          <div class="kpi-sub">年增 60%｜一年內認列 $4.87 億（年增 45.4%）</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">調整後營業利益率（Q3）</div>
+          <div class="kpi-val">22.7%</div>
+          <div class="kpi-sub">帳面營益率 -1.0%（扣退稅 -3.0%）｜淨留存率 124%</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">自由現金流（Q3 / 近四季）</div>
+          <div class="kpi-val">$6,650 萬</div>
+          <div class="kpi-sub">Q3 占營收 37%｜近四季 $2.07 億，扣員工股剩 $4,544 萬</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">未來 12 個月本益比</div>
+          <div class="kpi-val">98.72 倍</div>
+          <div class="kpi-sub">調整後 EPS 預估 $1.22｜歷史中樞 68.71 倍（$83.87）</div>
+        </div>
+        </div>
+      <section class="panel-card tech-panel" id="techSignalPanel" style="display:none"></section>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$120.49</span>
+            <span class="badge tone-amber" id="valZoneBadge">過熱區</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $120.49</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $71.29</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$83.87</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $91.68</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:98.0%">
+          <div class="pin-tag" id="valCurPinTag">現價 $120.49</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:25.7%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:41.0%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:33.2%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:25.7%">$71.29</div>
+        <div class="ruler-tick mid-tick" style="left:51.0%">▲ 中樞 $83.87</div>
+        <div class="ruler-tick" style="left:66.8%">$91.68</div>
+      </div>
+      <div class='val-note'>照自家 2023–2025 年底調整後未來 12 個月本益比中位數 68.71 倍定中樞（$83.87），現價比過熱線 $91.68 高 31.4%；若扣掉員工股票薪酬（每股約 $1.25），未來四季每股約負 $0.03</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (2027 營收財測 &lt;$7.8 億)</div>
+              <div class="sc-price">$53.44 – $65.51</div>
+              <div class="sc-diff">-45.6% ~ -55.6%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">便宜線 (58.40x)</div>
+              <div class="sc-price">$71.29</div>
+              <div class="sc-diff">-40.8%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (68.71x)</div>
+              <div class="sc-price">$83.87</div>
+              <div class="sc-diff">-30.4%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">最好情境 (財測 ≥$8.2 億、75.11x)</div>
+              <div class="sc-price">$102.97</div>
+              <div class="sc-diff">-14.5%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位 (23 位)</div>
+              <div class="sc-price">$120.00</div>
+              <div class="sc-diff">-0.4%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-red">操作態度</span>
+            <strong class="st-verdict-text">直接略過（現價絕不追高；已站上過熱賣出區上緣，等大回檔或 2 月財測開獎）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-18 收盤 $120.49｜距 52 週高點 $124.12 僅低 2.9%，比壓測中樞高 43.7%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$58–68</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$75–83.5</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$83.87</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$105–120+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:87.8%">
+          <div class="pin-tag" id="stCurPinTag">現價 $120.49</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:8.8%"></div>
+          <div class="r-zone r-panic" style="width:12.6%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:8.9%"></div>
+          <div class="r-zone r-cheap" style="width:10.7%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:27.2%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:31.8%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:15.1%">$58–68</div>
+        <div class="ruler-tick green-tick" style="left:35.7%">$75–83.5</div>
+        <div class="ruler-tick red-tick" style="left:68.2%">$105+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:41.5%">▲ 中樞 $83.87</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$58.00 – $68.00</div>
+          <div class="az-sub">47.5–55.7x｜對齊 2024 年底雲端下修谷底倍數（47.65x）</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$75.00 – $83.50</div>
+          <div class="az-sub">61.4–68.4x｜貼齊壓測中樞與財報前起漲缺口 $74.62，限 1/4~1/3 倉</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$83.87</div>
+          <div class="az-sub">68.71x × 未來四季 EPS $1.22（直接沿用原報告，不重複打折）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$105.00 – $120.00</div>
+          <div class="az-sub">現價 $120.49 已在上緣，對齊最好情境上緣與華爾街目標價中位</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$69.14</strong>
+          <span class="crash-diff">現價 -42.6%</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$52.26</strong>
+          <span class="crash-diff">現價 -56.6%</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$34.89</strong>
+          <span class="crash-diff">現價 -71.0%</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>員工股票獎勵授予價暴跳 <span class='num'>77%</span> 且回購形同虛設：今年新發 RSU 均價飆至 <span class='num'>$70.74</span>（前一年 <span class='num'>$40.06</span>），解鎖市值年化 <span class='num'>$3.61 億</span>是自由現金流 <span class='num'>1.7 倍</span>；<span class='num'>$3 億</span>回購前三季只買 <span class='num'>$203 萬</span>（Q3 掛零）。</li><li>砸 <span class='num'>$2.23 億</span>買的 Qwak AI 在最新法說會零提及：帳上總商譽達 <span class='num'>$3.72 億</span>（占股東權益 <span class='num'>36.8%</span>），法說會管理層卻對 Qwak 與 JFrog ML 隻字未提、拒絕拆分 AI 營收。</li><li>硬性固定支出 <span class='num'>$3.82 億</span>＋外匯避險順風將反轉：新總部 10 年租約（<span class='num'>$1.37 億</span>）加雲端主機保底（<span class='num'>$2.45 億</span>）鎖死成本，且前三季 <span class='num'>$1,008 萬</span>外匯避險利益（占調整後營益 <span class='num'>9.5%</span>）帳上已由盈轉虧。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>AI 帶動成品檔需求爆發：AI 寫越多程式，需要存進 Artifactory 登記檢查的成品檔與模型越多；Q3 雲端版營收年增 <span class='num'>60%</span>、已簽約訂單（RPO）年增 <span class='num'>60%</span>，一年內要認列合約達 <span class='num'>$4.87 億</span>（年增 <span class='num'>45.4%</span>）。</li><li>大客戶黏著度高且持續整套加購：毛留存率 <span class='num'>97%</span>、淨留存率達 <span class='num'>124%</span>（優於 GitLab 的 <span class='num'>119%</span>），年付超過 <span class='num'>100 萬美元</span>大客戶從 71 家增至 112 家（年增 <span class='num'>58%</span>），最高階 Enterprise+ 方案占比升至 <span class='num'>61%</span>。</li><li>雲端占比大增仍守住毛利率防線：雲端版占比從 2025 年 <span class='num'>46%</span> 升至 <span class='num'>57%</span>，帳面毛利率仍達 <span class='num'>79.6%</span>，前九個月新增營收的調整後邊際毛利率高達 <span class='num'>84.5%</span>。</li><li>零借款且現金部位厚實：帳上現金與短期投資達 <span class='num'>$8.81 億</span>且完全零借款，2026 年前三季每季營收都超過公司財測上緣。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>估值已大幅透支好消息：11/5 財報公布前至今股價飆漲 <span class='num'>61%</span>，但 2027 年每股獲利預估僅上調 <span class='num'>16%</span>；現價 <span class='num'>98.72 倍</span>比 2023–2025 年任何一個年底都貴 <span class='num'>31%</span> 以上，連最好情境（<span class='num'>$102.97</span>）都低於現價。</li><li>真實股權稀釋沉重且內部人只賣不買：員工股票薪酬占營收逾兩成（近四季約 <span class='num'>$1.62 億</span>），扣掉後每股幾乎不賺錢；<span class='num'>$3 億</span>回購計畫前三季只花 <span class='num'>$203 萬</span>，近半年內部人 108 筆公開市場交易全為賣出。</li><li>靠用量衝成長但沒有定價權：大客戶承諾更高用量反而拿折扣，一旦 AI 熱潮降溫或景氣轉冷，合約外的「超用」營收會掉得比訂閱同業快；同時還要負擔 <span class='num'>$2.45 億</span>主機採購承諾與新總部租約。</li><li>平台大廠夾擊與資安信任考驗：GitLab 推出 Artifact Central 並內建搬家工具、GitHub 資安營收年增逾 <span class='num'>50%</span>、AI 實驗室也自建原始碼託管；另 2026 年自管版漏洞曾被駭客利用，後續續約影響待觀察。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2027-01 月底</div><div class="tl-event">微軟財報（估）：追蹤 GitHub 資安（GitHub Advanced Security）營收成長速度，作為第二引擎對照</div></div><div class="tl-item"><div class="tl-date">2027-02-11</div><div class="tl-event">JFrog 2026 Q4 財報與 2027 全年財測（估）：關鍵看 2027 營收指引是否低於 $7.8 億（最傷）或達 $8.2 億以上（最好）、2026 資安營收揭露，以及年報商譽與稀釋股數</div></div><div class="tl-item"><div class="tl-date">2027-03-03</div><div class="tl-event">GitLab FY27 Q4 財報（估）：追蹤淨留存率與新倉庫 Artifact Central 正式版上線時程及定價</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>JFrog 是軟體界的「成品倉庫」，AI 寫的程式越多，要存、要檢查的成品就越多，這一季開始有數字撐。三件事：第一，雲端版營收和已簽約訂單都年增 <span class='num'>60%</span>，是好事。第二，帳面本業還在小虧，員工股票吃掉營收兩成多，內部人只賣不買，是壞事。第三，AI 是雙面刃，今年 2 月 Anthropic 一個工具就讓股價一天跌 <span class='num'>25%</span>。倍數（股價是獲利或營收的幾倍）該給多高，等第二階段和 GitLab 比完再定；但股價從一年前約 <span class='num'>59 美元</span>漲了七成、波動極大，第四階段算合理價時不該用最樂觀的倍數。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>兩家對手 GitLab（GTLB）和微軟的 GitHub，都在搶 JFrog 的倉庫和資安生意。第一，JFrog 營收年增 <span class='num'>31%</span>，GitLab <span class='num'>20.2%</span>、和上季差不多，JFrog 仍快約 <span class='num'>11 個百分點</span>，是好事。第二，GitLab 新倉庫還在測試，12 月又推擋有毒套件的功能，是要盯的壞事。第三，GitHub 資安營收一年多 <span class='num'>50%</span>，是最大變數。JFrog 營收倍數（企業價值除以營收）是 GitLab 的 <span class='num'>2.8 倍</span>，第四階段可以比 GitLab 高，但差距不該再拉大。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>第三季全面超標，成長有越來越多已簽合約墊底，但不是全部。三件事：第一，雲端版年增 <span class='num'>60%</span>，一年內要認列的已簽合約年增 <span class='num'>45%</span>，是好事；但雲端照用量收錢，有一截是合約外的用量。第二，照第四季財測倒算，雲端成長掉到五成上下，比較像公司照慣例保守；但財測沒算合約外的用量，AI 熱一退，客戶可以直接少用。第三，調整後獲利大增幾乎全是本業賺的，帳面營業還小虧。下一階段算合理價可以用調高後的分析師預估；分析師有沒有算進合約外的用量，共識網站不分項、查不到，所以不該自己再往上加。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>JFrog 現價 <span class='num'>120.49 美元</span>在過熱區，比過熱線高 <span class='num'>31%</span>。三件事：第一，財報後 2027 年每股獲利預估調高 <span class='num'>16%</span>，股價卻比財報公布前最後一個收盤（11/5）漲 <span class='num'>61%</span>，是壞事。第二，一年內要認列的已簽合約年增 <span class='num'>45%</span>，明年營收有合約墊底，是好事。第三，扣掉發給員工的股票薪酬，每股幾乎不賺錢，是壞事。三區：便宜低於 71.29、合理 71.29 到不到 91.68（中樞 83.87）、過熱 91.68 以上。前提是照 JFrog 自己 2023 到 2025 年底的倍數給價；已簽合約大增讓中樞不往下壓，2027 年營收成長放慢讓中樞不往上加。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">另外查的兩件</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>FROG 快速看懂　第一階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：FROG_快速看懂_第一階段_2026-11-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-22，股價用 2026-11-20 週五收盤 100.97 美元；2026-12-08 照新規則修正格式與寫法，數字沒重查）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>JFrog 是軟體界的「成品倉庫」，AI 寫的程式越多，要存、要檢查的成品就越多，這一季開始有數字撐。三件事：第一，雲端版營收和已簽約訂單都年增 <span class='num'>60%</span>，是好事。第二，帳面本業還在小虧，員工股票吃掉營收兩成多，內部人只賣不買，是壞事。第三，AI 是雙面刃，今年 2 月 Anthropic 一個工具就讓股價一天跌 <span class='num'>25%</span>。倍數（股價是獲利或營收的幾倍）該給多高，等第二階段和 GitLab 比完再定；但股價從一年前約 <span class='num'>59 美元</span>漲了七成、波動極大，第四階段算合理價時不該用最樂觀的倍數。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>JFrog（代號 FROG）是以色列團隊創的軟體公司，營運總部在美國加州。2006 年 Yoav Landman（共同創辦人，現任技術長）寫了一個免費的開源程式 Artifactory（開源就是原始碼公開、大家可以免費用的軟體），幫工程師把網路上抓來的程式零件整理好、存起來。裝的人越來越多，2008 年他和 Shlomi Ben Haim（共同創辦人，以下稱 Ben Haim）、Fred Simon（共同創辦人，現任董事）成立公司，Ben Haim（執行長）當執行長到現在。2020 年 9 月上市，承銷價 <span class='num'>44 美元</span>。</p>
+<p class='body-para'>它管的是「成品檔」。工程師寫的原始碼，要先變成電腦能直接執行的檔案，業界叫二進位檔或套件（程式打包好、能直接安裝執行的版本）。這些成品檔加上網路抓來的開源零件，全部先進 Artifactory 登記、上架、檢查，才能出貨到伺服器、汽車或手機。</p>
+<p class='body-para'><strong class='leadin'>它以前被當成「開發者小工具股」，成長一放慢就重摔：</strong>2024 年 8 月 7 日公司下修雲端成長預期，股價一天跌 <span class='num'>27.5%</span>。2026 年 2 月 20 日 Anthropic（AI 公司，Claude 的開發商）發表 Claude Code Security（會自己掃程式漏洞、建議修法的 AI 工具），市場怕 AI 取代它的資安產品，股價一天跌 <span class='num'>24.9%</span>，2 月 24 日盤中最低 <span class='num'>34.05 美元</span>。最大轉折在 2026 年下半年：AI 寫的程式越多，成品檔就越多，雲端用量跟著暴增。11 月 5 日公布第三季，營收年增 <span class='num'>31%</span>、雲端年增 <span class='num'>60%</span>，市場對它的看法從「AI 受害者」翻成「AI 受惠者」。</p>
+<p class='body-para'>查詢日 2026-11-22（週日休市），股價用 11/20 週五收盤 <span class='num'>100.97 美元</span>，市值約 <span class='num'>126 億美元</span>。最近一週波動很大：11/19 盤中創歷史新高 <span class='num'>121.85 美元</span>後收跌 <span class='num'>4.5%</span>，11/20 再跌 <span class='num'>7.6%</span>。同期美股連跌、AI 相關股一起被賣；查了 11/6 以後的新聞和 SEC 申報，公司自己沒有新的壞消息。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>錢幾乎全是訂閱，而且越來越偏向按用量收，AI 帶來的量能直接變營收；反過來，量一放慢，營收也跟著慢。</div></div>
+<p class='lead-para'>JFrog 只報一個部門，營收只按「怎麼部署」拆成雲端版和自管版。營收（這段期間可以入帳的銷售收入）第三季 <span class='num'>1.792 億美元</span>，2025 全年 <span class='num'>5.318 億</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>雲端版是成長引擎：</strong>雲端版是 JFrog 幫客戶代管、按用量收錢的版本，業界叫 SaaS（軟體即服務，客戶不用自己裝，上網就能用）。第三季 <span class='num'>1.015 億美元</span>，占營收 <span class='num'>57%</span>，年增 <span class='num'>60%</span>、季增 <span class='num'>16%</span>，是全公司跑最快的一塊。客戶付的是儲存量和資料傳輸量，超過合約最低承諾的用量另外收錢。這代表 AI 寫越多程式，它收越多錢，不必靠多賣幾個帳號。</li>
+<li><strong class='leadin'>自管版是唯一掉隊的一塊：</strong>自管版是客戶自己裝在機房或自己的雲端帳號裡，按年或多年訂閱。第三季 <span class='num'>7,769 萬美元</span>，占 <span class='num'>43%</span>，年增只有 <span class='num'>5.7%</span>、季增 <span class='num'>1.8%</span>。公司主動勸自管客戶搬上雲端，搬得慢，這塊就會一直拖平均成長。</li>
+<li><strong class='leadin'>幾乎全是按期收的訂閱：</strong>營收全部來自訂閱合約。只有 <span class='num'>757 萬美元</span>（占 <span class='num'>4%</span>）是自管版合約裡的授權部分，會計上簽約時一次入帳；其餘 <span class='num'>96%</span> 照合約期間分月入帳。毛留存率（老客戶一年後還留著的營收比例）<span class='num'>97%</span>，照現在的水準，老客戶這塊一年大約只流失 <span class='num'>3%</span>，底很厚；但這是景氣好時的數字，景氣差時會不會掉還沒經過考驗。</li>
+<li><strong class='leadin'>最貴的方案越賣越多：</strong>Enterprise+（最高階方案）是全套方案，包含把軟體版本派送到各地伺服器和裝置的功能，以及加購全套資安產品的資格。第三季占營收 <span class='num'>61%</span>，一年前 <span class='num'>56%</span>，這塊營收年增 <span class='num'>42%</span>，代表客戶越來越常整套一起買。</li>
+<li><strong class='leadin'>資安是第二引擎：</strong>Curation（擋在門口、不讓有毒開源套件進公司的防火牆）和 Advanced Security（深度掃描漏洞與外洩密碼）合稱「資安核心」。2025 全年占營收 <span class='num'>7%</span>，年底占年化經常性收入（ARR，把所有訂閱換算成一年會收多少錢）超過 <span class='num'>10%</span>。2026 年的資安數字，執行長說年底才公布，現在財報未單獨揭露。</li>
+<li><strong class='leadin'>各地區一起長：</strong>美國第三季 <span class='num'>1.069 億美元</span>，占 <span class='num'>60%</span>，年增 <span class='num'>30%</span>。美國和以色列以外的其他地區 6,691 萬，占 <span class='num'>37%</span>，年增 <span class='num'>32%</span>；剩下約 <span class='num'>3%</span> 在以色列。兩區季增都在 <span class='num'>9%</span> 到 <span class='num'>10%</span>，成長不是靠單一市場。雲端版和自管版各自的毛利，財報未單獨揭露。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>JFrog 站在每個軟體出貨前都要經過的關卡，這是高估值的來源；但雲端大廠這些「房東」也在做同樣的倉庫，這位置不是沒人能碰。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游是雲端大廠和開源社群：</strong>JFrog 自己不蓋機房，雲端版的主機向 AWS、Azure、Google（亞馬遜、微軟、Google 三家的雲端服務）租，已簽下不能取消的採購承諾 <span class='num'>2.45 億美元</span>，主要是主機費。10-K（美國上市公司的年報）寫明這些雲端大廠也有功能重疊的產品，是房東也是對手。倉庫裡的零件大多來自開源，10-K 估一般應用程式超過八成的成品檔來自開源或現成軟體。</li>
+<li><strong class='leadin'>下游是大企業的工程與資安部門：</strong>約 6,600 家企業客戶，財星百大企業有 <span class='num'>83%</span> 在用。最大 10 個客戶只占 2025 年營收約 <span class='num'>9%</span>，單一客戶不超過 <span class='num'>3%</span>。客戶例子：福特汽車把超過 1 PB（約 100 萬 GB）的成品檔搬進 Artifactory；Credit Karma（美國個人理財網站）把所有對外抓套件的倉庫都裝上 Curation；Keysight（電子測試儀器公司）用 AppTrust（自動留下稽核證據的治理工具）把合規檢查塞進出貨流程。</li>
+<li><strong class='leadin'>它像大賣場的中央物流倉：</strong>不管貨從哪家供應商來，都要先進倉、貼條碼、驗貨，再配送到各門市。Artifactory 支援 Python、npm、Docker（常見的程式語言套件和容器格式）等 60 多種格式，執行長自稱是成品倉庫界的「瑞士」，意思是中立、不挑廠商。程式是人寫的還是 AI 代理寫的，它都收進倉和出貨的錢。</li>
+<li><strong class='leadin'>簽約的人越來越高層：</strong>以前主要是工程主管買單，執行長說現在越來越多新合約是資安長（CISO，公司裡管資訊安全的最高主管）簽的，例如第三季一張 <span class='num'>7,600 萬美元</span>的多年期電信大單。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>護城河是「搬家很痛」，有留存率和大客戶數撐；但對手在做搬家工具，它也不靠漲價賺錢，第四階段不能把它當成有壟斷定價權的公司。</div></div>
+<p class='lead-para'><strong class='leadin'>JFrog 只有一個部門，產品上分兩個戰場：</strong>最大的是成品倉庫（Artifactory），最快的是軟體供應鏈資安（資安核心）。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倉庫戰場的上市對手是 GitLab：</strong>GitLab（代號 GTLB）賣程式碼管理和自動化出貨平台，主業是原始碼，倉庫原本只是附帶功能。但它 2026 年推出新倉庫產品測試版，自家設計文件直接寫「和 JFrog Artifactory、Sonatype Nexus 正面競爭」，還做了從 JFrog 搬家的工具。目前只支援四種格式，官方說還不要用在正式環境。JFrog 10-K 把 GitLab 列為對手；兩家之間的合作，10-K 合作夥伴段和 GitLab 官網都沒寫。</li>
+<li><strong class='leadin'>其他倉庫對手只能當參照：</strong>Sonatype（Nexus 倉庫）是私人公司，沒有公開財報。GitHub Packages（GitHub 的套件倉庫功能）屬於微軟，但不是微軟主業，而且 GitHub（微軟旗下的程式碼託管平台）同時是 JFrog 的合作夥伴，10-K 寫兩家產品有整合。這些都不能拿來比財報。</li>
+<li><strong class='leadin'>資安戰場的對手全沒上市：</strong>10-K 點名的 Snyk、Sonatype、Black Duck、Aqua Security（都是軟體資安公司）都是私人公司。Anthropic 的 Claude Code Security 是在原始碼這層掃漏洞，券商 Stifel 和 Morgan Stanley（兩家都是券商）都說這和 JFrog 在成品檔這層把關是不同位置。市場怕的是企業覺得 AI 工具「夠用就好」，就不再加買 JFrog 的資安產品。</li>
+<li><strong class='leadin'>有數字撐的護城河是黏著度：</strong>淨留存率（同一批老客戶今年付的錢除以去年付的錢）過去四季平均 <span class='num'>124%</span>，一年前 <span class='num'>118%</span>，等於去年付 100 元的老客戶今年付 124 元。一年付超過 <span class='num'>100 萬美元</span>的客戶從 71 家變 112 家，年增 <span class='num'>58%</span>，大客戶長得比整體快。</li>
+<li><strong class='leadin'>有搶單事實撐：</strong>執行長在第三季法說會說，那張 <span class='num'>7,600 萬美元</span>電信大單的客戶，當年是從 Sonatype Nexus 換到 Artifactory，後來搬上雲端、加買資安。這次新合約承諾的雲端用量比上一份多 <span class='num'>167%</span>，還加買了 AppTrust。客戶名字公司沒說。</li>
+<li><strong class='leadin'>公司自己說的護城河：</strong>支援 60 多種套件格式、中立不綁平台、任何雲端和自家機房都能跑，沒有第三方數字證明。10-K 沒寫市占率，網路上的市調摘要只寫 JFrog「市占最大」，沒有百分比。</li>
+<li><strong class='leadin'>毛利率四季都穩：</strong>帳面毛利率（毛利除以營收，照會計準則算）最近四季是 <span class='num'>77.9%</span>、<span class='num'>78.2%</span>、<span class='num'>77.9%</span>、<span class='num'>79.6%</span>，沒有連續下滑；拉長看，2023 到 2025 年的年度毛利率從 <span class='num'>78.0%</span> 小降到 <span class='num'>76.8%</span>（細節見第 4 題），今年才回升。第三季跳升 <span class='num'>1.7 個百分點</span>，一部分是併購來的無形資產攤銷變少，從上半年每季約 <span class='num'>450 萬美元</span>降到 285 萬（攤銷是把買來的技術價值分年記成費用）。雲端占比從 2025 全年 <span class='num'>46%</span> 升到 2026 第三季 <span class='num'>57%</span>，毛利卻沒掉，公司說是有在壓主機成本。</li>
+<li><strong class='leadin'>漲價說法對不起來：</strong>公司沒揭露單位價格。反而執行長說，客戶願意承諾更高年用量時，JFrog 會給折扣價。所以營收成長主要靠「量」，不是漲價；量一放慢，沒有漲價能力可以補。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現金流強、零借款，但帳面本業剛接近打平，帳面獲利靠利息撐，股數一年多約 <span class='num'>5%</span>。第四階段用調整後獲利算倍數時，要把發給員工的股票當成實際成本；跟對手比高低，等第二階段比完再定。</div></div>
+<p class='lead-para'>帳面是照會計準則（GAAP）算的數字；調整後是公司自己扣掉股票報酬、併購費用後的數字，比較好看。下面除非寫明，都用帳面。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收連年兩成多，今年還加速：</strong>2023 年 <span class='num'>3.499 億美元</span>，年增 <span class='num'>24.9%</span>；2024 年 <span class='num'>4.285 億</span>，年增 <span class='num'>22.5%</span>；2025 年 <span class='num'>5.318 億</span>，年增 <span class='num'>24.1%</span>。2026 年公司預估 <span class='num'>6.80 億</span>到 <span class='num'>6.82 億</span>，中點年增 <span class='num'>28%</span>，今年 2 月原本只估 <span class='num'>6.23 億</span>到 <span class='num'>6.28 億</span>。第三季 <span class='num'>1.792 億</span>，比公司 8 月給的指引上緣多 <span class='num'>8%</span>。</li>
+<li><strong class='leadin'>毛利率穩，但帳面還在虧：</strong>帳面毛利率 2023 到 2025 年是 <span class='num'>78.0%</span>、<span class='num'>77.1%</span>、<span class='num'>76.8%</span>。帳面營業利益率（本業賺的錢除以營收）同期是 −<span class='num'>21.6%</span>、−<span class='num'>21.3%</span>、−<span class='num'>17.3%</span>，2026 第三季縮到 −<span class='num'>1.0%</span>。</li>
+<li><strong class='leadin'>第三季的小虧還含一次性好處：</strong>以色列 2026 年新研發法溯及 1 月 1 日，研發退稅會直接沖減研發費用。第三季研發費用因此少了 <span class='num'>480 萬美元</span>，其中 361 萬是和併購有關、屬於前面幾季、一次補進第三季的；這 361 萬占營收 <span class='num'>2.0 個百分點</span>，扣掉後第三季帳面營業利益率約 −<span class='num'>3.0%</span>。</li>
+<li><strong class='leadin'>帳面賺錢靠利息：</strong>第三季帳面稅前淨利 <span class='num'>624 萬美元</span>，比利息與其他收入 809 萬還少。本業還沒賺錢，帳面獲利來自 <span class='num'>8.8 億</span>現金的利息。</li>
+<li><strong class='leadin'>拖累的主因是發股票：</strong>股票報酬費用（發給員工股票當薪水，不付現金，但會稀釋股東）2025 年 <span class='num'>1.567 億美元</span>，占營收 <span class='num'>29.5%</span>；2026 前三季 <span class='num'>1.21 億</span>，占 <span class='num'>24.3%</span>，比例有在降。調整後營業利益率第三季 <span class='num'>22.7%</span>，一年前 <span class='num'>18.7%</span>。</li>
+<li><strong class='leadin'>自由現金流很強：</strong>自由現金流是營業現金流減掉買設備的錢，JFrog 沒有把軟體開發費用資本化，所以不含無形資產。2023 年 <span class='num'>7,217 萬美元</span>、2024 年 <span class='num'>1.078 億</span>、2025 年 <span class='num'>1.423 億</span>。2026 前三季 <span class='num'>1.575 億</span>，第三季單季 6,650 萬，占營收 <span class='num'>37%</span>。</li>
+<li><strong class='leadin'>扣掉發股票後才剛轉正：</strong>2025 年自由現金流減股票報酬是 −<span class='num'>1,440 萬美元</span>，員工薪水有一大塊是用股東的股權付的。2026 前三季扣完是 +3,650 萬，剛轉正。</li>
+<li><strong class='leadin'>現金多、零借款：</strong>現金加短期投資 <span class='num'>8.809 億美元</span>，其中定存 <span class='num'>2.009 億</span>、公司債和政府債 <span class='num'>6.048 億</span>，全是債券型，沒有股票投資。公司沒有借款。應收帳款（已開帳單、還沒收到的錢）從 2025 年底到 2026 第三季底增加 <span class='num'>14.2%</span>，比季營收（2025 第四季到 2026 第三季）增加 <span class='num'>23.3%</span> 慢，不是地雷。</li>
+<li><strong class='leadin'>股利與買回只是象徵性：</strong>從沒發過股利，2025 年沒有買回。2026 年 2 月通過 <span class='num'>3 億美元</span>買回額度，到 9 月底只買了 <span class='num'>200 萬美元</span>，只占前三季自由現金流 <span class='num'>1.3%</span>。流通股從 2025 年底 <span class='num'>1.196 億</span>股到 10 月 30 日 <span class='num'>1.246 億</span>股，十個月多 <span class='num'>4.2%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>JFrog 的地雷不在財務，而在估值靠「AI 會一直帶來更多量」這個故事；過去一年股價有 <span class='num'>47 天</span>單日漲跌超過 <span class='num'>5%</span>，量的成長一放慢，或 AI 大廠出新產品，都曾讓它單日重挫。</div></div>
+<p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>AI 帶來的成品檔海嘯（動能）：</strong>執行長說，AI 寫程式的代理一多，編譯出來的成品檔就比以前多很多。AI 還帶來新種類的檔案，例如模型、資料集、MCP（Model Context Protocol，讓 AI 連上外部工具的標準介面）伺服器，客戶也放進 Artifactory 管。公司把今年雲端「基準成長」（只算合約承諾、不含超用）預估從 2 月的 <span class='num'>30%</span> 到 <span class='num'>32%</span>，調到 <span class='num'>52%</span> 到 <span class='num'>54%</span>。</li>
+<li><strong class='leadin'>超用轉成大合約（動能）：</strong>客戶用量超過承諾時，JFrog 主動找他們簽更高、更長的合約，換一點折扣。剩餘履約義務（客戶已簽約、還沒認列成營收的訂單總額）<span class='num'>8.124 億美元</span>，年增 <span class='num'>60%</span>。這個數字和指引都不含超用，超用越多，後面越有上修空間。</li>
+<li><strong class='leadin'>資安和治理加購（動能）：</strong>資安核心 2025 年底已占剩餘履約義務 <span class='num'>16%</span>，一年前 <span class='num'>12%</span>。治理產品 AppTrust（介紹見第 2 題）電信大單有買，Keysight 也在用。年底公布的資安數字如果繼續加速，平均每個客戶付的錢還會往上。</li>
+<li><strong class='leadin'>AI 實驗室自己做（風險）：</strong>法說會上分析師問，聽說 Anthropic 花 6 到 9 個月自建內部版本控制系統，會不會也自建倉庫。執行長說 Anthropic、OpenAI 都是客戶，做的東西和 JFrog 互補，這是公司說法，沒有數字能證明。</li>
+<li><strong class='leadin'>平台綁售搶倉庫（風險）：</strong>GitLab 的新倉庫還在測試，但目標就是讓用 GitLab 的公司不用另外買 JFrog。GitHub 和雲端大廠如果也把倉庫做進平台，JFrog 給大客戶的折扣壓力會變大。</li>
+<li><strong class='leadin'>用量型營收會大起大落（風險）：</strong>雲端營收靠用量，景氣或 AI 熱潮一冷，會比按帳號收費的同業掉得快。財務長說今年上半年客戶「猶豫」，寧可先超用、不急著簽大約。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>五項裡只有稀釋標「有問題」，客戶集中沒問題，其他三項各有一半要盯；最該盯的是員工股票和內部人賣股。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（有問題）：</strong>第三季平均流通股數 <span class='num'>1.237 億</span>股，一年前 <span class='num'>1.173 億</span>，年增 <span class='num'>5.5%</span>。股票報酬費用占營收 <span class='num'>24%</span>，和同類的 GitLab 同期 <span class='num'>24.0%</span> 差不多，兩家在軟體股裡都算吃得重。公司沒有可轉債，沒有轉換稀釋。下一個檢查點是年底股數和 2027 年股票報酬占比有沒有繼續降。</li>
+<li><strong class='leadin'>控制權與關係人交易（部分有問題）：</strong>只有一種普通股、投票權都一樣，沒有創辦人超級投票權，這一半沒問題。董事、高管與 <span class='num'>5%</span> 以上大股東合計約持股 <span class='num'>10%</span>。關係人交易和內部人質押，10-K、10-Q（季報）都沒寫，委託書（股東會資料）照專案規則不讀，未查。要盯的是賣股：第三季訂了四份 10b5-1 預設賣股計畫（事先排好、到時自動執行的賣股計畫），共同創辦人兼董事 Fred Simon 最多賣 <span class='num'>90 萬股</span>、到 2027 年 11 月底。Quiver（統計內部人交易的網站）統計近六個月內部人公開市場交易 108 筆，全是賣。下一個檢查點是每份新的 Form 4（內部人買賣申報），看有沒有計畫外的大額賣出。</li>
+<li><strong class='leadin'>客戶集中（沒問題）：</strong>前十大客戶合計占 2025 年營收約 <span class='num'>9%</span>，單一客戶不超過 <span class='num'>3%</span>。</li>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>零借款、<span class='num'>8.8 億美元</span>現金、每季自由現金流為正，這一半沒問題。要盯表外承諾（已簽約要付、但還沒記成負債的錢）：不可取消的採購承諾 <span class='num'>2.45 億</span>，主要是主機費，2027 年要付 6,505 萬；租約未折現付款（未來各年要付的錢直接加總）<span class='num'>1.372 億</span>，主要是新特拉維夫總部，租到 2036 年。JFrog 按用量收錢，主機卻是先包下來的，用量一放慢，這些固定支出照付，就會壓毛利。下一個檢查點是 2027 年 2 月的年報，看採購承諾有沒有再加大、毛利率有沒有掉。</li>
+<li><strong class='leadin'>重大事件（最近一年，加上還沒結束的舊事）（部分有問題）：</strong>併購和官司查過，沒問題。近三年只有一筆併購：2024 年 7 月買下整家 Qwak（以色列的 AI 模型部署管理公司），總價 <span class='num'>1.775 億美元</span>，其中現金 <span class='num'>1.637 億</span>、另發 <span class='num'>37.7 萬股</span>新股；另有留任款 <span class='num'>1,700 萬美元</span>現金加 <span class='num'>75.4 萬股</span>，分三年發給留下來的員工，到 2027 年 7 月發完。兩批股數合計約占現在流通股 <span class='num'>0.9%</span>。帳上商譽（買公司時付的價錢超過對方淨資產的部分）<span class='num'>3.715 億美元</span>，是歷年併購累積，沒認過減損（認定不值那麼多而打掉）。官司查了法院案件資料：一件前員工合約糾紛 2026 年 6 月起訴、7 月已轉仲裁；律師事務所 2024、2026 年發過「調查」廣告，法院案件資料查過，沒有正式集體訴訟；2024 年一件專利案已撤。美國國際貿易委員會（USITC，處理進口侵權的機關）的案件資料庫沒有相關案子。要盯的一半有兩件：2026 年 8 月 OpenAI 的模型在自管版 Artifactory 找到零時差漏洞（還沒人知道、也還沒補丁的漏洞），公司說已修補、雲端版沒受影響，法說會和 10-Q 都沒提客戶因此流失。另外以色列約有 950 名員工，部分被徵召入伍，公司說營運到 10-Q 為止沒有重大影響。下一個檢查點是第四季財報（約 2027 年 2 月）的留存率和 10-K 風險段。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>政府決定：</strong>收入不是政府付的。公司量化過的只有以色列 2026 年研發法與配套規定，已定案；第三季研發費用因此少了 <span class='num'>480 萬美元</span>（細節見第 4 題）。10-Q 沒提還有下一步要決定。</li>
+<li><strong class='leadin'>經營團隊：</strong>Ben Haim 從 2008 年創辦當執行長至今約 18 年，兼董事長；技術長 Landman 也是 2008 年起。財務長 Ed Grabscheid 2024 年 1 月由財務副總升任，營收長 Tali Notman 2019 年起。最近一年執行長、財務長沒有異動。10-K 只寫董事會每年檢討接班規劃，沒寫接班人選；委託書照專案規則不讀。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>AI 寫的程式越多，成品檔就越多，每個成品都要存、要檢查、要留紀錄，JFrog 正好站在這個收費站。雲端和已簽訂單都年增 <span class='num'>60%</span>、百萬美元大客戶年增 <span class='num'>58%</span>，第三季自由現金流占營收 <span class='num'>37%</span>；雲端和大客戶數字都在加速，指引還沒算進超用。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>成長靠量不靠漲價，大客戶簽越大還拿折扣。帳面本業還沒賺錢，股數一年多約 <span class='num'>5%</span>，內部人只賣不買。AI 實驗室和 GitLab 都在往倉庫和資安靠，2 月的暴跌就是市場隨時會翻臉的證明。</p>
+<p class='body-para'>真正的分歧點有兩個。第一，AI 帶來的成品量爆發，是持續好幾年的結構改變，還是一兩年的升級潮，這決定成長能撐多久。第二，平台大廠把倉庫做成附贈功能時，JFrog 的中立和 60 多種格式，能不能讓大客戶繼續願意多付錢，這決定能給多高的倍數。</p>
+<p class='body-para'>想知道它跟 GitLab 誰更強，打「對手比較」；不比對手就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">重點卡</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">三家各像什麼</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">0、挑哪兩家、在哪個戰場打</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">1、產品與技術（功能重疊和整合）</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">2、客戶與搶單（留存、大客戶、轉換成本）</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">3、成長（同戰場和整家公司分開看）</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">4、賺錢能力</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">5、財務體質與投入</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">6、經營與錢花在哪</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-11" data-target="s2-sec-11">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>FROG 快速看懂　第二階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：FROG_快速看懂_第二階段_2026-11-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-22，股價用 2026-11-20 週五收盤；2026-12-09 整合 GitLab 2026-12-01 財報，倍數改用 2026-12-07 週一收盤）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card content-panel">
+              
+              <p class='lead-para'><strong class='leadin'>JFrog：</strong>財年就是日曆年，這次用 2026 年 7 到 9 月那一季。</p>
+<p class='body-para'><strong class='leadin'>GitLab：</strong>財年從 2 月到隔年 1 月（2027 財年＝2026 年 2 月到 2027 年 1 月），這次用 2026 年 8 到 10 月那一季，比 JFrog 晚一個月。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>兩家對手 GitLab（GTLB）和微軟的 GitHub，都在搶 JFrog 的倉庫和資安生意。第一，JFrog 營收年增 <span class='num'>31%</span>，GitLab <span class='num'>20.2%</span>、和上季差不多，JFrog 仍快約 <span class='num'>11 個百分點</span>，是好事。第二，GitLab 新倉庫還在測試，12 月又推擋有毒套件的功能，是要盯的壞事。第三，GitHub 資安營收一年多 <span class='num'>50%</span>，是最大變數。JFrog 營收倍數（企業價值除以營收）是 GitLab 的 <span class='num'>2.8 倍</span>，第四階段可以比 GitLab 高，但差距不該再拉大。</p>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'></div><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>JFrog（FROG）像專做「中央物流倉」的公司：</strong>工程師寫好的程式要先打包成能直接安裝執行的成品檔，業界叫套件，不管從哪來，都先進它的倉庫 Artifactory 登記、驗貨再出貨。GitLab（GTLB）像「一站式工廠管理系統」：從寫程式、測試、資安掃描到出貨全包，倉庫本來只是附送的小儲藏室，現在想蓋大倉。GitHub（沒單獨上市，屬微軟 MSFT）像「全世界工程師都住的大社區」：<span class='num'>2.25 億</span>使用者在這裡放程式碼，房東是微軟，社區裡順便開了小倉庫和保全公司。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，JFrog 贏在倉庫做得深、成長快（年增 <span class='num'>31%</span> 對 GitLab <span class='num'>20.2%</span>）、老客戶越買越多；輸在入口和口袋，工程師每天先打開的是 GitHub 或 GitLab，GitHub 背後還有微軟。</div></div>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>0、挑哪兩家、在哪個戰場打</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>能拿財報硬比的只有 GitLab；GitHub 數字少，但威脅最大，不能因為沒財報就不看。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>JFrog 有兩個戰場：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>成品倉庫 Artifactory（JFrog 的套件倉庫軟體）：</strong>營收占多數，公司沒拆它的營收。</li>
+<li><strong class='leadin'>軟體供應鏈資安：</strong>成長快、公司說是重點，2025 全年占營收 <span class='num'>7%</span>。</li>
+</ul>
+<li><strong class='leadin'>GitLab 是倉庫戰場的對手：</strong>GitLab 賣「DevSecOps 平台」（DevSecOps 是開發、資安、維運三段串在一起做），就是把寫程式、測試、資安掃描、出貨串成一條龍的軟體。平台本來就附免費的套件倉庫，2026 年 10 月 6 日又推出 Artifact Central（GitLab 的全公司共用成品倉庫），自家設計文件直接寫「和 JFrog Artifactory 正面競爭」。這塊占 GitLab 營收：新產品還在測試、目前是零；附送的倉庫不單獨收費，沒揭露。兩家年報互相點名對方是對手。它是倉庫戰場唯一有財報、以這類軟體為主業的上市公司。</li>
+<li><strong class='leadin'>GitHub 兩個戰場都碰得到：</strong>GitHub 有套件倉庫 GitHub Packages（GitHub 附的套件倉庫），也有資安掃描 GitHub Advanced Security（GitHub 的付費資安掃描）。第一階段把它當參照，因為 GitHub 年化營收約 <span class='num'>20 億美元</span>（2024 年 7 月），占微軟營收不到 <span class='num'>1%</span>。這次換進來當對手，有三個理由：倉庫和資安是 GitHub 這個單位的主力產品；GitLab 年報把它列為頭號對手；它的資安營收一年多 <span class='num'>50%</span>，正面撞上 JFrog 的第二引擎（軟體供應鏈資安）。微軟沒拆 GitHub 財報，所以只比查得到的面向，第四階段也不拿它推價格。</li>
+<li><strong class='leadin'>兩家代表兩種威脅：</strong>GitLab 是「綁在平台裡送」，GitHub 是「比你大、工程師都在它那裡」。</li>
+<li><strong class='leadin'>這次沒比的：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>私人公司沒有財報：</strong>Sonatype（賣 Nexus 倉庫的私人公司）、Snyk（私人資安公司）、Black Duck（掃開源授權和漏洞的私人公司）、Aqua Security（私人容器資安公司）、Cloudsmith（私人雲端倉庫公司）。</li>
+<li><strong class='leadin'>雲端大廠只當參照：</strong>AWS、Azure、Google Cloud（亞馬遜、微軟、Google 的雲端機房）也有倉庫服務，但不是主業，又是 JFrog 的機房房東。</li>
+</ul>
+<li><strong class='leadin'>期間和會計：</strong>三家都用美國會計準則。GitLab 最新一季是 2026 年 8 到 10 月，JFrog 是 7 到 9 月，差一個月。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>1、產品與技術（功能重疊和整合）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>單比倉庫，JFrog 還是領先；但 GitLab 和 GitHub 打的是「你已經在用我的平台，倉庫和資安就順便用我的」，比的是方便，不是功能。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>JFrog 倉庫做最深：</strong>Artifactory 公司說支援 60 多種套件格式，還能當「遠端代理快取」，先把 npm（JavaScript 的公開套件庫）、Docker Hub（容器套件的公開倉庫）這些公開倉庫的零件存一份，外面當機，公司裡照樣能出貨。資安產品直接掛在倉庫門口，例如 Curation（JFrog 在套件進門前擋毒的功能）。</li>
+<li><strong class='leadin'>GitLab 新倉庫還在測試：</strong>Artifact Central 只收 Maven、npm、Docker、OCI 四種格式（Java、JavaScript 和容器用的套件規格；OCI 是容器映像的開放標準格式）。官方文件寫「不要用在正式環境」，測試期免費、還沒定價。2026 年 12 月 1 日財報說，越來越多企業在測試，想把倉庫工具收攏到 GitLab，正式版會從 GitLab 額度（客戶預付、可彈性分配的點數）扣錢，仍沒給日期。</li>
+<li><strong class='leadin'>GitLab 開始做擋毒：</strong>同一天 GitLab 說 Dependency Firewall（在套件被拿去組裝成軟體之前，擋掉有毒、有漏洞套件的功能）進入搶先試用，做的事和 JFrog 的 Curation 重疊。</li>
+<li><strong class='leadin'>GitHub 倉庫只收六種：</strong>GitHub Packages 支援 npm、RubyGems（Ruby 語言的套件）、Maven、Gradle（Java 的建置工具）、NuGet（微軟 .NET 的套件）和 Docker，沒有 PyPI（Python 程式語言的公開套件庫）；第三方比較文章說它不能代理快取外面的倉庫。它的強項在入口：微軟說 GitHub 有 <span class='num'>2.25 億</span>使用者，九成以上財星 500 大公司在用。</li>
+<li><strong class='leadin'>GitHub 2026 年當機多：</strong>8 月 17 日全站當機 7 小時 47 分；7 月 8 日部分企業版當機 7 小時，套件倉庫也打不開。GitLab 經營層在 2026 年 9 月 1 日法說會說，頭號對手 GitHub「可靠度一直出問題」，GitLab 贏單率變高，這是 GitLab 自己的說法。</li>
+<li><strong class='leadin'>第三方評比各說各話：</strong>Gartner（美國科技研究機構）的評比裡，JFrog 引用「軟體供應鏈安全」那張說自己是領導者，GitLab 是「DevSecOps 平台」那張的領導者，評的東西不同，不能比。</li>
+<li><strong class='leadin'>判決：</strong>對 GitLab 贏，格式數、代理快取、上線年資都領先，GitLab 倉庫和擋毒都還在測試。對 GitHub 平手，JFrog 贏在倉庫深度，GitHub 贏在工程師每天都在它那裡、資安直接掃原始碼。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>2、客戶與搶單（留存、大客戶、轉換成本）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>JFrog 老客戶加買得比 GitLab 多，淨留存率一年前是 <span class='num'>118%</span> 對 GitLab <span class='num'>119%</span>，現在是 <span class='num'>124%</span> 對 <span class='num'>119%</span>，JFrog 從略輸變成領先；但 GitLab 正用 Flex 降低加買門檻。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>JFrog 老客戶越付越多：</strong>淨留存率是同一批老客戶今年付的錢除以去年付的錢。JFrog 過去四季平均 <span class='num'>124%</span>，一年前 <span class='num'>118%</span>；GitLab 2026 年 10 月底 <span class='num'>119%</span>，和一年前一樣，比 7 月底的 <span class='num'>117%</span> 高，連兩季回升。</li>
+<li><strong class='leadin'>JFrog 大客戶長得快：</strong>一年付超過 <span class='num'>100 萬美元</span>的客戶，JFrog 112 家、年增 <span class='num'>58%</span>；GitLab 只有 2026 年 1 月底的數字，155 家、年增 <span class='num'>26%</span>，之後三季都沒公布，兩家時間點不同。十萬美元以上客戶，JFrog 2026 年 9 月底 1,357 家、年增 <span class='num'>21%</span>，GitLab 10 月底 1,643 家、年增 <span class='num'>17%</span>。</li>
+<li><strong class='leadin'>兩家沒有互搶的紀錄：</strong>JFrog 和 GitLab 之間，兩家法說會和新聞都查不到具名的丟單或搶單（2026-11-22 查，12 月 1 日 GitLab 財報也沒提）。JFrog 2026 年 7 到 9 月簽下 <span class='num'>7,600 萬美元</span>的多年電信大單，是老客戶加大：執行長說這個客戶多年前從 Sonatype 的 Nexus 倉庫搬到 Artifactory，這次用量比上一份承諾多 <span class='num'>167%</span>，客戶要的是能跟著規模長大、什麼工具都支援的倉庫。GitLab 強在新客戶，公司說 8 到 10 月新客戶的首次下單年增 <span class='num'>132%</span>。</li>
+<li><strong class='leadin'>GitLab 用 Flex 綁預算：</strong>Flex 是 GitLab 2026 年 6 月推出的買法，客戶先承諾一年金額，每月自己分配到帳號、AI 點數或新產品，不用改合約。到 10 月底已有 1,800 多家客戶、承諾超過 <span class='num'>1.35 億美元</span>。這對 JFrog 是威脅：錢已經付給 GitLab，以後倉庫正式收費時直接從預算扣，不用再走採購。</li>
+<li><strong class='leadin'>客戶集中三家都沒有：</strong>JFrog 前十大客戶合計約 <span class='num'>9%</span>，單一客戶不超過 <span class='num'>3%</span>；GitLab 沒有單一客戶超過一成；GitHub 未拆開揭露。</li>
+<li><strong class='leadin'>GitHub 又是夥伴：</strong>JFrog 2024 年和 GitHub 宣布深度整合，2025 年被 GitHub 選為年度技術合作夥伴。GitLab 和 JFrog 沒有正式合作，JFrog 只是有接 GitLab 的工具。</li>
+<li><strong class='leadin'>判決：</strong>對 GitLab 贏，留存率和百萬美元客戶成長都比較好，也沒看到被它搶單。對 GitHub 平手，GitHub 的覆蓋面沒人比得上，JFrog 靠整合搭在 GitHub 上賺錢，現在是互利；GitHub 留存率沒揭露。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>3、成長（同戰場和整家公司分開看）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>AI 帶來的量，JFrog 吃到的比 GitLab 多；但 GitLab 已經不再減速，JFrog 領先的幅度要靠繼續加速才守得住。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>JFrog 還在加速：</strong>2026 年 7 到 9 月營收 <span class='num'>1.792 億美元</span>，年增 <span class='num'>31%</span>；雲端版（JFrog 代管、按用量收錢的版本）<span class='num'>1.015 億</span>，年增 <span class='num'>60%</span>。2026 全年指引年增 <span class='num'>28%</span>，10 到 12 月指引年增約 <span class='num'>27%</span>。</li>
+<li><strong class='leadin'>GitLab 止穩在兩成：</strong>2026 年 8 到 10 月營收 <span class='num'>2.936 億美元</span>，年增 <span class='num'>20.2%</span>，營收金額比自己給的指引多 <span class='num'>4.1%</span>；雲端版 <span class='num'>1.043 億</span>，年增 <span class='num'>35.7%</span>，比 JFrog 的雲端還小。公司說 Flex 讓約 <span class='num'>600 萬美元</span>營收延後入帳，不然年增約 <span class='num'>22.7%</span>。下一季（2026 年 11 月到 2027 年 1 月）指引 <span class='num'>3.12 億</span>到 <span class='num'>3.14 億</span>，年增約 <span class='num'>20%</span>；2027 財年全年 <span class='num'>11.56 億</span>到 <span class='num'>11.58 億</span>，年增約 <span class='num'>21%</span>。半年前它給這季的指引只有年增 <span class='num'>15%</span> 到 <span class='num'>16%</span>。</li>
+<li><strong class='leadin'>GitHub 只給片段：</strong>微軟最後一次公布 GitHub 營收是 2024 年 7 月，年化 <span class='num'>20 億美元</span>。2026 年 10 月 28 日，微軟說 GitHub Advanced Security 營收一年多 <span class='num'>50%</span>。</li>
+<li><strong class='leadin'>判決：</strong>對 GitLab 贏，全公司快約 <span class='num'>11 個百分點</span>、雲端快約 <span class='num'>24 個百分點</span>。對 GitHub 平手，GitHub 資安年增 <span class='num'>50%</span>、JFrog 雲端年增 <span class='num'>60%</span> 都很快，但產品不同不能硬比；JFrog 2026 年的資安成長要等 2027 年 2 月左右的財報，日期還沒公布。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>JFrog 帳面已接近打平，GitLab 帳面還虧一成多；第四階段用調整後利潤推價格時，JFrog 站得比較穩。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率 GitLab 贏：</strong>毛利率是營收扣掉直接成本後剩下的比例。帳面（照會計準則算）GitLab <span class='num'>83.2%</span>，JFrog <span class='num'>79.6%</span>。但 GitLab 一年前是 <span class='num'>86.8%</span>，雲端主機費變多，掉了 <span class='num'>3.6 個百分點</span>；JFrog 反而升。</li>
+<li><strong class='leadin'>營業利益率 JFrog 贏：</strong>營業利益率是本業賺的錢除以營收。帳面 JFrog −<span class='num'>1.0%</span>，GitLab −<span class='num'>14.0%</span>；GitLab 扣掉裁員重組費 310 萬後約 −<span class='num'>12.9%</span>。GitLab 虧損變大，主要是發給員工的股票報酬從一年前 5,168 萬增加到 <span class='num'>7,720 萬美元</span>。調整後（公司扣掉股票報酬、重組費等）JFrog <span class='num'>22.7%</span>，GitLab <span class='num'>14.8%</span>，一年前 GitLab 是 <span class='num'>17.9%</span>，兩家扣法接近。</li>
+<li><strong class='leadin'>GitLab 賣東西花得多：</strong>業務和行銷費占營收，GitLab <span class='num'>43.9%</span>，JFrog <span class='num'>35.0%</span>。</li>
+<li><strong class='leadin'>GitHub 看不到：</strong>GitHub 賺多少，微軟未拆開揭露。</li>
+<li><strong class='leadin'>判決：</strong>對 GitLab 贏，毛利率輸 <span class='num'>3.6 個百分點</span>，但帳面虧損小很多、調整後利潤率高約 <span class='num'>8 個百分點</span>。對 GitHub 不判。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>5、財務體質與投入</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>兩家都有錢，JFrog 現金流率比較好，但股數一年多 <span class='num'>5.5%</span>，股東被稀釋，這是它跟 GitLab 比最吃虧的地方。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>兩家都有錢沒借款：</strong>GitLab 2026 年 10 月底現金加短期投資 <span class='num'>11.84 億美元</span>，JFrog 9 月底 <span class='num'>8.81 億</span>，都沒有借款。季底到 12 月 7 日，兩家都沒有發債或增資的申報。</li>
+<li><strong class='leadin'>自由現金流 JFrog 比較好：</strong>自由現金流是營業現金流減掉買設備的錢。JFrog 2025 年占營收 <span class='num'>26.8%</span>，2026 年前三季 <span class='num'>31.7%</span>；GitLab 2026 財年（2025 年 2 月到 2026 年 1 月）<span class='num'>23.2%</span>，2027 財年前九個月（2026 年 2 到 10 月）<span class='num'>24.5%</span>。</li>
+<li><strong class='leadin'>研發金額 GitLab 多：</strong>研發費占營收 JFrog <span class='num'>36.7%</span>（2025 年），GitLab <span class='num'>28.7%</span>（2026 財年）；金額 GitLab <span class='num'>2.75 億</span>、JFrog <span class='num'>1.95 億</span>，GitLab 是 JFrog 的 <span class='num'>1.41 倍</span>。</li>
+<li><strong class='leadin'>股票報酬差不多：</strong>股票報酬是發股票給員工當薪水，不付現金但稀釋股東。2026 年前三季 JFrog 占營收 <span class='num'>24.3%</span>；GitLab 2027 財年前九個月 <span class='num'>24.0%</span>。</li>
+<li><strong class='leadin'>股數 GitLab 贏：</strong>JFrog 基本加權股數一年多 <span class='num'>5.5%</span>；GitLab 2026 年 8 到 10 月比一年前少 <span class='num'>0.3%</span>。GitLab 前九個月花 <span class='num'>2.989 億美元</span>買回約 <span class='num'>892 萬股</span>，在外股數 1 月底到 10 月底少 <span class='num'>2.2%</span>。</li>
+<li><strong class='leadin'>GitHub 口袋最深：</strong>GitHub 的研發和現金未拆開揭露；微軟 2026 年 7 到 9 月資本支出 <span class='num'>452 億美元</span>，大多花在 AI 機房。</li>
+<li><strong class='leadin'>判決：</strong>對 GitLab 平手，JFrog 贏在現金流率，GitLab 贏在現金多、股數在減少。對 GitHub 輸，輸在口袋，微軟要往 GitHub 投多少都不成問題。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>6、經營與錢花在哪</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>JFrog 是三家裡最穩定、最專心的，但也是最不把錢還給股東的。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>JFrog 創辦團隊都還在：</strong>執行長 Ben Haim 從 2008 年做到現在約 18 年，技術長 Landman 也是。只有一種股票、投票權一樣。<span class='num'>3 億美元</span>買回額度，到 2026 年 9 月底只用了 200 萬。</li>
+<li><strong class='leadin'>GitLab 一直在換人：</strong>創辦人 Sid Sijbrandij 2024 年 12 月卸下執行長、改當執行董事長，現任執行長 Bill Staples 在位約兩年。2026 年技術長、法務長、會計長都換人，財務長 2026 年 1 月才上任；6 月裁員約 <span class='num'>14%</span>。</li>
+<li><strong class='leadin'>GitLab 創辦人放掉控制權：</strong>Sid 2026 年 5 月把一股十票的 B 股全換成一股一票的 A 股，到 10 月底 B 股已經是零，一般股東說話變大聲。他還有預先排好的賣股計畫在賣。</li>
+<li><strong class='leadin'>GitLab 把錢還給股東：</strong>2026 年 3 月通過 <span class='num'>4 億美元</span>買回，到 10 月底已用掉 <span class='num'>2.989 億</span>。這是同期自由現金流的 <span class='num'>1.44 倍</span>。</li>
+<li><strong class='leadin'>GitHub 沒有自己的執行長：</strong>前執行長 2025 年 8 月宣布離職，GitHub 併進 CoreAI（微軟負責 AI 平台和開發工具的部門），官網主管名單上沒有執行長。</li>
+<li><strong class='leadin'>判決：</strong>對 GitLab 平手，JFrog 贏在團隊穩、專心；GitLab 贏在用買回把錢還給股東，花得比賺進的自由現金流還多。對 GitHub 平手，JFrog 贏在倉庫是主業、老闆沒換；GitHub 贏在微軟正把 AI 和資安當重點投資，剛好是 JFrog 的第二引擎。委託書（股東會開會前發的資料）照專案規則沒讀。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏在成長：</strong>營收年增 <span class='num'>31%</span> 對 GitLab <span class='num'>20.2%</span>，雲端 <span class='num'>60%</span> 對 <span class='num'>35.7%</span>。GitLab 已不再減速，差距要靠 JFrog 繼續加速才守得住。</li>
+<li><strong class='leadin'>贏在老客戶越買越多：</strong>淨留存率（老客戶今年付的錢除以去年）<span class='num'>124%</span> 往上走，GitLab <span class='num'>119%</span> 連兩季回升；百萬美元客戶年增 <span class='num'>58%</span> 對 <span class='num'>26%</span>（GitLab 是 2026 年 1 月底的舊數字）。</li>
+<li><strong class='leadin'>輸在入口和口袋：</strong>工程師每天先打開的是 GitHub，它有 <span class='num'>2.25 億</span>使用者、背後是微軟，資安營收年增 <span class='num'>50%</span>。</li>
+<li><strong class='leadin'>輸在股東被稀釋：</strong>JFrog 股數一年多 <span class='num'>5.5%</span>，GitLab 靠買回讓在外股數九個月少 <span class='num'>2.2%</span>；第 5 題整題因為 JFrog 現金流率較好判平手，但這一項是輸。</li>
+<li><strong class='leadin'>總分：</strong>對 GitLab 4 勝 2 平 0 輸；對 GitHub 0 勝 4 平 1 輸，賺錢能力那題不判。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>一句總評：</strong>JFrog 打 GitLab 目前穩贏，但 GitLab 這一季回溫，差距不再擴大；打 GitHub 是在大象身邊做生意，現在靠合作分到肉，但大象一轉身就會擠到它。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>護城河：</strong>倉庫軟體一旦接上公司所有建置流程就很難搬，轉換成本是這行最重要的一類。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>JFrog 弱：</strong>倉庫是各公司自己用，別家用不用不影響你；前面六題沒有這類證據。</li>
+<li><strong class='leadin'>GitLab 弱：</strong>同上，前面六題沒有這類證據。</li>
+<li><strong class='leadin'>GitHub 強：</strong><span class='num'>2.25 億</span>使用者在上面放程式碼、互相協作，工程師離不開這個社區。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>JFrog 強：</strong>淨留存率 <span class='num'>124%</span>，老客戶多年後還加大，<span class='num'>7,600 萬美元</span>電信大單就是多年前從 Sonatype 搬過來的客戶。</li>
+<li><strong class='leadin'>GitLab 中：</strong>淨留存率 <span class='num'>119%</span>，Flex 先收預算綁客戶；但平台客戶會被 GitHub 搶，公司說贏單是因為對手當機。</li>
+<li><strong class='leadin'>GitHub 中：</strong>工程師都在上面，但倉庫只收六種格式，客戶另外用 JFrog 很常見（兩家還正式整合）。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>JFrog 中：</strong>營收比 GitLab 小，但調整後利潤率 <span class='num'>22.7%</span> 比 GitLab 的 <span class='num'>14.8%</span> 高。</li>
+<li><strong class='leadin'>GitLab 中：</strong>營收較大、研發金額是 JFrog 的 <span class='num'>1.41 倍</span>，業務行銷費卻占營收 <span class='num'>43.9%</span>。</li>
+<li><strong class='leadin'>GitHub 強：</strong>可引母公司微軟，一季資本支出 <span class='num'>452 億美元</span>。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>JFrog 中：</strong>Gartner 軟體供應鏈安全領導者是公司引用的說法。</li>
+<li><strong class='leadin'>GitLab 中：</strong>Gartner DevSecOps 平台領導者是公司說法。</li>
+<li><strong class='leadin'>GitHub 強：</strong>工程師界的品牌，九成以上財星 500 大公司在用（微軟說法）。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住比 GitLab 高的倍數：</strong>成長、淨留存率（老客戶多付幾成）、調整後利潤率（扣掉股票報酬後）都贏 GitLab，這三項是軟體股倍數的主要依據；轉換成本強也支持這點，但護城河只當支持理由。</li>
+<li><strong class='leadin'>但差距已經很大：</strong>企業價值是市值扣掉手上的淨現金，代表買下整家公司的實際成本。用 2026 年 12 月 7 日收盤算，企業價值除以本年度公司營收指引，JFrog 約 <span class='num'>19.1 倍</span>，GitLab 約 <span class='num'>6.7 倍</span>，JFrog 是 GitLab 的 <span class='num'>2.8 倍</span>。11 月 20 日是 <span class='num'>3.3 倍</span>；縮小是因為 GitLab 財報後股價漲得多，11 月 20 日到 12 月 7 日漲 <span class='num'>24%</span>，JFrog 漲 <span class='num'>10%</span>。全年成長率卻只差約 <span class='num'>7 個百分點</span>（指引 <span class='num'>28%</span> 對 <span class='num'>21%</span>），所以 GitLab 的倍數只能當 JFrog 倍數的「最低參考線」，JFrog 不該比它低，但第四階段也不該再把差距拉大；GitHub 不拿來推價格。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong>GitHub 資安營收年增 <span class='num'>50%</span>，正在搶 JFrog 第二引擎的預算。GitLab 新倉庫和擋毒功能正式上線後，如果能用 Flex 預算直接抵，客戶就不用另外付錢就能換掉 JFrog 一部分產品。</li>
+<li><strong class='leadin'>地雷標籤不用改：</strong>第一階段替公司的五類風險各貼了「沒問題、部分有問題」這類標籤，「最近一年重大事件」維持部分有問題。這次在兩邊的文件都查過有沒有互告，GitLab 年報、季報裡的 JFrog 只出現在競爭名單；法院和美國國際貿易委員會也沒有兩家互告的案子（查了 Justia、Law360、Patsnap 和國際貿易委員會）。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li>GitLab 新倉庫和擋毒功能正式上線的日期與收費，公司還沒給日期。</li>
+<li>GitHub 資安成長對 JFrog 2026 年資安數字，JFrog 約 2027 年 2 月財報揭曉。</li>
+<li>GitLab 下一季淨留存率能不能再升、Flex 承諾金額，約 2027 年 3 月財報揭曉。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-11" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>倉庫做到 JFrog 這麼深的上市對手還沒有，GitLab 新倉庫還在測試、只收四種格式，GitHub 倉庫只收六種。JFrog 營收年增 <span class='num'>31%</span>，比 GitLab 的 <span class='num'>20.2%</span> 快約 <span class='num'>11 個百分點</span>。老客戶淨留存率 <span class='num'>124%</span>，GitHub 還選它當年度合作夥伴。中立、什麼格式都收、什麼雲都能跑，在 AI 帶來的大量新成品裡最吃香。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>GitLab 和 GitHub 不用做得比 JFrog 好，只要「夠用又附送」就能慢慢吃掉客戶。GitLab 這一季已回到 <span class='num'>20.2%</span>、留存率回升到 <span class='num'>119%</span>，還開始做擋毒，正往 JFrog 的資安走。GitHub 背後是微軟，今天和 JFrog 整合，明天也可以改推自家產品。JFrog 的營收倍數（企業價值是營收的幾倍）還是 GitLab 的 <span class='num'>2.8 倍</span>，股數每年被稀釋 <span class='num'>5.5%</span>，出一次錯就是單日重摔。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧點：</strong>大企業會不會為了省事，把倉庫和資安交給已經在用的平台，還是繼續付錢給中立的專家。第一個答案在 GitLab 新倉庫正式定價（日期未定）；第二個在 2027 年 2 月左右 JFrog 的財報，看它的資安成長跟不跟得上 GitHub 的 <span class='num'>50%</span>。</p>
+<p class='body-para'>想看 JFrog 最新一季細節，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、雲端年增 60%，是 AI 用量一時…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、第四季財測倒算，雲端只剩五成上下，是…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、獲利大增，有多少是本業、多少是利息和…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>FROG 快速看懂　第三階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：FROG_快速看懂_第三階段_2026-11-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-09，股價用 2026-12-08 週二收盤 119.79 美元；財報是 2026 年第三季，2026-11-05 美股收盤後公布）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>第三季全面超標，成長有越來越多已簽合約墊底，但不是全部。三件事：第一，雲端版年增 <span class='num'>60%</span>，一年內要認列的已簽合約年增 <span class='num'>45%</span>，是好事；但雲端照用量收錢，有一截是合約外的用量。第二，照第四季財測倒算，雲端成長掉到五成上下，比較像公司照慣例保守；但財測沒算合約外的用量，AI 熱一退，客戶可以直接少用。第三，調整後獲利大增幾乎全是本業賺的，帳面營業還小虧。下一階段算合理價可以用調高後的分析師預估；分析師有沒有算進合約外的用量，共識網站不分項、查不到，所以不該自己再往上加。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>營收比分析師預估多 <span class='num'>8%</span>、雲端年增 <span class='num'>60%</span>，可是照公司的第四季財測倒算，雲端成長像在踩煞車：這是成長的高峰，還是公司又在保守？比較像保守：今年每季實際都超過財測上緣，一年內要認列的合約也年增 <span class='num'>45%</span>；但財測沒算超出合約的用量，那一截最不穩。</p>
+<p class='body-para'>JFrog（代號 FROG）替企業存放、檢查軟體成品檔，也就是程式寫好後打包、可以直接安裝執行的檔案。它這次公布的是 2026 年第三季（7 到 9 月），11 月 5 日美股收盤後公布。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>財報當天白天先被大盤拖下來：</strong>11/5 白天財報還沒出來，那斯達克綜合指數跌 <span class='num'>5.5%</span>，JFrog 跟著跌 <span class='num'>13.6%</span>，收 <span class='num'>74.62 美元</span>。</li>
+<li><strong class='leadin'>財報後第一天大漲：</strong>11/6 收 <span class='num'>100.98 美元</span>，漲 <span class='num'>35.3%</span>；同一天那斯達克只漲 <span class='num'>1.1%</span>，軟體類股基金 IGV（一檔買進一籃子美國軟體股的基金）跌 <span class='num'>0.1%</span>。差距這麼大，這天的漲幅主要可以歸給財報。</li>
+<li><strong class='leadin'>到 12/8 的總帳：</strong>收 <span class='num'>119.79 美元</span>，比 11/6 再漲 <span class='num'>18.6%</span>；同一段時間那斯達克跌 <span class='num'>2.3%</span>，IGV 漲 <span class='num'>3.8%</span>。期間公司沒有更新財測，也沒有重大申報，只有內部人照預先登記的計畫賣股或繳稅賣股，和分析師調高目標價。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、雲端年增 60%，是 AI 用量一時衝高，還是已經簽成合約？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>已簽合約增加得比營收快，成長有一部分墊底；但雲端照用量收錢，還有一截是合約外的用量，沒有鎖住，有多大公司沒說。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>雲端版一手撐起九成成長：</strong>雲端版是 JFrog 替客戶架在 AWS、Azure、Google Cloud（亞馬遜、微軟、Google 的雲端服務）上的版本，照儲存和傳輸用量收錢。第三季雲端營收 <span class='num'>1.015 億美元</span>，年增 <span class='num'>60%</span>，多了約 3,810 萬。全公司營收多了 4,226 萬，雲端占九成。雲端年增率連續三季加速，2025 年第四季還是 <span class='num'>42%</span>，到 2026 年第三季已經 <span class='num'>60%</span>。</li>
+<li><strong class='leadin'>已簽合約跑得比營收快：</strong>剩餘履約義務（客戶已簽約、還沒認列成營收的金額，不含超出合約的用量）<span class='num'>8.124 億美元</span>，年增 <span class='num'>60%</span>。其中一年內要認列的約 <span class='num'>4.874 億</span>，年增 <span class='num'>45%</span>，比營收年增 <span class='num'>31%</span> 快。這代表明年的營收已經有更多合約墊底。</li>
+<li><strong class='leadin'>老客戶加碼簽大約：</strong>營收多出的 4,226 萬裡，3,510 萬來自既有客戶。其中一張大單是一家全球大電信公司的多年雲端合約，總值 <span class='num'>7,600 萬美元</span>，用量承諾比舊約多 <span class='num'>167%</span>，還加買 AppTrust（自動留下合規紀錄、給稽核看的治理工具）。執行長說，這家客戶多年前從 Sonatype（私人公司，它的 Nexus 和 JFrog 的 Artifactory 一樣是存放成品檔的倉庫軟體）換過來。公司也說，沒有任何單一客戶超過營收 <span class='num'>3%</span>。</li>
+<li><strong class='leadin'>超用開始轉成合約：</strong>超用是客戶用量超過合約最低承諾、另外付的錢。財務長說，2026 上半年客戶猶豫，寧可多付超用、也不簽大約，第三季還是這樣；不同的是，幾家最大的客戶看清 AI 用量會一直長，開始把超用改簽成更高的年度承諾。</li>
+<li><strong class='leadin'>還沒鎖住的那一截：</strong>剩餘履約義務和財測都不含超用，超用有多少，公司沒揭露。分析師問 AI 帶來的用量能不能拆出來，執行長說還沒準備好公布。有分析師自己假設電信大單擴約約 4,000 萬、分 5 年平均認列，每季約 200 萬營收，問扣掉它雲端還有沒有加速，財務長說不講這張單的算法。財務長另外說，AI 原生公司（例如 AI 實驗室）大多用自管版；照這個說法，雲端的 <span class='num'>60%</span> 不是靠一兩家 AI 公司撐起來的。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、第四季財測倒算，雲端只剩五成上下，是踩煞車還是又在保守？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>比較像照慣例保守，因為公司的算法本來就不含超用和最大的幾張單，今年每季實際也都超過財測上緣；但第四季的獲利率比第三季低，公司沒解釋。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第四季財測比市場預期高：</strong>財測（公司自己給的預測）第四季營收 1.83 到 <span class='num'>1.85 億美元</span>，年增約 <span class='num'>27%</span>。財報前分析師的平均預估（共識）只有 <span class='num'>1.684 億</span>，財測中間值高 <span class='num'>9%</span>。全年營收財測調到 6.80 到 <span class='num'>6.82 億</span>，是今年第三次上調。</li>
+<li><strong class='leadin'>但雲端看起來放慢：</strong>公司估 2026 全年雲端的基準成長（公司自己估的雲端年增，不算之後超出合約的用量）是 <span class='num'>52%</span> 到 <span class='num'>54%</span>。照這個區間倒算，第四季雲端約 1.020 到 <span class='num'>1.068 億美元</span>。換算年增 <span class='num'>45%</span> 到 <span class='num'>52%</span>。和第三季比，只多 <span class='num'>0%</span> 到 <span class='num'>5%</span>。</li>
+<li><strong class='leadin'>為什麼說是保守：</strong>財務長說，財測不算客戶超出合約的用量，也先排除最大的幾張單，因為簽約時間說不準。今年前三季，實際營收分別比財測上緣多 600 萬、777 萬、<span class='num'>1,317 萬美元</span>。照這個紀錄，第四季雲端放慢，比較像算法造成的。</li>
+<li><strong class='leadin'>真正的風險在超用（客戶用量超過合約最低承諾、另外付的錢）：</strong>超用沒有合約綁，景氣或 AI 熱潮一冷，客戶可以直接少用，不算違約。財報後，分析師對 2027 年營收的共識是年增 <span class='num'>20%</span>，比 2026 年的 <span class='num'>28%</span> 慢；共識裡有沒有算超用、算了多少，共識網站都不分項，查不到。</li>
+<li><strong class='leadin'>獲利率往下，公司沒解釋：</strong>第四季調整後營業利益率（營業利益占營收的比例）照財測中間值約 <span class='num'>20.2%</span>，比第三季的 <span class='num'>22.7%</span> 低；不管用營收和營業利益財測的高低哪種組合去算，都低於第三季。公司沒解釋，分析師也沒問。2025 年第四季也比第三季低 <span class='num'>1 個百分點</span>（<span class='num'>17.7%</span> 對 <span class='num'>18.7%</span>）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、獲利大增，有多少是本業、多少是利息和退稅？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>調整後的獲利大增幾乎都是本業賺來的；帳面淨利轉正主要來自現金的利息，營業本身還小虧，而且這個小虧已經被一筆補記的退稅縮小。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先懂兩種獲利：</strong>帳面獲利照美國會計準則算，要扣掉發給員工的股票獎勵這類不付現的成本。調整後獲利是公司自己算的版本，把這些拿掉，分析師多半拿它來比。</li>
+<li><strong class='leadin'>調整後大勝靠本業：</strong>調整後營業利益 <span class='num'>4,072 萬美元</span>，比去年同季多約 1,510 萬。公司原本的財測只有 2,700 到 2,900 萬。營收年增 <span class='num'>31%</span>，調整後營業費用只年增 <span class='num'>22%</span>。所以營業利益率從 <span class='num'>18.7%</span> 升到 <span class='num'>22.7%</span>。調整後每股盈餘 <span class='num'>0.32 美元</span>，共識是 0.23。</li>
+<li><strong class='leadin'>帳面淨利來自利息：</strong>帳面營業還虧 <span class='num'>185 萬美元</span>，加上 809 萬的「利息及其他淨收入」（其中利息約 840 萬，匯兌等其他項目小幅抵減），稅前賺 624 萬。這季所得稅是負的，反而多 31 萬，最後淨賺 655 萬。</li>
+<li><strong class='leadin'>營業虧損被補記退稅縮小：</strong>以色列 2026 年 8 月的新規定，讓收購過別家公司的企業，把收購相關、原本要分年扣抵但還沒扣完的金額，改成可退還的抵稅額：先拿來抵以色列的稅，一段期間內抵不完的，才由政府發補助。規定溯及 1 月，所以第三季一次把 1 到 9 月的份 361 萬記進來，讓研發費用少了這麼多。扣掉這筆，帳面營業利益率是 −<span class='num'>3.0%</span>，不是 −<span class='num'>1.0%</span>。公司在調整後數字裡把它拿掉，說這類抵稅額的時間和金額看收購而定，不代表經常營運；之後每季有多少，公司沒給數字。以色列 2026 年 3 月另有一套一般研發支出的可退還抵稅額，那部分會一直壓低研發費用，調整後數字沒有拿掉。</li>
+<li><strong class='leadin'>股票獎勵變輕了：</strong>股票報酬（用公司股票當員工薪水，不付現金但會稀釋股東）<span class='num'>4,179 萬美元</span>，只年增 <span class='num'>2%</span>。占營收的比例從 <span class='num'>30%</span> 降到 <span class='num'>23%</span>。</li>
+<li><strong class='leadin'>現金流亮，扣掉股票獎勵就沒那麼亮：</strong>自由現金流（營業現金流減掉買設備的錢）<span class='num'>6,649 萬美元</span>，占營收 <span class='num'>37%</span>。把股票報酬當成本扣掉，剩 2,470 萬、占營收 <span class='num'>14%</span>；去年同季扣完是負 1,205 萬。其中一部分來自客戶先付款：現金流量表上，前九個月遞延營收（客戶已付、還沒認列成營收的錢）增加，帶進 8,062 萬現金，去年同期只有 3,453 萬。簽約或預付一放慢，這塊會先掉。</li>
+<li><strong class='leadin'>股數一年多 <span class='num'>5%</span>：</strong>第三季算每股盈餘用的加權平均稀釋股數（把員工還沒拿到、之後會發的股票也算進去）<span class='num'>1.295 億</span>股，年增 <span class='num'>5.4%</span>。所以調整後淨利年增 <span class='num'>50%</span>，每股盈餘只年增約 <span class='num'>42%</span>（公布的每股數字四捨五入過，原值見附錄）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <p class='lead-para'>下一階段算合理價，是用「股價是每股盈餘的幾倍」（倍數）來估；分母就是每股盈餘預估，中樞是合理價區間中間那條線。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母：</strong>2026 年調整後每股盈餘財測 1.14 到 <span class='num'>1.16 美元</span>，共識 1.15；2027 年共識 1.33，財報前的 2027 年共識約 1.15；2027 年營收共識 <span class='num'>8.19 億</span>，年增 <span class='num'>20%</span>（第 2 題）。</li>
+<li><strong class='leadin'>中樞可以給高一點的理由：</strong>一年內要認列的合約年增 <span class='num'>45%</span>，比營收快，成長看得更清楚（第 1 題）。</li>
+<li><strong class='leadin'>中樞不該再往上加的理由：</strong>財測不含超用，共識有沒有含，共識網站不分項、查不到；超用沒有合約綁，不該自己再把超用加進每股盈餘預估（第 1、2 題）。</li>
+<li><strong class='leadin'>風險：</strong>帳面本業還小虧，股數一年多約 <span class='num'>5%</span>，用調整後每股盈餘算倍數時要記得這兩件（第 3 題）。</li>
+<li><strong class='leadin'>現金、借款、股數：</strong>現金加短期投資 <span class='num'>8.809 億美元</span>（2026-09-30），沒有借款；流通股 <span class='num'>1.246 億</span>股（2026-10-30）。財報後沒有發債或增資的申報，第四階段先照這兩個數用，不另外調。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <p class='lead-para'>（2026 年第四季，照往例約 2027 年 2 月公布，公司還沒宣布日期）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收：</strong>低於 <span class='num'>1.83 億美元</span>，就是沒達財測下限；高於財測上緣 <span class='num'>1.85 億</span>，才算照今年的習慣超標。財報後分析師預估是 <span class='num'>1.8465 億</span>。</li>
+<li><strong class='leadin'>雲端：</strong>照公司估的全年雲端基準成長下限 <span class='num'>52%</span> 算，第四季雲端要有 <span class='num'>1.0197 億</span>；低於這個數，代表連公司保守的估法都沒達到。</li>
+<li><strong class='leadin'>調整後每股盈餘：</strong>低於 <span class='num'>0.28 美元</span>，就是沒達財測下限；共識是 0.294。</li>
+<li><strong class='leadin'>剩餘履約義務：</strong>第三季有 7,600 萬的電信大單墊高，第四季季增放慢不算警訊；總額若低於第三季的 <span class='num'>8.124 億</span>，代表這季新簽和續約的金額少於認列掉的。</li>
+<li><strong class='leadin'>2027 年全年財測：</strong>營收財測中間值低於財報後共識 <span class='num'>8.1918 億</span>，代表公司對明年比分析師保守。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>照第四季財測倒算，雲端看起來在踩煞車，主要是公司不算超用和大單的算法；今年每季實際都超過財測上緣，一年內要認列的合約也年增 <span class='num'>45%</span>，比較像保守。</p>
+<p class='body-para'><strong class='leadin'>看多的人說：</strong>雲端從 <span class='num'>42%</span> 一路加速到 <span class='num'>60%</span>，最大的幾家客戶開始把超用改簽成更高的年度承諾。淨留存率（一年前就是客戶的那群，現在一年份訂閱金額是一年前的幾倍，取過去四季平均）從一年前的 <span class='num'>118%</span> 升到 <span class='num'>124%</span>。等於一年前一年份訂閱 100 元的老客戶群，現在是 124 元。自由現金流占營收 <span class='num'>37%</span>。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>今年超過財測的部分，有一截是合約外的用量，沒有合約綁。帳面營業還虧，淨利轉正主要來自利息；股數一年多 <span class='num'>5%</span>，內部人半年來沒有從市場買股，只有照預先登記的計畫賣或繳稅賣。10-Q 也寫，今年修補的自管版漏洞有些在修補前已被利用，還曾經透過混合部署影響到客戶的雲端環境。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在於：</strong>AI 帶來的超用，會不會繼續一季一季轉成合約。會的話，2027 年營收共識年增 <span class='num'>20%</span> 太保守；不會的話，超用那一截會縮回去，雲端成長要退回合約撐得住的速度。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、JFrog 值不值得拿到比自己歷史更…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>FROG 快速看懂　第四階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：FROG_快速看懂_第四階段_2026-11-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-20（台北），股價用 2026-12-18 週五收盤 120.49 美元；最新一季是 2026 年第三季，2026-11-05 美股收盤後公布）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>JFrog 現價 <span class='num'>120.49 美元</span>在過熱區，比過熱線高 <span class='num'>31%</span>。三件事：第一，財報後 2027 年每股獲利預估調高 <span class='num'>16%</span>，股價卻比財報公布前最後一個收盤（11/5）漲 <span class='num'>61%</span>，是壞事。第二，一年內要認列的已簽合約年增 <span class='num'>45%</span>，明年營收有合約墊底，是好事。第三，扣掉發給員工的股票薪酬，每股幾乎不賺錢，是壞事。三區：便宜低於 71.29、合理 71.29 到不到 91.68（中樞 83.87）、過熱 91.68 以上。前提是照 JFrog 自己 2023 到 2025 年底的倍數給價；已簽合約大增讓中樞不往下壓，2027 年營收成長放慢讓中樞不往上加。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>就算下一次財報交出最好的結果、再給它 2023 到 2025 年最貴的倍數，算出來的股價還是比現價低，市場到底在買什麼？</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>JFrog 在做什麼：</strong>替企業存放、檢查軟體成品檔，也就是程式寫好後打包、可以直接安裝的檔案，這種軟體叫成品倉庫。雲端版是它架在亞馬遜、微軟、Google 雲端上的版本，照用量收錢；客戶已經把 AI 模型和 AI 工具也放進它的倉庫，AI 寫的程式越多，要存的東西越多。</li>
+<li><strong class='leadin'>52 週最高的收盤價：</strong>2026-12-18 週五收 <span class='num'>120.49 美元</span>，盤中最高 <span class='num'>124.12 美元</span>。市值（股價乘流通股數）約 <span class='num'>150.2 億美元</span>；扣掉 <span class='num'>8.81 億</span>現金、沒有借款，企業價值（買下整家公司要付的錢）約 <span class='num'>141.3 億</span>。</li>
+<li><strong class='leadin'>兩週來上下震盪，頭尾幾乎一樣：</strong>12/4 收 <span class='num'>120.10 美元</span>，12/18 只多 <span class='num'>0.3%</span>。中間四天漲跌超過 <span class='num'>5%</span>，查了公司新聞稿、SEC 申報和當天新聞，都沒有公司自己的消息：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>12/7 跌 <span class='num'>7.3%</span>：</strong>科技股普遍下跌，那斯達克綜合指數跌 <span class='num'>1.5%</span>。</li>
+<li><strong class='leadin'>12/8 漲 <span class='num'>7.6%</span>：</strong>軟體股反彈，軟體股基金 IGV（一籃子美國軟體股）漲 <span class='num'>3.9%</span>，GitLab（在成品倉庫和 JFrog 搶客戶的對手）也漲 <span class='num'>7.3%</span>。</li>
+<li><strong class='leadin'>12/9 跌 <span class='num'>9.2%</span>：</strong>軟體股在聯準會利率決議前賣壓重，GitLab 跌 <span class='num'>7.8%</span>；同一天公布執行長和幾位董事照預先登記的計畫賣股。</li>
+<li><strong class='leadin'>12/17 漲 <span class='num'>6.2%</span>：</strong>大盤連兩天反彈，那斯達克光這一天就漲 <span class='num'>4.1%</span>。</li>
+</ul>
+<li><strong class='leadin'>12/11 成交量約平常 <span class='num'>9 倍</span>：</strong>那天收盤後羅素指數調整生效，JFrog 從小型股的羅素 2000 指數移到大中型股的羅素 1000 指數，追蹤指數的基金要換股。</li>
+<li><strong class='leadin'>現價在過熱區：</strong>比過熱線 <span class='num'>91.68 美元</span>高 <span class='num'>31.4%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>120.49 美元</span>在過熱區，比過熱線高 <span class='num'>31.4%</span>、比合理中樞高 <span class='num'>43.7%</span>。</div></div>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>71.29 美元</span>（不到 <span class='num'>58.40 倍</span>）</li>
+<li><strong class='leadin'>合理：</strong>71.29 到不到 <span class='num'>91.68 美元</span>（58.40 到不到 <span class='num'>75.11 倍</span>）</li>
+<li><strong class='leadin'>中樞：</strong><span class='num'>83.87 美元</span>（<span class='num'>68.71 倍</span>）</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>91.68 美元</span>以上（<span class='num'>75.11 倍</span>以上）</li>
+</ul>
+<li><strong class='leadin'>用未來十二個月調整後本益比量：</strong>本益比是股價除以每股一年賺多少，等於用現價買要幾年獲利才回本。未來十二個月指 2026 年第四季到 2027 年第三季。用調整後獲利（公司拿掉股票薪酬、收購攤銷的版本），因為帳面獲利還在打平邊緣，除下去會變幾千倍。</li>
+<li><strong class='leadin'>現價是 <span class='num'>98.72 倍</span>：</strong>分母（未來四季每股盈餘預估）<span class='num'>1.2205 美元</span>。共識網站（彙總分析師平均預估）只給到下一季，前兩季用它，後兩季用 BusinessQuant（另一個有逐季預估的財經資料網站）。第四季那季 <span class='num'>0.29 美元</span>，落在公司財測（公司自己給的預測）0.28 到 <span class='num'>0.30 美元</span>中間。</li>
+<li><strong class='leadin'>歷年年底中位數 <span class='num'>68.71 倍</span>：</strong>2023、2024、2025 年底各是 68.71、47.65、<span class='num'>75.11 倍</span>，現價比這三個年底都貴；2022 年底獲利太薄、倍數失真，不算。便宜線是中位數打八五折，過熱線是三個年底裡最貴的 2025 年。</li>
+<li><strong class='leadin'>中樞等於中位數：</strong>不往上加，因為 2027 年營收共識年增 <span class='num'>20.3%</span>，比 2023 到 2025 年的 <span class='num'>22%</span> 到 <span class='num'>25%</span> 慢。不往下壓，因為未來四季營收共識年增 <span class='num'>24.3%</span>，和過去差不多；一年內要認列的合約年增 <span class='num'>45%</span>，比營收預估快，分析師的預估不算激進。</li>
+<li><strong class='leadin'>扣掉股票薪酬算不出倍數：</strong>股票薪酬（用公司股票當員工薪水，不付現金但會稀釋股東）近四季每股約 <span class='num'>1.25 美元</span>；未來四季如果也差不多，就比分母還多，扣完每股約負 <span class='num'>0.03 美元</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、JFrog 值不值得拿到比自己歷史更貴的倍數？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三區靠「倍數會回到 2023 到 2025 年的範圍」撐；要讓現價變合理，得相信 JFrog 已經是另一家公司，能長期比那三年最貴再貴三成。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>未來成長和以前差不多：</strong>未來四季營收共識年增 <span class='num'>24.3%</span>；2024、2025 年實際各長 <span class='num'>22.5%</span>、<span class='num'>24.1%</span>。2026 年共識快一點、<span class='num'>28.1%</span>，但 2027 全年共識只剩 <span class='num'>20.3%</span>。</li>
+<li><strong class='leadin'>跟 GitLab 比更貴：</strong>GitLab（成品倉庫對手）未來十二個月調整後本益比 <span class='num'>58.45 倍</span>。未來四季營收成長 JFrog <span class='num'>24.3%</span>、GitLab <span class='num'>21.7%</span>。換算每 <span class='num'>1%</span> 營收成長，JFrog 付 <span class='num'>4.07 倍</span>、GitLab 付 <span class='num'>2.69 倍</span>；照 GitLab 的價錢，JFrog 約值 <span class='num'>65 倍</span>，比中樞還低。</li>
+<li><strong class='leadin'>這把尺只當對照：</strong>GitLab 正在多花錢，未來四季每股獲利預估比近四季少 <span class='num'>13%</span>。獲利往下時本益比會偏高，用獲利成長也算不出每 <span class='num'>1%</span> 付多少，所以改用營收成長比，而且不拿來推價格。</li>
+<li><strong class='leadin'>JFrog 該比較貴，但不是貴這麼多：</strong>第三季調整後營業利益率（營業利益占營收的比例）<span class='num'>22.7%</span> 對 <span class='num'>14.8%</span>，淨留存率（老客戶今年付的錢是一年前的幾倍）<span class='num'>124%</span> 對 <span class='num'>119%</span>。</li>
+<li><strong class='leadin'>換一種分母，結論一樣：</strong>改用分析師 2027 全年預估，照 2026 年各季比重分到各季，分母是 <span class='num'>1.2836 美元</span>，過熱線變 <span class='num'>96.41 美元</span>，現價還是過熱。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>一年後要守住現價，到時的未來四季每股獲利得比分析師現在的預估多 <span class='num'>16%</span>；就算下季交出最好情境，照 2023 到 2025 年最貴的倍數也只到 <span class='num'>102.97 美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>一年後倍數回到中樞 <span class='num'>68.71 倍</span>，要守住現價，一年後的未來四季（2027 年第四季到 2028 年第三季）每股盈餘要到 <span class='num'>1.7537 美元</span>。分析師現在對那四季的預估是 <span class='num'>1.51 美元</span>，還差 <span class='num'>16%</span>。</li>
+<li><strong class='leadin'>反推現金流：</strong>把企業價值當成未來現金流的總值，起點是近四季自由現金流（營業現金流減設備支出）扣掉利息收入，約 <span class='num'>1.86 億美元</span>。假設未來的錢每晚一年價值少 <span class='num'>10%</span>（折現率）、第十一年起每年長 <span class='num'>3%</span>，未來十年每年要長 <span class='num'>25.3%</span>。這和未來四季營收共識 <span class='num'>24.3%</span> 差不多，等於要撐十年，偏樂觀。</li>
+<li><strong class='leadin'>目標價換成倍數：</strong>分析師目標價中位數 <span class='num'>120 美元</span>，除以同樣那四季的預估 <span class='num'>1.51 美元</span>，是 <span class='num'>79.47 倍</span>。比中樞高 <span class='num'>16%</span>，等於假設 JFrog 一年後仍比 2023 到 2025 年的倍數貴。</li>
+<li><strong class='leadin'>下次財報後分母會換：</strong>2027 年 2 月財報後，未來四季變成 2027 全年，照現在的預估分母是 <span class='num'>1.2462 美元</span>，下面兩個情境從這裡改；分母變了，三區也跟著重算。</li>
+<li><strong class='leadin'>最傷情境：</strong>公司給的 2027 年營收財測，中間值低於 <span class='num'>7.8 億美元</span>，比分析師最低預估還低。營收少約 <span class='num'>5%</span>，獲利會少得更多，假設分母少一成；倍數回到 47.65 到 <span class='num'>58.40 倍</span>。股價約 53.44 到 <span class='num'>65.51 美元</span>，跌 <span class='num'>46%</span> 到 <span class='num'>56%</span>。</li>
+<li><strong class='leadin'>最好情境：</strong>2027 年營收財測中間值在 <span class='num'>8.20 億美元</span>以上，不低於分析師平均。假設分母多一成，倍數給到三個年底最貴的 <span class='num'>75.11 倍</span>，股價 <span class='num'>102.97 美元</span>，剛好落在重算後的過熱線上，仍比現價少 <span class='num'>15%</span>。</li>
+<li><strong class='leadin'>三個幅度：</strong>回到中樞 −<span class='num'>30%</span>；最好情境 −<span class='num'>15%</span>；最傷情境 −<span class='num'>46%</span> 到 −<span class='num'>56%</span>。這三個價格是粗估，不是買點。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2027-02-11 左右（估計，公司還沒公告）：</strong>JFrog 第四季財報和 2027 年財測。最傷門檻是 2027 年營收財測中間值低於 <span class='num'>7.8 億美元</span>，最好門檻是 <span class='num'>8.20 億美元</span>以上；第四季營收低於財測下限 <span class='num'>1.83 億</span>也要警覺。</li>
+<li><strong class='leadin'>2027 年 1 月底（估計）：</strong>微軟財報會提 GitHub（微軟旗下的程式碼平台，資安功能和 JFrog 搶客戶）的資安成長，只當參考。</li>
+<li><strong class='leadin'>2027-03-03 左右（估計）：</strong>GitLab 第四季財報，看淨留存率和它的新倉庫 Artifact Central（專門的成品倉庫，還在測試）正式版時程。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>市場買的是「JFrog 已經是 AI 時代的必需品，不該用以前的倍數量」。</p>
+<p class='body-para'><strong class='leadin'>看多的人說：</strong>雲端版營收年增 <span class='num'>60%</span>，一年內要認列的合約年增 <span class='num'>45%</span>，2026 年每季營收都超過財測上緣。客戶用超過合約最低承諾的部分會另外付錢，公司財測不算這塊，看多的人相信 2027 年預估還會往上調。23 位分析師裡 21 位看多。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>現價 <span class='num'>98.72 倍</span>，比 2023 到 2025 年任何一個年底都貴 <span class='num'>31%</span> 以上；最好情境也只到 <span class='num'>102.97 美元</span>。扣掉股票薪酬幾乎不賺錢。2024 年 8 月公司下修雲端成長，股價一天跌 <span class='num'>27.5%</span>。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>2027 年 2 月的財測，會不會讓分析師把每股獲利預估大幅調高。以現在的分母來說，要調高三成以上、到 <span class='num'>1.6042 美元</span>，現價才回到過熱線；調不上去，價格就要往歷史倍數靠。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>FROG 快速看懂：追蹤清單（共 6 項）</h1>
+        <div class="source-chip">來源：FROG_快速看懂追蹤清單_2026-11-22.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">對手動態</span>
+              <h2>1. GitLab 新倉庫 Artifact Central 上線定價與 GitLab 財報</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂對手財報提醒 2026-12-02</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Artifact Central 還是測試版，正式版說會按保留的成品版本數收費、從 GitLab 額度扣，日期與價格沒公布。GitLab 12-01 財報營收年增 <span class='num'>20.2%</span>、淨留存率 <span class='num'>119%</span>。（原第 3 件併入）</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>GitLab 公布 Artifact Central 正式版日期與價格時；2027-03 GitLab 下一份財報的成長與淨留存率</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>JFrog 成品倉庫 Artifactory（最大戰場）、倉庫戰場對手的成長與倍數</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第二動，競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">資安競爭</span>
+              <h2>2. GitHub 資安成長對 JFrog 年底資安數字</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>微軟 2026-10-28 說 GitHub Advanced Security 營收年增超過 <span class='num'>50%</span>。JFrog 自己 2026 年的資安數字要等第四季財報。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027-02-11 JFrog 第四季財報的資安營收（日期是估計）；2027-01 微軟財報的 GitHub 資安成長</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>JFrog 軟體供應鏈資安（第二引擎，2025 年占營收 <span class='num'>7%</span>）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第二動，競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">新產品營收</span>
+              <h2>4. 公司沒給數字的新產品題材（AI 新成品進倉庫、治理與自動修補）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-11-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>客戶已把 MCP 伺服器、技能套件、模型放進 Artifactory，公司說還沒準備好公布拆分數字。第三季電信大單加買 AppTrust，治理與自動修補產品的營收也沒揭露。（原第 5 件併入）</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>公司給數字或時程時</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>JFrog 成品倉庫 Artifactory 與雲端用量、資安與治理產品（第二引擎）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第一動，營收；第二動，競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">AI自建</span>
+              <h2>6. AI 實驗室自建程式碼託管</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-11-28</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>OpenAI、Anthropic、Cursor 各自建 Git 託管，目前談的是原始碼、不是成品倉庫。OpenAI 內部仍用自管版 Artifactory。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>AI 實驗室宣布自建成品倉庫或不再用 Artifactory 時</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>JFrog 成品倉庫與 AI 實驗室客戶</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第二動，競爭與產品）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">內部人賣股</span>
+              <h2>7. 內部人賣股（10b5-1 計畫）</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>內部人半年來只照預定計畫賣或繳稅賣，計畫賣出約 <span class='num'>1.65 億美元</span>、占流通股 <span class='num'>1.46%</span>，沒有從市場買進。第三季又新訂 4 份計畫，最長到 2027-12-31。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>Form 4 出現市場買進、計畫外賣出或賣出加快時</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>內部人持股與股數</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第三動，內部人動向）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">資安漏洞</span>
+              <h2>8. 自管版 Artifactory 漏洞後續</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 年 8 到 9 月的自管版漏洞已出修補版，10-Q 寫有些在修補前已被利用、混合部署客戶的雲端環境曾受影響。沒提客戶流失、賠償或調查。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027-02-11 第四季法說會與年報有沒有揭露客戶流失、訴訟或監管調查（日期是估計）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>JFrog 成品倉庫 Artifactory 與客戶信任</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價（第四動，或有負債與訴訟）</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>FROG 快速看懂：待查疑問清單（共 5 題）</h1>
+        <div class="source-chip">來源：FROG_快速看懂疑問_2026-11-22.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 5 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (5)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">甲 (5)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">乙 (0)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">丙 (0)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">已結 (0)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【甲】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text">1、AI 帶來的用量是結構性還是一次性。雲端年增 <span class='num'>60%</span>、季增 <span class='num'>16.0%</span>（自算 101.480 ÷ 87.488 − 1），基準成長指引從 30–<span class='num'>32%</span> 上修到 52–<span class='num'>54%</span>（出處：2026-11-05 第三季新聞稿與法說會；Q2 10-Q 2026-08-07）。照公司全年基準雲端成長 52–<span class='num'>54%</span> 倒算，第四季雲端門檻 101.969–<span class='num'>106.835 百萬美元</span>，2025 第四季 70.224 百萬（自算；2025 雲端 243.311 百萬見 10-K p142，前九個月雲端 267.864 見 Q3 10-Q Note 3），年增約 <span class='num'>45%</span>–<span class='num'>52%</span>（自算）（原第 26 題併入）。超用占雲端營收多少公司沒揭露；Q3 法說會執行長說 Anthropic、OpenAI 都是客戶，財務長說 AI 原生客戶多為自管版（出處：Q3 法說會 2026-11-05，公司說法）；AI 實驗室營收占比查不到。要查：第四季實際雲端成長、2027 年指引的雲端基準成長、超用占雲端營收多少、超用有沒有轉成長約。查清楚會改到：合理價檔下一季財報對照第 1、3 項（第四季營收、雲端營收年增）的判讀、分母（2027 年營收與獲利）和最傷情境（第一階段三大風險：照用量收費的雲端營收在 AI 熱退時掉得快）。2027 年指引的雲端基準成長仍高於 <span class='num'>40%</span> 且超用持續轉長約才算解決；AI 新成品用量見追蹤清單第 4 件，AI 實驗室自建見追蹤清單第 6 件。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text">5、股票報酬與稀釋。2025 年股票報酬 <span class='num'>1.567 億美元</span>占營收 <span class='num'>29.5%</span>（出處：10-K）；2026 前三季 <span class='num'>1.21 億</span>占 <span class='num'>24.3%</span>（自算 120.997 ÷ 496.919，出處：Q3 10-Q）；第三季 41.793 百萬、占營收 <span class='num'>23.3%</span>（自算 41.793 ÷ 179.170，出處：新聞稿）；基本加權股數年增 <span class='num'>5.5%</span>（自算 123.720 ÷ 117.263 − 1，出處：新聞稿）；調整後稀釋股數 129.461 對 122.839 百萬股、<span class='num'>+5.4%</span>（出處：新聞稿）；流通股 <span class='num'>1.196 億</span>到 <span class='num'>1.246 億</span>（<span class='num'>+4.2%</span>，出處：10-K、Q3 10-Q 封面）；第三季沒有買回、前九個月買 47,727 股 2.0 百萬、<span class='num'>3 億</span>額度剩 298.0 百萬（出處：Q3 10-Q Note 11）。近十二個月股票報酬 161.94 百萬、每股約 <span class='num'>1.25 美元</span>，比調整後每股盈餘 1.08 多（自算：40.943 ＋ 120.997；÷ 稀釋股數 129.461；出處各季新聞稿）（原第 24 題併入）。要查：第四季股票報酬金額、2027 年股票報酬占營收目標、2027 年股數或稀釋股數指引、買回是否加速。查清楚會改到：分母（每股盈餘用的股數）和合理價檔「扣股票報酬」那條敏感度。2027 年股數年增低於 <span class='num'>3%</span> 或買回抵銷稀釋，或公司給出 2027 年股票報酬目標才算解決。2026-12-20 Gemini 補：前九個月新授予限制型股票 2,546,609 股、授予日平均價 <span class='num'>70.74 美元</span>，2025 全年 4,706,430 股、<span class='num'>40.06 美元</span>（出處：Q3 10-Q Note 11、10-K 股權附註）；前九個月解鎖股票按解鎖日市價合計 <span class='num'>270.7 百萬美元</span>（出處：Q3 10-Q Note 11），約是近四季自由現金流 207.381 百萬的 <span class='num'>1.31 倍</span>（自算 270.7 ÷ 207.381）。股價翻倍後每發一股的費用變高，之後幾年股票報酬會跟著墊高；10-K 也要看 2026 全年授予股數與均價。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text">18、第四季指引為何放慢。營收指引 183–<span class='num'>185 百萬美元</span>、年增約 <span class='num'>26.6%</span>（自算 184 ÷ 145.31 − 1），季增只 <span class='num'>2.7%</span>；調整後營業利益率約 <span class='num'>20.2%</span>（自算 37.2 ÷ 184），第三季 <span class='num'>22.7%</span>（出處：新聞稿 2026-11-05）；公司沒解釋第四季利潤率為何較低（去年第四季 <span class='num'>17.7%</span>、第三季 <span class='num'>18.7%</span>，出處：2026-02-12、2025-11-06 新聞稿）；全年每股盈餘指引 1.14–1.16、前三季實際 0.86，第四季隱含 0.28–0.30（出處：Q3 新聞稿；自算）。要查：第四季實際營收和雲端成長是否高於 <span class='num'>52%</span>、營業利益率是否高於 <span class='num'>20%</span>、費用增加項目。查清楚會改到：分母（第四季在分母裡）和合理價檔下一季財報對照第 1、5 項（第四季營收、第四季調整後每股盈餘）的判讀。2027-02 第四季財報與法說會給出實際數字和說明才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text">20、<span class='num'>7,600 萬美元</span>電信大單的年度金額與認列時程，自由現金流有多少靠預付。多年總值 76 百萬、用量承諾 <span class='num'>+167%</span>（出處：Q3 法說會 2026-11-05）；Guggenheim（美國投資銀行）估增量約 40 百萬、每季約 2 百萬，財務長拒答（出處：同上）。剩餘履約義務一年以上的部分 324.96 對去年 172.72 百萬、<span class='num'>+88%</span>（自算：812.4 × <span class='num'>40%</span>、508.0 × <span class='num'>34%</span>；出處：Q3 10-Q、2025 Q3 10-Q）。前九個月遞延營收增加 80.622 對去年 34.533 百萬；遞延佣金增加 24.260 對 6.661（出處：新聞稿現金流量表）；第三季帳單（營收＋遞延營收變動）約 216.0 百萬（自算 179.170 ＋ 36.859）（原第 19 題併入）。要查：這張單的合約年數與每年金額、一年以上剩餘履約義務裡多少來自單一合約、大客戶多年約是一次付多年還是逐年、第四季帳單年增。查清楚會改到：合理價檔下一季財報對照第 4 項（一年內要認列的剩餘履約義務）的警覺線、中樞「不減」的理由和輔助尺（企業價值 ÷ 自由現金流）。公司或 10-K 揭露這張單的年數與每年金額，以及第四季帳單年增和付款條件說法出來才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text">27、外匯避險利益反轉。前九個月指定避險的外匯合約利益 <span class='num'>10.079 百萬美元</span>記進營業成本與費用，去年同期 4.159 百萬（出處：Q3 10-Q Note 6）；約占前九個月調整後營業利益 106.3 百萬的 <span class='num'>9.5%</span>（自算：全年指引中間值 143.5 − 第四季指引中間值 37.2 ＝ 106.3；10.079 ÷ 106.3；出處：Q3 新聞稿）。避險在其他綜合損益的未實現餘額從 2025 年底 +5.161 百萬變成 9 月底 −1.024 百萬，公司說這筆會在未來十二個月轉進同一個成本費用科目（出處：Q3 10-Q Note 12、Note 6）。避險利益多半是用來抵銷以色列薪資換成美元後變貴的部分，不全是淨賺。要查：第四季與 2026 全年避險利益、2027 年指引有沒有提匯率對利潤率的影響、新避險部位的鎖定匯率。查清楚會改到：分母（2027 年調整後營業利益與每股盈餘）。年報（10-K）揭露全年避險損益，且 2027 年指引或法說會說明匯率影響才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【乙】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【丙】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【已結】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">開頭總評</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、財報被淡化的風險與截至研究日的新事件…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ FROG（JFrog）下單前反方壓力測試（務實風控閘門）</h1>
+          <div class="source-chip">來源：FROG_反方壓力測試_2026-12-20(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）｜驗算聲明：已用程式重算，共 33 條，修正 0 處（原報告算式全部驗證正確，壓測補充 20 條財報口徑與三層情境計算）。</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（2 條）</summary>
+          <ul><li>產出日期：2026-12-20（對照原報告：FROG_快速看懂合理價_2026-11-22.txt，2026-12-20 重做版）</li><li>股價基準：原報告 120.49 美元（2026-12-18 週五收盤）｜壓測當日最新收盤價 120.49 美元（零空窗期落差，52 週區間 34.05～124.12 美元）</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜開頭總評</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告嚴格度評鑑：</strong>偏嚴格、邏輯扎實，中樞與最傷情境皆可直接沿用，無須為了演黑臉再砍一刀。</li>
+</ul>
+<p class='lead-para'>原報告沒有被第三季雲端年增 <span class='num'>60%</span> 和股價狂飆沖昏頭，直接咬死 2023～2025 年歷史中位數 <span class='num'>68.71 倍</span>（<span class='num'>83.87 美元</span>）當合理中樞，也沒被華爾街 <span class='num'>120 美元</span>目標價帶跑，這點非常值得肯定。不過翻完原始財報附註與法說會逐字稿後，我們多挖出四個原報告寫太輕或沒點破的暗坑：員工股票獎勵授予價已暴跳 <span class='num'>77%</span> 且 <span class='num'>3 億</span>回購形同虛設、2024 年砸 <span class='num'>2.23 億美元</span>買的 Qwak AI 在法說會隻字未提、新總部租約加雲端保底把 <span class='num'>3.82 億美元</span>固定成本鎖死、以及 2026 年前九個月吃進 <span class='num'>1,008 萬美元</span>外匯避險順風即將反轉。</p>
+<ul class='main-list detail-block'>
+<li>目前股價有沒有先消化利空？完全沒有，反而是把未來一兩年的好消息一次漲滿。</li>
+</ul>
+<p class='lead-para'>從 11 月 5 日第三季財報前收盤 <span class='num'>74.62 美元</span>起算，股價已經飆漲 <span class='num'>61.5%</span> 到 <span class='num'>120.49 美元</span>（接近 52 週盤中新高 <span class='num'>124.12 美元</span>），同期 2027 年每股獲利預估只調高約 <span class='num'>16%</span>。現價對應未來 12 個月調整後本益比高達 <span class='num'>98.7 倍</span>、企業價值營收比 <span class='num'>17.7 倍</span>，連原報告「下季最好情境＋歷史最貴倍數」也只值 <span class='num'>102.97 美元</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>操作態度：</strong>【直接略過（現價絕不追高；等正常大回檔或開獎後再看）】</li>
+</ul>
+<p class='lead-para'>現價 <span class='num'>120.49 美元</span>已經站在我們過熱賣出區（105～<span class='num'>120 美元</span>）上緣。如果手上已有持股，現在是分批獲利了結的區間；如果空手想買，現在進去「往上已無安全空間、往下中度修正就是腰斬級的 <span class='num'>-43%</span>」，賠率極差。</p>
+<ul class='main-list detail-block'>
+<li>遠距試單提醒與下一個開獎日（估 2027-02-11 第四季財報＋2027 全年財測）雙向操作劇本：</li>
+</ul>
+<p class='lead-para'>1、市場現在憑什麼給到 <span class='num'>98.7 倍</span>？市場把 JFrog 當成「AI 代理寫程式暴增後的二進位檔海嘯受惠股」，加上雲端年增 <span class='num'>60%</span>、一年內已簽合約年增 <span class='num'>45%</span>、華爾街 23 位分析師有 21 位喊買，以及 12 月 11 日剛納入羅素 1000 指數帶來的被動買盤，一起把估值推上天。</p>
+<p class='lead-para'><strong class='leadin'>2、坦白說可能踏空：</strong>如果 AI 帶動的用量讓 2027 年每股獲利共識一路上修破 <span class='num'>1.60 美元</span>，且市場認定 <span class='num'>80 倍</span>以上成為新常態，堅持等 75～<span class='num'>83.5 美元</span>確實會買不到。</p>
+<p class='lead-para'><strong class='leadin'>3、開獎日前不盲賭，靜待 2027 年 2 月中旬開獎走雙向劇本：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>劇本 A（財測照往例保守、股價殺回冷靜區）：</strong>只要 2027 年營收指引沒大幅驚豔市場，高倍數獲利了結容易把股價洗回 75～<span class='num'>83.5 美元</span>，屆時剛好進場小額試單。</li>
+<li><strong class='leadin'>劇本 B（基本面硬扛過關、名正言順上調買點）：</strong>若 2027 年全年營收財測中間值直接衝破 <span class='num'>8.35 億美元</span>（年增超過 <span class='num'>22.5%</span>）、2027 雲端基準成長指引守住 <span class='num'>40%</span> 以上，且帶動 2027 年調整後每股盈餘共識跳升破 <span class='num'>1.50 美元</span>，代表成長確實換檔，屆時再重算並調高合理中樞與試單價。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>結論：</strong>沿用原報告壓測中樞 <span class='num'>68.71 倍</span>（<span class='num'>83.87 美元</span>），不重複打折，也絕不為了追高股價強行調高中樞。</li>
+<li>為什麼 <span class='num'>68.71 倍</span>已經夠合理、不該再亂砍？</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1、歷史檢驗：</strong>JFrog 2023～2025 年年底的未來 12 個月調整後本益比分別是 <span class='num'>68.71 倍</span>、<span class='num'>47.65 倍</span>、<span class='num'>75.11 倍</span>，中位數就是 <span class='num'>68.71 倍</span>。這裡面已經包含 2024 年 8 月下修雲端成長時的谷底年（<span class='num'>47.65 倍</span>），並沒有只挑景氣狂潮年來灌水。</p>
+<p class='lead-para'><strong class='leadin'>2、同業定錨反查（GitLab，代號 GTLB）：</strong>GitLab 目前未來 12 個月調整後本益比約 <span class='num'>58.5 倍</span>、企業價值營收比僅 <span class='num'>5.5 倍</span>（遠低於 JFrog 的 <span class='num'>17.7 倍</span>）。反查 GitLab 12 月初剛公布的第三季財報，它並沒有遇到工廠擴產燒錢或重大暴雷，倍數偏低主要是營收年增已放慢到 <span class='num'>20.2%</span>、帳面仍虧損、且新計價模式轉換與雲端主機費壓抑毛利，反映的是市場對「<span class='num'>20%</span> 成長軟體股」的現實定價。JFrog 體質明顯優於 GitLab（調整後營業利益率 <span class='num'>22.7%</span> 對 <span class='num'>14.8%</span>、淨留存率 <span class='num'>124%</span> 對 <span class='num'>119%</span>、一年內已簽合約年增 <span class='num'>45.4%</span>），給 <span class='num'>68.71 倍</span>（比 GitLab 溢價約 <span class='num'>17.5%</span>）已充分給足優等生分數。</p>
+<p class='lead-para'><strong class='leadin'>3、中樞偏離現價 <span class='num'>30.4%</span> 的強制反問：</strong>帳上零借款、沒發債也沒發特別股，完全沒有融資時間錯配；且現在毛利率、營業利益率、雲端成長都在歷史高點，也不是景氣谷底。所以不是估價尺失真，而是市場真的把 2027～2028 年的好消息提前透支。</p>
+<ul class='main-list detail-block'>
+<li>分母還沒被砍、光是市場不買單殺倍數，會跌到哪？（以未來 12 個月分母 <span class='num'>1.22053 美元</span>算）</li>
+<li><strong class='leadin'>殺回 2025 年底歷史最貴 <span class='num'>75.11 倍</span>：</strong><span class='num'>91.68 美元</span>（比現價跌 <span class='num'>23.9%</span>）</li>
+<li><strong class='leadin'>殺回歷史中樞 <span class='num'>68.71 倍</span>：</strong><span class='num'>83.87 美元</span>（比現價跌 <span class='num'>30.4%</span>）</li>
+<li><strong class='leadin'>殺回原報告便宜線／對標 GitLab 的 <span class='num'>58.40 倍</span>：</strong><span class='num'>71.29 美元</span>（比現價跌 <span class='num'>40.8%</span>）</li>
+<li><strong class='leadin'>殺回 2024 年底雲端下修低谷 <span class='num'>47.65 倍</span>：</strong><span class='num'>58.16 美元</span>（比現價跌 <span class='num'>51.7%</span>）</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、財報被淡化的風險與截至研究日的新事件（附分級）</h2>
+              <h3 class='st-subhead'>1、<span class='badge tone-red'>未爆新地雷</span> 員工股票獎勵授予價暴跳 <span class='num'>77%</span>，<span class='num'>3 億美元</span>回購卻幾乎掛零，真實股權稀釋遠比帳面更痛</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司表面說股票薪水占營收比重下降，實際上是因為過去低價發的舊股還沒攤完；今年新發股票單價已飆上 <span class='num'>70.74 美元</span>，且解鎖當日實際轉移給員工的市值年化高達 <span class='num'>3.61 億美元</span>，幾乎是自由現金流的 <span class='num'>1.7 倍</span>，<span class='num'>3 億</span>回購計畫根本沒在執行。</div></div>
+<ul class='main-list detail-block'>
+<li>帳面發給員工的股票薪水（SBC）看似溫和（第三季 <span class='num'>4,179 萬美元</span>、占營收降到 <span class='num'>23.3%</span>），但這是因為今年前九個月解鎖的 <span class='num'>371 萬股</span>舊限制型股票，當初記帳成本只有每股 <span class='num'>33.35 美元</span>。</li>
+<li>實際上，2026 年前九個月新授予員工的 <span class='num'>255 萬股</span>，記帳單價已從 2025 年的 <span class='num'>40.06 美元</span>暴跳 <span class='num'>76.6%</span> 到 <span class='num'>70.74 美元</span>，把尚未認列的股票薪水餘額推高到 <span class='num'>3.59 億美元</span>（未來約 2.5 年陸續扣進損益表）。</li>
+<li>更驚人的是，前九個月解鎖的員工股票在解鎖當日實際市價高達 <span class='num'>2.71 億美元</span>（換算全年約 <span class='num'>3.61 億美元</span>），遠超過近四季自由現金流 <span class='num'>2.07 億美元</span>；且股價現在已漲到 <span class='num'>120.49 美元</span>，明年 1 月 1 日員工股權池照章程又會自動擴充 <span class='num'>5%</span>（2026 年初剛自動新增 <span class='num'>778 萬股</span>額度）。</li>
+<li>董事會 2026 年 2 月大張旗鼓批准 <span class='num'>3 億美元</span>庫藏股回購，結果前九個月只花了 <span class='num'>203 萬美元</span>買回 <span class='num'>4.77 萬股</span>（均價 <span class='num'>42.49 美元</span>），第三季更是買了 0 股；同期稀釋股數年增 <span class='num'>5.4%</span>，公司第四季財測更直接預告稀釋股數將跳到 <span class='num'>1.31 億</span>股。</li>
+</ul>
+<div class='st-source'>出處：FROG_2026-11-06_10-Q.pdf p27、p29；FROG_2026-02-13_10-K.pdf p153–p155；FROG_2026-11-06_財報新聞稿EX-99.1.pdf p3、p10</div>
+<h3 class='st-subhead'>2、<span class='badge tone-red'>未爆新地雷</span> <span class='num'>2.23 億美元</span>買下的 Qwak AI（機器學習平台）在最新法說會隻字未提，帳上 <span class='num'>3.72 億</span>商譽暗藏檢驗壓力</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>兩年多前砸大錢買的 AI 併購案至今拿不出能單獨炫耀的營收數字，卻在資產負債表留下占股東權益近四成的商譽，若未來整合不如預期將面臨減損或估值下修。</div></div>
+<ul class='main-list detail-block'>
+<li>2024 年 7 月 JFrog 收購以色列機器學習平台 Qwak AI，收購價款 <span class='num'>1.77 億美元</span>，加上綁定員工留任的 1,700 萬現金、<span class='num'>2,680 萬股</span>票與 220 萬留任獎金，總代價高達 <span class='num'>2.23 億美元</span>。</li>
+<li>這筆收購直接塞進 <span class='num'>1.24 億美元</span>商譽（讓全公司總商譽膨脹到 <span class='num'>3.72 億美元</span>，占股東權益 <span class='num'>36.8%</span>）以及 <span class='num'>4,866 萬美元</span>已開發技術（分 5 年攤銷，還剩 2.8 年）。</li>
+<li><strong class='leadin'>跨年度核對結果令人警覺：</strong>2024 年收購時大談要打通機器學習模型生命週期，但整份 2026 年第三季 19 頁法說會逐字稿中，管理層對「Qwak」與改名後的「JFrog ML」竟然連一次都沒提到；當投資銀行 Cantor 分析師追問 AI 與模型開發的實際用量占比時，執行長僅泛談新套件並回答「還沒準備好揭露拆分數字」。</li>
+</ul>
+<div class='st-source'>出處：FROG_2026-02-13_10-K.pdf p148、p150；FROG_2026-11-06_10-Q.pdf p23；JFrog (FROG) Q3 2026 Earnings Call Transcript.pdf p16–p17</div>
+<h3 class='st-subhead'>3、<span class='badge tone-red'>未爆新地雷</span> 表外硬性固定支出鎖死 <span class='num'>3.82 億美元</span>，對上沒有合約綁住的雲端超用營收，景氣反轉時營運槓桿會倒打一耙</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>客戶 AI 用量一退可以馬上少付錢，但 JFrog 簽下的新總部 10 年租約與雲端主機保底合約合計 <span class='num'>3.82 億美元</span>，一毛都不能少付。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年新總部 10 年不可取消租約正式生效，營業租賃負債從去年底 <span class='num'>1,246 萬美元</span>暴增 <span class='num'>9 倍</span>到 <span class='num'>1.12 億美元</span>，未來總租金支付高達 <span class='num'>1.37 億美元</span>；2027 年起每年光辦公室租金就要付 1,512 萬～<span class='num'>1,749 萬美元</span>（比 2025 年 932 萬大增近七成）。</li>
+<li>同時，公司簽下的不可取消採購承諾（主要是付給亞馬遜、微軟、Google 等雲端主機的保底費用）高達 <span class='num'>2.45 億美元</span>，光 2027 年就得硬付 <span class='num'>6,505 萬美元</span>，2028～2030 年每年也要付 5,500 萬～<span class='num'>6,045 萬美元</span>。</li>
+<li>兩項硬性承諾合計 <span class='num'>3.82 億美元</span>，約占帳上現金與短期投資 <span class='num'>8.81 億美元</span>的 <span class='num'>43.4%</span>；2027 年合計須支付 <span class='num'>8,017 萬美元</span>固定支出。一旦 AI 熱潮降溫導致客戶「合約外超用」縮水，營收掉得快、固定成本卻降不下來。</li>
+</ul>
+<div class='st-source'>出處：FROG_2026-11-06_10-Q.pdf p24、p25、p52；FROG_2026-02-13_10-K.pdf p151–p152</div>
+<h3 class='st-subhead'>4、<span class='badge tone-amber'>已知硬傷／已部分反映</span> 自家核心產品漏洞已被駭客利用並穿透至雲端，加上核心研發與外匯避險高度綁死以色列</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>主打「軟體供應鏈資安防線」的公司自家產品卻出漏洞被駭客利用，雖已修補，但若後續引發大客戶續約殺價或延後買資安模組，會直接傷到最高估值的故事；另外以色列研發與匯率避險順風即將轉向。</div></div>
+<ul class='main-list detail-block'>
+<li>Q3 季報風險段原文坦承，2026 年稍早修補的自管版產品漏洞中，部分在修補前已被駭客實際利用，且透過混合部署架構波及客戶的雲端環境；附註也顯示公司對大型策略客戶簽有違約賠償條款（目前尚未發生重大賠償）。</li>
+<li>公司全球 1,800 名員工中有 950 名（<span class='num'>53%</span>）在以色列；因過去領過以色列創新局（IIA）補助，法律規定核心研發必須留在以色列，若要移出智財權須經政府核准並可能補繳最高 <span class='num'>600 萬美元</span>。</li>
+<li>另外，2026 年前九個月靠外匯避險合約賺進 <span class='num'>1,008 萬美元</span>（占調整後營業利益 <span class='num'>9.5%</span>，直接壓低研發與營運費用），但截至 9 月底帳上未實現避險損益已從去年底正 <span class='num'>516 萬美元</span>轉負為負 <span class='num'>102 萬美元</span>，明年這股順風將反轉成逆風，且避險交易對手主要集中在以色列銀行。</li>
+</ul>
+<div class='st-source'>出處：FROG_2026-11-06_10-Q.pdf p22、p25、p29、p53、p74；FROG_2026-02-13_10-K.pdf p28</div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>公道話：</strong>被市場忽略的硬底氣（兩條硬證據）</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1、雲端占比大增卻守住毛利率防線：</strong>雲端版營收占比從去年第三季 <span class='num'>46%</span> 衝到 <span class='num'>57%</span>，一般軟體公司雲端比重飆升會拖累毛利率，但 JFrog 前九個月新增營收的調整後邊際毛利率高達 <span class='num'>84.49%</span>（第三季單季 <span class='num'>82.50%</span>），代表公司優化雲端主機費用的能力是真本事，沒有為了衝營收犧牲獲利結構。</p>
+<div class='st-source'>出處：FROG_2026-11-06_財報新聞稿EX-99.1.pdf p7、p11；FROG_2026-11-06_10-Q.pdf p17</div>
+<p class='lead-para'><strong class='leadin'>2、已簽合約墊底且財務體質極乾淨：</strong>一年內要認列的已簽合約（短期剩餘履約義務）達 <span class='num'>4.87 億美元</span>、年增 <span class='num'>45.4%</span>，帳上現金與短期投資 <span class='num'>8.81 億美元</span>且完全零借款，屬於「好公司但股價太貴」，絕非空殼題材股。</p>
+<div class='st-source'>出處：FROG_2026-11-06_10-Q.pdf p17；FROG_2026-11-06_財報新聞稿EX-99.1.pdf p9</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1、自由現金流（FCF）拆水分：</strong>表面 <span class='num'>37%</span> 很亮眼，但快一半靠客戶預付，扣掉股票薪水後倍數高達 <span class='num'>311 倍</span>（結構性警訊＋成長期過渡混合）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>自由現金流帳面很好看，是因為大客戶先付了多年合約的錢，而且把發給員工的股票當作免費；拿掉這兩層濾鏡後，現在買進的真實現金流回報率不到 <span class='num'>0.3%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年前九個月營業現金流 <span class='num'>1.65 億美元</span>、自由現金流 <span class='num'>1.58 億美元</span>，其中光「客戶先預付、還沒認列的遞延營收」就灌進 <span class='num'>8,062 萬美元</span>（占營業現金流 <span class='num'>48.9%</span>，去年同期才 3,453 萬）。這屬於簽下多年大單（如 7,600 萬電信約）的正常成長紅利，但同時也先付給業務員 <span class='num'>2,426 萬美元</span>遞延佣金（暴增 <span class='num'>264%</span>，未來會分期攤成銷售費用），只要簽約節奏放慢，現金流會比營收掉得更快。</li>
+<li>近四季自由現金流 <span class='num'>2.07 億美元</span>（企業價值 <span class='num'>68.2 倍</span>），但扣掉近四季股票薪水 <span class='num'>1.62 億美元</span>後，真實自由現金流僅剩 <span class='num'>4,544 萬美元</span>（企業價值倍數飆到 <span class='num'>311.1 倍</span>）；若再扣掉 2,140 萬稅後利息收入，本業真實自由現金流僅 <span class='num'>2,404 萬美元</span>（企業價值 <span class='num'>588.0 倍</span>）。</li>
+</ul>
+<div class='st-source'>出處：FROG_2026-11-06_財報新聞稿EX-99.1.pdf p10、p13；FROG_2026-11-06_10-Q.pdf p17、p51</div>
+<h3 class='st-subhead'>2、帳面（GAAP）與調整後（Non-GAAP）差距巨大，第三季帳面轉盈全靠利息與一次性退稅（結構性警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司調整後獲利看起來大賺，但照美國正式會計準則算，本業其實還在虧錢，第三季淨利轉正靠的是 <span class='num'>809 萬美元</span>利息收入和 <span class='num'>361 萬美元</span>一次性退稅。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年前九個月帳面營業虧損 <span class='num'>2,803 萬美元</span>（<span class='num'>-5.6%</span>），調整後營業利益卻高達 <span class='num'>1.06 億美元</span>（<span class='num'>+21.4%</span>），兩者落差高達 <span class='num'>1.34 億美元</span>（占營收 <span class='num'>27.0%</span>），九成來自股票薪水（<span class='num'>1.21 億美元</span>），其餘是併購無形資產攤銷（1,237 萬）與留任費（453 萬）。</li>
+<li>第三季帳面淨利勉強轉正 <span class='num'>655 萬美元</span>（每股 <span class='num'>0.05 美元</span>，換算帳面本益比完全失真），但其中 809 萬來自現金利息等業外收入，研發費用還吃進以色列 8 月新法追溯 1～9 月的 <span class='num'>361 萬美元</span>一次性收購退稅（公司調整後口徑已誠實剔除這筆退稅，但帳面營業虧損因此被美化縮小）。</li>
+</ul>
+<div class='st-source'>出處：FROG_2026-11-06_財報新聞稿EX-99.1.pdf p7、p11；FROG_2026-11-06_10-Q.pdf p15</div>
+<h3 class='st-subhead'><strong class='leadin'>3、實付現金稅率與稅務準備金：</strong>短期受惠以色列虧損扣抵與新法，但海外查稅與未確認稅務準備金連年爬升（產業常態噪音，需長期追蹤）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>目前現金稅付得很少是因為以色列還有 <span class='num'>2.4 億美元</span>歷史虧損可抵稅，不是常態；未來海外賺越多，實際稅負會慢慢加重。</div></div>
+<ul class='main-list detail-block'>
+<li>2025 年帳面稅前虧損 <span class='num'>6,604 萬美元</span>，但因美國（504 萬）、法國（140 萬）、印度（127 萬）子公司獲利，全年實付現金所得稅達 <span class='num'>794 萬美元</span>（以色列僅付 6.5 萬）。</li>
+<li>帳上「防各國國稅局補稅的準備金（未確認稅務利益）」從 2023 年 540 萬一路升到 2025 年底 <span class='num'>756 萬美元</span>；法國子公司 2023 年度正受查稅，以色列 2020 年後、美國 2021 年後年度都在可查核期內。調整後稅率目前約 <span class='num'>15.5%</span>，短期還不會大跳，但無法指望更低。</li>
+</ul>
+<div class='st-source'>出處：FROG_2026-02-13_10-K.pdf p158、p160、p162；FROG_2026-11-06_10-Q.pdf p29、p31</div>
+<h3 class='st-subhead'><strong class='leadin'>4、庫藏股回購真實效率：</strong>錢沒花、股數反增 <span class='num'>5.4%</span>，完全沒有替股東擋住稀釋（結構性警訊）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong><span class='num'>3 億美元</span>回購計畫目前只是口號，今年只花 203 萬買 <span class='num'>4.77 萬股</span>，同期卻印出近 500 萬新股發給員工，股東權益每年被稀釋超過 <span class='num'>5%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月僅在低檔均價 <span class='num'>42.49 美元</span>買回 47,727 股，花費 <span class='num'>202.8 萬美元</span>；第三季股價走高後直接停買（0 股）。</li>
+<li>因為流通股數從去年底 <span class='num'>1.196 億</span>股淨增加到 10 月底 <span class='num'>1.246 億</span>股（稀釋股數年增 <span class='num'>5.39%</span>、第四季財測再跳至 <span class='num'>1.31 億</span>股），根本談不上「每淨消滅 1 股成本」，而是持續淨稀釋。</li>
+</ul>
+<div class='st-source'>出處：FROG_2026-11-06_10-Q.pdf p1、p27；FROG_2026-11-06_財報新聞稿EX-99.1.pdf p3、p10</div>
+<h3 class='st-subhead'><strong class='leadin'>5、新增營收邊際毛利率檢驗：</strong>沒有惡化，表現合格（正向驗證）</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>雖然雲端占比大增且第三方主機費多花 <span class='num'>530 萬美元</span>，但新增營收的調整後毛利率仍守在 <span class='num'>82.5%</span>～<span class='num'>84.5%</span>，代表新業務並沒有變薄。</div></div>
+<ul class='main-list detail-block'>
+<li>第三季調整後邊際毛利率為 <span class='num'>82.50%</span>（新增毛利 3,487 萬 ÷ 新增營收 4,226 萬），略低於去年同期整體的 <span class='num'>83.9%</span>；但拉長看前九個月為 <span class='num'>84.49%</span>，高於去年同期的 <span class='num'>83.2%</span>，確認毛利結構健康。</li>
+</ul>
+<div class='st-source'>出處：FROG_2026-11-06_財報新聞稿EX-99.1.pdf p7、p11</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史真實跌幅對照：</strong></li>
+</ul>
+<p class='lead-para'>1、2020 年 9 月上市高點約 <span class='num'>86.8 美元</span> → 2022 年 5 月低點 <span class='num'>16.36 美元</span>：累計大跌 <span class='num'>81.2%</span>（高估值軟體股遇升息殺倍數）。</p>
+<p class='lead-para'><strong class='leadin'>2、2024 年 8 月 7 日第二季財報下修雲端成長預估：</strong>股價單日暴跌 <span class='num'>27.5%</span>（從 <span class='num'>34.05 美元</span>直接砍到 <span class='num'>24.68 美元</span>），當年年底倍數殺到 <span class='num'>47.65 倍</span>。</p>
+<p class='lead-para'>對照之下，原報告最傷情境設在 53.44～<span class='num'>65.51 美元</span>（跌 <span class='num'>45.6%</span>～<span class='num'>55.6%</span>），已經非常接近 2024 年等級的真實衝擊，設計得夠嚴格、沒有粉飾太平。</p>
+<ul class='main-list detail-block'>
+<li>三層壓力情境驗算（以財報後 2027 全年新分母 <span class='num'>1.24619 美元</span>推演，對照現價 <span class='num'>120.49 美元</span>）：</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1、中度反轉：</strong><span class='num'>69.14 美元</span>（比現價跌 <span class='num'>42.6%</span>）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算式：</strong>2027 年每股獲利小幅下修 <span class='num'>5%</span> 至 <span class='num'>1.1839 美元</span> × 倍數殺回便宜線／對標 GitLab 的 <span class='num'>58.40 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>2027 年營收財測照往例偏保守（落在 7.80～<span class='num'>8.05 億美元</span>），AI 雲端超用降溫但未崩盤，市場決定不再給近百倍溢價。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>2、標準循環修正：</strong><span class='num'>52.26 美元</span>（比現價跌 <span class='num'>56.6%</span>）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算式：</strong>2027 年每股獲利下修 <span class='num'>12%</span> 至 <span class='num'>1.0966 美元</span> × 倍數殺回 2024 年底低谷 <span class='num'>47.65 倍</span>。</li>
+<li><strong class='leadin'>觸發條件：</strong>重演 2024 年 8 月劇本——2027 年營收財測低於分析師最低預估 <span class='num'>7.80 億美元</span>，或雲端基準成長指引驟降至 <span class='num'>30%</span> 以下，疊加新總部租約與主機保底成本壓抑獲利率。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>3、戴維斯雙殺（極端尾部風險）：</strong><span class='num'>34.89 美元</span>（比現價跌 <span class='num'>71.0%</span>，接近 52 週低點 <span class='num'>34.05 美元</span>）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>算式：</strong>2027 年每股獲利大砍 <span class='num'>20%</span> 至 <span class='num'>0.9970 美元</span> × 倍數殺回 <span class='num'>35.0 倍</span>成熟軟體股水準。</li>
+<li><strong class='leadin'>觸發條件：</strong>企業 AI 預算大緊縮＋客戶轉向 GitHub／GitLab 綁售方案或因產品漏洞延後續約，成長率跌破 <span class='num'>15%</span> 且帳面續虧。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>現在買不買（賠率與開獎日雙向劇本擺最前）：</strong></li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1、賠率攤開比：</strong>以現價 <span class='num'>120.49 美元</span>起算，往上回到壓測中樞（<span class='num'>83.87 美元</span>）是 <span class='num'>-30.4%</span>，連過熱賣出下緣（<span class='num'>105.00 美元</span>）都已經比現價低 <span class='num'>12.9%</span>（過熱上緣 <span class='num'>120.00 美元</span>幾乎零空間）；往下遇到中度反轉就是 <span class='num'>-42.6%</span>（<span class='num'>69.14 美元</span>）、標準循環修正則是 <span class='num'>-56.6%</span>（<span class='num'>52.26 美元</span>）。</p>
+<p class='lead-para'><strong class='leadin'>2、操作態度：</strong>【直接略過（空手絕不追高；持股者可開始分批獲利了結）】。</p>
+<p class='lead-para'><strong class='leadin'>3、開獎日（估 2027-02-11 第四季財報）雙向劇本：</strong>開獎前絕不盲賭。劇本 A 若財測不夠猛洗回 75～<span class='num'>83.5 美元</span>，剛好進場小額試單；劇本 B 若 2027 年全年營收財測中間值硬扛超過 <span class='num'>8.35 億美元</span>、雲端基準成長指引大於 <span class='num'>40%</span>、且 2027 年每股獲利共識跳升破 <span class='num'>1.50 美元</span>，再名正言順重算並調高買點。</p>
+<ul class='main-list detail-block'>
+<li>壓測後的雙軌進場區（嚴守 恐慌加碼 &lt; 試單 &lt;= 中樞 &lt; 過熱賣，不倒掛）：</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1、可觸及的壓測試單區：</strong>75.00～<span class='num'>83.50 美元</span>（比現價低 <span class='num'>30.7%</span>～<span class='num'>37.8%</span>，對應 61.4～<span class='num'>68.4 倍</span>）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>白話推導與歷史可達性：</strong>上緣 <span class='num'>83.50 美元</span>緊貼壓測中樞 <span class='num'>83.87 美元</span>（<span class='num'>68.71 倍</span>），下緣 <span class='num'>75.00 美元</span>正好回測 11 月 5 日第三季財報前起漲收盤價 <span class='num'>74.62 美元</span>的缺口支撐。這檔軟體股波動極大（12 月單日就能跌 <span class='num'>9.2%</span>、2024 年 8 月單日跌 <span class='num'>27.5%</span>），一旦大盤修正或財測不及極度樂觀預期，回測起漲缺口並非不可能。</li>
+<li><strong class='leadin'>倉位紀律：</strong>若真回檔到此區，限用目標倉位的 1/4～1/3 分批試單，絕不一次打滿，並嚴守下方紅線停損。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>2、極端恐慌／敢加碼區：</strong>58.00～<span class='num'>68.00 美元</span>（比現價低 <span class='num'>43.6%</span>～<span class='num'>51.9%</span>，對應 47.5～<span class='num'>55.7 倍</span>）</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>白話推導：</strong>落在原報告便宜線（<span class='num'>71.29 美元</span>）以下，下緣對齊 2024 年底雲端下修谷底倍數（<span class='num'>47.65 倍</span>＝<span class='num'>58.16 美元</span>），已提前把中度反轉計價進去。這是崩盤撿屍備案，不一定等得到，絕不當成首次進場前提。</li>
+<li><strong class='leadin'>兩種賣出時機：</strong></li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1、賺錢賣（過熱分批出場區）：</strong>105.00～<span class='num'>120.00 美元</span></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>推導：</strong><span class='num'>105 美元</span>略高於原報告「下季最好情境＋歷史最貴 <span class='num'>75.11 倍</span>」算出的 <span class='num'>102.97 美元</span>，<span class='num'>120 美元</span>對齊華爾街目標價中位數（對應現價已近百倍本益比）。現價 <span class='num'>120.49 美元</span>已處於過熱賣出上緣，有持股者應分批落袋為安。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>2、認錯／避險賣（早期先跑紅線，按時間順序排列，中線即減碼或撤退）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>紅線一（2027 年 1 月底估，微軟財報＋隨時新聞追蹤）：</strong>微軟財報顯示 GitHub 資安與倉庫搶客明顯加速，或 OpenAI／Anthropic 等大型 AI 實驗室正式宣布自建成品倉庫取代 Artifactory，或爆發新一起自管版／混合雲重大資安漏洞遭駭客利用。</li>
+<li><strong class='leadin'>紅線二（估 2027-02-11，第四季財報與 2027 全年財測）：</strong>第四季營收低於財測下限 <span class='num'>1.83 億美元</span>、調整後每股盈餘低於 <span class='num'>0.28 美元</span>、第四季雲端營收低於 <span class='num'>1.02 億美元</span>（未達公司自己估的 <span class='num'>52%</span> 保守門檻），或 2027 全年營收財測中間值低於 <span class='num'>7.80 億美元</span>（觸發標準修正）。</li>
+<li><strong class='leadin'>紅線三（估 2027-02-11～2 月中旬，2026 年報 10-K）：</strong>剩餘履約義務總額跌破第三季的 <span class='num'>8.12 億美元</span>、2026 全年資安營收揭露不如預期、2027 年稀釋股數指引年增續破 <span class='num'>5%</span>（且第四季回購仍掛零或極少），或 Qwak 商譽出現減損跡象。</li>
+<li><strong class='leadin'>紅線四（估 2027-03-03，GitLab 第四季財報）：</strong>GitLab 正式公布新成品倉庫 Artifact Central 上線時程與低價綁售策略，且客戶遷移或搶單訊息具體化。</li>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-radar" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>📡 FROG 近期新聞與 SEC 雷達動態</h1>
+        <div class="source-chip">自動同步自 GitHub sec-radar（保留最近 30 天推播紀錄）</div>
+      </div>
+      <div class="radar-toolbar">
+        <div class="filter-bar" style="margin:0">
+          <button class="pill active" onclick="setRadarFilter('ALL', this)">全部</button>
+          <button class="pill" onclick="setRadarFilter('news', this)">📰 重要新聞</button>
+          <button class="pill" onclick="setRadarFilter('sec_alert', this)">📄 SEC 重要</button>
+          <button class="pill" onclick="setRadarFilter('sec_digest', this)">📋 SEC 例行</button>
+        </div>
+        <button class="ctrl-btn" id="radarRefreshBtn" onclick="loadStockRadar(true)">🔄 更新雷達</button>
+      </div>
+      <div id="stockRadarMeta" class="radar-meta">正在載入雷達動態…</div>
+      <div id="stockRadarList" class="radar-list"></div>
+    </div>
+        </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_FROG_qa_v2';
+  const TOTAL_QA = 5;
+  const TICKER = 'FROG';
+  const VAL_META = {"current": 120.49, "cheap": 71.29, "mid": 83.87, "hot": 91.68, "label": "過熱區", "note": "照自家 2023–2025 年底調整後未來 12 個月本益比中位數 68.71 倍定中樞（$83.87），現價比過熱線 $91.68 高 31.4%；若扣掉員工股票薪酬（每股約 $1.25），未來四季每股約負 $0.03", "scenarios": [{"name": "最傷情境 (2027 營收財測 <$7.8 億)", "price": "$53.44 – $65.51", "diff": "-45.6% ~ -55.6%", "tone": "red"}, {"name": "便宜線 (58.40x)", "price": "$71.29", "diff": "-40.8%", "tone": "green"}, {"name": "合理中樞 (68.71x)", "price": "$83.87", "diff": "-30.4%", "tone": "blue"}, {"name": "最好情境 (財測 ≥$8.2 億、75.11x)", "price": "$102.97", "diff": "-14.5%", "tone": "blue"}, {"name": "華爾街目標中位 (23 位)", "price": "$120.00", "diff": "-0.4%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 120.49, "panic_low": 58, "panic_high": 68, "entry_low": 75, "entry_high": 83.5, "mid": 83.87, "sell_low": 105, "sell_high": 120};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  function fmtLivePrice(tk, val) {
+    if (/^\d{4,6}[A-Za-z]?$/.test(tk)) {
+      return 'NT$' + (Number.isInteger(val) ? val.toLocaleString('en-US') : val.toLocaleString('en-US', { maximumFractionDigits: 2 }));
+    }
+    return '$' + val.toFixed(2);
+  }
+
+  const LIVE_QUOTE_API = 'https://stock-quotes.yomin701.workers.dev/';
+
+  function applyStockQuote(info, isLive) {
+    if (!info || typeof info.price !== 'number') return;
+    const p = info.price;
+    const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+    // Update Top KPI Price Card
+    const kpiCard = document.getElementById('kpiLivePriceCard');
+    if (kpiCard) {
+      const kpiLabel = document.getElementById('kpiLivePriceLabel');
+      const kpiVal = document.getElementById('kpiLivePriceVal');
+      const kpiSub = document.getElementById('kpiLivePriceSub');
+      const sess = info.session ? `${info.session}報價` : '即時報價';
+      const timeTag = isLive ? `${sess} ${info.tw_time || info.date}` : `${info.date} 收盤`;
+      if (kpiLabel) kpiLabel.textContent = `最新股價（${timeTag}）`;
+      if (kpiVal) kpiVal.textContent = fmtLivePrice(TICKER, p);
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        kpiCard.className = 'kpi-card tone-' + z.tone;
+      }
+      if (kpiSub) {
+        const parts = [];
+        if (chg !== null) {
+          parts.push(`當日 ${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`);
+        }
+        if (VAL_META && typeof VAL_META.mid === 'number' && VAL_META.mid > 0) {
+          const diffPct = (p - VAL_META.mid) / VAL_META.mid * 100;
+          if (Math.abs(diffPct) < 0.05) {
+            parts.push('貼近合理中樞');
+          } else {
+            parts.push(`比中樞${diffPct >= 0 ? '高' : '低'} ${Math.abs(diffPct).toFixed(1)}%`);
+          }
+        }
+        if (VAL_META && typeof VAL_META.current === 'number') {
+          parts.push(`報告基準 ${fmtLivePrice(TICKER, VAL_META.current)}`);
+        }
+        if (parts.length) kpiSub.textContent = parts.join('｜');
+      }
+    }
+
+    // Update Valuation Ruler
+    if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+      const lowB = VAL_META.cheap * 0.82;
+      const highB = VAL_META.hot * 1.18;
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const pin = document.getElementById('valCurPin');
+      const pinTag = document.getElementById('valCurPinTag');
+      const priceEl = document.getElementById('valCurPrice');
+      const dateNote = document.getElementById('valDateNote');
+      const chgEl = document.getElementById('valChgBadge');
+      if (pin) pin.style.left = pct.toFixed(1) + '%';
+      if (pinTag) pinTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+      if (priceEl) priceEl.textContent = fmtLivePrice(TICKER, p);
+      if (dateNote) {
+        const sess = info.session ? `${info.session}報價` : '即時報價';
+        const tag = isLive ? `${sess} ${info.tw_time || info.date}` : `最新收盤 ${info.date}`;
+        dateNote.textContent = `${tag}｜報告基準 ${fmtLivePrice(TICKER, VAL_META.current)}`;
+      }
+      if (chgEl && chg !== null) {
+        chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+        chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+      }
+      const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+      ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = z.label;
+          el.className = 'badge tone-' + z.tone;
+        }
+      });
+    }
+
+    // Update Stress Test Ruler
+    if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+      const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+      const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const stPin = document.getElementById('stCurPin');
+      const stTag = document.getElementById('stCurPinTag');
+      if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+      if (stTag) stTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+    }
+  }
+
+  async function syncLivePrice(force = false) {
+    const btn = document.getElementById('refreshPriceBtn');
+    if (btn && force) {
+      btn.disabled = true;
+      btn.textContent = '⏳ 更新中…';
+    }
+    if (!force) {
+      try {
+        const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          applyStockQuote(data.prices && data.prices[TICKER], false);
+        }
+      } catch (e) {}
+    }
+    if (LIVE_QUOTE_API) {
+      try {
+        const url = `${LIVE_QUOTE_API}?tickers=${encodeURIComponent(TICKER)}${force ? '&nocache=1' : ''}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const info = data.prices && data.prices[TICKER];
+          if (info) applyStockQuote(info, true);
+        }
+      } catch (e) {}
+    }
+    if (btn && force) {
+      btn.disabled = false;
+      btn.textContent = '🔄 即時報價';
+    }
+  }
+
+  async function syncStockTechSignal() {
+    const panel = document.getElementById('techSignalPanel');
+    if (!panel) return;
+    try {
+      const res = await fetch('../data/signals.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const s = data.signals && data.signals[TICKER];
+      if (!s) return;
+      const dot = s.signal === 'BUY' ? '🟢' : (s.signal === 'REBOUND' ? '🔵' : (s.signal === 'SELL' ? '🔴' : '🟡'));
+      const tvUrl = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s.tv_symbol || TICKER)}`;
+      const chgColor = s.change_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const r3Color = s.ret_3m_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const chaseHtml = s.chase_warning && s.chase_text ? `<div class="tech-chase-warn">${s.chase_text}</div>` : '';
+      panel.className = `panel-card tech-panel sig-${s.signal}`;
+      panel.innerHTML = `
+        <div class="section-label accent">TECHNICAL SIGNAL｜日 K 線技術訊號（均線・RSI・MACD・移動停損）</div>
+        <div class="tech-head">
+          <div class="tech-head-left">
+            <span class="tech-sig-badge sig-${s.signal}">${dot} ${s.signal_label}</span>
+            <span class="tech-chg-chip dir-${s.change_dir}">${s.change_text}</span>
+          </div>
+          <div class="tech-head-right">
+            <button type="button" class="tech-tv-btn tech-chart-btn" id="toggleTvChartBtn" onclick="toggleTvChart()">📊 展開互動 K 線圖</button>
+            <a class="tech-tv-btn" href="${tvUrl}" target="_blank" rel="noopener">📈 TradingView ↗</a>
+          </div>
+        </div>
+        ${chaseHtml}
+        <div class="tech-metrics">
+          <div class="tech-m">
+            <div class="tech-m-k">收盤價（${s.date}）</div>
+            <div class="tech-m-v mono">${fmtLivePrice(TICKER, s.close)}</div>
+            <div class="tech-m-sub mono" style="color:${chgColor}">當日 ${s.change_pct >= 0 ? '+' : ''}${s.change_pct.toFixed(2)}%</div>
+          </div>
+          <div class="tech-m">
+            <div class="tech-m-k">移動停損價</div>
+            <div class="tech-m-v mono">${fmtLivePrice(TICKER, s.stop_price)}</div>
+            <div class="tech-m-sub mono" style="color:var(--red)">距現價 ${s.stop_pct.toFixed(1)}%</div>
+          </div>
+          <div class="tech-m">
+            <div class="tech-m-k">近 3 個月漲跌幅</div>
+            <div class="tech-m-v mono" style="color:${r3Color}">${s.ret_3m_pct >= 0 ? '+' : ''}${s.ret_3m_pct.toFixed(1)}%</div>
+            <div class="tech-m-sub mono">20MA ${s.ma20 ? fmtLivePrice(TICKER, s.ma20) : '—'}</div>
+          </div>
+        </div>
+        <div class="tech-ind-row">
+          <span class="tech-ind tone-${s.ma_tone}">均線：${s.ma_label}</span>
+          <span class="tech-ind tone-${s.rsi_tone} mono">RSI(14)：${s.rsi_label}</span>
+          <span class="tech-ind tone-${s.macd_tone}">MACD：${s.macd_label}</span>
+          ${s.vol_label ? `<span class="tech-ind tone-${s.vol_tone || 'muted'} mono">量能：${s.vol_label}</span>` : ''}
+        </div>
+        <div class="tech-summary">${s.summary}</div>
+        <div class="tv-chart-wrap" id="tvChartWrap" style="display:none" data-symbol="${s.tv_symbol || TICKER}">
+          <div class="tv-chart-box" id="tvChartBox"></div>
+        </div>
+        <div class="tech-meta">規則參考：${data.rule_note || ''}｜更新：${data.updated_at || ''}</div>
+      `;
+      panel.style.display = '';
+      if (window.innerWidth >= 700) {
+        toggleTvChart();
+      }
+    } catch (e) {}
+  }
+
+  let tvChartLoadedTheme = null;
+  function mountTvWidget(symbol, theme) {
+    const box = document.getElementById('tvChartBox');
+    if (!box) return;
+    box.innerHTML = '';
+    const container = document.createElement('div');
+    container.className = 'tradingview-widget-container';
+    container.style.cssText = 'height:100%;width:100%';
+    const inner = document.createElement('div');
+    inner.className = 'tradingview-widget-container__widget';
+    inner.style.cssText = 'height:calc(100% - 32px);width:100%';
+    container.appendChild(inner);
+    const script = document.createElement('script');
+    script.type = 'text/javascript';
+    script.async = true;
+    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+    script.textContent = JSON.stringify({
+      autosize: true,
+      symbol: symbol,
+      interval: 'D',
+      timezone: 'Asia/Taipei',
+      theme: theme,
+      style: '1',
+      locale: 'zh_TW',
+      allow_symbol_change: false,
+      calendar: false,
+      studies: ['STD;Bollinger_Bands', 'STD;RSI', 'STD;MACD'],
+      support_host: 'https://www.tradingview.com'
+    });
+    container.appendChild(script);
+    box.appendChild(container);
+    tvChartLoadedTheme = theme;
+  }
+
+  function toggleTvChart() {
+    const wrap = document.getElementById('tvChartWrap');
+    const btn = document.getElementById('toggleTvChartBtn');
+    if (!wrap || !btn) return;
+    const isHidden = wrap.style.display === 'none';
+    if (isHidden) {
+      wrap.style.display = '';
+      btn.classList.add('active');
+      btn.textContent = '🔼 收合 K 線圖';
+      const curTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      if (tvChartLoadedTheme !== curTheme) {
+        mountTvWidget(wrap.dataset.symbol || TICKER, curTheme);
+      }
+    } else {
+      wrap.style.display = 'none';
+      btn.classList.remove('active');
+      btn.textContent = '📊 展開互動 K 線圖';
+    }
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+    const wrap = document.getElementById('tvChartWrap');
+    if (wrap && wrap.style.display !== 'none' && tvChartLoadedTheme !== next) {
+      mountTvWidget(wrap.dataset.symbol || TICKER, next);
+    }
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const FONT_STORAGE_KEY = 'stock_reader_font_idx';
+  const fontSizes = ['16px', '18.5px', '21px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function applyFont(idx) {
+    fontIdx = ((idx % fontSizes.length) + fontSizes.length) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    const btn = document.getElementById('fontBtn');
+    if (btn) btn.textContent = fontLabels[fontIdx];
+  }
+  function cycleFont() {
+    applyFont(fontIdx + 1);
+    try { localStorage.setItem(FONT_STORAGE_KEY, String(fontIdx)); } catch (e) {}
+  }
+  (function initFont() {
+    try {
+      const saved = parseInt(localStorage.getItem(FONT_STORAGE_KEY) || '0', 10);
+      if (!isNaN(saved) && saved >= 0 && saved < fontSizes.length) applyFont(saved);
+    } catch (e) {}
+  })();
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+  syncStockTechSignal();
+  if (location.hash === '#radar' && document.getElementById('panel-radar')) {
+    switchTab('radar');
+  }
+
+  const RADAR_BASE = 'https://raw.githubusercontent.com/alex4236701/sec-radar/main';
+  let stockRadarItems = [];
+  let stockRadarFilter = 'ALL';
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function fmtRadarSummary(s) {
+    return escHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  }
+  function dirClass(d) {
+    if (d === '利多') return 'dir-bull';
+    if (d === '利空') return 'dir-bear';
+    if (d === '中性') return 'dir-neu';
+    return 'dir-watch';
+  }
+  function setRadarFilter(f, btn) {
+    stockRadarFilter = f;
+    const bar = btn && btn.parentElement;
+    if (bar) bar.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderStockRadar();
+  }
+  function renderStockRadar() {
+    const listEl = document.getElementById('stockRadarList');
+    const metaEl = document.getElementById('stockRadarMeta');
+    if (!listEl) return;
+    const filtered = stockRadarItems.filter(it => {
+      if (stockRadarFilter === 'news') return it.kind === 'news';
+      if (stockRadarFilter === 'sec_alert') return it.kind === 'sec' && it.tier !== 'digest';
+      if (stockRadarFilter === 'sec_digest') return it.kind === 'sec' && it.tier === 'digest';
+      return true;
+    });
+    if (metaEl) {
+      metaEl.textContent = `共 ${stockRadarItems.length} 則近期動態（目前顯示 ${filtered.length} 則）`;
+    }
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="panel-card" style="color:var(--text-muted)">近 30 天內沒有符合條件的新聞或 SEC 申報紀錄。</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map(it => {
+      const kindLabel = it.kind === 'news' ? '📰 新聞' : (it.tier === 'digest' ? '📋 SEC 例行' : '📄 SEC 重要');
+      const kindCls = it.kind === 'news' ? 'kind-news' : 'kind-sec';
+      const enHtml = (it.title_en && it.title_en !== it.title_zh) ? `<div class="radar-en">${escHtml(it.title_en)}</div>` : '';
+      const sumHtml = it.summary ? `<div class="radar-summary">${fmtRadarSummary(it.summary)}</div>` : '';
+      const linkHtml = it.url ? `<a class="radar-link" href="${escHtml(it.url)}" target="_blank" rel="noopener">查看原文 ↗</a>` : '<span></span>';
+      return `<article class="radar-card ${it.tier === 'digest' ? 'is-digest' : ''}">
+        <div class="radar-top">
+          <span class="r-chip ${kindCls}">${kindLabel}</span>
+          <span class="r-chip ${dirClass(it.direction)}">${escHtml(it.direction || '留意')}</span>
+          <span class="r-tag">${escHtml(it.tag || '')}</span>
+          <span class="r-time">${escHtml(it.time || '')}</span>
+        </div>
+        <div class="radar-title">${escHtml(it.title_zh || it.title_en || '（無標題）')}</div>
+        ${enHtml}${sumHtml}
+        <div class="radar-foot">
+          <span>來源：${escHtml(it.source_name || (it.kind === 'sec' ? 'SEC EDGAR' : 'News Radar'))}</span>
+          ${linkHtml}
+        </div>
+      </article>`;
+    }).join('');
+  }
+  async function fetchRadarFeeds(force = false) {
+    const cacheKey = 'secRadarFeedCacheV1';
+    if (!force) {
+      try {
+        const raw = sessionStorage.getItem(cacheKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Date.now() - parsed.ts < 5 * 60 * 1000 && Array.isArray(parsed.items)) return parsed;
+        }
+      } catch (e) {}
+    }
+    const qs = '?t=' + Date.now();
+    const [rNews, rSec] = await Promise.all([
+      fetch(`${RADAR_BASE}/web_feed_news.json${qs}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })),
+      fetch(`${RADAR_BASE}/web_feed_sec.json${qs}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] }))
+    ]);
+    const merged = [...(rNews.items || []), ...(rSec.items || [])];
+    merged.sort((a, b) => String(b.ts || b.time || '').localeCompare(String(a.ts || a.time || '')));
+    const pack = { ts: Date.now(), items: merged, newsUpd: rNews.updated_at || '', secUpd: rSec.updated_at || '' };
+    try { sessionStorage.setItem(cacheKey, JSON.stringify(pack)); } catch (e) {}
+    return pack;
+  }
+  async function loadStockRadar(force = false) {
+    const btn = document.getElementById('radarRefreshBtn');
+    const tabBtn = document.getElementById('radarTabBtn');
+    if (!tabBtn) return;
+    if (btn && force) { btn.disabled = true; btn.textContent = '⏳ 更新中…'; }
+    try {
+      const pack = await fetchRadarFeeds(force);
+      stockRadarItems = pack.items.filter(x => String(x.ticker || '').toUpperCase() === TICKER);
+      const alertCnt = stockRadarItems.filter(x => x.tier !== 'digest').length;
+      tabBtn.textContent = stockRadarItems.length ? `📡 雷達動態 (${alertCnt || stockRadarItems.length})` : '📡 雷達動態';
+      renderStockRadar();
+    } catch (e) {
+      const metaEl = document.getElementById('stockRadarMeta');
+      if (metaEl) metaEl.textContent = '雷達資料暫時無法連線，請稍後重試。';
+    } finally {
+      if (btn && force) { btn.disabled = false; btn.textContent = '🔄 更新雷達'; }
+    }
+  }
+  loadStockRadar(false);
+</script>
+<script>
+  window.__REPORT_CTX__ = {"ticker": "FROG", "companyName": "JFrog Ltd.", "subtitle": "企業級軟體成品倉庫與供應鏈資安平台（AI 代理寫程式越多的間接受惠股）", "reportDate": "2026-12-20"};
+</script>
+<script src="../assets/reader-tools.js?v=14"></script>
+</body>
+</html>
