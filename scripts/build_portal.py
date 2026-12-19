@@ -2171,14 +2171,15 @@ def render_portal_index(registry: list[dict]):
         badge_label = r.get("status_badge", "")
         badge_tone = r.get("status_tone", "blue")
         action_cat = "WAIT"
-        init_prio = 3
+        init_prio = 2
         init_dist = 999.0
         if "便宜" in badge_label and "合理" not in badge_label:
             action_cat = "BUY"
             init_prio = 1
+            init_dist = 0.0
         elif "過熱" in badge_label:
             action_cat = "SELL"
-            init_prio = 2
+            init_prio = 3
         if r.get("has_stress_test"):
             entry_txt = f"｜試單 {html.escape(r['stress_entry'])}" if r.get("stress_entry") else ""
             st_mini_bar = ""
@@ -2201,10 +2202,11 @@ def render_portal_index(registry: list[dict]):
                 elif cur_p <= sr["entry_high"]:
                     badge_label, badge_tone, action_cat, init_prio, init_dist = "試單", "green", "BUY", 1, 0.0
                 elif cur_p >= sr["sell_low"]:
-                    badge_label, badge_tone, action_cat, init_prio, init_dist = "賣出", "red", "SELL", 2, 999.0
+                    sell_dist = abs((sr["entry_high"] / cur_p - 1) * 100) if cur_p > 0 else 999.0
+                    badge_label, badge_tone, action_cat, init_prio, init_dist = "賣出", "red", "SELL", 3, sell_dist
                 else:
                     diff_pct = (sr["entry_high"] / cur_p - 1) * 100
-                    badge_label, badge_tone, action_cat, init_prio, init_dist = f"觀望｜距試單 {diff_pct:.1f}%", "blue", "WAIT", 3, abs(diff_pct)
+                    badge_label, badge_tone, action_cat, init_prio, init_dist = f"觀望｜距試單 {diff_pct:.1f}%", "blue", "WAIT", 2, abs(diff_pct)
                 list_zones_txt = (
                     f"<span class='lz-item' style='color:#a78bfa'>加碼 {fmt_range(sr['panic_low'], sr['panic_high'], r['ticker'])}</span>"
                     f"<span class='lz-item' style='color:#10b981'>試單 {fmt_range(sr['entry_low'], sr['entry_high'], r['ticker'])}</span>"
@@ -2922,8 +2924,8 @@ def render_portal_index(registry: list[dict]):
       if (mode === 'CHG_DESC') {{
         return parseFloat(b.dataset.chg || '0') - parseFloat(a.dataset.chg || '0');
       }}
-      const pa = parseInt(a.dataset.prio || '3', 10);
-      const pb = parseInt(b.dataset.prio || '3', 10);
+      const pa = parseInt(a.dataset.prio || '2', 10);
+      const pb = parseInt(b.dataset.prio || '2', 10);
       if (pa !== pb) return pa - pb;
       return parseFloat(a.dataset.dist || '999') - parseFloat(b.dataset.dist || '999');
     }});
@@ -2974,7 +2976,7 @@ def render_portal_index(registry: list[dict]):
       const srSl = parseFloat(card.dataset.srSl);
       const badge = card.querySelector('.badge');
       card.classList.remove('alert-panic', 'alert-entry', 'alert-sell');
-      let prio = 3, dist = 999;
+      let prio = 2, dist = 999;
       if (!isNaN(srLow) && !isNaN(srHigh) && srHigh > srLow) {{
         const spct = Math.max(3, Math.min(97, (p - srLow) / (srHigh - srLow) * 100));
         const sdot = card.querySelector('.st-mini-dot');
@@ -2982,13 +2984,13 @@ def render_portal_index(registry: list[dict]):
         let label = '', tone = 'blue', act = 'WAIT';
         if (p <= srPh) {{ label = '✦ 加碼'; tone = 'purple'; act = 'BUY'; prio = 0; dist = 0; card.classList.add('alert-panic'); }}
         else if (p <= srEh) {{ label = '試單'; tone = 'green'; act = 'BUY'; prio = 1; dist = 0; card.classList.add('alert-entry'); }}
-        else if (p >= srSl) {{ label = '賣出'; tone = 'red'; act = 'SELL'; prio = 2; dist = 999; card.classList.add('alert-sell'); }}
+        else if (p >= srSl) {{ label = '賣出'; tone = 'red'; act = 'SELL'; prio = 3; dist = (!isNaN(srEh) && p > 0) ? Math.abs((srEh / p - 1) * 100) : 999; card.classList.add('alert-sell'); }}
         else {{
           const diffPct = ((srEh / p - 1) * 100);
           label = `觀望｜距試單 ${{diffPct.toFixed(1)}}%`;
           tone = 'blue';
           act = 'WAIT';
-          prio = 3;
+          prio = 2;
           dist = Math.abs(diffPct);
         }}
         card.dataset.action = act;
@@ -2996,9 +2998,9 @@ def render_portal_index(registry: list[dict]):
       }} else if (!isNaN(cheap) && !isNaN(mid) && !isNaN(hot)) {{
         let label = '過熱', tone = 'red', act = 'SELL';
         if (p < cheap) {{ label = '便宜'; tone = 'green'; act = 'BUY'; prio = 1; dist = 0; card.classList.add('alert-entry'); }}
-        else if (p < mid) {{ label = '合理偏便宜'; tone = 'blue'; act = 'WAIT'; prio = 3; dist = Math.abs((cheap / p - 1) * 100); }}
-        else if (p < hot) {{ label = '合理偏貴'; tone = 'amber'; act = 'WAIT'; prio = 3; dist = Math.abs((cheap / p - 1) * 100); }}
-        else {{ prio = 2; card.classList.add('alert-sell'); }}
+        else if (p < mid) {{ label = '合理偏便宜'; tone = 'blue'; act = 'WAIT'; prio = 2; dist = Math.abs((cheap / p - 1) * 100); }}
+        else if (p < hot) {{ label = '合理偏貴'; tone = 'amber'; act = 'WAIT'; prio = 2; dist = Math.abs((cheap / p - 1) * 100); }}
+        else {{ prio = 3; dist = p > 0 ? Math.abs((cheap / p - 1) * 100) : 999; card.classList.add('alert-sell'); }}
         card.dataset.action = act;
         if (badge) {{ badge.textContent = label; badge.className = 'badge tone-' + tone; }}
       }}
