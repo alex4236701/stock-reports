@@ -354,12 +354,14 @@ def analyze_bars(ticker: str, bars: list[dict], tv_symbol: str, meta_info: dict)
     vol_ratio = round(cur_vol / avg_vol_20, 2) if (avg_vol_20 > 0 and cur_vol > 0) else None
     if vol_ratio is None:
         vol_label, vol_tone = "—", "muted"
-    elif day_chg_pct > 0 and vol_ratio >= 1.3:
+    elif day_chg_pct >= 1.0 and vol_ratio >= 1.3:
         vol_label, vol_tone = f"{vol_ratio:.1f}x 帶量", "green"
-    elif day_chg_pct > 0 and vol_ratio < 0.8:
+    elif day_chg_pct >= 1.0 and vol_ratio < 0.8:
         vol_label, vol_tone = f"{vol_ratio:.1f}x 無量", "amber"
-    elif day_chg_pct < 0 and vol_ratio >= 1.5:
+    elif day_chg_pct <= -1.5 and vol_ratio >= 1.5:
         vol_label, vol_tone = f"{vol_ratio:.1f}x 出貨", "red"
+    elif vol_ratio >= 1.5:
+        vol_label, vol_tone = f"{vol_ratio:.1f}x 放量換手", "blue"
     elif vol_ratio < 0.7:
         vol_label, vol_tone = f"{vol_ratio:.1f}x 量縮", "muted"
     else:
