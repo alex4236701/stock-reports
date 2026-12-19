@@ -2692,7 +2692,6 @@ def render_portal_index(registry: list[dict]):
     </div>
     <div class="controls">
       <input id="qBox" class="search-box" type="search" placeholder="搜尋代號、名稱、新聞或 SEC 關鍵字…" oninput="onSearchInput()" />
-      <a class="ctrl-btn" href="weekly-patrol.html" style="text-decoration:none">🗓️ 每週巡檢快報</a>
       <button class="ctrl-btn" id="refreshAllBtn" onclick="fetchLivePortalQuotes(true)">🔄 更新報價</button>
       <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">☀️ 淺色</button>
     </div>
@@ -2704,6 +2703,7 @@ def render_portal_index(registry: list[dict]):
     <button class="portal-tab active" id="ptab-stocks" onclick="switchPortalTab('stocks')">📊 個股研究總覽 <span class="pt-badge">{total_stocks}</span></button>
     <button class="portal-tab" id="ptab-signals" onclick="switchPortalTab('signals')">📈 K線技術訊號 <span class="pt-badge" id="portalSigBadge">…</span></button>
     <button class="portal-tab" id="ptab-radar" onclick="switchPortalTab('radar')">📋 早晚雷達整理報告 <span class="pt-badge" id="portalRadarBadge">…</span></button>
+    <a class="portal-tab" href="weekly-patrol.html" style="text-decoration:none">🗓️ 每週巡檢快報</a>
   </div>
 
   <div id="portalStocksView">
