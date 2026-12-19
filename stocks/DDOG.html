@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>DDOG 投資研究閱讀儀表板｜Datadog, Inc.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 0.8125rem; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 1.625rem; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 1.875rem; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.84rem; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 0.75rem; color: var(--text-muted); }
+  .sc-price { font-size: 1.125rem; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 0.78rem; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 1.0625rem; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 1.3125rem; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 0.75rem; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 0.8125rem; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 0.91rem; }
+  .crash-diff { font-size: 0.75rem; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 0.8125rem; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 1.03rem; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 0.94rem; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 0.78rem; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 0.84rem; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 0.8125rem; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 0.69rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 0.97rem; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 0.91rem; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 0.8125rem; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 1.5rem; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 0.78rem; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 1.19rem; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 1rem; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { font-size: 1rem; margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; font-size: 1rem; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 0.94rem; }
+  .tk-icon { color: var(--accent); font-size: 0.75rem; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 0.91rem; margin-bottom: 6px; }
+  .comp-body { font-size: 0.875rem; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 1.125rem; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 0.75rem; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; font-size: 1rem; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 0.75rem; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .radar-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+  .radar-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px; }
+  .radar-list { display: flex; flex-direction: column; gap: 12px; }
+  .radar-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .radar-card.is-digest { opacity: 0.88; border-style: dashed; }
+  .radar-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 0.75rem; }
+  .r-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.72rem; }
+  .r-chip.kind-news { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
+  .r-chip.kind-sec { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+  .r-chip.dir-bull { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .r-chip.dir-bear { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.3); }
+  .r-chip.dir-watch { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .r-chip.dir-neu { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .r-tag { color: var(--text-muted); font-size: 0.75rem; }
+  .r-time { margin-left: auto; color: var(--text-muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  .radar-title { font-size: 1rem; font-weight: 700; color: var(--text-bright); line-height: 1.45; margin-bottom: 4px; }
+  .radar-en { font-size: 0.78rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 8px; }
+  .radar-summary { font-size: 0.875rem; color: var(--text); line-height: 1.7; background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px 13px; margin-top: 8px; white-space: pre-wrap; }
+  .radar-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 0.75rem; color: var(--text-muted); }
+  .radar-link { color: var(--accent); text-decoration: none; font-weight: 700; }
+  .radar-link:hover { text-decoration: underline; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 0.84rem; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 0.8125rem; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; font-size: 1rem; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 0.84rem; color: var(--text-muted); }
+
+  .tech-panel { border-left: 4px solid var(--accent); }
+  .tech-panel.sig-BUY { border-left-color: var(--green); }
+  .tech-panel.sig-REBOUND { border-left-color: var(--accent); }
+  .tech-panel.sig-WAIT { border-left-color: var(--amber); }
+  .tech-panel.sig-SELL { border-left-color: var(--red); }
+  .tech-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tech-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tech-sig-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 800; }
+  .tech-sig-badge.sig-BUY { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .tech-sig-badge.sig-REBOUND { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .tech-sig-badge.sig-WAIT { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .tech-sig-badge.sig-SELL { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .tech-chase-warn { font-size: 0.82rem; font-weight: 700; color: var(--amber); background: var(--amber-bg); border: 1px solid rgba(245,158,11,0.38); border-radius: 8px; padding: 7px 12px; margin-bottom: 10px; }
+  .tech-chg-chip { font-size: 0.82rem; font-weight: 700; padding: 3px 10px; border-radius: 8px; background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border); }
+  .tech-chg-chip.dir-UP { background: var(--green-bg); color: var(--green); border-color: rgba(16,185,129,0.35); }
+  .tech-chg-chip.dir-DOWN { background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.35); }
+  .tech-tv-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 700; color: var(--accent); text-decoration: none; padding: 5px 11px; border-radius: 8px; background: var(--accent-bg); border: 1px solid rgba(56,189,248,0.32); cursor: pointer; font-family: inherit; }
+  .tech-tv-btn:hover { filter: brightness(1.1); }
+  .tech-head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tech-chart-btn { background: var(--card-2); color: var(--text-bright); border-color: var(--border-strong); }
+  .tech-chart-btn.active { background: var(--accent-bg); color: var(--accent); border-color: rgba(56,189,248,0.45); }
+  .tv-chart-wrap { margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card-2); }
+  .tv-chart-box { width: 100%; height: 460px; }
+  @media (max-width: 700px) { .tv-chart-box { height: 380px; } }
+  .tech-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .tech-m { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; }
+  .tech-m-k { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+  .tech-m-v { font-size: 1.08rem; font-weight: 800; color: var(--text-bright); margin-top: 2px; }
+  .tech-m-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+  .tech-ind-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .tech-ind { font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
+  .tech-ind.tone-green { color: var(--green); background: var(--green-bg); border-color: rgba(16,185,129,0.3); }
+  .tech-ind.tone-red { color: var(--red); background: var(--red-bg); border-color: rgba(244,63,94,0.3); }
+  .tech-ind.tone-amber { color: var(--amber); background: var(--amber-bg); border-color: rgba(245,158,11,0.3); }
+  .tech-ind.tone-blue { color: var(--accent); background: var(--accent-bg); border-color: rgba(56,189,248,0.3); }
+  .tech-summary { font-size: 0.88rem; color: var(--text); background: var(--card-2); border-radius: 8px; padding: 9px 13px; border: 1px solid var(--border); }
+  .tech-meta { font-size: 0.74rem; color: var(--text-muted); margin-top: 8px; }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+<link rel="stylesheet" href="../assets/reader-tools.css?v=14" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="2454.html" >2454 — 聯發科 (MediaTek)</option><option value="AAPL.html" >AAPL — Apple Inc.</option><option value="AEHR.html" >AEHR — Aehr Test Systems</option><option value="AKAM.html" >AKAM — Akamai Technologies, Inc.</option><option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMD.html" >AMD — Advanced Micro Devices, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="AMZN.html" >AMZN — Amazon.com, Inc.</option><option value="APP.html" >APP — AppLovin Corporation</option><option value="ARM.html" >ARM — Arm Holdings plc</option><option value="ASX.html" >ASX — ASE Technology Holding Co., Ltd.</option><option value="AVGO.html" >AVGO — Broadcom Inc.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="CIEN.html" >CIEN — Ciena Corporation</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="DDOG.html" selected>DDOG — Datadog, Inc.</option><option value="ELMT.html" >ELMT — The Elmet Group</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="FROG.html" >FROG — JFrog Ltd.</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="GOOG.html" >GOOG — Alphabet Inc.</option><option value="IFNNY.html" >IFNNY — Infineon Technologies AG</option><option value="IOT.html" >IOT — Samsara Inc.</option><option value="KEYS.html" >KEYS — Keysight Technologies, Inc.</option><option value="KLAC.html" >KLAC — KLA Corporation</option><option value="LITE.html" >LITE — Lumentum Holdings Inc.</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MRVL.html" >MRVL — Marvell Technology, Inc.</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="MTSI.html" >MTSI — MACOM Technology Solutions</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="ONTO.html" >ONTO — Onto Innovation Inc.</option><option value="OUST.html" >OUST — Ouster, Inc.</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="RKLB.html" >RKLB — Rocket Lab Corporation</option><option value="RSKD.html" >RSKD — Riskified Ltd.</option><option value="SAIL.html" >SAIL — SailPoint, Inc.</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SMTC.html" >SMTC — Semtech Corporation</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" >SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TSM.html" >TSM — Taiwan Semiconductor Manufacturing Company Limited</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="VSH.html" >VSH — Vishay Intertechnology, Inc.</option><option value="WMT.html" >WMT — Walmart Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">DDOG</span>
+        <span class="co-name">Datadog, Inc.</span>
+        <span class="badge tone-amber" id="hdrZoneBadge">合理偏貴</span>
+        <span class="co-sub">雲端系統監控與可觀測性平台龍頭（一站買齊 20 多種工具的 AI 基礎設施受惠股）｜2026-12-20</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" onclick="syncLivePrice(true)" id="refreshPriceBtn">🔄 即時報價</button>
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openNotes()" id="notesTopBtn" title="開啟螢光筆與閱讀筆記">📝 筆記 (<span id="notesTopCount">0</span>)</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openSettings()" id="rtSettingsTopBtn" title="設定 Claude API 與平板同步">⚙️ AI/同步</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (6)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (6)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button><button class="tab-btn" id="radarTabBtn" data-tab="radar" onclick="switchTab('radar')">📡 雷達動態</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-amber" id="kpiLivePriceCard">
+          <div class="kpi-label" id="kpiLivePriceLabel">基準股價（12/18 收盤）</div>
+          <div class="kpi-val" id="kpiLivePriceVal">$203.12</div>
+          <div class="kpi-sub" id="kpiLivePriceSub">市值約 $733 億｜企業價值 $691 億，距高點 -32.4%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（2026 Q3）</div>
+          <div class="kpi-val">$11.97 億</div>
+          <div class="kpi-sub">年增 35%｜北美占 74%（年增 39%）、非 AI 連五季加速</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">剩餘履約義務（RPO）</div>
+          <div class="kpi-val">$38.5 億</div>
+          <div class="kpi-sub">年增 38%（上季 +43%）｜帳單 $11.6 億、年增降至 30%</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">調整後營業利益率（Q3）</div>
+          <div class="kpi-val">28%</div>
+          <div class="kpi-sub">帳面營益率 6.2%｜淨留存率 120% 出頭，毛利率 80.2%</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">自由現金流（近四季）</div>
+          <div class="kpi-val">$11.1 億</div>
+          <div class="kpi-sub">占營收 26%｜Q3 扣員工股僅剩 $830 萬（淨現金 $42.3 億）</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">未來 12 個月 EV/營收</div>
+          <div class="kpi-val">13.11 倍</div>
+          <div class="kpi-sub">未來四季預估 $52.72 億｜歷史中樞 11.97 倍（$186.46）</div>
+        </div>
+        </div>
+      <section class="panel-card tech-panel" id="techSignalPanel" style="display:none"></section>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$203.12</span>
+            <span class="badge tone-amber" id="valZoneBadge">合理偏貴</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $203.12</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $168.98</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$186.46</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $203.93</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:63.3%">
+          <div class="pin-tag" id="valCurPinTag">現價 $203.12</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:29.8%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:34.3%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:36.0%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:29.8%">$168.98</div>
+        <div class="ruler-tick mid-tick" style="left:46.9%">▲ 中樞 $186.46</div>
+        <div class="ruler-tick" style="left:64.0%">$203.93</div>
+      </div>
+      <div class='val-note'>照自家 2022–2025 年底企業價值營收比中位數 11.97 倍定中樞（$186.46），現價 13.11 倍離過熱線 $203.93 只差 0.4%；分析師預估只要下修 0.4% 就跨進過熱區，扣掉員工股後本益比約 285 倍</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (2027 營收財測 &lt;$51.98 億)</div>
+              <div class="sc-price">$153.57</div>
+              <div class="sc-diff">-24.4%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">便宜線 (10.77x)</div>
+              <div class="sc-price">$168.98</div>
+              <div class="sc-diff">-16.8%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (11.97x)</div>
+              <div class="sc-price">$186.46</div>
+              <div class="sc-diff">-8.2%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (財測 ≥$55.40 億、14.26x)</div>
+              <div class="sc-price">$230.47</div>
+              <div class="sc-diff">+13.5%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位 (49 位)</div>
+              <div class="sc-price">$275.00</div>
+              <div class="sc-diff">+35.4%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（不追高，現價 $203.12 略過追買，等回檔 $158–$172 分批試單）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-18 收盤 $203.12｜距高點 $300.68 回檔 -32.45%，但一週內無消息急彈 +22.84%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$125–142</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$158–172</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$176.74</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$215–235+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:66.9%">
+          <div class="pin-tag" id="stCurPinTag">現價 $203.12</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:10.8%"></div>
+          <div class="r-zone r-panic" style="width:12.2%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:11.5%"></div>
+          <div class="r-zone r-cheap" style="width:10.1%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:30.9%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:24.5%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:16.9%">$125–142</div>
+        <div class="ruler-tick green-tick" style="left:39.5%">$158–172</div>
+        <div class="ruler-tick red-tick" style="left:75.5%">$215+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:48.0%">▲ 中樞 $176.74</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$125.00 – $142.00</div>
+          <div class="az-sub">7.76–8.92x｜預先反映標準循環修正（$127.09），僅作恐慌加碼備案</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$158.00 – $172.00</div>
+          <div class="az-sub">10.02–10.98x｜對齊 11/20 與 12/11 低點，跌入先試 1/4~1/3 倉</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$176.74</div>
+          <div class="az-sub">11.30x｜較原中樞 $186.46 溫和下修半格（-5.2%，反映成長降檔與稀釋）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$215.00 – $235.00</div>
+          <div class="az-sub">13.92–15.29x｜撞上可轉債轉換價 $217.60 與最好情境 $230.47</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$153.62</strong>
+          <span class="crash-diff">現價 -24.4%</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$127.09</strong>
+          <span class="crash-diff">現價 -37.4%</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$101.88</strong>
+          <span class="crash-diff">現價 -49.8%</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>收款品質悄悄轉弱：未開帳單應收帳款九個月暴增 <span class='num'>33.8%</span> 至 <span class='num'>$1.70 億</span>（占總應收升至 <span class='num'>21.4%</span>），前九個月呆帳費用暴增 <span class='num'>54.3%</span> 至 <span class='num'>$1,910 萬</span>（Q3 單季翻倍以上）。</li><li>自由現金流灌水＋佣金遞延：前九個月自由現金流 <span class='num'>$8.18 億</span>有 <span class='num'>$1.05 億</span>（<span class='num'>12.8%</span>）來自延後付雲端帳單，扣掉全部員工股後僅剩 <span class='num'>$1.43 億</span>（<span class='num'>4.3%</span>）；遞延銷售佣金淨延後近 <span class='num'>$5,000 萬</span>費用（相對帳面營益僅 <span class='num'>$8,749 萬</span>）。</li><li>併購商譽偏高＋表外長約膨脹：近兩年連買 6 家公司砸 <span class='num'>$3.70 億</span>，<span class='num'>92.5%</span> 全列不可抵稅商譽；另有 <span class='num'>$3.21 億</span>「尚未起租」的新辦公室長約未上資產負債表，2027 年費用端需留意。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>成長速度遠超主要對手：Q3 營收年增 <span class='num'>35%</span>（Dynatrace 與 Elastic 均為 <span class='num'>17%</span>），基礎設施監控 ARR 逾 <span class='num'>$20 億</span>且年增 <span class='num'>30%</span> 中段，扣掉最大客戶後 Q4 成長仍維持 <span class='num'>30%</span> 出頭至 <span class='num'>35%</span>。</li><li>一般企業客戶連五季加速：扣掉 AI 客戶後營收年增達 <span class='num'>20%</span> 後段，新客戶貢獻成長比重從 <span class='num'>25%</span> 升至 <span class='num'>30%</span>，日本三大銀行其中兩家同季簽下七位數全平台合約。</li><li>平台黏著度與產品廣度領先：<span class='num'>61%</span> 客戶使用 4 個以上產品（去年 <span class='num'>54%</span>）、<span class='num'>16%</span> 用 10 個以上（去年 <span class='num'>8%</span>），毛留存率 <span class='num'>95%</span> 以上、淨留存率 <span class='num'>120%</span> 出頭，Gartner 執行能力排名第一。</li><li>資產負債表極厚實：帳上現金與債券達 <span class='num'>$52.3 億</span>，唯一借款為 2029 年到期、利率 <span class='num'>0%</span> 的 <span class='num'>$10 億</span>可轉債（轉換價 <span class='num'>$217.60</span>，上限避險保護至 <span class='num'>$322.38</span>），淨現金高達 <span class='num'>$42.3 億</span>。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>最大客戶縮量且議價壓力浮現：最大客戶（媒體指 OpenAI，公司未證實）Q3 開始減量，Q4 與 2027 年均只按最低承諾估；加上 AI 大客戶提前續約換折扣，每季少約 <span class='num'>$1,500 萬</span>～<span class='num'>$2,000 萬</span>營收。</li><li>領先指標同步放慢：Q3 帳單年增從 <span class='num'>38%</span> 掉到 <span class='num'>30%</span>、遞延收入單季淨減 <span class='num'>$3,734 萬</span>；RPO 年增從 <span class='num'>43%</span> 降至 <span class='num'>38%</span>，年付 <span class='num'>$10 萬</span>以上大客戶年增也從 <span class='num'>23%</span> 放慢到 <span class='num'>20%</span>。</li><li>員工股票酬勞沉重且零買回：股票酬勞加雇主稅占營收逾兩成（九個月 <span class='num'>21.59%</span>），扣掉後 Q3 實質自由現金流僅約 <span class='num'>$830 萬</span>，近一年流通股淨增 <span class='num'>2.9%</span>（兩家對手股數反而在減少）。</li><li>帳面獲利高度依賴存款利息與對手夾擊：Q3 帳面稅前利潤 <span class='num'>42%</span> 來自利息收入；同時 Dynatrace 日誌年增逾一倍並結盟 CrowdStrike 搶單，Palo Alto 亦併購 Chronosphere 切入監控市場。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2027-02-08</div><div class="tl-event">Dynatrace FY27 Q3 財報（估）：追蹤日誌業務成長與是否搶下雲端監控大客戶</div></div><div class="tl-item"><div class="tl-date">2027-02-09</div><div class="tl-event">Datadog 2026 Q4 財報與 2027 全年財測（估）：關鍵看 2027 營收指引是否低於 $51.98 億（最傷）或達 $55.40 億以上（最好），以及最大客戶保守算法</div></div><div class="tl-item"><div class="tl-date">2027-02-16</div><div class="tl-event">Dynatrace 投資人日：公布多年成長目標與 CrowdStrike 結盟進度</div></div><div class="tl-item"><div class="tl-date">2027-02-25</div><div class="tl-event">Elastic FY27 Q3 財報（估）：追蹤可觀測性業務有無起色</div></div><div class="tl-item"><div class="tl-date">2027-03-02</div><div class="tl-event">CrowdStrike FY27 Q4 財報（估）：觀察資安日誌競爭與整合動態</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Datadog 生意很強，股價卻被一個大客戶牽著走。好消息：最新一季營收年增 <span class='num'>35%</span>，一般企業客戶連五季加速。壞消息：最大客戶（媒體說是 OpenAI，公司沒證實）開始減量，財務長 12 月 1 日說 2027 年也只照它合約保證的最低金額估營收。好壞參半：帳上 <span class='num'>52 億美元</span>現金，但股票酬勞吃掉營收約兩成。股價 12 月 7 日收 <span class='num'>174.64 美元</span>，離高點少四成多。第四階段（算合理價）不該用高點時的股價營收倍數，還要算大客戶再縮的情境。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這次拿 Datadog（DDOG）和搶同塊監控生意的 Dynatrace（DT）、Elastic（ESTC）比。好：最新一季營收年增 <span class='num'>35%</span>，兩家對手 <span class='num'>17%</span>。相對的壞事：帳面營業利益率 <span class='num'>6.2%</span>，Dynatrace 有 <span class='num'>16.5%</span>，三家只有它股數變多。要注意：Dynatrace 11 月 2 日和 CrowdStrike 結盟搶日誌；財務長 12 月 1 日說最大客戶 2027 年只算最低承諾。算合理價可給比對手高的倍數，但要為利潤薄和稀釋打折。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這季全面超標，但沒讓我更放心。一，第四季營收預測和第三季差不多，因為最大客戶只算合約保底金額，財務長 12 月 1 日說 2027 年也照算，是壞消息。二，帳單和已簽合約成長都比上季慢，偏壞。三，調整後營業利益率衝到 <span class='num'>28%</span> 是好消息，但帳面稅前利潤約四成是存款利息。第四階段（算合理價）不該給太高倍數，2027 年營收預估要先打折看。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>Datadog（雲端監控軟體）現價 <span class='num'>203.12 美元</span>在合理偏貴，離過熱線只差 <span class='num'>0.4%</span>。三區：便宜低於 168.98、合理 168.98 到不到 203.93（中樞 186.46）、過熱 203.93 以上。中樞沒往上加，因為公司預測最大客戶 2027 年只算合約保證的最低金額、未來一年營收預估只長 <span class='num'>23%</span>、股票酬勞占營收約兩成；也沒往下壓，因為歷史倍數本來就算得偏低。前提：中樞照 Datadog 自己 2022～2025 年底的企業價值營收比（公司總價除以一年營收）中位數 <span class='num'>11.97 倍</span>，不含 2021 年疫情熱潮。這是粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">1、兩位創辦人等人持有每股 10 票的 …</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">2、近一年內部人賣股約 7.87 億美元…</a><a class="toc-link" href="#s1-sec-9" data-target="s1-sec-9">3、內部人質押財報沒寫；查了年報和第二、…</a><a class="toc-link" href="#s1-sec-10" data-target="s1-sec-10">另外查的兩件</a><a class="toc-link" href="#s1-sec-11" data-target="s1-sec-11">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>DDOG 快速看懂　第一階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：DDOG_快速看懂_第一階段_2026-11-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-11-22，股價用 2026-11-20 收盤 157.37 美元；2026-12-08 整合寫完後的大事，股價更新到 2026-12-07 收盤 174.64 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Datadog 生意很強，股價卻被一個大客戶牽著走。好消息：最新一季營收年增 <span class='num'>35%</span>，一般企業客戶連五季加速。壞消息：最大客戶（媒體說是 OpenAI，公司沒證實）開始減量，財務長 12 月 1 日說 2027 年也只照它合約保證的最低金額估營收。好壞參半：帳上 <span class='num'>52 億美元</span>現金，但股票酬勞吃掉營收約兩成。股價 12 月 7 日收 <span class='num'>174.64 美元</span>，離高點少四成多。第四階段（算合理價）不該用高點時的股價營收倍數，還要算大客戶再縮的情境。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>Datadog（代號 DDOG）是兩位法國工程師 Olivier Pomel（現任執行長）和 Alexis Lê-Quôc（現任技術長兼總裁） 2010 年在紐約創立的公司。兩人之前在同一家教育軟體公司，一個管寫程式的開發團隊，一個管讓系統穩定上線的維運團隊，兩邊天天互相怪罪，於是想做一個讓雙方看同一份數據的工具。2012 年推出第一個產品，早期客戶是 Airbnb（訂房平台）、Stripe（線上收款公司）這種一出生就在雲端的公司，所以它長年被當成「雲端新創專用的監控工具」。它做的事業界叫可觀測性（observability）。可觀測性是指把系統裡發生的事全部記錄下來，讓工程師隨時看得懂；Datadog 就是靠賣這套工具賺錢。打個比方，它像大樓的中央監控室：伺服器、程式、資料庫、使用者的每次點擊都接上感應器，哪裡出事先響警報，再幫你找原因。</p>
+<p class='body-para'>最近最大的轉折是 AI。AI 公司把大量運算搬上雲端，用 Datadog 的量跟著暴增，營收年增率從 2025 年第一季的 <span class='num'>25%</span> 拉到 2026 年第二季的 <span class='num'>36%</span>。但成也 AI、敗也 AI。5 月 7 日第一季財報營收年增 <span class='num'>32%</span>，股價單日大漲 <span class='num'>31%</span>。8 月 6 日公司說最大客戶從第三季開始減量，股價當天跌 <span class='num'>19%</span>。10 月 12 日股價又衝到歷史高點 <span class='num'>300.68 美元</span>，10 月 30 日 Google 母公司財報引發市場擔心 AI 支出，科技股大跌，它沒有自己的消息也跌了 <span class='num'>11.5%</span>。11 月 4 日公司給的第四季營收指引幾乎和第三季持平，股價當天再跌 <span class='num'>14%</span>。之後科技股一路被賣，11 月 5 日、16 日、20 日都單日跌 <span class='num'>5%</span> 以上。11 月 20 日收在 <span class='num'>157.37 美元</span>，離高點少了將近一半。12 月 1 日財務長在瑞銀（UBS）舉辦的投資人會議說，只扣掉最大客戶這一家，其他業務成長維持在 <span class='num'>30%</span> 中段，股價反彈；12 月 4 日收 <span class='num'>186.54 美元</span>，12 月 7 日又單日跌 <span class='num'>6.4%</span>，收在 <span class='num'>174.64 美元</span>，比高點少 <span class='num'>41.9%</span>，市值約 <span class='num'>631 億美元</span>。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>營收幾乎全是按用量收的訂閱費，老客戶越用越多就越賺；但成長有一大塊靠 AI 客戶，最大客戶一縮，整體成長就掉好幾個百分點。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>幾乎全是訂閱費，但金額跟著用量走：</strong>公司說營收「實質上全部」來自訂閱，而且是按用量收費。多數大客戶先承諾每年最低金額，用超過再加收。毛留存率（一年後老客戶的錢還留下幾成，不算加買）維持在 9 成中後段，也就是大約 <span class='num'>95%</span> 以上。淨留存率（老客戶連加買一起算）是 <span class='num'>120%</span> 出頭，等於去年付 100 元的客戶，今年付 120 多元。這代表底很厚，但成長會跟著客戶用量大起大落。</li>
+<li><strong class='leadin'>財報不拆產品，只能看公司口頭說的數字：</strong>公司只有一個部門，各產品營收財報未單獨揭露。最老的基礎設施監控是看伺服器、雲端主機健康的工具，公司說它的年化經常性收入（ARR，把當月訂閱收入乘以 12，看一年的跑速）已超過 <span class='num'>20 億美元</span>，年增 <span class='num'>30%</span> 中段。使用者體驗監控是記錄網頁和手機應用程式（App）上使用者卡在哪一步的產品，ARR 超過 <span class='num'>2 億美元</span>，年增約五成。全公司最新 ARR 公司沒揭露，所以各產品占比也算不出來。</li>
+<li><strong class='leadin'>最大引擎是 AI 客戶群：</strong>AI 客戶超過 850 家，上一季約 750 家，其中 39 家一年付超過 <span class='num'>100 萬美元</span>。公司說前 15 大 AI 公司全是它的客戶。公司季報（10-Q）寫，AI 原生客戶群（以 AI 為主業的公司，包含最大客戶）貢獻本季 <span class='num'>35%</span> 年增裡的「高個位數百分點」，也就是大約 7 到 <span class='num'>9 個百分點</span>。這群客戶占營收多少，公司最後一次揭露是 2025 年第三季約 <span class='num'>12%</span>（媒體引述當季法說會），之後就沒再公布。真實例子：全球最大科技公司之一的 AI 部門，才上線兩季就加碼到每年八位數美元（千萬美元等級），承諾金額幾乎變三倍。</li>
+<li><strong class='leadin'>最穩的老本行是一般企業：</strong>扣掉 AI 客戶後，其他客戶的營收年增在 <span class='num'>20%</span> 後段，連續五季加速，一年前只有約 <span class='num'>20%</span>。例子是日本前三大銀行中的兩家，同一季簽下每年七位數美元（百萬美元等級）的全平台合約，用來同時看雲端和自家機房裡的系統。</li>
+<li><strong class='leadin'>美國衝得比國際快：</strong>本季北美營收 <span class='num'>8.81 億美元</span>，年增 <span class='num'>39%</span>；國際 <span class='num'>3.16 億美元</span>，年增 <span class='num'>25%</span>。北美占 <span class='num'>74%</span>。季增方面，北美 <span class='num'>6.9%</span>、國際 <span class='num'>6.4%</span>，差距不大。財務長說 AI 活動多半在美國，所以國際落後主要是少了 AI 這股加速，不是國際生意變差。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>它站在雲端業者和所有雲端軟體公司中間，好處是跟著雲端用量自動長大，壞處是成本也跟著雲端房租漲，毛利率很難再往上。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游是雲端房東：</strong>Datadog 自己不蓋機房，軟體跑在第三方雲端上，最大的成本就是付給雲端的主機費。2025 年營收成本比 2024 年多出 <span class='num'>1.71 億美元</span>，其中 <span class='num'>1.50 億</span>是雲端主機和軟體費。它還簽了 <span class='num'>14 億美元</span>不能取消的採購承諾，主要也是雲端主機，多半在五年內付完。</li>
+<li><strong class='leadin'>下游是所有在雲端跑軟體的公司：</strong>約 33,500 家客戶，一年付 <span class='num'>10 萬美元</span>以上的有 4,860 家，只占一成五，卻貢獻 <span class='num'>91%</span> 的年化經常性收入（ARR，第 1 題解釋過）。客戶從 AI 新創、網路娛樂公司，一路到日本大銀行和美國國防單位。這是企業對企業的工具，一般人用 App 時碰不到它。</li>
+<li><strong class='leadin'>比喻像大樓的保全監控公司：</strong>雲端業者是房東，軟體公司是住戶，Datadog 在每層樓裝攝影機和感應器，按裝了幾台、錄了多少影像收月費。麻煩在於房東自己也賣監控，亞馬遜的雲端服務 AWS（Amazon Web Services）、微軟的雲端 Azure（微軟雲端平台）、Google 雲端的內建工具都列在年報（10-K）的競爭名單上。AI 公司也是這樣既是客戶又是通路：Datadog 的 AI 代理（會自己動手執行多步驟任務的 AI 程式）監控已上架 Anthropic（開發 Claude 的 AI 模型公司）的企業商店，也是 OpenAI 新企業商店的首批夥伴，客戶可以直接跟這兩家買。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>客戶很難走，但大客戶有本錢壓價；它的護城河是整合度和黏著，不是定價權，這是第四階段給倍數時要打折的地方。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>對手照戰場挑：</strong>公司不拆產品營收，最大戰場是基礎設施和應用程式監控（追蹤一個請求在程式裡走了哪些步驟、卡在哪），這塊的直接對手是 Dynatrace（代號 DT）。日誌管理是把系統吐出的每一行紀錄收起來供搜尋的產品，這塊的對手是 Elastic（代號 ESTC）和思科旗下的 Splunk（日誌分析軟體公司）。資安也是它的戰場，但營收公司沒揭露，這次不挑對手。AWS 等雲端業者的內建監控是競爭者，但監控不是它們的主業，這次只當參照，不列為主要對手。查過 Dynatrace、Elastic 和 Datadog 之間沒有公開的合作關係。</li>
+<li><strong class='leadin'>有數字證據的護城河是黏著度：</strong>用 4 個以上產品的客戶占 <span class='num'>61%</span>，一年前是 <span class='num'>54%</span>；用 10 個以上的占 <span class='num'>16%</span>，一年前只有 <span class='num'>8%</span>。一家客戶用的產品越多，換掉的成本就越高。</li>
+<li><strong class='leadin'>公司自己說的護城河，用事實對一次：</strong>執行長說產業分析師認定它是全球可觀測性市占第一，但市占只有十幾 %；Gartner（美國的科技產業研究機構）的報告也稱它是「要打敗的公司」。換供應商的事實確實有：一家軟體公司把 3 套工具換成 Datadog，一家居家照護軟體公司把舊的日誌和資安廠商換掉。但反例也很大：最大客戶 2026 年第二季剛簽下每年九位數美元（億美元等級）的續約，第三季就開始減量，原因公司不說。</li>
+<li><strong class='leadin'>毛利率先掉再拉回：</strong>帳面毛利率是營收扣掉主機和維運成本後剩下的比例。2025 年第四季 <span class='num'>80.4%</span>，2026 年第一季 <span class='num'>79.2%</span>。第二季掉到 <span class='num'>78.6%</span>，公司說是雲端主機成本變多；第三季靠工程優化拉回 <span class='num'>80.2%</span>。</li>
+<li><strong class='leadin'>漲價能力最弱：</strong>公司沒揭露單價，倒是有反證：大客戶提前續約都是「承諾金額加大、換更好的價格」，等於批量折扣。AI 助理 Bits AI（警報一響就自己去查原因的 AI 值班員）收費刻意貼近 AI 運算成本，等於不靠它多賺價差。所以它的護城河是整合度和黏著，不是定價權。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>營收穩穩長、現金很厚、幾乎沒有負債；弱點是股票酬勞吃掉營收約兩成，帳面利潤和「扣掉股票酬勞的現金流」都很薄。和對手比誰比較會賺，留到第二階段再下結論。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收穩穩長：</strong>營收從 2023 年 <span class='num'>21.3 億美元</span>長到 2025 年 <span class='num'>34.3 億</span>，三年每年都長 <span class='num'>26%</span> 到 <span class='num'>28%</span>。</li>
+<li><strong class='leadin'>今年成長比去年快：</strong>2026 年第三季營收 <span class='num'>11.97 億</span>，年增 <span class='num'>35%</span>；公司給的全年指引約年增 <span class='num'>32%</span>。</li>
+<li><strong class='leadin'>毛利率一直在 <span class='num'>80%</span> 上下：</strong>2023 到 2025 年分別是 <span class='num'>80.7%</span>、<span class='num'>80.8%</span>、<span class='num'>80.0%</span>，最新一季 <span class='num'>80.2%</span>。</li>
+<li><strong class='leadin'>帳面利潤很薄，差在股票酬勞：</strong>帳面營業利益率三年是 <span class='num'>-1.6%</span>、<span class='num'>2.0%</span>、<span class='num'>-1.3%</span>，最新一季 <span class='num'>6.2%</span>。公司自己算的調整後營業利益率是 <span class='num'>28%</span>，中間差的主要是股票報酬費用（用公司股票付給員工的薪酬）。這筆費用本季 <span class='num'>2.37 億美元</span>，占營收 <span class='num'>19.8%</span>；2025 全年 <span class='num'>7.51 億</span>，占 <span class='num'>21.9%</span>。這是真實的薪水成本，只是不花現金。</li>
+<li><strong class='leadin'>現金流很強，但要打折看：</strong>自由現金流是營業現金流減設備支出和資本化軟體，不含併購。2023 到 2025 年自由現金流率都在 <span class='num'>27%</span> 到 <span class='num'>29%</span>，近四季 <span class='num'>11.1 億美元</span>，約占營收 <span class='num'>26%</span>。</li>
+<li><strong class='leadin'>現金流裡藏著股票酬勞：</strong>2025 年自由現金流 <span class='num'>9.15 億</span>，但同年 <span class='num'>7.51 億</span>股票酬勞不用付現金，兩者相減只剩約 <span class='num'>1.6 億</span>。</li>
+<li><strong class='leadin'>現金很厚：</strong>9 月底現金 <span class='num'>8.81 億美元</span>，加上債券型有價證券 <span class='num'>43.5 億</span>，共 <span class='num'>52.3 億</span>，沒有股票型投資。借款只有一筆 2029 年 12 月到期、利率 <span class='num'>0%</span> 的可轉債（到期前可以換成股票的債券）<span class='num'>10 億美元</span>。應收帳款從去年底到 9 月底只多 <span class='num'>7.1%</span>，比營收長得慢，收款沒問題。</li>
+<li><strong class='leadin'>沒發股利、也沒買回：</strong>公司從沒發過股利，今年也沒有買回股票，花在股東身上的錢占自由現金流 0 成。本季平均流通股比一年前多 <span class='num'>2.9%</span>。</li>
+<li><strong class='leadin'>上一輪壞時候的參考：</strong>2022 到 2023 年企業集體砍雲端費用，Datadog 營收成長從 2022 年的 <span class='num'>63%</span> 掉到 2023 年的 <span class='num'>27%</span>，單季最低約 <span class='num'>25%</span>，但營收從沒衰退。股價就沒那麼好命，從 2021 年高點 <span class='num'>196.56 美元</span>跌到 2023 年低點 <span class='num'>62.69 美元</span>，跌掉 <span class='num'>68%</span>。這家公司的風險不在營收崩盤，而在市場突然不肯給高倍數。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<p class='body-para'><strong class='leadin'>三大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>一般企業的雲端加 AI 化：</strong>非 AI 客戶連五季加速，營收成長裡來自新客戶的比重，從一年前的 <span class='num'>25%</span> 升到 <span class='num'>30%</span>。這是最不靠單一客戶的成長來源。</li>
+<li><strong class='leadin'>AI 監控新產品：</strong>被監控的 GPU（AI 運算用的繪圖晶片）數量今年成長 <span class='num'>8 倍</span>，AI 代理監控收到的資料量成長 <span class='num'>9 倍</span>，追蹤 AI 花費的客戶數成長 <span class='num'>11 倍</span>。但執行長說 GPU 監控還沒大規模收錢，現在只是種子。</li>
+<li><strong class='leadin'>新市場打開：</strong>拿到美國政府高等級雲端資安認證（FedRAMP High）後，簽下美國國防單位五年期、每年七位數美元的合約，先用 9 個產品。執行長說，跟五年前比，這種大型政府和銀行客戶是全新的一塊生意。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>三大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>大客戶縮量：</strong>最大客戶和 AI 大客戶續約時要折扣，客戶也可能自己做監控工具或縮量，季度營收會被一兩家客戶左右。財務長 12 月 1 日說，最大客戶 2027 年也只照最低承諾估；另外幾家 AI 和科技客戶提前續約、換更低單價，每季大約少 1,500 萬到 <span class='num'>2,000 萬美元</span>營收，約占營收 <span class='num'>1%</span> 到 <span class='num'>2%</span>，用量通常一季左右追回來。</li>
+<li><strong class='leadin'>帳面不賺錢：</strong>扣掉股票酬勞後利潤很薄，股價越低，稀釋壓力越大。</li>
+<li><strong class='leadin'>AI 改寫軟體估值：</strong>2026 年 2 月 Anthropic 推出能替上班族處理工作的新 AI 工具後，市場擔心 AI 取代軟體公司的生意，軟體股恐慌性大跌，Datadog 跌到 <span class='num'>98.01 美元</span>的年低；10 月底又因為雲端巨頭 AI 支出的疑慮跟著大跌。這類情緒會一再回來。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>客戶集中是唯一標「有問題」的一項，最該盯；稀釋、控制權、借款與資金、重大事件四項都是一半沒問題、一半要盯。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（部分有問題）：</strong>股票酬勞偏高，股價越低，小股東被稀釋越多。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>可轉債轉換價 <span class='num'>217.60 美元</span>，現價 174.64 低於它，現在轉換不會多發股。就算股價漲到 <span class='num'>300 美元</span>，照「付本金現金、超出部分給股」算，約 <span class='num'>460 萬股</span>底層股數（可轉債全部換成股票時對應的股數）×（1 − 217.60 ÷ 300）＝ 約 <span class='num'>126 萬股</span>。但公司事先買了上限避險合約，股價在 <span class='num'>322.38 美元</span>以內時可以抵掉這些多發的股，所以股價在 <span class='num'>322.38 美元</span>以內，實際不會多發股。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>股票酬勞本季占營收 <span class='num'>19.8%</span>，同類軟體公司 Dynatrace 約 <span class='num'>13.5%</span>、Elastic 約 <span class='num'>15.8%</span>，Datadog 偏高；流通股一年多 <span class='num'>2.9%</span>。股價跌越多，同樣金額的酬勞要發的股數越多。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月第四季財報的股票酬勞金額和年底流通股數。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>控制權與關係人交易（部分有問題）：</strong>創辦人握有超級投票權，小股東很難左右重大決定。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>財報沒有寫到關係人交易；執行長 9 月 14 日終止了原本可賣 <span class='num'>152.6 萬股</span>的賣股計畫，暫時不賣。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>1、兩位創辦人等人持有每股 10 票的 B 股，6 月底占 42% 投票權。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>2、近一年內部人賣股約 7.87 億美元、沒人買，其中 54% 走事先排定的賣股計畫。</h2>
+              
+            </article>
+            
+            <article id="s1-sec-9" class="panel-card content-panel">
+              <h2>3、內部人質押財報沒寫；查了年報和第二、三季季報，股東會委託書這次沒讀，所以查不到。</h2>
+              <p class='lead-para'><strong class='leadin'>下一個檢查點：</strong>2027 年春天的股東會委託書和每季內部人申報。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>客戶集中（有問題）：</strong>最大客戶占營收多少公司沒揭露，它一縮，整體成長就少好幾個百分點，吃虧的是看成長給高倍數的股東。最大客戶用 17 個產品、二季簽了九位數續約。第三季它減量但仍高於最低承諾，第四季指引只算最低承諾。公司說扣掉它，第四季年增是 <span class='num'>30%</span> 低到中段，含它只有 <span class='num'>25%</span> 到 <span class='num'>26%</span>。財務長 12 月 1 日再說，除非得到新資訊，2027 年也照最低承諾估，這讓 2027 年的起點偏保守，它若多用就是上檔。</li>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>錢夠用，但固定支出不能停。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong><span class='num'>52 億</span>現金對 <span class='num'>10 億</span>、利率 <span class='num'>0%</span> 的可轉債，2029 年 12 月才到期。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong><span class='num'>14 億美元</span>不可取消的雲端採購承諾和 <span class='num'>3.75 億</span>租約，多半在五年內付。萬一客戶用量放慢，這些固定支出照付，毛利率就會被壓，第二季已經掉到 <span class='num'>78.6%</span>。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 2 月的 2026 年 10-K 承諾附註（採購承諾有沒有加大）和第四季毛利率。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>重大事件（最近一年，加上還沒結束的舊事）（部分有問題）：</strong>官司乾淨，但大型併購的念頭還在。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>今年三筆小併購共 <span class='num'>1.92 億美元</span>，包括 Adaptive ML（做 AI 模型訓練的研究團隊），付現金 9,850 萬加約 <span class='num'>80 萬股</span>（股票照交割時價值約 <span class='num'>0.93 億</span>）。官司方面查過聯邦法院，沒有證券集體訴訟，兩件專利案已撤，進行中的是兩件員工個人訴訟；美國國際貿易委員會（USITC）查無案件。州法院另有一件：2023 年 Datadog 在紐約州法院告跳槽去 Elastic 的前產品副總和 Elastic 違反合約，已經結案；查了紐約州法院電子案件系統，判決或和解內容查不到。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>10 月媒體報導它出價近 <span class='num'>40 億美元</span>想買 Upwind（雲端資安新創公司），被對方拒絕，公司沒證實。8 月另有報導說 Palo Alto Networks（資安大廠，簡稱 Palo Alto）執行長曾私下探詢收購 Datadog，雙方都沒證實。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>每週巡查看有沒有新的大型併購公告或 8-K。</p>
+            </article>
+            
+            <article id="s1-sec-10" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>政府決定：</strong>政府付的營收遠不到兩成，公司也沒量化過任何政府政策的影響，這次不列。</li>
+<li><strong class='leadin'>經營團隊：</strong>執行長 Pomel 49 歲，2010 年創辦至今 16 年；技術長兼總裁 Lê-Quôc 51 歲，也是創辦人。財務長 Obstler 66 歲，2018 年 11 月上任。前總裁 Amit Agarwal 2024 年底卸任，留任董事。最近一年財務長等高管沒有異動，只有投資人關係主管 11 月換人。接班計畫查了 10-K、公司投資人網站和新聞，查不到。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-11" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>扣掉一個客戶，其餘業務加速到 <span class='num'>30%</span> 以上；客戶用的產品越來越多，很難換掉；現金 <span class='num'>52 億</span>、幾乎沒負債；股價離高點仍少四成多；財務長說扣掉最大客戶，其他業務成長維持在 <span class='num'>30%</span> 中段。看空的人說：最大客戶可以一直縮，AI 大客戶續約都在壓價；帳面利潤被股票酬勞吃光，內部人一年賣近 <span class='num'>8 億美元</span>；雲端成本是固定承諾，用量一放慢毛利就掉。財務長還說最大客戶 2027 年也只照最低承諾估，提前續約的折扣每季吃掉約 1,500 萬到 <span class='num'>2,000 萬美元</span>營收。真正的分歧是：最大客戶的縮量是一次性的重新議價，還是 AI 大客戶「長大就壓價或自己做」的開始。下一個檢查點是 2027 年 2 月的第四季財報和 2027 全年指引。想看它和 Dynatrace、Elastic 正面比，打「對手比較」；不比對手就打「繼續看最新一季財報」。</p>
+<p class='body-para'>————————————————</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、戰場在哪、為什麼挑這兩家</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與研發花多少</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營團隊與賺的錢怎麼用</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">【結算：贏在哪兩點、輸在哪兩點】</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">【這對第四階段代表什麼】</a><a class="toc-link" href="#s2-sec-11" data-target="s2-sec-11">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>DDOG 快速看懂　第二階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：DDOG_快速看懂_第二階段_2026-11-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（4 條）</summary>
+          <ul><li>（查詢日 2026-11-22，股價用 2026-11-20 收盤：DDOG 157.37、DT 43.45、ESTC 74.79 美元；2026-12-08 補寫 11 月 22 日之後的大事，原有數字沒重查）</li><li>財年對照：Datadog 財年同日曆年，最新一季 2026 年 7～9 月。</li><li>財年對照：Dynatrace 財年 4 月到隔年 3 月，最新一季 2026 年 7～9 月，和 Datadog 同一季。</li><li>財年對照：Elastic 財年 5 月到隔年 4 月，最新一季 2026 年 8～10 月，比 Datadog 晚一個月。</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這次拿 Datadog（DDOG）和搶同塊監控生意的 Dynatrace（DT）、Elastic（ESTC）比。好：最新一季營收年增 <span class='num'>35%</span>，兩家對手 <span class='num'>17%</span>。相對的壞事：帳面營業利益率 <span class='num'>6.2%</span>，Dynatrace 有 <span class='num'>16.5%</span>，三家只有它股數變多。要注意：Dynatrace 11 月 2 日和 CrowdStrike 結盟搶日誌；財務長 12 月 1 日說最大客戶 2027 年只算最低承諾。算合理價可給比對手高的倍數，但要為利潤薄和稀釋打折。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">Datadog（代號 DDOG）像一站買齊的百貨公司</div>
+              <div class="comp-body">一個平台上有 20 多種監控工具，工程師自己註冊就能裝，從雲端新創一路賣進日本大銀行。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">Dynatrace（代號 DT）像大企業的老牌保全公司</div>
+              <div class="comp-body">2005 年在奧地利創立，客戶約 4,100 家，每家平均一年付超過 <span class='num'>50 萬美元</span>；強項是自動找出系統哪裡壞，賺錢比 Datadog 穩。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">Elastic（代號 ESTC）像賣萬用引擎的工廠</div>
+              <div class="comp-body">本業是開源搜尋引擎 Elasticsearch。開源是把程式碼公開讓人免費用，公司再靠雲端版和進階功能收錢；Elastic 拿同一顆引擎做日誌、資安和 AI 搜尋。</div>
+            </div>
+            </div><div class='takeaway'><span class='tk-icon'>◆</span><div>三家都在賣可觀測性（observability）軟體。可觀測性是把企業系統裡發生的事記錄下來、讓工程師隨時看懂哪裡出錯的工具。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，Datadog 贏在營收年增 <span class='num'>35%</span>、是兩家對手 <span class='num'>17%</span> 的兩倍，產品也最廣；輸在帳面營業利益率 <span class='num'>6.2%</span>，比 Dynatrace 的 <span class='num'>16.5%</span> 薄，股票獎勵占營收 <span class='num'>19.8%</span>、三家最重。股票獎勵是公司發股票當部分薪水，不花現金，但會稀釋股東持股。</div></div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、戰場在哪、為什麼挑這兩家</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Datadog 在最大的戰場和 Dynatrace 正面撞；日誌則是兩家對手都想搶的地盤，Dynatrace 還找了 CrowdStrike 一起搶。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Datadog 的地盤分三大塊（公司口頭說法，財報不拆）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>基礎設施監控（看伺服器、雲端主機健不健康）：</strong>ARR 超過 <span class='num'>20 億美元</span>。ARR 是年化經常性收入，當月訂閱收入乘以 12。</li>
+<li><strong class='leadin'>日誌管理（系統每一步自動寫下的流水帳）：</strong>2025 年底 ARR 超過 <span class='num'>10 億美元</span>。</li>
+<li><strong class='leadin'>應用程式監控（APM，追蹤每筆程式請求卡在哪）加使用者體驗監控：</strong>也超過 <span class='num'>10 億美元</span>。</li>
+</ul>
+<li><strong class='leadin'>Dynatrace 打最大戰場：</strong>它幾乎整家公司都在做可觀測性，主力是基礎設施和應用程式監控，訂閱收入占營收 <span class='num'>95%</span>。年報點名的主要對手裡就有 Datadog。它代表「大企業老牌、比你會賺」的威脅。</li>
+<li><strong class='leadin'>Elastic 打日誌戰場：</strong>可觀測性占 Elastic 營收多少，公司沒拆。財務長在 2022、2023 會計年度說過，這塊占年度合約金額超過四成，之後沒更新。它代表「技術路線不同」的威脅：一顆搜尋引擎同時做日誌和資安。</li>
+<li><strong class='leadin'>三家比的是哪一季：</strong>Datadog 和 Dynatrace 都到 2026 年 9 月 30 日，Dynatrace 叫它 2027 會計年度第二季。Elastic 到 10 月 31 日，晚一個月。三家都用美國會計準則、美元報帳，不用換匯。</li>
+<li><strong class='leadin'>這次沒比的對手：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>思科：</strong>可觀測性產品（含旗下 Splunk 的監控）最近一季營收 <span class='num'>2.79 億美元</span>、年增 <span class='num'>2%</span>，只占思科營收 <span class='num'>1.5%</span>，整家公司不能拿來比，只當參照。</li>
+<li><strong class='leadin'>Palo Alto Networks：</strong>2025 年 11 月 19 日宣布、2026 年 1 月 29 日完成買下 Chronosphere（監控新創），總價 <span class='num'>33.5 億美元</span>（現金加替員工換發的股票獎勵）。數字沒拆，只當參照。資安大廠直接賣監控，要盯。</li>
+<li><strong class='leadin'>CrowdStrike（CRWD）：</strong>主業是資安，Datadog 的資安產品還小，所以不拿它比。但它 11 月 2 日和 Dynatrace 結盟搶日誌，11 月 23 日又宣布用自家股票付款，買下網路安全公司 Zscaler，企業價值（市值加負債減現金）約 <span class='num'>439 億美元</span>，資安對手變得更大，要盯。</li>
+<li>New Relic（老牌監控公司）2023 年 11 月被私募基金買下下市；Grafana Labs 是私人公司。查了 SEC 和 Forge、PitchBook 這類私人公司股權網站，兩家都沒有公開財報。</li>
+<li>雲端三巨頭（亞馬遜、微軟、Google）的內建監控工具，只當參照。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Datadog 產品最廣、Gartner 執行能力最高，判贏；但大企業最在意的「自動找原因」，Dynatrace 不輸它。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Datadog 一個平台賣 20 多樣：</strong>從基礎設施、APM、日誌，一路擴到資安和 AI 代理監控（監看 AI 自動做事的程式），各自按用量收費。第三季 <span class='num'>61%</span> 的客戶用 4 樣以上，2025 年 9 月是 <span class='num'>54%</span>。用的樣數越多，要換掉就越麻煩。</li>
+<li><strong class='leadin'>Dynatrace 主打自動找原因：</strong>OneAgent（裝在主機上的程式）裝一次就自動收齊從使用者點擊到後端資料庫整條路徑的資料，再用 Davis（它的 AI 功能）指出問題根源，日誌存進 Grail（自家資料庫）。客戶先買一整包年度額度，在各產品之間自由挪用。</li>
+<li><strong class='leadin'>Elastic 是搜尋引擎改裝：</strong>Elasticsearch 是創辦人 Shay Banon 2009 年寫的搜尋引擎。管理層 2026 年 11 月 19 日說，資安和搜尋長得比全公司快，可觀測性「穩定，但還需要更多努力」。</li>
+<li><strong class='leadin'>第三方評比：</strong>研究機構 Gartner 2026 年 7 月 13 日發布可觀測性平台「魔力象限」，這是它每年替一類軟體畫的排名圖，最好的一區叫領導者。評了 19 家，三家都在領導者區。圖上有一軸叫「執行能力」，看產品、定價、客戶體驗，也就是能不能把東西交好。Gartner 只畫位置、不給分數：Datadog 新聞稿引 Gartner 說它執行能力最高；科技部落客依圖排的前三名是 Datadog、Dynatrace、Grafana Labs，Elastic 第四。另一家機構 Forrester 2026 年第四季評「AI 自動處理系統警報」的軟體，Dynatrace 的現有產品分數最高，Datadog 也在領導者區，分數沒公開。</li>
+<li><strong class='leadin'>三家沒有專利官司：</strong>查過法院紀錄和兩家對手的財報，三家沒有互告專利。唯一一件是 2023 年 7 月 Datadog 告前產品副總和 Elastic，說他跳槽違反合約；他後來當上 Elastic 的可觀測性主管。紐約州法院電子案件系統顯示已結案，系統上沒寫判決或和解內容。</li>
+<li><strong class='leadin'>判決：</strong>對 Dynatrace 贏，因為 Datadog 產品最廣、Gartner 執行能力第一；對 Elastic 贏，因為 Elastic 自己都說可觀測性還要加把勁。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Datadog 的客戶越用越多，但一個大客戶就能讓季度成長差好幾個百分點，Dynatrace 沒有這個煩惱，還在搶別家的日誌單。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Datadog 老客戶加買最快：</strong>淨留存率是老客戶今年付的錢除以去年，Datadog 是 <span class='num'>120%</span> 出頭，等於老客戶一年多付兩成出頭。年付 <span class='num'>10 萬美元</span>以上的 4,860 家客戶，貢獻 <span class='num'>91%</span> 的 ARR。訂單餘額（已簽約、還沒認列成營收的金額）<span class='num'>38.5 億美元</span>，年增 <span class='num'>38%</span>。</li>
+<li><strong class='leadin'>Datadog 獨有一個大客戶風險：</strong>最大客戶（媒體普遍說是 OpenAI，公司沒證實）占營收多少公司沒揭露，第三季開始減量。財務長 12 月 1 日在瑞銀（UBS）投資人會議說，除非有新資訊，2027 年也只照它的最低承諾估。最低承諾是合約保證至少要付的金額。兩家對手都沒有單一客戶占營收一成以上，只各有一家經銷商占一成左右；經銷商是轉賣給很多客戶的中間商，風險比較分散。</li>
+<li><strong class='leadin'>Datadog 也在搶別人的單：</strong>公司 2026 年 2 月說，2025 年近 100 筆生意是換掉「大型老牌廠商」，沒點名是誰。</li>
+<li><strong class='leadin'>Dynatrace 客戶少但大：</strong>淨留存率 <span class='num'>109%</span>（老客戶多付 <span class='num'>9%</span>），2025 年 9 月是 <span class='num'>111%</span>；訂單餘額 <span class='num'>34.9 億美元</span>。它用整包年度額度綁客戶，要換廠商就得整包重談。</li>
+<li><strong class='leadin'>Dynatrace 在搶雲端監控廠商的單：</strong>公司 11 月 3 日說，全球最大銀行之一這季把合約總額擴到至少 <span class='num'>1 億美元</span>，打算換掉現在用的「雲端可觀測性廠商」，把日誌搬過來。公司沒點名是哪家，不能確定是 Datadog；為什麼換，公司只說要把日誌集中到自家資料庫。</li>
+<li><strong class='leadin'>Dynatrace 和 CrowdStrike 結盟：</strong>兩家 11 月 2 日宣布合作，CrowdStrike 的資安平台可以直接搜尋存在 Dynatrace 的日誌，不用再複製一份。兩家說的目的，是取代舊式資安分析系統（SIEM）和監控工具，少付一次存資料的錢。Dynatrace 12 月 1 日說，客戶想把日誌從「傳統日誌廠商」搬到 Dynatrace 時，舊廠商就調高資安分析的報價，讓 Dynatrace 幾筆單卡住；靠這個合作，這幾筆已進入試用，還沒全部簽下。它沒點名是哪家，也沒提 Datadog。</li>
+<li><strong class='leadin'>Elastic 加買比較慢：</strong>淨留存率約 <span class='num'>111%</span>，年付 <span class='num'>10 萬美元</span>以上的客戶超過 1,830 家。</li>
+<li><strong class='leadin'>判決：</strong>對 Dynatrace 平手。Datadog 贏在老客戶加買快 <span class='num'>10 個百分點</span>以上；Dynatrace 贏在客戶分散，還找了 CrowdStrike 一起搶日誌。對 Elastic 贏，加買速度也快約 <span class='num'>10 個百分點</span>，大客戶數是它的 <span class='num'>2.7 倍</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>成長是 Datadog 最硬的牌；要盯的是日誌，Dynatrace 這塊每年翻倍，搶的正是同一塊生意。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Datadog 成長最快：</strong>第三季營收 <span class='num'>11.97 億美元</span>，年增 <span class='num'>35%</span>。最大戰場的基礎設施監控 ARR 超過 <span class='num'>20 億美元</span>，年增 <span class='num'>35%</span> 左右。</li>
+<li><strong class='leadin'>Datadog 下一季會慢下來：</strong>第四季營收指引（公司自己給的預估）年增只有 <span class='num'>25%</span> 到 <span class='num'>26%</span>，因為最大客戶只照最低承諾算。2026 全年指引年增約 <span class='num'>32%</span>。2027 年指引還沒給，但財務長 12 月 1 日已說最大客戶 2027 年也照最低承諾估，扣掉它其他業務成長在 <span class='num'>35%</span> 左右。下一個檢查點是 2027 年 2 月的第四季財報，日期公司還沒公布。</li>
+<li><strong class='leadin'>Dynatrace 穩但慢一半：</strong>營收 <span class='num'>5.80 億美元</span>，年增 <span class='num'>17%</span>；ARR 年增 <span class='num'>16%</span>。它的基礎設施監控一年用量超過 <span class='num'>5 億美元</span>、成長約三成，規模約是 Datadog 的四分之一（Dynatrace 算用量、Datadog 算 ARR，只能看大概）。</li>
+<li><strong class='leadin'>Dynatrace 日誌翻倍：</strong>日誌是它長最快的一塊，年增超過一倍，ARR 接近 <span class='num'>2.5 億美元</span>，不到 Datadog 日誌 ARR <span class='num'>10 億美元</span>的四分之一；Datadog 這個數字是 2025 年底的，之後沒更新，只能看大概。Datadog 也賣日誌，所以這是正面搶同一塊。</li>
+<li><strong class='leadin'>Dynatrace 財報當天跌 <span class='num'>15%</span>：</strong>11 月 3 日股價跌 <span class='num'>14.7%</span>。一是本季新增的 ARR 約 <span class='num'>7,000 萬美元</span>，和 2025 年同期持平，公司說幾筆大單延後。二是每股盈餘指引下修，因為 10 月買下 Arize（AI 監控公司）的成本，還有可交換債（之後可換成股票的債券）：換股後股數變多，每股分到的盈餘就變少。全年營收指引年增 <span class='num'>15.5%</span> 到 <span class='num'>16%</span>。2027 年 2 月 16 日投資人日會給多年目標。</li>
+<li><strong class='leadin'>Elastic 全公司 <span class='num'>17%</span>，可觀測性沒拆：</strong>營收 <span class='num'>4.96 億美元</span>，年增 <span class='num'>17%</span>；長最快的是簽年約的雲端版，年增 <span class='num'>30%</span>。</li>
+<li><strong class='leadin'>Elastic 下一季放慢：</strong>11 月 19 日收盤後公布，下一季指引年增只有 <span class='num'>12.9%</span>，低於分析師預期，隔天股價跌 <span class='num'>2%</span>。公布前當天盤中它已跌 <span class='num'>8%</span>，查了 StockAnalysis、MarketScreener、SiliconANGLE 當天報導，沒找到單一原因。</li>
+<li><strong class='leadin'>判決：</strong>對兩家都贏。Datadog 營收成長是兩家的兩倍；下一季就算掉到 <span class='num'>25%</span>，還是比 Dynatrace 全年指引 <span class='num'>15.5%</span> 到 <span class='num'>16%</span>、Elastic 下一季 <span class='num'>12.9%</span> 高。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Datadog 是「花錢換成長」，Dynatrace 是「長得慢但更會賺」；Datadog 成長一放慢，市場就會拿 Dynatrace 的利潤率來要求它。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率 Datadog 和 Dynatrace 差不多：</strong>毛利率是營收扣掉直接成本後剩幾成。Datadog <span class='num'>80.2%</span>、Dynatrace <span class='num'>80.6%</span>，Elastic <span class='num'>76.0%</span> 最低。</li>
+<li><strong class='leadin'>帳面營業利益率 Datadog 輸一截：</strong>營業利益率是營收扣掉所有營運費用後剩幾成，帳面數字含股票獎勵。Datadog <span class='num'>6.2%</span>，Dynatrace <span class='num'>16.5%</span>，Elastic <span class='num'>4.4%</span>。</li>
+<li><strong class='leadin'>調整後也是 Dynatrace 最高：</strong>調整後是不算股票獎勵和併購攤銷的版本；併購攤銷是買公司時多付的錢分年攤掉的費用。調整後營業利益率 Datadog <span class='num'>28%</span>、Dynatrace <span class='num'>31.8%</span>、Elastic <span class='num'>22.2%</span>，三家口徑接近但不完全一樣。</li>
+<li><strong class='leadin'>Datadog 錢花在研發和股票獎勵：</strong>研發占營收 <span class='num'>41.1%</span>，Dynatrace 只有 <span class='num'>22.8%</span>；股票獎勵占營收 <span class='num'>19.8%</span>，Dynatrace <span class='num'>13.5%</span>。Datadog 拿利潤換新產品和成長，帳面就薄。</li>
+<li><strong class='leadin'>Elastic 剛轉成帳面賺錢：</strong>帳面營業利益率從 2025 年同季虧 <span class='num'>1.9%</span> 轉成賺 <span class='num'>4.4%</span>，2026 年 6 月宣布裁員約 <span class='num'>7%</span> 有幫上忙。毛利率比兩家低約四個百分點，是它利潤率墊底的主因之一。</li>
+<li><strong class='leadin'>判決：</strong>對 Dynatrace 輸，兩家毛利率一樣，Datadog 的費用卻多花一大截，帳面利潤率差 <span class='num'>10 個百分點</span>。對 Elastic 贏，毛利率和兩種營業利益率都比較高。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Datadog 不缺錢，缺的是把股票獎勵壓下來；它的股數一年多 <span class='num'>2.9%</span>，兩家對手反而在把股數變少。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Datadog 錢最多：</strong>現金和有價證券 <span class='num'>52.3 億美元</span>，借款只有 <span class='num'>10 億美元</span>可轉債（之後可換成股票的債券），淨現金（現金扣掉借款）約 <span class='num'>42 億美元</span>。Dynatrace 現金約 <span class='num'>21.8 億</span>，扣掉 2026 年 8 月發的 <span class='num'>14.4 億</span>可交換債，淨現金約 <span class='num'>7 億</span>。Elastic 現金約 <span class='num'>14.2 億</span>，扣掉 <span class='num'>5.75 億</span>公司債，淨現金約 <span class='num'>8.5 億</span>。季底到 12 月 8 日，三家都沒看到新的發債或增資申報。</li>
+<li><strong class='leadin'>自由現金流 Datadog 和 Dynatrace 打平：</strong>自由現金流是營業賺進的現金扣掉買設備等投資，真正能自由運用的錢。用各家最近一個完整會計年度比（三家年度起訖不同），占營收 Datadog <span class='num'>26.7%</span>、Dynatrace <span class='num'>26.2%</span>、Elastic <span class='num'>19.9%</span>。</li>
+<li><strong class='leadin'>Datadog 研發砸最多：</strong>第三季研發 <span class='num'>4.92 億美元</span>，是 Dynatrace 的 <span class='num'>3.7 倍</span>、Elastic 的 <span class='num'>4.6 倍</span>。</li>
+<li><strong class='leadin'>只有 Datadog 股數在變多：</strong>股票獎勵占營收 Datadog <span class='num'>19.8%</span>，Dynatrace <span class='num'>13.5%</span>，Elastic <span class='num'>15.8%</span>。Datadog 這季平均股數比一年前多 <span class='num'>2.9%</span>，Dynatrace 少 <span class='num'>4.5%</span>，Elastic 少 <span class='num'>1.0%</span>。兩家對手股數變少，是因為在買回股票，也就是拿現金從市場買回自家股票。</li>
+<li><strong class='leadin'>判決：</strong>對 Dynatrace 平手。Datadog 贏在淨現金約是它的 <span class='num'>6 倍</span>、研發是它的 <span class='num'>3.7 倍</span>；Dynatrace 贏在股票獎勵少、股數一年少 <span class='num'>4.5%</span>。對 Elastic 贏，現金和自由現金流都比較強，只輸在稀釋。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Datadog 的團隊最穩，但小股東的投票分量最小，錢也全留在公司裡繼續投資。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Datadog 創辦人掌舵 16 年：</strong>執行長 Olivier Pomel 2010 年創辦至今，另一位創辦人當技術長兼總裁。兩位創辦人等內部人持有每股 10 票的 B 股（一般投資人買的 A 股每股 1 票），占 <span class='num'>42%</span> 投票權。錢花在研發和小型併購，2026 年三筆共 <span class='num'>1.92 億美元</span>，沒有買回也沒發股利。接班計畫查了 10-K、公司投資人網站和新聞，都沒寫。</li>
+<li><strong class='leadin'>Dynatrace 高層換血中：</strong>執行長 Rick McConnell 2021 年 12 月上任、快滿 5 年，創辦人還在當技術長。財務長要在 2027 年 3 月底前退休。Starboard（維權基金，買大量股票、要求公司改變經營的機構）2026 年 4 月揭露持股，公司 7 月和它溝通後新增兩位董事。</li>
+<li><strong class='leadin'>Dynatrace 錢花在買回和併購：</strong>2026 年 4～9 月買回 <span class='num'>5.21 億美元</span>，10 月買 Arize 付了 <span class='num'>8.16 億美元</span>現金。它只有一種普通股，一股一票。</li>
+<li><strong class='leadin'>Elastic 剛經歷震盪：</strong>執行長 Ash Kulkarni 2022 年 1 月由產品長升任，創辦人還是技術長兼董事。2026 年 6 月宣布裁員約 <span class='num'>7%</span>，產品長 7 月離職。</li>
+<li><strong class='leadin'>Elastic 有證券官司沒結：</strong>證券集體訴訟是投資人聯合告公司，說公司講的話誤導股價。Elastic 2025 年 2 月被告，法院還沒裁定要不要駁回。</li>
+<li><strong class='leadin'>Elastic 錢花在買回和小併購：</strong>累計買回 <span class='num'>4.35 億美元</span>，另有董事會核准、還沒用的 <span class='num'>5 億美元</span>買回額度，也買了 AI 小公司。它一股一票，章程允許發特別股（可另外約定權利的股票），目前沒發過。三家的委託書（股東會前的文件，寫投票權和高管薪酬）這次沒讀。</li>
+<li><strong class='leadin'>判決：</strong>對 Dynatrace 平手，Datadog 贏在創辦人穩定帶隊，Dynatrace 贏在一股一票、把錢還給股東。對 Elastic 也平手，Datadog 贏在團隊穩、沒有證券官司，Elastic 贏在一股一票、有買回。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>【結算：贏在哪兩點、輸在哪兩點】</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>贏在成長和產品：</strong>營收年增 <span class='num'>35%</span>，兩家對手都是 <span class='num'>17%</span>。產品最廣，Gartner 執行能力第一。基礎設施監控和日誌的規模，都約是 Dynatrace 的四倍。</li>
+<li><strong class='leadin'>輸在帳面賺錢和稀釋：</strong>帳面營業利益率 <span class='num'>6.2%</span>，Dynatrace 是 <span class='num'>16.5%</span>。股票獎勵占營收 <span class='num'>19.8%</span>，三家只有它股數在增加。單一大客戶的風險，也是三家裡 Datadog 獨有。</li>
+<li><strong class='leadin'>總分：</strong>對 Dynatrace 2 勝 3 平 1 輸；對 Elastic 5 勝 1 平 0 輸。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>總評：</strong>Elastic 在可觀測性明顯落後，Datadog 真正的對手是 Dynatrace；Dynatrace 用比較高的利潤和分散的客戶，換到比 Datadog 穩的生意，現在又找 CrowdStrike 一起搶日誌。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong>監控軟體不太靠這個。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Datadog：</strong>前面六題沒有這類證據。</li>
+<li><strong class='leadin'>Dynatrace：</strong>前面六題沒有這類證據。</li>
+<li><strong class='leadin'>Elastic：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Datadog 強：</strong><span class='num'>61%</span> 客戶用 4 樣以上、老客戶一年多付兩成出頭；但最大客戶照樣能減量。</li>
+<li><strong class='leadin'>Dynatrace 中：</strong>整包年度額度綁約，但淨留存率從 <span class='num'>111%</span> 降到 <span class='num'>109%</span>。</li>
+<li><strong class='leadin'>Elastic 中：</strong>淨留存率約 <span class='num'>111%</span>，前面六題沒有丟單或搶單的證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Datadog 中：</strong>營收和研發都最大，但毛利率 <span class='num'>80.2%</span> 沒比 Dynatrace 高，量大還沒換成成本低。</li>
+<li><strong class='leadin'>Dynatrace 中：</strong>營收不到 Datadog 一半，毛利率 <span class='num'>80.6%</span> 卻最高。</li>
+<li><strong class='leadin'>Elastic 弱：</strong>營收最小，毛利率 <span class='num'>76.0%</span> 三家最低。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Datadog 中：</strong>Gartner 執行能力第一，但三家沒有專利之爭，看不到專利擋人。</li>
+<li><strong class='leadin'>Dynatrace 中：</strong>Gartner 執行能力第二（部落客依圖排），Forrester 評的現有產品分數最高。</li>
+<li><strong class='leadin'>Elastic 中：</strong>Gartner 執行能力第四（部落客依圖排），搜尋引擎是開源的，別人也能免費用。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>【這對第四階段代表什麼】</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住高倍數的：</strong>成長是兩家的兩倍、老客戶加買最快、產品最廣，轉換成本這類護城河也最強，這幾件事讓 Datadog 值得比對手貴。</li>
+<li><strong class='leadin'>該打折的：</strong>帳面營業利益率不到 Dynatrace 的四成，股票獎勵占營收 <span class='num'>19.8%</span>，讓股東每年被稀釋約 <span class='num'>3%</span>。第四階段若用調整後盈餘（不算股票獎勵的盈餘）算倍數，要記得這筆成本是真的。</li>
+<li><strong class='leadin'>第一階段（只看公司自己）沒算進去的風險：</strong>Dynatrace 日誌每年翻倍，又和 CrowdStrike 結盟，主打「不用存兩份資料」來搶舊廠商的日誌和資安分析單；Palo Alto 買下 Chronosphere 後，資安大廠也直接賣監控。目前都還沒看到點名 Datadog 的丟單，但只要搶單變成價格戰，Datadog 就得降價守客戶。</li>
+<li><strong class='leadin'>中樞方向：</strong>第四階段 2026 年 11 月 22 日已算出便宜、合理、過熱三個價格，中樞就是合理價的中間值。當時沒算進 CrowdStrike 結盟，也還沒有財務長 12 月 1 日的說法。這次不重算三個價格，因為兩件事都還沒變成數字；但兩件都讓中樞不該往上調。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li>Dynatrace 2027 財年第三季財報（2026 年 10～12 月，估 2027 年 2 月 8 日公布）和 2 月 16 日投資人日：日誌成長、多年目標，以及和 CrowdStrike 有沒有共同客戶或搶單數字。</li>
+<li>Datadog 第四季財報和 2027 全年指引（估 2027 年 2 月 9 日，公司還沒公布）：最大客戶怎麼算、扣掉它的成長還在不在 <span class='num'>35%</span> 左右。</li>
+<li>Elastic 2027 財年第三季財報（2026 年 11 月～2027 年 1 月，估 2027 年 2 月 25 日公布）：可觀測性有沒有起色。</li>
+<li><strong class='leadin'>Palo Alto 和 Chronosphere 搶單：</strong>沒有固定日期，看有沒有點名 Datadog 的丟單。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-11" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人說：</strong>Datadog 營收年增 <span class='num'>35%</span>，是兩家對手 <span class='num'>17%</span> 的兩倍；基礎設施監控和日誌的規模都約是 Dynatrace 的四倍。研發 <span class='num'>4.92 億美元</span>，是 Dynatrace 的 <span class='num'>3.7 倍</span>，差距還會拉開。手上 <span class='num'>52.3 億美元</span>現金，三家最多。財務長說扣掉最大客戶，其他業務成長在 <span class='num'>35%</span> 左右。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>兩家毛利率都約 <span class='num'>80%</span>，Dynatrace 的帳面營業利益率 <span class='num'>16.5%</span>，卻是 Datadog <span class='num'>6.2%</span> 的兩倍半以上。Dynatrace 股數一年少 <span class='num'>4.5%</span>，Datadog 多 <span class='num'>2.9%</span>。下一季成長掉到 <span class='num'>25%</span> 到 <span class='num'>26%</span>，最大客戶 2027 年也只算最低承諾，溢價就沒那麼理所當然。Dynatrace 和 CrowdStrike 一起搶日誌、Palo Alto 進場，Datadog 若要守客戶就得降價。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧是：</strong>成長放慢以後，Datadog 能不能把利潤率拉向 Dynatrace，而不是靠降價守客戶。下一個會給答案的是 2027 年 2 月：Datadog 第四季財報和 2027 全年指引（估 2 月 9 日，公司還沒公布），以及 Dynatrace 2 月 16 日的投資人日。四個階段都做過了，想用今天的股價重新算一次合理價，打「DDOG 重算合理價」。</p>
+<p class='body-para'>————————————————</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、營收每項都超標，為什麼下一季幾乎不長…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、帳單和合約金額放慢，是時點問題還是成…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、利潤率衝到 28%，賺的錢有多少是本…</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>DDOG 快速看懂　第三階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：DDOG_快速看懂_第三階段_2026-12-09.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-09，股價用 2026-12-08 收盤 188.88 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這季全面超標，但沒讓我更放心。一，第四季營收預測和第三季差不多，因為最大客戶只算合約保底金額，財務長 12 月 1 日說 2027 年也照算，是壞消息。二，帳單和已簽合約成長都比上季慢，偏壞。三，調整後營業利益率衝到 <span class='num'>28%</span> 是好消息，但帳面稅前利潤約四成是存款利息。第四階段（算合理價）不該給太高倍數，2027 年營收預估要先打折看。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>營收年增 <span class='num'>35%</span>、每一項都比分析師預估好，股價為什麼財報當天跌 <span class='num'>14%</span>？答案是市場看的是下一季：公司預測第四季營收 <span class='num'>11.95 億美元</span>，比第三季還少一點，等於成長停一季。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>財報當天跑輸大盤近 <span class='num'>16 個百分點</span>：</strong>Datadog（賣雲端系統監控軟體的公司）在 2026 年 11 月 4 日美東早上、開盤前公布第三季（7 到 9 月）財報。當天股價從 <span class='num'>220.52 美元</span>跌到 <span class='num'>188.72 美元</span>，跌 <span class='num'>14.4%</span>。同一天那斯達克指數（美國科技股為主的大盤指數）漲 <span class='num'>1.4%</span>。</li>
+<li><strong class='leadin'>到 12 月 8 日仍比財報前低一成四：</strong>12 月 8 日收 <span class='num'>188.88 美元</span>，比財報前一天少 <span class='num'>14.3%</span>。同期那斯達克跌 <span class='num'>5.3%</span>，軟體股指數基金 IGV（追蹤美國軟體公司的基金）幾乎沒變。所以它比整體軟體股多跌了約 <span class='num'>14 個百分點</span>。</li>
+<li><strong class='leadin'>期間沒有改財測的消息：</strong>財報後公司沒有發新的重大事件報告（8-K），申報只有內部人賣股；產品新聞稿不算在內。12 月 1 日財務長在投資人會議說，最大客戶 2027 年也只照合約保底金額估，這點寫在第 1 題。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>這代表市場在等一個答案：</strong>第四季的停頓是一次性，還是 AI 大客戶開始壓價的起點。</p>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、營收每項都超標，為什麼下一季幾乎不長？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>第三季多賺的 <span class='num'>5,700 萬美元</span>全放進全年預測，第四季預測沒有跟著調高；原因是公司把最大客戶只算到合約保底金額，加上幾家 AI 大客戶提前續約換到更低單價。這讓 2027 年的起點偏保守。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第三季成績單全面超標：</strong>營收（照服務提供進度認列的收入，不等於收到的現金）<span class='num'>11.97 億美元</span>，年增 <span class='num'>35%</span>，比公司 8 月給的預測中間值多 <span class='num'>5.0%</span>。調整後每股盈餘（公司拿掉股票報酬等項目後自己算的獲利）<span class='num'>0.81 美元</span>，比分析師平均預估（共識）<span class='num'>0.64 美元</span>高 <span class='num'>27%</span>。</li>
+<li><strong class='leadin'>第四季預測幾乎持平：</strong>公司預測第四季營收 <span class='num'>11.9 億</span>到 <span class='num'>12.0 億美元</span>。中間值比第三季少 <span class='num'>0.2%</span>，年增約 <span class='num'>25%</span>。</li>
+<li><strong class='leadin'>全年調高的錢沒有分給第四季：</strong>照 8 月的全年預測倒算，第四季原本約 <span class='num'>11.92 億</span>；這次全年預測中間值調到 <span class='num'>45.2 億</span>，倒算第四季是 <span class='num'>11.95 億</span>，幾乎沒動。</li>
+<li><strong class='leadin'>最大客戶只算保底金額：</strong>最低承諾是客戶合約保證每年至少付的錢。財務長說，最大客戶第三季用量比第二季少，但仍「大幅高於」最低承諾；第四季預測只算它的最低承諾。公司說扣掉這一家，第四季營收年增大約是 <span class='num'>30%</span> 出頭到 <span class='num'>35%</span> 左右（原話是 <span class='num'>30%</span> 低到中段）。媒體普遍說這家是 OpenAI，公司沒證實。</li>
+<li><strong class='leadin'>提前續約換折扣：</strong>幾家 AI 和科技大客戶比預期早續約，承諾金額加大，但單價變便宜，10 月還有一家在談。財務長 12 月 1 日說，這類降價每季大約少 1,500 萬到 <span class='num'>2,000 萬美元</span>營收，用量通常一季左右追回來。</li>
+<li><strong class='leadin'>法說會沒答清楚的有三件：</strong>分析師問第三季超標有多少靠最大客戶，財務長說不講具體數字。問最大客戶 2027 年怎麼估，當時說年底再講；12 月 1 日財務長補充，除非有新資訊，2027 年也照最低承諾估。問提前續約打幾折，執行長只說，公司實際結果和自己預估的成長落差，大約一季兩個百分點，折扣幅度沒給。</li>
+<li><strong class='leadin'>法說會確認的兩件：</strong>財務長說提前續約的客戶承諾金額都比之前高。執行長說提前續約的多半是 AI 實驗室和科技公司，原因是它們自己業務長得快、用量變大，想提早用更大的承諾換更低單價，不是在壓預算。這是公司說法，沒有數字可以驗證。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、帳單和合約金額放慢，是時點問題還是成長在變慢？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三個看未來的數字都比上一季慢，公司沒有說原因，只說營收比帳單和剩餘履約義務更能代表業務；同一場法說會提到提前續約會讓短期營收變少，時間點對得上，但公司沒把兩件事連起來；這一季營收年增 <span class='num'>35%</span>，和上一季的 <span class='num'>36%</span> 差不多，扣掉 AI 客戶的一般企業還在加速，所以目前看得到的是「未來幾季的能見度變差」，還不能說需求變弱。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>帳單成長從 <span class='num'>38%</span> 掉到 <span class='num'>30%</span>：</strong>帳單是這一季開給客戶的發票金額，等於營收加上預收款的變化。第三季帳單 <span class='num'>11.6 億美元</span>，年增 <span class='num'>30%</span>；第二季是 <span class='num'>11.8 億</span>、年增 <span class='num'>38%</span>。遞延收入（已開帳單或已收錢、但服務還沒提供的金額）這一季少了 <span class='num'>3,734 萬美元</span>，去年同季是多 698 萬。</li>
+<li><strong class='leadin'>已簽合約金額也放慢：</strong>剩餘履約義務（RPO，已簽約、還沒做完的服務金額）<span class='num'>38.5 億美元</span>，年增 <span class='num'>38%</span>；上一季是年增 <span class='num'>43%</span>。其中未來 12 個月內會變成營收的部分，年增從約 <span class='num'>40%</span> 降到 <span class='num'>35%</span> 左右。</li>
+<li><strong class='leadin'>大客戶成長變慢：</strong>年化經常性收入（當月訂閱收入乘以 12）<span class='num'>10 萬美元</span>以上的客戶有 4,860 家，比上一季只多 140 家。年增 <span class='num'>20%</span>，上一季是 <span class='num'>23%</span>。</li>
+<li><strong class='leadin'>營收這邊還撐得住：</strong>不含 AI 客戶的營收年增在 <span class='num'>20%</span> 後段，連五季加速。老客戶淨留存率（同一批客戶今年付的錢是去年的幾成）是 <span class='num'>120%</span> 出頭，和上一季差不多。</li>
+<li><strong class='leadin'>這件事法說會沒有人問：</strong>整場問答沒有分析師問帳單放慢和遞延收入減少。公司開場只說營收比帳單、RPO 更能代表業務。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、利潤率衝到 28%，賺的錢有多少是本業？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>本業利潤率改善是真進步，費用長得比營收慢；但帳面稅前利潤裡有約四成是存款利息；而且用股票付的薪水是真實成本，把它當成本扣掉，這季的現金利潤就很薄。公司不缺錢，問題是第四階段要分清用哪一種獲利算。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>調整後利潤率比去年同季高：</strong>調整後營業利益 <span class='num'>3.34 億美元</span>，營業利益率 <span class='num'>28%</span>，去年同季 <span class='num'>23%</span>，但沒有超過 2023 年第四季的約 <span class='num'>28.3%</span>。營運費用（不含股票報酬）年增 <span class='num'>25%</span>，比營收的 <span class='num'>35%</span> 慢，利潤率就被拉高。調整後毛利率 <span class='num'>81.2%</span>，比上一季 <span class='num'>79.6%</span> 拉回來。</li>
+<li><strong class='leadin'>帳面利潤四成是利息：</strong>帳面（照美國會計準則算的正式數字）稅前利潤 <span class='num'>1.25 億美元</span>，其中利息收入 5,275 萬，占 <span class='num'>42%</span>。帳上有 <span class='num'>52 億美元</span>現金和債券，利息是這筆錢生的，不是賣軟體賺的。</li>
+<li><strong class='leadin'>稅率異常低：</strong>帳面實際稅率只有 <span class='num'>5%</span>。公司算調整後數字時固定用 <span class='num'>21%</span> 稅率；照 <span class='num'>21%</span> 算，帳面每股盈餘會少約 <span class='num'>0.05 美元</span>。季報列了三個原因：美國過去虧損留下的抵稅額度公司還沒當成資產記在帳上、美國新稅法（OBBBA）的好處、部分海外地區的預扣稅；這是帳上所得稅費用的差，不是實際少繳的現金。哪年會改變，公司沒說。</li>
+<li><strong class='leadin'>現金扣掉股票報酬幾乎歸零：</strong>自由現金流（營業現金流扣掉設備和軟體開發支出）<span class='num'>2.51 億美元</span>，占營收 <span class='num'>21%</span>，比去年同季 <span class='num'>24%</span> 低。記成費用的股票報酬（用公司股票付的薪水）<span class='num'>2.37 億</span>，占營收 <span class='num'>19.8%</span>。兩者相減只剩約 <span class='num'>1,345 萬美元</span>，占營收 <span class='num'>1%</span>；再加上算進軟體開發成本的股票報酬 516 萬，只剩約 830 萬。</li>
+<li><strong class='leadin'>這件事法說會也沒人問：</strong>沒有分析師問自由現金流率下滑和股票報酬比例。財務長只說每季收付款時點不同，近四季自由現金流率是 <span class='num'>26%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗算第四階段要用的營收預估（分母，第四季）：</strong>公司預測 2026 年 10 到 12 月營收 <span class='num'>11.9 億</span>到 <span class='num'>12.0 億美元</span>。12 月 9 日共識 <span class='num'>12.0 億</span>，差不到 <span class='num'>1%</span>。</li>
+<li><strong class='leadin'>驗算分母（2027 年）：</strong>2027 年全年營收共識 <span class='num'>55.3 億</span>，比 2026 年多 <span class='num'>22%</span>。財務長說最大客戶 2027 年只算保底金額，這有沒有算進共識，從共識數字看不出來（第 1 題）。</li>
+<li><strong class='leadin'>合理價中間值（中樞）往便宜調的候選理由：</strong>帳單、已簽合約和大客戶數同時放慢，未來幾季的成長能見度變差（第 2 題）。</li>
+<li><strong class='leadin'>算倍數時要扣利息：</strong>帳面稅前利潤四成是利息；換成調整後每股盈餘 <span class='num'>0.81 美元</span>，照利息收入 5,275 萬算，約 <span class='num'>0.11 美元</span>（一成多）來自利息，比例較低是因為調整後利潤把股票報酬加回、分母變大。用本益比時這 <span class='num'>0.11 美元</span>不該給軟體業的高倍數（第 3 題）。</li>
+<li><strong class='leadin'>現金、借款和股數：</strong>財報後沒有發債、增資或買回。9 月底現金和債券 <span class='num'>52.3 億美元</span>，借款只有 2029 年到期、利率 <span class='num'>0%</span> 的 <span class='num'>10 億美元</span>可轉債。10 月 28 日流通股 <span class='num'>3.6104 億</span>股。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>第四季營收：</strong>照公司預測，低於 <span class='num'>11.9 億美元</span>就是沒達預測下限。高於上限 <span class='num'>12.0 億</span>時，財務長說過最大客戶用超過保底金額就會變成超標，但超標多少來自它，公司不會拆。</li>
+<li><strong class='leadin'>調整後營業利益：</strong>照公司預測，低於 <span class='num'>2.8 億美元</span>就是沒達下限。公司預測第四季利潤率約 <span class='num'>24%</span>，比本季 <span class='num'>28%</span> 低，因為營收持平、費用照長，還有亞馬遜雲端服務 AWS（Amazon Web Services）年度大會的行銷支出。</li>
+<li><strong class='leadin'>2027 全年營收預測：</strong>中間值低於 12 月 9 日共識 <span class='num'>55.3 億美元</span>，就是公司比分析師保守，第四階段分母要往下修。</li>
+<li><strong class='leadin'>剩餘履約義務：</strong>年增低於本季的 <span class='num'>38%</span>，就是已簽合約連續第二季放慢。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>財報本身是好的，股價跌是因為第四季預測幾乎不長，到 12 月 8 日仍比財報前低 <span class='num'>14%</span>，同期軟體股指數持平。</p>
+<p class='body-para'><strong class='leadin'>看多的人說：</strong>預測只算最大客戶的保底金額，它只要多用就是額外的營收；公司說第四季扣掉它，其他業務年增大約 <span class='num'>30%</span> 出頭到 <span class='num'>35%</span>；本季調整後利潤率比去年同季高 <span class='num'>5 個百分點</span>，提前續約的客戶承諾金額也都加大。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>帳單年增從 <span class='num'>38%</span> 掉到 <span class='num'>30%</span>，已簽合約和大客戶數同時放慢；AI 大客戶長大就要折扣，自由現金流扣掉股票報酬只剩營收的 <span class='num'>1%</span>，帳面利潤四成靠利息。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧是：</strong>第四季的停頓是一個客戶加續約時點造成的低點，還是 AI 大客戶議價越來越強、整體成長往第四季預測的 <span class='num'>25%</span> 靠近的開始。答案在 2027 年 2 月的第四季財報和 2027 全年預測。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、分析師只要下修 0.5%，現價就跨進…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>DDOG 快速看懂　第四階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：DDOG_快速看懂_第四階段_2026-12-20.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（1 條）</summary>
+          <ul><li>（查詢日 2026-12-20，股價用 2026-12-18 收盤 203.12 美元）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>Datadog（雲端監控軟體）現價 <span class='num'>203.12 美元</span>在合理偏貴，離過熱線只差 <span class='num'>0.4%</span>。三區：便宜低於 168.98、合理 168.98 到不到 203.93（中樞 186.46）、過熱 203.93 以上。中樞沒往上加，因為公司預測最大客戶 2027 年只算合約保證的最低金額、未來一年營收預估只長 <span class='num'>23%</span>、股票酬勞占營收約兩成；也沒往下壓，因為歷史倍數本來就算得偏低。前提：中樞照 Datadog 自己 2022～2025 年底的企業價值營收比（公司總價除以一年營收）中位數 <span class='num'>11.97 倍</span>，不含 2021 年疫情熱潮。這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>12 月 11 日還在便宜區，一週後漲了 <span class='num'>23%</span>，Datadog（賣雲端系統監控軟體的公司）什麼消息都沒發。這次是之前被賣過頭、現在漲回來，還是漲太快了？</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最新價錢：</strong>2026 年 12 月 18 日（週五）收盤 <span class='num'>203.12 美元</span>。10 月 12 日的 52 週高點是 <span class='num'>300.68 美元</span>，現在還低 <span class='num'>32%</span>；11 月 4 日公司預測第四季營收和第三季差不多，當天跌 <span class='num'>14%</span>。</li>
+<li><strong class='leadin'>最近兩週大起大落：</strong>12 月 11 日收 <span class='num'>165.35 美元</span>是低點。七天單日漲跌超過 <span class='num'>5%</span>：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>12 月 7 日跌 <span class='num'>6.4%</span>：</strong>查了公司申報和幾家財經新聞，都查不到原因。</li>
+<li><strong class='leadin'>12 月 8 日漲 <span class='num'>8.2%</span>：</strong>資安軟體公司 SailPoint 財報好，帶動軟體股一起漲。</li>
+<li><strong class='leadin'>12 月 10 日跌 <span class='num'>5.6%</span>、11 日跌 <span class='num'>5.2%</span>：</strong>報導說是投資人整批調低軟體股願意付的價錢，加上還在擔心第四季營收預測和第三季差不多；公司沒有新消息。</li>
+<li><strong class='leadin'>12 月 14 日漲 <span class='num'>6.4%</span>、15 日漲 <span class='num'>6.3%</span>、17 日漲 <span class='num'>8.0%</span>：</strong>軟體股和資安股一起反彈，公司仍沒發消息。</li>
+</ul>
+<li><strong class='leadin'>落在哪一區：</strong>照第 1 題的三區在合理偏貴，離過熱線 203.93 只差 <span class='num'>0.4%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價在合理偏貴，比便宜線高 <span class='num'>20.2%</span>，比中樞高 <span class='num'>8.9%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>168.98 美元</span>（不到 <span class='num'>10.77 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong>168.98 到不到 <span class='num'>186.46 美元</span>（10.77 到不到 <span class='num'>11.97 倍</span>）</li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>186.46 美元</span>（<span class='num'>11.97 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong>186.46 到不到 <span class='num'>203.93 美元</span>（11.97 到不到 <span class='num'>13.16 倍</span>）</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>203.93 美元</span>以上（<span class='num'>13.16 倍</span>以上）</li>
+<li><strong class='leadin'>用哪把尺：</strong>括號裡是企業價值營收比，適合還在高成長、帳面利潤薄的公司。企業價值是把整家公司買下來要付的錢，等於市值加借款、減現金；Datadog 市值 <span class='num'>733 億美元</span>，扣掉淨現金（現金減借款）<span class='num'>42 億</span>，企業價值 <span class='num'>691 億</span>。企業價值營收比就是市場為每 <span class='num'>1 美元</span>營收付幾美元。Datadog 帳面營業利益率（照會計規則扣掉所有費用後，營收剩幾成）只有 <span class='num'>6.2%</span>，用本益比會失真。</li>
+<li><strong class='leadin'>現價幾倍：</strong><span class='num'>13.11 倍</span>。分母是未來十二個月（2026 年 10 月到 2027 年 9 月）的營收預估 <span class='num'>52.72 億美元</span>；其中兩季是分析師平均預估（共識），另兩季是把 2027 全年共識照 2026 年各季占比拆開。</li>
+<li><strong class='leadin'>中位數幾倍：</strong>2021～2025 年底五年中位數 <span class='num'>13.45 倍</span>；拿掉 2021 年疫情熱潮，四年中位數 <span class='num'>11.97 倍</span>。</li>
+<li><strong class='leadin'>便宜線和過熱線：</strong>中樞上下各一成。過去四年倍數在 9.85 到 <span class='num'>14.26 倍</span>之間，放兩成就整段歷史都叫合理。</li>
+<li><strong class='leadin'>中樞為什麼就是中位數：</strong>成長比歷史慢，是不往上加的理由。未來十二個月營收預估只長 <span class='num'>23%</span>，2023～2025 年每年都長 <span class='num'>26%</span> 到 <span class='num'>28%</span>，2026 年預測約 <span class='num'>32%</span>。不往下壓，是因為歷史倍數的分母是事後才知道的實際營收；Datadog 2024、2025 年實際全年營收比年初公司給的第一份預測多 <span class='num'>5%</span> 到 <span class='num'>8%</span>，如果年底分析師的預估也偏低，歷史倍數就算低了。年底當天的分析師預估查不到（StockAnalysis、Yahoo、GNG 都只有現在的預估），偏多少不確定，所以只拿來當不往下壓的理由。</li>
+<li><strong class='leadin'>扣掉股票酬勞：</strong>股票酬勞（公司用股票發給員工的薪水）加上公司為此繳的薪資稅，占營收約兩成。分析師估的未來一年調整後每股盈餘（公司自己拿掉股票酬勞等項目算的獲利）是 <span class='num'>3.09 美元</span>，本益比 <span class='num'>66 倍</span>；把這筆成本扣回去，只剩 <span class='num'>0.71 美元</span>，本益比約 <span class='num'>285 倍</span>。只用來看這筆成本多重，不拿來定價。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、分析師只要下修 0.5%，現價就跨進過熱區？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>是的，下修不到 <span class='num'>0.5%</span> 就會跨線。三區算的基礎是「未來一年營收 <span class='num'>52.72 億美元</span>」這個預估；最能改變區位的，是 2027 年成長能不能維持兩成以上。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>離過熱只差一點：</strong>股價不動，未來四季營收預估低於 <span class='num'>52.51 億美元</span>（比現在低 <span class='num'>0.4%</span>），現價就變過熱。</li>
+<li><strong class='leadin'>2027 年的預估還沒考驗過：</strong>分析師估 Datadog 2027 年營收 <span class='num'>55.40 億美元</span>，比 2026 年多 <span class='num'>22.4%</span>。最大客戶媒體普遍說是 OpenAI，公司沒證實，占營收多少也沒揭露。公司第四季預測只算它合約保證每年至少付的錢（最低承諾），財務長（公司管錢的最高主管）12 月 1 日說 2027 年也照這樣估；分析師的數字有沒有算進這點，看不出來。</li>
+<li><strong class='leadin'>反過來看：</strong>未來四季預估要到 <span class='num'>57.75 億美元</span>，現價才回到中樞，比現在多 <span class='num'>9.5%</span>。</li>
+<li><strong class='leadin'>跟對手比偏貴：</strong>Dynatrace（代號 DT，在系統監控搶同一群客戶的最大對手）企業價值營收比 <span class='num'>5.93 倍</span>，未來一年成長 <span class='num'>15.2%</span>。把倍數除以成長率，Datadog 每 <span class='num'>1%</span> 成長付 <span class='num'>0.56 倍</span>，Dynatrace 付 <span class='num'>0.39 倍</span>。把成長差距算進去後，Datadog 還貴 <span class='num'>44%</span>。能撐的理由是產品最多、規模最大；但 Dynatrace 帳面營業利益率 <span class='num'>16.5%</span>，Datadog 只有 <span class='num'>6.2%</span>，所以中樞不該再往上調。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>賭 2 月公司給的 2027 全年營收預測不要太保守；上下幅度不對稱，往下比往上多。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>照分析師對一年後四季的營收預估 <span class='num'>64.66 億美元</span>，一年後倍數只要守住 <span class='num'>10.69 倍</span>，股價就不用比現在低，這個倍數比便宜線還低。</li>
+<li><strong class='leadin'>華爾街：</strong>分析師目標價中位數 <span class='num'>275 美元</span>。除以一年後四季的營收預估是 <span class='num'>14.70 倍</span>，比中樞高約兩成三，也比不含熱潮的歷史最高 <span class='num'>14.26 倍</span>還高，等於假設預估全兌現、市場還願意付更高的價。</li>
+<li><strong class='leadin'>最傷情境：</strong>2 月公布的 2027 全年營收預測中間值低於 <span class='num'>51.98 億美元</span>，也就是比 2026 年只長不到 <span class='num'>15%</span>。過去三年的第一份全年預測都長 <span class='num'>19%</span> 到 <span class='num'>21%</span>。財報公布後，未來十二個月剛好就是 2027 全年，分母掉到 <span class='num'>51.98 億</span>，倍數照 2025 年底的 <span class='num'>9.85 倍</span>。股價約 <span class='num'>154 美元</span>，跌 <span class='num'>24%</span>；用新營收預估重算三區，仍在便宜區。</li>
+<li><strong class='leadin'>最好情境：</strong>全年預測中間值在 <span class='num'>55.40 億美元</span>以上，第一次就給到分析師現在的預估。分母 <span class='num'>55.40 億</span>，倍數照 2023 年底的 <span class='num'>14.26 倍</span>。股價約 <span class='num'>230 美元</span>，漲 <span class='num'>13%</span>；用新營收預估重算三區，落在過熱區。</li>
+<li><strong class='leadin'>換個角度：</strong>用自由現金流（營業收進的現金扣掉設備和軟體開發支出）倒推，折現率抓 <span class='num'>10%</span>，現價等於假設這筆現金未來十年每年都長約 <span class='num'>24%</span>。過去四年它一年長 <span class='num'>38%</span>，但未來一年營收預估只長 <span class='num'>23%</span>，要連續十年比明年還快，偏積極。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2027 年 2 月 8 日（估）：</strong>Dynatrace 2027 財年（公司自訂的會計年度）第三季財報（2026 年 10 到 12 月），看它搶日誌（系統運作紀錄）生意的進度。</li>
+<li><strong class='leadin'>2027 年 2 月 9 日（估，公司還沒公布）：</strong>Datadog 第四季財報和 2027 全年營收預測。全年預測中間值低於 <span class='num'>51.98 億美元</span>是最傷情境；<span class='num'>55.40 億美元</span>以上是最好情境。第四季營收低於公司預測下限 <span class='num'>11.9 億美元</span>，分析師也會下修未來一年營收預估。</li>
+<li><strong class='leadin'>2027 年 2 月 16 日：</strong>Dynatrace 投資人日，公布多年成長目標。</li>
+<li><strong class='leadin'>2027 年 2 月 25 日（估）：</strong>Elastic（代號 ESTC，日誌對手）2027 財年第三季財報。</li>
+<li><strong class='leadin'>2027 年 3 月 2 日（估）：</strong>CrowdStrike（代號 CRWD，在資安日誌搶生意，兩家產品也互相串接）2027 財年第四季財報。</li>
+<li><strong class='leadin'>最大客戶：</strong>沒上市，沒有財報可看。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>一週漲 <span class='num'>23%</span>，是被賣過頭後漲回來，還是漲太快？</p>
+<p class='body-para'><strong class='leadin'>看多的人說：</strong>一年後倍數只要 <span class='num'>10.69 倍</span>就能守住現價，只比 2022、2025 年底的 10.48、<span class='num'>9.85 倍</span>高一點；財務長說扣掉最大客戶，其他業務第四季成長還在 <span class='num'>30%</span> 出頭到 <span class='num'>35%</span>；淨現金 <span class='num'>42 億美元</span>。</p>
+<p class='body-para'><strong class='leadin'>看空的人說：</strong>分析師只要下修 <span class='num'>0.4%</span>，現價就算過熱；回到中樞要跌 <span class='num'>8.2%</span>；扣掉股票酬勞，本益比約 <span class='num'>285 倍</span>；最傷情境跌 <span class='num'>24%</span>，比最好情境的漲 <span class='num'>13%</span> 多。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧只有一個：</strong>公司預測只算最大客戶的保底金額（實際會付多少，財務長說還不知道），2027 年營收能不能照分析師估的再長兩成以上。2027 年 2 月 9 日前後公布的 2027 全年營收預測，會給第一個答案。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>DDOG 快速看懂：追蹤清單（共 6 項）</h1>
+        <div class="source-chip">來源：DDOG_快速看懂追蹤清單_2026-11-22.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">對手搶單</span>
+              <h2>1. Dynatrace 投資人日與日誌搶單</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Dynatrace 日誌年增超過一倍、接近 <span class='num'>2.5 億美元</span>，說有全球大銀行打算換掉現有監控廠商（沒點名）；多年目標要等投資人日。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027-02-08 Dynatrace 財報日誌數字；2027-02-16 投資人日多年目標</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Datadog 日誌管理與基礎設施、應用程式監控（最大戰場）</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；競爭與產品（第二動），Datadog 為守客戶降價或 Dynatrace 點名搶到大客戶時考慮重算</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">資安併購</span>
+              <h2>2. 資安大廠併購進場（Palo Alto 買 Chronosphere、CrowdStrike 買 Zscaler）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Palo Alto 2026-01 已買下可觀測性新創 Chronosphere；CrowdStrike 2026-11-23 宣布全股票買 Zscaler，預計 2028 財年下半年完成。都還沒看到和 Datadog 正面搶單的公開案例。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>出現和 Datadog 正面搶單的公開案例時；Zscaler 股東會表決時</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Datadog 日誌、Cloud SIEM 與資安產品線</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；競爭與產品（第二動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">最大客戶</span>
+              <h2>3. 最大客戶只算最低承諾與 AI 大客戶提前續約</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-20</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>財務長 12 月說最大客戶以差不多同樣承諾金額續約、用量仍高於承諾，但第四季與 2027 年都只按承諾估，每季約少 1,500 萬到 <span class='num'>2,000 萬美元</span>營收；合約長度與折扣沒揭露。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027-02-09（估）第四季財報與 2027 全年指引</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Datadog AI 原生客戶群營收、第四季與 2027 年營收成長</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；營收、大合約與客戶得失（第一動），2027 全年營收財測中間值低於 <span class='num'>51.98 億美元</span>（年增不到 <span class='num'>15%</span>）時重算</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">AI新產品</span>
+              <h2>4. AI 新產品與政府市場還沒收大錢</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>GPU 與 AI 監控還沒大規模收費、Bits AI 改用 AI 點數收費；拿到 FedRAMP High 簽下國防單位五年約、在申請 IL5；分析型資料庫 Dogbase 私人預覽。公司都沒給營收數字。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>公司給營收數字或收費時程時</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Datadog AI 產品線、政府業務</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；競爭與產品（第二動）</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">現金併購</span>
+              <h2>5. 大型併購與現金運用（含 Upwind 傳聞）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>媒體 2026-10 報導 Datadog 出價近 <span class='num'>40 億美元</span>想買 Upwind，公司沒證實；Upwind 募資後留在獨立。<span class='num'>52 億美元</span>現金與債券還沒有大筆用途，利息收入占帳面稅前利潤約四成。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>公司宣布併購、發債或買回時；2027-02 財報的現金運用說法</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Datadog 現金與債券、資安產品線</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；融資與現金運用（第四動），併購金額超過市值 <span class='num'>5%</span> 時考慮重算</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">對手結盟</span>
+              <h2>6. CrowdStrike 和 Dynatrace 結盟搶日誌與資安分析</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂巡查 2026-12-05</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>兩家 2026-11-02 宣布合作；Dynatrace 說被「傳統日誌廠商」漲資安分析報價卡住的幾筆單已進入試用、還沒全簽，沒點名是不是 Datadog。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027-02-08 Dynatrace 財報；2027-02-16 投資人日有沒有共同客戶或搶單數字</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Datadog 日誌管理、Cloud SIEM 與資安產品線、和 CrowdStrike 的整合</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；競爭與產品（第二動）</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>DDOG 快速看懂：待查疑問清單（共 6 題）</h1>
+        <div class="source-chip">來源：DDOG_快速看懂疑問_2026-11-22.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 6 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (6)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">甲 (6)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">乙 (0)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">丙 (0)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">已結 (0)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【甲】 <span class="count-chip">6 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text">3、最大客戶（媒體普遍說是 OpenAI，公司沒證實）占營收多少、一年最低承諾多少、合約到哪年？第四季財測只算最低承諾，財務長說 2027 年也這樣估，每季約少 1,500 萬到 <span class='num'>2,000 萬美元</span>營收。2027 年營收共識 <span class='num'>55.40 億美元</span>（年增 <span class='num'>22.42%</span>）有沒有算進這點也看不出來。查清楚會改到：未來十二個月分母、最傷情境門檻。查到公司揭露金額或占比，或 2027 全年營收財測公布後和共識比過才算解決。出處：Q3 2026 法說會逐字稿（2026-11-04，摩根大通、Wolfe 問，財務長不給數字）；UBS 會議報導（2026-12-01）；StockAnalysis 預估頁 revenueNext 5,539,891,240、revenueThis 4,525,228,490（讀取 2026-12-20）；自算 5,539.89 ÷ 4,525.23 − 1。（原第 1、28 題併入）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text">19、帳單年增從 <span class='num'>38%</span>（Q2，<span class='num'>11.8 億</span>）掉到 <span class='num'>30%</span>（Q3，<span class='num'>11.6 億</span>），單季遞延收入減少 3,734 萬（去年同季增 698 萬）；剩餘履約義務 <span class='num'>38.5 億</span>、年增從 <span class='num'>43%</span> 降到 <span class='num'>38%</span>，未來 12 個月部分從約 <span class='num'>40%</span> 降到 <span class='num'>35%</span> 左右。是提前續約、改月繳等時點因素，還是客戶預付變少？查清楚會改到：中樞要不要往下壓、2027 年成長假設。查到第四季帳單與遞延收入變動、公司說明才算解決。出處：Q2、Q3 2026 法說會；Q3 新聞稿現金流量表；第三階段 2026-12-09 第 2 題。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text">6、大客戶提前續約「加大承諾、換更好價格」的折扣幅度？執行長只說實際和預估一季差約兩個百分點，10 月又有一家在談。查清楚會改到：未來四季營收預估（分母）。查到折扣或對營收影響的金額才算解決。出處：Q3 2026 法說會逐字稿（2026-11-04）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text">2、AI 原生客戶群占營收比例，2025 年第三季（約 <span class='num'>12%</span>）之後沒再公布；10-Q 只寫貢獻本季成長「高個位數百分點」。查清楚會改到：分母的客戶集中風險、中樞要不要打折。查到公司新揭露比例才算解決。出處：Q3 2026 10-Q MD&amp;A；媒體引述 Q3 2025 法說會。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text">15、日誌管理年經常性收入最後一次揭露是 2025 年底超過 <span class='num'>10 億美元</span>，之後沒更新；Dynatrace 日誌年增超過一倍、接近 <span class='num'>2.5 億美元</span>。查清楚會改到：中樞（被搶單就該往下壓）。查到 Datadog 2026 年日誌年經常性收入與年增率才算解決。出處：Datadog Q4 2025 法說會（2026-02）；Dynatrace FY27 Q2 法說會（2026-11-03）。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text">8、股票報酬加雇主稅占營收 <span class='num'>21.59%</span>（9 個月 717.774 ÷ 3,324.970），本季股票報酬 <span class='num'>19.8%</span>，高於 Dynatrace <span class='num'>13.5%</span>、Elastic <span class='num'>15.8%</span>；基本加權股數年增 <span class='num'>2.9%</span>，Dynatrace −<span class='num'>4.5%</span>。公司有沒有降低比例的目標或買回計畫？查清楚會改到：扣股票報酬的敏感度（現在本益比 <span class='num'>284.96 倍</span>）、中樞要不要打折。查到公司說法或董事會買回授權才算解決。出處：Q3 新聞稿、Q3 10-Q；自算 3.586 ÷ 3.486 − 1；第四階段 2026-12-20 附 3。（原第 17、22 題併入）</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【乙】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【丙】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【已結】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">【開頭總評】</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、財報被淡化的風險與截至研究日的新事件…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a><a class="toc-link" href="#stress-sec-6" data-target="stress-sec-6">驗算紀錄：已用程式重算，共 24 條，修…</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ Datadog（DDOG）下單前反方壓力測試報告（務實風控閘門・Gemini 版）</h1>
+          <div class="source-chip">來源：DDOG_反方壓力測試_2026-12-20(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（4 條）</summary>
+          <ul><li>執行日期：2026-12-20</li><li>對照原檔：DDOG_快速看懂合理價_2026-12-20.txt、DDOG_快速看懂_第四階段_2026-12-20.txt、第三階段（2026-12-09）</li><li>基準股價：203.12 美元（2026-12-18 週五收盤；與原報告同日，無空窗期偏離）</li><li>歷史座標：52 週高點 300.68 美元（2026-10-12，已回檔 −32.45%）｜12 月 11 日低點 165.35 美元（一週無消息急彈 +22.84%）｜2026 年低點 98.01 美元（2026-02）</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜【開頭總評】</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>操作態度：</strong>等正常回檔小試（不追高，現價 <span class='num'>203.12 美元</span>略過追買，等回到 158～<span class='num'>172 美元</span>再小倉位分批試單）。</li>
+<li><strong class='leadin'>原報告嚴格度評鑑：</strong>Claude 原報告已經算相當嚴謹——它剔除了 2021 年疫情狂潮的極端高倍數（<span class='num'>32.87 倍</span>），也把歷年企業價值統一扣掉辦公室租約負債，算出中樞 <span class='num'>11.97 倍</span>（<span class='num'>186.46 美元</span>），並沒有亂喊高價。但直翻原始季報、年報與法說會逐字稿後，原報告仍有兩處偏溫柔：</li>
+</ul>
+<p class='lead-para'>一、原中樞 <span class='num'>11.97 倍</span>是過去四年營收成長 <span class='num'>26%</span>～<span class='num'>28%</span> 時的水準，但 2027 年市場預估成長已明確降檔到 <span class='num'>22%</span>～<span class='num'>23%</span>，加上股票薪水（員工股票酬勞）高達營收兩成且完全不買回庫藏股，中樞理應小幅下修半格到 <span class='num'>11.30 倍</span>（<span class='num'>176.74 美元</span>）。</p>
+<p class='lead-para'>二、原報告「最傷情境（<span class='num'>153.57 美元</span>，−<span class='num'>24.4%</span>）」把 2027 年成長壓到不到 <span class='num'>15%</span>，卻還給出 <span class='num'>9.85 倍</span>（2025 年底的水準），但 2025 年底市場預期的是兩成以上成長；若成長真的掉破 <span class='num'>15%</span>，市場殺倍數會比 <span class='num'>9.85 倍</span>更狠，真實標準修正可跌到約 <span class='num'>127 美元</span>（−<span class='num'>37.4%</span>）。</p>
+<ul class='main-list detail-block'>
+<li>目前股價消化了多少利空？</li>
+</ul>
+<p class='lead-para'>從 10 月高點 <span class='num'>300.68 美元</span>算起，股價確實已回檔 <span class='num'>32.4%</span>，部分消化了「最大客戶減量」與「第四季財測停滯」的利空。但問題出在最近一週：12 月 11 日股價還在 <span class='num'>165.35 美元</span>（剛好落在便宜試單區），之後公司沒發任何營運好消息，只靠軟體板塊反彈與納入羅素前 200 大指數的資金買盤，短短一週急漲 <span class='num'>22.8%</span> 到 <span class='num'>203.12 美元</span>，把剛剛騰出來的安全邊際又一口氣漲回「合理偏貴、逼近過熱」的位置。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>【開獎日雙向操作劇本：</strong>2027 年 2 月 9 日（估）第四季財報與 2027 全年財測】</li>
+</ul>
+<p class='lead-para'>因為我們的試單區上緣（<span class='num'>172 美元</span>）比現價 <span class='num'>203.12 美元</span>低了 <span class='num'>15.3%</span>，先把踏空風險與開獎前紀律講在最前面——開獎前不盲賭：</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li>市場現在憑什麼給 <span class='num'>13.11 倍</span>？賭的是「扣掉最大客戶（媒體普遍指 OpenAI）後，其餘業務成長還有 <span class='num'>30%</span> 出頭到 <span class='num'>35%</span>」，且最大客戶實際用量會高於公司保守抓的最低保底金額，加上剛納入羅素前 200 大指數吸引被動資金買盤。</li>
+<li><strong class='leadin'>坦白講踏空風險：</strong>若 2 月財報證明最大客戶沒再縮、其他 AI 客戶快速補上，讓 <span class='num'>13 倍</span>以上變成新常態，現在死等 <span class='num'>172 美元</span>以下確實可能踏空。</li>
+<li><strong class='leadin'>劇本 A（跌回試單區撿便宜）：</strong>在 2 月財報前或開獎後，股價吐回這週無消息急彈、跌進 158～<span class='num'>172 美元</span>，剛好用目標倉位的 1/4～1/3 分批試單，並嚴守早期先跑紅線。</li>
+<li><strong class='leadin'>劇本 B（2 月財報硬扛過關再上調買點）：</strong>若 2 月 9 日（估）公布的 2027 全年營收財測中間值直接給到 <span class='num'>55.4 億美元</span>以上（年增 <span class='num'>22.5%</span> 以上）、已簽合約餘額（RPO）年增穩在 <span class='num'>38%</span> 以上、且帳單成長重回 <span class='num'>35%</span> 以上，代表公司真靠實力扛過最大客戶縮量，屆時再名正言順上調中樞與買點，不必在開獎前用 <span class='num'>203 美元</span>硬賭。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告假設核對：</strong></li>
+<ul class='sub-list'>
+<li>現價 <span class='num'>203.12 美元</span>，流通股數 <span class='num'>3.6104 億</span>股，市值 <span class='num'>733.35 億美元</span>；現金與債券共 <span class='num'>52.34 億美元</span>，扣掉 2029 年到期、利率 <span class='num'>0%</span> 的 <span class='num'>10 億美元</span>可轉債本金（轉換價 <span class='num'>217.60 美元</span>，高於現價不加價內稀釋），淨現金 <span class='num'>42.34 億美元</span>，企業價值 <span class='num'>691.01 億美元</span>。</li>
+<li>未來十二個月（2026 Q4～2027 Q3）營收預估 <span class='num'>52.72 億美元</span>（年增 <span class='num'>23.24%</span>），現價對應企業價值營收比（EV/NTM Rev）為 <span class='num'>13.11 倍</span>。</li>
+<li><strong class='leadin'>檢驗分母有沒有偷藏後半場加速：</strong>2026 Q4 共識 <span class='num'>12.00 億美元</span>（幾乎貼齊公司財測上限，季減 <span class='num'>0.2%</span>），但 2027 Q2～Q3 共識拆算分別跳到 <span class='num'>13.72 億</span>與 <span class='num'>14.64 億美元</span>，等於市場暗中押注「2026 Q4 停頓只是一季短痛，2027 年就會恢復順暢加速」。但財務長在 12 月 1 日瑞銀（UBS，瑞士大型投資銀行）科技大會已明講：除非有新資訊，2027 年對最大客戶也只按最低保底金額估。因此 <span class='num'>52.72 億</span>這個分母本身沒有多餘緩衝，只要分析師小砍 <span class='num'>0.4%</span>，現價就會直接跨過原報告過熱線。</li>
+</ul>
+<li><strong class='leadin'>同業定錨反查（避免拿失真同業硬砍）：</strong></li>
+<ul class='sub-list'>
+<li>主要競爭對手 Dynatrace（代號 DT，專攻大型企業的系統監控軟體商）目前企業價值營收比只有 <span class='num'>5.93 倍</span>（預估成長 <span class='num'>15.2%</span>，每 <span class='num'>1%</span> 成長付 <span class='num'>0.39 倍</span>），比 Datadog（每 <span class='num'>1%</span> 成長付 <span class='num'>0.56 倍</span>）便宜一大截。</li>
+<li>但查核最新事件發現，Dynatrace 剛在 2026 年 10 月 1 日砸下 <span class='num'>9.15 億美元</span>（其中 <span class='num'>8.16 億</span>付現金）買下 AI 監控公司 Arize AI，又在 11 月 3 日財報因幾筆大單延後簽約與併購稀釋而下修獲利財測、股價單日重挫 <span class='num'>14.7%</span>，目前 <span class='num'>5.93 倍</span>確實帶著短期併購消化與執行雜音的折價。因此不能拿 Dynatrace 的 <span class='num'>0.39 倍</span>直接套在 Datadog 身上硬壓到 <span class='num'>9.1 倍</span>（<span class='num'>144.55 美元</span>），那樣會過度悲觀。</li>
+</ul>
+<li><strong class='leadin'>中樞倍數校準：</strong>微調下修半格至 <span class='num'>11.30 倍</span>（對應 <span class='num'>176.74 美元</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話理由：</strong>原報告 <span class='num'>11.97 倍</span>是拿「歷史實際營收分母可能偏低」去抵銷「成長從 <span class='num'>27%</span> 降到 <span class='num'>23%</span>＋高股票薪水稀釋＋最大客戶單一風險」。但在實際財報裡，股票薪水加雇主稅吃掉營收 <span class='num'>21.59%</span>、完全沒有庫藏股買回、近九個月股數淨增 <span class='num'>2.9%</span>，且前九個月帳面毛利率與新增營收邊際毛利率都略低於去年同期，不該用「不確定的歷史分母誤差」把這些硬傷一筆勾銷。</li>
+<li><strong class='leadin'>折衷務實校準：</strong>取 2022 年底（<span class='num'>10.48 倍</span>）與原中樞（<span class='num'>11.97 倍</span>）之間，下修半格至 <span class='num'>11.30 倍</span>，對應壓測中樞 <span class='num'>176.74 美元</span>（較原中樞 <span class='num'>186.46 美元</span>溫和微調 −<span class='num'>5.2%</span>，不重複打折）。</li>
+</ul>
+<li><strong class='leadin'>光殺倍數就會跌多少（假設未來十二個月營收 <span class='num'>52.72 億</span>一毛沒被砍）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>殺回原報告中樞 <span class='num'>11.97 倍</span>：</strong><span class='num'>186.45 美元</span>（較現價 −<span class='num'>8.2%</span>，距高點 −<span class='num'>38.0%</span>）。</li>
+<li><strong class='leadin'>殺回壓測校準中樞 <span class='num'>11.30 倍</span>：</strong><span class='num'>176.74 美元</span>（較現價 −<span class='num'>13.0%</span>，距高點 −<span class='num'>41.2%</span>）。</li>
+<li><strong class='leadin'>殺回原報告便宜線 <span class='num'>10.77 倍</span>：</strong><span class='num'>168.98 美元</span>（較現價 −<span class='num'>16.8%</span>，距高點 −<span class='num'>43.8%</span>）。</li>
+<li><strong class='leadin'>殺回 2022 年底倍數 <span class='num'>10.48 倍</span>：</strong><span class='num'>164.81 美元</span>（較現價 −<span class='num'>18.9%</span>，距高點 −<span class='num'>45.2%</span>，剛好就是 12 月 11 日低點 <span class='num'>165.35 美元</span>附近）。</li>
+<li><strong class='leadin'>殺回 2025 年底倍數 <span class='num'>9.85 倍</span>：</strong><span class='num'>155.60 美元</span>（較現價 −<span class='num'>23.4%</span>，距高點 −<span class='num'>48.3%</span>）。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、財報被淡化的風險與截至研究日的新事件（附分級）</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1、<span class='badge tone-red'>未爆新地雷</span> 收款品質悄悄轉弱：</strong>未開帳單應收帳款暴增 <span class='num'>34%</span>、呆帳費用大增 <span class='num'>54%</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>財報表面上說總應收帳款只增加 <span class='num'>7%</span>，但藏在附註裡「已經認列營收、卻還不能向客戶開帳單收錢」的金額九個月暴增超過三成，同時提列的呆帳費用大增逾五成，顯示部分客戶的付款與合約收款品質正在變差。</div></div>
+<ul class='main-list detail-block'>
+<li>截至 2026 年 9 月底，未開帳單應收帳款跳升到 <span class='num'>1.699 億美元</span>，比 2025 年底的 <span class='num'>1.270 億美元</span>大增 <span class='num'>33.8%</span>。</li>
+<li>這塊還沒辦法開發票催款的金額，占總應收帳款（<span class='num'>7.940 億美元</span>）的比重從去年底的 <span class='num'>17.1%</span> 拉高到 <span class='num'>21.4%</span>。</li>
+<li>同時，2026 年前九個月提列的客戶呆帳費用高達 <span class='num'>1,910 萬美元</span>，比去年同期的 <span class='num'>1,238 萬美元</span>暴增 <span class='num'>54.3%</span>（第三季單季呆帳 <span class='num'>851 萬美元</span>，更是去年同期的兩倍以上）。</li>
+<li>原報告只在第一階段寫「應收帳款比營收長得慢，收款沒問題」，忽略了內部結構惡化的早鳥警訊。</li>
+</ul>
+<div class='st-source'>出處：DDOG_2026-11-04_10-Q.pdf p.11、p.27；DDOG_2026-11-04_Q3財報新聞稿.pdf p.15</div>
+<h3 class='st-subhead'>2、<span class='badge tone-red'>未爆新地雷</span> 近兩年砸 <span class='num'>3.70 億美元</span>連買六家公司，<span class='num'>92.5%</span> 全塞進不可抵稅的商譽，本質是高價買工程師</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司近兩年花掉現金加發行新股共 <span class='num'>3.70 億美元</span>連買六家新創，但帳上 <span class='num'>92.5%</span> 都是沒有實體資產或具體技術價值的「商譽（買貴出來的溢價）」，而且全數歸類成「不具重大性」不交代賺回多少營收，未來一旦 AI 產品變現卡關，商譽減損將直接重擊帳面獲利。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>跨年度核對併購附註：</strong>2025 年收購三家公司共花 <span class='num'>1.784 億美元</span>（現金 <span class='num'>1.093 億</span>、保留款 1,610 萬、發新股 <span class='num'>77.0 萬股</span>），其中 <span class='num'>1.631 億美元</span>（<span class='num'>91.4%</span>）列為商譽，可辨識技術無形資產僅 <span class='num'>1,760 萬美元</span>。</li>
+<li>2026 年前九個月再收購三家（含 AI 模型訓練研究團隊 Adaptive ML）共花 <span class='num'>1.915 億美元</span>（現金 9,850 萬、保留款 1,430 萬、發新股 <span class='num'>79.7 萬股</span>），其中 <span class='num'>1.793 億美元</span>（<span class='num'>93.6%</span>）列為商譽，技術無形資產僅 <span class='num'>1,050 萬美元</span>。</li>
+<li>帳上商譽短短九個月從 <span class='num'>5.31 億</span>暴增 <span class='num'>33%</span> 到 <span class='num'>7.07 億美元</span>，且附註明載全數不可抵稅；再加上 10 月媒體曾傳出公司一度想出價近 <span class='num'>40 億美元</span>買雲端資安新創 Upwind，顯示管理層有動用大額現金與股票衝刺併購的衝動，需嚴防高溢價亂買。</li>
+</ul>
+<div class='st-source'>出處：DDOG_2026-11-04_10-Q.pdf p.18、p.20</div>
+<h3 class='st-subhead'>3、<span class='badge tone-amber'>已知硬傷／已部分反映</span> AI 大客戶集體「提前續約換折扣」加上表外固定支出膨脹，獲利彈性被雙頭夾殺</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>AI 客戶用量暴衝時確實幫公司衝高營收，但長大後立刻要求提前重簽大合約來壓低單價；與此同時，公司自己簽死的雲端主機保底費與未起租辦公室長約持續膨脹，未來只要營收放慢，毛利率與營業利益率就會馬上承壓。</div></div>
+<ul class='main-list detail-block'>
+<li>財務長在 12 月 1 日瑞銀會議坦承，幾家 AI 與科技大客戶提前續約壓低單價，每季直接少掉約 1,500 萬～<span class='num'>2,000 萬美元</span>營收，且 10 月又有一家在談；執行長在 Q3 法說會回答瑞銀分析師提問時也承認，許多一般企業正因為 AI 寫程式代理工具（coding agents）的算力花費遠超預算，開始全面檢討軟體與雲端支出。</li>
+<li><strong class='leadin'>成本端卻越來越硬：</strong>除了 2025 年底已簽死的 <span class='num'>14 億美元</span>不可取消雲端主機採購承諾（主要五年內付完）與帳上 <span class='num'>3.75 億美元</span>辦公室租約之外，Q3 季報附註還揭露了一筆「尚未起租、還沒算進資產負債表」的新辦公室長約，總未折現未來租金高達 <span class='num'>3.213 億美元</span>（平均租期 9 年，2026～2027 年陸續起租，比 2025 年底的 <span class='num'>2.456 億</span>又多了 <span class='num'>7,570 萬美元</span>）。</li>
+</ul>
+<div class='st-source'>出處：DDOG_2026-11-04_10-Q.pdf p.25、p.26；DDOG_2026-02-18_10-K.pdf p.106、p.108；Datadog (DDOG) Q3 2026 Earnings Call Transcript.pdf p.14～19</div>
+<h3 class='st-subhead'>4、<span class='badge tone-amber'>已知硬傷／已部分反映</span> 領先指標全面降速，且競爭對手聯手圍攻最肥的日誌生意</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>雖然本季營收年增還有 <span class='num'>35%</span>，但看未來的三項領先指標（帳單成長、已簽合約餘額成長、大客戶新增數）同步放緩，加上對手 Dynatrace 聯手資安龍頭 CrowdStrike 正面搶日誌生意，市場最怕的是 2027 年成長不只降到 <span class='num'>23%</span>，而是進一步滑向 <span class='num'>15%</span>～<span class='num'>18%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>第三季帳單年增從第二季的 <span class='num'>38%</span> 掉到 <span class='num'>30%</span>，單季預收款（遞延收入）反常淨減少 <span class='num'>3,734 萬美元</span>（去年同期是增加 698 萬）；已簽合約餘額（RPO）年增從 <span class='num'>43%</span> 降到 <span class='num'>38%</span>，未來一年內要認列的部分也從 <span class='num'>40%</span> 掉到 <span class='num'>35%</span> 左右。</li>
+<li>年付 <span class='num'>10 萬美元</span>以上的大客戶單季只淨增 140 家，年增率從 <span class='num'>23%</span> 降到 <span class='num'>20%</span>。</li>
+<li>Dynatrace 在 11 月 2 日宣布與 CrowdStrike（美國端點資安龍頭）結盟，讓客戶的資安平台直接讀取 Dynatrace 資料庫裡的日誌、不用花兩份錢存資料，且 Dynatrace 日誌業務已年增逾一倍、逼近 <span class='num'>2.5 億美元</span>，正直接咬進 Datadog 年營收逾 <span class='num'>10 億美元</span>的核心日誌地盤。</li>
+</ul>
+<div class='st-source'>出處：DDOG_2026-11-04_10-Q.pdf p.27；DDOG_2026-11-04_Q3財報新聞稿.pdf p.1、p.15；Datadog (DDOG) Q3 2026 Earnings Call Transcript.pdf p.3～6</div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>【公道話：</strong>被市場忽略的硬底氣】</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1、可轉債上限買權（避險保險）已通過實戰驗證，<span class='num'>322 美元</span>以下不會有可轉債稀釋：</strong>Q3 季報附註 8 揭露，2025 年 6 月到期、本金 <span class='num'>6.341 億美元</span>的舊可轉債轉換時，公司共發出 <span class='num'>135.46 萬股</span>給債權人，同時從事前買好的上限買權合約收回 <span class='num'>136.07 萬股</span>，實戰證明可轉債轉換實現「淨零稀釋」；目前 2029 年 <span class='num'>0%</span> 可轉債（轉換價 <span class='num'>217.60 美元</span>、上限保護到 <span class='num'>322.38 美元</span>）採完全相同的避險結構。（出處：DDOG_2026-11-04_10-Q.pdf p.21、p.25）</p>
+<p class='lead-para'><strong class='leadin'>2、一般企業本業連五季加速，且帳上握有 <span class='num'>42.3 億美元</span>淨現金：</strong>扣掉 AI 原生客戶後，一般企業客戶營收年增已連續五季加速至 <span class='num'>20%</span> 後段，且新客戶占營收增量的比重從一年前的 <span class='num'>25%</span> 提升到 <span class='num'>30%</span>；加上 <span class='num'>52.34 億美元</span>現金與債券、零利息債務結構，財務底氣在軟體股中屬於前段班，不會發生流動性危機。（出處：DDOG_2026-11-04_10-Q.pdf p.48；DDOG_2026-11-04_Q3財報新聞稿.pdf p.14）</p>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'>1、自由現金流有 <span class='num'>12.8%</span> 是靠「延後付雲端帳單」撐出來的，扣掉股票薪水後剩不到營收 <span class='num'>5%</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>帳面上前九個月自由現金流高達 <span class='num'>8.18 億美元</span>，看起來很會賺現金，但其中超過 <span class='num'>1 億美元</span>只是「帳單還沒付給雲端房東」的時點灌水；如果再把發給員工的股票薪水當成真成本扣掉，前九個月真正留給股東的現金流只剩 <span class='num'>1.43 億美元</span>，占營收僅 <span class='num'>4.3%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月營業現金流 <span class='num'>9.40 億美元</span>中，「應付帳款增加」就貢獻了 <span class='num'>1.047 億美元</span>（占前九個月自由現金流 <span class='num'>8.184 億美元</span>的 <span class='num'>12.8%</span>），遠高於去年同期的 <span class='num'>2,430 萬美元</span>。</li>
+<li><strong class='leadin'>附註 7 直接拆穿來源：</strong>截至 9 月底，欠雲端主機與基礎設施供應商的應付帳款從去年底的 <span class='num'>1.227 億</span>暴增到 <span class='num'>1.791 億美元</span>（暴增 <span class='num'>5,640 萬美元</span>、<span class='num'>+46.0%</span>），屬於短期付款時點灌水，並非永久現金流。</li>
+<li>同時，前九個月全部員工股票酬勞（含資本化進軟體開發的 2,123 萬）高達 <span class='num'>6.755 億美元</span>；用自由現金流 <span class='num'>8.184 億</span>扣掉這筆真實薪資成本，實質自由現金流只剩 <span class='num'>1.429 億美元</span>（占營收 <span class='num'>4.30%</span>；第三季單季更只剩 <span class='num'>830 萬美元</span>、占營收 <span class='num'>0.69%</span>）。屬於高股票薪水軟體業的結構性警訊。</li>
+</ul>
+<div class='st-source'>出處：DDOG_2026-11-04_10-Q.pdf p.11、p.21、p.32</div>
+<h3 class='st-subhead'>2、業務佣金與軟體開發「加速資本化」，悄悄幫帳面營業利益灌水近 <span class='num'>5,000 萬美元</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司把大量該當期認列的業務獎金和工程師開發薪水，先記成資產分四年慢慢攤銷，讓前九個月原本就很薄的帳面營業利益（<span class='num'>8,749 萬美元</span>）多了一大塊會計緩衝墊。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月新記進資產負債表的「遞延合約成本（業務拉單佣金）」高達 <span class='num'>1.162 億美元</span>，比去年同期大增 <span class='num'>47.9%</span>（遠快於營收成長 <span class='num'>34.4%</span>），但當期攤銷進費用的只有 <span class='num'>6,623 萬美元</span>，兩者一來一回，等於把 <span class='num'>4,996 萬美元</span>的業務成本延後到未來四年再認列——對照前九個月整家公司帳面營業利益也才 <span class='num'>8,749 萬美元</span>，這筆會計遞延影響極大。</li>
+<li>同期「資本化內部軟體開發成本」也大增 <span class='num'>53.2%</span> 到 <span class='num'>8,990 萬美元</span>（去年同期 5,868 萬），直接壓低了當期研發費用並美化營業利益率。這部分有一半屬於業務擴張期正常現象，但增速遠高於營收，須盯緊是否演變成常態美化獲利。</li>
+</ul>
+<div class='st-source'>出處：DDOG_2026-11-04_10-Q.pdf p.11、p.18、p.27</div>
+<h3 class='st-subhead'>3、前九個月帳面獲利有 <span class='num'>64.8%</span> 靠銀行利息，而且實付現金稅已經比帳面稅還高</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司表面上調整後營業利益率衝到 <span class='num'>28%</span>、帳面稅率又低到只有 <span class='num'>5%</span>～<span class='num'>8%</span>，但拆開來看，前九個月稅前利潤有近三分之二根本是 <span class='num'>52 億</span>現金生出來的存款利息；而且因為海外預扣稅，公司實際掏出口袋繳的現金稅反而比損益表寫的還高。</div></div>
+<ul class='main-list detail-block'>
+<li>前九個月帳面（GAAP）營業利益只有 <span class='num'>8,749 萬美元</span>（營業利益率 <span class='num'>2.63%</span>），對比公司自己算的調整後（Non-GAAP）營業利益 <span class='num'>8.15 億美元</span>（<span class='num'>24.51%</span>），中間 <span class='num'>7.27 億美元</span>的落差幾乎全是常態發放的員工股票薪水與雇主薪資稅。</li>
+<li>換算成過去四季正式會計（GAAP）淨利約 <span class='num'>2.62 億美元</span>（每股約 <span class='num'>0.70 美元</span>），現價 <span class='num'>203.12 美元</span>的真實會計本益比高達 <span class='num'>290.7 倍</span>。</li>
+<li>前九個月稅前利潤 <span class='num'>2.35 億美元</span>中，存款與債券利息收入就占了 <span class='num'>1.53 億美元</span>（<span class='num'>64.8%</span>）；一旦未來利率下行或拿現金去大併購，這塊業外獲利順風就會直接縮水。</li>
+<li>所得稅方面，公司靠美國過去累積的虧損抵稅額度與 2025 年美國新稅法（OBBBA，允許美國研發費用當期全額抵稅）壓低了帳面有效稅率（前九個月僅 <span class='num'>8.41%</span>、帳面稅費 <span class='num'>1,979 萬美元</span>）；但現金流量表補充資料揭露，前九個月實際付出去的現金所得稅高達 <span class='num'>2,571 萬美元</span>（比去年同期大增 <span class='num'>67.7%</span>，現金稅率 <span class='num'>10.93%</span>），主因巴西等海外地區的預扣稅必須照繳現金。未來美國抵稅額度用完後，稅率回歸正常（約 <span class='num'>21%</span>）將是結構性拖累。</li>
+</ul>
+<div class='st-source'>出處：DDOG_2026-11-04_10-Q.pdf p.11、p.32、p.34；DDOG_2026-02-18_10-K.pdf p.118～120</div>
+<h3 class='st-subhead'><strong class='leadin'>4、新增營收邊際毛利率：</strong>前九個月仍小幅下滑，證明雲端房租壓力還沒完全解除</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>雖然第三季靠工程優化把毛利率拉回 <span class='num'>80.2%</span>，但拉長到前九個月來看，每多做 100 元新營收只賺到 78.1 元毛利，仍低於公司原本近 <span class='num'>80%</span> 的水準，顯示 AI 與雲端主機成本的擠壓是真實存在的。</div></div>
+<ul class='main-list detail-block'>
+<li>第三季單季帳面毛利率 <span class='num'>80.19%</span>（去年同期 <span class='num'>80.08%</span>），單季新增營收邊際毛利率（新增毛利 ÷ 新增營收）回升到 <span class='num'>80.51%</span>，算是好消息。</li>
+<li><strong class='leadin'>但檢驗前九個月累計數據：</strong>2026 年前九個月毛利率 <span class='num'>79.35%</span>，仍比去年同期的 <span class='num'>79.79%</span> 滑落 <span class='num'>0.44 個百分點</span>；前九個月新增營收 <span class='num'>8.51 億美元</span>、新增毛利 <span class='num'>6.65 億美元</span>，邊際毛利率僅 <span class='num'>78.09%</span>，明顯低於既有水準。這屬於 AI 算力與大客戶給折扣帶來的過渡壓力，若第四季因營收停滯加上固定雲端保底費，毛利率再掉回 <span class='num'>78%</span> 區間，就會轉成結構性警訊。</li>
+</ul>
+<div class='st-source'>出處：DDOG_2026-11-04_Q3財報新聞稿.pdf p.12</div>
+<h3 class='st-subhead'>5、零庫藏股回購＋未認列股票薪水餘額再跳 <span class='num'>21%</span> 到 <span class='num'>21.7 億美元</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司帳上躺著 <span class='num'>52 億美元</span>現金卻一毛庫藏股都不買，反觀對手 Dynatrace 股數一年淨減少 <span class='num'>4.5%</span>，Datadog 過去一年流通股反而淨增加 <span class='num'>2.9%</span>，而且帳上還有 <span class='num'>21.72 億美元</span>「已經發出去、未來兩三年等著認列」的股票薪水，小股東每年都在穩定被稀釋。</div></div>
+<ul class='main-list detail-block'>
+<li>截至 2026 年 9 月底，尚未認列的限制股與績效股薪水餘額高達 <span class='num'>21.72 億美元</span>（比 2025 年底的 <span class='num'>18.00 億美元</span>暴增 <span class='num'>20.7%</span>），且 2026 年前九個月新發放的 <span class='num'>616 萬股</span>限制股平均授與價格達 <span class='num'>161.07 美元</span>，鎖死了未來兩到三年的高額費用。</li>
+</ul>
+<div class='st-source'>出處：DDOG_2026-11-04_10-Q.pdf p.10、p.31</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史鏡子對照：</strong></li>
+</ul>
+<p class='lead-para'>Datadog 上一輪真實景氣反轉發生在 2022～2023 年（企業雲端省錢潮），當時公司營收從未衰退（年增從 <span class='num'>63%</span> 放緩到 <span class='num'>27%</span>），但股價仍從 2021 年高點 <span class='num'>196.56 美元</span>重摔到 2023 年低點 <span class='num'>62.69 美元</span>，累計腰斬再腰斬（−<span class='num'>68%</span>）。本輪從 2026 年 10 月高點 <span class='num'>300.68 美元</span>已回檔 <span class='num'>32.4%</span> 到 <span class='num'>203.12 美元</span>（今年 2 月 AI 取代軟體恐慌時曾低見 <span class='num'>98.01 美元</span>）。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告最傷情境檢驗：</strong></li>
+</ul>
+<p class='lead-para'>原報告設 2027 年營收 <span class='num'>51.98 億美元</span>（成長不到 <span class='num'>15%</span>）搭配 2025 年底的 <span class='num'>9.85 倍</span>，得出 <span class='num'>153.57 美元</span>（−<span class='num'>24.4%</span>）。這只能當作「中度反轉」，因為如果成長真的從 <span class='num'>32%</span> 腰斬到不到 <span class='num'>15%</span>，市場不可能還願意給 <span class='num'>9.85 倍</span>——對照成長 <span class='num'>15%</span> 的 Dynatrace 目前才 <span class='num'>5.93 倍</span>，一旦 Datadog 成長掉破 <span class='num'>15%</span>，倍數必然會被下殺到 7～<span class='num'>8.5 倍</span>區間。</p>
+<ul class='main-list detail-block'>
+<li>程式驗算三層真實壓力跌幅（以現價 <span class='num'>203.12 美元</span>、52 週高點 <span class='num'>300.68 美元</span>對照）：</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1、第一層・中度反轉：</strong><span class='num'>153.62 美元</span>（較現價 −<span class='num'>24.4%</span>｜較高點累計 −<span class='num'>48.9%</span>）</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>假設條件：</strong>2 月公布的 2027 全年財測偏保守，未來十二個月營收微修至 <span class='num'>52.00 億美元</span>（成長放慢至約 <span class='num'>15%</span>～<span class='num'>18%</span>），市場殺回 2025 年底低點倍數 <span class='num'>9.85 倍</span>。</li>
+<li><strong class='leadin'>觸發機率：</strong>中等偏高。只要 2 月財報對最大客戶繼續只算最低保底，市場就很容易重演去年底的 <span class='num'>9.85 倍</span>定價。</li>
+</ul>
+</ul>
+<p class='lead-para'><strong class='leadin'>2、第二層・標準循環修正：</strong><span class='num'>127.09 美元</span>（較現價 −<span class='num'>37.4%</span>｜較高點累計 −<span class='num'>57.7%</span>）</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>假設條件：</strong>最大客戶續縮量加上 AI 大客戶集體壓價、日誌業務遭 Dynatrace 與 CrowdStrike 搶單，導致未來十二個月營收下修約 <span class='num'>7%</span> 至 <span class='num'>49.00 億美元</span>（成長掉到約 <span class='num'>15%</span>），市場估值向成長 <span class='num'>15%</span> 軟體股靠攏、壓縮至 <span class='num'>8.50 倍</span>。</li>
+<li><strong class='leadin'>觸發機率：</strong>中等。這才是如果基本面真的出狀況時，會痛到骨子裡的標準修正區。</li>
+</ul>
+</ul>
+<p class='lead-para'><strong class='leadin'>3、第三層・戴維斯雙殺（極端尾部風險）：</strong><span class='num'>101.88 美元</span>（較現價 −<span class='num'>49.8%</span>｜較高點累計 −<span class='num'>66.1%</span>）</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>假設條件：</strong>AI 投資泡沫降溫加上企業 IT 預算全面緊縮，營收成長跌破 <span class='num'>12%</span>（下修至 <span class='num'>46.50 億美元</span>），同時帳面毛利跌破 <span class='num'>78%</span>、市場重新擔心 AI 取代軟體，倍數殺到 <span class='num'>7.00 倍</span>。</li>
+<li><strong class='leadin'>觸發機率：</strong>偏低，但 2026 年 2 月股價確實跌到過 <span class='num'>98.01 美元</span>（且對照 2021～2023 年累計跌 <span class='num'>68%</span>），屬於「萬一發生就會逼近前低」的極端底部。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <ul class='main-list detail-block'>
+<li>【2027 年 2 月 9 日（估）開獎日雙向操作劇本】</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>開獎前不追買：</strong>現價 <span class='num'>203.12 美元</span>剛經歷一週無消息急彈 <span class='num'>+22.8%</span>，距離 2 月初 Q4 財報與 2027 全年財測只剩一個多月，此時進場等於用接近過熱的價錢去賭盲盒。</li>
+<li><strong class='leadin'>劇本 A（跌進試單區撿便宜）：</strong>若開獎前或開獎後震盪回檔進 158～<span class='num'>172 美元</span>，可按紀律小額分批試單，靠下方紅線停損保護。</li>
+<li><strong class='leadin'>劇本 B（開獎硬扛過關再追認）：</strong>若 2 月財報公布 2027 全年營收財測中間值 ≥ <span class='num'>55.40 億美元</span>、RPO 年增 ≥ <span class='num'>38%</span> 且帳單成長重回 ≥ <span class='num'>35%</span>，證實基本面比預期強，屆時再上調壓測中樞與試單區，不怕踏空。</li>
+</ul>
+<li>【現在買不買（賠率與倉位態度）】</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>往上空間：</strong>回到壓測校準中樞（<span class='num'>176.74 美元</span>）已是 −<span class='num'>13.0%</span>（現價高於中樞）；就算漲到過熱賣出下緣（<span class='num'>215 美元</span>，對應 <span class='num'>13.92 倍</span>與可轉債轉換價壓力區），往上也僅剩 <span class='num'>+5.8%</span>（到 <span class='num'>235 美元</span>上緣為 <span class='num'>+15.7%</span>）。</li>
+<li><strong class='leadin'>往下風險：</strong>中度反轉 −<span class='num'>24.4%</span>（<span class='num'>153.62 美元</span>）、標準循環修正 −<span class='num'>37.4%</span>（<span class='num'>127.09 美元</span>）。</li>
+<li><strong class='leadin'>賠率結論：</strong>現價往上空間極薄、往下風險大四到六倍，賠率嚴重不划算。操作態度定為「等正常回檔小試」，現價不追，耐心等回檔。</li>
+</ul>
+<li>【壓測後的雙軌進場區】</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1、可觸及的試單區（正常震盪買得到）：</strong>158 ～ <span class='num'>172 美元</span></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應壓測中樞（<span class='num'>176.74 美元</span>）以下，企業價值營收比約 <span class='num'>10.02 倍</span> ～ <span class='num'>10.98 倍</span>（較現價回檔 <span class='num'>15.3%</span> ～ <span class='num'>22.2%</span>）。這段區間上緣緊貼原報告便宜線（<span class='num'>168.98 美元</span>），下緣對齊 11 月 20 日低點（<span class='num'>157.37 美元</span>）與 12 月 11 日低點（<span class='num'>165.35 美元</span>）。</li>
+<li><strong class='leadin'>歷史可達性：</strong>就在一週前（12 月 11 日）股價還在 <span class='num'>165.35 美元</span>、一個月前（11 月 20 日）還在 <span class='num'>157.37 美元</span>，該股近三個月平均單日波動 <span class='num'>3.6%</span>，這不是幻想崩盤價，而是正常震盪就能碰到的區間。</li>
+<li><strong class='leadin'>建議倉位與控險：</strong>跌入此區先買目標倉位的 1/4 ～ 1/3 試水溫，絕不一次壓滿，靠下方早期紅線嚴格控險。</li>
+</ul>
+</ul>
+<p class='lead-para'><strong class='leadin'>2、極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>125 ～ <span class='num'>142 美元</span></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應企業價值營收比約 <span class='num'>7.76 倍</span> ～ <span class='num'>8.92 倍</span>（較現價跌 <span class='num'>30.1%</span> ～ <span class='num'>38.5%</span>），已提前把「標準循環修正（<span class='num'>127.09 美元</span>）」的獲利下修與倍數壓縮算進去，擁有極厚安全邊際。明確註明：這是大盤恐慌或財報錯殺時的加碼備案，不當成首次進場前提。</li>
+</ul>
+<li>【兩種賣出時機】</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>1、賺錢賣（過熱分批出場區）：</strong>215 ～ <span class='num'>235 美元</span></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應企業價值營收比約 <span class='num'>13.92 倍</span> ～ <span class='num'>15.29 倍</span>。215～<span class='num'>218 美元</span>正好撞上 2029 年可轉債轉換價（<span class='num'>217.60 美元</span>）與 2023 年底不含熱潮高點（<span class='num'>14.26 倍</span>），230～<span class='num'>235 美元</span>則已達原報告「最好情境（<span class='num'>230.47 美元</span>）」，漲到此區賠率轉差，適合分批落袋為安。</li>
+</ul>
+</ul>
+<p class='lead-para'><strong class='leadin'>2、認錯／避險賣（早期先跑紅線・按時間順序，中線就先減碼或走人，不等股價跌爛）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>紅線 1（隨時 ～ 2027 年 2 月初・併購與大客消息）：</strong>公司正式宣布動用超過 <span class='num'>20 億美元</span>現金或大幅增發新股進行高溢價大型併購（如傳聞的 <span class='num'>40 億</span>等級資安併購），或傳出最大客戶（OpenAI）實質大幅抽單、全面自建監控取代 Datadog。</li>
+<li>紅線 2（2027 年 2 月 8 日估・Dynatrace 財報與 2 月 16 日投資人日）：競爭對手 Dynatrace 公布日誌業務持續翻倍且公開點名搶走雲端可觀測性龍頭的大型客戶，或與 CrowdStrike 結盟開始大量轉化正式付費訂單。</li>
+<li>紅線 3（2027 年 2 月 9 日估・Datadog 第四季財報與 2027 全年財測）：2027 全年營收財測中間值低於 <span class='num'>51.98 億美元</span>（年增不到 <span class='num'>15%</span>）、第四季實際營收跌破財測下限 <span class='num'>11.90 億美元</span>、或 2027 第一季營收財測中間值低於第四季實際（代表縮量沒結束）。</li>
+<li><strong class='leadin'>紅線 4（2027 年 2 月中下旬・2026 全年 10-K 年報附註）：</strong>已簽合約餘額（RPO）年增跌破 <span class='num'>30%</span>（連兩季失速）、帳面毛利率跌破 <span class='num'>78.5%</span>、未開帳單應收帳款續增且呆帳費用居高不下、或 2027 年不可取消雲端主機採購承諾大增但營收財測卻轉弱。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-6" class="panel-card content-panel">
+              <h2>驗算紀錄：已用程式重算，共 24 條，修正 0 處。</h2>
+              
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-radar" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>📡 DDOG 近期新聞與 SEC 雷達動態</h1>
+        <div class="source-chip">自動同步自 GitHub sec-radar（保留最近 30 天推播紀錄）</div>
+      </div>
+      <div class="radar-toolbar">
+        <div class="filter-bar" style="margin:0">
+          <button class="pill active" onclick="setRadarFilter('ALL', this)">全部</button>
+          <button class="pill" onclick="setRadarFilter('news', this)">📰 重要新聞</button>
+          <button class="pill" onclick="setRadarFilter('sec_alert', this)">📄 SEC 重要</button>
+          <button class="pill" onclick="setRadarFilter('sec_digest', this)">📋 SEC 例行</button>
+        </div>
+        <button class="ctrl-btn" id="radarRefreshBtn" onclick="loadStockRadar(true)">🔄 更新雷達</button>
+      </div>
+      <div id="stockRadarMeta" class="radar-meta">正在載入雷達動態…</div>
+      <div id="stockRadarList" class="radar-list"></div>
+    </div>
+        </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_DDOG_qa_v2';
+  const TOTAL_QA = 6;
+  const TICKER = 'DDOG';
+  const VAL_META = {"current": 203.12, "cheap": 168.98, "mid": 186.46, "hot": 203.93, "label": "合理偏貴", "note": "照自家 2022–2025 年底企業價值營收比中位數 11.97 倍定中樞（$186.46），現價 13.11 倍離過熱線 $203.93 只差 0.4%；分析師預估只要下修 0.4% 就跨進過熱區，扣掉員工股後本益比約 285 倍", "scenarios": [{"name": "最傷情境 (2027 營收財測 <$51.98 億)", "price": "$153.57", "diff": "-24.4%", "tone": "red"}, {"name": "便宜線 (10.77x)", "price": "$168.98", "diff": "-16.8%", "tone": "green"}, {"name": "合理中樞 (11.97x)", "price": "$186.46", "diff": "-8.2%", "tone": "blue"}, {"name": "最好情境 (財測 ≥$55.40 億、14.26x)", "price": "$230.47", "diff": "+13.5%", "tone": "green"}, {"name": "華爾街目標中位 (49 位)", "price": "$275.00", "diff": "+35.4%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 203.12, "panic_low": 125, "panic_high": 142, "entry_low": 158, "entry_high": 172, "mid": 176.74, "sell_low": 215, "sell_high": 235};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  function fmtLivePrice(tk, val) {
+    if (/^\d{4,6}[A-Za-z]?$/.test(tk)) {
+      return 'NT$' + (Number.isInteger(val) ? val.toLocaleString('en-US') : val.toLocaleString('en-US', { maximumFractionDigits: 2 }));
+    }
+    return '$' + val.toFixed(2);
+  }
+
+  const LIVE_QUOTE_API = 'https://stock-quotes.yomin701.workers.dev/';
+
+  function applyStockQuote(info, isLive) {
+    if (!info || typeof info.price !== 'number') return;
+    const p = info.price;
+    const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+    // Update Top KPI Price Card
+    const kpiCard = document.getElementById('kpiLivePriceCard');
+    if (kpiCard) {
+      const kpiLabel = document.getElementById('kpiLivePriceLabel');
+      const kpiVal = document.getElementById('kpiLivePriceVal');
+      const kpiSub = document.getElementById('kpiLivePriceSub');
+      const sess = info.session ? `${info.session}報價` : '即時報價';
+      const timeTag = isLive ? `${sess} ${info.tw_time || info.date}` : `${info.date} 收盤`;
+      if (kpiLabel) kpiLabel.textContent = `最新股價（${timeTag}）`;
+      if (kpiVal) kpiVal.textContent = fmtLivePrice(TICKER, p);
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        kpiCard.className = 'kpi-card tone-' + z.tone;
+      }
+      if (kpiSub) {
+        const parts = [];
+        if (chg !== null) {
+          parts.push(`當日 ${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`);
+        }
+        if (VAL_META && typeof VAL_META.mid === 'number' && VAL_META.mid > 0) {
+          const diffPct = (p - VAL_META.mid) / VAL_META.mid * 100;
+          if (Math.abs(diffPct) < 0.05) {
+            parts.push('貼近合理中樞');
+          } else {
+            parts.push(`比中樞${diffPct >= 0 ? '高' : '低'} ${Math.abs(diffPct).toFixed(1)}%`);
+          }
+        }
+        if (VAL_META && typeof VAL_META.current === 'number') {
+          parts.push(`報告基準 ${fmtLivePrice(TICKER, VAL_META.current)}`);
+        }
+        if (parts.length) kpiSub.textContent = parts.join('｜');
+      }
+    }
+
+    // Update Valuation Ruler
+    if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+      const lowB = VAL_META.cheap * 0.82;
+      const highB = VAL_META.hot * 1.18;
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const pin = document.getElementById('valCurPin');
+      const pinTag = document.getElementById('valCurPinTag');
+      const priceEl = document.getElementById('valCurPrice');
+      const dateNote = document.getElementById('valDateNote');
+      const chgEl = document.getElementById('valChgBadge');
+      if (pin) pin.style.left = pct.toFixed(1) + '%';
+      if (pinTag) pinTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+      if (priceEl) priceEl.textContent = fmtLivePrice(TICKER, p);
+      if (dateNote) {
+        const sess = info.session ? `${info.session}報價` : '即時報價';
+        const tag = isLive ? `${sess} ${info.tw_time || info.date}` : `最新收盤 ${info.date}`;
+        dateNote.textContent = `${tag}｜報告基準 ${fmtLivePrice(TICKER, VAL_META.current)}`;
+      }
+      if (chgEl && chg !== null) {
+        chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+        chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+      }
+      const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+      ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = z.label;
+          el.className = 'badge tone-' + z.tone;
+        }
+      });
+    }
+
+    // Update Stress Test Ruler
+    if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+      const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+      const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const stPin = document.getElementById('stCurPin');
+      const stTag = document.getElementById('stCurPinTag');
+      if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+      if (stTag) stTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+    }
+  }
+
+  async function syncLivePrice(force = false) {
+    const btn = document.getElementById('refreshPriceBtn');
+    if (btn && force) {
+      btn.disabled = true;
+      btn.textContent = '⏳ 更新中…';
+    }
+    if (!force) {
+      try {
+        const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          applyStockQuote(data.prices && data.prices[TICKER], false);
+        }
+      } catch (e) {}
+    }
+    if (LIVE_QUOTE_API) {
+      try {
+        const url = `${LIVE_QUOTE_API}?tickers=${encodeURIComponent(TICKER)}${force ? '&nocache=1' : ''}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const info = data.prices && data.prices[TICKER];
+          if (info) applyStockQuote(info, true);
+        }
+      } catch (e) {}
+    }
+    if (btn && force) {
+      btn.disabled = false;
+      btn.textContent = '🔄 即時報價';
+    }
+  }
+
+  async function syncStockTechSignal() {
+    const panel = document.getElementById('techSignalPanel');
+    if (!panel) return;
+    try {
+      const res = await fetch('../data/signals.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const s = data.signals && data.signals[TICKER];
+      if (!s) return;
+      const dot = s.signal === 'BUY' ? '🟢' : (s.signal === 'REBOUND' ? '🔵' : (s.signal === 'SELL' ? '🔴' : '🟡'));
+      const tvUrl = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s.tv_symbol || TICKER)}`;
+      const chgColor = s.change_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const r3Color = s.ret_3m_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const chaseHtml = s.chase_warning && s.chase_text ? `<div class="tech-chase-warn">${s.chase_text}</div>` : '';
+      panel.className = `panel-card tech-panel sig-${s.signal}`;
+      panel.innerHTML = `
+        <div class="section-label accent">TECHNICAL SIGNAL｜日 K 線技術訊號（均線・RSI・MACD・移動停損）</div>
+        <div class="tech-head">
+          <div class="tech-head-left">
+            <span class="tech-sig-badge sig-${s.signal}">${dot} ${s.signal_label}</span>
+            <span class="tech-chg-chip dir-${s.change_dir}">${s.change_text}</span>
+          </div>
+          <div class="tech-head-right">
+            <button type="button" class="tech-tv-btn tech-chart-btn" id="toggleTvChartBtn" onclick="toggleTvChart()">📊 展開互動 K 線圖</button>
+            <a class="tech-tv-btn" href="${tvUrl}" target="_blank" rel="noopener">📈 TradingView ↗</a>
+          </div>
+        </div>
+        ${chaseHtml}
+        <div class="tech-metrics">
+          <div class="tech-m">
+            <div class="tech-m-k">收盤價（${s.date}）</div>
+            <div class="tech-m-v mono">${fmtLivePrice(TICKER, s.close)}</div>
+            <div class="tech-m-sub mono" style="color:${chgColor}">當日 ${s.change_pct >= 0 ? '+' : ''}${s.change_pct.toFixed(2)}%</div>
+          </div>
+          <div class="tech-m">
+            <div class="tech-m-k">移動停損價</div>
+            <div class="tech-m-v mono">${fmtLivePrice(TICKER, s.stop_price)}</div>
+            <div class="tech-m-sub mono" style="color:var(--red)">距現價 ${s.stop_pct.toFixed(1)}%</div>
+          </div>
+          <div class="tech-m">
+            <div class="tech-m-k">近 3 個月漲跌幅</div>
+            <div class="tech-m-v mono" style="color:${r3Color}">${s.ret_3m_pct >= 0 ? '+' : ''}${s.ret_3m_pct.toFixed(1)}%</div>
+            <div class="tech-m-sub mono">20MA ${s.ma20 ? fmtLivePrice(TICKER, s.ma20) : '—'}</div>
+          </div>
+        </div>
+        <div class="tech-ind-row">
+          <span class="tech-ind tone-${s.ma_tone}">均線：${s.ma_label}</span>
+          <span class="tech-ind tone-${s.rsi_tone} mono">RSI(14)：${s.rsi_label}</span>
+          <span class="tech-ind tone-${s.macd_tone}">MACD：${s.macd_label}</span>
+          ${s.vol_label ? `<span class="tech-ind tone-${s.vol_tone || 'muted'} mono">量能：${s.vol_label}</span>` : ''}
+        </div>
+        <div class="tech-summary">${s.summary}</div>
+        <div class="tv-chart-wrap" id="tvChartWrap" style="display:none" data-symbol="${s.tv_symbol || TICKER}">
+          <div class="tv-chart-box" id="tvChartBox"></div>
+        </div>
+        <div class="tech-meta">規則參考：${data.rule_note || ''}｜更新：${data.updated_at || ''}</div>
+      `;
+      panel.style.display = '';
+      if (window.innerWidth >= 700) {
+        toggleTvChart();
+      }
+    } catch (e) {}
+  }
+
+  let tvChartLoadedTheme = null;
+  function mountTvWidget(symbol, theme) {
+    const box = document.getElementById('tvChartBox');
+    if (!box) return;
+    box.innerHTML = '';
+    const container = document.createElement('div');
+    container.className = 'tradingview-widget-container';
+    container.style.cssText = 'height:100%;width:100%';
+    const inner = document.createElement('div');
+    inner.className = 'tradingview-widget-container__widget';
+    inner.style.cssText = 'height:calc(100% - 32px);width:100%';
+    container.appendChild(inner);
+    const script = document.createElement('script');
+    script.type = 'text/javascript';
+    script.async = true;
+    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+    script.textContent = JSON.stringify({
+      autosize: true,
+      symbol: symbol,
+      interval: 'D',
+      timezone: 'Asia/Taipei',
+      theme: theme,
+      style: '1',
+      locale: 'zh_TW',
+      allow_symbol_change: false,
+      calendar: false,
+      studies: ['STD;Bollinger_Bands', 'STD;RSI', 'STD;MACD'],
+      support_host: 'https://www.tradingview.com'
+    });
+    container.appendChild(script);
+    box.appendChild(container);
+    tvChartLoadedTheme = theme;
+  }
+
+  function toggleTvChart() {
+    const wrap = document.getElementById('tvChartWrap');
+    const btn = document.getElementById('toggleTvChartBtn');
+    if (!wrap || !btn) return;
+    const isHidden = wrap.style.display === 'none';
+    if (isHidden) {
+      wrap.style.display = '';
+      btn.classList.add('active');
+      btn.textContent = '🔼 收合 K 線圖';
+      const curTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      if (tvChartLoadedTheme !== curTheme) {
+        mountTvWidget(wrap.dataset.symbol || TICKER, curTheme);
+      }
+    } else {
+      wrap.style.display = 'none';
+      btn.classList.remove('active');
+      btn.textContent = '📊 展開互動 K 線圖';
+    }
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+    const wrap = document.getElementById('tvChartWrap');
+    if (wrap && wrap.style.display !== 'none' && tvChartLoadedTheme !== next) {
+      mountTvWidget(wrap.dataset.symbol || TICKER, next);
+    }
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const FONT_STORAGE_KEY = 'stock_reader_font_idx';
+  const fontSizes = ['16px', '18.5px', '21px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function applyFont(idx) {
+    fontIdx = ((idx % fontSizes.length) + fontSizes.length) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    const btn = document.getElementById('fontBtn');
+    if (btn) btn.textContent = fontLabels[fontIdx];
+  }
+  function cycleFont() {
+    applyFont(fontIdx + 1);
+    try { localStorage.setItem(FONT_STORAGE_KEY, String(fontIdx)); } catch (e) {}
+  }
+  (function initFont() {
+    try {
+      const saved = parseInt(localStorage.getItem(FONT_STORAGE_KEY) || '0', 10);
+      if (!isNaN(saved) && saved >= 0 && saved < fontSizes.length) applyFont(saved);
+    } catch (e) {}
+  })();
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+  syncStockTechSignal();
+  if (location.hash === '#radar' && document.getElementById('panel-radar')) {
+    switchTab('radar');
+  }
+
+  const RADAR_BASE = 'https://raw.githubusercontent.com/alex4236701/sec-radar/main';
+  let stockRadarItems = [];
+  let stockRadarFilter = 'ALL';
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function fmtRadarSummary(s) {
+    return escHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  }
+  function dirClass(d) {
+    if (d === '利多') return 'dir-bull';
+    if (d === '利空') return 'dir-bear';
+    if (d === '中性') return 'dir-neu';
+    return 'dir-watch';
+  }
+  function setRadarFilter(f, btn) {
+    stockRadarFilter = f;
+    const bar = btn && btn.parentElement;
+    if (bar) bar.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderStockRadar();
+  }
+  function renderStockRadar() {
+    const listEl = document.getElementById('stockRadarList');
+    const metaEl = document.getElementById('stockRadarMeta');
+    if (!listEl) return;
+    const filtered = stockRadarItems.filter(it => {
+      if (stockRadarFilter === 'news') return it.kind === 'news';
+      if (stockRadarFilter === 'sec_alert') return it.kind === 'sec' && it.tier !== 'digest';
+      if (stockRadarFilter === 'sec_digest') return it.kind === 'sec' && it.tier === 'digest';
+      return true;
+    });
+    if (metaEl) {
+      metaEl.textContent = `共 ${stockRadarItems.length} 則近期動態（目前顯示 ${filtered.length} 則）`;
+    }
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="panel-card" style="color:var(--text-muted)">近 30 天內沒有符合條件的新聞或 SEC 申報紀錄。</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map(it => {
+      const kindLabel = it.kind === 'news' ? '📰 新聞' : (it.tier === 'digest' ? '📋 SEC 例行' : '📄 SEC 重要');
+      const kindCls = it.kind === 'news' ? 'kind-news' : 'kind-sec';
+      const enHtml = (it.title_en && it.title_en !== it.title_zh) ? `<div class="radar-en">${escHtml(it.title_en)}</div>` : '';
+      const sumHtml = it.summary ? `<div class="radar-summary">${fmtRadarSummary(it.summary)}</div>` : '';
+      const linkHtml = it.url ? `<a class="radar-link" href="${escHtml(it.url)}" target="_blank" rel="noopener">查看原文 ↗</a>` : '<span></span>';
+      return `<article class="radar-card ${it.tier === 'digest' ? 'is-digest' : ''}">
+        <div class="radar-top">
+          <span class="r-chip ${kindCls}">${kindLabel}</span>
+          <span class="r-chip ${dirClass(it.direction)}">${escHtml(it.direction || '留意')}</span>
+          <span class="r-tag">${escHtml(it.tag || '')}</span>
+          <span class="r-time">${escHtml(it.time || '')}</span>
+        </div>
+        <div class="radar-title">${escHtml(it.title_zh || it.title_en || '（無標題）')}</div>
+        ${enHtml}${sumHtml}
+        <div class="radar-foot">
+          <span>來源：${escHtml(it.source_name || (it.kind === 'sec' ? 'SEC EDGAR' : 'News Radar'))}</span>
+          ${linkHtml}
+        </div>
+      </article>`;
+    }).join('');
+  }
+  async function fetchRadarFeeds(force = false) {
+    const cacheKey = 'secRadarFeedCacheV1';
+    if (!force) {
+      try {
+        const raw = sessionStorage.getItem(cacheKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Date.now() - parsed.ts < 5 * 60 * 1000 && Array.isArray(parsed.items)) return parsed;
+        }
+      } catch (e) {}
+    }
+    const qs = '?t=' + Date.now();
+    const [rNews, rSec] = await Promise.all([
+      fetch(`${RADAR_BASE}/web_feed_news.json${qs}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })),
+      fetch(`${RADAR_BASE}/web_feed_sec.json${qs}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] }))
+    ]);
+    const merged = [...(rNews.items || []), ...(rSec.items || [])];
+    merged.sort((a, b) => String(b.ts || b.time || '').localeCompare(String(a.ts || a.time || '')));
+    const pack = { ts: Date.now(), items: merged, newsUpd: rNews.updated_at || '', secUpd: rSec.updated_at || '' };
+    try { sessionStorage.setItem(cacheKey, JSON.stringify(pack)); } catch (e) {}
+    return pack;
+  }
+  async function loadStockRadar(force = false) {
+    const btn = document.getElementById('radarRefreshBtn');
+    const tabBtn = document.getElementById('radarTabBtn');
+    if (!tabBtn) return;
+    if (btn && force) { btn.disabled = true; btn.textContent = '⏳ 更新中…'; }
+    try {
+      const pack = await fetchRadarFeeds(force);
+      stockRadarItems = pack.items.filter(x => String(x.ticker || '').toUpperCase() === TICKER);
+      const alertCnt = stockRadarItems.filter(x => x.tier !== 'digest').length;
+      tabBtn.textContent = stockRadarItems.length ? `📡 雷達動態 (${alertCnt || stockRadarItems.length})` : '📡 雷達動態';
+      renderStockRadar();
+    } catch (e) {
+      const metaEl = document.getElementById('stockRadarMeta');
+      if (metaEl) metaEl.textContent = '雷達資料暫時無法連線，請稍後重試。';
+    } finally {
+      if (btn && force) { btn.disabled = false; btn.textContent = '🔄 更新雷達'; }
+    }
+  }
+  loadStockRadar(false);
+</script>
+<script>
+  window.__REPORT_CTX__ = {"ticker": "DDOG", "companyName": "Datadog, Inc.", "subtitle": "雲端系統監控與可觀測性平台龍頭（一站買齊 20 多種工具的 AI 基礎設施受惠股）", "reportDate": "2026-12-20"};
+</script>
+<script src="../assets/reader-tools.js?v=14"></script>
+</body>
+</html>
