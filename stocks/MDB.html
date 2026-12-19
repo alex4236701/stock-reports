@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>MDB 投資研究閱讀儀表板｜MongoDB Inc.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 0.8125rem; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 1.625rem; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 1.875rem; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.84rem; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 0.75rem; color: var(--text-muted); }
+  .sc-price { font-size: 1.125rem; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 0.78rem; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 1.0625rem; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 1.3125rem; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 0.75rem; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 0.8125rem; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 0.91rem; }
+  .crash-diff { font-size: 0.75rem; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 0.8125rem; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 1.03rem; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 0.94rem; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 0.78rem; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 0.84rem; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 0.8125rem; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 0.69rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 0.97rem; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 0.91rem; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 0.8125rem; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 1.5rem; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 0.78rem; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 1.19rem; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 1rem; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { font-size: 1rem; margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; font-size: 1rem; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 0.94rem; }
+  .tk-icon { color: var(--accent); font-size: 0.75rem; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 0.91rem; margin-bottom: 6px; }
+  .comp-body { font-size: 0.875rem; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 1.125rem; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 0.75rem; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; font-size: 1rem; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 0.75rem; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .radar-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+  .radar-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px; }
+  .radar-list { display: flex; flex-direction: column; gap: 12px; }
+  .radar-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .radar-card.is-digest { opacity: 0.88; border-style: dashed; }
+  .radar-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 0.75rem; }
+  .r-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.72rem; }
+  .r-chip.kind-news { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
+  .r-chip.kind-sec { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+  .r-chip.dir-bull { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .r-chip.dir-bear { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.3); }
+  .r-chip.dir-watch { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .r-chip.dir-neu { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .r-tag { color: var(--text-muted); font-size: 0.75rem; }
+  .r-time { margin-left: auto; color: var(--text-muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  .radar-title { font-size: 1rem; font-weight: 700; color: var(--text-bright); line-height: 1.45; margin-bottom: 4px; }
+  .radar-en { font-size: 0.78rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 8px; }
+  .radar-summary { font-size: 0.875rem; color: var(--text); line-height: 1.7; background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px 13px; margin-top: 8px; white-space: pre-wrap; }
+  .radar-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 0.75rem; color: var(--text-muted); }
+  .radar-link { color: var(--accent); text-decoration: none; font-weight: 700; }
+  .radar-link:hover { text-decoration: underline; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 0.84rem; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 0.8125rem; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; font-size: 1rem; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 0.84rem; color: var(--text-muted); }
+
+  .tech-panel { border-left: 4px solid var(--accent); }
+  .tech-panel.sig-BUY { border-left-color: var(--green); }
+  .tech-panel.sig-REBOUND { border-left-color: var(--accent); }
+  .tech-panel.sig-WAIT { border-left-color: var(--amber); }
+  .tech-panel.sig-SELL { border-left-color: var(--red); }
+  .tech-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tech-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tech-sig-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 800; }
+  .tech-sig-badge.sig-BUY { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .tech-sig-badge.sig-REBOUND { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .tech-sig-badge.sig-WAIT { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .tech-sig-badge.sig-SELL { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .tech-chase-warn { font-size: 0.82rem; font-weight: 700; color: var(--amber); background: var(--amber-bg); border: 1px solid rgba(245,158,11,0.38); border-radius: 8px; padding: 7px 12px; margin-bottom: 10px; }
+  .tech-chg-chip { font-size: 0.82rem; font-weight: 700; padding: 3px 10px; border-radius: 8px; background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border); }
+  .tech-chg-chip.dir-UP { background: var(--green-bg); color: var(--green); border-color: rgba(16,185,129,0.35); }
+  .tech-chg-chip.dir-DOWN { background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.35); }
+  .tech-tv-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 700; color: var(--accent); text-decoration: none; padding: 5px 11px; border-radius: 8px; background: var(--accent-bg); border: 1px solid rgba(56,189,248,0.32); cursor: pointer; font-family: inherit; }
+  .tech-tv-btn:hover { filter: brightness(1.1); }
+  .tech-head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tech-chart-btn { background: var(--card-2); color: var(--text-bright); border-color: var(--border-strong); }
+  .tech-chart-btn.active { background: var(--accent-bg); color: var(--accent); border-color: rgba(56,189,248,0.45); }
+  .tv-chart-wrap { margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card-2); }
+  .tv-chart-box { width: 100%; height: 460px; }
+  @media (max-width: 700px) { .tv-chart-box { height: 380px; } }
+  .tech-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .tech-m { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; }
+  .tech-m-k { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+  .tech-m-v { font-size: 1.08rem; font-weight: 800; color: var(--text-bright); margin-top: 2px; }
+  .tech-m-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+  .tech-ind-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .tech-ind { font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
+  .tech-ind.tone-green { color: var(--green); background: var(--green-bg); border-color: rgba(16,185,129,0.3); }
+  .tech-ind.tone-red { color: var(--red); background: var(--red-bg); border-color: rgba(244,63,94,0.3); }
+  .tech-ind.tone-amber { color: var(--amber); background: var(--amber-bg); border-color: rgba(245,158,11,0.3); }
+  .tech-ind.tone-blue { color: var(--accent); background: var(--accent-bg); border-color: rgba(56,189,248,0.3); }
+  .tech-summary { font-size: 0.88rem; color: var(--text); background: var(--card-2); border-radius: 8px; padding: 9px 13px; border: 1px solid var(--border); }
+  .tech-meta { font-size: 0.74rem; color: var(--text-muted); margin-top: 8px; }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+<link rel="stylesheet" href="../assets/reader-tools.css?v=14" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="2454.html" >2454 — 聯發科 (MediaTek)</option><option value="AAPL.html" >AAPL — Apple Inc.</option><option value="AEHR.html" >AEHR — Aehr Test Systems</option><option value="AKAM.html" >AKAM — Akamai Technologies, Inc.</option><option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMD.html" >AMD — Advanced Micro Devices, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="AMZN.html" >AMZN — Amazon.com, Inc.</option><option value="APP.html" >APP — AppLovin Corporation</option><option value="ARM.html" >ARM — Arm Holdings plc</option><option value="ASX.html" >ASX — ASE Technology Holding Co., Ltd.</option><option value="AVGO.html" >AVGO — Broadcom Inc.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="CIEN.html" >CIEN — Ciena Corporation</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="COST.html" >COST — Costco Wholesale Corporation</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="CSCO.html" >CSCO — Cisco Systems, Inc.</option><option value="DDOG.html" >DDOG — Datadog, Inc.</option><option value="ELMT.html" >ELMT — The Elmet Group</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="FFIV.html" >FFIV — F5, Inc.</option><option value="FROG.html" >FROG — JFrog Ltd.</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="GOOG.html" >GOOG — Alphabet Inc.</option><option value="IFNNY.html" >IFNNY — Infineon Technologies AG</option><option value="IOT.html" >IOT — Samsara Inc.</option><option value="KEYS.html" >KEYS — Keysight Technologies, Inc.</option><option value="KLAC.html" >KLAC — KLA Corporation</option><option value="LITE.html" >LITE — Lumentum Holdings Inc.</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MDB.html" selected>MDB — MongoDB Inc.</option><option value="MRVL.html" >MRVL — Marvell Technology, Inc.</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="MTSI.html" >MTSI — MACOM Technology Solutions</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="ONTO.html" >ONTO — Onto Innovation Inc.</option><option value="OUST.html" >OUST — Ouster, Inc.</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="RBRK.html" >RBRK — Rubrik, Inc.</option><option value="RKLB.html" >RKLB — Rocket Lab Corporation</option><option value="RSKD.html" >RSKD — Riskified Ltd.</option><option value="SAIL.html" >SAIL — SailPoint, Inc.</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SMTC.html" >SMTC — Semtech Corporation</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" >SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TSM.html" >TSM — Taiwan Semiconductor Manufacturing Company Limited</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="VSH.html" >VSH — Vishay Intertechnology, Inc.</option><option value="WMT.html" >WMT — Walmart Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">MDB</span>
+        <span class="co-name">MongoDB Inc.</span>
+        <span class="badge tone-blue" id="hdrZoneBadge">合理偏便宜</span>
+        <span class="co-sub">雲端文件型資料庫龍頭，Atlas 代管服務為主力引擎｜2026-12-20（第 1–4 階段 ＋ 反方壓測）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" onclick="syncLivePrice(true)" id="refreshPriceBtn">🔄 即時報價</button>
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openNotes()" id="notesTopBtn" title="開啟螢光筆與閱讀筆記">📝 筆記 (<span id="notesTopCount">0</span>)</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openSettings()" id="rtSettingsTopBtn" title="設定 Claude API 與平板同步">⚙️ AI/同步</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (4)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (5)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button><button class="tab-btn" id="radarTabBtn" data-tab="radar" onclick="switchTab('radar')">📡 雷達動態</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-blue" id="kpiLivePriceCard">
+          <div class="kpi-label" id="kpiLivePriceLabel">基準股價（12/18 收盤）</div>
+          <div class="kpi-val" id="kpiLivePriceVal">$270.38</div>
+          <div class="kpi-sub" id="kpiLivePriceSub">比 52 週高點 $473.10 低 42.85%｜比中樞低 10.83%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（FY27 Q3）</div>
+          <div class="kpi-val">$7.82 億</div>
+          <div class="kpi-sub">年增 24.41%｜Atlas $6.05 億（+28.70%，占 77.45%）</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">帳面營業利益率（FY27 Q3）</div>
+          <div class="kpi-val">4.37%</div>
+          <div class="kpi-sub">扣前執行長股票退回剩 1.77%｜調整後 20.6%</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">淨增客戶（FY27 Q3）</div>
+          <div class="kpi-val">1,300 家</div>
+          <div class="kpi-sub">上季 2,900 家｜10 萬美元大客 3,080 家，淨擴張率 121%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">現金與借款（調整後）</div>
+          <div class="kpi-val">$21.80 億</div>
+          <div class="kpi-sub">零銀行借款與公司債｜已扣 Firebolt 淨現金 $1.64 億</div>
+        </div>
+        
+        <div class="kpi-card tone-blue">
+          <div class="kpi-label">未來 12 月 EV/營收</div>
+          <div class="kpi-val">5.65 倍</div>
+          <div class="kpi-sub">分母 $34.71 億（+18.20%）｜3 年正常中位數 8.49 倍</div>
+        </div>
+        </div>
+      <section class="panel-card tech-panel" id="techSignalPanel" style="display:none"></section>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$270.38</span>
+            <span class="badge tone-amber" id="valZoneBadge">合理偏便宜</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $270.38</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $261.76</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$303.23</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $344.70</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:29.0%">
+          <div class="pin-tag" id="valCurPinTag">現價 $270.38</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:24.5%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:43.2%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:32.3%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:24.5%">$261.76</div>
+        <div class="ruler-tick mid-tick" style="left:46.1%">▲ 中樞 $303.23</div>
+        <div class="ruler-tick" style="left:67.7%">$344.70</div>
+      </div>
+      <div class='val-note'>中樞取剔除 2022、2024 熱潮年的 3 年中位數 8.49 倍，再按成長比例（18.20% ÷ 24.10%）打折至 6.41 倍；分析師目標中位 $400（7.16x）</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (4.75x)</div>
+              <div class="sc-price">$231.25</div>
+              <div class="sc-diff">-14.5%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (6.41x)</div>
+              <div class="sc-price">$303.23</div>
+              <div class="sc-diff">+12.2%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (8.99x)</div>
+              <div class="sc-price">$455.05</div>
+              <div class="sc-diff">+68.3%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">華爾街目標中位</div>
+              <div class="sc-price">$400.00</div>
+              <div class="sc-diff">+47.9%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（現價不追；等回落至 $242–$260 再分批小試 1/4–1/3 倉）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-18 收盤 $270.38｜已自 52 週高點 $473.10 回檔 42.85%（財報前 $336.00 回檔 19.53%）</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$190–212</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$242–260</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$285.41</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$329–350+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:50.6%">
+          <div class="pin-tag" id="stCurPinTag">現價 $270.38</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:11.2%"></div>
+          <div class="r-zone r-panic" style="width:10.8%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:14.7%"></div>
+          <div class="r-zone r-cheap" style="width:8.8%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:33.9%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:20.6%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:16.6%">$190–212</div>
+        <div class="ruler-tick green-tick" style="left:41.1%">$242–260</div>
+        <div class="ruler-tick mid-tick" style="left:58.0%">▲ 中樞 $285.41</div>
+        <div class="ruler-tick red-tick" style="left:79.4%">$329+</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$190 – $212</div>
+          <div class="az-sub">3.79–4.30x｜標準循環修正撿屍備案（較高點跌 55%~60%）</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$242 – $260</div>
+          <div class="az-sub">5.00–5.41x｜分 2 筆試單 1/4~1/3 倉，逼近便宜線下方</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$285.41</div>
+          <div class="az-sub">6.00x｜反映高 SBC、代理執行長與獲客入口變動（-6.4% 折價）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$329 – $350</div>
+          <div class="az-sub">7.01–7.50x｜對齊原過熱線 $344.70 附近（+21.7%~+29.4%）</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$234.54</strong>
+          <span class="crash-diff">現價 -13.3%（52 週高點 -50.4%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$203.82</strong>
+          <span class="crash-diff">現價 -24.6%（52 週高點 -56.9%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$162.02</strong>
+          <span class="crash-diff">現價 -40.1%（52 週高點 -65.8%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>前三季砸 <span class='num'>$4.97 億</span>現金（回購 <span class='num'>$3.25 億</span>均價 <span class='num'>$327.15</span>＋員工代扣稅 <span class='num'>$1.72 億</span>），吃掉自由現金流 <span class='num'>98.6%</span>，期末流通股仍比年初淨增 <span class='num'>14.4 萬股</span>；Q4 SBC 估衝至 <span class='num'>$1.755 億</span>。</li><li>兩年連砸逾 <span class='num'>$3.2 億</span>併購 Voyage AI 與 Firebolt，目前營收貢獻皆極小（Firebolt 年營收僅低個位數百萬），外加表外 <span class='num'>$8.98 億</span>不可取消雲端保底承諾。</li><li>前三季帳面淨利 <span class='num'>45%</span> 靠前執行長股票退回與未上市投資帳面漲價兩根拐杖；第三季新增訂閱邊際毛利率僅 <span class='num'>71.46%</span>，較去年同期整體下滑 <span class='num'>4.41 個百分點</span>。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>雲端版 Atlas 連續六季年增約 <span class='num'>29%</span>，FY27 Q3 達 <span class='num'>$6.05 億</span>（<span class='num'>+28.70%</span>），占總營收 <span class='num'>77.45%</span>；AI 原生公司年增 <span class='num'>165%</span>（投資人日揭露占 Atlas <span class='num'>3%</span>～<span class='num'>5%</span>）。</li><li>大客戶基本盤穩固：年付 <span class='num'>10 萬美元</span>以上客戶達 3,080 家（<span class='num'>+14.3%</span>），老客戶淨擴張率維持 <span class='num'>121%</span>，12 個月內認列的已簽約訂單（cRPO）達 <span class='num'>$8.314 億</span>（年增 <span class='num'>52%</span>）。</li><li>財務體質乾淨：零銀行借款與公司債，扣完 Firebolt 併購與 11 月估計回購後帳上仍有 <span class='num'>$21.80 億</span>現金與短期投資，前三季自由現金流 <span class='num'>$5.04 億</span>。</li><li>股價已大幅反應保守預期：現價 <span class='num'>5.65 倍</span>企業價值營收比低於過去五個年底，且僅要求未來一年營收比近四季成長 <span class='num'>4.16%</span> 即符合中樞價值。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>新客戶入口驟降：FY27 Q3 淨增客戶從上季 2,900 家腰斬至 1,300 家，公司承認開發者改問 AI 找工具的變化需要好幾季（估 2028 財年）才有望回升。</li><li>成長預告放慢且競爭加劇：FY27 Q4 營收財測僅年增 <span class='num'>17%</span>～<span class='num'>18%</span>（超標幅度為八季最小），面臨微軟 Azure DocumentDB（宣稱便宜至少 <span class='num'>40%</span>）與免費開源 Postgres 雙重夾擊。</li><li>股票報酬（SBC）沉重：近四季占營收 <span class='num'>18.69%</span>，前三季花 <span class='num'>$4.97 億</span>現金買回股票與代繳員工稅（占自由現金流 <span class='num'>97.68%</span>），期末流通股仍比年初略增 <span class='num'>0.18%</span>；Q4 SBC 估跳升至 <span class='num'>$1.755 億</span>。</li><li>領導層空窗與法律風險：前執行長上任不到一年閃辭，老執行長 Dev Ittycheria 兼任紅杉資本合夥人回鍋代理；同時背負 Baxter 證券集體訴訟與四起股東衍生訴訟。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2027-01-27（估）</div><div class="tl-event">微軟 FY27 Q2 財報與法說會（觀察 Azure DocumentDB 是否搶客與 Postgres 成長）</div></div><div class="tl-item"><div class="tl-date">2027-03-01（估）</div><div class="tl-event">MongoDB FY27 Q4 財報與 FY28 首次財測（看營收財測是否落 $33.00 億～$36.50 億、淨增客戶能否回 2,000 家）</div></div><div class="tl-item"><div class="tl-date">2027-03-10（估）</div><div class="tl-event">甲骨文 FY27 Q3 財報（追蹤雲端資料庫與多雲資料庫年增是否追上 Atlas）</div></div><div class="tl-item"><div class="tl-date">2027-03 中旬</div><div class="tl-event">MongoDB FY27 10-K 年報（檢視毛利率、股票報酬、雲端保底承諾與 Baxter 訴訟進展）</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>MongoDB 的生意本身還健康，但市場已經不相信它能一直快速成長：</strong>股價從 2026 年 9 月 25 日到 12 月 4 日跌了 <span class='num'>36.63%</span>。好的一件：雲端版 Atlas 在 2026 年 8 到 10 月營收年增 <span class='num'>28.70%</span>，公司零借款。壞的兩件：執行長做不到一年就去了 Meta，現在是代理執行長；同一季新增客戶從上一季的 2,900 家掉到 1,300 家。新客戶變少加上便宜的替代品，第四階段不該給太高的倍數。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>MongoDB（MDB）跟微軟（MSFT，雲端搶 Atlas 客人）和甲骨文（ORCL，守大企業老資料庫）比：對微軟 0 勝 2 平 4 輸，只有產品和留住客戶打平；對甲骨文 2 勝 3 平 1 輸，主要輸在賺錢能力。好的一件：MongoDB 零借款，甲骨文借了 <span class='num'>1,253.37 億美元</span>蓋機房。壞的兩件：微軟說它的相容版比 Atlas（MongoDB 雲端版）至少便宜 <span class='num'>40%</span>；MongoDB 帳面營業利益率 <span class='num'>4.37%</span>，微軟 <span class='num'>49.76%</span>。被房東低價搶客又沒規模，算合理價時的股價倍數（股價除以每股獲利這類比值）不該給高。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>MongoDB（MDB）這季比公司和分析師預期都好，股價卻跌兩成，因為市場改看成長變慢。好的：雲端版 Atlas 營收年增 <span class='num'>28.70%</span>，全年財測今年第三次調高。壞的：下一季營收預估只年增 <span class='num'>17%</span> 到 <span class='num'>18%</span>；新增客戶從 2,900 家掉到 1,300 家；帳上獲利靠一筆費用沖回墊高。算合理價時不該估太貴，但也不必當成長只剩 <span class='num'>17%</span>。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>MongoDB（MDB，賣資料庫軟體）12 月 18 日收 <span class='num'>270.38 美元</span>，落在合理偏便宜。三區：便宜是低於 <span class='num'>261.76 美元</span>，合理是 261.76 到不到 <span class='num'>344.70 美元</span>（中樞 <span class='num'>303.23 美元</span>），過熱是 <span class='num'>344.70 美元</span>以上。前提：用公司價值除以營收的倍數，取過去五個財年底（1 月底）去掉兩個熱潮年的中位數，再照成長變慢打折。壓低價格的：下一季營收只預估年增 <span class='num'>17%</span> 到 <span class='num'>18%</span>、每季淨增客戶變少、發給員工的股票多。撐住價格的：零借款、雲端版 Atlas（替客戶在雲端架好、管好的資料庫）年增約 <span class='num'>29%</span>。這是粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">另外查的兩件</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>MDB 快速看懂　第1階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：MDB_快速看懂_第1階段_2026-12-06.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-06，股價用 2026-12-04 收盤）</li><li>財年對照：MongoDB 財年從 2 月到隔年 1 月（2027 財年＝2026 年 2 月到 2027 年 1 月），這次用的最新一季是 2026 年 8 到 10 月。</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>MongoDB 的生意本身還健康，但市場已經不相信它能一直快速成長：</strong>股價從 2026 年 9 月 25 日到 12 月 4 日跌了 <span class='num'>36.63%</span>。好的一件：雲端版 Atlas 在 2026 年 8 到 10 月營收年增 <span class='num'>28.70%</span>，公司零借款。壞的兩件：執行長做不到一年就去了 Meta，現在是代理執行長；同一季新增客戶從上一季的 2,900 家掉到 1,300 家。新客戶變少加上便宜的替代品，第四階段不該給太高的倍數。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>MongoDB Inc.（代號 MDB，在那斯達克上市）賣的是資料庫軟體。資料庫是存放和查詢資料的軟體，你在 App（手機或網頁上的應用程式）裡的會員資料、訂單、聊天紀錄都放在某個資料庫裡。傳統資料庫像要先把貨裁成固定尺寸格子的倉庫（關聯式資料庫，要先定好表格有哪些欄位）；MongoDB 讓貨照原樣一箱一箱放（文件型資料庫，每筆資料存成一份可以隨時加欄位的「文件」），寫程式的人改功能時不用先改整張表，所以快。</p>
+<p class='body-para'>2007 年 11 月，Dwight Merriman（現在還是董事）等三位創辦人創立 10gen，三人都是 DoubleClick（網路廣告公司，後來被 Google 買下）的老將。2009 年推出開源的 MongoDB（開源：程式碼公開，誰都能免費下載使用），2013 年 8 月公司改名 MongoDB。早年它被當成新創拿來快速寫 App 的免費工具，賺錢靠賣企業版授權和技術支援。</p>
+<p class='body-para'>真正的轉型是 2016 年 6 月推出 Atlas，也就是 MongoDB 自己在 AWS（亞馬遜的雲端）、Google 雲、微軟 Azure（微軟的雲端）上替客戶架好、管好的資料庫，照用量收錢。2017 年 10 月以每股 <span class='num'>24 美元</span>上市。2018 年 10 月改用 SSPL（一種授權條款，規定把 MongoDB 包成雲端服務出租的人，要公開整套服務的程式碼），擋住雲端大廠拿免費版直接出租。執行長 Dev Ittycheria 從 2014 年 9 月做到 2025 年 11 月，約 11 年，公司說他把年營收從約 <span class='num'>3,500 萬美元</span>做到超過 <span class='num'>23 億美元</span>。</p>
+<p class='body-para'>最近最大的轉折在 2026 年 9 月。2025 年 11 月 10 日才接任的執行長 CJ Desai，9 月 24 日通知公司要離職，9 月 28 日生效，去 Meta 當企業平台長；公司說不是因為意見不合。股價從 9 月 25 日收盤 <span class='num'>410.44 美元</span>跌到 9 月 28 日的 <span class='num'>334.68 美元</span>（中間隔週末，只隔一個交易日），跌 <span class='num'>18.46%</span>。老執行長 Ittycheria 回來當代理執行長，隔天 9 月 29 日的投資人日（公司向投資人說明策略和長期目標的大會）照樣調高三年目標，並加碼 <span class='num'>10 億美元</span>買回自家股票（細節見第 5 題「另外查的兩件」）。</p>
+<p class='body-para'><strong class='leadin'>接著 2026 年 12 月 1 日公布第三季（2026 年 8 到 10 月）：</strong>營收比公司自己的預測好，但新增客戶只有 1,300 家，上一季是 2,900 家，12 月 2 日股價又跌 <span class='num'>19.38%</span>（財報前後的逐日走勢留到第三階段）。</p>
+<p class='body-para'>查詢日 2026 年 12 月 6 日是週日、美股休市，所以用 12 月 4 日收盤 <span class='num'>260.09 美元</span>，比 9 月 25 日一共跌 <span class='num'>36.63%</span>。流通股 <span class='num'>8,050.9 萬股</span>（2026 年 11 月 27 日），市值約 <span class='num'>209.4 億美元</span>。</p>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>MongoDB 已經是一家「雲端用量公司」，Atlas 占近八成、成長也靠它；EA 忽高忽低多半是合約認列時點，不是生意變差。</div></div>
+<p class='lead-para'><strong class='leadin'>公司把營收拆成三塊：</strong>Atlas、EA 與其他訂閱、服務。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Atlas 雲端版是最大引擎：</strong>最新一季是 2027 財年第三季（2026 年 8 到 10 月），全公司營收 <span class='num'>7.82 億美元</span>，年增 <span class='num'>24.41%</span>。</li>
+<ul class='sub-list'>
+<li>Atlas（MongoDB 在三大雲上替客戶代管的資料庫）營收 <span class='num'>6.05 億</span>，占 <span class='num'>77.45%</span>。</li>
+<li>Atlas 年增 <span class='num'>28.70%</span>，比上一季多 <span class='num'>6.98%</span>。</li>
+<li><strong class='leadin'>Atlas 占全年營收：</strong>2024 財年（2023 年 2 月到 2024 年 1 月）<span class='num'>65.68%</span>，2026 財年（2025 年 2 月到 2026 年 1 月）<span class='num'>73.38%</span>。</li>
+</ul>
+</ul>
+<p class='body-para'>它照用量收錢，客戶用越多付越多；反過來，客戶少用，營收馬上少。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Atlas 裡長最快的是 AI 新創：</strong>AI 原生公司（一開始就以 AI 為核心產品的新創）在 2026 年 9 月投資人日時占 Atlas 營收 <span class='num'>3%</span> 到 <span class='num'>5%</span>，年增 <span class='num'>165%</span>。比例還小，但長得最快。</li>
+<li><strong class='leadin'>EA 自己裝的企業版是第二支柱：</strong>EA（Enterprise Advanced，企業裝在自家機房或自己雲端帳號裡，買授權加技術支援）連同其他訂閱，最新一季 <span class='num'>1.52 億美元</span>，占 <span class='num'>19.48%</span>，年增 <span class='num'>9.82%</span>。2026 財年這塊占 <span class='num'>23.46%</span>，年增 <span class='num'>7.32%</span>。例子：2026 年 8 到 10 月，一家美國大型零售商選 EA 當新收銀系統的後台，要裝進 600 多家店（法說會，公司沒點名是誰）。</li>
+<li><strong class='leadin'>EA 這季是唯一掉隊的一塊：</strong>EA 從上一季的 <span class='num'>1.81 億</span>掉到 <span class='num'>1.52 億</span>，季減 <span class='num'>15.97%</span>。原因是多年約：客戶簽兩三年的授權時，授權那部分在簽約當季就一次算進營收，2026 年 5 到 7 月簽得多，8 到 10 月就掉下來。公司另算的 EA 年經常性收入（把各種長度的合約換算成一年的金額）年增 <span class='num'>9%</span>，比營收平穩。看這塊要看年增，不看季增。</li>
+<li><strong class='leadin'>服務是小又賠錢的配角：</strong>顧問和教育訓練只占營收 <span class='num'>3.07%</span>，毛利率是負 <span class='num'>6%</span>，收的錢不夠付成本，用途是幫大客戶導入。</li>
+<li><strong class='leadin'>訂閱占九成七，但底沒有看起來那麼厚：</strong>Atlas 加 EA 的訂閱收入最新一季 <span class='num'>7.58 億美元</span>，占 <span class='num'>96.93%</span>。可是 Atlas 自助客戶每月照用量付、沒有最低承諾。真正簽死的是 cRPO（已簽約、未來 12 個月內要認列的營收）<span class='num'>8.31 億美元</span>。它約等於 2027 財年全年營收預測中間值的 <span class='num'>27.19%</span>，景氣變差時這大約是比較確定的底，其餘看客戶用量。</li>
+<li><strong class='leadin'>新產品四樣，都還沒單獨揭露營收：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Voyage AI：</strong>2025 年 2 月買下的公司，做「把文字和圖片轉成一串數字」的模型，讓 AI 找出意思相近的資料（細節見第 5 題地雷第五項）。</li>
+<li><strong class='leadin'>Atlas Infinite（Atlas 的新架構）：</strong>2026 年 8 到 10 月開放公開試用，把運算和儲存拆開各自加大，照實際用量計價。</li>
+<li><strong class='leadin'>Atlas Agent Engine（給 AI 代理用的管理工具）：</strong>2026 年 9 月 29 日開放試用，替 AI 代理（會自己做多步驟工作的 AI 程式）管記憶、找資料、留操作紀錄。</li>
+<li><strong class='leadin'>Firebolt：</strong>2026 年 11 月 16 日買下的即時分析資料庫公司，被買時一年營收只有幾百萬美元（細節見第 5 題地雷第五項）。</li>
+</ul>
+<li><strong class='leadin'>亞太長最慢：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>美洲：</strong>最新一季營收 <span class='num'>4.82 億美元</span>，占 <span class='num'>61.63%</span>，年增 <span class='num'>26.77%</span>。</li>
+<li><strong class='leadin'>歐洲中東非洲：</strong>年增 <span class='num'>22.44%</span>。</li>
+<li><strong class='leadin'>亞太：</strong>只年增 <span class='num'>16.86%</span>。</li>
+</ul>
+</ul>
+<p class='body-para'>公司沒解釋亞太為什麼慢，只在法說會說要加碼投資亞洲和美國聯邦政府市場。</p>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>MongoDB 不擁有機房，毛利率受雲端租金牽制；它的價值在「貨架設計」被寫程式的人喜歡，一旦他們改用別的，影響會慢慢傳到營收。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游三大雲是房東，也是對手：</strong>Atlas（MongoDB 的雲端代管版）跑在 AWS、Google 雲和微軟 Azure 的機房上，MongoDB 要付租金。2026 年 1 月底它已簽下不能取消的採購承諾 <span class='num'>8.98 億美元</span>，大部分是雲端基礎設施（細節見第 5 題地雷第四項）。房東自己也有相容 MongoDB 寫法的產品在搶客人，例如 AWS 的 DocumentDB、微軟的 Azure DocumentDB（兩者在第 3 題說明）。</li>
+<li><strong class='leadin'>下游是寫程式的人和大企業：</strong>最新一季總共 71,900 家客戶，其中 70,600 家用 Atlas。一年付超過十萬美元的大客戶 3,080 家，一年前 2,694 家。2026 財年沒有任何一家客戶占營收一成以上。</li>
+<li><strong class='leadin'>一個比喻：</strong>MongoDB 像大樓裡的「代管倉庫」。它向雲端大廠租樓面，把貨架設計好、派人管理，租給開店的商家（寫 App 的公司），照放多少貨、搬幾次貨收錢；EA（自己裝的企業版）則是把同一套貨架賣給自己蓋倉庫的大公司。房東在同一棟樓也開了倉庫，還打折攬客。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>護城河是「寫程式的人喜歡、大客戶越用越深」，有數字撐；但面對三大雲和免費的 Postgres，它沒有定價權，不能用壟斷公司的眼光看。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>主要對手在哪裡打：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>AWS（亞馬遜的雲端）：</strong>有 DynamoDB（AWS 自家的非關聯式資料庫）和 DocumentDB（AWS 號稱相容 MongoDB 寫法的資料庫），在 Atlas 的雲端戰場搶客人，同時是 Atlas 的房東和合作夥伴。</li>
+<li><strong class='leadin'>微軟：</strong>Azure DocumentDB（微軟相容 MongoDB 寫法的雲端資料庫）在 2025 年 11 月 18 日正式推出，宣稱比 Atlas 便宜至少 <span class='num'>40%</span>，還提供從 Atlas 搬家的工具；微軟也是夥伴。</li>
+<li><strong class='leadin'>甲骨文（Oracle，老牌關聯式資料庫）：</strong>在 EA（自己裝的企業版）和「把舊系統換新」的戰場被 MongoDB 搶客人。</li>
+</ul>
+<li><strong class='leadin'>最大的替代品不是一家公司：</strong>PostgreSQL（簡稱 Postgres，一套免費的開源關聯式資料庫）加了存文件和 AI 向量資料的功能後，能做很多 MongoDB 的事。Stifel（美國券商）說，這是市場對 MongoDB 最大的爭論。對手的營收和市占留到第二階段。</li>
+<li><strong class='leadin'>有數字證據的一，老客戶越用越多：</strong>淨擴張率（老客戶這一年付的錢和一年前比）是 <span class='num'>121%</span>，等於 2025 年 10 月付 100 元的老客戶，2026 年 10 月付 121 元。一年付十萬美元以上的 Atlas 客戶，有 <span class='num'>49%</span> 用了兩種以上的功能，一年前是 <span class='num'>43%</span>，多半是加用搜尋。用的功能越多，越難整套搬走。</li>
+<li><strong class='leadin'>有數字證據的二，人氣第一但營收市占小：</strong>DB-Engines（依網路搜尋、討論、徵才次數排的資料庫人氣榜，不看營收）2026 年 12 月的排名：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>文件型資料庫：</strong>MongoDB 366.21 分第一，第二 Databricks（資料分析平台）183.79 分，第三 AWS 的 DynamoDB 50.25 分。榜單頁和它的計分說明頁都沒寫誰為什麼排第一；它量的是搜尋、討論和徵才次數，所以排第一代表討論和用的人多，不代表賺最多。</li>
+<li><strong class='leadin'>全部資料庫：</strong>MongoDB 排第五；前兩名 Oracle 1,068.77 分、MySQL（甲骨文旗下的免費資料庫）812.88 分，第三、四名是 SQL Server（微軟的關聯式資料庫）和 PostgreSQL，前四名都是關聯式資料庫。</li>
+</ul>
+</ul>
+<p class='lead-para'>Gartner（美國研究機構）2026 年把它列為雲端營運型資料庫的「領導者」，共評 19 家。營收市占就小得多：IDC（市調機構）估 2025 年全球資料庫軟體市場約 <span class='num'>1,080 億美元</span>，MongoDB 2026 財年營收 <span class='num'>24.64 億</span>，粗算約 <span class='num'>2.28%</span>。Gartner 的營收市占排名要付費，查了 Gartner 官網、公司新聞稿和新聞都沒有 MongoDB 名次，查不到。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>公司自己說的護城河，一套平台做好幾件事：</strong>公司說客戶能把資料庫、搜尋、向量搜尋放在同一個平台，不用拼好幾套。2026 年 12 月 1 日的法說會舉例：一家美國醫療機構把某家雲端大廠的資料庫，連同另外的搜尋、快取和關聯式資料庫，全部換成 Atlas，公司說總成本減半；一家財星 500 大美國製造商把訂單系統從 SQL Server 搬到 Atlas。反方向，微軟正用便宜四成的版本請 Atlas 客戶搬家，搬走多少，法說會、10-Q、微軟官網和新聞都沒有數字，查不到。</li>
+<li><strong class='leadin'>帳面毛利率沒有連續下滑，最近兩季一升一降：</strong>帳面毛利率是毛利除以營收。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2025 年 11 月到 2026 年 1 月：</strong><span class='num'>73.04%</span></li>
+<li><strong class='leadin'>2026 年 2 到 4 月：</strong><span class='num'>72.16%</span></li>
+<li><strong class='leadin'>2026 年 5 到 7 月：</strong><span class='num'>73.83%</span></li>
+<li><strong class='leadin'>2026 年 8 到 10 月：</strong><span class='num'>72.52%</span></li>
+</ul>
+</ul>
+<p class='body-para'>財務長說訂閱毛利率下降，是因為 Atlas 占比變高（Atlas 要付雲端租金，毛利比 EA 低），加上新產品的投資。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>漲價能力沒有證據：</strong>公司沒揭露每單位價格，也沒說要漲價。新推出的 Atlas Infinite（照實際用量計價的新架構）讓客戶只為實際用量付錢，美國銀行的報告提醒，客戶能用更少錢做同樣的事（TheStreet 2026 年 10 月轉述）。MongoDB 贏在好用和換掉麻煩，不是贏在能漲價。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現金和成長都健康，帳面也剛轉正；但「調整後 <span class='num'>20.6%</span>」是把股票發薪拿掉算的，股東每年還要花幾億美元買回股票來抵。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收三年都在兩成上下：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2024 財年：</strong><span class='num'>16.83 億美元</span>，年增 <span class='num'>31.07%</span></li>
+<li><strong class='leadin'>2025 財年（2024 年 2 月到 2025 年 1 月）：</strong><span class='num'>20.06 億</span>，年增 <span class='num'>19.22%</span></li>
+<li><strong class='leadin'>2026 財年：</strong><span class='num'>24.64 億</span>，年增 <span class='num'>22.79%</span></li>
+<li><strong class='leadin'>2027 財年前三季（2026 年 2 到 10 月）：</strong>年增 <span class='num'>26.71%</span>；公司預估全年年增約 <span class='num'>24%</span></li>
+</ul>
+<li><strong class='leadin'>毛利率一年比一年低一點：</strong>帳面毛利率 2024 財年 <span class='num'>74.78%</span>、2025 財年 <span class='num'>73.32%</span>、2026 財年 <span class='num'>71.75%</span>。主因是 Atlas（雲端代管版）占營收從 <span class='num'>65.68%</span> 升到 <span class='num'>73.38%</span>，Atlas 要付雲端租金，毛利比 EA（自己裝的企業版）低。賣得越多雲端版，毛利率越往下，這是結構，不是失控。</li>
+<li><strong class='leadin'>帳面終於翻正：</strong>帳面營業利益率（本業賺的錢除以營收，照會計準則算）：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2024 財年：</strong>負 <span class='num'>13.89%</span></li>
+<li><strong class='leadin'>2025 財年：</strong>負 <span class='num'>10.77%</span></li>
+<li><strong class='leadin'>2026 財年：</strong>負 <span class='num'>5.56%</span></li>
+<li><strong class='leadin'>最新一季：</strong>正的 <span class='num'>4.37%</span></li>
+</ul>
+<li><strong class='leadin'>帳面和調整後差很多，差在股票發薪：</strong>公司自己算的「調整後」營業利益率（拿掉股票報酬費用等）最新一季是 <span class='num'>20.6%</span>。股票報酬費用是用股票發給員工的薪水，帳上算費用但不付現金，2026 財年占營收 <span class='num'>22.34%</span>（和同類公司比，見第 5 題地雷第一項）。最新一季還有一筆 <span class='num'>2,030 萬美元</span>的沖回：前執行長 Desai 離職，放棄還沒拿到的股票，之前記的費用退回來，帳面利潤因此好看一些。</li>
+<li><strong class='leadin'>自由現金流在 2026 財年跳上來：</strong>自由現金流是營業現金流減掉資本支出（買設備和 IP 位址這類無形資產的錢都扣掉；IP 位址是網路上的位址號碼）。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2025 財年：</strong><span class='num'>1.21 億美元</span>（含買 IP 位址的 2,399 萬）</li>
+<li><strong class='leadin'>2026 財年：</strong><span class='num'>5.00 億</span></li>
+<li><strong class='leadin'>2027 財年前三季：</strong>約占同期營收 <span class='num'>22.71%</span></li>
+</ul>
+</ul>
+<p class='lead-para'>年報說主因是營收成長、收到的客戶款變多；另外股票報酬費用不用付現金。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現金多、沒借款：</strong>2026 年 10 月底現金加美國公債短期投資共 <span class='num'>23.84 億美元</span>。沒有借款：2024 年 12 月，<span class='num'>11.5 億美元</span>可轉換公司債（到期前可換成股票的借款）全數換成約 <span class='num'>566 萬股</span>。應收帳款比 2026 年 1 月底少 <span class='num'>2.60%</span>，營收卻在長，看不到收不到錢的跡象。</li>
+<li><strong class='leadin'>不發股利，現金幾乎都拿去買回股票：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2026 財年：</strong>買回 <span class='num'>4.00 億美元</span>，占自由現金流的 <span class='num'>80.03%</span>；加上替員工代繳的股票所得稅（員工拿到股票時，公司少發一些股、用現金幫他繳稅），合計 <span class='num'>99.74%</span>。</li>
+<li><strong class='leadin'>2027 財年前三季：</strong>買回占自由現金流 <span class='num'>63.91%</span>，加代繳稅合計 <span class='num'>97.68%</span>。</li>
+</ul>
+<li><strong class='leadin'>股數只小降：</strong>流通股從 2025 年 11 月 28 日的 <span class='num'>8,139.2 萬股</span>，降到 2026 年 11 月 27 日的 <span class='num'>8,050.9 萬股</span>，少 <span class='num'>1.08%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>成長引擎 Atlas 還在跑，地雷不算大，但三件事要盯：新客戶變少、股票發薪靠買回撐、正式執行長還沒到任。</div></div>
+<p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<p class='body-para'><strong class='leadin'>三大動能：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>動能一 AI 應用開始上線：</strong>公司說約四成的 Atlas 年經常性收入（換算成一年的合約金額），來自至少有一個 AI 用途的客戶。Voyage AI（2025 年買的 AI 搜尋模型公司）仍強力帶進新客戶。Atlas Agent Engine 和 Firebolt（2026 年 11 月買的即時分析資料庫）都押在這條路，Firebolt 預計在 2028 財年初（2027 年 2 月起）整合進 Atlas。</li>
+<li><strong class='leadin'>動能二 舊系統換新：</strong>公司說客戶想搬離 Oracle（甲骨文的資料庫）、SQL Server（微軟的資料庫）這類老資料庫。2026 年 8 到 10 月，它和 Cognition（AI 新創公司）合作，用 Devin（Cognition 的 AI 寫程式工具）改寫舊程式。EA（自己裝的企業版）最新一季年增 <span class='num'>9.82%</span>，公司原本預估只有個位數中段。</li>
+<li><strong class='leadin'>動能三 帳面獲利會再跳一次：</strong>美國的遞延所得稅資產（以前虧損留下、以後能拿來少繳稅的額度）現在全額不認列。公司在 10-Q 寫，未來 12 個月內有合理可能改成認列，那時會一次記一大筆稅務利益，帳面每股盈餘跳一次，但不是現金。投資人日的三年目標是營收年增 <span class='num'>20%</span> 以上。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>三大風險：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>風險一 新客戶突然變少：</strong>新增客戶 2026 年 5 到 7 月 2,900 家，8 到 10 月只剩 1,300 家。公司說減少的集中在最便宜的付費方案，對營收沒有明顯影響。公司的解釋是，寫程式的人找工具，從 Google 搜尋改成直接問 AI；它正改寫網站和文件，讓 AI 更容易找到、選用 MongoDB。</li>
+<li><strong class='leadin'>風險二 已簽的訂單放慢：</strong>RPO（已簽約、還沒認列的營收）年增從上一季的 <span class='num'>91%</span> 降到 <span class='num'>55%</span>。公司說是因為 2025 年 8 到 10 月那季簽了很多大承諾，基期高。公司預估 2026 年 11 月到 2027 年 1 月營收只年增 <span class='num'>17%</span> 到 <span class='num'>18%</span>，理由是去年同季的多年約特別多。</li>
+<li><strong class='leadin'>風險三 便宜的替代品，加上沒有正式執行長：</strong>微軟宣稱便宜四成、Postgres（免費的開源資料庫）不用錢，自家 Atlas Infinite（照實際用量計價的新架構）又讓客戶照實際用量付錢，定價壓力是長期的。人事上，現在是代理執行長，兩位高管也走了（細節見下面「另外查的兩件」）。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>控制權、客戶集中沒問題；稀釋、借款與資金、重大事件三項部分有問題，最該盯的是股票發薪要靠每年幾億美元買回才壓得住股數。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（部分有問題）：</strong>股數沒增加，但靠每年花幾億買回撐住，買回停下來股東就會被稀釋。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>流通股一年少 <span class='num'>1.08%</span>；沒有可轉債。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+<p class='body-para'>1、股票報酬費用 2026 財年占營收 <span class='num'>22.34%</span>，2027 財年前三季降到 <span class='num'>18.06%</span>。同類高成長雲端軟體大多在兩成到三成五（Snowflake 2026 財年 <span class='num'>34%</span>、Datadog 2025 年 <span class='num'>21.9%</span>），大型成熟軟體低很多（Salesforce 2026 財年 <span class='num'>8.5%</span>），MongoDB 落在高成長那群的中間。</p>
+<p class='body-para'>2、還沒發給員工的限制型股票有 <span class='num'>438.7 萬股</span>，約占流通股 <span class='num'>5.45%</span>。</p>
+<p class='body-para'>3、股價跌了以後，同樣金額的股票薪酬要發更多股。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 3 月的年報。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>控制權與關係人（沒問題）：</strong>只有一種股票，一股一票；2026 財年沒有和董事或大股東相關企業的交易；公司政策禁止董事和高管拿股票質押或避險。最大股東貝萊德持有 <span class='num'>5.8%</span>。Merriman（共同創辦人、董事）在 2026 年 12 月 1 日和 3 日共賣出 17,275 股，照 2026 年 7 月 8 日訂好的 10b5-1 計畫（事先約定條件、到時自動賣）執行，不是看到財報才賣。</li>
+<li><strong class='leadin'>客戶集中（沒問題）：</strong>2024 到 2026 財年都沒有任何一家客戶占營收一成以上；訂閱合約一般不能取消、不能退款。Atlas 自助客戶按月照用量付，這是用量風險，不是集中風險。</li>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>零借款沒問題，但雲端承諾已談定，客戶少用時毛利率會被壓。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>沒有借款，現金加短期投資 <span class='num'>23.84 億美元</span>。</p>
+<p class='body-para'><strong class='leadin'>要盯的：</strong>不能取消的採購承諾有 <span class='num'>8.98 億</span>，2027 財年要付 <span class='num'>3.82 億</span>，主要是雲端基礎設施（10-Q 說到 2026 年 10 月底沒有重大變化）。這筆約占 2026 財年營收的 <span class='num'>15.51%</span>。Atlas 照用量收錢，客戶一少用，營收會掉，雲端費用卻已談定。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>2027 年 3 月的年報承諾附註。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最近一年的重大事件（部分有問題）：</strong>併購規模小，股東告公司的官司還沒結，可能要賠錢但公司說無法估計。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong>三筆併購都小。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>Firebolt：</strong>2026 年 11 月 16 日買下整家公司，扣掉它帳上約 8,500 萬現金後淨付約 <span class='num'>1.64 億美元</span>，全付現金，不發新股、股東不被稀釋，代價是帳上現金少約 <span class='num'>1.64 億</span>。買來讓 AI 代理能直接在即時資料上做分析。</li>
+<li><strong class='leadin'>Clarity（替美國政府做系統翻新的顧問公司）：</strong>2026 年 5 月 8 日買下整家，總價 1,670 萬，10-Q 沒寫付款方式；法說會沒有提到它。</li>
+<li><strong class='leadin'>Voyage AI：</strong>2025 年 2 月買下整家，總價 <span class='num'>1.61 億</span>（現金 1,950 萬加 <span class='num'>1.41 億</span>股票）。股票部分發了約 <span class='num'>48.4 萬股</span>，占當時流通股 <span class='num'>0.60%</span>。2026 年 12 月 1 日的法說會說它仍強力帶進新客戶，買的理由還在，帳上商譽沒有減損。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+<p class='body-para'>1、股東集體訴訟（一群股東合起來告公司）Baxter 案（以帶頭的原告股東命名），指公司在 2023 到 2024 年隱瞞業務團隊改組對 Atlas 的影響；2026 年 4 月 30 日紐約南區聯邦法院駁回一部分、保留一部分，公司 5 月 15 日請法院重新考慮，到 2026 年 12 月 6 日法院案件紀錄還沒有裁定，公司說損失無法估計。</p>
+<p class='body-para'>2、股東代表公司告董事的衍生訴訟，在等上一案裁定，暫停中。</p>
+<p class='body-para'>3、MongoDB 2025 年 5 月告 FerretDB（相容 MongoDB 寫法的開源資料庫）侵害專利和商標；對方律師 2026 年 5 月退出，2026 年 10 月 9 日 MongoDB 請法院登記對方沒有應訴，這是請法院判對方敗訴的前一步。</p>
+<p class='body-para'><strong class='leadin'>另外查過：</strong>美國國際貿易委員會（USITC）的案件資料庫和新聞，到 2026 年 12 月 6 日都沒有以 MongoDB 為被告的案子；10-Q 和年報也沒有稅務機關要求補稅的爭議。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>Baxter 案法院對重新考慮的裁定（沒有排定日期）。</p>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>經營團隊與接班：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>代理執行長是老面孔：</strong>Dev Ittycheria（前執行長）59 歲，2026 年 9 月 28 日回來代理，同時是創投紅杉資本的合夥人。代理期間另有 <span class='num'>1,500 萬美元</span>的限制型股票，分四季發到 2027 年 10 月 1 日，要繼續任職才拿得到。董事會公開徵才，2026 年 12 月 1 日的法說會說候選人不少，沒給時間表。</li>
+<li><strong class='leadin'>其他高管一年半內大換血：</strong>財務長 Mike Berry 2025 年 5 月 27 日上任；Ryan Mac Ban（營收長）2026 年 4 月 27 日上任。研究機構 Wolfe Research 2026 年 10 月 13 日指出，客戶長 Erica Volini 和 AI 產品長 Pablo Stern-Plaza 已不在公司領導名單上。法說會說已「簡化領導架構」：產品長 Ben Cefalo 管全部產品，技術長 Jim Scharf 管工程，Mac Ban 管業務。共同創辦人 Merriman 還在董事會，持股約 <span class='num'>1.9%</span>。</li>
+</ul>
+<li><strong class='leadin'>政府決定：</strong>公司沒揭露政府客戶占營收多少，財報和法說會也沒量化任何政府決定的影響，這一項不適用。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到：</strong>Atlas 已連續六季年增約三成，2026 年 8 到 10 月 Atlas 比一年前多了 <span class='num'>1.35 億美元</span>營收，創新高；公司零借款、手上 <span class='num'>23.84 億美元</span>現金；帳面獲利剛轉正，會計上的稅務利益還會再推高一次帳面獲利。老執行長回鍋，熟門熟路。股價從 9 月 25 日到 12 月 4 日已跌掉 <span class='num'>36.63%</span>。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到：</strong>新增客戶從 2,900 家掉到 1,300 家。已簽訂單的年增從 <span class='num'>91%</span> 降到 <span class='num'>55%</span>。下一季營收只預估年增 <span class='num'>17%</span> 到 <span class='num'>18%</span>。微軟用便宜四成的版本搶客、Postgres（免費資料庫）不用錢、自家 Atlas Infinite（照用量計價的新架構）讓客戶付得更少；正式執行長還沒到任，兩位高管又走了。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在一件事：</strong>新客戶變少，是「寫程式的人改問 AI、MongoDB 還沒跟上」的短期問題，還是新應用開始改用 Postgres 和雲端便宜版的長期轉向。前者補好網站和 AI 推薦就回來，後者會慢慢拖低 Atlas 的成長。2027 年 3 月公布的下一季新增客戶數，是第一個答案。</p>
+<p class='body-para'>想看 MongoDB 跟 AWS（亞馬遜雲端）、微軟這些對手正面比，打「對手比較」；不比對手、直接看最新一季財報細節，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、挑哪兩家、在哪個戰場打</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術：誰的貨架比較好用</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單：誰把客戶綁得比較牢</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長：同一個戰場誰長得快</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力：誰留得住錢</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與研發花多少</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營團隊與賺的錢怎麼用</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>MDB 快速看懂　第2階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：MDB_快速看懂_第2階段_2026-12-06.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（4 條）</summary>
+          <ul><li>（查詢日 2026-12-06，2026-12-09 照新規則修正並補甲骨文財報日；這一階段不用股價）</li><li>財年對照：MongoDB（MDB）財年從 2 月到隔年 1 月，這次用 2026 年 8 到 10 月。</li><li>財年對照：微軟（MSFT）財年從 7 月到隔年 6 月，這次用 2026 年 7 到 9 月，比 MongoDB 早一個月結束。</li><li>財年對照：甲骨文（ORCL）財年從 6 月到隔年 5 月，這次用 2026 年 6 到 8 月，比 MongoDB 早兩個月結束。</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>MongoDB（MDB）跟微軟（MSFT，雲端搶 Atlas 客人）和甲骨文（ORCL，守大企業老資料庫）比：對微軟 0 勝 2 平 4 輸，只有產品和留住客戶打平；對甲骨文 2 勝 3 平 1 輸，主要輸在賺錢能力。好的一件：MongoDB 零借款，甲骨文借了 <span class='num'>1,253.37 億美元</span>蓋機房。壞的兩件：微軟說它的相容版比 Atlas（MongoDB 雲端版）至少便宜 <span class='num'>40%</span>；MongoDB 帳面營業利益率 <span class='num'>4.37%</span>，微軟 <span class='num'>49.76%</span>。被房東低價搶客又沒規模，算合理價時的股價倍數（股價除以每股獲利這類比值）不該給高。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'></div><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>MongoDB（MDB）像大樓裡一家專做「萬用貨架」的店：</strong>它向三大雲端租樓面，把文件型資料庫（每筆資料存成一份可以隨時加欄位的「文件」）架好、管好，租給寫 App（手機或網頁上的應用程式）的公司，照用量收錢。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>微軟（MSFT）像這棟大樓的房東兼百貨公司：</strong>MongoDB 的雲端版 Atlas 有一部分租在微軟的 Azure（微軟的雲端）機房，微軟自己又在樓下開了 Azure DocumentDB（微軟的相容版），賣相容的貨架，標價便宜四成。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>甲骨文（Oracle，ORCL）像老字號的保險箱公司：</strong>它的關聯式資料庫（要先定好表格欄位才能存的資料庫）是 DB-Engines（資料庫人氣榜）全部第一，甲骨文年報自稱是全世界最受歡迎的企業資料庫，大企業的核心系統很多跑在上面；現在它還把保險箱搬進三大雲端的機房賣。</div></div><div class='takeaway'><span class='tk-icon'>◆</span><div>比下來，MongoDB 贏在寫程式的人愛用、三朵雲和客戶自己的機房都能跑、公司不欠錢；輸在沒有自己的機房、每賣 100 元本業只剩 4 元多、執行長還是代理的。</div></div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、挑哪兩家、在哪個戰場打</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>MongoDB 被兩面夾擊，一面是房東在雲端用價格搶，一面是老店守著最值錢的核心系統。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先找戰場：</strong>第一階段算過，MongoDB 2027 財年（2026 年 2 月到 2027 年 1 月）第三季營收 <span class='num'>7.82 億美元</span>。Atlas（MongoDB 在三大雲上替客戶代管的資料庫）占 <span class='num'>77.45%</span>，是最大戰場。EA（Enterprise Advanced，企業自己裝的版本）連同其他訂閱占 <span class='num'>19.48%</span>，接近兩成（其餘約 <span class='num'>3%</span> 是服務收入），公司又把「舊系統換新」列為重點，也算一個戰場。</li>
+<li><strong class='leadin'>微軟在 Atlas 戰場打：</strong>微軟最新一季是 2027 財年（2026 年 7 月到 2027 年 6 月）第一季。這季 Azure（微軟的雲端）營收 <span class='num'>331.65 億美元</span>，占微軟營收 <span class='num'>35.94%</span>。Azure 裡有 Azure DocumentDB（相容 MongoDB 寫法的雲端資料庫）、Cosmos DB（微軟自家的非關聯式資料庫）和 Postgres（免費開源的關聯式資料庫）代管服務，但微軟沒拆開資料庫賣了多少。挑它，是因為它把搶 Atlas 客人寫在官網上。它同時是夥伴：2025 年起，客戶可以在 Azure 的管理頁面直接開通 Atlas。</li>
+<li><strong class='leadin'>甲骨文在舊系統換新的戰場打：</strong>甲骨文最新一季是 2027 財年（2026 年 6 月到 2027 年 5 月）第一季。軟體授權加技術支援占甲骨文營收 <span class='num'>28.69%</span>，裡面有資料庫、中介軟體（把不同系統接起來的軟體）和應用軟體，公司沒拆出資料庫占多少；雲端資料庫另有 <span class='num'>9 億美元</span>。挑它，是因為 MongoDB 說客戶想搬離的老資料庫，第一個點名的就是甲骨文。查了 MongoDB 和甲骨文的年報和新聞，找不到兩家的合作關係。</li>
+<li><strong class='leadin'>兩種不同的威脅：</strong>微軟是「房東打折挖角」，甲骨文是「老店守住核心系統，還學你的寫法」。</li>
+<li><strong class='leadin'>這次沒比的：</strong>AWS（亞馬遜的雲端）和微軟一樣是房東，也有相容 MongoDB 的 DocumentDB（AWS 的相容版），威脅類型重疊，只挑把價格攻勢寫上官網的微軟；Google 雲同理。Postgres 不是公司，沒有財報可比，放在微軟那邊談，因為微軟也賣 Postgres。三家都照美國會計準則、用美元，不用換匯。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術：誰的貨架比較好用</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>MongoDB 的產品還是正牌，但「九成九相容、便宜四成」的相容版已經上架，它得靠一直推新功能，讓客戶覺得多付錢值得。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>MongoDB 是正牌文件型：</strong>第一階段查過，DB-Engines（依搜尋、討論、徵才次數排的資料庫人氣榜，不看營收）2026 年 12 月的排名：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>文件型：</strong>MongoDB 366.21 分第一，第二 Databricks（資料分析平台）183.79 分，第三 AWS 的 DynamoDB（亞馬遜的非關聯式資料庫）50.25 分。榜單沒寫為什麼排第一；它量的是討論和徵才，排第一代表會用的人多，不代表賺最多。</li>
+<li><strong class='leadin'>全部資料庫：</strong>MongoDB 第五；前三名是甲骨文 1,068.77 分、MySQL（甲骨文旗下的免費資料庫）812.88 分、SQL Server（微軟的關聯式資料庫），第四名是 PostgreSQL（免費開源的關聯式資料庫），前四名都是關聯式資料庫。</li>
+</ul>
+</ul>
+<p class='lead-para'>Gartner（美國研究機構）2026 年把它列為雲端營運型資料庫的「領導者」。Atlas（雲端代管版）能在 AWS（亞馬遜的雲端）、Google 雲、Azure（微軟的雲端）三朵雲上跑，EA（企業自己裝的版本）能裝在客戶自己的機房。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>微軟的相容版主打便宜：</strong>Azure DocumentDB（微軟的相容版）在 2025 年 11 月 18 日正式推出，前身是 Cosmos DB（微軟的非關聯式資料庫）的 MongoDB 相容版。它的引擎是微軟 2024 年開始寫的開源專案，蓋在 Postgres（免費開源資料庫）上，2025 年 8 月交給 Linux 基金會（Linux 是免費開源的作業系統，這個基金會是管理開源軟體專案的非營利組織）。微軟的比較頁（2026 年 11 月 9 日更新）說，它支援 <span class='num'>99.03%</span> 的 MongoDB 指令，同樣運算量至少便宜 <span class='num'>40%</span>，備份和全文搜尋不另收錢。這些都是微軟自己說的；查了微軟官網、部落格和新聞，找不到第三方實測。它的限制是代管版只在 Azure 上，不像 Atlas 能跨三朵雲。</li>
+<li><strong class='leadin'>甲骨文的萬用保險箱：</strong>甲骨文把關聯式表格、JSON 文件（JSON 是 MongoDB 存資料用的文字格式）和向量搜尋（用意思相近找資料，AI 應用常用），都放進同一套 Oracle AI Database（甲骨文的資料庫產品），DB-Engines 全部第一。它的雲端資料庫提供「MongoDB 相容介面」，客戶原本寫給 MongoDB 的程式不用大改就能連上；另有 GoldenGate（甲骨文的資料搬移工具）把 MongoDB 的資料搬過去。它也把資料庫裝進 AWS、Azure、Google 雲的機房賣，甲骨文叫「多雲資料庫」。</li>
+<li><strong class='leadin'>第三方排名看營收：</strong>Gartner 依營收排資料庫市場，2022 年起前五名依序是 AWS、微軟、甲骨文、Google 雲、IBM（英國科技新聞網站 The Register 2026 年 4 月轉述）。報導沒寫各家營收，也沒單獨說 AWS 為什麼第一，只說 2025 年市場成長主要靠雲端、分析和 AI。MongoDB 不在前五，被點名是搶到市占的新興業者之一。</li>
+<li><strong class='leadin'>判決，對微軟平手：</strong>MongoDB 贏在它是原版、能跨三朵雲和客戶自己的機房；微軟贏在便宜、號稱 <span class='num'>99%</span> 相容，還跟整個 Azure 綁在一起。</li>
+<li><strong class='leadin'>判決，對甲骨文贏：</strong>在「新應用、欄位常常要改」這一段，MongoDB 是人氣榜文件型第一；甲骨文的相容介面是後來加的，它的強項仍是要嚴格對帳的老核心系統。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單：誰把客戶綁得比較牢</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>沒看到 MongoDB 大量丟客，但三分之一受訪客戶把部分工作移到 Postgres，代表每一個新應用都要重新跟對手搶一次。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>MongoDB 的老客戶越用越多：</strong>第一階段寫過，淨擴張率（老客戶今年付的錢和一年前比）<span class='num'>121%</span>，一年付十萬美元以上的客戶 3,080 家，沒有任何客戶占營收一成以上。2026 年 12 月 1 日的法說會舉例：一家財星 500 大美國製造商，把訂單系統從微軟的 SQL Server（微軟的關聯式資料庫）搬到 Atlas（雲端代管版）。</li>
+<li><strong class='leadin'>微軟的鉤子是整套合約：</strong>微軟比較頁（2026 年 11 月 9 日更新）寫，Azure DocumentDB（相容版）的技術支援包在客戶原本的 Azure（微軟雲端）支援方案裡，不另收錢；預購一年最多省 <span class='num'>40%</span>、三年最多省 <span class='num'>60%</span>；這是對微軟自家牌價的預購折扣，比較頁沒說能不能和「比 Atlas 便宜 <span class='num'>40%</span>」疊加。它有免費工具把 Atlas 的資料線上搬過來，搬的時候 App（應用程式）照常運作。查了微軟客戶故事、部落格和新聞，到 2026 年 12 月 6 日找不到具名客戶從 Atlas 搬過去的案例。</li>
+<li><strong class='leadin'>微軟最大的客戶是 OpenAI：</strong>2026 年 7 到 9 月，微軟從 OpenAI（ChatGPT 的公司）收到 <span class='num'>100 億美元</span>，占營收 <span class='num'>10.84%</span>；微軟持有 OpenAI 約 <span class='num'>24%</span>。已簽約、但服務還沒交付所以還不能算成營收的商業合約金額（RPO）<span class='num'>6,770 億美元</span>，年增 <span class='num'>73%</span>。</li>
+<li><strong class='leadin'>甲骨文的鉤子是老合約：</strong>甲骨文 2026 年 6 到 8 月的軟體技術支援收入 <span class='num'>48.95 億美元</span>，比一年前少 <span class='num'>1.21%</span>。客戶每年續繳支援費才拿得到更新，新授權賣得少，老客戶也很少走。2026 財年（2025 年 6 月到 2026 年 5 月）沒有客戶占營收一成以上；RPO <span class='num'>6,640 億美元</span>，2026 年 6 到 8 月新簽的 AI 雲端合約就超過 <span class='num'>300 億</span>。</li>
+<li><strong class='leadin'>甲骨文也在挖 MongoDB：</strong>甲骨文官網有「把 MongoDB 搬到甲骨文」的專頁和工具；查了甲骨文官網和新聞，只有甲骨文自己刊的見證，找不到具名大客戶搬過去。反方向，MongoDB 2026 年 12 月 1 日法說會說客戶想搬離甲骨文，也沒點名是誰。</li>
+<li><strong class='leadin'>第三方調查：</strong>2025 年 4 月，Stifel（美國券商）訪問 25 家 MongoDB 客戶，約三分之一說正把部分工作搬到 Postgres（免費開源資料庫）；但約六成預期兩邊用量成長差不多，Stifel 的結論是市占沒有明顯移動。</li>
+<li><strong class='leadin'>判決，對微軟平手：</strong>MongoDB 贏在老客戶一直加碼；微軟贏在能把資料庫塞進客戶本來就簽的 Azure 大合約。兩邊都沒有公開的丟單證據。</li>
+<li><strong class='leadin'>判決，對甲骨文平手：</strong>MongoDB 贏在搶新應用；甲骨文贏在核心系統的客戶幾乎不走，支援收入一年只少 <span class='num'>1.21%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長：同一個戰場誰長得快</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>同一個雲端資料庫戰場，MongoDB 不比甲骨文慢；但微軟沒拆資料庫，只能拿整個 Azure 比，兩個巨人都搭上 AI 加速，MongoDB 卻預告放慢，資金會先流向長得快的那邊。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>MongoDB 下一季要放慢：</strong>Atlas（雲端代管版）2026 年 8 到 10 月年增 <span class='num'>28.70%</span>，全公司 <span class='num'>24.41%</span>。公司預估 2026 年 11 月到 2027 年 1 月全公司營收只年增 <span class='num'>17%</span> 到 <span class='num'>18%</span>，理由是去年同季的多年約特別多。</li>
+<li><strong class='leadin'>微軟的雲端還在加速：</strong>Azure（微軟的雲端）2026 年 7 到 9 月營收年增 <span class='num'>48.16%</span>，全公司年增 <span class='num'>18.80%</span>。財務長 Amy Hood 預估 2026 年 10 到 12 月 Azure 照固定匯率（拿掉匯率影響）年增 <span class='num'>49%</span> 到 <span class='num'>50%</span>。Azure 長得快主要靠 AI 算力；資料庫沒拆開，執行長只說 Postgres（開源資料庫）服務的成長連續第四季加快，沒給數字。</li>
+<li><strong class='leadin'>甲骨文雲端資料庫和 Atlas 差不多快：</strong>甲骨文 2026 年 6 到 8 月雲端資料庫營收 <span class='num'>9 億美元</span>，年增 <span class='num'>26%</span>。其中多雲資料庫年增 <span class='num'>353%</span>，等於一年前 100 元現在 453 元，公司沒公布金額。全公司營收 <span class='num'>193.45 億美元</span>，年增 <span class='num'>29.61%</span>，主要靠 AI 算力。</li>
+<li><strong class='leadin'>甲骨文的目標：</strong>預估 2026 年 9 到 11 月全公司營收年增 <span class='num'>30%</span> 到 <span class='num'>34%</span>，2027 財年至少 <span class='num'>900 億美元</span>。甲骨文 2026 年 12 月 7 日公告，12 月 14 日美股收盤後公布這一季財報。</li>
+<li><strong class='leadin'>判決，對微軟輸：</strong>微軟沒拆資料庫，只能拿整個 Azure 比。Azure 年增 <span class='num'>48.16%</span> 還在加速，MongoDB 卻預告下一季放慢；資料庫這一段誰快，微軟季報、新聞稿和法說會都沒有數字。</li>
+<li><strong class='leadin'>判決，對甲骨文平手：</strong>同一個戰場，Atlas 年增 <span class='num'>28.70%</span>，甲骨文雲端資料庫 <span class='num'>26%</span>，MongoDB 略快；但甲骨文的多雲資料庫一年長到四倍多，金額還小，但成長很猛。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力：誰留得住錢</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>MongoDB 每賣 100 元，本業只剩 4 元多；兩個對手剩 35 到 50 元。它的規模還不夠攤掉費用，這是之後算合理價時不能給高股價倍數的主要原因之一。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>MongoDB 毛利高、本業利潤薄：</strong>2026 年 8 到 10 月帳面毛利率（毛利除以營收）<span class='num'>72.52%</span>，帳面營業利益率（本業賺的錢除以營收，照會計準則算）<span class='num'>4.37%</span>，公司自己算的調整後營業利益率 <span class='num'>20.6%</span>。</li>
+<li><strong class='leadin'>微軟本業賺一半：</strong>2026 年 7 到 9 月帳面毛利率 <span class='num'>67.79%</span>，帳面營業利益率 <span class='num'>49.76%</span>。包含 Azure（微軟雲端）的 Agents and Infra（代理與基礎設施）部門，也就是微軟把雲端和企業軟體合在一起的部門，營業利益率 <span class='num'>52.81%</span>；這個部門也包含 Microsoft 365（微軟的辦公軟體訂閱），不是只有雲端。</li>
+<li><strong class='leadin'>甲骨文賺三成多：</strong>甲骨文不公布毛利率；用 2026 年 6 到 8 月營收減掉雲端與軟體、硬體、服務三項直接成本粗算，約 <span class='num'>60.03%</span>。帳面營業利益率 <span class='num'>34.78%</span>。公司自己算的調整後營業利益率（拿掉股票報酬和併購攤銷）約 <span class='num'>42.39%</span>。</li>
+<li><strong class='leadin'>甲骨文的部門利潤在變薄：</strong>雲端與軟體部門利潤率 <span class='num'>54.54%</span>，一年前 <span class='num'>59.59%</span>，因為機房費用漲得比營收快。這個數字不含研發和股票報酬，比帳面高，不能拿來和 MongoDB 的帳面數字直接比。</li>
+<li><strong class='leadin'>判決，對微軟輸：</strong>毛利率 MongoDB 高約 <span class='num'>4.7 個百分點</span>（<span class='num'>72.52%</span> 對 <span class='num'>67.79%</span>），因為它不用自己蓋機房；但營業利益率 <span class='num'>4.37%</span> 對 <span class='num'>49.76%</span>，輸在業務和研發費用太重。</li>
+<li><strong class='leadin'>判決，對甲骨文輸：</strong>帳面營業利益率 <span class='num'>4.37%</span> 對 <span class='num'>34.78%</span>。就算拿 MongoDB 調整後的 <span class='num'>20.6%</span> 對甲骨文調整後的 <span class='num'>42.39%</span>，也差一倍。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>MongoDB 的帳比甲骨文乾淨很多，不必擔心缺錢；但研發金額只有微軟的四十分之一，跟巨人拚產品只能靠更專心。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>MongoDB 不欠錢：</strong>第一階段寫過，2026 年 10 月底現金加短期投資 <span class='num'>23.84 億美元</span>、零借款，2027 財年前三季（2026 年 2 到 10 月）自由現金流（營業現金流減資本支出）占營收 <span class='num'>22.71%</span>。2026 年 8 到 10 月研發 <span class='num'>2.16 億美元</span>，占營收 <span class='num'>27.66%</span>；用股票發給員工的薪水（股票報酬費用）前三季占營收 <span class='num'>18.06%</span>；流通股一年少 <span class='num'>1.08%</span>。查 SEC（美國證管會）申報清單，季底到 2026 年 12 月 6 日沒有發債或增資。</li>
+<li><strong class='leadin'>微軟口袋深：</strong>2026 年 9 月底現金加短期投資 <span class='num'>645.09 億美元</span>，借款 <span class='num'>354.81 億</span>；2026 年 11 月 4 日又發了 <span class='num'>250 億美元</span>公司債。2026 年 7 到 9 月自由現金流 <span class='num'>186.33 億</span>，占營收 <span class='num'>20.19%</span>。</li>
+<li><strong class='leadin'>微軟研發是 MongoDB 的 <span class='num'>41.8 倍</span>：</strong>2026 年 7 到 9 月研發 <span class='num'>90.47 億美元</span>，占營收 <span class='num'>9.80%</span>。股票報酬占營收 <span class='num'>3.40%</span>，稀釋股數（把員工股票選擇權等也算進去的股數）一年少 <span class='num'>0.27%</span>。</li>
+<li><strong class='leadin'>甲骨文借錢蓋機房：</strong>2026 年 8 月底現金加有價證券 <span class='num'>370.77 億美元</span>，借款 <span class='num'>1,253.37 億</span>。2026 年 6 到 8 月資本支出 <span class='num'>284.99 億</span>，比營業現金流多，自由現金流負 <span class='num'>53.96 億</span>，占營收負 <span class='num'>27.89%</span>。</li>
+<li><strong class='leadin'>甲骨文一直發新股：</strong>2026 年 6 到 8 月，它用「在市場上陸續賣新股」的方式籌了 <span class='num'>200 億美元</span>。11 月 4 日再賣 <span class='num'>8,620.69 萬股</span>、籌 <span class='num'>100 億美元</span>，平均每股約 <span class='num'>116 美元</span>；同一天也發了 <span class='num'>100 億美元</span>公司債。流通股一季多 <span class='num'>5.00%</span>。</li>
+<li><strong class='leadin'>甲骨文的研發和轉正時間：</strong>2026 年 6 到 8 月研發 <span class='num'>24.01 億美元</span>，占營收 <span class='num'>12.41%</span>，是 MongoDB 的 <span class='num'>11.1 倍</span>；股票報酬占營收 <span class='num'>5.83%</span>。2026 年 10 月投資人日說，自由現金流要到 2028 財年下半年（2027 年 12 月到 2028 年 5 月）才轉正。</li>
+<li><strong class='leadin'>判決，對微軟輸：</strong>MongoDB 不欠錢，但微軟扣掉借款還有約 <span class='num'>290.28 億美元</span>淨現金（9 月底，不含 11 月新發的債），研發金額是 MongoDB 的 <span class='num'>41.8 倍</span>，股票發薪只占營收 <span class='num'>3.40%</span>。</li>
+<li><strong class='leadin'>判決，對甲骨文贏：</strong>MongoDB 零借款、自由現金流為正、股數在減少；甲骨文借了 <span class='num'>1,253.37 億</span>、自由現金流為負、股數一季多 <span class='num'>5.00%</span>。只有股票發薪的比例，甲骨文比較低（<span class='num'>5.83%</span> 對 MongoDB 前三季 <span class='num'>18.06%</span>）。</li>
+</ul>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>MongoDB 的錢花得最保守，但「誰來當正式執行長」是三家裡最大的不確定。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>MongoDB 是代理執行長：</strong>第一階段寫過，前執行長 CJ Desai 2026 年 9 月 28 日離職去 Meta，老執行長 Dev Ittycheria 回來代理，董事會還在找正式人選。一股一票（沒有讓創辦人多拿投票權的特別股，以下兩家也一樣）。錢幾乎都拿去買回自家股票：前三季買回加替員工代繳的股票稅，占自由現金流 <span class='num'>97.68%</span>；併購都小，2026 年 11 月買 Firebolt（即時分析資料庫公司）淨付約 <span class='num'>1.64 億美元</span>現金。</li>
+<li><strong class='leadin'>微軟執行長做了 12 年多：</strong>Satya Nadella（微軟執行長）2014 年 2 月上任，現在也是董事長。一股一票。2026 年 7 到 9 月，錢花在三處：資本支出 <span class='num'>393.67 億美元</span>蓋機房，股利 <span class='num'>67.57 億</span>，買回 <span class='num'>43.79 億</span>；另外持有 OpenAI（ChatGPT 的公司）約 <span class='num'>24%</span>。財務長說 2026 年 10 到 12 月資本支出會超過 <span class='num'>500 億美元</span>。</li>
+<li><strong class='leadin'>甲骨文換了雙執行長，創辦人還坐鎮：</strong>甲骨文的兩位執行長 Clay Magouyrk 和 Mike Sicilia 2025 年 9 月 22 日一起接任，到現在約 14 個月。創辦人 Larry Ellison 是董事長兼技術長，持股 <span class='num'>38.2%</span>。公司禁止員工和董事拿股票質押借錢，只有 Ellison 例外，由董事會的治理委員會每季檢查。一股一票。</li>
+<li><strong class='leadin'>甲骨文的錢全砸在機房：</strong>甲骨文預估 2027 財年資本支出 <span class='num'>900 億</span>到 <span class='num'>950 億美元</span>（法說會，財報資料網站 Quartr 轉述），每季照發每股 <span class='num'>0.50 美元</span>股利。2026 年 10 月投資人日承諾，2027 到 2030 財年另外向市場籌的錢不超過 <span class='num'>200 億美元</span>，股票和債券各一半，不含 6 到 8 月那筆 <span class='num'>200 億</span>；11 月 4 日就各發了 <span class='num'>100 億</span>，金額正好等於上限，公司沒說是不是同一筆。</li>
+<li><strong class='leadin'>判決，對微軟輸：</strong>微軟執行長穩坐 12 年多，MongoDB 還在代理期，新執行長是誰、會不會改策略都不知道。</li>
+<li><strong class='leadin'>判決，對甲骨文平手：</strong>甲骨文的執行長才上任約 14 個月，但創辦人持股近四成坐鎮；MongoDB 的代理執行長是熟面孔，錢也花得比甲骨文保守：MongoDB 拿錢買回自家股票，甲骨文借錢蓋機房。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏一，帳最乾淨：</strong>MongoDB 零借款、現金 <span class='num'>23.84 億美元</span>；甲骨文借款 <span class='num'>1,253.37 億</span>、自由現金流（營業現金流減資本支出）為負、還在發新股。</li>
+<li><strong class='leadin'>贏二，原版又能跨雲：</strong>Atlas（雲端代管版）能在三朵雲跑，EA（企業自己裝的版本）能裝在客戶機房；微軟的相容版只在 Azure（微軟的雲端），甲骨文的相容介面是後加的。</li>
+<li><strong class='leadin'>輸一，賺錢能力：</strong>帳面營業利益率（本業賺的錢除以營收）<span class='num'>4.37%</span>，微軟 <span class='num'>49.76%</span>、甲骨文 <span class='num'>34.78%</span>。</li>
+<li><strong class='leadin'>輸二，規模和領導：</strong>研發金額只有微軟的四十分之一、甲骨文的十一分之一；執行長還是代理的。</li>
+<li><strong class='leadin'>總分：</strong>對微軟 0 勝 2 平 4 輸，對甲骨文 2 勝 3 平 1 輸。總評：MongoDB 是產品好、帳本乾淨的小公司，打得贏老店的新應用，但在房東的地盤上沒有定價權。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'>網路效應（別的用戶越多，你越離不開）。前面六題看得到的是「會用的工程師多」這種人才庫，沒看到產品本身越用越好：</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>MongoDB 中：</strong>人氣榜文件型第一，會的工程師越多、越多公司選它。</li>
+<li><strong class='leadin'>微軟 中：</strong>SQL Server（微軟的關聯式資料庫）人氣榜全部第三，同樣靠人才庫。</li>
+<li><strong class='leadin'>甲骨文 中：</strong>人氣榜全部第一，同樣靠人才庫。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>MongoDB 中：</strong>淨擴張率（老客戶今年付的錢和一年前比）<span class='num'>121%</span> 撐著，但微軟號稱 <span class='num'>99.03%</span> 相容加免費搬家工具，把搬走的門檻壓低。</li>
+<li><strong class='leadin'>微軟 強：</strong>把資料庫包進客戶原本的 Azure 支援方案。</li>
+<li><strong class='leadin'>甲骨文 強：</strong>核心系統的支援收入一年只少 <span class='num'>1.21%</span>。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>MongoDB 弱：</strong>向三大雲租機房，已簽約、不能取消的雲端用量採購 <span class='num'>8.98 億美元</span>，房東自己賣相容版便宜四成。</li>
+<li><strong class='leadin'>微軟 強：</strong>2026 年 7 到 9 月資本支出 <span class='num'>393.67 億</span>自建機房。</li>
+<li><strong class='leadin'>甲骨文 強：</strong>2026 年 6 到 8 月新增 850 百萬瓦機房（用電容量，用來量機房規模），但靠借錢。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>MongoDB 中：</strong>有文件型第一的品牌，也在用專利告相容產品 FerretDB（相容 MongoDB 的開源資料庫），但擋不住微軟交給基金會的開源相容版。</li>
+<li><strong class='leadin'>微軟 強：</strong>Gartner（美國研究機構）資料庫營收排名第二。</li>
+<li><strong class='leadin'>甲骨文 強：</strong>Gartner 資料庫營收排名第三。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住的：</strong>產品是原版又能跨三朵雲，帳上零借款。第四階段不該因為財務風險替 MongoDB 打折，比甲骨文更不該。</li>
+<li><strong class='leadin'>該打折的：</strong>賺錢能力和規模優勢都輸，又被房東用價格壓。護城河只有網路效應、轉換成本和品牌是中，撐不起溢價，合理價用的倍數不該高於一般高成長軟體。</li>
+<li><strong class='leadin'>第一階段沒算到的：</strong>第一階段只寫了微軟的相容版宣稱便宜四成；這次查到它還號稱 <span class='num'>99.03%</span> 相容、附免費線上搬家工具，引擎開源、交給 Linux 基金會，任何雲端都能拿去用。Stifel（美國券商）2025 年 4 月的調查也顯示，三分之一受訪客戶把部分工作移到 Postgres（免費開源資料庫）。這兩件讓 Atlas（雲端代管版）長期的定價空間比第一階段想的小。</li>
+<li><strong class='leadin'>對手倍數只當對照：</strong>微軟和甲骨文的資料庫都只占全公司一小塊，甲骨文還在借錢擴機房，兩家的倍數第四階段只當對照，主要的比較基準建議用 MongoDB 自己過去的倍數。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>甲骨文雲端資料庫和多雲資料庫的年增：</strong>2026 年 12 月 14 日美股收盤後，甲骨文公布 2026 年 9 到 11 月財報。</li>
+<li>微軟 Azure DocumentDB（微軟的相容版）有沒有搶到具名的 Atlas 客戶、MongoDB 有沒有降價：沒有固定揭曉日；微軟下一份財報約 2027 年 1 月下旬（公司還沒公告），MongoDB 下一份財報約 2027 年 3 月。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>看多的人看到：</strong>同一個雲端資料庫戰場，Atlas（雲端代管版）年增 <span class='num'>28.70%</span>，比甲骨文的 <span class='num'>26%</span> 快；淨擴張率（老客戶今年付的錢和一年前比）<span class='num'>121%</span>，沒有公開丟單。MongoDB 零借款，甲骨文卻借了 <span class='num'>1,253.37 億美元</span>、自由現金流（營業現金流減資本支出）為負。三朵雲都能跑，是房東自家產品給不了的。</p>
+<p class='body-para'><strong class='leadin'>看空的人看到：</strong>微軟官網直接寫它的相容版比 Atlas 至少便宜 <span class='num'>40%</span>、號稱 <span class='num'>99.03%</span> 相容、免費幫你搬家。MongoDB 帳面營業利益率（本業賺的錢除以營收）<span class='num'>4.37%</span>，兩個對手 <span class='num'>35%</span> 到 <span class='num'>50%</span>，研發金額只有微軟的四十分之一，執行長還是代理的。MongoDB 下一季營收年增預估只剩 <span class='num'>17%</span> 到 <span class='num'>18%</span>。Azure（微軟的雲端）下一季卻預估 <span class='num'>49%</span> 到 <span class='num'>50%</span>。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在一件事：</strong>便宜的相容版會不會真的把 Atlas 客戶搬走。沒有搬走，MongoDB 是被巨人包圍但守得住的專家；開始搬走，Atlas 的成長和價格會一起往下。微軟 2027 年 1 月下旬的財報（日期公司還沒公告）會先給資料庫的說法；比較確定的答案要等 2027 年 3 月，MongoDB 公布 2027 財年第四季的 Atlas 年增和新增客戶數。</p>
+<p class='body-para'>想看 MongoDB 最新一季財報的細節，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、下一季營收只長 17%，是生意變慢，…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、新客戶少一半多，是小插曲，還是成長的…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、帳上獲利有多少是真的？</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>MDB 快速看懂　第3階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：MDB_快速看懂_第3階段_2026-12-09.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-09，股價用 2026-12-08 美股收盤）</li><li>財年對照：MongoDB（MDB）財年從 2 月到隔年 1 月，這次用的最新一季是 2027 財年第三季，也就是 2026 年 8 到 10 月。</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>MongoDB（MDB）這季比公司和分析師預期都好，股價卻跌兩成，因為市場改看成長變慢。好的：雲端版 Atlas 營收年增 <span class='num'>28.70%</span>，全年財測今年第三次調高。壞的：下一季營收預估只年增 <span class='num'>17%</span> 到 <span class='num'>18%</span>；新增客戶從 2,900 家掉到 1,300 家；帳上獲利靠一筆費用沖回墊高。算合理價時不該估太貴，但也不必當成長只剩 <span class='num'>17%</span>。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>營收比公司自己的預測和分析師的預期都高，全年預測又調高，為什麼股價隔天跌掉近兩成？因為市場看的是下一季：公司預估下一季營收年增只剩 <span class='num'>17%</span> 到 <span class='num'>18%</span>，新增客戶又少一半多，媒體說跌幅主要來自這兩件。這比較像大家改用「成長變慢」的眼光重估價格，不是這季成績差。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>公布時間：</strong>2027 財年第三季（2026 年 8 到 10 月），2026 年 12 月 1 日美股收盤後公布。</li>
+<li><strong class='leadin'>財報隔天大盤幾乎沒動，只有 MongoDB 大跌：</strong></li>
+<ul class='sub-list'>
+<li>12 月 2 日 MDB 跌 <span class='num'>19.38%</span>（第一階段寫過）。</li>
+<li>同一天 S&amp;P 500（美國五百大公司的股價指數）跌 <span class='num'>0.04%</span>，IGV（一籃子美國軟體股的基金）漲 <span class='num'>0.59%</span>。</li>
+</ul>
+<li><strong class='leadin'>到今天的總帳：</strong></li>
+<ul class='sub-list'>
+<li>12 月 8 日 MDB 收 <span class='num'>268.58 美元</span>，比財報公布當天收盤跌 <span class='num'>20.07%</span>。</li>
+<li>同期 S&amp;P 500 跌 <span class='num'>1.99%</span>，IGV 漲 <span class='num'>2.85%</span>。</li>
+</ul>
+<li><strong class='leadin'>這期間的消息：</strong>公司沒有新的重大公告。12 月 8 日公司在投資人大會重講法說會（公布財報後跟分析師開的說明會）的說法，MDB 當天漲 <span class='num'>4.45%</span>，但 IGV 也漲 <span class='num'>3.94%</span>，比較像軟體股一起漲；總帳仍是跌兩成。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、下一季營收只長 17%，是生意變慢，還是去年同季太高、公司又報得保守？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>公司說去年同季多年約特別多，加上公司一貫保守的報法（兩者各占多少，公司沒說）。公司實際營收總比自己的預測高一些，照這習慣推估，下一季年增可能約 <span class='num'>21%</span> 到 <span class='num'>22%</span>，比這季慢一些，但不是掉到 <span class='num'>17%</span>。隱憂是這季高出預測的幅度是八季最小。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'><span class='num'>17%</span> 從哪來：</strong></li>
+<ul class='sub-list'>
+<li>公司預估下一季（2026 年 11 月到 2027 年 1 月）營收 <span class='num'>8.14 億</span>到 <span class='num'>8.19 億美元</span>。</li>
+<li>去年同季是 <span class='num'>6.95 億</span>，所以年增 <span class='num'>17.11%</span> 到 <span class='num'>17.83%</span>。</li>
+</ul>
+<li><strong class='leadin'>拖慢的主要是 EA 與其他，Atlas 也慢一點：</strong></li>
+<ul class='sub-list'>
+<li>Atlas（MongoDB 在雲端替客戶代管的資料庫，照用量收錢，占營收近八成）預估年增約 <span class='num'>26%</span>，比這季的 <span class='num'>28.70%</span> 慢。</li>
+<li>EA（Enterprise Advanced，企業自己裝在機房的版本）與其他，預估年減低個位數，財務長說這已比原本預估的年減中個位數好。</li>
+<li>EA 簽多年約時授權費在簽約當季一次入帳，財務長說去年同季這種約特別多，今年比不過。</li>
+</ul>
+<li><strong class='leadin'>公司一向報得保守：</strong></li>
+<ul class='sub-list'>
+<li>財務長說，過去四季 Atlas 的實際年增率都比預估多 2 到 <span class='num'>3 個百分點</span>。</li>
+<li>全公司營收金額，過去八季都比財測（公司自己給的預測區間）的中間數高，高出 <span class='num'>3.06%</span> 到 <span class='num'>7.43%</span>。</li>
+</ul>
+<li><strong class='leadin'>照「實際比預測高多少」推下一季（推估，不是實際數字）：</strong></li>
+<ul class='sub-list'>
+<li>照八季最小的 <span class='num'>3.06%</span> 推，約 <span class='num'>8.41 億</span>，年增 <span class='num'>21.06%</span>。</li>
+<li>照去年同一季實際比預測高 <span class='num'>4.13%</span> 的幅度推，約 <span class='num'>8.50 億</span>，年增 <span class='num'>22.32%</span>。</li>
+</ul>
+<li><strong class='leadin'>但保守的空間在縮：</strong>這季營收只比預測中間數高 <span class='num'>3.06%</span>，是八季最小的一次。</li>
+<li><strong class='leadin'>問答沒說清楚：</strong>分析師問第四季財測是不是偏低，財務長只說沒有重大的訂單提前或延後，請大家看全年。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、新客戶少一半多，是小插曲，還是成長的入口在變窄？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>對這季營收影響很小，但公司承認「寫程式的人找到 MongoDB 的管道」在變，財務長估計要到 2028 財年才看得到好轉；老客戶這邊還穩。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>數字：</strong></li>
+<ul class='sub-list'>
+<li>淨增客戶（新加入的減掉流失的）上一季 2,900 家，這季只剩 1,300 家。</li>
+<li>年度化經常性收入（把合約或近期用量換算成一年）達十萬美元以上的大客戶，這季多 81 家，上一季多 104 家。</li>
+</ul>
+<li><strong class='leadin'>公司怎麼解釋：</strong>少掉的集中在最便宜的付費方案。原因是寫程式的人找工具，從傳統網路搜尋改成用 AI 找工具；公司在改官網和文件，讓 AI 更會推薦它。另一個入口 Voyage AI（MongoDB 2025 年買下的 AI 搜尋模型公司）這季帶進的新客戶，是史上第二多。</li>
+<li><strong class='leadin'>問答才確認的事：</strong>執行長說這個變化「最近才發生」。財務長估計要幾季才看得到改善，但不影響 Atlas 長期年增 <span class='num'>25%</span> 以上的看法。</li>
+<li><strong class='leadin'>一週後說得更具體：</strong>12 月 8 日投資人大會，財務長說希望在 2028 財年（2027 年 2 月起）看到新增客戶數回升，下一季先別期待。</li>
+<li><strong class='leadin'>老客戶還穩：</strong>大客戶增加得比上季少，但淨擴張率（同一批老客戶的年度化收入合計和一年前比，流失的也算進去）<span class='num'>121%</span>，代表這批客戶整體多付 <span class='num'>21%</span>，和上一季的 <span class='num'>122%</span> 差不多。</li>
+<li><strong class='leadin'>該問卻沒人點名問：</strong>有分析師問到整合平台的競爭影響，但沒人點名問微軟的 Azure DocumentDB（微軟說同等運算配置下比 Atlas 便宜至少 <span class='num'>40%</span> 的相容資料庫）或 Postgres（免費開源的資料庫），管理層也沒提。新客戶變少跟它們有沒有關係，外面驗證不了。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、帳上獲利有多少是真的？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>這季帳上營業利益被一次性的費用退回墊高；下一季公司預估帳上營業利益小虧，算上利息收入後每股仍小賺。扣掉股票報酬，真正的賺錢能力只剩薄薄一層。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>帳面怎麼被墊高：</strong></li>
+<ul class='sub-list'>
+<li>帳面營業利益（照會計準則算的本業獲利）<span class='num'>3,415 萬美元</span>。</li>
+<li>其中 2,030 萬是前執行長離職、放棄還沒拿到的股票，之前記的費用退回來（第一階段寫過）。</li>
+<li>扣掉後只剩約 1,385 萬，占營收 <span class='num'>1.77%</span>；上一季帳面營業利益是 2,840 萬。</li>
+</ul>
+<li><strong class='leadin'>股票報酬變少：</strong>股票報酬（用股票發給員工的薪水，帳上算費用但不付現金）照公司調整時加回的口徑（含雇主替員工繳的稅），這季比 9 月的預估少 4,026 萬；其中 2,030 萬是上面的退回，其餘公司沒拆開說明。</li>
+<li><strong class='leadin'>下一季又跳回去：</strong></li>
+<ul class='sub-list'>
+<li>同一口徑，這季 <span class='num'>1.224 億</span>，公司預估第四季 <span class='num'>1.755 億</span>，多 <span class='num'>43.34%</span>。</li>
+<li>去年同季是 <span class='num'>1.556 億</span>，所以年增 <span class='num'>12.77%</span>；去年第四季也比第三季高，跳升有一部分每年都有。</li>
+<li>帳面營業利益財測因此是負 970 萬到負 570 萬；算上利息收入和稅，帳面每股盈餘財測仍是 0.05 到 <span class='num'>0.10 美元</span>。公司沒解釋為什麼跳這麼多。</li>
+</ul>
+<li><strong class='leadin'>扣掉股票報酬就薄了：</strong></li>
+<ul class='sub-list'>
+<li>自由現金流（做生意收進的現金，減掉買設備、融資租賃本金等支出）這季占營收 <span class='num'>21.65%</span>。</li>
+<li>股票報酬雖然不花現金，但發新股會稀釋舊股東，所以保守的看法把它當真實成本扣掉；扣完只剩 <span class='num'>6.56%</span>。</li>
+<li>前三季合計扣完占營收 <span class='num'>4.45%</span>，去年同期扣完是負的。</li>
+</ul>
+</ul>
+<p class='lead-para'>所以方向變好，但把股票報酬當成本（本稿自訂的保守算法）後，獲利薄很多。</p>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>算合理價要用的每股獲利：</strong>每股盈餘是公司賺的錢平均到每一股。2027 財年公司財測調整後每股盈餘 6.64 到 <span class='num'>6.68 美元</span>；2028 財年分析師共識（分析師預測的平均）財報後約 8.05 到 <span class='num'>8.17 美元</span>，只小幅上修（附錄第 4 題）。</li>
+<li><strong class='leadin'>合理價中間值要考慮往下調的理由一：</strong>全公司營收這季年增 <span class='num'>24.41%</span>，下一季推估 <span class='num'>21%</span> 到 <span class='num'>22%</span>，保守報法留的空間又在縮（第 1 題）。</li>
+<li><strong class='leadin'>合理價中間值要考慮往下調的理由二：</strong>扣掉股票報酬後，前三季現金獲利只占營收 <span class='num'>4.45%</span>，下一季股票報酬還會跳升（第 3 題）。</li>
+<li><strong class='leadin'>風險變大：</strong>新客戶的入口在變，財務長估計 2028 財年才看得到好轉；沒人點名問對手競爭，無從驗證（第 2 題）。</li>
+<li><strong class='leadin'>現金與股數：</strong>沒有銀行借款或公司債（只有約 2,533 萬融資租賃負債），10 月底現金加短期投資 <span class='num'>23.84 億美元</span>；流通股 80,508,954 股（2026 年 11 月 27 日，季報封面）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>營收：</strong>照財測，第四季低於 <span class='num'>8.14 億美元</span>就是沒達下限；照八季最小超標幅度 <span class='num'>3.06%</span> 算，<span class='num'>8.41 億</span>以上才算維持老樣子。</li>
+<li><strong class='leadin'>Atlas：</strong>照公司預估，年增明顯低於約 <span class='num'>26%</span> 就是沒達標；照財務長說的每季超標 2 到 <span class='num'>3 個百分點</span>算，<span class='num'>28%</span> 以上才算老樣子。</li>
+<li><strong class='leadin'>新增客戶：</strong>照這季的 1,300 家算，再低代表入口還在變窄；照之前六季都在 2,500 家以上算，回到 2,000 家以上才算回穩。</li>
+<li><strong class='leadin'>股票報酬：</strong>照財測，第四季 <span class='num'>1.755 億</span>；實際更高，帳面虧損就會比財測大。</li>
+<li><strong class='leadin'>2028 財年財測：</strong></li>
+<ul class='sub-list'>
+<li>照今年財測中間值 <span class='num'>30.575 億</span>算，新年度營收財測中間值低於 <span class='num'>36.69 億</span>，就是年增不到 <span class='num'>20%</span>。</li>
+<li>那就代表這一年的預估成長，低於公司 2026 年 9 月投資人日訂的「約三年營收年增 <span class='num'>20%</span> 以上」目標。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>這份財報本身是好的，股價卻跌了兩成，因為市場改看下一季。</p>
+<p class='body-para'><strong class='leadin'>看多的人會說：</strong>Atlas 已經連續六季年增約 <span class='num'>29%</span>，公司一向報得保守，照過去超標幅度推，下一季其實還有 <span class='num'>21%</span> 以上；全年財測今年調高三次，公司沒有銀行借款或公司債。</p>
+<p class='body-para'><strong class='leadin'>看空的人會說：</strong>下一季財測只剩 <span class='num'>17%</span> 到 <span class='num'>18%</span>，超標幅度又是八季最小；新客戶少了一半多，財務長說下一季先別期待好轉；帳面獲利靠一次性的費用退回，下一季股票報酬又跳到營收的兩成多。</p>
+<p class='body-para'><strong class='leadin'>真正的分歧在於：</strong>新客戶變少是「AI 助手還沒學會推薦 MongoDB」的短期問題，還是寫程式的人開始改選別家。預計 2027 年 3 月公布（公司還沒公告日期）的第四季新增客戶數和 2028 財年財測，是第一個答案。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、成長會停在 18%，還是回到兩成？</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>MDB 快速看懂　第4階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：MDB_快速看懂_第4階段_2026-12-20.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（4 條）</summary>
+          <ul><li>（查詢日 2026-12-19，股價用 2026-12-18 美股收盤）</li><li>財年對照：MongoDB（MDB）財年從 2 月到隔年 1 月，這次用的最新一季是 2027 財年第三季，也就是 2026 年 8 到 10 月。</li><li>財年對照：微軟（MSFT）財年從 7 月到隔年 6 月，最新一季是 2026 年 7 到 9 月，比 MongoDB 早一個月結束。</li><li>財年對照：甲骨文（ORCL）財年從 6 月到隔年 5 月，最新一季是 2026 年 9 到 11 月，比 MongoDB 晚一個月結束。</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>MongoDB（MDB，賣資料庫軟體）12 月 18 日收 <span class='num'>270.38 美元</span>，落在合理偏便宜。三區：便宜是低於 <span class='num'>261.76 美元</span>，合理是 261.76 到不到 <span class='num'>344.70 美元</span>（中樞 <span class='num'>303.23 美元</span>），過熱是 <span class='num'>344.70 美元</span>以上。前提：用公司價值除以營收的倍數，取過去五個財年底（1 月底）去掉兩個熱潮年的中位數，再照成長變慢打折。壓低價格的：下一季營收只預估年增 <span class='num'>17%</span> 到 <span class='num'>18%</span>、每季淨增客戶變少、發給員工的股票多。撐住價格的：零借款、雲端版 Atlas（替客戶在雲端架好、管好的資料庫）年增約 <span class='num'>29%</span>。這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>股價從 2026 年 9 月 25 日的 <span class='num'>410.44 美元</span>跌到 <span class='num'>270.38 美元</span>，用營收算的倍數已經比過去五個年底都低。這是便宜，還是市場提早把「成長變慢」算進去了？</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>股價：</strong>2026 年 12 月 18 日（週五）收盤 <span class='num'>270.38 美元</span>，市值約 <span class='num'>217.68 億美元</span>；查詢日 12 月 19 日是週六，美股休市。</li>
+<li><strong class='leadin'>最近兩週：</strong>從 12 月 4 日收盤 <span class='num'>260.09 美元</span>漲 <span class='num'>3.96%</span>，沒有單日漲跌 <span class='num'>5%</span> 以上的日子（最大是 12 月 17 日漲 <span class='num'>4.05%</span>），公司也沒有新的重大申報。</li>
+<li><strong class='leadin'>財報後總帳：</strong>財報公布當天（12 月 1 日）收 <span class='num'>336.00 美元</span>，到現在跌 <span class='num'>19.53%</span>，幾乎都跌在 12 月 2 日那天（跌 <span class='num'>19.38%</span>）。第三階段拆過，市場怕下一季成長只剩 <span class='num'>17%</span> 到 <span class='num'>18%</span>，每季淨增客戶（新加入減流失）也從上一季 2,900 家掉到 1,300 家。</li>
+<li><strong class='leadin'>離高點：</strong>比 52 週高點 <span class='num'>473.10 美元</span>低 <span class='num'>42.85%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>270.38 美元</span>在合理偏便宜，比便宜線高 <span class='num'>3.29%</span>，比中樞低 <span class='num'>10.83%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>261.76 美元</span>（企業價值營收比不到 <span class='num'>5.45 倍</span>）</li>
+<li><strong class='leadin'>合理：</strong>261.76 到不到 <span class='num'>344.70 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>合理偏便宜：</strong>261.76 到不到 <span class='num'>303.23 美元</span></li>
+<li><strong class='leadin'>中樞：</strong><span class='num'>303.23 美元</span>（<span class='num'>6.41 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong>303.23 到不到 <span class='num'>344.70 美元</span></li>
+</ul>
+<li><strong class='leadin'>過熱：</strong><span class='num'>344.70 美元</span>以上（<span class='num'>7.38 倍</span>以上）</li>
+<li><strong class='leadin'>用營收倍數量：</strong>企業價值是市值加借款再減現金，等於買下整家公司、拿到它的現金後實際要付的錢；企業價值營收比就是這個錢除以營收。MongoDB（MDB）照會計準則算的帳面營業利益過去五個財年都是虧的，拿本益比跟自己的歷史比會失真。</li>
+<li><strong class='leadin'>現在 <span class='num'>5.65 倍</span>：</strong>企業價值約 <span class='num'>196.14 億美元</span>，除以未來十二個月（2026 年 11 月到 2027 年 10 月）營收預估 <span class='num'>34.71 億美元</span>。四季都用分析師平均預估（共識）。</li>
+<li><strong class='leadin'>歷史中位數：</strong>過去五個財年底（每年 1 月底）中位數 <span class='num'>9.15 倍</span>。拿掉 2022 年 1 月（雲端軟體泡沫）和 2024 年 1 月（股價一年漲近一倍、之後營收成長卻掉到 <span class='num'>19%</span>）兩個熱潮年，剩三年中位數 <span class='num'>8.49 倍</span>。</li>
+<li><strong class='leadin'>中樞為什麼打折：</strong>那三年各自之後一年的營收成長中位數是 <span class='num'>24.10%</span>，現在只預估長 <span class='num'>18.20%</span>。<span class='num'>18.20%</span> 除以 <span class='num'>24.10%</span> 約七成五，把 <span class='num'>8.49 倍</span>乘七成五就是 <span class='num'>6.41 倍</span>；用成長比例直接等比打折，是我選的方法。上下線是中樞上下各 <span class='num'>15%</span>。</li>
+<li><strong class='leadin'>看不見的成本：</strong>股票報酬是公司用自家股票代替現金發給員工的薪水。近四季占營收 <span class='num'>18.69%</span>，等於每年發出約市值 <span class='num'>2.52%</span> 的股票當薪水。公司今年前三季花 <span class='num'>4.97 億美元</span>買回股票、代繳員工股票稅，約等於同期自由現金流的 <span class='num'>98%</span>，流通股才大致持平；這筆成本最後是用現金付掉，營收倍數算不到。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、成長會停在 18%，還是回到兩成？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三區靠「未來一年營收成長放慢到約 <span class='num'>18%</span>」這個判斷撐住；成長每差 <span class='num'>1 個百分點</span>，中樞約差 <span class='num'>15 美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>換成 2028 財年的成長：</strong>分析師預估 2028 財年（2027 年 2 月到 2028 年 1 月）營收 <span class='num'>36.70 億美元</span>，比 2027 財年（2026 年 2 月到 2027 年 1 月）公司財測（公司自己給的預測）多 <span class='num'>20.03%</span>。照這個成長，中樞會變約 <span class='num'>331 美元</span>。</li>
+<li><strong class='leadin'>公司報得保守：</strong>2027 財年第一次給的全年營收財測只比上一年多 <span class='num'>16.89%</span>，後來調高三次，最後約 <span class='num'>24%</span>。所以 2027 年 3 月第一次給的 2028 財年財測，不能照字面看，要記得它過去偏低。</li>
+<li><strong class='leadin'>第一、二階段查過，沒有能直接套倍數的對手：</strong>Atlas（雲端版）在雲端的對手是微軟、亞馬遜自家的資料庫，但資料庫只占它們很小一塊，倍數反映的是別的生意。微軟營收倍數約 <span class='num'>8.01 倍</span>，甲骨文約 <span class='num'>4.92 倍</span>，只當參考。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價要求的不多，未來一年營收只要比近四季多 <span class='num'>4.16%</span>，用中樞 <span class='num'>6.41 倍</span>算出的價格就等於現價；真正在賭的是 2027 年 3 月的 2028 財年財測。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>反推對照：</strong>把未來每年賺的現金換算成今天的價值（折現）加總，要等於現在的公司價值，自由現金流（營業現金流減資本支出）未來十年每年要長約 <span class='num'>13%</span>。沒有同口徑的十年共識可比，過去自由現金流起點太低也比不出意義；我判斷對一家近兩年自由現金流變五倍的公司，這個要求不算激進。</li>
+<li><strong class='leadin'>目標價：</strong>41 位分析師目標價中位數 <span class='num'>400 美元</span>。換算成一年後的營收倍數是 <span class='num'>7.16 倍</span>，比我的中樞高 <span class='num'>11.67%</span>，等於假設一年後市場仍照兩成左右的成長付錢。</li>
+<li><strong class='leadin'>最傷情境：</strong>2028 財年營收財測中間值低於 <span class='num'>33.00 億美元</span>（只比 2027 財年多 <span class='num'>7.93%</span>）。照過去公司實際多做的幅度推，2028 財年營收成長約 <span class='num'>13.47%</span>；倍數照成長等比降到 <span class='num'>4.75 倍</span>，股價約 <span class='num'>231 美元</span>、跌 <span class='num'>14.47%</span>。</li>
+<li><strong class='leadin'>最好情境：</strong>財測中間值 <span class='num'>36.50 億美元</span>以上（多 <span class='num'>19.38%</span>）。2028 財年營收成長約 <span class='num'>25.50%</span>；倍數升到 <span class='num'>8.99 倍</span>，營收基數也變大，股價約 <span class='num'>455 美元</span>、漲 <span class='num'>68.30%</span>。</li>
+<li><strong class='leadin'>三個幅度：</strong>漲到中樞 <span class='num'>12.15%</span>，最好情境漲 <span class='num'>68.30%</span>，最傷情境跌 <span class='num'>14.47%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2027-01-27（估，公司還沒公告）：</strong>微軟公布 2026 年 10 到 12 月財報，看 Azure DocumentDB（微軟號稱比 Atlas 便宜四成的相容資料庫）有沒有搶到客人。</li>
+<li><strong class='leadin'>2027-03-01（估，公司還沒公告）：</strong>MongoDB（MDB）公布 2027 財年第四季（2026 年 11 月到 2027 年 1 月），第一次給 2028 財年財測。營收財測中間值低於 <span class='num'>33.00 億美元</span>是最傷情境，<span class='num'>36.50 億美元</span>以上是最好情境；也看淨增客戶能不能回到 2,000 家以上。</li>
+<li><strong class='leadin'>2027-03-10（估，公司還沒公告）：</strong>甲骨文公布 2026 年 12 月到 2027 年 2 月財報，看雲端資料庫年增有沒有追上 Atlas。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>倍數比過去五個年底都低，是便宜，還是市場提早算進成長變慢？兩者都有：照成長變慢打折後，現價仍在合理偏便宜，但離便宜線只差 <span class='num'>3.29%</span>。</p>
+<p class='body-para'><strong class='leadin'>看多的人會說：</strong>現價只要求營收多 <span class='num'>4.16%</span>；公司零借款、現金約 <span class='num'>21.80 億美元</span>；最好情境漲 <span class='num'>68.30%</span>。</p>
+<p class='body-para'><strong class='leadin'>看空的人會說：</strong>下一季營收只預估年增 <span class='num'>17%</span> 到 <span class='num'>18%</span>。每季淨增客戶從 2,900 家掉到 1,300 家。股票報酬每年等於發掉市值 <span class='num'>2.52%</span>，微軟的相容版號稱便宜四成。</p>
+<p class='body-para'>真正的分歧在成長停在約 <span class='num'>18%</span>，還是回到兩成。2027 年 3 月 MongoDB（MDB）第一次給的 2028 財年營收財測，是第一個答案。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>MDB 快速看懂：追蹤清單（共 4 項）</h1>
+        <div class="source-chip">來源：MDB_快速看懂追蹤清單_2026-12-06.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">競爭對手搶客</span>
+              <h2>1. 微軟 Azure DocumentDB 與 Postgres 搶 Atlas 客人</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-20</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>微軟說比 Atlas 至少便宜四成、附免費搬家工具；到 2026-12-19 查不到具名客戶從 Atlas 搬走，也沒有 2026 年新的客戶轉 Postgres 調查。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027-01-27 微軟財報與法說會（估）提 Azure DocumentDB、Postgres；2027-03 MongoDB 第四季法說會有沒有提流失或降價</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Atlas 雲端版營收、定價與新客戶</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；出現具名大客戶流失或 Atlas 年增掉到 <span class='num'>26%</span> 以下就重算</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">多雲競爭</span>
+              <h2>2. 甲骨文多雲資料庫進三大雲機房</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-20</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 年 9 到 11 月雲端資料庫年增 <span class='num'>24%</span>、多雲資料庫年增 <span class='num'>208%</span>（上一季 <span class='num'>26%</span>、<span class='num'>353%</span>），年增仍低於 Atlas 約 <span class='num'>29%</span>。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027-03-10 甲骨文 2027 財年第三季財報（估，公司還沒公告）</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>EA 與舊系統換新戰場、Atlas 雲端戰場</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；甲骨文雲端資料庫年增連兩季超過 Atlas 時重看成長假設</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">執行長接班</span>
+              <h2>3. 正式執行長人選與高管離職</h2>
+            </div>
+            <span class='upd-chip'>更新：疑問檔整理 2026-12-20</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Dev Ittycheria 代理執行長，公開徵才沒時間表；客戶長、AI 產品長 2026 年 10 月傳離職，查不到 8-K 說明。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>公司 8-K 公告新執行長時；2027-03 第四季法說會</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>經營團隊、2028 財年策略與股票報酬</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；新執行長大改成長目標或獎酬時重算</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">證券訴訟</span>
+              <h2>4. Baxter 證券集體訴訟與衍生訴訟</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-20</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>法院 2026-12-04 部分准許公司重新考慮，四句被告陳述剩兩句可續告，原告可在 <span class='num'>14 天</span>內補充起訴；暫停中的衍生訴訟可能恢復，公司仍說無法估損失。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>原告是否補充起訴、衍生訴訟恢復與和解消息；2027-03 10-K 法律事項</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>和解金與律師費現金、經營團隊</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；和解金超過約 <span class='num'>1 億美元</span>（現金約 <span class='num'>5%</span>）時扣進企業價值</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>MDB 快速看懂：待查疑問清單（共 5 題）</h1>
+        <div class="source-chip">來源：MDB_快速看懂疑問_2026-12-06.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 5 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (5)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">甲 (5)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">乙 (0)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">丙 (0)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">已結 (0)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【甲】 <span class="count-chip">5 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>1. 淨增客戶斷層：</strong>2027 財年第三季（2026-08 到 10）淨增客戶 1,300 家，第二季 2,900 家（出處：MDB_2026-12-01_2027Q3財報新聞稿.pdf p21 客戶數表，自算 71,900－70,600；第二季 MDB_2026-09-01_2027Q2法說會逐字稿.pdf p8）；之前六季最低 2,500 家（自算：同表逐季相減）。公司說集中在最便宜方案、原因是開發者改問 AI 助手、要好幾季才修好（出處：Q3 法說會逐字稿 p8、p14、p15）。要查：第四季淨增客戶數、公司有沒有拆自助與直銷客戶。會改到：未來十二個月營收成長（分母）和中樞折算用的成長率。解決：第四季回到 2,000 家以上（回穩）或再低於 1,300 家（入口繼續變窄），加公司說明。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>5. 2028 財年營收財測對 <span class='num'>20%</span>：</strong>2027 財年財測中間值 <span class='num'>3,057.5 百萬美元</span>（出處：Q3 新聞稿 p4），乘 1.2＝3,669（自算）；投資人日目標三年營收年增 <span class='num'>20%</span> 以上（出處：MDB_2026-09-29_8-K投資人日簡報.pdf）；2028 財年營收共識 3,670（出處：GNG 2026-12-15、StockAnalysis S&amp;P 2026-12-16）。2027 財年第一次財測只年增 <span class='num'>16.89%</span>（自算：2,880 ÷ 2,463.797－1）。要查：2027 年 3 月公布的 2028 財年營收財測中間值。會改到：成長率與三區；低於 3,300 是最傷情境、3,650 以上是最好情境。解決：財測公布。（原第 24 題併入）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>20. 股票報酬跳升與稀釋：</strong>第四季財測加回股票報酬 <span class='num'>175.5 百萬美元</span>，占營收中間值 <span class='num'>21.49%</span>（自算：175.5 ÷ 816.5；出處：Q3 新聞稿 p20），比第三季扣前執行長沖回後約 142.7 多 <span class='num'>23%</span>（自算：175.5 ÷ 142.7－1）；近四季帳列 548.714、占營收 <span class='num'>18.69%</span>，每年約稀釋市值 <span class='num'>2.52%</span>（自算：548.714 ÷ 21,768.01，市值用 2026-12-18 收盤）。2027 財年前三季買回 325.256、代繳稅 171.919（出處：MDB_2026-12-01_10-Q.pdf p12）。要查：跳升原因（新執行長獎酬、年度發股時點、Firebolt 員工）、2028 財年股票報酬占營收目標、第四季買回金額與流通股變化。會改到：稀釋口徑與是否要把股票報酬扣進倍數。解決：10-K 或第四季法說會說明原因與目標。（原第 6、7 題併入）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>21. 超標幅度縮小：</strong>過去八季營收比財測中間值高 <span class='num'>6.07%</span>、<span class='num'>4.28%</span>、<span class='num'>7.43%</span>、<span class='num'>6.58%</span>、<span class='num'>4.13%</span>、<span class='num'>3.95%</span>、<span class='num'>5.50%</span>、<span class='num'>3.06%</span>，這季最小（出處：第三階段全文出處第 1 題）。RPO <span class='num'>1,539.4 百萬美元</span>、年增 <span class='num'>55%</span>，上一季年增 <span class='num'>91%</span>（出處：Q3 新聞稿 p1、Q2 新聞稿 p1）。要查：第四季實際營收比 816.5 中間值高多少、第四季 RPO 是否季增。會改到：情境假設用的超標 <span class='num'>5.13%</span>（分母推算）。解決：第四季超標低於 <span class='num'>3.06%</span> 就把超標假設往下調。（原第 2 題併入）</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text"><strong class='leadin'>3. Atlas Infinite 照用量計價：</strong>美銀提醒客戶能用更少錢做同樣的事（出處：Miami Herald／TheStreet 2026-10-15）。要查：正式上線日、定價、公司對營收影響的說法、Atlas 每客戶收入是否下滑。會改到：Atlas 成長假設（分母）。解決：公司給上線日與營收影響說法。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【乙】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【丙】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【已結】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">【開頭總評】</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、財報被淡化的風險與截至研究日的新事件…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑（程式逐項驗算）</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ MDB（MongoDB）下單前反方壓力測試報告（Gemini 務實風控版）</h1>
+          <div class="source-chip">來源：MDB_反方壓力測試_2026-12-20(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（4 條）</summary>
+          <ul><li>執行日期：2026-12-20（台灣日期）</li><li>現價基準：270.38 美元（2026-12-18 美股收盤；與 Claude 合理價檔同日，無空窗偏離）</li><li>52 週高點：473.10 美元（目前自高點回檔 42.85%）</li><li>最新財報：2027 財年第三季（2026 年 8 至 10 月），2026-12-01 盤後公布</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜【開頭總評】</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告嚴格度評鑑：</strong>Claude 原報告已經相當務實，並非盲目看多。它正確剔除了 2022 與 2024 兩個軟體狂潮年，取剩餘三年中位數 <span class='num'>8.49 倍</span>，再按「未來十二個月成長 <span class='num'>18.20%</span> 除以歷史中位數成長 <span class='num'>24.10%</span>」等比打折，壓出 <span class='num'>6.41 倍</span>中樞（<span class='num'>303.23 美元</span>）。</li>
+<li><strong class='leadin'>哪裡確實漏挖或偏溫柔：</strong>原報告以「企業價值 ÷ 營收」當主尺，但對三大品質扣分項沒有再扣折價——① 前三季砸了 <span class='num'>4.97 億美元</span>現金（買回股票＋替員工代繳股票稅）幾乎燒光全部自由現金流，期末流通股數卻比年初還多；② 兩年內連砸逾 <span class='num'>3.2 億美元</span>買下營收微乎其微的新創（Voyage AI 與 Firebolt），外加表外近 <span class='num'>9 億美元</span>雲端機房保底承諾；③ 新執行長上任不到一年閃辭、代理執行長兼任創投合夥人卻領一年期 <span class='num'>1,500 萬美元</span>股票，正好撞上 AI 改變開發者選型的新客戶斷層。</li>
+<li><strong class='leadin'>股價是否已消化利空：</strong>是，已消化一大半。現價 <span class='num'>270.38 美元</span>（企業價值營收比 <span class='num'>5.65 倍</span>）已從 52 週高點大跌 <span class='num'>42.85%</span>、從財報前大跌 <span class='num'>19.53%</span>，比過去五個財年底都便宜。因此本報告不重複砍殺，僅將中樞倍數小幅微調 <span class='num'>6.4%</span> 至 <span class='num'>6.00 倍</span>（壓測中樞 <span class='num'>285.41 美元</span>）。</li>
+<li><strong class='leadin'>操作態度（四級評等）：</strong>【等正常回檔小試】</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>白話說法：</strong>現價 <span class='num'>270.38 美元</span>已經不貴，但離壓測中樞 <span class='num'>285.41 美元</span>只有 <span class='num'>5.6%</span> 空間，而下季（2027 財年第四季）管理層已先預告新客戶還沒修好、員工股票費用會暴衝到 <span class='num'>1.755 億美元</span>導致帳面本業轉虧，空窗期震盪難免。不用急著在 <span class='num'>270 美元</span>硬追，等正常震盪回落到 242～<span class='num'>260 美元</span>（離現價只差 <span class='num'>4%</span>～<span class='num'>10%</span>）再分批小試目標倉位的 1/4～1/3，嚴守早期先跑紅線。</p>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <h3 class='st-subhead'>1. 原報告估價尺與分母檢驗</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>主尺與分母：</strong>以 2026-12-18 收盤 <span class='num'>270.38 美元</span>、流通股 <span class='num'>8,050.9 萬股</span>計算，市值 <span class='num'>217.68 億美元</span>；加上融資租賃負債 <span class='num'>0.25 億美元</span>、扣掉調整後現金與短投 <span class='num'>21.80 億美元</span>（已扣 Firebolt 併購淨現金 <span class='num'>1.64 億</span>及 11 月估計回購 <span class='num'>0.41 億</span>），企業價值為 <span class='num'>196.14 億美元</span>。</li>
+<li>除以未來十二個月營收共識 <span class='num'>34.71 億美元</span>（年增 <span class='num'>18.20%</span>），現價對應 <span class='num'>5.65 倍</span>企業價值營收比。</li>
+<li><strong class='leadin'>分母暗藏小細節：</strong>原報告採用的後兩季共識中，2028 財年第三季預估 <span class='num'>8.84 億美元</span>反而低於第二季 <span class='num'>9.33 億美元</span>，屬於偏保守的組合，沒有硬塞「後半場大加速」灌水。</li>
+<li><strong class='leadin'>沒有同業扭曲或融資錯配問題：</strong>公司零銀行借款、零公司債、也沒有新增大額融資，且未硬套微軟或甲骨文倍數推價。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 壓測中樞校準：</strong>微調至 <span class='num'>6.00 倍</span>（<span class='num'>285.41 美元</span>），不重複打折</h3>
+<ul class='main-list detail-block'>
+<li>原報告中樞為 <span class='num'>6.41 倍</span>（<span class='num'>303.23 美元</span>）。對一家「營收增速降到 <span class='num'>18%</span> 左右、且扣掉發給員工的股票後幾乎沒剩多少自由現金流」的軟體公司來說，<span class='num'>6.41 倍</span>略偏寬鬆。</li>
+<li><strong class='leadin'>換成獲利與現金流尺交叉驗證（現價 <span class='num'>270.38 美元</span>基準）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>調整後預估本益比（未來四季 EPS 約 <span class='num'>7.83 美元</span>）：</strong>約 <span class='num'>34.5 倍</span>。</li>
+<li><strong class='leadin'>帳面預估本益比（2027 財年財測中間值 <span class='num'>1.365 美元</span>，且含一次性收益）：</strong>約 <span class='num'>198.1 倍</span>。</li>
+<li><strong class='leadin'>企業價值 ÷ 過去四季自由現金流（<span class='num'>6.81 億美元</span>）：</strong>約 <span class='num'>28.8 倍</span>。</li>
+<li><strong class='leadin'>企業價值 ÷ 扣掉員工股票報酬後的真實自由現金流（僅 <span class='num'>1.32 億美元</span>）：</strong>高達 <span class='num'>148.2 倍</span>。</li>
+</ul>
+<li>考量股價已先自高點跌逾四成、市場已把成長放緩算進去一部分，本次不對中樞重砍，僅反映「高股票酬勞＋代理執行長＋獲客入口變動」給予約 <span class='num'>6.4%</span> 品質折價，將中樞從 <span class='num'>6.41 倍</span>下修至 <span class='num'>6.00 倍</span>，對應壓測中樞 <span class='num'>285.41 美元</span>（較原中樞下修 <span class='num'>5.9%</span>）。</li>
+</ul>
+<h3 class='st-subhead'>3. 假設營收分母還沒被砍、光是市場不買單殺倍數會跌到哪？</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>守在 <span class='num'>5.5 倍</span>：</strong><span class='num'>263.85 美元</span>（較現價 −<span class='num'>2.41%</span>）</li>
+<li><strong class='leadin'>殺到 <span class='num'>5.0 倍</span>：</strong><span class='num'>242.30 美元</span>（較現價 −<span class='num'>10.39%</span>，壓測試單區下緣）</li>
+<li><strong class='leadin'>殺到 <span class='num'>4.5 倍</span>：</strong><span class='num'>220.74 美元</span>（較現價 −<span class='num'>18.36%</span>）</li>
+<li><strong class='leadin'>殺到 <span class='num'>4.0 倍</span>：</strong><span class='num'>199.19 美元</span>（較現價 −<span class='num'>26.33%</span>，接近恐慌加碼區中段）</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、財報被淡化的風險與截至研究日的新事件（附分級）</h2>
+              <h3 class='st-subhead'>1.<span class='badge tone-red'>未爆新地雷</span> 兩年連砸逾 <span class='num'>3.2 億美元</span>買「幾乎零營收」新創，商譽暴增且加碼發股綁人</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司近兩年花大錢買 AI 與分析工具新創，但買回來快兩年還沒看到像樣營收，反倒先墊高了商譽減損風險與發給員工的股票費用。</div></div>
+<ul class='main-list detail-block'>
+<li>2025 年 2 月收購 Voyage AI 總價 <span class='num'>1.609 億美元</span>（現金 1,946 萬＋發新股 <span class='num'>1.414 億</span>），其中 <span class='num'>1.217 億美元</span>全是商譽，另額外給團隊 <span class='num'>7,250 萬美元</span>留任股票（分 2.7 年計入股票報酬）。</li>
+<li>年報白紙黑字坦承，收購後到 2026 年 1 月底，Voyage AI 貢獻的營收與獲利都「不重大」。</li>
+<li>2026 年 11 月 16 日又砸 <span class='num'>1.64 億美元</span>淨現金（總價約 <span class='num'>2.49 億</span>、扣帳上現金 8,500 萬）收購即時分析引擎 Firebolt。</li>
+<li>財務長在法說會親口承認，Firebolt 目前年營收只有「低個位數百萬美元」，對第四季零貢獻，要等 2028 財年初整合後才看得到。</li>
+<li>一旦整合不如預期，未來不只得認列商譽減損，還會持續墊高攤銷與股票費用。</li>
+</ul>
+<div class='st-source'>出處：MDB_2026-03-11_10-K.pdf p99-p100；MDB_2026-12-01_10-Q.pdf p31；MDB_2026-12-01_2027Q3法說會逐字稿.pdf p9</div>
+<h3 class='st-subhead'>2.<span class='badge tone-red'>未爆新地雷</span> AI 改寫開發者找資料庫的方式，新客戶入口腰斬且「要好幾季才修得好」，又遇高層大動盪</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>寫程式的人改問 AI 助手選資料庫，讓 MongoDB 原本靠免費與低價開發者長成大客戶的漏斗突然變窄，而公司正巧處於沒有正式執行長的空窗期。</div></div>
+<ul class='main-list detail-block'>
+<li>第三季淨增客戶從上一季 2,900 家腰斬至 1,300 家；代理執行長在問答承認這件事「最近才發生」，財務長更明講「不會快速反轉，需要好幾季才看得到改善」。</li>
+<li>屋漏偏逢連夜雨，2025 年 11 月才接任的新執行長 CJ Desai，上任不到 11 個月就在 2026 年 9 月底突然辭職，公開徵才至今沒有時間表。</li>
+<li>回鍋救火的代理執行長 Dev Ittycheria 同時兼任創投機構紅杉資本（Sequoia Capital）合夥人與資深顧問，卻簽下一年期 <span class='num'>1,500 萬美元</span>限制性股票（分四季領完）外加 <span class='num'>50 萬美元</span>簽約金與 <span class='num'>50 萬美元</span>年薪。</li>
+<li>這不僅讓高層注意力分散，還直接推升第四季的股票報酬費用。</li>
+</ul>
+<div class='st-source'>出處：MDB_2026-12-01_2027Q3法說會逐字稿.pdf p14-p15；MDB_2026-09-28_8-K執行長異動.pdf p3；MDB_2026-10-15_8-K代理執行長薪酬.pdf p3</div>
+<h3 class='st-subhead'>3.<span class='badge tone-amber'>已知硬傷／已部分反映</span> 表外高達 <span class='num'>8.98 億美元</span>「不可取消雲端機房保底承諾」，成長一慢就會反咬毛利</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>Atlas 跑在別人的雲端機房上，公司簽了近 <span class='num'>9 億美元</span>「用不用都要付錢」的保底合約，只要成長放慢，固定成本就會直接壓扁毛利率。</div></div>
+<ul class='main-list detail-block'>
+<li>截至 2026 年 1 月底，表外不可取消採購承諾（主要是雲端基礎設施與行銷訂閱）合計 <span class='num'>8.979 億美元</span>，其中 2027 財年須付 <span class='num'>3.82 億</span>、2028 財年須付 <span class='num'>3.93 億</span>、2029 財年須付 <span class='num'>1.23 億</span>。</li>
+<li>2026 財年還剛與單一雲端大廠續簽一筆 <span class='num'>3 億美元</span>、三年期的不可取消保底合約（2025 年 10 月至 2028 年 10 月）。</li>
+<li>同時公司於 2026 年 3 月又簽了 <span class='num'>2,950 萬美元</span>、十年期的新辦公室租約（2028 財年第一季起租）。</li>
+<li>如果微軟 Azure DocumentDB（號稱便宜四成）或免費開源的 Postgres 拖慢 Atlas 用量成長，這些硬性保底將成為沉重負擔。</li>
+</ul>
+<div class='st-source'>出處：MDB_2026-03-11_10-K.pdf p73、p104；MDB_2026-12-01_10-Q.pdf p20</div>
+<h3 class='st-subhead'>4.<span class='badge tone-amber'>已知硬傷／已部分反映</span> 證券集體訴訟與四起股東衍生訴訟，直接點名現任代理執行長本人</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司與現任代理執行長正背著證券詐欺集體訴訟與四起股東衍生訴訟，目前完全無法估計賠償或和解金額，屬於潛在現金流與聲譽干擾。</div></div>
+<ul class='main-list detail-block'>
+<li>Baxter 證券集體訴訟指控公司在 2023 年 6 月至 2024 年 5 月對銷售策略與成長預測做出不實陳述，被告名單第一順位就是現任代理執行長 Dev Ittycheria。</li>
+<li>法院雖部分駁回，但仍有兩項陳述准許續告，另有四起股東衍生訴訟緊盯董事會與高管責任，財報明寫「目前無法估算合理可能損失」。</li>
+</ul>
+<div class='st-source'>出處：MDB_2026-12-01_10-Q.pdf p20、p22</div>
+<h3 class='st-subhead'><strong class='leadin'>【公道話：</strong>被市場忽略的硬底氣】</h3>
+<h3 class='st-subhead'>1. 企業級大客戶基本盤與已簽約訂單依然硬挺</h3>
+<ul class='main-list detail-block'>
+<li>雖然低價自助小客戶變少，但真正扛起營收的年付 <span class='num'>10 萬美元</span>以上大客戶達 3,080 家（年增 <span class='num'>14.3%</span>），老客戶淨擴張率維持在 <span class='num'>121%</span>。</li>
+<li>12 個月內將認列的已簽約待執行訂單（cRPO）達 <span class='num'>8.314 億美元</span>，年增 <span class='num'>52%</span>、季增 <span class='num'>4.3%</span>，增速快於本季營收季增的 <span class='num'>1.3%</span>，代表企業端短期需求並沒有崩盤。</li>
+</ul>
+<div class='st-source'>出處：MDB_2026-12-01_2027Q3財報新聞稿.pdf p1、p21；MDB_2026-12-01_10-Q.pdf p23</div>
+<h3 class='st-subhead'>2. 零有息負債、逾 <span class='num'>21 億美元</span>淨現金，財務護城河夠厚</h3>
+<ul class='main-list detail-block'>
+<li>公司 2024 年底已全數清償可轉債，目前完全沒有銀行借款或公司債，扣完 Firebolt 併購與 11 月估計回購後，帳上仍有約 <span class='num'>21.80 億美元</span>現金與短期投資。</li>
+<li>加上美國聯邦帳上握有 <span class='num'>22 億美元</span>歷史虧損可抵稅，短期內絕無資金鏈斷裂或被迫賤價增資的風險。</li>
+</ul>
+<div class='st-source'>出處：MDB_2026-12-01_10-Q.pdf p5；MDB_2026-03-11_10-K.pdf p117</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑（程式逐項驗算）</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1. 回購與員工股票稅的「失血真相」：</strong>砸光 <span class='num'>98.6%</span> 自由現金流，股數反而不減反增【結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司表面上賺了 <span class='num'>5 億美元</span>自由現金流，實際上幾乎全數拿去買股票與替員工繳股票稅，結果股東手上的總股數比年初還多了 <span class='num'>14.4 萬股</span>，等於真金白銀全拿去幫員工發薪水買單。</div></div>
+<ul class='main-list detail-block'>
+<li>2027 財年前三季自由現金流 <span class='num'>5.044 億美元</span>（營業現金流 <span class='num'>5.172 億</span>減資本支出 821 萬與租賃本金 464 萬）。</li>
+<li>同期公司花了 <span class='num'>3.253 億美元</span>買回庫藏股（均價 <span class='num'>327.15 美元</span>，比現在股價買貴了 <span class='num'>21.0%</span>），另外在融資活動裡還掏了 <span class='num'>1.719 億美元</span>現金替員工代繳限制性股票解鎖的所得稅（淨股結算代扣稅）。</li>
+<li>兩筆合計流出 <span class='num'>4.972 億美元</span>真金白銀，吃掉前三季自由現金流的 <span class='num'>98.6%</span>。</li>
+<li><strong class='leadin'>對照資產負債表：</strong>2026 年 1 月底流通股為 <span class='num'>8,049.3 萬股</span>，到 2026 年 10 月底反而變成 <span class='num'>8,063.7 萬股</span>（淨增加 <span class='num'>14.4 萬股</span>、<span class='num'>+0.18%</span>），花近 <span class='num'>5 億美元</span>連一根毛都沒消滅掉。</li>
+<li><strong class='leadin'>更須提防：</strong>第四季公司預估股票報酬將從第三季 <span class='num'>1.224 億</span>跳升至 <span class='num'>1.755 億美元</span>（占營收高達 <span class='num'>21.5%</span>），長期稀釋壓力沒有解除。</li>
+</ul>
+<div class='st-source'>出處：MDB_2026-12-01_10-Q.pdf p5、p12、p27；MDB_2026-12-01_2027Q3財報新聞稿.pdf p20</div>
+<h3 class='st-subhead'><strong class='leadin'>2. 營業現金流暗藏營運資金水分：</strong>靠晚付帳撐高 8,222 萬，客戶預付款反倒縮水【過渡轉警訊，需追蹤】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>前三季營業現金流大增 <span class='num'>59%</span>，但裡面有近一成六是靠「晚付給供應商與員工的錢」暫時墊高，而代表客戶先掏錢意願的遞延收入反而是減少的。</div></div>
+<ul class='main-list detail-block'>
+<li>前三季營業現金流 <span class='num'>5.172 億美元</span>中，應付帳款增加 3,962 萬、應計負債增加 4,260 萬，兩項合計貢獻 <span class='num'>8,222 萬美元</span>（占營業現金流 <span class='num'>15.9%</span>）。</li>
+<li>反觀預收客戶款項（遞延收入）卻淨流出 <span class='num'>3,367 萬美元</span>（去年同期是淨流入 946 萬）。</li>
+<li>此外，已經認列營收但還沒開帳單收錢的「未開票應收帳款」從年初 1,980 萬跳增至 <span class='num'>3,260 萬美元</span>（大增 <span class='num'>64.6%</span>），未來收款品質須盯緊。</li>
+</ul>
+<div class='st-source'>出處：MDB_2026-12-01_10-Q.pdf p12、p23</div>
+<h3 class='st-subhead'>3. 帳面轉虧為盈靠兩根「一次性拐杖」，核心訂閱新增營收毛利率正在變薄【結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>前三季看似帳面大賺 <span class='num'>1.06 億美元</span>，其實有 <span class='num'>45%</span> 是前執行長離職沖回費用與未上市股票帳面漲價撐出來的；而且每多賣 <span class='num'>1 美元</span>核心訂閱，賺到的毛利比以前薄了 <span class='num'>4.4 個百分點</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>前三季帳面淨利 <span class='num'>1.063 億美元</span>中，包含兩大一次性順風：</strong>① 前執行長辭職放棄股票沖回費用 <span class='num'>2,030 萬美元</span>；② 未上市私募股權投資淨收益 <span class='num'>2,758 萬美元</span>（其中 1,590 萬是還沒賣掉的帳面漲價，單是第三季就認了 940 萬）。</li>
+<li>兩筆合計 <span class='num'>4,788 萬美元</span>，占前三季帳面淨利高達 <span class='num'>45.0%</span>。扣掉前執行長沖回後，前三季本業帳面營業利益只剩 <span class='num'>1,744 萬美元</span>（營業利益率僅 <span class='num'>0.78%</span>），根本還在損益兩平邊緣。</li>
+<li><strong class='leadin'>加算「核心訂閱業務新增營收的邊際毛利率」：</strong>第三季訂閱營收年增 <span class='num'>1.486 億美元</span>（<span class='num'>7.577 億</span>對去年 <span class='num'>6.091 億</span>），訂閱成本大增 4,241 萬（<span class='num'>1.893 億</span>對 <span class='num'>1.469 億</span>），新增訂閱毛利為 <span class='num'>1.062 億美元</span>。</li>
+<li>換算第三季訂閱新增營收邊際毛利率僅 <span class='num'>71.46%</span>，明顯低於去年同期訂閱整體毛利率 <span class='num'>75.88%</span>（一口氣掉 <span class='num'>4.41 個百分點</span>），證明 Atlas 雲端占比越高，付給雲端巨頭的機房抽成就越壓抑獲利。</li>
+</ul>
+<div class='st-source'>出處：MDB_2026-12-01_10-Q.pdf p7、p12、p17、p26</div>
+<h3 class='st-subhead'>4. 實付現金稅高於帳面近四成，且未來一年恐出現「巨大非現金帳面稅務利益」誤導新聞【會計口徑提醒】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司目前實際掏現金繳的海外所得稅比損益表寫的高出近四成；但未來一年內極可能把 <span class='num'>9.51 億美元</span>美國抵稅備抵一次迴轉，到時新聞會寫帳面獲利暴衝，千萬別當成營運大好去追高。</div></div>
+<ul class='main-list detail-block'>
+<li>前三季損益表認列所得稅費用 <span class='num'>1,218 萬美元</span>（帳面有效稅率 <span class='num'>10.27%</span>），但現金流量表附註揭露實際付出的現金所得稅為 <span class='num'>1,694 萬美元</span>，比帳面多掏 <span class='num'>39.1%</span>（主要繳給印度、愛爾蘭等海外稅局）。</li>
+<li>季報附註明言，未來 12 個月「有合理可能」迴轉美國遞延所得稅資產減損備抵（年報餘額達 <span class='num'>9.51 億美元</span>），一旦迴轉將產生數億美元非現金帳面獲利，實際一毛現金也沒多進口袋。</li>
+</ul>
+<div class='st-source'>出處：MDB_2026-12-01_10-Q.pdf p12、p28；MDB_2026-03-11_10-K.pdf p116</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史真實跌幅對照：</strong>MongoDB 在 2021 年 11 月高點（<span class='num'>585 美元</span>）到 2022 年 11 月低谷曾暴跌 <span class='num'>76.5%</span>；2024 年成長放緩年也回檔逾 <span class='num'>43%</span>。目前股價 <span class='num'>270.38 美元</span>已先從 52 週高點 <span class='num'>473.10 美元</span>跌掉 <span class='num'>42.85%</span>。</li>
+<li><strong class='leadin'>檢驗原報告最傷情境：</strong>Claude 原報告的最傷情境設在「2028 財年財測低於 <span class='num'>33 億</span> → 倍數降到 <span class='num'>4.75 倍</span> → 股價 <span class='num'>231.25 美元</span>（較現價跌 <span class='num'>14.5%</span>）」。這對應的是「中度反轉」，如果真的碰上 AI 替代加劇或企業 IT 支出凍結，只跌 <span class='num'>14.5%</span> 明顯不夠痛。</li>
+</ul>
+<p class='lead-para'>以下以 2027 財年預估營收 <span class='num'>30.58 億美元</span>、現價 <span class='num'>270.38 美元</span>、52 週高點 <span class='num'>473.10 美元</span>為基準，算出三層真實壓力情境：</p>
+<h3 class='st-subhead'><strong class='leadin'>1. 中度反轉：</strong><span class='num'>234.54 美元</span>（較現價 −<span class='num'>13.26%</span> ／ 較 52 週高點累計 −<span class='num'>50.43%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設條件：</strong>2028 財年營收成長放緩至約 <span class='num'>14%</span>（營收約 <span class='num'>34.85 億美元</span>，接近原報告最傷營收），市場給予保守折價倍數 <span class='num'>4.8 倍</span>。</li>
+<li><strong class='leadin'>觸發情境：</strong>第四季淨增客戶續弱、2028 財年首次財測略低於市場預期，但大客戶續約與 Atlas <span class='num'>23%</span>～<span class='num'>25%</span> 增速還在。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 標準循環修正：</strong><span class='num'>203.82 美元</span>（較現價 −<span class='num'>24.62%</span> ／ 較 52 週高點累計 −<span class='num'>56.92%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設條件：</strong>微軟便宜方案與 Postgres 搶客發酵，Atlas 放緩至 <span class='num'>20%</span> 上下，2028 財年整體營收成長掉至約 <span class='num'>11%</span>（營收約 <span class='num'>33.94 億美元</span>），倍數殺回 <span class='num'>4.2 倍</span>。</li>
+<li><strong class='leadin'>觸發情境：</strong>2027 年 3 月財報給出令人失望的 2028 財年財測，加上正式執行長難產、訂閱毛利率跌破 <span class='num'>74%</span>。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3. 戴維斯雙殺（極端尾部風險）：</strong><span class='num'>162.02 美元</span>（較現價 −<span class='num'>40.08%</span> ／ 較 52 週高點累計 −<span class='num'>65.75%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設條件：</strong>AI 寫程式工具全面改推免費 Postgres，加上企業緊縮雲端預算，2028 財年營收成長跌破 <span class='num'>8%</span>（營收約 <span class='num'>33.00 億美元</span>），市場把它當成成熟低成長軟體只給 <span class='num'>3.3 倍</span>。</li>
+<li><strong class='leadin'>觸發情境：</strong>大客戶淨擴張率跌破 <span class='num'>110%</span>、雲端保底合約開始吃掉毛利、同時爆發高管集體出走或巨額訴訟和解。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <h3 class='st-subhead'>1. 現在買不買（賠率與倉位態度）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現價 <span class='num'>270.38 美元</span>的雙向賠率對照：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>往上空間：</strong>回到壓測中樞 <span class='num'>285.41 美元</span>為 <span class='num'>+5.6%</span>；漲到過熱賣出下緣 <span class='num'>329.00 美元</span>為 <span class='num'>+21.7%</span>。</li>
+<li><strong class='leadin'>往下空間：</strong>中度反轉 <span class='num'>234.54 美元</span>為 −<span class='num'>13.3%</span>；標準循環修正 <span class='num'>203.82 美元</span>為 −<span class='num'>24.6%</span>。</li>
+</ul>
+<li><strong class='leadin'>操作態度：</strong>【等正常回檔小試】</li>
+<li><strong class='leadin'>原因：</strong>目前處在「12 月財報剛跌完、但 3 月初年度財測大考還有兩個多月」的空窗期，第四季已預告帳面本業小虧且新客戶不會立刻回彈。<span class='num'>270 美元</span>往中樞空間不大，但只要正常震盪回踩 242～<span class='num'>260 美元</span>（離現價只差 <span class='num'>4%</span>～<span class='num'>10%</span>），往過熱下緣的空間會拉開到 <span class='num'>+26%</span>～<span class='num'>+36%</span>，賠率就值得分批小試。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 壓測後的雙軌進場區（由下往上：</strong>恐慌加碼 &lt; 試單 ≤ 壓測中樞 &lt; 過熱賣）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>壓測中樞：</strong><span class='num'>285.41 美元</span>（對應 <span class='num'>6.00 倍</span>企業價值營收比）。</li>
+<li><strong class='leadin'>可觸及的試單區（正常震盪買得到）：</strong>242.00 ～ <span class='num'>260.00 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應 <span class='num'>5.00 倍</span>～<span class='num'>5.41 倍</span>企業價值營收比，上緣 <span class='num'>260 美元</span>正好落在原報告便宜線 <span class='num'>261.76 美元</span>下方，距離現價僅回檔 <span class='num'>3.8%</span>～<span class='num'>10.5%</span>（12 月 4 日收盤才見過 <span class='num'>260.09 美元</span>，正常波動完全買得到）。</li>
+<li><strong class='leadin'>建議節奏：</strong>分 2 筆建立目標倉位的 1/4～1/3（例如 260 附近先試一半、接近 242 再補另一半），絕不在 2027 年 3 月財報前一次押滿，靠下方紅線控風險。</li>
+</ul>
+<li><strong class='leadin'>極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>190.00 ～ <span class='num'>212.00 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應標準循環修正區間（以現行分母換算約 <span class='num'>3.79 倍</span>～<span class='num'>4.30 倍</span>，較 52 週高點累計跌 <span class='num'>55%</span>～<span class='num'>60%</span>，逼近 52 週低點 <span class='num'>215.68 美元</span>下方）。這是市場極度悲觀時才給的撿屍價，用來加碼、不當首次進場前提。</li>
+</ul>
+</ul>
+<h3 class='st-subhead'>3. 兩種賣出時機</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>賺錢賣（過熱分批出場區）：</strong>329.00 ～ <span class='num'>350.00 美元</span></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>白話推導：</strong>對應 <span class='num'>7.01 倍</span>～<span class='num'>7.50 倍</span>企業價值營收比（對齊原報告過熱線 <span class='num'>344.70 美元</span>附近，較現價 <span class='num'>+21.7%</span>～<span class='num'>+29.4%</span>）。除非 2028 財年營收成長確定重返 <span class='num'>22%</span> 以上且股票報酬占比明顯下降，否則拉到此區應分批獲利了結。</li>
+</ul>
+<li><strong class='leadin'>認錯／避險賣（早期先跑紅線，按時間順序，中線就減碼或撤退，不等股價跌爛）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>1. 2027/01/27（估）微軟財報與法說會（另含隨時重大公告）：</strong>若微軟點名 Azure DocumentDB 出現大量原 MongoDB 企業客戶搬遷案例，或 MongoDB 宣布再砸大錢高溢價併購低營收新創、核心高管續離職 → 立刻暫停加碼並減碼。</li>
+<li>2. 2027/03/01（估）MongoDB 第四季度財報與 2028 財年首次財測：以下任一項跌破即觸發認錯減碼——① 2028 財年營收財測中間值低於 <span class='num'>33.00 億美元</span>（年增不到 <span class='num'>8%</span>）；② 第四季度實際營收低於財測下限 <span class='num'>8.14 億美元</span>或 Atlas 年增低於 <span class='num'>26%</span>；③ 每季淨增客戶再跌破 1,300 家（入口持續惡化）。</li>
+<li><strong class='leadin'>3. 2027/03/10（估）甲骨文財報：</strong>若甲骨文雲端資料庫年增率正式追平或超越 Atlas（且管理層點名搶下原本雲端資料庫市占） → 重新檢討長期成長假設。</li>
+<li><strong class='leadin'>4. 2027 年 3 月中旬 2027 財年 10-K 年報：</strong>以下任一項惡化即撤退——① 核心訂閱帳面毛利率跌破 <span class='num'>74.0%</span>（雲端保底成本反噬）；② 全年股票報酬加代扣稅後仍無法讓流通股明顯下降，或第四季股票報酬突破財測 <span class='num'>1.755 億美元</span>；③ Baxter 訴訟和解或賠償準備金超過 <span class='num'>1 億美元</span>，或 Voyage AI／Firebolt 出現商譽減損跡象。</li>
+</ul>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-radar" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>📡 MDB 近期新聞與 SEC 雷達動態</h1>
+        <div class="source-chip">自動同步自 GitHub sec-radar（保留最近 30 天推播紀錄）</div>
+      </div>
+      <div class="radar-toolbar">
+        <div class="filter-bar" style="margin:0">
+          <button class="pill active" onclick="setRadarFilter('ALL', this)">全部</button>
+          <button class="pill" onclick="setRadarFilter('news', this)">📰 重要新聞</button>
+          <button class="pill" onclick="setRadarFilter('sec_alert', this)">📄 SEC 重要</button>
+          <button class="pill" onclick="setRadarFilter('sec_digest', this)">📋 SEC 例行</button>
+        </div>
+        <button class="ctrl-btn" id="radarRefreshBtn" onclick="loadStockRadar(true)">🔄 更新雷達</button>
+      </div>
+      <div id="stockRadarMeta" class="radar-meta">正在載入雷達動態…</div>
+      <div id="stockRadarList" class="radar-list"></div>
+    </div>
+        </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_MDB_qa_v2';
+  const TOTAL_QA = 5;
+  const TICKER = 'MDB';
+  const VAL_META = {"current": 270.38, "cheap": 261.76, "mid": 303.23, "hot": 344.7, "label": "合理偏便宜", "note": "中樞取剔除 2022、2024 熱潮年的 3 年中位數 8.49 倍，再按成長比例（18.20% ÷ 24.10%）打折至 6.41 倍；分析師目標中位 $400（7.16x）", "scenarios": [{"name": "最傷情境 (4.75x)", "price": "$231.25", "diff": "-14.5%", "tone": "red"}, {"name": "合理中樞 (6.41x)", "price": "$303.23", "diff": "+12.2%", "tone": "blue"}, {"name": "最好情境 (8.99x)", "price": "$455.05", "diff": "+68.3%", "tone": "green"}, {"name": "華爾街目標中位", "price": "$400.00", "diff": "+47.9%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 270.38, "panic_low": 190, "panic_high": 212, "entry_low": 242, "entry_high": 260, "mid": 285.41, "sell_low": 329, "sell_high": 350};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  function fmtLivePrice(tk, val) {
+    if (/^\d{4,6}[A-Za-z]?$/.test(tk)) {
+      return 'NT$' + (Number.isInteger(val) ? val.toLocaleString('en-US') : val.toLocaleString('en-US', { maximumFractionDigits: 2 }));
+    }
+    return '$' + val.toFixed(2);
+  }
+
+  const LIVE_QUOTE_API = 'https://stock-quotes.yomin701.workers.dev/';
+
+  function applyStockQuote(info, isLive) {
+    if (!info || typeof info.price !== 'number') return;
+    const p = info.price;
+    const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+    // Update Top KPI Price Card
+    const kpiCard = document.getElementById('kpiLivePriceCard');
+    if (kpiCard) {
+      const kpiLabel = document.getElementById('kpiLivePriceLabel');
+      const kpiVal = document.getElementById('kpiLivePriceVal');
+      const kpiSub = document.getElementById('kpiLivePriceSub');
+      const sess = info.session ? `${info.session}報價` : '即時報價';
+      const timeTag = isLive ? `${sess} ${info.tw_time || info.date}` : `${info.date} 收盤`;
+      if (kpiLabel) kpiLabel.textContent = `最新股價（${timeTag}）`;
+      if (kpiVal) kpiVal.textContent = fmtLivePrice(TICKER, p);
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        kpiCard.className = 'kpi-card tone-' + z.tone;
+      }
+      if (kpiSub) {
+        const parts = [];
+        if (chg !== null) {
+          parts.push(`當日 ${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`);
+        }
+        if (VAL_META && typeof VAL_META.mid === 'number' && VAL_META.mid > 0) {
+          const diffPct = (p - VAL_META.mid) / VAL_META.mid * 100;
+          if (Math.abs(diffPct) < 0.05) {
+            parts.push('貼近合理中樞');
+          } else {
+            parts.push(`比中樞${diffPct >= 0 ? '高' : '低'} ${Math.abs(diffPct).toFixed(1)}%`);
+          }
+        }
+        if (VAL_META && typeof VAL_META.current === 'number') {
+          parts.push(`報告基準 ${fmtLivePrice(TICKER, VAL_META.current)}`);
+        }
+        if (parts.length) kpiSub.textContent = parts.join('｜');
+      }
+    }
+
+    // Update Valuation Ruler
+    if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+      const lowB = VAL_META.cheap * 0.82;
+      const highB = VAL_META.hot * 1.18;
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const pin = document.getElementById('valCurPin');
+      const pinTag = document.getElementById('valCurPinTag');
+      const priceEl = document.getElementById('valCurPrice');
+      const dateNote = document.getElementById('valDateNote');
+      const chgEl = document.getElementById('valChgBadge');
+      if (pin) pin.style.left = pct.toFixed(1) + '%';
+      if (pinTag) pinTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+      if (priceEl) priceEl.textContent = fmtLivePrice(TICKER, p);
+      if (dateNote) {
+        const sess = info.session ? `${info.session}報價` : '即時報價';
+        const tag = isLive ? `${sess} ${info.tw_time || info.date}` : `最新收盤 ${info.date}`;
+        dateNote.textContent = `${tag}｜報告基準 ${fmtLivePrice(TICKER, VAL_META.current)}`;
+      }
+      if (chgEl && chg !== null) {
+        chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+        chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+      }
+      const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+      ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = z.label;
+          el.className = 'badge tone-' + z.tone;
+        }
+      });
+    }
+
+    // Update Stress Test Ruler
+    if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+      const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+      const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const stPin = document.getElementById('stCurPin');
+      const stTag = document.getElementById('stCurPinTag');
+      if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+      if (stTag) stTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+    }
+  }
+
+  async function syncLivePrice(force = false) {
+    const btn = document.getElementById('refreshPriceBtn');
+    if (btn && force) {
+      btn.disabled = true;
+      btn.textContent = '⏳ 更新中…';
+    }
+    if (!force) {
+      try {
+        const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          applyStockQuote(data.prices && data.prices[TICKER], false);
+        }
+      } catch (e) {}
+    }
+    if (LIVE_QUOTE_API) {
+      try {
+        const url = `${LIVE_QUOTE_API}?tickers=${encodeURIComponent(TICKER)}${force ? '&nocache=1' : ''}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const info = data.prices && data.prices[TICKER];
+          if (info) applyStockQuote(info, true);
+        }
+      } catch (e) {}
+    }
+    if (btn && force) {
+      btn.disabled = false;
+      btn.textContent = '🔄 即時報價';
+    }
+  }
+
+  async function syncStockTechSignal() {
+    const panel = document.getElementById('techSignalPanel');
+    if (!panel) return;
+    try {
+      const res = await fetch('../data/signals.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const s = data.signals && data.signals[TICKER];
+      if (!s) return;
+      const dot = s.signal === 'BUY' ? '🟢' : (s.signal === 'REBOUND' ? '🔵' : (s.signal === 'SELL' ? '🔴' : '🟡'));
+      const tvUrl = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s.tv_symbol || TICKER)}`;
+      const chgColor = s.change_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const r3Color = s.ret_3m_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const chaseHtml = s.chase_warning && s.chase_text ? `<div class="tech-chase-warn">${s.chase_text}</div>` : '';
+      panel.className = `panel-card tech-panel sig-${s.signal}`;
+      panel.innerHTML = `
+        <div class="section-label accent">TECHNICAL SIGNAL｜日 K 線技術訊號（均線・RSI・MACD・移動停損）</div>
+        <div class="tech-head">
+          <div class="tech-head-left">
+            <span class="tech-sig-badge sig-${s.signal}">${dot} ${s.signal_label}</span>
+            <span class="tech-chg-chip dir-${s.change_dir}">${s.change_text}</span>
+          </div>
+          <div class="tech-head-right">
+            <button type="button" class="tech-tv-btn tech-chart-btn" id="toggleTvChartBtn" onclick="toggleTvChart()">📊 展開互動 K 線圖</button>
+            <a class="tech-tv-btn" href="${tvUrl}" target="_blank" rel="noopener">📈 TradingView ↗</a>
+          </div>
+        </div>
+        ${chaseHtml}
+        <div class="tech-metrics">
+          <div class="tech-m">
+            <div class="tech-m-k">收盤價（${s.date}）</div>
+            <div class="tech-m-v mono">${fmtLivePrice(TICKER, s.close)}</div>
+            <div class="tech-m-sub mono" style="color:${chgColor}">當日 ${s.change_pct >= 0 ? '+' : ''}${s.change_pct.toFixed(2)}%</div>
+          </div>
+          <div class="tech-m">
+            <div class="tech-m-k">移動停損價</div>
+            <div class="tech-m-v mono">${fmtLivePrice(TICKER, s.stop_price)}</div>
+            <div class="tech-m-sub mono" style="color:var(--red)">距現價 ${s.stop_pct.toFixed(1)}%</div>
+          </div>
+          <div class="tech-m">
+            <div class="tech-m-k">近 3 個月漲跌幅</div>
+            <div class="tech-m-v mono" style="color:${r3Color}">${s.ret_3m_pct >= 0 ? '+' : ''}${s.ret_3m_pct.toFixed(1)}%</div>
+            <div class="tech-m-sub mono">20MA ${s.ma20 ? fmtLivePrice(TICKER, s.ma20) : '—'}</div>
+          </div>
+        </div>
+        <div class="tech-ind-row">
+          <span class="tech-ind tone-${s.ma_tone}">均線：${s.ma_label}</span>
+          <span class="tech-ind tone-${s.rsi_tone} mono">RSI(14)：${s.rsi_label}</span>
+          <span class="tech-ind tone-${s.macd_tone}">MACD：${s.macd_label}</span>
+          ${s.vol_label ? `<span class="tech-ind tone-${s.vol_tone || 'muted'} mono">量能：${s.vol_label}</span>` : ''}
+        </div>
+        <div class="tech-summary">${s.summary}</div>
+        <div class="tv-chart-wrap" id="tvChartWrap" style="display:none" data-symbol="${s.tv_symbol || TICKER}">
+          <div class="tv-chart-box" id="tvChartBox"></div>
+        </div>
+        <div class="tech-meta">規則參考：${data.rule_note || ''}｜更新：${data.updated_at || ''}</div>
+      `;
+      panel.style.display = '';
+      if (window.innerWidth >= 700) {
+        toggleTvChart();
+      }
+    } catch (e) {}
+  }
+
+  let tvChartLoadedTheme = null;
+  function mountTvWidget(symbol, theme) {
+    const box = document.getElementById('tvChartBox');
+    if (!box) return;
+    box.innerHTML = '';
+    const container = document.createElement('div');
+    container.className = 'tradingview-widget-container';
+    container.style.cssText = 'height:100%;width:100%';
+    const inner = document.createElement('div');
+    inner.className = 'tradingview-widget-container__widget';
+    inner.style.cssText = 'height:calc(100% - 32px);width:100%';
+    container.appendChild(inner);
+    const script = document.createElement('script');
+    script.type = 'text/javascript';
+    script.async = true;
+    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+    script.textContent = JSON.stringify({
+      autosize: true,
+      symbol: symbol,
+      interval: 'D',
+      timezone: 'Asia/Taipei',
+      theme: theme,
+      style: '1',
+      locale: 'zh_TW',
+      allow_symbol_change: false,
+      calendar: false,
+      studies: ['STD;Bollinger_Bands', 'STD;RSI', 'STD;MACD'],
+      support_host: 'https://www.tradingview.com'
+    });
+    container.appendChild(script);
+    box.appendChild(container);
+    tvChartLoadedTheme = theme;
+  }
+
+  function toggleTvChart() {
+    const wrap = document.getElementById('tvChartWrap');
+    const btn = document.getElementById('toggleTvChartBtn');
+    if (!wrap || !btn) return;
+    const isHidden = wrap.style.display === 'none';
+    if (isHidden) {
+      wrap.style.display = '';
+      btn.classList.add('active');
+      btn.textContent = '🔼 收合 K 線圖';
+      const curTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      if (tvChartLoadedTheme !== curTheme) {
+        mountTvWidget(wrap.dataset.symbol || TICKER, curTheme);
+      }
+    } else {
+      wrap.style.display = 'none';
+      btn.classList.remove('active');
+      btn.textContent = '📊 展開互動 K 線圖';
+    }
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+    const wrap = document.getElementById('tvChartWrap');
+    if (wrap && wrap.style.display !== 'none' && tvChartLoadedTheme !== next) {
+      mountTvWidget(wrap.dataset.symbol || TICKER, next);
+    }
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const FONT_STORAGE_KEY = 'stock_reader_font_idx';
+  const fontSizes = ['16px', '18.5px', '21px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function applyFont(idx) {
+    fontIdx = ((idx % fontSizes.length) + fontSizes.length) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    const btn = document.getElementById('fontBtn');
+    if (btn) btn.textContent = fontLabels[fontIdx];
+  }
+  function cycleFont() {
+    applyFont(fontIdx + 1);
+    try { localStorage.setItem(FONT_STORAGE_KEY, String(fontIdx)); } catch (e) {}
+  }
+  (function initFont() {
+    try {
+      const saved = parseInt(localStorage.getItem(FONT_STORAGE_KEY) || '0', 10);
+      if (!isNaN(saved) && saved >= 0 && saved < fontSizes.length) applyFont(saved);
+    } catch (e) {}
+  })();
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+  syncStockTechSignal();
+  if (location.hash === '#radar' && document.getElementById('panel-radar')) {
+    switchTab('radar');
+  }
+
+  const RADAR_BASE = 'https://raw.githubusercontent.com/alex4236701/sec-radar/main';
+  let stockRadarItems = [];
+  let stockRadarFilter = 'ALL';
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function fmtRadarSummary(s) {
+    return escHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  }
+  function dirClass(d) {
+    if (d === '利多') return 'dir-bull';
+    if (d === '利空') return 'dir-bear';
+    if (d === '中性') return 'dir-neu';
+    return 'dir-watch';
+  }
+  function setRadarFilter(f, btn) {
+    stockRadarFilter = f;
+    const bar = btn && btn.parentElement;
+    if (bar) bar.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderStockRadar();
+  }
+  function renderStockRadar() {
+    const listEl = document.getElementById('stockRadarList');
+    const metaEl = document.getElementById('stockRadarMeta');
+    if (!listEl) return;
+    const filtered = stockRadarItems.filter(it => {
+      if (stockRadarFilter === 'news') return it.kind === 'news';
+      if (stockRadarFilter === 'sec_alert') return it.kind === 'sec' && it.tier !== 'digest';
+      if (stockRadarFilter === 'sec_digest') return it.kind === 'sec' && it.tier === 'digest';
+      return true;
+    });
+    if (metaEl) {
+      metaEl.textContent = `共 ${stockRadarItems.length} 則近期動態（目前顯示 ${filtered.length} 則）`;
+    }
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="panel-card" style="color:var(--text-muted)">近 30 天內沒有符合條件的新聞或 SEC 申報紀錄。</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map(it => {
+      const kindLabel = it.kind === 'news' ? '📰 新聞' : (it.tier === 'digest' ? '📋 SEC 例行' : '📄 SEC 重要');
+      const kindCls = it.kind === 'news' ? 'kind-news' : 'kind-sec';
+      const enHtml = (it.title_en && it.title_en !== it.title_zh) ? `<div class="radar-en">${escHtml(it.title_en)}</div>` : '';
+      const sumHtml = it.summary ? `<div class="radar-summary">${fmtRadarSummary(it.summary)}</div>` : '';
+      const linkHtml = it.url ? `<a class="radar-link" href="${escHtml(it.url)}" target="_blank" rel="noopener">查看原文 ↗</a>` : '<span></span>';
+      return `<article class="radar-card ${it.tier === 'digest' ? 'is-digest' : ''}">
+        <div class="radar-top">
+          <span class="r-chip ${kindCls}">${kindLabel}</span>
+          <span class="r-chip ${dirClass(it.direction)}">${escHtml(it.direction || '留意')}</span>
+          <span class="r-tag">${escHtml(it.tag || '')}</span>
+          <span class="r-time">${escHtml(it.time || '')}</span>
+        </div>
+        <div class="radar-title">${escHtml(it.title_zh || it.title_en || '（無標題）')}</div>
+        ${enHtml}${sumHtml}
+        <div class="radar-foot">
+          <span>來源：${escHtml(it.source_name || (it.kind === 'sec' ? 'SEC EDGAR' : 'News Radar'))}</span>
+          ${linkHtml}
+        </div>
+      </article>`;
+    }).join('');
+  }
+  async function fetchRadarFeeds(force = false) {
+    const cacheKey = 'secRadarFeedCacheV1';
+    if (!force) {
+      try {
+        const raw = sessionStorage.getItem(cacheKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Date.now() - parsed.ts < 5 * 60 * 1000 && Array.isArray(parsed.items)) return parsed;
+        }
+      } catch (e) {}
+    }
+    const qs = '?t=' + Date.now();
+    const [rNews, rSec] = await Promise.all([
+      fetch(`${RADAR_BASE}/web_feed_news.json${qs}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })),
+      fetch(`${RADAR_BASE}/web_feed_sec.json${qs}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] }))
+    ]);
+    const merged = [...(rNews.items || []), ...(rSec.items || [])];
+    merged.sort((a, b) => String(b.ts || b.time || '').localeCompare(String(a.ts || a.time || '')));
+    const pack = { ts: Date.now(), items: merged, newsUpd: rNews.updated_at || '', secUpd: rSec.updated_at || '' };
+    try { sessionStorage.setItem(cacheKey, JSON.stringify(pack)); } catch (e) {}
+    return pack;
+  }
+  async function loadStockRadar(force = false) {
+    const btn = document.getElementById('radarRefreshBtn');
+    const tabBtn = document.getElementById('radarTabBtn');
+    if (!tabBtn) return;
+    if (btn && force) { btn.disabled = true; btn.textContent = '⏳ 更新中…'; }
+    try {
+      const pack = await fetchRadarFeeds(force);
+      stockRadarItems = pack.items.filter(x => String(x.ticker || '').toUpperCase() === TICKER);
+      const alertCnt = stockRadarItems.filter(x => x.tier !== 'digest').length;
+      tabBtn.textContent = stockRadarItems.length ? `📡 雷達動態 (${alertCnt || stockRadarItems.length})` : '📡 雷達動態';
+      renderStockRadar();
+    } catch (e) {
+      const metaEl = document.getElementById('stockRadarMeta');
+      if (metaEl) metaEl.textContent = '雷達資料暫時無法連線，請稍後重試。';
+    } finally {
+      if (btn && force) { btn.disabled = false; btn.textContent = '🔄 更新雷達'; }
+    }
+  }
+  loadStockRadar(false);
+</script>
+<script>
+  window.__REPORT_CTX__ = {"ticker": "MDB", "companyName": "MongoDB Inc.", "subtitle": "雲端文件型資料庫龍頭，Atlas 代管服務為主力引擎", "reportDate": "2026-12-20（第 1–4 階段 ＋ 反方壓測）"};
+</script>
+<script src="../assets/reader-tools.js?v=14"></script>
+</body>
+</html>

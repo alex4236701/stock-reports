@@ -1,0 +1,2421 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>FFIV 投資研究閱讀儀表板｜F5, Inc.</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 0.8125rem; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 1.625rem; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 1.875rem; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.84rem; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 0.75rem; color: var(--text-muted); }
+  .sc-price { font-size: 1.125rem; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 0.78rem; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 1.0625rem; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 1.3125rem; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 0.75rem; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 0.8125rem; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 0.91rem; }
+  .crash-diff { font-size: 0.75rem; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 0.8125rem; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 1.03rem; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 0.94rem; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 0.78rem; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 0.84rem; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 0.8125rem; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 0.69rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 0.97rem; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 0.91rem; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 0.8125rem; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 1.5rem; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 0.78rem; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 1.19rem; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 1rem; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { font-size: 1rem; margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; font-size: 1rem; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 0.94rem; }
+  .tk-icon { color: var(--accent); font-size: 0.75rem; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 0.91rem; margin-bottom: 6px; }
+  .comp-body { font-size: 0.875rem; color: var(--text); line-height: 1.65; }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 1.125rem; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 0.75rem; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; font-size: 1rem; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 0.75rem; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .radar-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+  .radar-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px; }
+  .radar-list { display: flex; flex-direction: column; gap: 12px; }
+  .radar-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .radar-card.is-digest { opacity: 0.88; border-style: dashed; }
+  .radar-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 0.75rem; }
+  .r-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.72rem; }
+  .r-chip.kind-news { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
+  .r-chip.kind-sec { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+  .r-chip.dir-bull { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .r-chip.dir-bear { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.3); }
+  .r-chip.dir-watch { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .r-chip.dir-neu { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .r-tag { color: var(--text-muted); font-size: 0.75rem; }
+  .r-time { margin-left: auto; color: var(--text-muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  .radar-title { font-size: 1rem; font-weight: 700; color: var(--text-bright); line-height: 1.45; margin-bottom: 4px; }
+  .radar-en { font-size: 0.78rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 8px; }
+  .radar-summary { font-size: 0.875rem; color: var(--text); line-height: 1.7; background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px 13px; margin-top: 8px; white-space: pre-wrap; }
+  .radar-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 0.75rem; color: var(--text-muted); }
+  .radar-link { color: var(--accent); text-decoration: none; font-weight: 700; }
+  .radar-link:hover { text-decoration: underline; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 0.84rem; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 0.8125rem; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; font-size: 1rem; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 0.84rem; color: var(--text-muted); }
+
+  .tech-panel { border-left: 4px solid var(--accent); }
+  .tech-panel.sig-BUY { border-left-color: var(--green); }
+  .tech-panel.sig-REBOUND { border-left-color: var(--accent); }
+  .tech-panel.sig-WAIT { border-left-color: var(--amber); }
+  .tech-panel.sig-SELL { border-left-color: var(--red); }
+  .tech-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tech-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tech-sig-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 800; }
+  .tech-sig-badge.sig-BUY { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .tech-sig-badge.sig-REBOUND { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .tech-sig-badge.sig-WAIT { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .tech-sig-badge.sig-SELL { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .tech-chase-warn { font-size: 0.82rem; font-weight: 700; color: var(--amber); background: var(--amber-bg); border: 1px solid rgba(245,158,11,0.38); border-radius: 8px; padding: 7px 12px; margin-bottom: 10px; }
+  .tech-chg-chip { font-size: 0.82rem; font-weight: 700; padding: 3px 10px; border-radius: 8px; background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border); }
+  .tech-chg-chip.dir-UP { background: var(--green-bg); color: var(--green); border-color: rgba(16,185,129,0.35); }
+  .tech-chg-chip.dir-DOWN { background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.35); }
+  .tech-tv-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 700; color: var(--accent); text-decoration: none; padding: 5px 11px; border-radius: 8px; background: var(--accent-bg); border: 1px solid rgba(56,189,248,0.32); cursor: pointer; font-family: inherit; }
+  .tech-tv-btn:hover { filter: brightness(1.1); }
+  .tech-head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tech-chart-btn { background: var(--card-2); color: var(--text-bright); border-color: var(--border-strong); }
+  .tech-chart-btn.active { background: var(--accent-bg); color: var(--accent); border-color: rgba(56,189,248,0.45); }
+  .tv-chart-wrap { margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card-2); }
+  .tv-chart-box { width: 100%; height: 460px; }
+  @media (max-width: 700px) { .tv-chart-box { height: 380px; } }
+  .tech-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .tech-m { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; }
+  .tech-m-k { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+  .tech-m-v { font-size: 1.08rem; font-weight: 800; color: var(--text-bright); margin-top: 2px; }
+  .tech-m-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+  .tech-ind-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .tech-ind { font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
+  .tech-ind.tone-green { color: var(--green); background: var(--green-bg); border-color: rgba(16,185,129,0.3); }
+  .tech-ind.tone-red { color: var(--red); background: var(--red-bg); border-color: rgba(244,63,94,0.3); }
+  .tech-ind.tone-amber { color: var(--amber); background: var(--amber-bg); border-color: rgba(245,158,11,0.3); }
+  .tech-ind.tone-blue { color: var(--accent); background: var(--accent-bg); border-color: rgba(56,189,248,0.3); }
+  .tech-summary { font-size: 0.88rem; color: var(--text); background: var(--card-2); border-radius: 8px; padding: 9px 13px; border: 1px solid var(--border); }
+  .tech-meta { font-size: 0.74rem; color: var(--text-muted); margin-top: 8px; }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+<link rel="stylesheet" href="../assets/reader-tools.css?v=14" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="2454.html" >2454 — 聯發科 (MediaTek)</option><option value="AAPL.html" >AAPL — Apple Inc.</option><option value="AEHR.html" >AEHR — Aehr Test Systems</option><option value="AKAM.html" >AKAM — Akamai Technologies, Inc.</option><option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMD.html" >AMD — Advanced Micro Devices, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="AMZN.html" >AMZN — Amazon.com, Inc.</option><option value="APP.html" >APP — AppLovin Corporation</option><option value="ARM.html" >ARM — Arm Holdings plc</option><option value="ASX.html" >ASX — ASE Technology Holding Co., Ltd.</option><option value="AVGO.html" >AVGO — Broadcom Inc.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="CIEN.html" >CIEN — Ciena Corporation</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="COST.html" >COST — Costco Wholesale Corporation</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="CSCO.html" >CSCO — Cisco Systems, Inc.</option><option value="DDOG.html" >DDOG — Datadog, Inc.</option><option value="ELMT.html" >ELMT — The Elmet Group</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="FFIV.html" selected>FFIV — F5, Inc.</option><option value="FROG.html" >FROG — JFrog Ltd.</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="GOOG.html" >GOOG — Alphabet Inc.</option><option value="IFNNY.html" >IFNNY — Infineon Technologies AG</option><option value="IOT.html" >IOT — Samsara Inc.</option><option value="KEYS.html" >KEYS — Keysight Technologies, Inc.</option><option value="KLAC.html" >KLAC — KLA Corporation</option><option value="LITE.html" >LITE — Lumentum Holdings Inc.</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MDB.html" >MDB — MongoDB Inc.</option><option value="MRVL.html" >MRVL — Marvell Technology, Inc.</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="MTSI.html" >MTSI — MACOM Technology Solutions</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="ONTO.html" >ONTO — Onto Innovation Inc.</option><option value="OUST.html" >OUST — Ouster, Inc.</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="RBRK.html" >RBRK — Rubrik, Inc.</option><option value="RKLB.html" >RKLB — Rocket Lab Corporation</option><option value="RSKD.html" >RSKD — Riskified Ltd.</option><option value="SAIL.html" >SAIL — SailPoint, Inc.</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SMTC.html" >SMTC — Semtech Corporation</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" >SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TSM.html" >TSM — Taiwan Semiconductor Manufacturing Company Limited</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="VSH.html" >VSH — Vishay Intertechnology, Inc.</option><option value="WMT.html" >WMT — Walmart Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">FFIV</span>
+        <span class="co-name">F5, Inc.</span>
+        <span class="badge tone-red" id="hdrZoneBadge">過熱區</span>
+        <span class="co-sub">企業網站分流（ADC）與應用程式資安大廠｜2026-12-20（含反方壓測）</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" onclick="syncLivePrice(true)" id="refreshPriceBtn">🔄 即時報價</button>
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openNotes()" id="notesTopBtn" title="開啟螢光筆與閱讀筆記">📝 筆記 (<span id="notesTopCount">0</span>)</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openSettings()" id="rtSettingsTopBtn" title="設定 Claude API 與平板同步">⚙️ AI/同步</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (8)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (4)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button><button class="tab-btn" id="radarTabBtn" data-tab="radar" onclick="switchTab('radar')">📡 雷達動態</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-red" id="kpiLivePriceCard">
+          <div class="kpi-label" id="kpiLivePriceLabel">基準股價（12/18 收盤）</div>
+          <div class="kpi-val" id="kpiLivePriceVal">$453.90</div>
+          <div class="kpi-sub" id="kpiLivePriceSub">距一年高點 $479.83 低 5.4%｜12/02 起兩週急漲 36.83%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（FY26 Q4）</div>
+          <div class="kpi-val">$9.17 億</div>
+          <div class="kpi-sub">年增 13.3%｜全年 $34.17 億（年增 10.6%）</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">調整後 EPS（FY27 預估）</div>
+          <div class="kpi-val">$17.59</div>
+          <div class="kpi-sub">年增僅 0.57%｜公司財測中值 $17.40（下修 4.13%）</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">調整後營業利益率（Q4）</div>
+          <div class="kpi-val">33.7%</div>
+          <div class="kpi-sub">較去年 37.0% 下滑｜FY27 估落 33%–35% 下緣</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">自由現金流（Q4 / 全年）</div>
+          <div class="kpi-val">$9,128 萬</div>
+          <div class="kpi-sub">全年 $8.69 億｜囤料與獎金改年發影響現金流</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">預估本益比（FY27）</div>
+          <div class="kpi-val">25.80 倍</div>
+          <div class="kpi-sub">高於五年中位 16.09 倍（$283.03）｜扣股票酬勞 36.02 倍</div>
+        </div>
+        </div>
+      <section class="panel-card tech-panel" id="techSignalPanel" style="display:none"></section>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$453.90</span>
+            <span class="badge tone-amber" id="valZoneBadge">過熱區</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $453.90</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $236.77</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$283.03</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $339.63</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:98.0%">
+          <div class="pin-tag" id="valCurPinTag">現價 $453.90</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:20.6%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:49.8%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:29.6%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:20.6%">$236.77</div>
+        <div class="ruler-tick mid-tick" style="left:43.0%">▲ 中樞 $283.03</div>
+        <div class="ruler-tick" style="left:70.4%">$339.63</div>
+      </div>
+      <div class='val-note'>以 F5 過去五個會計年度年底預估本益比中位數 16.09 倍當中樞（乘以 FY27 共識調整後 EPS $17.59）；現價 25.80 倍高於五個年底，若扣員工股票酬勞則達 36.02 倍</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷情境 (12.90x)</div>
+              <div class="sc-price">$223.63</div>
+              <div class="sc-diff">-50.73%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">便宜線 (13.46x)</div>
+              <div class="sc-price">$236.77</div>
+              <div class="sc-diff">-47.84%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞 (16.09x)</div>
+              <div class="sc-price">$283.03</div>
+              <div class="sc-diff">-37.64%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">華爾街目標中位 (13 位)</div>
+              <div class="sc-price">$441.00</div>
+              <div class="sc-diff">-2.84%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好情境 (25.61x)</div>
+              <div class="sc-price">$474.96</div>
+              <div class="sc-diff">+4.64%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-red">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試（現價嚴重過熱，絕不追高；已持有者可考慮在過熱區分批獲利了結）</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準 2026-12-18 收盤 $453.90｜距一年高點 $479.83 低 5.4%，兩週急漲 36.8% 已嚴重超漲</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$220–250</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$285–307</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$307.83</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$385–425+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:87.8%">
+          <div class="pin-tag" id="stCurPinTag">現價 $453.90</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:8.9%"></div>
+          <div class="r-zone r-panic" style="width:10.1%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:11.8%"></div>
+          <div class="r-zone r-cheap" style="width:7.4%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:26.3%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:35.5%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:14.0%">$220–250</div>
+        <div class="ruler-tick green-tick" style="left:34.5%">$285–307</div>
+        <div class="ruler-tick red-tick" style="left:64.5%">$385+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:38.5%">▲ 中樞 $307.83</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$220.00 – $250.00</div>
+          <div class="az-sub">12.5–14.2x｜對齊標準循環修正 $220.05 與原便宜線 $236.77</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$285.00 – $307.00</div>
+          <div class="az-sub">16.2–17.5x｜守原中樞 $283，貼齊壓測校準中樞 $307.83</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$307.83</div>
+          <div class="az-sub">17.50x × FY27 EPS $17.59（較原中樞 16.09x 微調上修）</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$385.00 – $425.00</div>
+          <div class="az-sub">21.9–24.2x｜現價 $453.90 已明顯突破過熱賣出上緣</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉</span>
+          <strong class="mono">$272.00</strong>
+          <span class="crash-diff">現價 -40.07%（高點 -43.31%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正</span>
+          <strong class="mono">$220.05</strong>
+          <span class="crash-diff">現價 -51.52%（高點 -54.14%）</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺</span>
+          <strong class="mono">$180.00</strong>
+          <span class="crash-diff">現價 -60.34%（高點 -62.49%）</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>連環高價併購推升商譽：過去兩年多筆 AI 併購對營收無重大貢獻，帳上商譽已占淨值 <span class='num'>62.0%</span>；再砸 <span class='num'>$7 億</span>（31.8x ARR）買 Zenity 後商譽將破 <span class='num'>76%</span>。</li><li>現金流藏雙向暗坑與實付稅率落差：員工獎金改年發灌水應付薪資 <span class='num'>$8,779 萬</span>，扣股票酬勞與代扣稅後實質 FCF 僅 <span class='num'>$5.82 億</span>（44.4x）；實付現金稅率 <span class='num'>22.3%</span> 遠高於帳面 <span class='num'>16.8%</span>。</li><li>海外現金受限且回購效率低落：<span class='num'>64.2%</span> 現金鎖在海外（美國僅約 <span class='num'>$5.79 億</span>）；FY26 買回逾六成在抵銷員工發股，每淨消滅 1 股實花 <span class='num'>$650</span>–<span class='num'>$718</span>。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>傳統 ADC（應用程式交付控制器）護城河穩固：全球市占 <span class='num'>42%</span> 居冠，前 1,000 大客戶有 <span class='num'>29%</span> 同時使用 3 種以上產品線；約 <span class='num'>68%</span> 營收來自訂閱、雲端與維修等每年固定收費項目，遞延收入／不可取消合約餘額（RPO）達 <span class='num'>$22.04 億</span>（年增 <span class='num'>10.3%</span>）。</li><li>獲利能力優於同業、搶下對手客戶：Q4 帳面毛利率 <span class='num'>82.2%</span>、調整後營業利益率 <span class='num'>33.7%</span>，雙雙領先 A10 Networks（機房分流小對手，<span class='num'>27.8%</span>）與 Akamai（雲端資安對手，<span class='num'>25%</span>）；頭號對手 NetScaler（未上市的雲端軟體集團旗下產品）連爆嚴重漏洞，F5 本季搶單表現創近年最強。</li><li>直接 AI 訂單與雲端業務出現實績：2026 會計年度直接 AI 訂單突破 <span class='num'>$1 億</span>（年增近 <span class='num'>3 倍</span>），歐洲「數位主權」帶動當地 Q4 營收年增 <span class='num'>31.3%</span>；核心雲端服務與託管年經常性收入（ARR）年增 <span class='num'>24%</span>。</li><li>資產負債表穩健、客戶高度分散：截至 2026 年 9 月底零借款、帳上現金與投資 <span class='num'>$16.16 億</span>（但 <span class='num'>64.2%</span> 在海外），沒有單一終端客戶占營收一成以上；FY26 花 <span class='num'>$6.00 億</span>買回庫藏股，流通股數年減 <span class='num'>1.5%</span>。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>2027 會計年度獲利幾近停滯：因擴編業務員、稅率上升（<span class='num'>19%</span>–<span class='num'>21%</span>）、記憶體漲價壓抑毛利率（估從 <span class='num'>84.0%</span> 降至 <span class='num'>80.5%</span>–<span class='num'>82.5%</span>），加上收購 Zenity（AI 代理資安新創），FY27 調整後 EPS 財測下修至 <span class='num'>$17.25</span>–<span class='num'>$17.55</span>，共識 <span class='num'>$17.59</span> 年增僅 <span class='num'>0.57%</span>。</li><li>硬體換機潮 2027 下半年放緩：FY26 硬體營收年增 <span class='num'>30.8%</span>，但約三分之二來自舊機停止支援的汰換需求；公司已預告 2027 下半年汰換訂單將年減，加上防記憶體缺貨大舉囤料，存貨飆至 <span class='num'>$2.62 億</span>壓抑自由現金流。</li><li>高價併購 Zenity 鎖死兩年利潤率且轉為舉債：以約 <span class='num'>$7 億</span>（約年經常性收入 <span class='num'>31.8 倍</span>）買下 Zenity，最多借 <span class='num'>$5 億</span>告別零借款；8-K 坦承 2027、2028 兩年調整後營業利益率皆無法擴張，2029 年度才恢復。</li><li>資安漏洞與法律／政府風險未除：2026-12-09 自家 BIG-IP APM 與 AI Guardrails 爆出已被駭客利用的漏洞，遭美國資安署點名限期修補；2025 年被國家級駭客入侵引發的證券集體訴訟（Smith v. F5）與政府詢問皆尚未結案。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2027-01-26</div><div class="tl-event">F5 FY27 Q1 財報（估）：最傷門檻 EPS 低於 $4.25 且全年中值 $17.00 以下；最好門檻 EPS $4.50 以上且全年中值 $18.15 以上</div></div><div class="tl-item"><div class="tl-date">2027-01～03</div><div class="tl-event">Zenity 收購預計交割：須先通過美國反壟斷審查（2027-05-31 為解約截止日）</div></div><div class="tl-item"><div class="tl-date">2027-02-03</div><div class="tl-event">A10 Networks（機房分流小對手）Q4 財報（估）：觀察微軟大單採購進度與增資後併購動向</div></div><div class="tl-item"><div class="tl-date">2027-02-17</div><div class="tl-event">Akamai（雲端資安對手）Q4 財報（估）：觀察 2027 年雲端資安營收成長目標</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>F5 生意穩，但 2027 會計年度（2026 年 10 月到 2027 年 9 月）獲利不會長。一，2026 年 7 到 9 月營收 <span class='num'>9.17 億美元</span>、年增 <span class='num'>13%</span>，靠企業汰換舊機，公司說這波 2027 年下半年會退。二，記憶體漲價、擴編業務員，加上買 Zenity（AI 資安公司）後加碼投資，2027 年度調整後每股盈餘預估 17.25 到 <span class='num'>17.55 美元</span>，和 2026 年度 <span class='num'>17.49 美元</span>差不多。三，買 Zenity 約 <span class='num'>7 億美元</span>，最多借 <span class='num'>5 億</span>，從零借款變成有借款。之後算合理價時不該假設獲利快速成長。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>F5 的兩家對手是 A10 Networks（ATEN）和 Akamai（AKAM）。A10 在機房裡放在伺服器前面分流、擋攻擊的設備跟 F5 搶生意，Akamai 在雲端網站防護跟 F5 搶生意。F5 最會賺錢、財務最穩，但這季營收年增 <span class='num'>13.3%</span>，輸給 A10 的 <span class='num'>22.6%</span>，資安規模也輸 Akamai。第四階段算合理價時，F5 的倍數（股價是盈餘的幾倍）不該比對手低，但也不該給成長股的高倍數。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這季成績比預期好，但營收變大、獲利沒變多。第一，營收年增 <span class='num'>13.3%</span>，每股盈餘只多 <span class='num'>0.7%</span>，因為大量加業務員、稅率變高。第二，2026 年 12 月 3 日宣布花約 <span class='num'>7 億美元</span>買 AI 資安公司 Zenity，最多借 <span class='num'>5 億</span>，2027 年度獲利預估調低約 <span class='num'>4%</span>。第三，換機潮（舊設備停止支援、客戶換新機）2027 年度下半年放緩，公司還在囤料，這季現金流只剩去年一半。第四階段該用保守的盈餘，倍數不該往上加。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>照 F5（企業網站分流與資安設備商）自己過去五年的倍數，現價 <span class='num'>453.90 美元</span>在過熱區。便宜低於 <span class='num'>236.77 美元</span>，合理 236.77 到不到 <span class='num'>339.63 美元</span>，過熱 <span class='num'>339.63 美元</span>以上，中樞 <span class='num'>283.03 美元</span>。壓低價格的是：2027 年度每股盈餘預估只多 <span class='num'>0.6%</span>；2026 年 12 月約 <span class='num'>7 億美元</span>買 Zenity（AI 資安新創）、最多借 <span class='num'>5 億</span>；換機潮 2027 年下半年放緩。前提是用 F5 自己五個年底本益比的中位數 <span class='num'>16.09 倍</span>當中樞。分析師目標價換算約 <span class='num'>22.83 倍</span>，比中樞高四成；如果市場的看法對，三區偏低。這是粗估，不是買點。</p></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？（主力業務與營收占比）</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？（生活化比喻）</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？（護城河與定價權）</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？（近期趨勢）</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？（3 大動能與 3 …</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">另外查的兩件</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>FFIV 快速看懂　第一階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：FFIV_快速看懂_第1階段_2026-12-19.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-19，股價用 2026-12-18 美東收盤 453.90 美元）</li><li>財年對照：F5 的會計年度從前一年 10 月到當年 9 月；這次用的最新一季是 2026 會計年度第四季（2026 年 7 到 9 月）。</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>F5 生意穩，但 2027 會計年度（2026 年 10 月到 2027 年 9 月）獲利不會長。一，2026 年 7 到 9 月營收 <span class='num'>9.17 億美元</span>、年增 <span class='num'>13%</span>，靠企業汰換舊機，公司說這波 2027 年下半年會退。二，記憶體漲價、擴編業務員，加上買 Zenity（AI 資安公司）後加碼投資，2027 年度調整後每股盈餘預估 17.25 到 <span class='num'>17.55 美元</span>，和 2026 年度 <span class='num'>17.49 美元</span>差不多。三，買 Zenity 約 <span class='num'>7 億美元</span>，最多借 <span class='num'>5 億</span>，從零借款變成有借款。之後算合理價時不該假設獲利快速成長。</p>
+            </article>
+            
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>F5（代號 FFIV，2021 年以前叫 F5 Networks）1996 年在西雅圖成立，1997 年推出主力產品 BIG-IP，靠「負載平衡器」起家。負載平衡器是放在網站伺服器前面的機器，把湧進來的連線平均分給後面好幾台伺服器，免得某一台被塞爆。這一行後來叫「應用程式交付控制器」（ADC），除了分流，也管加速、加密和擋攻擊。過去二十年，市場把 F5 當成賣硬體盒子的老網通股：成長慢，但很會賺現金。</p>
+<p class='body-para'>2017 年 4 月現任執行長 François Locoh-Donou 上任後，開始往軟體和資安轉。2019 年他用約 <span class='num'>6.43 億美元</span>現金買下 NGINX（開源網頁伺服器軟體公司），2020 年再用約 <span class='num'>10 億美元</span>現金買下Shape Security（專擋機器人攻擊的資安公司），兩筆都付現金、沒有發新股。</p>
+<p class='body-para'><strong class='leadin'>最近一年股價像坐雲霄飛車，有三個轉折：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>被駭的打擊：</strong>2025 年 10 月 15 日公司公告，一個國家級駭客長期潛伏在公司系統，偷走部分 BIG-IP 原始碼和還沒公開的漏洞資料。CISA（美國資安主管機關）當天下令聯邦機關緊急更新 F5 設備，股價隔天跌 <span class='num'>10.7%</span>。</li>
+<li><strong class='leadin'>好年度被下一年財測打回原形：</strong>2026 會計年度營收 <span class='num'>34.17 億美元</span>、年增 <span class='num'>10.6%</span>，股價在 2026 年 10 月 9 日收 <span class='num'>479.83 美元</span>的一年高點。10 月 27 日公布財報時，公司預估 2027 年度營收只長 <span class='num'>8%</span> 到 <span class='num'>9%</span>，調整後毛利率還會被記憶體成本壓低，隔天股價跌 <span class='num'>20.43%</span>。到 11 月 20 日收 <span class='num'>303.99 美元</span>，從高點跌掉 <span class='num'>36.65%</span>。</li>
+<li><strong class='leadin'>資安股大漲加上宣布併購：</strong>12 月 3 日美國國家安全局呼籲加快換成防量子電腦破解的加密，資安股集體大漲，F5 當天漲 <span class='num'>18.14%</span>。大漲在前；當天收盤後公司才宣布買 Zenity（替 AI 代理人，也就是會自己動手做事的 AI 程式，把關的資安公司），把 2027 年度營收成長預估調高到 <span class='num'>9%</span> 到 <span class='num'>10%</span>，但調整後每股盈餘預估從 18.00 到 <span class='num'>18.30 美元</span>下修到 17.25 到 <span class='num'>17.55 美元</span>，原因是要加碼投資 AI 資安，調整後營業利益率會少約 <span class='num'>1 個百分點</span>。12 月 18 日收 <span class='num'>453.90 美元</span>，比 11 月 20 日漲 <span class='num'>49.31%</span>，市值約 <span class='num'>258 億美元</span>。</li>
+<li><strong class='leadin'>其他單日漲跌 <span class='num'>5%</span> 以上的日子：</strong>2026 年 1 月 28 日漲 <span class='num'>8.1%</span>、4 月 29 日漲 <span class='num'>8.0%</span>，都是財報優於預期；10 月 30 日跌 <span class='num'>6.9%</span>、11 月 5 日跌 <span class='num'>5.5%</span> 是財報後賣壓延續；1 月 5 日漲 <span class='num'>6.0%</span>、2 月 12 日跌 <span class='num'>7.3%</span>、11 月 18 日漲 <span class='num'>5.2%</span>、11 月 23 日漲 <span class='num'>5.7%</span>、12 月 16 日漲 <span class='num'>6.4%</span>，查了公司公告和當天新聞，都沒看到公司消息（12 月 16 日是科技股普漲）。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？（主力業務與營收占比）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>F5 一年 <span class='num'>34 億美元</span>營收裡，約七成是每年固定收的錢，景氣差也有底；這一年長最快的是硬體，但公司自己說硬體換機潮下半年會退。</div></div>
+<p class='lead-para'>F5 照賣的東西拆成三塊。以下「本季」是 2026 年 7 到 9 月，「全年」是 2026 會計年度（2025 年 10 月到 2026 年 9 月）：</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最大的老本行 服務：</strong>本季 <span class='num'>4.08 億美元</span>、占營收 <span class='num'>44.4%</span>，年增 <span class='num'>2.9%</span>、季增 <span class='num'>1.3%</span>；全年 <span class='num'>16.23 億</span>、占 <span class='num'>47.5%</span>。主要是維修合約：客戶買了 BIG-IP（F5 的主力設備），每年付錢拿軟體更新和技術支援。</li>
+<li><strong class='leadin'>這一年的明星 硬體：</strong>本季 <span class='num'>2.39 億</span>、占 <span class='num'>26.0%</span>，年增 <span class='num'>28.7%</span>；全年 <span class='num'>9.23 億</span>、年增 <span class='num'>30.8%</span>。</li>
+<ul class='sub-list'>
+<li>賣的是 BIG-IP rSeries（一台一台的機器）和 VELOS（可插多片模組的大機箱），裝在銀行、電信、政府自己的機房。</li>
+<li>本季季增 <span class='num'>-0.3%</span>，是三塊裡唯一比上一季少的。</li>
+<li>10-K 說成長來自需求和漲價；財務長說約三分之二是汰換舊機（舊機型停止軟體支援，客戶得換新），三分之一是新用途、搶對手客戶和擴充。</li>
+</ul>
+<li><strong class='leadin'>跳動最大的 軟體：</strong>本季 <span class='num'>2.71 億</span>、占 <span class='num'>29.5%</span>，年增 <span class='num'>18.5%</span>、季增 <span class='num'>21.3%</span>；全年 <span class='num'>8.70 億</span>、年增 <span class='num'>8.4%</span>。F5 的第四季（7 到 9 月）本來就是續約旺季（2025 年同季也比前三季高），財務長說本季多出來的是老客戶擴大用量和幾筆一次買斷。全年分三種：</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>定期訂閱（買一到幾年的軟體使用權）：</strong><span class='num'>5.78 億</span>，年增 <span class='num'>13.9%</span>。</li>
+<li><strong class='leadin'>雲端服務與代管（SaaS，在 F5 的雲上按月按年用）：</strong><span class='num'>1.82 億</span>，年增 <span class='num'>3.5%</span>。產品是 Distributed Cloud（F5 的雲端服務平台）上的網站防火牆、防機器人和內容傳遞。</li>
+<li><strong class='leadin'>一次買斷授權：</strong><span class='num'>1.11 億</span>，年減 <span class='num'>7.8%</span>。</li>
+</ul>
+<li><strong class='leadin'>景氣差時的底 每年固定收的錢：</strong>財務長說本季營收有 <span class='num'>68%</span> 來自訂閱、雲端服務和維修合約，換算約 <span class='num'>6.24 億美元</span>；其中維修所在的服務年增 <span class='num'>2.9%</span>，本季訂閱軟體年增 <span class='num'>16%</span>。上一輪 2024 年度硬體營收掉了 <span class='num'>19.9%</span>，全公司營收仍年增 <span class='num'>0.1%</span>，就是這塊在撐。照 2026 年度硬體 <span class='num'>9.23 億</span>算，硬體再掉兩成約少 <span class='num'>1.85 億</span>，少掉的錢只等於全公司營收的 <span class='num'>5.4%</span>。</li>
+<li><strong class='leadin'>跨三塊的 資安：</strong>公司另外算，2026 年度和資安有關的營收約 <span class='num'>13 億美元</span>（含硬體、軟體裡的資安功能和資安維修），年增 <span class='num'>10%</span>，約占營收 <span class='num'>38%</span>。</li>
+<li><strong class='leadin'>剛起步的 AI 相關訂單：</strong>公司說 2026 年度直接 AI 用途的訂單超過 <span class='num'>1 億美元</span>、年增近 <span class='num'>300%</span>，大部分是「AI 資料傳輸」：替銀行、醫療機構把儲存系統裡的資料快速送進 GPU（跑 AI 運算的晶片）伺服器。訂單不等於營收，公司沒揭露它占營收多少。2026 年 10 月Indosat Ooredoo Hutchison（印尼電信公司）、Telenor（挪威電信公司）都選了 F5 的 BIG-IP Next（新一代軟體版 BIG-IP），用的是給容器化雲端環境的版本，管它們主權 AI 平台（資料留在本國的 AI 雲）的流量。</li>
+<li><strong class='leadin'>歐洲最猛、美洲最慢 地區：</strong>本季三區分開看。</li>
+<ul class='sub-list'>
+<li>美洲 <span class='num'>4.88 億</span>、占 <span class='num'>53.2%</span>，年增 <span class='num'>4.9%</span>、季增 <span class='num'>2.0%</span>。</li>
+<li>歐洲中東非洲 <span class='num'>2.72 億</span>、占 <span class='num'>29.6%</span>，年增 <span class='num'>31.3%</span>、季增 <span class='num'>6.0%</span>。</li>
+<li>亞太 <span class='num'>1.58 億</span>、占 <span class='num'>17.2%</span>，年增 <span class='num'>14.2%</span>、季增 <span class='num'>21.0%</span>。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>執行長說歐洲連幾季長三成左右，是因為「數位主權」：</strong>歐洲企業和政府把資料從美國雲端搬回本地機房或本地雲，要重新買交付和防護設備。最大的美洲只長個位數，代表 F5 這波成長很依賴歐洲。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>硬體和軟體各賺幾成 公司沒揭露：</strong>10-K 和新聞稿只拆「產品」和「服務」兩類帳面毛利（毛利率＝營收扣掉直接成本後剩幾成）。帳面產品毛利率 2024 到 2026 年度從 <span class='num'>73.6%</span> 升到 <span class='num'>77.6%</span> 再到 <span class='num'>78.9%</span>，服務維持約 <span class='num'>85%</span>。硬體通常比軟體難賺，占比變高本來會拉低毛利率，帳面產品毛利率反而升，和 10-K 說硬體有漲價對得上。但公司預估 2027 年度調整後毛利率（扣掉股票報酬、併購攤銷等不付現或一次性費用的算法）從 2026 年度的 <span class='num'>84.0%</span>（帳面是 <span class='num'>81.9%</span>）降到 <span class='num'>80.5%</span> 到 <span class='num'>82.5%</span>，主因是記憶體和儲存零件變貴。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？（生活化比喻）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>F5 站在「使用者連進公司系統」的必經大門，客戶很少換；上游吃記憶體價格，下游靠經銷商賣。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游 代工廠和零件：</strong>硬體交給 Flex（全球大型電子代工廠）在墨西哥瓜達拉哈拉和中國珠海組裝，記憶體、儲存這些零件向供應商買。這一年記憶體大漲，F5 先囤料，存貨從 <span class='num'>0.77 億</span>衝到 <span class='num'>2.62 億美元</span>，是一年前的 <span class='num'>3.4 倍</span>。</li>
+<li><strong class='leadin'>下游 經銷商和大企業：</strong>大多透過經銷商和系統整合商賣。2026 年度三家經銷商各占營收 <span class='num'>16.7%</span>、<span class='num'>13.6%</span>、<span class='num'>11.9%</span>，10-K 沒具名；拿 2024 年度年報同一組數字對，前兩家是 Ingram Micro 和 TD Synnex，第三家查了 2024、2026 年報都對不出名字。終端客戶是大企業、銀行、電信和政府，沒有單一終端客戶占營收一成以上。</li>
+<li><strong class='leadin'>比喻 大樓的總機加保全：</strong>公司的網站、App（手機應用程式）和 API（程式之間互相叫用的接口）像一棟辦公大樓，F5 是一樓大廳的總機加保全。訪客進門先經過它，它決定把人帶到哪座電梯（分流），也查證件、擋可疑的人（資安）。所有人都要經過它，換掉等於重畫整棟大樓的動線，所以客戶很少換；壞處是大樓不擴建時（企業不擴機房），總機也賣不多。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？（護城河與定價權）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>F5 在傳統 ADC（應用程式交付控制器）是老大，但雲端資安這個新戰場對手更大；定價權只有一半，硬體能漲價，記憶體漲價卻吞不下。</div></div>
+<p class='lead-para'><strong class='leadin'>主要對手（營收、利潤細比留第二階段）：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>NetScaler：</strong>前身是 Citrix（美國企業軟體公司）的 ADC 產品，現在屬於 Cloud Software Group（私募基金持有、沒上市的軟體集團），是硬體和軟體 ADC 的頭號對手，10-K 點名。</li>
+<li><strong class='leadin'>A10 Networks：</strong>主業就是 ADC，研究機構排第三，10-K 沒點名。</li>
+<li><strong class='leadin'>Akamai：</strong>在網站防火牆、防機器人、API（程式之間互相叫用的接口）防護和內容傳遞跟 F5 的雲端服務打。Akamai 2025 年營收 <span class='num'>42.08 億美元</span>，資安占 <span class='num'>53.3%</span>。</li>
+<li><strong class='leadin'>Cloudflare：</strong>同樣在雲端資安與內容傳遞打，10-K 點名。</li>
+</ul>
+<p class='body-para'>查了 F5 近一年的合作公告和新聞，沒看到它和這四家合作。10-K 也點名 Broadcom（旗下 VMware 的軟體負載平衡），但那不是 Broadcom 的主業，只當參照。</p>
+<p class='body-para'><strong class='leadin'>有數字證據的護城河：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>ADC 市占第一：</strong>研究機構 Dell&#x27;Oro 照 2025 年營收算，F5 占全球 ADC 市場 <span class='num'>42%</span>，第二名 NetScaler、第三名 A10 Networks，報告沒給這兩家的占比。把資安和交付合起來的大市場，F5 占 <span class='num'>22%</span> 仍是第一，第二到四名是 Akamai、Cloudflare、NetScaler。這份報告是放在 F5 官網的頒獎文件，報告沒寫 F5 為什麼第一。</li>
+<li><strong class='leadin'>客戶越買越多樣：</strong>前 1,000 大客戶裡同時用 3 種以上 F5 產品線的占 <span class='num'>29%</span>，一年前是 <span class='num'>22%</span>。遞延收入（客戶先付、還沒認列的錢）<span class='num'>22.04 億美元</span>，年增 <span class='num'>10.3%</span>。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>公司自己說的護城河，拿事實對一次：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>「站在資料路徑上」對得上：</strong>執行長說資安要即時擋，就得站在流量必經的路上，F5 三十年都在這個位置。2026 年 7 到 9 月，北美一家區域型金融機構一次換掉 2 家 ADC 和 2 家雲端資安供應商，全改用 F5，是千萬美元等級的合約；亞洲一家央行科技機構公開招標，換掉 2 家 ADC 對手。被駭之後一年營收仍年增 <span class='num'>10.6%</span>，看不出客戶大量出走。</li>
+<li><strong class='leadin'>「AI 資安走在前面」只對一半：</strong>F5 2025 年 9 月花 <span class='num'>1.45 億美元</span>現金買 CalypsoAI（AI 資安新創公司），2026 年推出 AI 資安平台，公司說 Gartner（美國產業研究機構）把它列為 AI 應用資安兩家「市場塑造者」之一。但對手更早：Cisco（思科，網通設備大廠）2025 年 1 月推出 AI Defense（AI 資安產品），Palo Alto Networks（美國資安大廠）2025 年 4 月推出 Prisma AIRS（AI 資安產品）；雲端三巨頭也有內建工具（10-K 自己寫的）。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>定價權：</strong></p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>帳面毛利率四季沒連續下滑：</strong>2025 年 10 到 12 月 <span class='num'>81.55%</span>、2026 年 1 到 3 月 <span class='num'>81.41%</span>、4 到 6 月 <span class='num'>82.25%</span>、7 到 9 月 <span class='num'>82.24%</span>，和一年前同季的 <span class='num'>82.24%</span> 一樣。</li>
+<li><strong class='leadin'>漲價對一次：</strong>公司每年調一次價，10-K 說硬體營收成長部分來自漲價，但沒揭露平均售價，對不到單價。矛盾在 2027 年度：調整後毛利率預估從 <span class='num'>84.0%</span> 掉到 <span class='num'>80.5%</span> 到 <span class='num'>82.5%</span>，代表這次記憶體漲價沒辦法全轉嫁給客戶；財務長說仍照一年一次調價，成本暴漲才會臨時加價。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？（近期趨勢）</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>體質很好，零借款、一年賺 <span class='num'>8 億</span>多美元自由現金流、近七成拿去買回股票；但 2026 年度帳面營業利益率比前一年低，是費用長得比營收快。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>營收 停一年再走：</strong></li>
+<ul class='sub-list'>
+<li>2024 年度（2023 年 10 月到 2024 年 9 月）<span class='num'>28.16 億美元</span>，年增 <span class='num'>0.1%</span>。</li>
+<li>2025 年度 <span class='num'>30.88 億</span>，年增 <span class='num'>9.7%</span>。</li>
+<li>2026 年度 <span class='num'>34.17 億</span>，年增 <span class='num'>10.6%</span>。</li>
+<li>2026 年 7 到 9 月 <span class='num'>9.17 億</span>，年增 <span class='num'>13.3%</span>。</li>
+</ul>
+<li><strong class='leadin'>帳面毛利率（營收扣掉直接成本後剩幾成）：</strong>三個年度依序 <span class='num'>80.2%</span>、<span class='num'>81.4%</span>、<span class='num'>81.9%</span>，最新一季 <span class='num'>82.2%</span>。</li>
+<li><strong class='leadin'>帳面營業利益率（再扣掉業務、研發、管理費用後剩幾成）：</strong>三個年度依序 <span class='num'>23.4%</span>、<span class='num'>24.8%</span>、<span class='num'>23.9%</span>，最新一季 <span class='num'>23.1%</span>，一年前同季是 <span class='num'>25.4%</span>。</li>
+<li><strong class='leadin'>利潤率為什麼掉：</strong>F5 只有一個部門，沒有部門利潤率可拆，只能看費用。2026 年度業務行銷費用年增 <span class='num'>13.5%</span>、研發年增 <span class='num'>15.1%</span>、管理費用年增 <span class='num'>16.1%</span>，都比營收快；另有處理被駭的費用 <span class='num'>2,800 萬美元</span>、併購相關費用 <span class='num'>3,920 萬美元</span>。財務長說本季費用跳高，是提早擴編 AI 資安業務員，加上業績超標多發的佣金和獎金。</li>
+<li><strong class='leadin'>自由現金流（營業現金流減資本支出，不含買公司）：</strong>三個年度依序 <span class='num'>7.62 億</span>、<span class='num'>9.06 億</span>、<span class='num'>8.69 億美元</span>。最新一季只有 <span class='num'>0.91 億</span>，因為公司刻意囤記憶體等零件、預付供應商，存貨一季從 <span class='num'>1.27 億</span>增到 <span class='num'>2.62 億</span>。公司說 2026 年 11 月要一次發全年獎金，2026 年 10 到 12 月的現金流也會偏低。</li>
+<li><strong class='leadin'>現金與借款：</strong>2026 年 9 月底現金 <span class='num'>15.91 億美元</span>，零借款；另有約 <span class='num'>2,582 萬美元</span>的股票型投資，是沒上市公司的股權，公司沒說是哪家。現金和投資有 <span class='num'>64.2%</span> 放在美國以外。要注意：買 Zenity（AI 代理人資安公司） 打算借最多 <span class='num'>5 億美元</span>，交割後就不再零借款。</li>
+<li><strong class='leadin'>應收帳款：</strong><span class='num'>4.49 億美元</span>，年增 <span class='num'>8.3%</span>，比本季營收年增 <span class='num'>13.3%</span> 慢，沒有「賣了收不到錢」的跡象。</li>
+<li><strong class='leadin'>股利與買回：</strong></li>
+<ul class='sub-list'>
+<li>不發股利。</li>
+<li>2026 年度花 <span class='num'>6.00 億美元</span>買回 <span class='num'>214.6 萬股</span>，均價 <span class='num'>279.53 美元</span>，占同年度自由現金流 <span class='num'>69%</span>；2025 年度買回 <span class='num'>5.00 億</span>，占 <span class='num'>55%</span>。</li>
+<li>流通股從 <span class='num'>5,768 萬股</span>降到 <span class='num'>5,681 萬股</span>，少 <span class='num'>1.5%</span>。</li>
+<li>2027 年度（2026 年 10 月起）還沒有財報，到目前買回多少查不到（查了 SEC 申報清單和公司投資人關係網站，第一季財報要 2027 年 1 月底才出），10-K 只寫到 9 月底；10-K 的表格顯示 2026 年 8、9 月沒在市場上買回。公司說 2027 年度買回至少占自由現金流一半，董事會再加 <span class='num'>15 億美元</span>額度，可用額度合計約 <span class='num'>18 億</span>。</li>
+</ul>
+<li><strong class='leadin'>上一輪換機谷底：</strong>F5 不是典型景氣循環股，但硬體有換機週期。上一輪谷底是 2024 年度：硬體營收從 <span class='num'>6.71 億</span>掉到 <span class='num'>5.37 億</span>，年減 <span class='num'>19.9%</span>；全公司營收持平，帳面毛利率還從 <span class='num'>78.9%</span> 升到 <span class='num'>80.2%</span>。股價卻從 2021 年 12 月 29 日收 <span class='num'>247.78 美元</span>，跌到 2023 年 4 月 25 日的 <span class='num'>130.29 美元</span>，跌掉 <span class='num'>47.4%</span>。營收不太會崩，怕的是市場不肯給高本益比（股價是每股盈餘的幾倍）；2026 年 10 到 11 月跌掉 <span class='num'>36.65%</span>，是同一件事。</li>
+<li><strong class='leadin'>和對手比高低：</strong>倍數和利潤率等第二階段比完再定。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？（3 大動能與 3 大風險）</h2>
+              <p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>動能一 數位主權和換機：</strong>財務長說 2027 年度硬體還能長「高個位數」，上半年較強，比 2026 年 5 月投資人日說的「中到高個位數」好。歐洲搬回本地機房的需求，執行長認為是架構改變，不是一次性專案。</li>
+<li><strong class='leadin'>動能二 AI 資料傳輸和 AI 資安：</strong>直接 AI 訂單 2026 年度超過 <span class='num'>1 億美元</span>；公司估 AI 相關可服務市場從 2026 年約 <span class='num'>10 億美元</span>長到 2030 年約 <span class='num'>110 億美元</span>（公司說法）。2027 年度 AI 資安的專職業務員人數加倍、行銷花費加倍以上。</li>
+<li><strong class='leadin'>動能三 雲端服務重新開始長：</strong>停賣舊產品的轉型在 2026 年度結束，雲端服務與代管的年化經常性收入（照現在的訂閱換算一年的營收）<span class='num'>2.11 億美元</span>、年增 <span class='num'>14%</span>，核心部分年增 <span class='num'>24%</span>，公司說 2027 年度會反映成營收。</li>
+<li><strong class='leadin'>風險一 換機潮退了硬體會掉：</strong>財務長說 2027 年度下半年汰換舊機的訂單會比一年前少；上一輪 2024 年度硬體掉了 <span class='num'>19.9%</span>。</li>
+<li><strong class='leadin'>風險二 獲利被記憶體和費用夾擊：</strong>2027 年度調整後毛利率預估 <span class='num'>80.5%</span> 到 <span class='num'>82.5%</span>；調整後營業利益率落在 <span class='num'>33%</span> 到 <span class='num'>35%</span> 的下緣，2026 年度是 <span class='num'>35.1%</span>（帳面 <span class='num'>23.9%</span>，差在帳面多扣了股票報酬和併購攤銷）；每股盈餘 17.25 到 <span class='num'>17.55 美元</span>，比 2026 年度 <span class='num'>17.49 美元</span>持平略低。記憶體價格後面怎麼走，公司沒給數字。</li>
+<li><strong class='leadin'>風險三 Zenity（AI 代理人資安公司）買貴、AI 資安做不起來：</strong>約 <span class='num'>7 億美元</span>買一家 2027 年度預估只貢獻約 <span class='num'>2,000 萬美元</span>營收的公司，價錢約是那筆營收的 <span class='num'>35 倍</span>；公司說 2028 年度調整後營業利益率不會擴張，2029 年度才恢復擴張。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>五項裡「重大事件」部分有問題，最該盯的是被駭引發的證券集體訴訟，法院還沒裁定要不要駁回；稀釋（公司多發股票，讓每股分到的變少）查過的沒問題，部分要等 Zenity 交割（併購真正完成、付錢過戶）後補查。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（查過的沒問題，部分未查）：</strong>流通股一年少 <span class='num'>1.5%</span>，沒有可轉債、沒有市價增發。股票報酬費用 <span class='num'>2.61 億美元</span>，占營收 <span class='num'>7.6%</span>，同業大約落在 <span class='num'>4%</span> 到 <span class='num'>14%</span>（Fortinet 約 <span class='num'>4%</span>，Akamai 約 <span class='num'>14%</span>），F5 在中間。績效股（達到業績目標才給高管的股票）<span class='num'>18.7 萬股</span>，只占流通股約 <span class='num'>0.3%</span>，一部分看股東總報酬（股價漲幅加股利）。沒查的一半：Zenity 員工的留任股票公司沒說金額，績效股最多發幾倍寫在委託書（股東會開會通知），這次沒讀，未查；交割後的 10-Q 再補查。</li>
+<li><strong class='leadin'>控制權與關係人交易（查過的沒問題，部分未查）：</strong>只有一種普通股，市值約 <span class='num'>258 億美元</span>。SEC（美國證券交易委員會）大股東申報最大的是 Vanguard Capital Management（先鋒集團旗下資產管理公司）<span class='num'>7.49%</span>，第三方網站整理 BlackRock（貝萊德，全球最大資產管理公司）約 <span class='num'>11%</span>、Vanguard（先鋒集團）各實體合計約 <span class='num'>13%</span>，沒有單一股東兩成以上。10-K 沒寫質押，也沒寫和董事相關企業的交易。用 10-K 篩過；沒查的一半是董事和高管有沒有質押股票，這只寫在委託書，這次沒讀，這種規模的公司不影響判斷。</li>
+<li><strong class='leadin'>客戶集中（沒問題）：</strong>三家經銷商各占營收一成多（<span class='num'>16.7%</span>、<span class='num'>13.6%</span>、<span class='num'>11.9%</span>），但它們只是轉手，背後終端客戶分散，沒有單一終端客戶占一成以上。訂單在出貨前客戶可以取消，不用付大筆違約金，10-K 因此說未出貨訂單不是可靠的營收指標。</li>
+<li><strong class='leadin'>借款與資金（查過的沒問題，部分未查）：</strong>目前零借款，現金 <span class='num'>15.91 億美元</span>；帳上沒列成借款、但將來一定要付的錢不多：辦公室租約總共還要付 <span class='num'>2.80 億美元</span>，2027 年度要付 <span class='num'>0.41 億</span>，另有 <span class='num'>8,900 萬美元</span>稅務爭議準備，付款年份不確定。和代工廠 Flex 的採購約照年度生產預估下單，超過一年的部分可以減量，10-K 沒給金額。沒查的一半：Zenity 要借的最多 <span class='num'>5 億美元</span>定期貸款，利率和到期日要等交割後的申報才知道。</li>
+<li><strong class='leadin'>重大事件（部分有問題）：</strong>被駭後的集體訴訟和政府詢問還沒結案，輸了要付和解金。Zenity 併購還在等反壟斷審查，完成後要借錢。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>沒問題的一半：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>近三年小併購都順利：</strong>2025 年 9 月 CalypsoAI（AI 資安新創公司）<span class='num'>1.45 億美元</span>現金（商譽 <span class='num'>1.14 億</span>，沒減損）、2026 年 6 月 SurePath AI（AI 使用管控新創公司）<span class='num'>0.50 億美元</span>現金，都併進 AI 資安平台，當初的理由還在；2025 年度另買 3 家小公司。帳上沒有認過商譽減損。</li>
+<li>NGINX（F5 旗下網頁伺服器軟體）著作權官司（Lynwood 告 F5，2020 年 6 月起訴）：大部分請求已被駁回，只剩 NGINX Plus（NGINX 的付費版）一小部分著作權主張，正在第一階段證據調查，10-K 寫到 2025 年 5 月 19 日 F5 答辯，之後沒新進展。</li>
+<li><strong class='leadin'>美國國際貿易委員會：</strong>查了它的公告，最近一件 F5 被告的是 2021 年 Proven Networks 的專利案，2021 年 12 月和解結案。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>要盯的：</strong></p>
+<p class='body-para'><strong class='leadin'>1、證券集體訴訟：</strong>股東告公司在 2024 年 10 月到 2025 年 10 月誇大資安能力，2026 年 10 月 29 日 F5 交出駁回聲請的最後答辯，查了法院案件紀錄，還沒裁定；另兩件股東代位訴訟等這件裁定後才繼續。公司沒有提列損失準備。</p>
+<p class='body-para'><strong class='leadin'>2、被駭的其他後續：</strong>公司說已收到少數政府機關詢問，10-K 寫客戶也可能求償；2026 年度處理費用 <span class='num'>2,800 萬美元</span>，保險已賠 <span class='num'>1,000 萬美元</span>。</p>
+<p class='body-para'><strong class='leadin'>3、Zenity 併購：</strong>以色列公司，約 <span class='num'>7 億美元</span>現金加上留任股票，資金來自現金和最多 <span class='num'>5 億美元</span>借款，不發新股；預計 2027 年 1 到 3 月完成，要等美國反壟斷（HSR）等待期結束，查了聯邦貿易委員會的提前結束公告搜尋，沒看到這件；2027 年 5 月 31 日還沒完成，雙方可解約。</p>
+<p class='body-para'><strong class='leadin'>下一個檢查點：</strong>法院對駁回聲請的裁定，和 2027 年 1 月底 2027 年度第一季財報對 Zenity 交割進度的說明。</p>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>政府政策 影響不大不另列風險：</strong>政府客戶占 2026 年 7 到 9 月產品訂單 <span class='num'>18%</span>，換成營收不到兩成；公司財報和法說會也沒量化關稅、出口管制等政府決定的影響。最相關的一件已經發生：2025 年 10 月 15 日 CISA（美國資安主管機關） 緊急命令聯邦機關更新 F5 設備，之後 2026 年度營收仍年增 <span class='num'>10.6%</span>。</li>
+<li><strong class='leadin'>經營團隊 執行長在位快滿十年：</strong></li>
+<ul class='sub-list'>
+<li>執行長 François Locoh-Donou 2017 年 4 月上任，2026 年 3 月起兼任董事長，接替做了 20 年董事長的 Alan Higginson（前董事長）；公司當時說會設首席獨立董事。</li>
+<li><strong class='leadin'>接班安排：</strong>查了 10-K、8-K 和新聞，沒寫執行長接班人選；委託書沒讀，未查。</li>
+<li>財務長 Edward Werner 2024 年 11 月接任，2001 年就進 F5。</li>
+<li><strong class='leadin'>最近一年高管異動：</strong>2025 年 10 月產品長、行銷長、技術營運長三位換上新人（技術營運長 Michael Montoya 原是董事，被駭後辭董事轉任），2026 年 7 月新人資長 Cathy Peterman 到任；董事會 2026 年 4 月、6 月各加 1 位董事。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>看多的理由：</strong>F5 在傳統 ADC（分流加資安的設備）市占 <span class='num'>42%</span> 排第一，約七成營收每年固定收，零借款、一年 <span class='num'>8 億</span>多美元自由現金流，大多拿來買回股票；歐洲數位主權和 AI 資料傳輸是新的需求，2027 年度營收預估長 <span class='num'>9%</span> 到 <span class='num'>10%</span>，比 2026 年 10 月的說法還好。</li>
+<li><strong class='leadin'>看空的理由：</strong>2026 年度的好成績有三分之二靠汰換舊機，換機潮 2027 年下半年就退；記憶體漲價吞掉毛利，加碼 AI 資安又多花錢，2027 年度每股盈餘預估 17.25 到 <span class='num'>17.55 美元</span>，比 2026 年度 <span class='num'>17.49 美元</span>持平略低。被駭的訴訟還沒結束，Zenity（AI 代理人資安公司） 讓公司開始借錢。</li>
+<li><strong class='leadin'>真正的分歧點：</strong>AI 資安和 AI 資料傳輸能不能在換機潮退後接棒。能接棒，2029 年度利潤率恢復擴張；接不上，F5 又會被當成只長個位數的老網通股，2026 年 10 到 11 月跌掉 <span class='num'>36.65%</span> 就是市場先用腳投票。股價 12 月 18 日收 <span class='num'>453.90 美元</span>，離 2026 年 10 月 9 日的一年高點 <span class='num'>479.83 美元</span>只差約 <span class='num'>5%</span>，等於已經把接棒成功算進去不少。</li>
+</ul>
+<p class='lead-para'>想看 F5 和 NetScaler（ADC 頭號對手）、Akamai（雲端資安公司） 這些對手怎麼比，打「對手比較」；不比對手就打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、挑哪兩家、為什麼</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與研發花多少</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營團隊與賺的錢怎麼用</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>FFIV 快速看懂　第二階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：FFIV_快速看懂_第2階段_2026-12-19.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-19，三家財報都用 2026 年 7 到 9 月這一季；這一階段不比股價）</li><li>財年對照：F5 的會計年度從前一年 10 月到當年 9 月，這次用 2026 會計年度第四季（2026 年 7 到 9 月）；A10 Networks、Akamai 的會計年度和日曆年相同，最新一季也是 2026 年 7 到 9 月，三家同月份、都用美國會計準則、都以美元報。</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>F5 的兩家對手是 A10 Networks（ATEN）和 Akamai（AKAM）。A10 在機房裡放在伺服器前面分流、擋攻擊的設備跟 F5 搶生意，Akamai 在雲端網站防護跟 F5 搶生意。F5 最會賺錢、財務最穩，但這季營收年增 <span class='num'>13.3%</span>，輸給 A10 的 <span class='num'>22.6%</span>，資安規模也輸 Akamai。第四階段算合理價時，F5 的倍數（股價是盈餘的幾倍）不該比對手低，但也不該給成長股的高倍數。</p>
+            </article>
+            
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">F5（FFIV）像老牌保全公司</div>
+              <div class="comp-body">替企業網站和手機 App（應用程式）當「總機加保全」三十年，全球最多大樓用它，客戶很少換。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">A10 Networks（ATEN）像接到大單的小保全行</div>
+              <div class="comp-body">近十二個月營收 <span class='num'>3.27 億美元</span>，約是 F5 的十分之一，靠便宜好用拿下微軟的 AI 機房，長得快，但一家客戶占四成一。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">Akamai（AKAM）像全球最大的網路收費站兼安檢</div>
+              <div class="comp-body">網站流量先經過它散在全球的伺服器，它順便在雲端替網站擋攻擊；最近把大筆錢拿去蓋出租給 AI 公司的運算機房。</div>
+            </div>
+            </div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、挑哪兩家、為什麼</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>F5 幾乎所有營收都在「把網站流量送到對的地方、順便擋攻擊」這一個大戰場，分成機房設備和雲端服務兩塊，各挑一家最直接的上市對手。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>先找戰場：</strong>F5 只有一個部門，2026 會計年度營收 <span class='num'>34.17 億美元</span>。</li>
+<ul class='sub-list'>
+<li>服務（維修合約）占 <span class='num'>47.5%</span>、硬體占 <span class='num'>27.0%</span>、軟體占 <span class='num'>25.5%</span>，全是 BIG-IP（F5 的主力設備）、NGINX（F5 的網頁伺服器軟體）和雲端服務這一套。</li>
+<li>公司另外算和資安有關的營收約 <span class='num'>13 億美元</span>，約占 <span class='num'>38%</span>。</li>
+<li><strong class='leadin'>所以戰場分兩塊：</strong>最大的是機房裡的 ADC（應用程式交付控制器，放在伺服器前面分流、加速、擋攻擊的設備或軟體），另一塊是在雲端替網站擋攻擊。</li>
+</ul>
+<li><strong class='leadin'>A10 是 ADC 戰場最純的上市對手：</strong>A10 Networks 2004 年成立，主力產品 Thunder 系列就是 ADC，另外賣防 DDoS（用大量假流量塞爆網站的攻擊）設備，ADC 加防護就是它全部的生意。研究機構把它排在 ADC 第三。F5 2026 年的年報沒點名 A10，但 A10 年報點名 F5 是對手，第一階段也已列它。</li>
+<li><strong class='leadin'>Akamai 是雲端資安戰場的大對手：</strong>Akamai 本來做 CDN（內容傳遞網路，把網站內容複製到全球各地的伺服器加速），現在資安是最大業務。2026 年 7 到 9 月資安營收 <span class='num'>6.22 億美元</span>，占 Akamai 營收 <span class='num'>55.4%</span>，主力是網站與 API（程式之間互相叫用的接口）防火牆、防機器人和 API 防護，正好對上 F5 的 Distributed Cloud（F5 的雲端服務平台）。F5 年報在資安和雲端服務兩處點名 Akamai；研究機構 Dell&#x27;Oro 把應用資安和應用交付（把網站流量送到對的伺服器）合起來算，2025 年 Akamai 排第二，只輸 F5。</li>
+<li><strong class='leadin'>兩家代表兩種威脅：</strong>A10 是「比你小、比你便宜、正在搶 AI 新客戶」，Akamai 是「比你大、雲端先站穩」。</li>
+<li><strong class='leadin'>這次沒比的對手：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>NetScaler（ADC 頭號對手，前身是 Citrix 的產品）：</strong>屬於私募基金持有的 Cloud Software Group（Citrix 被收購後的母公司），沒上市、不公布營收，六題大多沒數字可比，只在第 1、2 題當對照。它 2026 年 9 月、11 月、12 月連續公布嚴重漏洞，要盯。</li>
+<li><strong class='leadin'>Cloudflare（NET，雲端資安對手）：</strong>和 Akamai 同一戰場；Dell&#x27;Oro 排名 Akamai 第二、Cloudflare 第三，挑排名較前、產品和 F5 最重疊的 Akamai。</li>
+<li><strong class='leadin'>Broadcom（AVGO）：</strong>旗下 VMware（伺服器虛擬化軟體公司）的軟體負載平衡和 F5 打，但只是 Broadcom 很小的一塊，只當參照。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>機房 ADC 這塊 F5 明顯領先 A10；雲端網站防護這塊 Akamai 規模比 F5 大、評比也略好，F5 輸一點。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>ADC 市占前三名：</strong>Dell&#x27;Oro（美國市場研究機構）照 2025 年營收排名，依序是 F5、NetScaler、A10，F5 占 <span class='num'>42%</span>，沒給後兩家數字。</li>
+<ul class='sub-list'>
+<li>另一家研究機構 Global Market Insights 2026 年 11 月估 2025 年：F5 <span class='num'>41.00%</span>、NetScaler <span class='num'>20.00%</span>、A10 <span class='num'>6.09%</span>。</li>
+<li>這家機構說 F5 第一是因為裝機量大、硬體軟體雲端三種形式都能賣，這是研究機構的看法。</li>
+</ul>
+<li><strong class='leadin'>F5 三種形式都有（引用第一階段）：</strong>硬體 BIG-IP、軟體 NGINX、雲端 Distributed Cloud。</li>
+<li><strong class='leadin'>A10 賣價格性能比：</strong>A10 的 Thunder 也有硬體、軟體和容器版本（打包好、可以直接放到雲端跑的軟體），研究機構說它的賣點是同樣價錢跑得更快、能扛電信等級的大流量。2026 年 6 月它花 <span class='num'>3,410 萬美元</span>現金加 <span class='num'>500 萬美元</span>股票買下 TrojAI（AI 資安新創），和 F5 買 CalypsoAI、Zenity（兩家都是 AI 資安新創）是同一個方向。</li>
+<li><strong class='leadin'>Akamai 在雲端資安的評比較好：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Forrester（美國研究機構）2025 年第一季網站防火牆評比：</strong>Akamai 是最高一級的「領導者」，F5 是次一級的「強勁表現者」。</li>
+<li>SecureIQLab（第三方資安測試機構）2026 年 8 月的雲端網站與 API 防護實測：Akamai 和 F5 都列「領導者」，Cloudflare 排在最後一級。</li>
+<li>Gartner Peer Insights（企業使用者評分網站）雲端網站與 API 防護：Akamai 4.8 分（516 則評論）、F5 4.6 分（126 則）。</li>
+</ul>
+<li><strong class='leadin'>F5 的差別在「機房加雲端一起管」：</strong>F5 能用同一套規則管機房裡的 BIG-IP 和雲端服務，Akamai 主要在自己散在全球的伺服器上替網站擋攻擊。這是 F5 自己的說法，F5 官網還有專頁說 Akamai 的產品是收購拼起來的，屬於對手間的行銷攻防。</li>
+<li><strong class='leadin'>專利與官司雙向查：</strong>F5 和 A10 在 2007 到 2011 年互告過專利，法院紀錄都已結案。A10 和 Akamai 2026 年 7 到 9 月季報的法律程序段都沒點名 F5，F5 年報也沒提這兩家。美國國際貿易委員會最近一件 F5 被告的案子是 2021 年 Proven Networks（專門靠專利打官司的公司）的專利案，同年 12 月和解結案，沒有和這兩家的案子。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對 A10 贏，市占約 <span class='num'>41%</span> 對約 <span class='num'>6%</span>，研究機構也說 F5 裝機量最大、產品形式最多。對 Akamai 輸，Akamai 2025 年資安營收 <span class='num'>22.43 億美元</span>，F5 2026 會計年度資安約 <span class='num'>13 億</span>，兩家期間和算法不同（F5 含機房設備裡的資安），只能看出 Akamai 大一截；Forrester 評比也高一級。F5 能拿出的差別是機房加雲端一起管，但這是 F5 自己的說法。</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>F5 的老本行地位很穩，但雲端資安這個新戰場它是挑戰者，不是老大。</div></div>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>F5 客戶最分散，還在搶 NetScaler 的客戶；A10 四成一營收靠一家；Akamai 的大合約在 AI 雲端，不在和 F5 打的資安。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>F5 客戶分散（引用第一階段）：</strong>沒有單一終端客戶占營收一成以上，三家經銷商各占一成多，經銷商只是轉手。</li>
+<li><strong class='leadin'>F5 正從 NetScaler 搶客戶：</strong></li>
+<ul class='sub-list'>
+<li>執行長 2025 年 3 月對 CRN（美國資訊通路媒體）說，過去兩年把「幾百家」NetScaler 客戶換成 F5，原因是 NetScaler 改了經銷商制度，等於把客戶推過來。</li>
+<li>2026 年 10 月法說會執行長說，2026 年 7 到 9 月是近幾年從對手直接搶下 ADC 最強的一季。</li>
+<li>同一季一家北美金融機構一次換掉 4 家供應商（ADC 加內容傳遞和雲端資安），全改用 F5，是千萬美元等級的合約；公司沒說換掉的是誰。</li>
+<li>研究機構 Global Market Insights 評論，NetScaler 改授權方式和一再出現的安全公告，讓部分客戶評估換廠商；澳洲資安機關說 NetScaler 2026 年 9 月公布的漏洞已被駭客利用。這是業界評論，F5 沒說贏下的客戶是因為這些漏洞。</li>
+</ul>
+<li><strong class='leadin'>A10 一家客戶占四成一：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>A10 季報：</strong>一家沒具名的客戶占 2026 年 7 到 9 月營收 <span class='num'>41%</span>，2025 年全年是 <span class='num'>26%</span>；前十大客戶占 <span class='num'>55%</span>。</li>
+<li>A10 2026 年 8 月給微軟一份認股權證（可以用每股 <span class='num'>0.01 美元</span>買股票的權利），最多 <span class='num'>80 萬股</span>，微軟在 2027 年 6 月底、2028 年 6 月底前買到約定金額才生效。</li>
+<li>A10 11 月的財報新聞稿說這是和「最大客戶」的協議，等於公司自己說最大客戶是微軟；季報仍沒具名。</li>
+<li><strong class='leadin'>微軟為什麼買：</strong>券商 B. Riley（美國中小型股券商）2026 年 12 月說，A10 價格性能比有優勢，微軟今年部署後採購加速。查了 A10、F5 的財報和新聞，沒有資料說 A10 是從 F5 手上搶下微軟。</li>
+<li><strong class='leadin'>A10 的老客戶電信業在縮：</strong>這季電信業者營收年減 <span class='num'>20.0%</span>，企業客戶（含微軟這類大客戶）營收年增 <span class='num'>98.3%</span>。</li>
+</ul>
+<li><strong class='leadin'>Akamai 也在加資安客戶：</strong>財務長 11 月說，資安新客戶增加得比以前快。</li>
+<li><strong class='leadin'>Akamai 的大單是 AI 雲端：</strong>2026 年 9 月和 Anthropic（開發 Claude 的 AI 公司）簽 <span class='num'>116 億美元</span>、七年的運算主機合約，平均一年約 <span class='num'>16.6 億</span>，相當於 Akamai 2025 年營收的 <span class='num'>39%</span>。這是出租運算主機，F5 不做，不搶這塊。Akamai 2025 年沒有客戶占營收一成以上。</li>
+<li><strong class='leadin'>綁客戶的方法：</strong></li>
+<ul class='sub-list'>
+<li>F5 靠維修合約和訂閱，遞延收入（客戶先付、還沒認列的錢）<span class='num'>22.04 億美元</span>，等於年營收的 <span class='num'>64.5%</span>。</li>
+<li>A10 遞延收入 <span class='num'>1.57 億美元</span>，等於近十二個月營收的 <span class='num'>48.0%</span>，另外靠給微軟的認股權證。</li>
+<li>Akamai 已簽約還沒認列的營收 <span class='num'>199 億美元</span>，大多是 AI 雲端的多年合約。</li>
+</ul>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對 A10 贏，F5 沒有占一成以上的終端客戶，A10 一家占 <span class='num'>41%</span>。對 Akamai 平，F5 這季一次換掉一家金融客戶的內容傳遞和雲端資安供應商，Akamai 也說資安新客戶增加得更快；雙方都沒具名搶到對方的客戶。</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>F5 的客戶最穩，這是它撐得住穩定倍數的主因；A10 的成長有很大一塊押在微軟一家。</div></div>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>成長是 F5 最弱的一題：比 A10 慢一截；和 Akamai 的資安差不多，但 Akamai 整家公司明年靠 AI 雲端加速。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>同一戰場的年增（2026 年 7 到 9 月）：</strong></li>
+<ul class='sub-list'>
+<li>F5 全公司營收年增 <span class='num'>13.3%</span>，其中硬體 <span class='num'>28.7%</span>、軟體 <span class='num'>18.5%</span>。</li>
+<li>F5 2026 會計年度全年營收年增 <span class='num'>10.6%</span>。</li>
+<li>F5 資安營收 2026 會計年度約 <span class='num'>13 億美元</span>，年增 <span class='num'>10%</span>（公司說法）。</li>
+<li>A10 全公司營收年增 <span class='num'>22.6%</span>，產品 <span class='num'>35.7%</span>、服務 <span class='num'>4.7%</span>；扣掉最大客戶仍長一成以上（公司說法）。</li>
+<li>Akamai 資安營收年增 <span class='num'>9.4%</span>，前九個月 <span class='num'>10.0%</span>。</li>
+<li>Akamai 全公司只長 <span class='num'>6.4%</span>，因為老本行內容傳遞年減 <span class='num'>3.4%</span>。</li>
+</ul>
+<li><strong class='leadin'>相對的壞事：</strong>F5 這季年增 <span class='num'>13.3%</span> 本身不差，但 A10 長 <span class='num'>22.6%</span>。A10 執行長 11 月還說，A10 全年成長比「最大的對手」快 4 到 <span class='num'>5 個百分點</span>；他沒點名，但 ADC 市占最大的就是 F5。拿 A10 全年預估約 <span class='num'>16%</span> 對 F5 全年 <span class='num'>10.6%</span>，差約 <span class='num'>5 個百分點</span>，對得上。</li>
+<li><strong class='leadin'>下一年的公開目標：</strong></li>
+<ul class='sub-list'>
+<li>F5 2027 會計年度（2026 年 10 月到 2027 年 9 月）營收長 <span class='num'>9%</span> 到 <span class='num'>10%</span>，是 12 月宣布買 Zenity 時從 <span class='num'>8%</span> 到 <span class='num'>9%</span> 上調的。</li>
+<li>A10 2026 年全年約 <span class='num'>16%</span>；2027 年還沒給，下一個檢查點是約 2027 年 2 月初的財報（日期是估計）。長期目標是 2029 年營收 <span class='num'>5 億美元</span>，等於每年長 <span class='num'>14%</span>。</li>
+<li>Akamai 2026 年資安長「高個位數」（扣掉匯率）；2027 年全公司長 <span class='num'>17%</span> 到 <span class='num'>22%</span>（扣掉匯率），主要靠 AI 雲端。資安的 2027 年目標要等約 2027 年 2 月 18 日的財報（日期是估計）。</li>
+</ul>
+<li><strong class='leadin'>本股在對手長最快的市場：</strong>A10 長最快的是 AI 機房，F5 2026 年度直接 AI 用途的訂單超過 <span class='num'>1 億美元</span>，沒揭露占營收多少。Akamai 長最快的雲端基礎設施服務（出租運算主機）這季年增 <span class='num'>34.0%</span>，F5 沒有賣。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對 A10 輸，這季 <span class='num'>13.3%</span> 對 <span class='num'>22.6%</span>，明年 F5 預估 <span class='num'>9%</span> 到 <span class='num'>10%</span>，A10 長期目標每年 <span class='num'>14%</span>。對 Akamai 平，同戰場的資安都長約一成；Akamai 明年整家的財測拉高，公司說主要來自 F5 沒做的 AI 雲端。</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>F5 是「穩定長一成」的公司，兩家對手各有一個 AI 大客戶撐高成長，市場會拿這點來比。</div></div>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三家都只有一個部門、都用美國會計準則，直接比全公司：F5 帳面和調整後的利潤率都最高。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>帳面毛利率（營收扣掉直接成本後剩幾成，2026 年 7 到 9 月）：</strong></li>
+<ul class='sub-list'>
+<li>F5 <span class='num'>82.2%</span>、A10 <span class='num'>78.7%</span>、Akamai <span class='num'>55.0%</span>。</li>
+<li><strong class='leadin'>Akamai 低是生意不同：</strong>它自己養全球伺服器，折舊和頻寬都算進成本，不能和賣設備軟體的 F5 直接比。</li>
+</ul>
+<li><strong class='leadin'>帳面營業利益率（再扣掉業務、研發、管理費用後剩幾成）：</strong>F5 <span class='num'>23.1%</span>、A10 <span class='num'>20.0%</span>、Akamai <span class='num'>9.7%</span>。</li>
+<li><strong class='leadin'>調整後營業利益率（扣掉股票獎勵、併購攤銷等不付現或一次性費用的算法）：</strong>F5 <span class='num'>33.7%</span>、A10 <span class='num'>27.8%</span>、Akamai <span class='num'>25%</span>。三家都扣股票獎勵和併購攤銷，算法接近但不完全一樣。</li>
+<li><strong class='leadin'>利潤率往哪走：</strong></li>
+<ul class='sub-list'>
+<li>F5 調整後營業利益率比一年前的 <span class='num'>37.0%</span> 低，第一階段已寫，是提早擴編業務員和多發佣金。</li>
+<li>Akamai 從一年前的 <span class='num'>31%</span> 掉到 <span class='num'>25%</span>，因為營收成本年增 <span class='num'>17.5%</span>，比營收的 <span class='num'>6.4%</span> 快。</li>
+<li>A10 從一年前的 <span class='num'>24.7%</span> 升到 <span class='num'>27.8%</span>。</li>
+</ul>
+<li><strong class='leadin'>接下來：</strong>F5 預估 2027 年度調整後毛利率降到 <span class='num'>80.5%</span> 到 <span class='num'>82.5%</span>，原因是記憶體變貴。A10 也說正面對零件成本和交期問題，這季調整後毛利率 <span class='num'>80.0%</span>，比一年前的 <span class='num'>80.7%</span> 低。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對 A10 贏，帳面營業利益率 <span class='num'>23.1%</span> 對 <span class='num'>20.0%</span>，調整後 <span class='num'>33.7%</span> 對 <span class='num'>27.8%</span>。對 Akamai 贏，帳面 <span class='num'>23.1%</span> 對 <span class='num'>9.7%</span>。</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>同樣一塊錢營收，F5 留下最多，這撐得住第四階段不給它比對手低的倍數。</div></div>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>F5 現金多、沒借錢、股數在減少；A10 剛增資讓股數多約一成一，Akamai 借了大筆可轉債蓋 AI 機房。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現金與借款（2026 年 9 月底）：</strong></li>
+<ul class='sub-list'>
+<li>F5 現金 <span class='num'>15.91 億美元</span>、零借款；買 Zenity（替會自己動手做事的 AI 程式把關的資安公司）會借最多 <span class='num'>5 億</span>（第一階段）。</li>
+<li>A10 現金和有價證券 <span class='num'>3.60 億美元</span>；可轉債（到期前可以換成股票的債券）<span class='num'>2.25 億</span>，利率 <span class='num'>2.75%</span>、2030 年到期。</li>
+<li>Akamai 現金和有價證券 <span class='num'>42.39 億美元</span>，可轉債帳面 <span class='num'>75.68 億</span>。</li>
+</ul>
+<li><strong class='leadin'>季底以後的發債和增資：</strong></li>
+<ul class='sub-list'>
+<li>A10 2026 年 12 月 3 日以每股 <span class='num'>30.50 美元</span>增資 <span class='num'>500 萬股</span>，12 月 9 日以 <span class='num'>35.00 美元</span>再增資約 <span class='num'>286 萬股</span>，合計 <span class='num'>2.525 億美元</span>。</li>
+<li>A10 說錢用在營運資金和一般用途，也可能拿去併購，但目前沒有談好的案子。</li>
+<li>A10 7 到 9 月才以平均 <span class='num'>26.18 美元</span>買回 <span class='num'>87.9 萬股</span>，兩三個月後用高 <span class='num'>16.5%</span> 和 <span class='num'>33.7%</span> 的價格增資，等於低買高賣自己的股票，但股數變多。</li>
+<li>Akamai 2026 年 11 月 12 日完成 <span class='num'>25 億美元</span>可轉債，利率 <span class='num'>1%</span>，2028 和 2031 年到期；財務長說要用來履行已簽的雲端合約、還舊債。</li>
+<li>F5 季底後沒有發債或增資，Zenity 的借款要等併購完成才會借。</li>
+</ul>
+<li><strong class='leadin'>自由現金流（營業現金流減資本支出）占營收，近十二個月：</strong>F5 <span class='num'>25.4%</span>、A10 <span class='num'>22.5%</span>、Akamai <span class='num'>4.8%</span>。Akamai 低是因為蓋機房，7 到 9 月資本支出占營收 <span class='num'>41%</span>。</li>
+<li><strong class='leadin'>研發：</strong></li>
+<ul class='sub-list'>
+<li>F5 2026 會計年度 <span class='num'>6.21 億美元</span>，占營收 <span class='num'>18.2%</span>。</li>
+<li>A10 近十二個月 <span class='num'>0.80 億</span>，占 <span class='num'>24.6%</span>；比例比 F5 高，但金額只有 F5 的 7.7 分之一。</li>
+<li>Akamai 近十二個月 <span class='num'>5.71 億</span>，占 <span class='num'>13.0%</span>，金額和 F5 差不多。</li>
+</ul>
+<li><strong class='leadin'>股票獎勵占營收：</strong>F5 <span class='num'>7.6%</span>、A10 <span class='num'>7.5%</span>、Akamai <span class='num'>12.0%</span>。</li>
+<li><strong class='leadin'>股數一年變化：</strong></li>
+<ul class='sub-list'>
+<li>F5 少 <span class='num'>1.5%</span>。</li>
+<li>A10 增資前多 <span class='num'>0.5%</span>，算進 12 月增資的約 <span class='num'>786 萬股</span>，比一年前多約 <span class='num'>11.4%</span>。</li>
+<li>Akamai 多 <span class='num'>0.3%</span>；另外給 Anthropic 最多約 <span class='num'>5%</span> 股份的認股權證，每股 <span class='num'>111.33 美元</span>。</li>
+</ul>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對 A10 贏，F5 零借款、股數少 <span class='num'>1.5%</span>，A10 有可轉債、股數多約 <span class='num'>11%</span>。對 Akamai 贏，自由現金流占營收 <span class='num'>25.4%</span> 對 <span class='num'>4.8%</span>，F5 也沒有可轉債。研發金額 F5 和 Akamai 差不多，是 A10 的 <span class='num'>7.7 倍</span>。</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>F5 不用向股東要錢、也不用借大錢；Zenity 的最多 <span class='num'>5 億</span>借款，和 <span class='num'>15.91 億</span>現金比起來不會改變這一點。</div></div>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三家執行長都做很久；F5 把錢拿去買回股票和買小公司，A10 一邊配息一邊增資，Akamai 押注 AI 雲端。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>執行長：</strong></li>
+<ul class='sub-list'>
+<li>F5 執行長 François Locoh-Donou（洛可-多努）2017 年 4 月上任，快滿十年，不是創辦人（第一階段）。</li>
+<li>A10 執行長 Dhrupad Trivedi（特里維迪）2019 年 12 月上任，滿七年；創辦人陳立人（Lee Chen）當時交棒。</li>
+<li>Akamai 共同創辦人 Tom Leighton 2013 年 1 月起當執行長，快十四年。</li>
+<li><strong class='leadin'>接班人選：</strong>F5 第一階段查過 10-K、8-K 和新聞，沒寫；兩家對手這次只看了年報和最近的 8-K，也沒寫。</li>
+</ul>
+<li><strong class='leadin'>錢怎麼用：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>F5：</strong>2026 會計年度買回 <span class='num'>6.00 億美元</span>，占自由現金流 <span class='num'>69%</span>，不配息。</li>
+<li><strong class='leadin'>F5：</strong>併購 Zenity 約 <span class='num'>7 億美元</span>，公司估 Zenity 2027 年度營收約 <span class='num'>2,000 萬美元</span>（第一階段）。</li>
+<li><strong class='leadin'>A10：</strong>每季配息每股 <span class='num'>0.06 美元</span>，7 到 9 月買回加配息共 <span class='num'>2,740 萬美元</span>；12 月又增資 <span class='num'>2.525 億</span>。</li>
+<li><strong class='leadin'>Akamai：</strong>2026 年前九個月買回 <span class='num'>6.16 億美元</span>，7 到 9 月沒買回；7 月花 <span class='num'>1.93 億美元</span>買 LayerX（管控員工在瀏覽器裡用 AI 的資安公司）。</li>
+<li>Akamai 第四季資本支出預估 <span class='num'>24.45 億</span>到 <span class='num'>26.45 億美元</span>，比第三季的 <span class='num'>4.64 億</span>多很多，因為要為 Anthropic 合約先買約 <span class='num'>17 億美元</span>的記憶體等零件。</li>
+</ul>
+<li><strong class='leadin'>控制權：</strong>F5 只有一種普通股，第一階段已篩過，沒有一股多票、讓少數人掌控公司的設計。</li>
+</ul>
+<p class='lead-para'><strong class='leadin'>判決：</strong>對 A10 平，F5 買回讓股數減少、A10 增資稀釋，但 F5 花約 <span class='num'>7 億美元</span>買 2027 年度只貢獻約 2,000 萬營收的 Zenity，A10 買 TrojAI 只花約 3,900 萬。對 Akamai 平，Akamai 由創辦人掌舵，手上有 <span class='num'>199 億</span>已簽約營收撐 AI 雲端投資；F5 用錢保守，繼續買回。</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>F5 賺的錢最多回到股東手上，但買 Zenity 偏貴，這題拉不開差距。</div></div>
+<p class='body-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏的兩點：</strong>賺錢能力，F5 帳面營業利益率 <span class='num'>23.1%</span>，A10 <span class='num'>20.0%</span>、Akamai <span class='num'>9.7%</span>；財務體質，F5 零借款、股數一年少 <span class='num'>1.5%</span>、自由現金流占營收 <span class='num'>25.4%</span>。</li>
+<li><strong class='leadin'>輸的兩點：</strong>成長，F5 這季年增 <span class='num'>13.3%</span>，A10 是 <span class='num'>22.6%</span>；資安規模，Akamai 2025 年資安營收 <span class='num'>22.43 億美元</span>，F5 2026 會計年度約 <span class='num'>13 億</span>。</li>
+<li><strong class='leadin'>總分：</strong>對 A10 四勝一平一輸，對 Akamai 二勝三平一輸。</li>
+<li><strong class='leadin'>總評：</strong>F5 是三家裡最會賺錢、最不用伸手要錢的，也是長得最慢的。</li>
+<li><strong class='leadin'>護城河：</strong></li>
+</ul>
+<p class='body-para'><strong class='leadin'>網路效應（別的用戶越多，你越離不開）：</strong>這行業賣的是設備和服務，不太靠這個。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>F5 弱：</strong>前面六題沒有這類證據。</li>
+<li><strong class='leadin'>A10 弱：</strong>前面六題沒有這類證據。</li>
+<li><strong class='leadin'>Akamai 弱：</strong>前面六題沒有這類證據。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>轉換成本（換供應商有多麻煩）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>F5 強：</strong>財務長說這季 <span class='num'>68%</span> 營收來自訂閱、雲端服務和維修合約，是每年固定收的錢；遞延收入等於年營收的 <span class='num'>64.5%</span>。2025 年 10 月公司公告被國家級駭客入侵，之後的 2026 會計年度營收仍長 <span class='num'>10.6%</span>，看不出客戶大量出走。</li>
+<li><strong class='leadin'>A10 中：</strong>遞延收入等於營收的 <span class='num'>48.0%</span>，但要靠認股權證綁住微軟的採購，代表最大客戶沒有被自然綁住。</li>
+<li><strong class='leadin'>Akamai 中：</strong>資安營收穩定長約一成，但 F5 能一次換掉金融客戶的內容傳遞和雲端資安供應商，證明這類服務搬得動（F5 沒說換掉的是不是 Akamai）。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>規模優勢（量大成本低）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>F5 中：</strong>ADC 市占約四成，研發金額是 A10 的 <span class='num'>7.7 倍</span>；但雲端資安比 Akamai 小。</li>
+<li><strong class='leadin'>A10 弱：</strong>ADC 市占約 <span class='num'>6%</span>，研發 <span class='num'>0.80 億美元</span>，靠價格性能比競爭。</li>
+<li><strong class='leadin'>Akamai 強：</strong>自己的全球伺服器網路，資安營收 <span class='num'>22.43 億美元</span>，現金和有價證券 <span class='num'>42.39 億</span>。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>無形資產（品牌、專利、執照）：</strong></p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>F5 強：</strong>品牌最響，Dell&#x27;Oro 2025 年 ADC 和應用資安加交付兩個排名都是第一。</li>
+<li><strong class='leadin'>A10 弱：</strong>研究機構把它歸為靠價格性能比的廠商，前面六題沒看到品牌或專利讓它賣得比較貴。</li>
+<li><strong class='leadin'>Akamai 強：</strong>Forrester 網站防火牆評比列最高一級，使用者評分 4.8 分，比 F5 的 4.6 分高。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>撐得住的：</strong>賺錢能力、財務體質和轉換成本這三樣，讓 F5 的倍數不該比 A10、Akamai 低。</li>
+<li><strong class='leadin'>該打折的：</strong>F5 營收只長約一成，比 A10 慢，不該照高成長公司給倍數；雲端資安 F5 是挑戰者，第一階段說的「AI 資安能不能接替硬體換機潮、成為成長主力」並沒有因為比完對手而變得更確定。</li>
+<li><strong class='leadin'>拿對手當尺要小心：</strong>A10 的股價有一大塊反映微軟一家的 AI 採購，Akamai 的股價主要反映 AI 雲端和 Anthropic 合約，兩家的倍數都不全是「跟 F5 打同一仗」的行情，第四階段只能參考，不能直接套。</li>
+<li><strong class='leadin'>第一階段沒算進去的：</strong></li>
+<ul class='sub-list'>
+<li>A10 增資淨拿約 <span class='num'>2.43 億美元</span>，口袋變深；公司說這筆錢可能拿去併購，是不是用來在 ADC 降價搶單，要看下一季財報。</li>
+<li>NetScaler 2026 年 9 到 12 月一再爆嚴重漏洞，是 F5 繼續搶客戶的順風，但 F5 還沒量化搶到多少。</li>
+</ul>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>F5 2027 年 1 月下旬財報（2027 年度第一季）：</strong>法說會對「從對手搶 ADC 客戶」和 AI 訂單的說法。</li>
+<li><strong class='leadin'>A10 2026 年第四季財報（約 2027 年 2 月初，日期是估計）：</strong>微軟採購有沒有持續，和 2027 年成長目標。</li>
+<li><strong class='leadin'>A10 給微軟的認股權證第一段門檻：</strong>2027 年 6 月 30 日，看微軟買到約定金額沒有。</li>
+<li>Akamai 2026 年第四季財報（約 2027 年 2 月 18 日，日期是估計）：2027 年資安成長目標。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>看多的理由：</strong>F5 是三家最會賺錢、財務最穩的，帳面營業利益率 <span class='num'>23.1%</span>、零借款、股數一年少 <span class='num'>1.5%</span>。它在 ADC 市占約四成，還在搶 NetScaler 的客戶；雲端資安雖然規模輸 Akamai，但 SecureIQLab 2026 年 8 月實測兩家都是領導者。</li>
+<li><strong class='leadin'>看空的理由：</strong>F5 這季年增 <span class='num'>13.3%</span>，小對手 A10 長 <span class='num'>22.6%</span>；Akamai 2025 年資安營收 <span class='num'>22.43 億美元</span>，比 F5 約 <span class='num'>13 億</span>大。兩家對手各有一個 AI 大客戶撐成長，A10 是微軟、Akamai 是 Anthropic，F5 沒揭露這種規模的單一大單。</li>
+<li><strong class='leadin'>真正的分歧點：</strong>F5 能不能一邊守住最高的利潤率，一邊把成長維持在一成左右。A10 在 AI 機房搶得越多、Akamai 把資安和 AI 雲端綁在一起賣得越好，F5 越難兩邊都顧到。第一個答案是 2027 年 1 月下旬 F5 的財報，接著是 2027 年 2 月 A10 和 Akamai 的財報。</li>
+</ul>
+<p class='lead-para'>想看 F5 最新一季（2026 年 7 到 9 月）財報和法說會的細節，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">1、營收長一成多，為什麼每股盈餘幾乎沒長…</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">2、花 7 億美元買 Zenity，換到…</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">3、硬體換機潮到頂了嗎？為什麼還在囤貨？</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>FFIV 快速看懂　第三階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：FFIV_快速看懂_第3階段_2026-12-19.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-19，股價用 2026-12-18 美東收盤 453.90 美元；財報是 2026-10-27 美東盤後公布）</li><li>財年對照：F5 的會計年度從前一年 10 月到當年 9 月；這次用的最新一季是 2026 會計年度第四季（2026 年 7 到 9 月）。</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這季成績比預期好，但營收變大、獲利沒變多。第一，營收年增 <span class='num'>13.3%</span>，每股盈餘只多 <span class='num'>0.7%</span>，因為大量加業務員、稅率變高。第二，2026 年 12 月 3 日宣布花約 <span class='num'>7 億美元</span>買 AI 資安公司 Zenity，最多借 <span class='num'>5 億</span>，2027 年度獲利預估調低約 <span class='num'>4%</span>。第三，換機潮（舊設備停止支援、客戶換新機）2027 年度下半年放緩，公司還在囤料，這季現金流只剩去年一半。第四階段該用保守的盈餘，倍數不該往上加。</p>
+            </article>
+            
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>懸念：</strong>成績單打敗預期、營收長 <span class='num'>13%</span>，股價隔天卻跌兩成；一個多月後又幾乎漲回原點，市場到底在怕什麼、又在賭什麼？</li>
+<li><strong class='leadin'>直接回答：</strong>市場怕的是 F5（替企業網站和 App 分流、擋攻擊的老牌公司）「生意變大、賺的錢沒變多」，而且帶動硬體的換機潮快到頂。漲回來那段時間，資安股也一起大漲、市場在追 AI 資安題材，時間點對得上的是這些，不是獲利預估變好。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>共識（追蹤這檔股票的分析師預估平均）：</strong>2027 年度每股盈餘共識從財報前約 2026 年 10 月中的 <span class='num'>18.12 美元</span>，降到 2026-12-15 的 <span class='num'>17.59 美元</span>。</li>
+<li><strong class='leadin'>倍數（股價是 2027 年度預估每股盈餘的幾倍）：</strong>財報前是 <span class='num'>25.35 倍</span>，現在是 <span class='num'>25.80 倍</span>。市場付的倍數差不多，買到的盈餘卻少了 <span class='num'>2.9%</span>。</li>
+</ul>
+<li><strong class='leadin'>財報當天：</strong>2026-10-27 美東收盤後公布 2026 會計年度第四季（2026 年 7 到 9 月）。隔天股價跌 <span class='num'>20.43%</span>，同一天標普 500 指數（美國 500 家大公司的股價指數）漲 <span class='num'>0.28%</span>。</li>
+<li><strong class='leadin'>到 2026-12-18 的總帳：</strong>股價比財報公布當天（2026-10-27，收盤後才公布）的收盤少 <span class='num'>1.19%</span>。</li>
+<ul class='sub-list'>
+<li>同期標普 500 跌 <span class='num'>5.46%</span>，F5 贏大盤 <span class='num'>4.27 個百分點</span>。</li>
+<li>同期資安類股基金 CIBR（追蹤美國上市資安公司的基金）漲 <span class='num'>6.12%</span>，F5 輸資安股 <span class='num'>7.31 個百分點</span>。</li>
+</ul>
+<li><strong class='leadin'>期間的新消息：</strong>2026-12-03 收盤後宣布收購 Zenity（F5 要買的 AI 資安公司）並改財測，見第 2 題。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>1、營收長一成多，為什麼每股盈餘幾乎沒長？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>這季獲利被兩件事吃掉：公司提早大量加業務員，和稅率變高。兩件都不是一季就結束，所以 2027 年度每股盈餘預估的中間值 <span class='num'>17.40 美元</span>，反而比 2026 年度的 <span class='num'>17.49 美元</span>低 <span class='num'>0.5%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>成績單比預期好：</strong>營收 <span class='num'>9.17 億美元</span>，比公司給的財測（公司對下一季的預估）中間值高 <span class='num'>4.25%</span>。調整後每股盈餘（拿掉發給員工的股票成本、收購公司時買來的技術每年分攤的成本和一次性費用後，每一股分到的獲利；F5 的財測和分析師預估都用這個口徑）<span class='num'>4.42 美元</span>，比財測中間值高 <span class='num'>5.24%</span>。</li>
+<li><strong class='leadin'>但超過的幅度是兩年來最小：</strong>前七季每股盈餘都比財測中間值高 <span class='num'>11%</span> 以上。</li>
+<li><strong class='leadin'>營收和獲利差很大：</strong>營收年增 <span class='num'>13.3%</span>，調整後每股盈餘只多 <span class='num'>0.7%</span>。</li>
+<li><strong class='leadin'>業務員先上車：</strong>調整後營業費用（業務、研發、管理的開銷）年增 <span class='num'>20.4%</span>，比營收快很多。</li>
+<ul class='sub-list'>
+<li>調整後營業利益率（營收扣掉產品成本和營業費用後剩下的比例，看本業賺錢的效率）從 <span class='num'>37.0%</span> 掉到 <span class='num'>33.7%</span>。</li>
+<li>財務長在法說會回分析師說，主因是提早加業務員和 AI 資安專家，業績超標也讓佣金和獎金加碼。</li>
+<li>分析師追問 AI 資安花多少錢，執行長沒給金額，只說 2027 年度這類業務員加倍、行銷花費超過兩倍。</li>
+</ul>
+<li><strong class='leadin'>稅也拿走一塊：</strong>調整後稅率從 <span class='num'>16.9%</span> 升到 <span class='num'>20.9%</span>。</li>
+<ul class='sub-list'>
+<li>換成去年同季的稅率試算，這季每股盈餘約 <span class='num'>4.64 美元</span>，多約 <span class='num'>5%</span>。</li>
+<li>公司假設 2027 年度稅率 <span class='num'>19%</span> 到 <span class='num'>21%</span>，高稅率會延續。</li>
+</ul>
+<li><strong class='leadin'>2027 年度預估往下改：</strong>2027 會計年度是 2026 年 10 月到 2027 年 9 月。</li>
+<ul class='sub-list'>
+<li>2026-10-27 公司給的調整後每股盈餘財測是 18.00 到 <span class='num'>18.30 美元</span>。</li>
+<li>2026-12-03 因為買 Zenity（F5 要買的 AI 資安公司）降到 17.25 到 <span class='num'>17.55 美元</span>，中間值 <span class='num'>17.40 美元</span>。</li>
+<li>公司說 2028 年度調整後營業利益率和 2027 年度差不多，2029 年度才回升。</li>
+</ul>
+<li><strong class='leadin'>長期目標有壓力：</strong>2026 年 5 月投資人日，公司說到 2029 年度每股盈餘每年平均長兩位數。兩位數最低算 <span class='num'>10%</span>，從 2026 年度的 <span class='num'>17.49 美元</span>每年長 <span class='num'>10%</span> 算，2027 年度又幾乎不長，2028、2029 兩年每年要長約 <span class='num'>15.7%</span> 才追得上；12 月 3 日公司沒說這個目標還在不在。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>2、花 7 億美元買 Zenity，換到什麼、付出什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>F5 買到的是一家長得很快、但很小的 AI 資安公司，代價是 2027 年度利潤率少約 <span class='num'>1 個百分點</span>、多一筆最多 <span class='num'>5 億美元</span>的借款，2027 年度調整後每股盈餘預估因此調低約 <span class='num'>4%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Zenity 是什麼：</strong>一家幫企業管住 AI 助理和 AI 代理程式（會自己讀檔、寄信、操作系統的 AI 程式）的資安新創，員工約 250 人。</li>
+<li><strong class='leadin'>小但長得快：</strong>Zenity 2026 年 9 月底的年經常性收入（客戶每年固定付的訂閱費總額）約 <span class='num'>2,200 萬美元</span>，年增超過 <span class='num'>100%</span>。</li>
+<li><strong class='leadin'>價錢不便宜：</strong>約 <span class='num'>7 億美元</span>（照 Zenity 沒有現金也沒有負債來算的價錢，實際付款會依它帳上的現金和負債再調），約是年經常性收入的 <span class='num'>31.8 倍</span>。</li>
+<ul class='sub-list'>
+<li>另外發股票留住員工，金額沒公布。</li>
+<li>財經媒體報導，連留任股票算進去總價可能超過 <span class='num'>9 億美元</span>，公司沒證實。</li>
+</ul>
+<li><strong class='leadin'>錢從哪來：</strong>手上現金，加一筆最多 <span class='num'>5 億美元</span>、沒有抵押品的定期貸款（約定期限還本的銀行借款），美國銀行（Bank of America）已承諾借。</li>
+<li><strong class='leadin'>代價寫在財測裡：</strong>公司說 2027 年度調整後營業費用因此多約 5,500 萬到 <span class='num'>6,000 萬美元</span>。</li>
+<ul class='sub-list'>
+<li>調整後營業利益率（營收扣成本和費用剩下的比例）少約 <span class='num'>1 個百分點</span>，落在原本 <span class='num'>33%</span> 到 <span class='num'>35%</span> 的下緣。</li>
+<li>每股盈餘預估中間值從 <span class='num'>18.15 美元</span>降到 <span class='num'>17.40 美元</span>，少 <span class='num'>4.13%</span>；公司說原因是利潤率變低、現金變少讓利息收入變少，還要付貸款利息。</li>
+</ul>
+<li><strong class='leadin'>營收預估調高，大多是 Zenity 本身：</strong>2027 年度營收年增預估調高 <span class='num'>1 個百分點</span>，約 <span class='num'>3,417 萬美元</span>。</li>
+<ul class='sub-list'>
+<li>其中 Zenity 約 <span class='num'>2,000 萬美元</span>。</li>
+<li>剩約 1,400 萬，是公司說的「原本生意能見度變好」。</li>
+</ul>
+<li><strong class='leadin'>短期沒算合併的好處：</strong>執行長在 2026-12-03 的電話會議說，2027 和 2028 年度的預估沒把合併的好處算進去多少，因為產品整合和訓練業務員都要時間。</li>
+<li><strong class='leadin'>還沒完成：</strong>公司預計 2027 會計年度第二季（2027 年 1 到 3 月）完成，要先過美國反壟斷申報（HSR，大型收購要先送主管機關審查、等待期過了才能完成）；2027-05-31 前沒完成，雙方可以解約。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>3、硬體換機潮到頂了嗎？為什麼還在囤貨？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>換機潮還沒結束，但公司自己說 2027 會計年度下半年換機訂單會比前一年少；同時公司為了防記憶體缺貨大量囤料、預付貨款，這季自由現金流只剩去年同季的一半。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>硬體還是最大的引擎：</strong>這季營收比去年同季多 <span class='num'>1.07 億美元</span>，硬體貢獻約五成（<span class='num'>49.6%</span>），軟體約四成，服務約一成。</li>
+<li>換機潮（BIG-IP 是 F5 放在企業伺服器前面、負責分流和擋攻擊的主力設備，舊型號停止軟體支援後，客戶只好換新機）：財務長在法說會回分析師說，過去兩年硬體約三分之二來自換機（包括趁換機順便擴充），三分之一是新需求，例如 AI、擴充容量、搶走對手客戶。</li>
+<ul class='sub-list'>
+<li>他說 2027 會計年度下半年（2027 年 4 到 9 月）換機訂單會比前一年同期少，靠新需求撐住整體成長。</li>
+<li>公司 2027 年度硬體營收預估年增「高個位數」（公司沒給數字，照一般讀法約 <span class='num'>7%</span> 到 <span class='num'>9%</span>），上半年比較強。</li>
+</ul>
+<li><strong class='leadin'>新變數還沒數字：</strong>2026-12-09 公司在券商研討會說，美國國家安全局要求改用抗量子加密（能擋住未來量子電腦破解的新一代加密方法），F5 舊型設備實際上跑不動，客戶有機會提早換機。公司還沒給金額，只能算題材。</li>
+<li><strong class='leadin'>囤料吃掉現金：</strong>存貨（還沒賣出去的貨和零件）從 2025 年 9 月底的 <span class='num'>7,723 萬美元</span>增加到 2026 年 9 月底的 <span class='num'>2.62 億美元</span>，大多是原料；預付費用（包括先付給供應商的貨款，公司沒單獨公布這部分）也從 8,635 萬增加到 <span class='num'>1.35 億</span>。</li>
+<ul class='sub-list'>
+<li>這季自由現金流（營業賺進的現金扣掉買設備的錢）<span class='num'>9,128 萬美元</span>，去年同季 <span class='num'>1.92 億美元</span>。</li>
+<li>財務長說 2027 年度還會繼續增加存貨，上半年最多；2026 年 11 月要發全年獎金，2027 年度第一季的營業現金流也會比較少。</li>
+</ul>
+<li><strong class='leadin'>毛利率會降一段：</strong>2027 年度調整後毛利率（營收扣掉產品成本後剩下的比例）財測 <span class='num'>80.5%</span> 到 <span class='num'>82.5%</span>，2026 年度每季約 <span class='num'>84%</span>。</li>
+<ul class='sub-list'>
+<li>2026-11-18 財務長在研討會說，記憶體在 2025 年夏天就以好價格先訂了，成本上漲晚一點才反映。F5 對客戶漲價只求毛利金額不變、不多賺，所以硬體的調整後毛利率 2027 年度會受影響。</li>
+</ul>
+<li><strong class='leadin'>法說會有確認、也有沒問的：</strong>分析師問供貨夠不夠，財務長說存貨不只夠做到財測，營收超過財測也有貨可賣。沒人問記憶體漲價讓硬體的調整後毛利率少多少，也沒人問 2027 年度囤貨要用掉多少現金。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母（第四階段算合理價用的每股盈餘）：</strong>2027 會計年度（2026 年 10 月到 2027 年 9 月）公司調整後每股盈餘財測 17.25 到 <span class='num'>17.55 美元</span>；2026-12-15 共識 <span class='num'>17.59 美元</span>，比財測中間值高 <span class='num'>1.1%</span>（第 1、2 題）。</li>
+<li><strong class='leadin'>合理價中間值往下調的候選理由：</strong>2027 年度獲利幾乎不長，2028 年度利潤率持平，2029 年度兩位數成長目標沒重申（第 1、2 題）。</li>
+<li><strong class='leadin'>風險變大：</strong>2027 會計年度下半年換機訂單會減少，還在囤料，現金流會被壓（第 3 題）。</li>
+<li><strong class='leadin'>現金和借款：</strong>流通股 56,936,090 股（2026-11-12，算每股價值用）；2026 年 9 月底現金加投資 <span class='num'>16.16 億美元</span>，沒有借款。</li>
+<ul class='sub-list'>
+<li>照 Zenity（F5 要買的 AI 資安公司）付 <span class='num'>7 億</span>粗算，現金加投資減借款剩約 <span class='num'>9.16 億美元</span>；借滿 <span class='num'>5 億</span>時是現金加投資約 <span class='num'>14.16 億</span>、借款 <span class='num'>5 億</span>。只算現金（不含投資）是 <span class='num'>15.91 億</span>，扣完約 <span class='num'>8.91 億</span>。沒算之後賺的現金和買回股票（第 2 題）。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>營收：</strong>2027 會計年度第一季（2026 年 10 到 12 月）營收低於 <span class='num'>8.75 億美元</span>，就是沒達財測下限；財測中間值 <span class='num'>8.85 億</span>，照過去八季營收平均超過中間值的幅度推，約 <span class='num'>9.26 億美元</span>才算平常的超標。</li>
+<li><strong class='leadin'>調整後每股盈餘：</strong>第一季低於 <span class='num'>4.25 美元</span>就是沒達財測下限；共識是 <span class='num'>4.32 美元</span>。</li>
+<li><strong class='leadin'>調整後毛利率：</strong>第一季低於 <span class='num'>81.5%</span>，就是沒達財測下限。</li>
+<li><strong class='leadin'>硬體營收：</strong>第一季低於 <span class='num'>2.18 億美元</span>（2026 年度第一季的數字），就是硬體營收年減。</li>
+<li><strong class='leadin'>全年財測：</strong>2027 年度調整後每股盈餘財測中間值如果再低於 <span class='num'>17.40 美元</span>，就是半年內第二次調低。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>股價跌兩成又漲回來，現在付的倍數和財報前差不多，買到的 2027 年度盈餘卻少了 <span class='num'>2.9%</span>。看多的人會說：公司說直接和 AI 有關的訂單 2026 年度超過 <span class='num'>1 億美元</span>、年增將近 <span class='num'>300%</span>，買 Zenity（AI 資安新創）搶進 AI 資安，抗量子加密也有機會讓換機提前。看空的人會說：2027 年度獲利幾乎不長、2028 年度利潤率持平，換機潮下半年放緩，囤料壓住現金，還借錢買一家很貴的小公司。真正的分歧在於：你相信 AI 資安能在換機潮退下去之前接上來，還是覺得要等到 2029 年度利潤率才回升太久。要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱三個價位</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、F5 該被當成哪一種公司付價錢？</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>FFIV 快速看懂　第四階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：FFIV_快速看懂_第4階段_2026-12-20.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-20（台北），股價用 2026-12-18 美東收盤 453.90 美元）</li><li>財年對照：F5 的會計年度從前一年 10 月到當年 9 月；這次用的最新一季是 2026 會計年度第四季（2026 年 7 到 9 月）；A10、Akamai 用日曆年，最新一季也是 2026 年 7 到 9 月。</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>照 F5（企業網站分流與資安設備商）自己過去五年的倍數，現價 <span class='num'>453.90 美元</span>在過熱區。便宜低於 <span class='num'>236.77 美元</span>，合理 236.77 到不到 <span class='num'>339.63 美元</span>，過熱 <span class='num'>339.63 美元</span>以上，中樞 <span class='num'>283.03 美元</span>。壓低價格的是：2027 年度每股盈餘預估只多 <span class='num'>0.6%</span>；2026 年 12 月約 <span class='num'>7 億美元</span>買 Zenity（AI 資安新創）、最多借 <span class='num'>5 億</span>；換機潮 2027 年下半年放緩。前提是用 F5 自己五個年底本益比的中位數 <span class='num'>16.09 倍</span>當中樞。分析師目標價換算約 <span class='num'>22.83 倍</span>，比中樞高四成；如果市場的看法對，三區偏低。這是粗估，不是買點。</p>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>先問一個問題：</strong>F5（替企業網站分流、擋攻擊的老牌公司）股價離一年高點只差 <span class='num'>5%</span>，但 2027 年度獲利預估幾乎不長，市場付這個價錢是在賭什麼？</li>
+<li><strong class='leadin'>股價：</strong>2026-12-18（週五）美東收盤 <span class='num'>453.90 美元</span>。市值（股價乘流通股數）約 <span class='num'>258.43 億美元</span>。</li>
+<li><strong class='leadin'>最近兩週多：</strong>從 2026-12-02 收盤 <span class='num'>331.72 美元</span>漲到 <span class='num'>453.90 美元</span>，漲 <span class='num'>36.83%</span>。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2026-12-03 單日漲 <span class='num'>18.14%</span>：</strong>美國國家安全局要求改用抗量子加密（擋得住未來量子電腦破解的新加密），F5 舊型設備跑不動，市場預期客戶提早換新機。</li>
+<li><strong class='leadin'>2026-12-16 單日漲 <span class='num'>6.40%</span>：</strong>沒有公司消息；科技股普漲，德意志銀行調查說網路攻擊是 2027 年投資人最擔心的風險。</li>
+</ul>
+<li><strong class='leadin'>離高點：</strong>比 2026-10-09 的一年收盤高點 <span class='num'>479.83 美元</span>低 <span class='num'>5.40%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱三個價位</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價 <span class='num'>453.90 美元</span>在過熱區，比過熱線高 <span class='num'>33.65%</span>，要跌 <span class='num'>37.64%</span> 才回到中樞。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>236.77 美元</span>（不到 <span class='num'>13.46 倍</span>）</li>
+<li><strong class='leadin'>合理偏便宜：</strong>236.77 到不到 <span class='num'>283.03 美元</span>（不到 <span class='num'>16.09 倍</span>）</li>
+<li><strong class='leadin'>合理偏貴：</strong>283.03 到不到 <span class='num'>339.63 美元</span>（不到 <span class='num'>19.31 倍</span>）</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>339.63 美元</span>以上（<span class='num'>19.31 倍</span>以上）</li>
+<li><strong class='leadin'>合理中樞：</strong><span class='num'>283.03 美元</span>（<span class='num'>16.09 倍</span>）</li>
+<li><strong class='leadin'>用哪把尺：</strong>本益比（股價是每股盈餘的幾倍；每股盈餘是公司一年賺的錢分到每一股多少）。F5（企業網站分流與資安設備商）每年穩定賺錢，用預估本益比最直接。</li>
+<li><strong class='leadin'>分母（本益比裡的每股盈餘）：</strong>用未來十二個月，也就是 2026 年 10 月到 2027 年 9 月，剛好是 2027 會計年度。</li>
+<ul class='sub-list'>
+<li>調整後每股盈餘（拿掉發給員工的股票酬勞、收購公司時買來的技術每年分攤的成本和一次性費用；公司財測和分析師都用這個算法）<span class='num'>17.59 美元</span>。</li>
+<li>這是分析師 2026 年 12 月中旬的預估平均（共識）。</li>
+<li>公司自己給的預測（財測）中間值 <span class='num'>17.40 美元</span>，共識只高 <span class='num'>1.09%</span>。</li>
+</ul>
+<li><strong class='leadin'>現價幾倍：</strong><span class='num'>25.80 倍</span>。</li>
+<li><strong class='leadin'>歷史中位數：</strong>過去五個會計年度年底（2022 到 2026 年 9 月底）的預估本益比，中位數 <span class='num'>16.09 倍</span>。</li>
+<li><strong class='leadin'>便宜線 <span class='num'>13.46 倍</span>：</strong>回到 2022 年 9 月底、營收只長 <span class='num'>3%</span> 到 <span class='num'>4%</span> 那年的倍數。</li>
+<li><strong class='leadin'>過熱線 <span class='num'>19.31 倍</span>：</strong>中樞再加兩成，接近 2025 年 9 月底的 <span class='num'>20.55 倍</span>；那時隔年每股盈餘長了 <span class='num'>10.6%</span>，現在的分母只長 <span class='num'>0.6%</span>。</li>
+<li><strong class='leadin'>為什麼不加價：</strong>營收預估長 <span class='num'>9.46%</span>，比歷年中位數約 <span class='num'>7.0%</span> 快；但每股盈餘只長 <span class='num'>0.57%</span>，比過去四年都慢，本益比買的是盈餘。</li>
+<li><strong class='leadin'>為什麼不打折：</strong>2028 年度每股盈餘預估回到長 <span class='num'>9.8%</span>。取中位數是我的判斷。</li>
+<li><strong class='leadin'>把員工股票酬勞當成本：</strong>它占營收 <span class='num'>7.6%</span>，從每股盈餘扣掉後，現價等於 <span class='num'>36.02 倍</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、F5 該被當成哪一種公司付價錢？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三個價位區最大的前提，是 F5（企業網站分流與資安設備商）該照「成長慢的老網通股」還是「AI 帶動的成長股」（AI 資料傳輸設備和保護 AI 程式的資安軟體）付倍數。用五年中位數，現價過熱；要說現價合理，得相信 F5 已經換了一個時代。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>兩個時代：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2022 到 2024 年 9 月底：</strong>12.90 到 <span class='num'>16.09 倍</span>，那三年營收每年只長 <span class='num'>0%</span> 到 <span class='num'>4%</span>。</li>
+<li><strong class='leadin'>2025、2026 年 9 月底：</strong>20.55、<span class='num'>25.61 倍</span>，那兩年營收每年長約一成。</li>
+</ul>
+<li><strong class='leadin'>現價比五年都貴：</strong>現在 <span class='num'>25.80 倍</span>，比五個年底都高；照 2025 年 9 月底的倍數約 <span class='num'>361 美元</span>，比現價低 <span class='num'>20%</span>，還在過熱區。</li>
+<li><strong class='leadin'>對手的尺（本益比除以營收成長率，看每 <span class='num'>1%</span> 成長付幾倍）：</strong>每 <span class='num'>1%</span> 營收成長，F5 付 <span class='num'>2.73 倍</span>，A10（機房分流設備的小對手）付 <span class='num'>2.49 倍</span>，Akamai（雲端資安對手）付 <span class='num'>1.21 倍</span>。</li>
+<ul class='sub-list'>
+<li>照 A10 的價錢換算 F5 的成長，約 <span class='num'>415 美元</span>；照 Akamai 的，約 <span class='num'>202 美元</span>。</li>
+<li>A10 有微軟大單，Akamai 有 AI 雲端和 Anthropic（做 Claude 的 AI 公司）合約，都只能參考。</li>
+</ul>
+<li><strong class='leadin'>最能改變現價落在哪一區的一件事：</strong>2027 年度每股盈餘幾乎不長（大量加業務員、稅率變高、記憶體變貴、買 Zenity 多花錢），是一年的投資期，還是新常態。</li>
+<ul class='sub-list'>
+<li>換機潮（舊型設備停止支援，客戶只好換新機）公司說 2027 年下半年放緩。</li>
+<li>換機潮退得慢、AI 資安接得上，市場才會繼續付 <span class='num'>20 倍</span>以上。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價等於賭 F5（企業網站分流與資安設備商）一年後還拿得到接近五年最高的倍數；最好情境只多賺約 <span class='num'>5%</span>，最傷情境約跌一半。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>倒推：</strong>2028 會計年度（2027 年 10 月到 2028 年 9 月）每股盈餘共識 <span class='num'>19.32 美元</span>，一年後要守住現價，倍數要 <span class='num'>23.50 倍</span>以上；五個年底只有 2026 年 9 月底比它高。</li>
+<li><strong class='leadin'>目標價：</strong>分析師目標價中位數 <span class='num'>441 美元</span>（2026-12-10），比現價低 <span class='num'>2.84%</span>。</li>
+<ul class='sub-list'>
+<li>目標價是一年後的價格，除以 2028 會計年度每股盈餘是 <span class='num'>22.83 倍</span>，比中樞 <span class='num'>16.09 倍</span>高 <span class='num'>41.87%</span>；換成價格，比中樞 <span class='num'>283.03 美元</span>高 <span class='num'>55.81%</span>。</li>
+</ul>
+<li><strong class='leadin'>反推隱含成長（把未來每年賺的現金換算成今天的價值，倒推現價要多快的成長）：</strong>假設每年要求 <span class='num'>10%</span> 報酬、十年後每年長 <span class='num'>3%</span>，現價要未來十年自由現金流（營業賺進的現金扣掉買設備的錢）每年長 <span class='num'>10.98%</span>，扣掉股票報酬要 <span class='num'>15.52%</span>。</li>
+<ul class='sub-list'>
+<li>比過去四年每年 <span class='num'>20.73%</span> 慢，但 2022 年度缺晶片、基期偏低；要十年都維持，我判斷偏激進。</li>
+</ul>
+<li><strong class='leadin'>最傷情境：</strong>2027 年 1 月下旬第一季財報，每股盈餘低於財測下限 <span class='num'>4.25 美元</span>（算價用 4.25），全年財測中間值再降到 <span class='num'>17.00 美元</span>以下。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>為什麼兩頭傷：</strong>分母變小，市場也會把 F5 打回只長個位數的老網通股。</li>
+<li>財報後未來十二個月往後移一季（2027 年 1 到 12 月），照這個情境分母約 <span class='num'>17.34 美元</span>。</li>
+<li>倍數回到五年最低、2023 年 9 月底的 <span class='num'>12.90 倍</span>，股價約 <span class='num'>224 美元</span>，跌 <span class='num'>50.73%</span>，落在用新分母重算的便宜區。</li>
+</ul>
+<li><strong class='leadin'>最好情境：</strong>第一季每股盈餘 <span class='num'>4.50 美元</span>以上，全年財測中間值調回 <span class='num'>18.15 美元</span>以上（買 Zenity 這家 AI 資安新創、財測調低之前的水準）。</li>
+<ul class='sub-list'>
+<li>往後移一季的分母約 <span class='num'>18.55 美元</span>。</li>
+<li>倍數用五年最高、2026 年 9 月底的 <span class='num'>25.61 倍</span>，股價約 <span class='num'>475 美元</span>，漲 <span class='num'>4.64%</span>，仍在過熱區。</li>
+</ul>
+<li><strong class='leadin'>對手上限參考：</strong>A10（機房分流設備的小對手）現在 <span class='num'>36.84 倍</span>，比 <span class='num'>25.61 倍</span>高 <span class='num'>44%</span>；最好情境的分母 <span class='num'>18.55 美元</span>乘這個倍數約 <span class='num'>683 美元</span>，只當上限參考。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>反面理由：</strong>F5 2026-10-09 衝到一年高點後，2026-10-28 財報隔天跌了 <span class='num'>20.43%</span>。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2027-01-26 前後（估，公司還沒公告）：</strong>F5（企業網站分流與資安設備商）2027 會計年度第一季財報。最傷門檻是第一季每股盈餘低於 <span class='num'>4.25 美元</span>、全年中間值 <span class='num'>17.00 美元</span>以下；最好門檻是第一季 <span class='num'>4.50 美元</span>以上、全年中間值 <span class='num'>18.15 美元</span>以上。</li>
+<li><strong class='leadin'>2027 年 1 到 3 月：</strong>Zenity（F5 要買的 AI 資安公司）收購完成，要先過美國反壟斷審查。</li>
+<li><strong class='leadin'>2027-02-03 前後（估）：</strong>A10 第四季財報，看微軟採購。</li>
+<li><strong class='leadin'>2027-02-17 前後（估）：</strong>Akamai 第四季財報，看 2027 年資安營收成長目標。</li>
+<li><strong class='leadin'>還沒有日期：</strong>2025 年被駭後股東集體訴訟，法院對駁回請求的裁定。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭：</strong>股價離高點只差 <span class='num'>5%</span>，市場在賭什麼？看多的人賭 2027 年度只是投資年：2028 年度每股盈餘回到長 <span class='num'>9.8%</span>，AI 資安和抗量子換機接得上，值得付 <span class='num'>25 倍</span>。看空的人說：五年裡有三年 F5（企業網站分流與資安設備商）只值 13 到 <span class='num'>16 倍</span>，現在每股盈餘只多 <span class='num'>0.6%</span>，卻要付最高倍數；最好情境也只多賺 <span class='num'>4.64%</span>。真正的分歧是：換機潮（客戶汰換舊設備）退下去的時候，AI 資安能不能讓市場繼續把它當成長股。第一個答案在 2027 年 1 月下旬第一季財報的全年財測。這是粗估，不是買點。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>FFIV 快速看懂：追蹤清單（共 8 項）</h1>
+        <div class="source-chip">來源：FFIV_快速看懂追蹤清單_2026-12-19.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">集體訴訟</span>
+              <h2>1. 被駭引發的證券集體訴訟（Smith v. F5）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>股東告 F5 隱瞞資安問題，案子在華盛頓州西區聯邦法院；公司 2026-10-29 交了支持駁回的答辯，到 2026-12-19 法院還沒裁定，股東代位訴訟暫停中。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>法院對駁回聲請裁定時；2027-01 下旬財報與之後 10-Q 的訴訟段</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>和解金、現金</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；駁回被駁回、進入和解金額談判時估金額</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">併購交割</span>
+              <h2>2. 買 Zenity 的交割與反壟斷審查</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>約 <span class='num'>7 億美元</span>收購 AI 代理程式資安公司 Zenity（年經常性收入約 <span class='num'>2,200 萬美元</span>），美國銀行承諾最多借 <span class='num'>5 億</span>；在等美國反壟斷審查，公司預計 2027 年 1 到 3 月完成，2027-05-31 前沒完成雙方可解約；到 2026-12-19 還沒有貸款 8-K。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027-03 交割公告；交割後 10-Q（約 2027-05）看借款與成本</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>現金、借款、2027 年度每股盈餘</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；交割後借款利率、留任股票金額出來時更新</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">政府詢問</span>
+              <h2>3. 被駭後的政府詢問</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第二階段 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2025 年 10 月公司公告被國家級駭客入侵後，政府機關的詢問還沒結案，公司沒估罰款或和解金額。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027-01 下旬財報與 10-Q 的訴訟、或有負債段</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>罰款、和解金</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；公司提列金額或有罰款時估金額</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">著作權案</span>
+              <h2>4. Lynwood 告 NGINX 著作權案</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第二階段 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2020 年起訴，大部分請求已被駁回，只剩 NGINX Plus（付費版）一小部分著作權主張，還在證據調查。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>法院判決或和解時</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>NGINX 軟體授權、和解金</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；判 F5 敗訴且要付大額賠償時估金額</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">對手漏洞</span>
+              <h2>5. NetScaler 接連爆嚴重漏洞、客戶可能轉換</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第二階段 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>ADC 頭號對手 NetScaler 2026 年 9 月、11 月、12 月連續公布嚴重漏洞，9 月那次已被駭客利用；F5 說這季從對手搶 ADC 客戶是近幾年最強，但沒量化。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027-01 下旬 F5 財報法說會怎麼講搶對手客戶</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>ADC 硬體與軟體營收</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；F5 量化搶到的客戶或營收時調成長假設</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">對手動態</span>
+              <h2>6. A10 微軟大單與增資</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第二階段 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>A10 四成一營收來自微軟，給微軟最多 <span class='num'>80 萬股</span>認股權證、第一段門檻看到 2027-06-30；12 月兩次增資共 <span class='num'>2.525 億美元</span>，說可能拿去併購。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027-02 上旬 A10 第四季財報（日期是估計）；2027-06-30 認股權證第一段門檻</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>F5 在 AI 機房的 ADC 生意、對手價格競爭</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；A10 拿增資的錢併購 ADC 或資安公司、或大幅降價搶單時重看對手比較</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">自家漏洞</span>
+              <h2>7. F5 自家產品兩個正被駭客利用的漏洞</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026-12-09 公布 BIG-IP APM（遠端存取模組）和 AI Guardrails 兩個已被駭客利用的漏洞，美國資安署列入已知被利用清單，聯邦機關修補期限 APM 是 2026-12-12、AI Guardrails 是 2026-12-23；公司沒說有沒有客戶受害或要賠。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027-01 下旬財報法說會與 10-Q 有沒有提客戶流失、求償或政府追問</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>政府與大企業客戶的信任、AI 資安新產品口碑</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；出現客戶求償、政府處分或大客戶轉單時估金額</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-green">長期題材</span>
+              <h2>8. 沒數字的長期題材（抗量子加密換機、AI 資安市場）</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-12-19</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>公司 2026-12-09 說美國國安局要求改用抗量子加密，舊型設備跑不動，可能讓換機提前；AI 資安說市場會大幅成長；兩件都沒給金額，不算進價格。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027-01 下旬財報法說會有沒有給抗量子加密帶動的訂單或 AI 資安營收數字</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>硬體換機時程、AI 資安營收</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價；公司給出金額或訂單數字時才算進成長假設</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>FFIV 快速看懂：待查疑問清單（共 4 題）</h1>
+        <div class="source-chip">來源：FFIV_快速看懂疑問_2026-12-19.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 4 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (4)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">甲 (4)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">乙 (0)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">丙 (0)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">已結 (0)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【甲】 <span class="count-chip">4 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text">1、2027 年度調整後毛利率實際落點<div class='qa-note'>問題：公司預估 2027 年度調整後毛利率 <span class='num'>80.5%</span> 到 <span class='num'>82.5%</span>（2026 年度 <span class='num'>84.0%</span>），主因是記憶體和儲存零件變貴；每季實際落在哪、公司有沒有再調區間。</div><div class='qa-note'>需要的數字：2027 年度第一季、第二季調整後毛利率與帳面毛利率；產品毛利率；公司對全年區間的最新說法。</div><div class='qa-note'>出處：2027 年度區間，FFIV_2026-10-27_2026Q4法說會逐字稿.pdf 第 10 頁，2026-10-27；2026 年度 <span class='num'>84.0%</span>，FFIV_2026-10-27_2026Q4財報新聞稿.pdf 第 2 頁，2026-10-27。</div><div class='qa-note'>查清楚會改到：2027、2028 年度每股盈餘（分母）。</div><div class='qa-note'>算解決：兩季實際數字出來，且公司重申或更新全年區間。</div><div class='qa-note'>進度（第三階段 2026-12-19）：財務長 2026-11-18 在 RBC 研討會說記憶體 2025 年夏天先訂好價格、漲價只求毛利金額不變、成本開始穩定，2027 年度毛利率比投資人日預期稍好；還沒有實際數字，題目保留。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text">2、硬體營收換機潮退潮速度<div class='qa-note'>問題：2026 年度硬體營收 <span class='num'>9.23 億美元</span>、年增 <span class='num'>30.8%</span>，公司說三分之二是汰換、三分之一是新機會，2027 年度硬體只長高個位數、上半年強、下半年汰換訂單比一年前少。實際每季硬體年增率多少、下半年會不會轉負。</div><div class='qa-note'>需要的數字：2027 年度各季硬體（Systems）營收與年增率；公司對汰換占比的更新。</div><div class='qa-note'>出處：硬體 923,134 千美元，FFIV_2026-11-17_10-K.pdf 第 111 頁；自算：923,134 ÷ 705,551 − 1 = <span class='num'>30.84%</span>；三分之二汰換與 2027 年度說法，FFIV_2026-10-27_2026Q4法說會逐字稿.pdf 第 10、17 頁，2026-10-27。</div><div class='qa-note'>查清楚會改到：2027、2028 年度營收成長假設（分母）。</div><div class='qa-note'>算解決：2027 年度第二季財報（約 2027-04）公布硬體年增率，且公司說明下半年看法。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text">3、Zenity 的實際成本<div class='qa-note'>問題：約 <span class='num'>7 億美元</span>（不含現金、不含負債）加留任股票，資金來自現金和最多 <span class='num'>5 億美元</span>無擔保定期貸款；貸款實際借多少、利率與到期日、留任股票金額、Zenity 每年虧多少，公司都還沒說。</div><div class='qa-note'>需要的數字：交割日、貸款動用金額與利率、留任股票總額與攤提年限、收購價分配（商譽、無形資產）、Zenity 對營業利益的影響。</div><div class='qa-note'>出處：FFIV_2026-12-04_8-K收購Zenity與上調財測.pdf，8-K Item 1.01 與附件 99.1 第 2 頁，2026-12-03。</div><div class='qa-note'>查清楚會改到：2027 年度每股盈餘（利息、攤提）和淨現金（企業價值要扣的借款）。</div><div class='qa-note'>算解決：交割後的 10-Q（預計 2027 年度第二季 10-Q，約 2027-05）揭露上面數字。</div><div class='qa-note'>進度（第三階段 2026-12-19）：2026-12-03 電話會議說 Zenity 年經常性收入約 <span class='num'>2,200 萬美元</span>（2026 年 9 月底，年增超過 <span class='num'>100%</span>）、約 250 人、2027 年度營業費用多約 5,500 萬到 <span class='num'>6,000 萬美元</span>；貸款利率、實際借多少、留任股票金額仍沒公布，到 2026-12-19 也還沒有貸款 8-K。</div></span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text">4、2027 年度買回力道<div class='qa-note'>問題：公司新增 <span class='num'>15 億美元</span>買回額度（加原剩 <span class='num'>3.224 億</span>，合計約 <span class='num'>18 億</span>），承諾 2027 年度買回至少占自由現金流一半；買 Zenity、借款之後是否照做。2026 年 8、9 月沒有計畫內買回。</div><div class='qa-note'>需要的數字：2027 年度第一季買回股數、金額、均價；季末流通股數。</div><div class='qa-note'>出處：額度與 8、9 月買回，FFIV_2026-11-17_10-K.pdf 第 51 頁；至少一半，FFIV_2026-10-27_2026Q4法說會逐字稿.pdf 第 11 頁，2026-10-27；2026 年度買回占自由現金流，自算：600,042 ÷ 868,944 = <span class='num'>69.05%</span>。</div><div class='qa-note'>查清楚會改到：稀釋後股數（每股盈餘分母）。</div><div class='qa-note'>算解決：2027 年度前兩季買回金額出來，可推算全年是否達一半。</div></span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【乙】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【丙】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【已結】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">開頭總評</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、財報被淡化的風險與截至研究日的新事件…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（買得到、控得住）</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ FFIV（F5, Inc.）下單前反方壓力測試報告（Gemini 務實風控閘門）</h1>
+          <div class="source-chip">來源：FFIV_反方壓力測試_2026-12-20(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（3 條）</summary>
+          <ul><li>執行日期：2026-12-20（台北）</li><li>最新收盤價：453.90 美元（2026-12-18 美東收盤，與原報告基準價 453.90 美元一致，無空窗期偏離）</li><li>原報告基準：FFIV_快速看懂合理價_2026-12-20.txt（合理中樞 283.03 美元，現價處於過熱區）</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜開頭總評</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告嚴格度評鑑：</strong>原報告（Claude 版）整體偏嚴格且客觀。它用過去五年預估本益比中位數 <span class='num'>16.09 倍</span>當中樞（<span class='num'>283.03 美元</span>），確實抓住了「2027 財年獲利幾乎零成長、股價卻在過熱區」的核心矛盾。不過，F5 近年營收已從過去的 <span class='num'>0%</span>～<span class='num'>4%</span> 加速到 <span class='num'>9%</span>～<span class='num'>10%</span>，直接 AI 訂單也突破 <span class='num'>1 億美元</span>，壓測為避免過度悲觀，將合理中樞微幅上調至 <span class='num'>17.5 倍</span>（<span class='num'>307.83 美元</span>）。即便如此，現價 <span class='num'>453.90 美元</span>（<span class='num'>25.80 倍</span>）仍高出壓測中樞 <span class='num'>47.5%</span>，顯見 12 月這兩週急漲 <span class='num'>36.8%</span> 已嚴重透支未來利多。</li>
+<li><strong class='leadin'>股價是否已消化利空：</strong>完全沒有。F5 在 2026 年 10 月財報隔天曾暴跌 <span class='num'>20.4%</span>，11 月 12 日一度跌到 <span class='num'>317.64 美元</span>（從高點回檔 <span class='num'>33.8%</span>），但 12 月短短兩週在「下修全年獲利財測、宣布借錢砸 <span class='num'>7 億美元</span>高價併購、自家 AI 產品爆實戰漏洞」的背景下，股價反靠抗量子加密題材暴衝回 <span class='num'>453.90 美元</span>，幾乎零安全邊際。</li>
+<li><strong class='leadin'>賠率與操作態度：</strong>【等正常回檔小試（現價嚴重過熱，絕不追高）】。現價 <span class='num'>453.90 美元</span>不但遠高於壓測中樞（<span class='num'>307.83 美元</span>，<span class='num'>-32.2%</span>），連過熱賣出下緣（<span class='num'>385 美元</span>，<span class='num'>-15.2%</span>）都已超漲，華爾街 13 位分析師目標價中位數也只有 <span class='num'>441 美元</span>（<span class='num'>-2.8%</span>）；往下若遇中度反轉或標準循環修正，跌幅達 <span class='num'>40%</span>～<span class='num'>52%</span>，賠率極度不對稱。</li>
+<li><strong class='leadin'>關鍵開獎日雙向操作劇本（2027 年 1 月下旬 Q1 財報，估 1/26）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>開獎前紀律：</strong>絕不盲目追高或賭財報。</li>
+<li><strong class='leadin'>劇本 A（跌進試單區撿便宜）：</strong>若財報證實記憶體漲價吃毛利、或 12 月題材退燒，股價回落至 285～<span class='num'>307 美元</span>（壓測中樞以下），可分批投入目標倉位的 1/4～1/3 試單，並嚴守紅線。</li>
+<li><strong class='leadin'>劇本 B（基本面硬扛過關才上修）：</strong>唯有 Q1 調整後每股盈餘站上 <span class='num'>4.45 美元</span>以上、調整後毛利率守住 <span class='num'>82.5%</span> 以上、全年獲利財測中值重新調回 <span class='num'>18.00 美元</span>以上，且管理層給出「抗量子加密換機」或「AI 資安」的具體訂單金額，才證明體質真的升級，屆時再名正言順上調中樞與買點。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準</h2>
+              <h3 class='st-subhead'><strong class='leadin'>1、中樞倍數校準：</strong>微調至 <span class='num'>17.5 倍</span>（<span class='num'>307.83 美元</span>），但仍證實現價嚴重過熱</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>就算幫 F5 加上一點「AI 與軟體升級」的體面倍數，合理價也只在 <span class='num'>308 美元</span>左右，離現價 <span class='num'>453.90 美元</span>還是貴了一大截。</div></div>
+<ul class='main-list detail-block'>
+<li>原報告用過去五個年底的中位數 <span class='num'>16.09 倍</span>（<span class='num'>283.03 美元</span>），其中 2022～2024 年 F5 營收成長只有 <span class='num'>0%</span>～<span class='num'>4%</span>，市場只給 12.9～<span class='num'>16.1 倍</span>。</li>
+<li>2025～2026 財年 F5 營收加速到 <span class='num'>9.7%</span>～<span class='num'>10.6%</span>，核心雲端訂閱年經常性收入（ARR）年增 <span class='num'>24%</span>，直接 AI 訂單突破 <span class='num'>1 億美元</span>，2028 財年市場也預期每股盈餘回到近 <span class='num'>10%</span> 成長（<span class='num'>19.32 美元</span>）。</li>
+<li>因此壓測將中樞從 <span class='num'>16.09 倍</span>微幅放寬到 <span class='num'>17.5 倍</span>（介於舊時代高點 <span class='num'>16.09 倍</span>與 2025 年高成長期 <span class='num'>20.55 倍</span>之間），乘以 2027 財年共識每股盈餘 <span class='num'>17.59 美元</span>，得到壓測中樞 <span class='num'>307.83 美元</span>。</li>
+<li>為什麼不給到 <span class='num'>20 倍</span>以上？因為 2027 財年獲利成長只有 <span class='num'>0.6%</span>，換機潮下半年就要放緩，而且收購 Zenity（以色列 AI 代理資安新創）讓 2027、2028 兩年的營業利益率都無法擴張，現在完全沒資格拿 <span class='num'>25.8 倍</span>。</li>
+</ul>
+<h3 class='st-subhead'>2、同業定錨與融資錯配反查</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>原報告沒有被失真的同業帶偏，而 F5 收購借款規模小，也不存在融資錯配扭曲估值的問題。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>同業對照：</strong>A10 Networks（機房分流小對手）現在 <span class='num'>36.8 倍</span>是因為 <span class='num'>41%</span> 營收押微軟大單；Akamai（雲端資安對手）<span class='num'>18.2 倍</span>但獲利萎縮 <span class='num'>4%</span>。原報告正確地將兩家列為「僅供參考」，沒有拿來硬鎖 F5 中樞。</li>
+<li><strong class='leadin'>融資錯配檢查：</strong>收購 Zenity 總價約 <span class='num'>7 億美元</span>（占市值僅 <span class='num'>2.7%</span>）、最多借 <span class='num'>5 億美元</span>無擔保貸款（占市值 <span class='num'>1.9%</span>），遠低於 <span class='num'>20%</span> 門檻，不存在融資時間錯配。</li>
+<li><strong class='leadin'>自我反問「是估價尺失真，還是市場真過熱？」：</strong>2026 年 11 月 12 日（財報後僅兩週），市場自己給的收盤價就是 <span class='num'>317.64 美元</span>，12 月 2 日也才 <span class='num'>331.72 美元</span>。短短兩週在全年獲利財測被下修的情況下狂飆到 <span class='num'>453.90 美元</span>，鐵定是題材急噴過熱，不是尺失真。</li>
+</ul>
+<h3 class='st-subhead'>3、純殺倍數試算（假設 2027 財年每股盈餘 <span class='num'>17.59 美元</span>完全沒被下修）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>若市場只退回 2025 年底的 <span class='num'>20.55 倍</span>（當時獲利年增 <span class='num'>18%</span>）：</strong>股價 <span class='num'>361.47 美元</span>（比現價跌 <span class='num'>20.36%</span>）。</li>
+<li><strong class='leadin'>若回到壓測升級中樞 <span class='num'>17.50 倍</span>：</strong>股價 <span class='num'>307.83 美元</span>（比現價跌 <span class='num'>32.18%</span>）。</li>
+<li><strong class='leadin'>若回到原報告五年中位數 <span class='num'>16.09 倍</span>：</strong>股價 <span class='num'>283.02 美元</span>（比現價跌 <span class='num'>37.65%</span>）。</li>
+<li><strong class='leadin'>若退回 2022 年底成長放緩時的 <span class='num'>13.46 倍</span>：</strong>股價 <span class='num'>236.76 美元</span>（比現價跌 <span class='num'>47.84%</span>）。</li>
+<li><strong class='leadin'>若殺回五年最低點 2023 年底的 <span class='num'>12.90 倍</span>：</strong>股價 <span class='num'>226.91 美元</span>（比現價跌 <span class='num'>50.01%</span>）。</li>
+</ul>
+<div class='st-source'>出處：FFIV_2026-11-17_10-K.pdf p51；FFIV_2026-12-04_8-K收購Zenity與上調財測.pdf p8</div>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、財報被淡化的風險與截至研究日的新事件（附分級）</h2>
+              <h3 class='st-subhead'>1、<span class='badge tone-red'>未爆新地雷</span> 連環高價併購塞滿商譽，卻剛砸 <span class='num'>7 億</span>（<span class='num'>31.8 倍</span>年經常性收入）買 Zenity 鎖死兩年利潤率</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>過去兩年花了 <span class='num'>2.5 億美元</span>連買好幾家 AI 資安新創，財報全寫「對營收沒重大貢獻」，現在又借錢砸 <span class='num'>7 億美元</span>高價再買一家，直接把未來兩年的營業利益率鎖死。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>跨年度併購紀律查核：</strong>2025 年 9 月花 <span class='num'>1.452 億美元</span>買 AI 資安公司 CalypsoAI（其中 <span class='num'>1.142 億</span>、高達 <span class='num'>78.6%</span> 塞進商譽），2026 年 6 月再花 <span class='num'>5,010 萬美元</span>買 SurePath AI（<span class='num'>78%</span> 進商譽），連同 FY24～FY25 另外五筆併購，年報全數揭露「對營運結果不具重大影響」。</li>
+<li>帳上商譽已達 <span class='num'>24.83 億美元</span>，占股東淨值（<span class='num'>40.05 億美元</span>）高達 <span class='num'>62.0%</span>。</li>
+<li>2026 年 12 月宣布再花約 <span class='num'>7 億美元</span>（加發留任股票）買 Zenity，對方年經常性收入僅約 <span class='num'>2,200 萬美元</span>，等於用 <span class='num'>31.8 倍</span>年經常性收入的天價搶親；交割後商譽估計突破 <span class='num'>30 億美元</span>，占淨值超過 <span class='num'>76%</span>。</li>
+<li><strong class='leadin'>更傷的是 8-K 坦承：</strong>Zenity 不但讓 2027 財年調整後營業利益率少 <span class='num'>1 個百分點</span>（掉到 <span class='num'>33%</span>～<span class='num'>35%</span> 區間下緣），連 2028 財年營業利益率也只能跟 2027 年持平，要等到 2029 財年才恢復擴張。</li>
+</ul>
+<div class='st-source'>出處：FFIV_2026-11-17_10-K.pdf p71、p91、p93、p95；FFIV_2026-12-04_8-K收購Zenity與上調財測.pdf p2、p8</div>
+<h3 class='st-subhead'>2、<span class='badge tone-red'>未爆新地雷</span> <span class='num'>64.2%</span> 現金鎖在海外，美國境內僅剩 <span class='num'>5.79 億美元</span>，買 Zenity 逼出舉債與買回縮手風險</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>別看帳上寫著 <span class='num'>16.16 億美元</span>現金就以為錢花不完，超過六成現金在海外，美國本土只剩不到 <span class='num'>6 億美元</span>，這正是公司買 Zenity 必須向美國銀行借最多 <span class='num'>5 億美元</span>的原因。</div></div>
+<ul class='main-list detail-block'>
+<li>截至 2026 年 9 月底，現金加投資共 <span class='num'>16.16 億美元</span>，其中 <span class='num'>64.2%</span>（約 <span class='num'>10.38 億美元</span>）放在美國境外，美國本土僅約 <span class='num'>5.79 億美元</span>。</li>
+<li>公司 2026 財年才花 <span class='num'>6.01 億美元</span>買回庫藏股，如今 2027 財年一方面要付 Zenity 買價與留任成本、一方面要應付 2026 年 11 月發放的全年員工獎金和繼續囤記憶體存貨，資金調度比表面緊繃得多。</li>
+<li>雖然董事會口頭喊出新增 <span class='num'>15 億美元</span>買回額度，但 2026 年 8、9 月公司其實就已經停止計畫內買回；一旦借貸利率偏高或現金流吃緊，庫藏股回購力道恐低於市場期待。</li>
+</ul>
+<div class='st-source'>出處：FFIV_2026-11-17_10-K.pdf p51、p63；FFIV_2026-12-04_8-K收購Zenity與上調財測.pdf p2、p8</div>
+<h3 class='st-subhead'>3、<span class='badge tone-red'>未爆新地雷</span> 主打 AI 資安新品竟爆實戰漏洞遭美國資安署點名，舊駭客集體訴訟零提列</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>F5 股價能炒到 <span class='num'>25.8 倍</span>全靠「AI 資安專家」招牌，結果 12 月 9 日自家主打的 AI 防護產品就被駭客實戰攻破，加上去年被國家級駭客入侵的官司還沒提列任何賠償準備，隨時可能引爆信任危機。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年 12 月 9 日，F5 公布遠端存取模組（BIG-IP APM）與 AI 防護牆（AI Guardrails）出現兩個已被駭客實際利用的漏洞，美國資安署（CISA）立刻列入已知被利用清單，要求聯邦機關限期修補（AI Guardrails 期限 12 月 23 日）。</li>
+<li>2025 年 10 月被國家級駭客長期潛伏竊密事件，2026 財年已花掉 <span class='num'>2,800 萬美元</span>善後費（保險只賠 <span class='num'>1,000 萬美元</span>），且引發的荷蘭退休基金領銜證券集體訴訟（Smith v. F5）與政府機關詢問皆未結案。</li>
+<li>年報明確表示「目前未針對上述訴訟或政府調查提列任何損失準備金」，一旦法院拒絕駁回訴訟或政府開罰，將直接衝擊獲利與政府標案（占產品訂單 <span class='num'>18%</span>）。</li>
+</ul>
+<div class='st-source'>出處：FFIV_2026-11-17_10-K.pdf p111；FFIV_2026-10-27_2026Q4法說會逐字稿.pdf p9</div>
+<h3 class='st-subhead'>4、<span class='badge tone-amber'>已知硬傷／已部分反映</span> 換機潮 2027 下半年確定退潮，記憶體漲價恐讓明年新增營收毛利腰斬</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>過去兩年硬體大賣三成，有三分之二是舊機器停止支援逼客戶換機的「到期紅利」，明年下半年紅利退潮，偏偏記憶體漲價又把利潤壓低，公司明年獲利幾乎沒成長空間。</div></div>
+<ul class='main-list detail-block'>
+<li>財務長在法說會明講，硬體有三分之二來自汰換舊機，隨著舊軟體支援截止日過去，2027 財年下半年汰換訂單將會比前一年衰退。</li>
+<li>管理層預估 2027 財年調整後毛利率從 <span class='num'>84.0%</span> 掉到 <span class='num'>80.5%</span>～<span class='num'>82.5%</span>（大跌 1.5～<span class='num'>3.5 個百分點</span>），反推明年新增營收的邊際毛利率只剩 <span class='num'>55.6%</span>（若落在下緣 <span class='num'>80.5%</span>，更掉到 <span class='num'>44.0%</span>），遠低於過去 <span class='num'>82%</span>～<span class='num'>86%</span> 的水準。</li>
+</ul>
+<div class='st-source'>出處：FFIV_2026-10-27_2026Q4法說會逐字稿.pdf p10、p14、p17</div>
+<p class='lead-para'><strong class='leadin'>公道話：</strong>被市場忽略的硬底氣</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>遞延營收與不可取消合約餘額（RPO）紮實成長：</strong>截至 2026 年 9 月底，已簽約但尚未認列的不可取消訂單（RPO）達 <span class='num'>22.04 億美元</span>（年增 <span class='num'>10.3%</span>），其中 <span class='num'>57.4%</span>（約 <span class='num'>12.65 億美元</span>）將在未來一年認列，提供相當穩固的營收底盤。</li>
+<li><strong class='leadin'>核心雲端與直接 AI 業務已有實績入帳：</strong>2026 財年直接 AI 訂單突破 <span class='num'>1 億美元</span>（年增近 <span class='num'>3 倍</span>）、活躍客戶數翻 <span class='num'>4 倍</span>至 200 家以上；核心雲端與託管服務年經常性收入（ARR）年增 <span class='num'>24%</span>，不再只是紙上畫餅。</li>
+</ul>
+<div class='st-source'>出處：FFIV_2026-11-17_10-K.pdf p91；FFIV_2026-10-27_2026Q4法說會逐字稿.pdf p1、p7、p10</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑</h2>
+              <h3 class='st-subhead'>1、自由現金流藏著「雙向營運資金暗坑」，原報告只加回存貨、漏扣獎金延付灌水</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>表面自由現金流 <span class='num'>8.69 億美元</span>看起來不錯，但扣掉發給員工的股票酬勞和代扣稅後只剩 <span class='num'>5.82 億美元</span>（實質倍數 <span class='num'>44.4 倍</span>），而且今年現金流靠「把員工獎金拖到明年 11 月發」灌水了近 <span class='num'>8,800 萬美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>獎金延付灌水（結構性過渡，但明年 Q1 必吐回）：</strong>2026 財年公司把員工獎金從「每季發」改成「一年發一次」，整年獎金拖到 2026 年 11 月（FY27 Q1）才付現，導致應付薪資獎金暴增 <span class='num'>8,779 萬美元</span>（<span class='num'>1.89 億</span>跳到 <span class='num'>2.77 億</span>），整體應付與應計負債幫今年營業現金流灌水 <span class='num'>+1.27 億美元</span>。</li>
+<li><strong class='leadin'>帳上先認營收但還沒開帳單：</strong>未開票應收帳款（Unbilled receivables）流動部分單年暴增 <span class='num'>1.13 億美元</span>，流動加非流動總額高達 <span class='num'>9.21 億美元</span>（占全年營收 <span class='num'>26.9%</span>），主因多年期軟體合約先認營收、分年開單，屬於商業模式特性，但會持續占用營運資金。</li>
+<li><strong class='leadin'>資本支出翻倍：</strong>因擴建全球雲端節點與設備，2026 財年資本支出從 <span class='num'>4,326 萬美元</span>翻倍至 <span class='num'>9,055 萬美元</span>（<span class='num'>+109.3%</span>）。</li>
+<li>扣完股票酬勞（<span class='num'>2.61 億</span>）與代扣員工稅（2,577 萬），實質自由現金流僅 <span class='num'>5.82 億美元</span>（殖利率 <span class='num'>2.25%</span>，本益比概念達 <span class='num'>44.4 倍</span>）。若在 DCF 模型中同時扣除獎金延付灌水（8,779 萬）並把收購 Zenity 減少的 <span class='num'>7 億</span>淨現金算進企業價值，現價隱含未來十年自由現金流必須每年成長 <span class='num'>11.36%</span>（扣股票酬勞後高達 <span class='num'>15.91%</span>），門檻極高。</li>
+</ul>
+<div class='st-source'>出處：FFIV_2026-11-17_10-K.pdf p75、p95、p96；FFIV_2026-10-27_2026Q4法說會逐字稿.pdf p11</div>
+<h3 class='st-subhead'>2、Non-GAAP 調整項絕非只有股票酬勞，年年併購與年年裁員讓帳面本益比高達 <span class='num'>36.25 倍</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司把併購費、無形資產攤銷、年年都有的裁員重組費全部當成「一次性」剔除，讓調整後獲利比真實帳面獲利膨脹了近四成。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 財年調整後每股盈餘 <span class='num'>17.49 美元</span>，但真實帳面（GAAP）每股盈餘只有 <span class='num'>12.52 美元</span>，差距高達 <span class='num'>39.7%</span>（現價換算帳面本益比 <span class='num'>36.25 倍</span>）。</li>
+<li><strong class='leadin'>稅前調整項合計 <span class='num'>3.71 億美元</span>：</strong>除了員工股票酬勞 <span class='num'>2.61 億美元</span>，還包含無形資產攤銷 4,161 萬、併購相關費用 3,920 萬（比去年暴增 <span class='num'>240%</span>！）、資安事件淨成本 1,799 萬、重組裁員費 701 萬、場地退出費 458 萬。</li>
+<li><strong class='leadin'>屬於結構性警訊：</strong>F5 連續四年每年都在裁員重組（FY23 6,539 萬、FY24 866 萬、FY25 2,548 萬、FY26 701 萬），且年年連環併購，這些根本是常態成本；明年買完 Zenity，併購費、攤銷與留任股票還會再跳一階。</li>
+</ul>
+<div class='st-source'>出處：FFIV_2026-10-27_2026Q4財報新聞稿.pdf p13～p14；FFIV_2026-11-17_10-K.pdf p61、p112</div>
+<h3 class='st-subhead'>3、實付現金所得稅遠高於帳面稅率，實際交給稅局的錢多出 4,800 萬～<span class='num'>9,000 萬美元</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>損益表上看起來稅率只有 <span class='num'>14%</span>～<span class='num'>17%</span>，但打開現金稅附註，公司這兩年實際掏錢交給各國稅局的稅率高達 <span class='num'>22%</span>～<span class='num'>25%</span>。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 財年帳面稅前淨利 <span class='num'>8.68 億美元</span>，帳面稅費 <span class='num'>1.46 億</span>（帳面稅率 <span class='num'>16.8%</span>），但實際付出的現金所得稅高達 <span class='num'>1.93 億美元</span>（實付現金稅率 <span class='num'>22.3%</span>，多付 <span class='num'>4,772 萬美元</span>）。</li>
+<li><strong class='leadin'>2025 財年落差更大：</strong>帳面稅率僅 <span class='num'>14.3%</span>，實付現金稅達 <span class='num'>2.06 億美元</span>（實付現金稅率 <span class='num'>25.4%</span>，多付 <span class='num'>8,974 萬美元</span>）。</li>
+<li>主因美國研發費用資本化規則讓遞延所得稅利益每年幫帳面壓低六七千萬美元稅費，但真金白銀流出去的稅金省不了；另外公司帳上還掛著 <span class='num'>8,900 萬美元</span>的不確定稅務負債（含利息罰金），正在接受印度、以色列、新加坡與美國多州查稅。</li>
+</ul>
+<div class='st-source'>出處：FFIV_2026-11-17_10-K.pdf p65、p72、p98、p100、p101</div>
+<h3 class='st-subhead'>4、庫藏股回購超過六成在幫員工發股票擦屁股，每淨消滅 1 股實花 650～<span class='num'>718 美元</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司喊著花 <span class='num'>6 億美元</span>買回股票回饋股東，但同時大量印新股發給員工，算下來每真正減少 1 股的代價高達 650～<span class='num'>718 美元</span>，比現在股價還貴四成以上。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 財年花 <span class='num'>6.01 億美元</span>買回 <span class='num'>214.6 萬股</span>（均價 <span class='num'>279.53 美元</span>），另花 <span class='num'>2,577 萬美元</span>替員工繳限制股預扣稅，總流出 <span class='num'>6.27 億美元</span>（扣掉員工認購計畫進帳 5,962 萬，淨流出 <span class='num'>5.67 億美元</span>）。</li>
+<li>但同期因員工限制股與認購計畫增發了 <span class='num'>136.6 萬股</span>（直接抵銷掉 <span class='num'>63.7%</span> 的買回股數），導致期末流通股數只從 <span class='num'>5,768.4 萬股</span>微降到 <span class='num'>5,681.1 萬股</span>，僅淨消滅 <span class='num'>87.3 萬股</span>（<span class='num'>-1.51%</span>）。</li>
+<li>換算每淨消滅 1 股的真實總現金代價高達 <span class='num'>718.08 美元</span>（扣員工進帳後淨代價仍要 <span class='num'>649.78 美元</span>）。更糟的是，公司 2026 年 7 月還在 <span class='num'>422.37 美元</span>的高檔追買 <span class='num'>1 億美元</span>，資本配置紀律欠佳。</li>
+</ul>
+<div class='st-source'>出處：FFIV_2026-11-17_10-K.pdf p51、p71、p74、p75、p103</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>歷史真實跌幅對照：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>上一輪完整逆風週期（2021 年底升息＋缺晶片）：</strong>FFIV 從 2021 年底高點 <span class='num'>249.00 美元</span>一路跌到 2023 年 5 月低谷 <span class='num'>127.05 美元</span>，真實波段最大跌幅達 <span class='num'>-48.98%</span>（幾乎腰斬）。</li>
+<li><strong class='leadin'>最近一次財報殺估值（2026 年 10～11 月）：</strong>從 10 月 9 日高點 <span class='num'>479.83 美元</span>跌到 11 月 12 日 <span class='num'>317.64 美元</span>，短短一個月內就回檔了 <span class='num'>-33.80%</span>。</li>
+</ul>
+<li><strong class='leadin'>檢驗原報告最傷情境：</strong>原報告設「<span class='num'>223.63 美元</span>（跌 <span class='num'>50.73%</span>）」，對標「標準循環修正」其實相當務實、沒有設太溫柔；但若發生極端系統性衰退與資安事件連爆，戴維斯雙殺仍有下探 <span class='num'>180 美元</span>的尾部風險。</li>
+</ul>
+<p class='lead-para'>以下以現價 <span class='num'>453.90 美元</span>（與一年高點 <span class='num'>479.83 美元</span>）為基準，用程式拆出三層壓力情境：</p>
+<h3 class='st-subhead'><strong class='leadin'>1、中度反轉：</strong><span class='num'>272.00 美元</span>（比現價跌 <span class='num'>40.07%</span>｜從一年高點累計跌 <span class='num'>43.31%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設條件：</strong>2027 財年每股盈餘因記憶體漲價與 Zenity 費用小幅下修至 <span class='num'>17.00 美元</span>，市場不再買單 <span class='num'>25 倍</span> AI 故事，本益比殺回五年中位數附近 <span class='num'>16.0 倍</span>。</li>
+<li><strong class='leadin'>發生機率與觸發點：</strong>機率中高。只要 1 月下旬 Q1 財報毛利率跌破 <span class='num'>81.5%</span> 或沒有給出抗量子加密訂單數字，題材退燒就可能先往這裡靠攏。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2、標準循環修正：</strong><span class='num'>220.05 美元</span>（比現價跌 <span class='num'>51.52%</span>｜從一年高點累計跌 <span class='num'>54.14%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設條件：</strong>硬體換機潮在 2027 下半年斷崖式退潮、AI 資安營收接不上，全年每股盈餘下修約 <span class='num'>7%</span> 至 <span class='num'>16.30 美元</span>，本益比退回 2022 年底成長停滯時的 <span class='num'>13.5 倍</span>。</li>
+<li><strong class='leadin'>發生機率與觸發點：</strong>機率中等，與原報告最傷情境（<span class='num'>223.63 美元</span>）及上一輪 2021～2023 歷史跌幅（<span class='num'>-49%</span>）高度吻合。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>3、戴維斯雙殺（極端尾部風險）：</strong><span class='num'>180.00 美元</span>（比現價跌 <span class='num'>60.34%</span>｜從一年高點累計跌 <span class='num'>62.49%</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>假設條件：</strong>企業 IT 支出全面縮手＋硬體換機懸崖＋AI Guardrails 漏洞引發政府或大企業掉單／訴訟重罰，每股盈餘下滑 <span class='num'>15%</span> 至 <span class='num'>15.00 美元</span>，市場殺回比 2023 年低谷更悲觀的 <span class='num'>12.0 倍</span>。</li>
+<li><strong class='leadin'>發生機率與觸發點：</strong>屬極端尾部風險，須總經衰退與公司自家資安／法律危機同時引爆。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（買得到、控得住）</h2>
+              <h3 class='st-subhead'><strong class='leadin'>【下一個關鍵開獎日雙向劇本：</strong>2027-01-26 前後 Q1 財報】</h3>
+<ul class='main-list detail-block'>
+<li>市場現在憑什麼給這麼貴？市場押注 2027 財年只是短期投資年，2028 年獲利將重返雙位數成長，且抗量子加密換機＋Zenity AI 代理資安能把 F5 永久升級成 22～<span class='num'>25 倍</span>成長股。</li>
+<li><strong class='leadin'>踏空風險誠實告知：</strong>如果市場是對的、<span class='num'>22 倍</span>以上成為新常態，堅持等 <span class='num'>307 美元</span>以下確實會踏空。</li>
+<li><strong class='leadin'>開獎日雙向動作：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>劇本 A（回檔撿便宜）：</strong>開獎前不盲賭；若財報不如預期或題材退潮跌進 285～<span class='num'>307 美元</span>，剛好照紀律分批小試。</li>
+<li><strong class='leadin'>劇本 B（硬實力過關才追認）：</strong>若 Q1 調整後每股盈餘 &gt; <span class='num'>4.45 美元</span>、毛利率 &gt; <span class='num'>82.5%</span>、全年財測中值重返 <span class='num'>18.00 美元</span>以上，且揭露抗量子或 AI 資安具體訂單金額，屆時再重算上調中樞與試單區。</li>
+</ul>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>【現在買不買：</strong>賠率與倉位態度】</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>往上空間（兩把尺並列）：</strong>回到壓測中樞 <span class='num'>307.83 美元</span>是 <span class='num'>-32.18%</span>（已大幅超漲）；回到過熱賣出下緣 <span class='num'>385.00 美元</span>也是 <span class='num'>-15.18%</span>（已超漲）；連分析師目標價中位數 <span class='num'>441 美元</span>都是 <span class='num'>-2.84%</span>。</li>
+<li><strong class='leadin'>往下風險：</strong>中度反轉 <span class='num'>-40.07%</span>（<span class='num'>272 美元</span>）、標準循環修正 <span class='num'>-51.52%</span>（<span class='num'>220 美元</span>）。</li>
+<li><strong class='leadin'>明確態度：</strong>【等正常回檔小試（現價嚴重過熱，空手絕不追高；若已有持股，現價 <span class='num'>453.90 美元</span>已高於過熱賣出區 385～<span class='num'>425 美元</span>，建議先分批獲利了結）】。</li>
+</ul>
+<h3 class='st-subhead'>【壓測後的雙軌進場區】</h3>
+<h3 class='st-subhead'><strong class='leadin'>1、可觸及的試單區（正常震盪買得到）：</strong>285.00 ～ <span class='num'>307.00 美元</span></h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>白話推導：</strong>對應 2027 財年每股盈餘 <span class='num'>17.59 美元</span>的 <span class='num'>16.2 倍</span>～<span class='num'>17.5 倍</span>，下緣守住原報告中樞（<span class='num'>283 美元</span>），上緣緊貼壓測升級中樞（<span class='num'>307.83 美元</span>），絕不買在中樞之上。</li>
+<li><strong class='leadin'>歷史可達性：</strong>2026 年 11 月 12 日（僅一個月前）收盤價就曾跌到 <span class='num'>317.64 美元</span>，12 月 2 日也才 <span class='num'>331.72 美元</span>；只要這波題材急漲泡沫吐回去，這是完全看得到、摸得到的價位。</li>
+<li><strong class='leadin'>建議倉位與控險：</strong>分批投入目標倉位的 1/4～1/3，絕不一次買滿，進場後靠下方早期紅線控風險，不扛大虧。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2、極端恐慌／敢加碼區（撿屍備案，不一定等得到）：</strong>220.00 ～ <span class='num'>250.00 美元</span></h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>白話推導：</strong>對應 <span class='num'>12.5 倍</span>～<span class='num'>14.2 倍</span>，已提前把標準循環修正（<span class='num'>220 美元</span>）與原報告便宜線（<span class='num'>236.77 美元</span>）的安全邊際算進去。這是大盤恐慌或財報踩雷時的加碼備案，不當成首次進場前提。</li>
+</ul>
+<h3 class='st-subhead'>【兩種賣出時機】</h3>
+<h3 class='st-subhead'><strong class='leadin'>1、賺錢賣（過熱分批出場區）：</strong>385.00 ～ <span class='num'>425.00 美元</span></h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>白話推導：</strong>對應 2027 財年每股盈餘 <span class='num'>21.9 倍</span>～<span class='num'>24.2 倍</span>（也相當於 2028 財年共識 <span class='num'>19.32 美元</span>的 20～<span class='num'>22 倍</span>）。目前股價 <span class='num'>453.90 美元</span>已明顯衝過過熱賣出上緣，有貨者應分批落袋為安。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2、認錯／避險賣（早期先跑紅線，中線先減碼或走人，不等跌爛）：</strong></h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>紅線一（隨時～2027 年 1 月｜資安與訴訟突襲）：</strong>AI Guardrails 或 BIG-IP 漏洞引發大型政府／金融客戶停用求償，或聯邦法院駁回 F5 的撤訴聲請（Smith v. F5 集體訴訟進入實質賠償談判），或政府對去年被駭案開出重大罰單。</li>
+<li><strong class='leadin'>紅線二（2027-01-26 前後｜Q1 財報硬門檻）：</strong>Q1 調整後每股盈餘低於 <span class='num'>4.25 美元</span>、營收低於 <span class='num'>8.75 億美元</span>、調整後毛利率跌破 <span class='num'>81.5%</span>（證實記憶體漲價失控），或全年獲利財測中值再被砍到 <span class='num'>17.00 美元</span>以下。</li>
+<li><strong class='leadin'>紅線三（2027 年 2 月上旬｜同業與 Q1 10-Q 檢驗）：</strong>Q1 自由現金流因獎金＋囤貨嚴重轉負且庫存續暴增、買回庫藏股驟減至低於預期，或 A10（估 2/3）／Akamai（估 2/17）財報顯示機房分流或雲端資安爆發價格戰。</li>
+<li><strong class='leadin'>紅線四（2027 年 3～5 月｜Zenity 交割與下半年換機考驗）：</strong>Zenity 交割後 10-Q 揭露貸款利率偏高或留任股票費用大增，或 Q2 財報（約 4 月）顯示硬體年增率急墜、下半年換機退潮幅度遠超預期。</li>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-radar" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>📡 FFIV 近期新聞與 SEC 雷達動態</h1>
+        <div class="source-chip">自動同步自 GitHub sec-radar（保留最近 30 天推播紀錄）</div>
+      </div>
+      <div class="radar-toolbar">
+        <div class="filter-bar" style="margin:0">
+          <button class="pill active" onclick="setRadarFilter('ALL', this)">全部</button>
+          <button class="pill" onclick="setRadarFilter('news', this)">📰 重要新聞</button>
+          <button class="pill" onclick="setRadarFilter('sec_alert', this)">📄 SEC 重要</button>
+          <button class="pill" onclick="setRadarFilter('sec_digest', this)">📋 SEC 例行</button>
+        </div>
+        <button class="ctrl-btn" id="radarRefreshBtn" onclick="loadStockRadar(true)">🔄 更新雷達</button>
+      </div>
+      <div id="stockRadarMeta" class="radar-meta">正在載入雷達動態…</div>
+      <div id="stockRadarList" class="radar-list"></div>
+    </div>
+        </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_FFIV_qa_v2';
+  const TOTAL_QA = 4;
+  const TICKER = 'FFIV';
+  const VAL_META = {"current": 453.9, "cheap": 236.77, "mid": 283.03, "hot": 339.63, "label": "過熱區", "note": "以 F5 過去五個會計年度年底預估本益比中位數 16.09 倍當中樞（乘以 FY27 共識調整後 EPS $17.59）；現價 25.80 倍高於五個年底，若扣員工股票酬勞則達 36.02 倍", "scenarios": [{"name": "最傷情境 (12.90x)", "price": "$223.63", "diff": "-50.73%", "tone": "red"}, {"name": "便宜線 (13.46x)", "price": "$236.77", "diff": "-47.84%", "tone": "green"}, {"name": "合理中樞 (16.09x)", "price": "$283.03", "diff": "-37.64%", "tone": "blue"}, {"name": "華爾街目標中位 (13 位)", "price": "$441.00", "diff": "-2.84%", "tone": "blue"}, {"name": "最好情境 (25.61x)", "price": "$474.96", "diff": "+4.64%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 453.9, "panic_low": 220.0, "panic_high": 250.0, "entry_low": 285.0, "entry_high": 307.0, "mid": 307.83, "sell_low": 385.0, "sell_high": 425.0};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  function fmtLivePrice(tk, val) {
+    if (/^\d{4,6}[A-Za-z]?$/.test(tk)) {
+      return 'NT$' + (Number.isInteger(val) ? val.toLocaleString('en-US') : val.toLocaleString('en-US', { maximumFractionDigits: 2 }));
+    }
+    return '$' + val.toFixed(2);
+  }
+
+  const LIVE_QUOTE_API = 'https://stock-quotes.yomin701.workers.dev/';
+
+  function applyStockQuote(info, isLive) {
+    if (!info || typeof info.price !== 'number') return;
+    const p = info.price;
+    const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+    // Update Top KPI Price Card
+    const kpiCard = document.getElementById('kpiLivePriceCard');
+    if (kpiCard) {
+      const kpiLabel = document.getElementById('kpiLivePriceLabel');
+      const kpiVal = document.getElementById('kpiLivePriceVal');
+      const kpiSub = document.getElementById('kpiLivePriceSub');
+      const sess = info.session ? `${info.session}報價` : '即時報價';
+      const timeTag = isLive ? `${sess} ${info.tw_time || info.date}` : `${info.date} 收盤`;
+      if (kpiLabel) kpiLabel.textContent = `最新股價（${timeTag}）`;
+      if (kpiVal) kpiVal.textContent = fmtLivePrice(TICKER, p);
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        kpiCard.className = 'kpi-card tone-' + z.tone;
+      }
+      if (kpiSub) {
+        const parts = [];
+        if (chg !== null) {
+          parts.push(`當日 ${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`);
+        }
+        if (VAL_META && typeof VAL_META.mid === 'number' && VAL_META.mid > 0) {
+          const diffPct = (p - VAL_META.mid) / VAL_META.mid * 100;
+          if (Math.abs(diffPct) < 0.05) {
+            parts.push('貼近合理中樞');
+          } else {
+            parts.push(`比中樞${diffPct >= 0 ? '高' : '低'} ${Math.abs(diffPct).toFixed(1)}%`);
+          }
+        }
+        if (VAL_META && typeof VAL_META.current === 'number') {
+          parts.push(`報告基準 ${fmtLivePrice(TICKER, VAL_META.current)}`);
+        }
+        if (parts.length) kpiSub.textContent = parts.join('｜');
+      }
+    }
+
+    // Update Valuation Ruler
+    if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+      const lowB = VAL_META.cheap * 0.82;
+      const highB = VAL_META.hot * 1.18;
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const pin = document.getElementById('valCurPin');
+      const pinTag = document.getElementById('valCurPinTag');
+      const priceEl = document.getElementById('valCurPrice');
+      const dateNote = document.getElementById('valDateNote');
+      const chgEl = document.getElementById('valChgBadge');
+      if (pin) pin.style.left = pct.toFixed(1) + '%';
+      if (pinTag) pinTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+      if (priceEl) priceEl.textContent = fmtLivePrice(TICKER, p);
+      if (dateNote) {
+        const sess = info.session ? `${info.session}報價` : '即時報價';
+        const tag = isLive ? `${sess} ${info.tw_time || info.date}` : `最新收盤 ${info.date}`;
+        dateNote.textContent = `${tag}｜報告基準 ${fmtLivePrice(TICKER, VAL_META.current)}`;
+      }
+      if (chgEl && chg !== null) {
+        chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+        chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+      }
+      const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+      ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = z.label;
+          el.className = 'badge tone-' + z.tone;
+        }
+      });
+    }
+
+    // Update Stress Test Ruler
+    if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+      const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+      const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const stPin = document.getElementById('stCurPin');
+      const stTag = document.getElementById('stCurPinTag');
+      if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+      if (stTag) stTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+    }
+  }
+
+  async function syncLivePrice(force = false) {
+    const btn = document.getElementById('refreshPriceBtn');
+    if (btn && force) {
+      btn.disabled = true;
+      btn.textContent = '⏳ 更新中…';
+    }
+    if (!force) {
+      try {
+        const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          applyStockQuote(data.prices && data.prices[TICKER], false);
+        }
+      } catch (e) {}
+    }
+    if (LIVE_QUOTE_API) {
+      try {
+        const url = `${LIVE_QUOTE_API}?tickers=${encodeURIComponent(TICKER)}${force ? '&nocache=1' : ''}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const info = data.prices && data.prices[TICKER];
+          if (info) applyStockQuote(info, true);
+        }
+      } catch (e) {}
+    }
+    if (btn && force) {
+      btn.disabled = false;
+      btn.textContent = '🔄 即時報價';
+    }
+  }
+
+  async function syncStockTechSignal() {
+    const panel = document.getElementById('techSignalPanel');
+    if (!panel) return;
+    try {
+      const res = await fetch('../data/signals.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const s = data.signals && data.signals[TICKER];
+      if (!s) return;
+      const dot = s.signal === 'BUY' ? '🟢' : (s.signal === 'REBOUND' ? '🔵' : (s.signal === 'SELL' ? '🔴' : '🟡'));
+      const tvUrl = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s.tv_symbol || TICKER)}`;
+      const chgColor = s.change_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const r3Color = s.ret_3m_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const chaseHtml = s.chase_warning && s.chase_text ? `<div class="tech-chase-warn">${s.chase_text}</div>` : '';
+      panel.className = `panel-card tech-panel sig-${s.signal}`;
+      panel.innerHTML = `
+        <div class="section-label accent">TECHNICAL SIGNAL｜日 K 線技術訊號（均線・RSI・MACD・移動停損）</div>
+        <div class="tech-head">
+          <div class="tech-head-left">
+            <span class="tech-sig-badge sig-${s.signal}">${dot} ${s.signal_label}</span>
+            <span class="tech-chg-chip dir-${s.change_dir}">${s.change_text}</span>
+          </div>
+          <div class="tech-head-right">
+            <button type="button" class="tech-tv-btn tech-chart-btn" id="toggleTvChartBtn" onclick="toggleTvChart()">📊 展開互動 K 線圖</button>
+            <a class="tech-tv-btn" href="${tvUrl}" target="_blank" rel="noopener">📈 TradingView ↗</a>
+          </div>
+        </div>
+        ${chaseHtml}
+        <div class="tech-metrics">
+          <div class="tech-m">
+            <div class="tech-m-k">收盤價（${s.date}）</div>
+            <div class="tech-m-v mono">${fmtLivePrice(TICKER, s.close)}</div>
+            <div class="tech-m-sub mono" style="color:${chgColor}">當日 ${s.change_pct >= 0 ? '+' : ''}${s.change_pct.toFixed(2)}%</div>
+          </div>
+          <div class="tech-m">
+            <div class="tech-m-k">移動停損價</div>
+            <div class="tech-m-v mono">${fmtLivePrice(TICKER, s.stop_price)}</div>
+            <div class="tech-m-sub mono" style="color:var(--red)">距現價 ${s.stop_pct.toFixed(1)}%</div>
+          </div>
+          <div class="tech-m">
+            <div class="tech-m-k">近 3 個月漲跌幅</div>
+            <div class="tech-m-v mono" style="color:${r3Color}">${s.ret_3m_pct >= 0 ? '+' : ''}${s.ret_3m_pct.toFixed(1)}%</div>
+            <div class="tech-m-sub mono">20MA ${s.ma20 ? fmtLivePrice(TICKER, s.ma20) : '—'}</div>
+          </div>
+        </div>
+        <div class="tech-ind-row">
+          <span class="tech-ind tone-${s.ma_tone}">均線：${s.ma_label}</span>
+          <span class="tech-ind tone-${s.rsi_tone} mono">RSI(14)：${s.rsi_label}</span>
+          <span class="tech-ind tone-${s.macd_tone}">MACD：${s.macd_label}</span>
+          ${s.vol_label ? `<span class="tech-ind tone-${s.vol_tone || 'muted'} mono">量能：${s.vol_label}</span>` : ''}
+        </div>
+        <div class="tech-summary">${s.summary}</div>
+        <div class="tv-chart-wrap" id="tvChartWrap" style="display:none" data-symbol="${s.tv_symbol || TICKER}">
+          <div class="tv-chart-box" id="tvChartBox"></div>
+        </div>
+        <div class="tech-meta">規則參考：${data.rule_note || ''}｜更新：${data.updated_at || ''}</div>
+      `;
+      panel.style.display = '';
+      if (window.innerWidth >= 700) {
+        toggleTvChart();
+      }
+    } catch (e) {}
+  }
+
+  let tvChartLoadedTheme = null;
+  function mountTvWidget(symbol, theme) {
+    const box = document.getElementById('tvChartBox');
+    if (!box) return;
+    box.innerHTML = '';
+    const container = document.createElement('div');
+    container.className = 'tradingview-widget-container';
+    container.style.cssText = 'height:100%;width:100%';
+    const inner = document.createElement('div');
+    inner.className = 'tradingview-widget-container__widget';
+    inner.style.cssText = 'height:calc(100% - 32px);width:100%';
+    container.appendChild(inner);
+    const script = document.createElement('script');
+    script.type = 'text/javascript';
+    script.async = true;
+    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+    script.textContent = JSON.stringify({
+      autosize: true,
+      symbol: symbol,
+      interval: 'D',
+      timezone: 'Asia/Taipei',
+      theme: theme,
+      style: '1',
+      locale: 'zh_TW',
+      allow_symbol_change: false,
+      calendar: false,
+      studies: ['STD;Bollinger_Bands', 'STD;RSI', 'STD;MACD'],
+      support_host: 'https://www.tradingview.com'
+    });
+    container.appendChild(script);
+    box.appendChild(container);
+    tvChartLoadedTheme = theme;
+  }
+
+  function toggleTvChart() {
+    const wrap = document.getElementById('tvChartWrap');
+    const btn = document.getElementById('toggleTvChartBtn');
+    if (!wrap || !btn) return;
+    const isHidden = wrap.style.display === 'none';
+    if (isHidden) {
+      wrap.style.display = '';
+      btn.classList.add('active');
+      btn.textContent = '🔼 收合 K 線圖';
+      const curTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      if (tvChartLoadedTheme !== curTheme) {
+        mountTvWidget(wrap.dataset.symbol || TICKER, curTheme);
+      }
+    } else {
+      wrap.style.display = 'none';
+      btn.classList.remove('active');
+      btn.textContent = '📊 展開互動 K 線圖';
+    }
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+    const wrap = document.getElementById('tvChartWrap');
+    if (wrap && wrap.style.display !== 'none' && tvChartLoadedTheme !== next) {
+      mountTvWidget(wrap.dataset.symbol || TICKER, next);
+    }
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const FONT_STORAGE_KEY = 'stock_reader_font_idx';
+  const fontSizes = ['16px', '18.5px', '21px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function applyFont(idx) {
+    fontIdx = ((idx % fontSizes.length) + fontSizes.length) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    const btn = document.getElementById('fontBtn');
+    if (btn) btn.textContent = fontLabels[fontIdx];
+  }
+  function cycleFont() {
+    applyFont(fontIdx + 1);
+    try { localStorage.setItem(FONT_STORAGE_KEY, String(fontIdx)); } catch (e) {}
+  }
+  (function initFont() {
+    try {
+      const saved = parseInt(localStorage.getItem(FONT_STORAGE_KEY) || '0', 10);
+      if (!isNaN(saved) && saved >= 0 && saved < fontSizes.length) applyFont(saved);
+    } catch (e) {}
+  })();
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+  syncStockTechSignal();
+  if (location.hash === '#radar' && document.getElementById('panel-radar')) {
+    switchTab('radar');
+  }
+
+  const RADAR_BASE = 'https://raw.githubusercontent.com/alex4236701/sec-radar/main';
+  let stockRadarItems = [];
+  let stockRadarFilter = 'ALL';
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function fmtRadarSummary(s) {
+    return escHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  }
+  function dirClass(d) {
+    if (d === '利多') return 'dir-bull';
+    if (d === '利空') return 'dir-bear';
+    if (d === '中性') return 'dir-neu';
+    return 'dir-watch';
+  }
+  function setRadarFilter(f, btn) {
+    stockRadarFilter = f;
+    const bar = btn && btn.parentElement;
+    if (bar) bar.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderStockRadar();
+  }
+  function renderStockRadar() {
+    const listEl = document.getElementById('stockRadarList');
+    const metaEl = document.getElementById('stockRadarMeta');
+    if (!listEl) return;
+    const filtered = stockRadarItems.filter(it => {
+      if (stockRadarFilter === 'news') return it.kind === 'news';
+      if (stockRadarFilter === 'sec_alert') return it.kind === 'sec' && it.tier !== 'digest';
+      if (stockRadarFilter === 'sec_digest') return it.kind === 'sec' && it.tier === 'digest';
+      return true;
+    });
+    if (metaEl) {
+      metaEl.textContent = `共 ${stockRadarItems.length} 則近期動態（目前顯示 ${filtered.length} 則）`;
+    }
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="panel-card" style="color:var(--text-muted)">近 30 天內沒有符合條件的新聞或 SEC 申報紀錄。</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map(it => {
+      const kindLabel = it.kind === 'news' ? '📰 新聞' : (it.tier === 'digest' ? '📋 SEC 例行' : '📄 SEC 重要');
+      const kindCls = it.kind === 'news' ? 'kind-news' : 'kind-sec';
+      const enHtml = (it.title_en && it.title_en !== it.title_zh) ? `<div class="radar-en">${escHtml(it.title_en)}</div>` : '';
+      const sumHtml = it.summary ? `<div class="radar-summary">${fmtRadarSummary(it.summary)}</div>` : '';
+      const linkHtml = it.url ? `<a class="radar-link" href="${escHtml(it.url)}" target="_blank" rel="noopener">查看原文 ↗</a>` : '<span></span>';
+      return `<article class="radar-card ${it.tier === 'digest' ? 'is-digest' : ''}">
+        <div class="radar-top">
+          <span class="r-chip ${kindCls}">${kindLabel}</span>
+          <span class="r-chip ${dirClass(it.direction)}">${escHtml(it.direction || '留意')}</span>
+          <span class="r-tag">${escHtml(it.tag || '')}</span>
+          <span class="r-time">${escHtml(it.time || '')}</span>
+        </div>
+        <div class="radar-title">${escHtml(it.title_zh || it.title_en || '（無標題）')}</div>
+        ${enHtml}${sumHtml}
+        <div class="radar-foot">
+          <span>來源：${escHtml(it.source_name || (it.kind === 'sec' ? 'SEC EDGAR' : 'News Radar'))}</span>
+          ${linkHtml}
+        </div>
+      </article>`;
+    }).join('');
+  }
+  async function fetchRadarFeeds(force = false) {
+    const cacheKey = 'secRadarFeedCacheV1';
+    if (!force) {
+      try {
+        const raw = sessionStorage.getItem(cacheKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Date.now() - parsed.ts < 5 * 60 * 1000 && Array.isArray(parsed.items)) return parsed;
+        }
+      } catch (e) {}
+    }
+    const qs = '?t=' + Date.now();
+    const [rNews, rSec] = await Promise.all([
+      fetch(`${RADAR_BASE}/web_feed_news.json${qs}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })),
+      fetch(`${RADAR_BASE}/web_feed_sec.json${qs}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] }))
+    ]);
+    const merged = [...(rNews.items || []), ...(rSec.items || [])];
+    merged.sort((a, b) => String(b.ts || b.time || '').localeCompare(String(a.ts || a.time || '')));
+    const pack = { ts: Date.now(), items: merged, newsUpd: rNews.updated_at || '', secUpd: rSec.updated_at || '' };
+    try { sessionStorage.setItem(cacheKey, JSON.stringify(pack)); } catch (e) {}
+    return pack;
+  }
+  async function loadStockRadar(force = false) {
+    const btn = document.getElementById('radarRefreshBtn');
+    const tabBtn = document.getElementById('radarTabBtn');
+    if (!tabBtn) return;
+    if (btn && force) { btn.disabled = true; btn.textContent = '⏳ 更新中…'; }
+    try {
+      const pack = await fetchRadarFeeds(force);
+      stockRadarItems = pack.items.filter(x => String(x.ticker || '').toUpperCase() === TICKER);
+      const alertCnt = stockRadarItems.filter(x => x.tier !== 'digest').length;
+      tabBtn.textContent = stockRadarItems.length ? `📡 雷達動態 (${alertCnt || stockRadarItems.length})` : '📡 雷達動態';
+      renderStockRadar();
+    } catch (e) {
+      const metaEl = document.getElementById('stockRadarMeta');
+      if (metaEl) metaEl.textContent = '雷達資料暫時無法連線，請稍後重試。';
+    } finally {
+      if (btn && force) { btn.disabled = false; btn.textContent = '🔄 更新雷達'; }
+    }
+  }
+  loadStockRadar(false);
+</script>
+<script>
+  window.__REPORT_CTX__ = {"ticker": "FFIV", "companyName": "F5, Inc.", "subtitle": "企業網站分流（ADC）與應用程式資安大廠", "reportDate": "2026-12-20（含反方壓測）"};
+</script>
+<script src="../assets/reader-tools.js?v=14"></script>
+</body>
+</html>
