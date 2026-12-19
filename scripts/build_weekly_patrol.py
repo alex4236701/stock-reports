@@ -307,6 +307,15 @@ def render_weekly_patrol() -> Path | None:
     font-size: 0.83rem; font-family: inherit; font-weight: 600;
   }
   .tab.active { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+  .tab.tab-recalc {
+    background: var(--red-bg); border-color: rgba(244,63,94,0.55); color: var(--red);
+    font-weight: 800; box-shadow: 0 0 0 1px rgba(244,63,94,0.22);
+  }
+  .tab.tab-recalc:hover { border-color: var(--red); filter: brightness(1.08); }
+  .tab.tab-recalc.active {
+    background: var(--red); border-color: var(--red); color: #ffffff;
+    box-shadow: 0 0 14px rgba(244,63,94,0.45);
+  }
   .zbtn { padding: 4px 11px; font-size: 0.78rem; }
   .zbtn.active { background: var(--card-2); border-color: var(--border-strong); color: var(--text-bright); }
   .search {
@@ -379,8 +388,8 @@ def render_weekly_patrol() -> Path | None:
 
   <div class="controls">
     <div class="tabs" id="tabs">
-      <button class="tab active" data-filter="hp" id="tabHp">高優先重點 (0)</button>
-      <button class="tab" data-filter="recalc" id="tabRecalc">建議重算 (0)</button>
+      <button class="tab tab-recalc active" data-filter="recalc" id="tabRecalc">🔴 建議重算 (0)</button>
+      <button class="tab" data-filter="hp" id="tabHp">高優先重點 (0)</button>
       <button class="tab" data-filter="notify" id="tabNotify">有通知 (0)</button>
       <button class="tab" data-filter="ok" id="tabOk">沒事 (0)</button>
       <button class="tab" data-filter="all" id="tabAll">全部 (0)</button>
@@ -405,7 +414,7 @@ def render_weekly_patrol() -> Path | None:
 <script>
 const WEEKS = __WEEKS__;
 let weekIdx = 0;
-let currentTab = 'hp';
+let currentTab = 'recalc';
 let currentZone = 'all';
 
 const badgeLabel = {
@@ -455,8 +464,8 @@ function syncWeekHeader() {
   document.getElementById('kpiNotify').textContent = c.notify;
   document.getElementById('kpiOk').textContent = c.ok;
   document.getElementById('kpiTotal').textContent = c.total;
+  document.getElementById('tabRecalc').textContent = '🔴 建議重算 (' + c.recalc + ')';
   document.getElementById('tabHp').textContent = '高優先重點 (' + c.hp + ')';
-  document.getElementById('tabRecalc').textContent = '建議重算 (' + c.recalc + ')';
   document.getElementById('tabNotify').textContent = '有通知 (' + c.notify + ')';
   document.getElementById('tabOk').textContent = '沒事 (' + c.ok + ')';
   document.getElementById('tabAll').textContent = '全部 (' + c.total + ')';
