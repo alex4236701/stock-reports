@@ -83,7 +83,8 @@
   .right-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .sort-select { background: var(--card); border: 1px solid var(--border-strong); color: var(--text); padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; outline: none; }
   .view-toggle { display: inline-flex; background: var(--card); border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; }
-  .v-btn { background: transparent; border: none; color: var(--text-muted); padding: 6px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .v-btn { background: transparent; border: none; color: var(--text-muted); padding: 6px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; transition: color 0.12s, background 0.12s; }
+  .v-btn:hover { color: var(--text-bright); }
   .v-btn.active { background: var(--accent-bg); color: var(--accent); }
   .result-meta { font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
 
@@ -5696,6 +5697,11 @@
         <button class="f-btn rf-kind" onclick="setPRadarKind('sec', this)">📄 SEC 雷達日報</button>
       </div>
       <div class="right-tools">
+        <div class="view-toggle" role="group" aria-label="切換早晚報告">
+          <button class="v-btn rf-slot active" onclick="setPRadarSlot('ALL', this)">早＋晚</button>
+          <button class="v-btn rf-slot" onclick="setPRadarSlot('AM', this)">🌅 早上</button>
+          <button class="v-btn rf-slot" onclick="setPRadarSlot('PM', this)">🌙 晚上</button>
+        </div>
         <select id="portalRadarDateSel" class="sort-select" onchange="onPRadarDateChange()" title="選擇要查看的報告日期">
           <option value="LATEST">📅 最新早晚報告</option>
         </select>
@@ -6117,11 +6123,29 @@
     return out.join('');
   }
   let pRadarDate = 'LATEST';
+  let pRadarSlot = 'ALL';
   function setPRadarKind(k, btn) {
     pRadarKind = k;
     document.querySelectorAll('.rf-kind').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
     renderPortalDailyReports();
+  }
+  function setPRadarSlot(s, btn) {
+    pRadarSlot = s;
+    document.querySelectorAll('.rf-slot').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderPortalDailyReports();
+  }
+  function getPRadarSlot(rp) {
+    const s = String(rp.slot || '');
+    if (s.includes('早')) return 'AM';
+    if (s.includes('晚')) return 'PM';
+    const title = String(rp.title || '');
+    if (title.includes('早盤') || title.includes('早報')) return 'AM';
+    if (title.includes('晚盤') || title.includes('晚報')) return 'PM';
+    const m = String(rp.time || rp.ts || '').match(/(\d{2}):\d{2}/);
+    if (m) return parseInt(m[1], 10) < 14 ? 'AM' : 'PM';
+    return '';
   }
   function onPRadarDateChange() {
     const sel = document.getElementById('portalRadarDateSel');
@@ -6170,6 +6194,7 @@
     });
     const filtered = dateFiltered.filter(rp => {
       if (pRadarKind !== 'ALL' && rp.kind !== pRadarKind) return false;
+      if (pRadarSlot !== 'ALL' && getPRadarSlot(rp) !== pRadarSlot) return false;
       if (kw) {
         const hay = `${rp.title || ''} ${(rp.tickers || []).join(' ')} ${rp.body || ''}`.toLowerCase();
         if (!hay.includes(kw)) return false;
@@ -6179,7 +6204,8 @@
     const scopeLbl = pRadarDate === 'LATEST'
       ? '最新早／晚兩輪，可由右側選單切換歷史日期'
       : (pRadarDate === 'ALL' ? '近 14 天全部' : `${pRadarDate} 當日`);
-    if (cntEl) cntEl.textContent = `顯示 ${filtered.length} / ${dateFiltered.length} 份整理報告（${scopeLbl}）`;
+    const slotLbl = pRadarSlot === 'AM' ? '・僅看早上' : (pRadarSlot === 'PM' ? '・僅看晚上' : '');
+    if (cntEl) cntEl.textContent = `顯示 ${filtered.length} / ${dateFiltered.length} 份整理報告（${scopeLbl}${slotLbl}）`;
     if (!filtered.length) {
       listEl.innerHTML = pDailyReports.length
         ? '<div class="dr-card" style="color:var(--text-muted)">沒有符合篩選條件的早晚整理報告。</div>'
