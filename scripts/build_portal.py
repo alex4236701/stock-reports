@@ -209,23 +209,44 @@ def parse_questions(text: str):
 
 def parse_stress_test(text: str):
     lines = text.split("\n")
+    sep_re = re.compile(r"^[=\-═─━]{5,}$")
+    verify_prefixes = ("驗算聲明：", "驗算宣告：", "驗算註記：", "驗算紀錄：")
+
+    def extract_verify_note(line: str) -> str:
+        s = line.strip()
+        stripped = s.lstrip("（(").rstrip("）)")
+        if stripped.startswith(verify_prefixes):
+            return stripped
+        return ""
+
     idx = 0
-    # 支援開頭以 === 包覆標題的格式（例如 UCTT）或首行即標題（例如 COHR）
-    if len(lines) >= 3 and re.match(r"^={5,}$", lines[0].strip()) and re.match(r"^={5,}$", lines[2].strip()):
-        title = lines[1].strip()
-        idx = 3
+    meta_lines = []
+    # 支援開頭以 === / ═══ 包覆單行標題（例如 KEYS、UCTT）或多行標題+執行資訊（例如 FORM），或首行即標題（例如 COHR、CSCO）
+    if lines and sep_re.match(lines[0].strip()):
+        end_idx = None
+        for k in range(1, min(len(lines), 12)):
+            if sep_re.match(lines[k].strip()):
+                end_idx = k
+                break
+        if end_idx is not None:
+            header_block = [l.strip() for l in lines[1:end_idx] if l.strip()]
+            title = header_block[0] if header_block else "反方壓力測試"
+            meta_lines.extend(header_block[1:])
+            idx = end_idx + 1
+        else:
+            title = lines[1].strip() if len(lines) > 1 else "反方壓力測試"
+            idx = 2
     else:
         title = lines[0].strip() if lines else "反方壓力測試"
         idx = 1
 
-    meta_lines = []
     verify_note = ""
     while idx < len(lines):
         s = lines[idx].strip()
         if not s:
             idx += 1
             continue
-        if re.match(r"^[=\-]{5,}$", s):
+        if sep_re.match(s) or s.strip("【】") == "開頭總評":
             break
         meta_lines.append(s)
         idx += 1
@@ -235,13 +256,21 @@ def parse_stress_test(text: str):
     i = idx
     while i < len(lines):
         s = lines[i].strip()
-        if s.startswith(("驗算聲明：", "驗算宣告：")):
-            verify_note = s
+        vn = extract_verify_note(s)
+        if vn:
+            verify_note = vn
             i += 1
             continue
-        if re.match(r"^[=\-]{5,}$", s):
-            # 檢查是否為 === 標題 === 或 --- 標題 --- 區段標題
-            if i + 2 < len(lines) and re.match(r"^[=\-]{5,}$", lines[i + 2].strip()) and lines[i + 1].strip():
+        # 支援獨立無底線的 【開頭總評】 標題行（例如 FORM）
+        if s.strip("【】") == "開頭總評" and not (i + 1 < len(lines) and sep_re.match(lines[i + 1].strip())):
+            if current["heading"] or any(l.strip() for l in current["lines"]):
+                sections.append(current)
+            current = {"heading": "開頭總評", "type": "summary", "lines": []}
+            i += 1
+            continue
+        if sep_re.match(s):
+            # 檢查是否為 === 標題 === / --- 標題 --- / ═══ 標題 ═══ / ─── 標題 ─── 區段標題
+            if i + 2 < len(lines) and sep_re.match(lines[i + 2].strip()) and lines[i + 1].strip():
                 heading = lines[i + 1].strip()
                 clean_heading = heading.strip("【】")
                 if (
@@ -250,36 +279,38 @@ def parse_stress_test(text: str):
                     or "Gemini 壓測審稿回饋" in clean_heading
                 ):
                     for rem in lines[i + 3:]:
-                        if rem.strip().startswith(("驗算聲明：", "驗算宣告：")):
-                            verify_note = rem.strip()
+                        rem_vn = extract_verify_note(rem)
+                        if rem_vn:
+                            verify_note = rem_vn
                     break
-                if clean_heading in ("驗算聲明", "驗算宣告"):
+                if clean_heading in ("驗算聲明", "驗算宣告", "驗算註記", "驗算紀錄"):
                     i += 3
                     while i < len(lines) and not lines[i].strip():
                         i += 1
-                    if i < len(lines) and not re.match(r"^[=\-]{5,}$", lines[i].strip()):
+                    if i < len(lines) and not sep_re.match(lines[i].strip()):
                         verify_note = "驗算聲明：" + lines[i].strip()
                         i += 1
                     continue
                 if current["heading"] or any(l.strip() for l in current["lines"]):
                     sections.append(current)
                 sec_type = "summary" if "開頭總評" in heading else "normal"
-                current = {"heading": heading, "type": sec_type, "lines": []}
+                current = {"heading": clean_heading if sec_type == "summary" else heading, "type": sec_type, "lines": []}
                 i += 3
                 continue
-            # 檢查是否為 --- 後緊接 【附錄：給 Claude...】 或 【Gemini 壓測審稿回饋...】 或 【驗算聲明】（無下底線）
+            # 檢查是否為分隔線後緊接 【附錄：給 Claude...】 或 【Gemini 壓測審稿回饋...】 或 【驗算聲明】（無下底線）
             if i + 1 < len(lines):
                 nxt = lines[i + 1].strip()
                 if "附錄：給 Claude" in nxt or "Gemini 壓測審稿回饋" in nxt:
                     for rem in lines[i + 2:]:
-                        if rem.strip().startswith(("驗算聲明：", "驗算宣告：")):
-                            verify_note = rem.strip()
+                        rem_vn = extract_verify_note(rem)
+                        if rem_vn:
+                            verify_note = rem_vn
                     break
-                if nxt in ("【驗算聲明】", "【驗算宣告】"):
+                if nxt in ("【驗算聲明】", "【驗算宣告】", "【驗算註記】", "【驗算紀錄】"):
                     i += 2
                     while i < len(lines) and not lines[i].strip():
                         i += 1
-                    if i < len(lines) and not re.match(r"^[=\-]{5,}$", lines[i].strip()):
+                    if i < len(lines) and not sep_re.match(lines[i].strip()):
                         verify_note = "驗算聲明：" + lines[i].strip()
                         i += 1
                     continue
@@ -287,8 +318,9 @@ def parse_stress_test(text: str):
             continue
         if "附錄：給 Claude" in s or "Gemini 壓測審稿回饋" in s:
             for rem in lines[i + 1:]:
-                if rem.strip().startswith(("驗算聲明：", "驗算宣告：")):
-                    verify_note = rem.strip()
+                rem_vn = extract_verify_note(rem)
+                if rem_vn:
+                    verify_note = rem_vn
             break
         current["lines"].append(lines[i])
         i += 1
