@@ -454,13 +454,17 @@
     try {
       const fullText = getContainerPlainText(container);
       const exactQuote = sel.toString();
-      // Compute approximate char offset from start of container
+      // Compute exact char offsets from start of container
       const preRange = document.createRange();
       preRange.selectNodeContents(container);
       preRange.setEnd(range.startContainer, range.startOffset);
       const startIdx = preRange.toString().length;
+      const postRange = document.createRange();
+      postRange.selectNodeContents(container);
+      postRange.setEnd(range.endContainer, range.endOffset);
+      const endIdx = postRange.toString().length;
       prefix = fullText.slice(Math.max(0, startIdx - 24), startIdx);
-      suffix = fullText.slice(startIdx + exactQuote.length, startIdx + exactQuote.length + 24);
+      suffix = fullText.slice(endIdx, endIdx + 24);
     } catch {}
 
     pendingSel = {
@@ -644,6 +648,59 @@
     return fullText.indexOf(q);
   }
 
+  function stripWsWithMap(str) {
+    let compact = '';
+    const map = [];
+    for (let i = 0; i < str.length; i++) {
+      if (!/\s/.test(str[i])) {
+        compact += str[i];
+        map.push(i);
+      }
+    }
+    return { compact, map };
+  }
+
+  function findQuoteRange(fullText, note) {
+    const q = note.quote;
+    if (!q) return null;
+
+    // 1. Fast path: exact substring match
+    const exactStart = findQuoteOffset(fullText, note);
+    if (exactStart !== -1) {
+      return { start: exactStart, end: exactStart + q.length };
+    }
+
+    // 2. Fallback: whitespace-insensitive match (handles cross-paragraph / nested-list selections)
+    const cq = q.replace(/\s+/g, '');
+    if (!cq) return null;
+    const { compact, map } = stripWsWithMap(fullText);
+    const cp = (note.prefix || '').replace(/\s+/g, '');
+    const cs = (note.suffix || '').replace(/\s+/g, '');
+
+    let cStart = -1;
+    if (cp || cs) {
+      const idx = compact.indexOf(cp + cq + cs);
+      if (idx !== -1) cStart = idx + cp.length;
+    }
+    if (cStart === -1 && cp) {
+      const idx = compact.indexOf(cp + cq);
+      if (idx !== -1) cStart = idx + cp.length;
+    }
+    if (cStart === -1 && cs) {
+      const idx = compact.indexOf(cq + cs);
+      if (idx !== -1) cStart = idx;
+    }
+    if (cStart === -1) {
+      cStart = compact.indexOf(cq);
+    }
+    if (cStart === -1) return null;
+
+    return {
+      start: map[cStart],
+      end: map[cStart + cq.length - 1] + 1
+    };
+  }
+
   function applyHighlightInContainer(container, note) {
     if (!container) return false;
     const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
@@ -662,9 +719,10 @@
       fullText += n.nodeValue;
     }
 
-    const startOffset = findQuoteOffset(fullText, note);
-    if (startOffset === -1) return false;
-    const endOffset = startOffset + note.quote.length;
+    const matchRange = findQuoteRange(fullText, note);
+    if (!matchRange) return false;
+    const startOffset = matchRange.start;
+    const endOffset = matchRange.end;
 
     // Collect intersecting slices and wrap from end to start so offsets remain valid
     const targets = [];
