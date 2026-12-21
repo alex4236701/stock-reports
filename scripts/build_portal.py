@@ -348,6 +348,117 @@ def format_rich_html(text: str) -> str:
             return f"<strong class='leadin'>{highlight_numbers(left)}：</strong>{highlight_numbers(right)}"
     return highlight_numbers(esc)
 
+def render_markdown_table(table_lines: list[str]) -> str:
+    """Render standard Markdown pipe table (| a | b |) into responsive financial table."""
+    def split_row(line: str) -> list[str]:
+        s = line.strip()
+        if s.startswith("|"):
+            s = s[1:]
+        if s.endswith("|"):
+            s = s[:-1]
+        return [c.strip() for c in s.split("|")]
+
+    if len(table_lines) < 2:
+        return ""
+    headers = split_row(table_lines[0])
+    # Detect optional separator row (|---|---|)
+    start_row = 1
+    aligns = [""] * len(headers)
+    sep_cells = split_row(table_lines[1])
+    if all(re.match(r"^:?-{2,}:?$", c.replace(" ", "")) for c in sep_cells if c):
+        start_row = 2
+        for idx, c in enumerate(sep_cells[:len(headers)]):
+            c_clean = c.replace(" ", "")
+            if c_clean.startswith(":") and c_clean.endswith(":"):
+                aligns[idx] = "center"
+            elif c_clean.endswith(":"):
+                aligns[idx] = "right"
+            else:
+                aligns[idx] = "left"
+
+    th_html = "".join(
+        f'<th{f" class=\"col-{aligns[i]}\"" if aligns[i] else ""}>{format_rich_html(h)}</th>'
+        for i, h in enumerate(headers)
+    )
+    body_rows = []
+    for raw_r in table_lines[start_row:]:
+        cells = split_row(raw_r)
+        if not any(cells):
+            continue
+        tds = []
+        for i in range(len(headers)):
+            val = cells[i] if i < len(cells) else ""
+            cls = f' class="col-{aligns[i]}"' if aligns[i] else ""
+            tds.append(f"<td{cls}>{format_rich_html(val)}</td>")
+        body_rows.append(f"<tr>{''.join(tds)}</tr>")
+
+    return f"""
+    <div class="fin-table-wrap">
+      <table class="fin-table">
+        <thead><tr>{th_html}</tr></thead>
+        <tbody>{''.join(body_rows)}</tbody>
+      </table>
+    </div>
+    """
+
+def render_stage_table_card(sec_id: str, tbl: dict) -> str:
+    """Render an overview-JSON-driven structured quick-reference table inside a stage tab."""
+    if not tbl or not tbl.get("headers") or not tbl.get("rows"):
+        return ""
+    label = tbl.get("label") or "KEY METRICS TABLE｜本階段關鍵對照表"
+    title = tbl.get("title") or "關鍵數字速覽表"
+    note = tbl.get("note") or ""
+    headers = tbl["headers"]
+    aligns = tbl.get("aligns") or [""] * len(headers)
+
+    th_html = "".join(
+        f'<th{f" class=\"col-{aligns[i]}\"" if i < len(aligns) and aligns[i] else ""}>{html.escape(str(h))}</th>'
+        for i, h in enumerate(headers)
+    )
+    body_rows = []
+    for row in tbl["rows"]:
+        # row can be list of strings/dicts or {"cells": [...], "highlight": True}
+        is_hl = False
+        if isinstance(row, dict):
+            cells = row.get("cells", [])
+            is_hl = bool(row.get("highlight"))
+        else:
+            cells = row
+        tds = []
+        for i, cell in enumerate(cells):
+            cls_list = []
+            if i < len(aligns) and aligns[i]:
+                cls_list.append(f"col-{aligns[i]}")
+            if i == 0:
+                cls_list.append("col-key")
+            if isinstance(cell, dict):
+                txt = str(cell.get("text", ""))
+                tone = cell.get("tone", "")
+                if tone:
+                    cls_list.append(f"cell-{tone}")
+                cell_html = format_rich_html(txt)
+            else:
+                cell_html = format_rich_html(str(cell))
+            cls_attr = f' class="{" ".join(cls_list)}"' if cls_list else ""
+            tds.append(f"<td{cls_attr}>{cell_html}</td>")
+        tr_cls = ' class="row-hl"' if is_hl else ""
+        body_rows.append(f"<tr{tr_cls}>{''.join(tds)}</tr>")
+
+    note_html = f'<div class="fin-table-note">{format_rich_html(note)}</div>' if note else ""
+    return f"""
+    <article id="{sec_id}" class="panel-card table-panel">
+      <div class="section-label accent">{html.escape(label)}</div>
+      <h2 class="table-panel-title">{html.escape(title)}</h2>
+      <div class="fin-table-wrap">
+        <table class="fin-table">
+          <thead><tr>{th_html}</tr></thead>
+          <tbody>{''.join(body_rows)}</tbody>
+        </table>
+      </div>
+      {note_html}
+    </article>
+    """
+
 def render_lines_html(lines: list[str], mark_lead_para: bool = False) -> str:
     out = []
     in_ul = False
@@ -363,10 +474,24 @@ def render_lines_html(lines: list[str], mark_lead_para: bool = False) -> str:
             out.append("</ul>")
             in_ul = False
 
-    for raw in lines:
+    i = 0
+    n = len(lines)
+    while i < n:
+        raw = lines[i]
         s = raw.strip()
         if not s:
+            i += 1
             continue
+        # Detect Markdown pipe table block (at least 2 consecutive lines starting with |)
+        if s.startswith("|") and s.endswith("|") and i + 1 < n and lines[i + 1].strip().startswith("|"):
+            close_lists()
+            tbl_lines = []
+            while i < n and lines[i].strip().startswith("|") and lines[i].strip().endswith("|"):
+                tbl_lines.append(lines[i].strip())
+                i += 1
+            out.append(render_markdown_table(tbl_lines))
+            continue
+        i += 1
         if s.startswith("・"):
             content = s[1:].strip()
             if content.startswith(("這代表：", "這一題的結論：", "這對你代表：", "重點：")):
@@ -714,7 +839,7 @@ def build_stress_overview_card(st_ov: dict, ticker: str = "") -> str:
     </section>
     """
 
-def build_stage_tab(key: str, st: dict, filename: str) -> str:
+def build_stage_tab(key: str, st: dict, filename: str, stage_table: dict | None = None) -> str:
     meta_html = ""
     if st["meta"]:
         meta_items = "".join(f"<li>{html.escape(m)}</li>" for m in st["meta"])
@@ -726,6 +851,18 @@ def build_stage_tab(key: str, st: dict, filename: str) -> str:
         """
     toc_links = []
     sec_blocks = []
+    table_inserted = False
+
+    def maybe_insert_table():
+        nonlocal table_inserted
+        if stage_table and not table_inserted:
+            tbl_id = f"{key}-quick-table"
+            tbl_title = stage_table.get("toc_title") or stage_table.get("title") or "關鍵對照表"
+            short_t = tbl_title if len(tbl_title) <= 20 else tbl_title[:20] + "…"
+            toc_links.append(f'<a class="toc-link" href="#{tbl_id}" data-target="{tbl_id}">📊 {html.escape(short_t)}</a>')
+            sec_blocks.append(render_stage_table_card(tbl_id, stage_table))
+            table_inserted = True
+
     for i, sec in enumerate(st["sections"]):
         sec_id = f"{key}-sec-{i}"
         heading = sec["heading"]
@@ -740,6 +877,7 @@ def build_stage_tab(key: str, st: dict, filename: str) -> str:
               {body}
             </article>
             """)
+            maybe_insert_table()
         elif sec["type"] == "updates":
             body = render_lines_html(sec["lines"])
             sec_blocks.append(f"""
@@ -765,6 +903,7 @@ def build_stage_tab(key: str, st: dict, filename: str) -> str:
               {body}
             </article>
             """)
+    maybe_insert_table()
     return f"""
     <div class="stage-layout">
       <aside class="toc-sidebar">
@@ -1040,10 +1179,11 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
 
     tab_btns = ['<button class="tab-btn active" data-tab="ov" onclick="switchTab(\'ov\')">總覽儀表板</button>']
     tab_panels = [f'<div id="panel-ov" class="tab-panel active">{overview_html}</div>']
+    stage_tables = ov.get("stage_tables") or {}
     for k, label in [("s1", "第 1 階段｜基本面"), ("s2", "第 2 階段｜對手比較"), ("s3", "第 3 階段｜最新財報"), ("s4", "第 4 階段｜合理價")]:
         if k in stages:
             tab_btns.append(f'<button class="tab-btn" data-tab="{k}" onclick="switchTab(\'{k}\')">{label}</button>')
-            tab_panels.append(f'<div id="panel-{k}" class="tab-panel">{build_stage_tab(k, stages[k], files[k].name)}</div>')
+            tab_panels.append(f'<div id="panel-{k}" class="tab-panel">{build_stage_tab(k, stages[k], files[k].name, stage_tables.get(k))}</div>')
     tab_btns.append(f'<button class="tab-btn" data-tab="track" onclick="switchTab(\'track\')">追蹤清單 ({total_track})</button>')
     tab_panels.append(f'<div id="panel-track" class="tab-panel">{track_html}</div>')
     tab_btns.append(f'<button class="tab-btn" data-tab="qa" onclick="switchTab(\'qa\')">待查疑問 ({total_qa})</button>')
@@ -1455,6 +1595,25 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   .comp-card {{ background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }}
   .comp-head {{ font-weight: 700; color: var(--text-bright); font-size: 0.91rem; margin-bottom: 6px; }}
   .comp-body {{ font-size: 0.875rem; color: var(--text); line-height: 1.65; }}
+
+  .table-panel {{ border-color: rgba(56, 189, 248, 0.28); }}
+  .table-panel-title {{ margin: 0 0 12px 0; font-size: 1.12rem; color: var(--text-bright); }}
+  .fin-table-wrap {{ width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); margin: 4px 0 8px 0; }}
+  .fin-table {{ width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.55; min-width: 520px; }}
+  .fin-table thead th {{ background: rgba(56, 189, 248, 0.08); color: var(--text-bright); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.3px; text-align: left; padding: 10px 13px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }}
+  [data-theme="light"] .fin-table thead th {{ background: rgba(2, 132, 199, 0.08); }}
+  .fin-table tbody td {{ padding: 10px 13px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: top; }}
+  .fin-table tbody tr:last-child td {{ border-bottom: none; }}
+  .fin-table tbody tr:hover td {{ background: rgba(148, 163, 184, 0.06); }}
+  .fin-table tbody tr.row-hl td {{ background: var(--accent-bg); }}
+  .fin-table td.col-key {{ font-weight: 700; color: var(--text-bright); white-space: nowrap; }}
+  .fin-table th.col-right, .fin-table td.col-right {{ text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }}
+  .fin-table th.col-center, .fin-table td.col-center {{ text-align: center; font-variant-numeric: tabular-nums; }}
+  .fin-table td.cell-green {{ color: var(--green); font-weight: 700; }}
+  .fin-table td.cell-red {{ color: var(--red); font-weight: 700; }}
+  .fin-table td.cell-amber {{ color: var(--amber); font-weight: 700; }}
+  .fin-table td.cell-blue {{ color: var(--accent); font-weight: 700; }}
+  .fin-table-note {{ font-size: 0.81rem; color: var(--text-muted); margin-top: 8px; line-height: 1.6; }}
 
   .single-col {{ max-width: 920px; margin: 0 auto; }}
   .track-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }}
