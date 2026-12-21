@@ -1804,6 +1804,208 @@
     });
   }
 
+  /* ---------- Mobile & Tablet Floating Dot Rail + Quick TOC Sheet ---------- */
+  function initMobileTocRail() {
+    const rail = document.createElement('button');
+    rail.type = 'button';
+    rail.className = 'rt-dot-rail hidden';
+    rail.setAttribute('aria-label', '開啟章節快速跳轉目錄');
+    rail.setAttribute('title', '章節快速跳轉');
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'rt-toc-backdrop';
+
+    const sheet = document.createElement('div');
+    sheet.className = 'rt-toc-sheet';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-label', '章節快速跳轉');
+    sheet.innerHTML = `
+      <div class="rt-toc-head">
+        <span class="rt-toc-title" id="rtTocTitle">本章目錄</span>
+        <div class="rt-toc-actions">
+          <button type="button" class="rt-toc-top-btn" id="rtTocTopBtn">↑ 頂部</button>
+          <button type="button" class="rt-toc-close-btn" id="rtTocCloseBtn" aria-label="關閉">✕</button>
+        </div>
+      </div>
+      <div class="rt-toc-list" id="rtTocList"></div>
+    `;
+
+    document.body.appendChild(rail);
+    document.body.appendChild(backdrop);
+    document.body.appendChild(sheet);
+
+    const tocTitleEl = sheet.querySelector('#rtTocTitle');
+    const tocListEl = sheet.querySelector('#rtTocList');
+    const tocTopBtn = sheet.querySelector('#rtTocTopBtn');
+    const tocCloseBtn = sheet.querySelector('#rtTocCloseBtn');
+
+    let currentItems = []; // [{ id, label }]
+    let activeTargetId = null;
+    let scrollTicking = false;
+
+    function getActivePanel() {
+      return document.querySelector('.tab-panel.active');
+    }
+
+    function openSheet() {
+      if (!currentItems.length) return;
+      backdrop.classList.add('open');
+      sheet.classList.add('open');
+      const activeBtn = tocListEl.querySelector('.rt-toc-item.active');
+      if (activeBtn) {
+        activeBtn.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function closeSheet() {
+      backdrop.classList.remove('open');
+      sheet.classList.remove('open');
+    }
+
+    function scrollToSection(id) {
+      const target = document.getElementById(id);
+      if (!target) return;
+      const topbar = document.querySelector('.topbar');
+      const offset = (topbar ? topbar.getBoundingClientRect().height : 96) + 14;
+      const y = target.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      setActiveId(id);
+    }
+
+    function setActiveId(id) {
+      if (!id || id === activeTargetId) return;
+      activeTargetId = id;
+      rail.querySelectorAll('.rt-dot-item').forEach(dot => {
+        dot.classList.toggle('active', dot.dataset.target === id);
+      });
+      tocListEl.querySelectorAll('.rt-toc-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.target === id);
+      });
+    }
+
+    function computeActiveFromScroll() {
+      if (!currentItems.length) return;
+      const panel = getActivePanel();
+      if (!panel) return;
+      const topbar = document.querySelector('.topbar');
+      const threshold = (topbar ? topbar.getBoundingClientRect().height : 96) + 40;
+      let chosen = currentItems[0].id;
+      for (const item of currentItems) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= threshold) {
+          chosen = item.id;
+        } else {
+          break;
+        }
+      }
+      // If scrolled near the very bottom, highlight the last section
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+        chosen = currentItems[currentItems.length - 1].id;
+      }
+      setActiveId(chosen);
+    }
+
+    function rebuildRail() {
+      closeSheet();
+      const panel = getActivePanel();
+      const links = panel ? Array.from(panel.querySelectorAll('.toc-nav .toc-link')) : [];
+      if (!links.length) {
+        currentItems = [];
+        activeTargetId = null;
+        rail.classList.add('hidden');
+        rail.innerHTML = '';
+        tocListEl.innerHTML = '';
+        return;
+      }
+
+      const titleEl = panel.querySelector('.toc-title');
+      tocTitleEl.textContent = (titleEl && titleEl.textContent.trim()) || '本章目錄';
+
+      currentItems = links.map(a => ({
+        id: a.dataset.target || (a.getAttribute('href') || '').replace(/^#/, ''),
+        label: (a.textContent || '').trim()
+      })).filter(x => x.id);
+
+      const activeLink = links.find(a => a.classList.contains('active'));
+      const initialId = (activeLink && activeLink.dataset.target) || (currentItems[0] && currentItems[0].id);
+
+      rail.innerHTML =
+        '<span class="rt-dot-menu-ico" aria-hidden="true"><span></span><span></span><span></span></span>' +
+        currentItems.map(item =>
+          `<span class="rt-dot-item${item.id === initialId ? ' active' : ''}" data-target="${escapeHtml(item.id)}"></span>`
+        ).join('');
+
+      tocListEl.innerHTML = currentItems.map(item =>
+        `<button type="button" class="rt-toc-item${item.id === initialId ? ' active' : ''}" data-target="${escapeHtml(item.id)}">
+          <span class="rt-toc-item-dot" aria-hidden="true"></span>
+          <span class="rt-toc-item-label">${escapeHtml(item.label)}</span>
+        </button>`
+      ).join('');
+
+      activeTargetId = initialId;
+      rail.classList.remove('hidden');
+      computeActiveFromScroll();
+    }
+
+    rail.addEventListener('click', () => {
+      if (sheet.classList.contains('open')) closeSheet();
+      else openSheet();
+    });
+    backdrop.addEventListener('click', closeSheet);
+    tocCloseBtn.addEventListener('click', closeSheet);
+    tocTopBtn.addEventListener('click', () => {
+      closeSheet();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (currentItems.length) setActiveId(currentItems[0].id);
+    });
+    tocListEl.addEventListener('click', e => {
+      const btn = e.target.closest('.rt-toc-item');
+      if (!btn) return;
+      const targetId = btn.dataset.target;
+      closeSheet();
+      scrollToSection(targetId);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && sheet.classList.contains('open')) closeSheet();
+    });
+
+    // Keep dots synced on scroll
+    window.addEventListener('scroll', () => {
+      if (!currentItems.length || scrollTicking) return;
+      scrollTicking = true;
+      requestAnimationFrame(() => {
+        scrollTicking = false;
+        computeActiveFromScroll();
+      });
+    }, { passive: true });
+
+    // Observe tab switches (.tab-panel class changes)
+    const panelObserver = new MutationObserver(() => rebuildRail());
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      panelObserver.observe(p, { attributes: true, attributeFilter: ['class'] });
+    });
+
+    // Also sync if desktop TOC active class updates
+    const linkObserver = new MutationObserver(mutations => {
+      for (const m of mutations) {
+        const el = m.target;
+        if (el.classList && el.classList.contains('active') && el.dataset.target) {
+          const panel = getActivePanel();
+          if (panel && panel.contains(el)) {
+            setActiveId(el.dataset.target);
+          }
+        }
+      }
+    });
+    document.querySelectorAll('.toc-nav .toc-link').forEach(l => {
+      linkObserver.observe(l, { attributes: true, attributeFilter: ['class'] });
+    });
+
+    rebuildRail();
+  }
+
   /* ---------- Init ---------- */
   window.__RT__ = {
     openNotes: () => openDrawer('notes'),
@@ -1816,6 +2018,7 @@
     injectUI();
     loadNotesLocal();
     bindEvents();
+    initMobileTocRail();
     updateNotesBadge();
     updateSyncStatusUI();
     renderAllHighlights();
