@@ -348,6 +348,13 @@ def format_rich_html(text: str) -> str:
             return f"<strong class='leadin'>{highlight_numbers(left)}：</strong>{highlight_numbers(right)}"
     return highlight_numbers(esc)
 
+def format_table_cell_html(text: str) -> str:
+    """Clean table cell formatting: escape HTML without blue .num pill overload."""
+    s = html.escape(str(text))
+    s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+    s = s.replace("\n", "<br>")
+    return s
+
 def render_markdown_table(table_lines: list[str]) -> str:
     """Render standard Markdown pipe table (| a | b |) into responsive financial table."""
     def split_row(line: str) -> list[str]:
@@ -377,7 +384,7 @@ def render_markdown_table(table_lines: list[str]) -> str:
                 aligns[idx] = "left"
 
     th_html = "".join(
-        f'<th{f" class=\"col-{aligns[i]}\"" if aligns[i] else ""}>{format_rich_html(h)}</th>'
+        f'<th{f" class=\"col-{aligns[i]}\"" if aligns[i] else ""}>{format_table_cell_html(h)}</th>'
         for i, h in enumerate(headers)
     )
     body_rows = []
@@ -389,7 +396,7 @@ def render_markdown_table(table_lines: list[str]) -> str:
         for i in range(len(headers)):
             val = cells[i] if i < len(cells) else ""
             cls = f' class="col-{aligns[i]}"' if aligns[i] else ""
-            tds.append(f"<td{cls}>{format_rich_html(val)}</td>")
+            tds.append(f"<td{cls}>{format_table_cell_html(val)}</td>")
         body_rows.append(f"<tr>{''.join(tds)}</tr>")
 
     return f"""
@@ -410,6 +417,15 @@ def render_stage_table_card(sec_id: str, tbl: dict) -> str:
     note = tbl.get("note") or ""
     headers = tbl["headers"]
     aligns = tbl.get("aligns") or [""] * len(headers)
+    col_widths = tbl.get("widths") or []
+
+    colgroup_html = ""
+    if col_widths:
+        cols = "".join(
+            f'<col style="width:{html.escape(str(w))}">' if w else "<col>"
+            for w in col_widths[:len(headers)]
+        )
+        colgroup_html = f"<colgroup>{cols}</colgroup>"
 
     th_html = "".join(
         f'<th{f" class=\"col-{aligns[i]}\"" if i < len(aligns) and aligns[i] else ""}>{html.escape(str(h))}</th>'
@@ -436,21 +452,22 @@ def render_stage_table_card(sec_id: str, tbl: dict) -> str:
                 tone = cell.get("tone", "")
                 if tone:
                     cls_list.append(f"cell-{tone}")
-                cell_html = format_rich_html(txt)
+                cell_html = format_table_cell_html(txt)
             else:
-                cell_html = format_rich_html(str(cell))
+                cell_html = format_table_cell_html(str(cell))
             cls_attr = f' class="{" ".join(cls_list)}"' if cls_list else ""
             tds.append(f"<td{cls_attr}>{cell_html}</td>")
         tr_cls = ' class="row-hl"' if is_hl else ""
         body_rows.append(f"<tr{tr_cls}>{''.join(tds)}</tr>")
 
-    note_html = f'<div class="fin-table-note">{format_rich_html(note)}</div>' if note else ""
+    note_html = f'<div class="fin-table-note">{format_table_cell_html(note)}</div>' if note else ""
     return f"""
     <article id="{sec_id}" class="panel-card table-panel">
       <div class="section-label accent">{html.escape(label)}</div>
       <h2 class="table-panel-title">{html.escape(title)}</h2>
       <div class="fin-table-wrap">
         <table class="fin-table">
+          {colgroup_html}
           <thead><tr>{th_html}</tr></thead>
           <tbody>{''.join(body_rows)}</tbody>
         </table>
@@ -1599,21 +1616,23 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   .table-panel {{ border-color: rgba(56, 189, 248, 0.28); }}
   .table-panel-title {{ margin: 0 0 12px 0; font-size: 1.12rem; color: var(--text-bright); }}
   .fin-table-wrap {{ width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); margin: 4px 0 8px 0; }}
-  .fin-table {{ width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.55; min-width: 520px; }}
-  .fin-table thead th {{ background: rgba(56, 189, 248, 0.08); color: var(--text-bright); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.3px; text-align: left; padding: 10px 13px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }}
+  .fin-table {{ width: 100%; border-collapse: collapse; font-size: 0.89rem; line-height: 1.55; font-variant-numeric: tabular-nums; }}
+  .fin-table thead th {{ background: rgba(56, 189, 248, 0.08); color: var(--text-bright); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.3px; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }}
   [data-theme="light"] .fin-table thead th {{ background: rgba(2, 132, 199, 0.08); }}
-  .fin-table tbody td {{ padding: 10px 13px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: top; }}
+  .fin-table tbody td {{ padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: top; word-break: break-word; }}
   .fin-table tbody tr:last-child td {{ border-bottom: none; }}
   .fin-table tbody tr:hover td {{ background: rgba(148, 163, 184, 0.06); }}
-  .fin-table tbody tr.row-hl td {{ background: var(--accent-bg); }}
-  .fin-table td.col-key {{ font-weight: 700; color: var(--text-bright); white-space: nowrap; }}
-  .fin-table th.col-right, .fin-table td.col-right {{ text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }}
-  .fin-table th.col-center, .fin-table td.col-center {{ text-align: center; font-variant-numeric: tabular-nums; }}
+  .fin-table tbody tr.row-hl td {{ background: rgba(56, 189, 248, 0.07); }}
+  [data-theme="light"] .fin-table tbody tr.row-hl td {{ background: rgba(2, 132, 199, 0.06); }}
+  .fin-table td.col-key {{ font-weight: 700; color: var(--text-bright); }}
+  .fin-table th.col-right, .fin-table td.col-right {{ text-align: right; white-space: nowrap; }}
+  .fin-table th.col-center, .fin-table td.col-center {{ text-align: center; }}
   .fin-table td.cell-green {{ color: var(--green); font-weight: 700; }}
   .fin-table td.cell-red {{ color: var(--red); font-weight: 700; }}
   .fin-table td.cell-amber {{ color: var(--amber); font-weight: 700; }}
   .fin-table td.cell-blue {{ color: var(--accent); font-weight: 700; }}
   .fin-table-note {{ font-size: 0.81rem; color: var(--text-muted); margin-top: 8px; line-height: 1.6; }}
+  @media (max-width: 640px) {{ .fin-table {{ min-width: 520px; font-size: 0.84rem; }} }}
 
   .single-col {{ max-width: 920px; margin: 0 auto; }}
   .track-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }}
