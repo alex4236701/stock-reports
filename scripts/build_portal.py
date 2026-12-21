@@ -13,6 +13,7 @@ REGISTRY_PATH = REPO_ROOT / "data" / "registry.json"
 STOCKS_OUT_DIR = REPO_ROOT / "stocks"
 LIVE_QUOTE_API = "https://stock-quotes.yomin701.workers.dev/"
 RADAR_FEED_BASE = "https://raw.githubusercontent.com/alex4236701/sec-radar/main"
+US_DIGEST_API = ""  # 部署 Google Apps Script (scripts/gas_us_digest.gs) 後填入 /exec 網址即可即時同步
 
 def is_tw_ticker(ticker: str) -> bool:
     return bool(re.fullmatch(r"\d{4,6}[A-Za-z]?", (ticker or "").strip()))
@@ -2862,12 +2863,21 @@ def render_portal_index(registry: list[dict]):
   .dr-meta {{ font-size: 12.5px; color: var(--text-muted); }}
   .dr-tickers {{ display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }}
   .dr-body {{ font-size: 14.5px; line-height: 1.75; color: var(--text); }}
+  .dr-body h1 {{ color: var(--text-bright); margin: 14px 0 8px 0; font-size: 18px; font-weight: 800; }}
   .dr-body h2, .dr-body h3 {{ color: var(--text-bright); margin: 16px 0 8px 0; font-size: 16px; border-bottom: 1px solid var(--border); padding-bottom: 5px; }}
+  .dr-body hr {{ border: none; border-top: 1px solid var(--border); margin: 16px 0; }}
   .dr-body p {{ margin: 0 0 10px 0; }}
   .dr-body ul {{ margin: 0 0 12px 0; padding-left: 20px; }}
   .dr-body li {{ margin-bottom: 6px; }}
   .dr-body a {{ color: var(--accent); text-decoration: none; font-weight: 600; }}
   .dr-body a:hover {{ text-decoration: underline; }}
+  .dr-head-right {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
+  .r-chip.slot-am {{ background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }}
+  .r-chip.slot-pm {{ background: rgba(99,102,241,0.16); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.35); }}
+  [data-theme="light"] .r-chip.slot-am {{ color: #b45309; background: #fef3c7; border-color: #f59e0b; }}
+  [data-theme="light"] .r-chip.slot-pm {{ color: #4338ca; background: #e0e7ff; border-color: #6366f1; }}
+  .dr-doc-link {{ font-size: 12px; font-weight: 700; color: var(--text-muted); text-decoration: none; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--card-2); transition: all 0.12s; }}
+  .dr-doc-link:hover {{ color: var(--accent); border-color: var(--accent); }}
 
   .sc-tech-pill {{ font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-2); color: var(--text-muted); white-space: nowrap; }}
   .sc-tech-pill.sig-BUY {{ background: var(--green-bg); color: var(--green); border-color: rgba(16,185,129,0.35); }}
@@ -2953,6 +2963,7 @@ def render_portal_index(registry: list[dict]):
     <button class="portal-tab active" id="ptab-stocks" onclick="switchPortalTab('stocks')">📊 個股研究總覽 <span class="pt-badge">{total_stocks}</span></button>
     <button class="portal-tab" id="ptab-signals" onclick="switchPortalTab('signals')">📈 K線技術訊號 <span class="pt-badge" id="portalSigBadge">…</span></button>
     <button class="portal-tab" id="ptab-radar" onclick="switchPortalTab('radar')">📋 早晚雷達整理報告 <span class="pt-badge" id="portalRadarBadge">…</span></button>
+    <button class="portal-tab" id="ptab-digest" onclick="switchPortalTab('digest')">🌍 早晚美股摘要 <span class="pt-badge" id="portalDigestBadge">…</span></button>
     <a class="portal-tab" href="weekly-patrol.html" style="text-decoration:none">🗓️ 每週巡檢快報{weekly_badge_html}</a>
   </div>
 
@@ -3027,6 +3038,27 @@ def render_portal_index(registry: list[dict]):
       <span id="portalRadarUpdated" class="mono"></span>
     </div>
     <div id="portalRadarList" class="radar-list"></div>
+  </div>
+
+  <div id="portalDigestView" style="display:none">
+    <div class="radar-controls">
+      <div class="filter-bar">
+        <button class="f-btn df-slot active" onclick="setPDigestSlot('ALL', this)">早＋晚</button>
+        <button class="f-btn df-slot" onclick="setPDigestSlot('AM', this)">🌅 早上</button>
+        <button class="f-btn df-slot" onclick="setPDigestSlot('PM', this)">🌙 晚上</button>
+      </div>
+      <div class="right-tools">
+        <select id="portalDigestDateSel" class="sort-select" onchange="onPDigestDateChange()" title="選擇要查看的摘要日期">
+          <option value="LATEST">📅 最新早晚（預設）</option>
+        </select>
+        <button class="ctrl-btn" id="portalDigestRefreshBtn" onclick="loadPortalUsDigest(true)">🔄 更新摘要</button>
+      </div>
+    </div>
+    <div class="result-meta">
+      <span id="portalDigestCount">正在載入早晚美股摘要…</span>
+      <span id="portalDigestUpdated" class="mono"></span>
+    </div>
+    <div id="portalDigestList" class="radar-list"></div>
   </div>
 
   <div id="portalSignalsView" style="display:none">
@@ -3378,25 +3410,33 @@ def render_portal_index(registry: list[dict]):
   syncPortalPrices();
 
   const RADAR_BASE = '{RADAR_FEED_BASE}';
+  const US_DIGEST_API = '{US_DIGEST_API}';
   const REPORTED_TICKERS = new Set(Array.from(document.querySelectorAll('.stock-card')).map(c => (c.dataset.ticker || '').toUpperCase()));
   let curPortalTab = 'stocks';
   let pDailyReports = [];
   let pRadarKind = 'ALL';
+  let pUsDigests = [];
+  let pDigestDate = 'LATEST';
+  let pDigestSlot = 'ALL';
 
   function switchPortalTab(tab) {{
     curPortalTab = tab;
     document.getElementById('portalStocksView').style.display = tab === 'stocks' ? '' : 'none';
     document.getElementById('portalSignalsView').style.display = tab === 'signals' ? '' : 'none';
     document.getElementById('portalRadarView').style.display = tab === 'radar' ? '' : 'none';
+    document.getElementById('portalDigestView').style.display = tab === 'digest' ? '' : 'none';
     document.getElementById('ptab-stocks').classList.toggle('active', tab === 'stocks');
     document.getElementById('ptab-signals').classList.toggle('active', tab === 'signals');
     document.getElementById('ptab-radar').classList.toggle('active', tab === 'radar');
+    document.getElementById('ptab-digest').classList.toggle('active', tab === 'digest');
     if (tab === 'radar') renderPortalDailyReports();
+    if (tab === 'digest') renderPortalUsDigest();
     if (tab === 'signals') renderPortalSignals();
   }}
   function onSearchInput() {{
     applyFilter();
     if (curPortalTab === 'radar') renderPortalDailyReports();
+    if (curPortalTab === 'digest') renderPortalUsDigest();
     if (curPortalTab === 'signals') renderPortalSignals();
   }}
   function escHtml(s) {{
@@ -3419,12 +3459,18 @@ def render_portal_index(registry: list[dict]):
         if (inUl) {{ out.push('</ul>'); inUl = false; }}
         continue;
       }}
-      if (line.startsWith('### ')) {{
+      if (line === '---' || line === '***' || line === '___') {{
+        if (inUl) {{ out.push('</ul>'); inUl = false; }}
+        out.push('<hr>');
+      }} else if (line.startsWith('### ')) {{
         if (inUl) {{ out.push('</ul>'); inUl = false; }}
         out.push(`<h3>${{inlineFmt(line.slice(4))}}</h3>`);
       }} else if (line.startsWith('## ')) {{
         if (inUl) {{ out.push('</ul>'); inUl = false; }}
         out.push(`<h2>${{inlineFmt(line.slice(3))}}</h2>`);
+      }} else if (line.startsWith('# ')) {{
+        if (inUl) {{ out.push('</ul>'); inUl = false; }}
+        out.push(`<h1>${{inlineFmt(line.slice(2))}}</h1>`);
       }} else if (/^[-*•]\\s+/.test(line)) {{
         if (!inUl) {{ out.push('<ul>'); inUl = true; }}
         out.push(`<li>${{inlineFmt(line.replace(/^[-*•]\\s+/, ''))}}</li>`);
@@ -3916,9 +3962,147 @@ def render_portal_index(registry: list[dict]):
     if (e.key === 'Escape') closePortalTvModal();
   }});
 
+  function setPDigestSlot(s, btn) {{
+    pDigestSlot = s;
+    document.querySelectorAll('.df-slot').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderPortalUsDigest();
+  }}
+  function onPDigestDateChange() {{
+    const sel = document.getElementById('portalDigestDateSel');
+    pDigestDate = sel ? sel.value : 'LATEST';
+    renderPortalUsDigest();
+  }}
+  function getPDigestSlotCode(it) {{
+    if (it.slot_code === 'AM' || it.slot_code === 'PM') return it.slot_code;
+    const s = String(it.slot || it.name || it.title || '');
+    if (s.includes('早')) return 'AM';
+    if (s.includes('晚')) return 'PM';
+    return '';
+  }}
+  function populatePDigestDateSelector(items) {{
+    const sel = document.getElementById('portalDigestDateSel');
+    if (!sel) return;
+    const dates = [];
+    for (const it of items) {{
+      const d = String(it.date || it.time || '').slice(0, 10);
+      if (d && !dates.includes(d)) dates.push(d);
+    }}
+    const opts = ['<option value="LATEST">📅 最新早晚（預設）</option>'];
+    for (const d of dates) {{
+      opts.push(`<option value="${{escHtml(d)}}">📅 ${{escHtml(d)}}</option>`);
+    }}
+    opts.push(`<option value="ALL">📅 全部（共 ${{items.length}} 份）</option>`);
+    sel.innerHTML = opts.join('');
+    sel.value = pDigestDate;
+    if (!sel.value) {{ pDigestDate = 'LATEST'; sel.value = 'LATEST'; }}
+  }}
+  function renderPortalUsDigest() {{
+    const listEl = document.getElementById('portalDigestList');
+    const cntEl = document.getElementById('portalDigestCount');
+    if (!listEl) return;
+    const kw = (document.getElementById('qBox').value || '').trim().toLowerCase();
+    const dateFiltered = pDigestDate === 'ALL'
+      ? pUsDigests
+      : (pDigestDate === 'LATEST'
+        ? pUsDigests.slice(0, 2)
+        : pUsDigests.filter(it => String(it.date || it.time || '').slice(0, 10) === pDigestDate));
+    const filtered = dateFiltered.filter(it => {{
+      if (pDigestSlot !== 'ALL' && getPDigestSlotCode(it) !== pDigestSlot) return false;
+      if (kw) {{
+        const hay = `${{it.title || ''}} ${{it.name || ''}} ${{it.body || ''}}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }}
+      return true;
+    }});
+    const scopeLbl = pDigestDate === 'LATEST'
+      ? '最新早／晚兩輪，可由右側選單切換歷史日期'
+      : (pDigestDate === 'ALL' ? '全部已同步摘要' : `${{pDigestDate}} 當日`);
+    const slotLbl = pDigestSlot === 'AM' ? '・僅看早上' : (pDigestSlot === 'PM' ? '・僅看晚上' : '');
+    if (cntEl) cntEl.textContent = `顯示 ${{filtered.length}} / ${{dateFiltered.length}} 份美股摘要（${{scopeLbl}}${{slotLbl}}）`;
+    if (!filtered.length) {{
+      listEl.innerHTML = pUsDigests.length
+        ? '<div class="dr-card" style="color:var(--text-muted)">沒有符合篩選條件的早晚美股摘要。</div>'
+        : '<div class="dr-card" style="color:var(--text-muted)">目前尚未載入早晚美股摘要。</div>';
+      return;
+    }}
+    listEl.innerHTML = filtered.map(it => {{
+      const sc = getPDigestSlotCode(it);
+      const slotCls = sc === 'AM' ? 'slot-am' : 'slot-pm';
+      const slotTag = sc === 'AM' ? '🌅 早上' : (sc === 'PM' ? '🌙 晚上' : '📄 摘要');
+      const docLink = it.url ? `<a class="dr-doc-link" href="${{escHtml(it.url)}}" target="_blank" rel="noopener">開啟 Google 文件 ↗</a>` : '';
+      const modStr = it.modified ? String(it.modified).replace('T', ' ').slice(0, 16) : (it.time || '');
+      return `<article class="dr-card">
+        <div class="dr-head">
+          <div>
+            <h2 class="dr-title">${{escHtml(it.title || it.name || '美股市場每日摘要')}}</h2>
+            <div class="dr-meta">日期：${{escHtml(it.date || '')}}${{modStr ? ' ｜ 更新：' + escHtml(modStr) : ''}}</div>
+          </div>
+          <div class="dr-head-right">
+            ${{docLink}}
+            <span class="r-chip ${{slotCls}}">${{slotTag}}</span>
+          </div>
+        </div>
+        <div class="dr-body">${{renderMarkdownLite(it.body || '')}}</div>
+      </article>`;
+    }}).join('');
+  }}
+  async function loadPortalUsDigest(force = false) {{
+    const btn = document.getElementById('portalDigestRefreshBtn');
+    const badge = document.getElementById('portalDigestBadge');
+    const updEl = document.getElementById('portalDigestUpdated');
+    if (btn && force) {{ btn.disabled = true; btn.textContent = '⏳ 同步中…'; }}
+    const applyDigestPayload = (data, sourceLabel) => {{
+      if (!data || !Array.isArray(data.items) || !data.items.length) return false;
+      pUsDigests = data.items;
+      populatePDigestDateSelector(pUsDigests);
+      if (badge) badge.textContent = String(Math.min(2, pUsDigests.length));
+      if (updEl && data.updated_at) {{
+        updEl.textContent = `最後同步：${{String(data.updated_at).replace('T', ' ').slice(0, 16)}}${{sourceLabel ? '（' + sourceLabel + '）' : ''}}`;
+      }}
+      if (curPortalTab === 'digest') renderPortalUsDigest();
+      return true;
+    }};
+    try {{
+      if (!force) {{
+        try {{
+          const resLocal = await fetch('data/us_digest.json?t=' + Date.now(), {{ cache: 'no-store' }});
+          if (resLocal.ok) {{
+            const localData = await resLocal.json();
+            applyDigestPayload(localData, US_DIGEST_API ? '快取' : '靜態快取');
+          }}
+        }} catch (e) {{}}
+      }}
+      if (US_DIGEST_API) {{
+        const sep = US_DIGEST_API.includes('?') ? '&' : '?';
+        const url = `${{US_DIGEST_API}}${{sep}}${{force ? 'nocache=1&' : ''}}t=${{Date.now()}}`;
+        const resLive = await fetch(url, {{ cache: 'no-store' }});
+        if (resLive.ok) {{
+          const liveData = await resLive.json();
+          applyDigestPayload(liveData, 'Google 文件即時同步');
+        }}
+      }} else if (force) {{
+        const resLocal = await fetch('data/us_digest.json?t=' + Date.now(), {{ cache: 'no-store' }});
+        if (resLocal.ok) {{
+          const localData = await resLocal.json();
+          applyDigestPayload(localData, '靜態快取');
+        }}
+      }}
+    }} catch (e) {{
+      if (!pUsDigests.length) {{
+        if (badge) badge.textContent = '!';
+        const cntEl = document.getElementById('portalDigestCount');
+        if (cntEl) cntEl.textContent = '早晚美股摘要暫時無法連線，請稍後重試。';
+      }}
+    }} finally {{
+      if (btn && force) {{ btn.disabled = false; btn.textContent = '🔄 更新摘要'; }}
+    }}
+  }}
+
   updateModeCounts();
   loadPortalCardRadarBadges();
   loadPortalDailyReports(false);
+  loadPortalUsDigest(false);
   loadPortalTechSignals();
 </script>
 </body>
