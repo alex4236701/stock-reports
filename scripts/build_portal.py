@@ -2878,6 +2878,13 @@ def render_portal_index(registry: list[dict]):
   [data-theme="light"] .r-chip.slot-pm {{ color: #4338ca; background: #e0e7ff; border-color: #6366f1; }}
   .dr-doc-link {{ font-size: 12px; font-weight: 700; color: var(--text-muted); text-decoration: none; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--card-2); transition: all 0.12s; }}
   .dr-doc-link:hover {{ color: var(--accent); border-color: var(--accent); }}
+  .dg-analysis {{ background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.22); border-left: 3.5px solid var(--accent); border-radius: 9px; padding: 10px 14px; margin: 10px 0 10px 0; color: var(--text-bright); line-height: 1.72; }}
+  [data-theme="light"] .dg-analysis {{ background: #f0f9ff; border-color: #bae6fd; border-left-color: #0284c7; color: #0f172a; }}
+  .dg-analysis-tag {{ display: inline-block; font-weight: 800; color: var(--accent); margin-right: 6px; }}
+  .dg-source {{ font-size: 12.5px; color: var(--text-muted); margin: 4px 0 14px 0; line-height: 1.55; }}
+  .dg-source a {{ color: var(--text-muted); text-decoration: underline; text-underline-offset: 2px; font-weight: 500; }}
+  .dg-source a:hover {{ color: var(--accent); }}
+  .dg-footnote {{ font-size: 12.5px; color: var(--text-muted); background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px 14px; margin-top: 14px; line-height: 1.65; }}
 
   .sc-tech-pill {{ font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-2); color: var(--text-muted); white-space: nowrap; }}
   .sc-tech-pill.sig-BUY {{ background: var(--green-bg); color: var(--green); border-color: rgba(16,185,129,0.35); }}
@@ -3997,6 +4004,68 @@ def render_portal_index(registry: list[dict]):
     sel.value = pDigestDate;
     if (!sel.value) {{ pDigestDate = 'LATEST'; sel.value = 'LATEST'; }}
   }}
+  function renderDigestMarkdown(md) {{
+    const lines = String(md || '').replace(/\\r\\n/g, '\\n').split('\\n');
+    let out = [];
+    let inUl = false;
+    let atTop = true;
+    function inlineFmt(str) {{
+      let s = escHtml(str);
+      s = s.replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)/g, '<a href="$2" target="_blank" rel="noopener">$1 ↗</a>');
+      s = s.replace(/\\*\\*(.+?)\\*\\*/g, '<strong>$1</strong>');
+      s = s.replace(/`([^`]+)`/g, '<code class="mono" style="background:var(--card-2);padding:1px 5px;border-radius:4px">$1</code>');
+      return s;
+    }}
+    for (const raw of lines) {{
+      const line = raw.trim().replace(/^(\\s*#{{1,3}}\\s+\\d+)\\\\\\./, '$1.').replace(/^(\\d+)\\\\\\./, '$1.');
+      if (!line) {{
+        if (inUl) {{ out.push('</ul>'); inUl = false; }}
+        continue;
+      }}
+      if (atTop) {{
+        const plain = line.replace(/^#+\\s*/, '').replace(/\\*\\*/g, '').trim();
+        if (/^(?:[🌅🌃🌙☀️]+\\s*)?(?:早晨|夜間|晚間|早盤|晚盤)掃描/.test(plain)
+          || /^\\d{{4}}[\\/\\-]\\d{{2}}[\\/\\-]\\d{{2}}(?:\\s*[｜|]\\s*\\d{{2}}:\\d{{2}})?$/.test(plain)
+          || /^美股市場每日摘要$/.test(plain)) {{
+          continue;
+        }}
+        atTop = false;
+      }}
+      if (line === '---' || line === '***' || line === '___') {{
+        if (inUl) {{ out.push('</ul>'); inUl = false; }}
+        out.push('<hr>');
+      }} else if (line.startsWith('### ')) {{
+        if (inUl) {{ out.push('</ul>'); inUl = false; }}
+        out.push(`<h3>${{inlineFmt(line.slice(4))}}</h3>`);
+      }} else if (line.startsWith('## ')) {{
+        if (inUl) {{ out.push('</ul>'); inUl = false; }}
+        out.push(`<h2>${{inlineFmt(line.slice(3))}}</h2>`);
+      }} else if (line.startsWith('# ')) {{
+        if (inUl) {{ out.push('</ul>'); inUl = false; }}
+        out.push(`<h1>${{inlineFmt(line.slice(2))}}</h1>`);
+      }} else if (/^[-*•]\\s+/.test(line)) {{
+        if (!inUl) {{ out.push('<ul>'); inUl = true; }}
+        out.push(`<li>${{inlineFmt(line.replace(/^[-*•]\\s+/, ''))}}</li>`);
+      }} else if (/^(?:\\*\\*)?分析[：:](?:\\*\\*)?\\s*/.test(line)) {{
+        if (inUl) {{ out.push('</ul>'); inUl = false; }}
+        const rest = line.replace(/^(?:\\*\\*)?分析[：:](?:\\*\\*)?\\s*/, '');
+        out.push(`<div class="dg-analysis"><span class="dg-analysis-tag">💡 分析</span>${{inlineFmt(rest)}}</div>`);
+      }} else if (/^(?:\\*\\*)?來源[：:](?:\\*\\*)?\\s*/.test(line)) {{
+        if (inUl) {{ out.push('</ul>'); inUl = false; }}
+        const rest = line.replace(/^(?:\\*\\*)?來源[：:](?:\\*\\*)?\\s*/, '');
+        out.push(`<div class="dg-source">來源：${{inlineFmt(rest)}}</div>`);
+      }} else if (/^(?:\\*\\*)?資料說明[：:](?:\\*\\*)?\\s*/.test(line)) {{
+        if (inUl) {{ out.push('</ul>'); inUl = false; }}
+        const rest = line.replace(/^(?:\\*\\*)?資料說明[：:](?:\\*\\*)?\\s*/, '');
+        out.push(`<div class="dg-footnote"><strong>資料說明：</strong>${{inlineFmt(rest)}}</div>`);
+      }} else {{
+        if (inUl) {{ out.push('</ul>'); inUl = false; }}
+        out.push(`<p>${{inlineFmt(line)}}</p>`);
+      }}
+    }}
+    if (inUl) out.push('</ul>');
+    return out.join('');
+  }}
   function renderPortalUsDigest() {{
     const listEl = document.getElementById('portalDigestList');
     const cntEl = document.getElementById('portalDigestCount');
@@ -4043,7 +4112,7 @@ def render_portal_index(registry: list[dict]):
             <span class="r-chip ${{slotCls}}">${{slotTag}}</span>
           </div>
         </div>
-        <div class="dr-body">${{renderMarkdownLite(it.body || '')}}</div>
+        <div class="dr-body">${{renderDigestMarkdown(it.body || '')}}</div>
       </article>`;
     }}).join('');
   }}
