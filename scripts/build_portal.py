@@ -13,7 +13,7 @@ REGISTRY_PATH = REPO_ROOT / "data" / "registry.json"
 STOCKS_OUT_DIR = REPO_ROOT / "stocks"
 LIVE_QUOTE_API = "https://stock-quotes.yomin701.workers.dev/"
 RADAR_FEED_BASE = "https://raw.githubusercontent.com/alex4236701/sec-radar/main"
-US_DIGEST_API = ""  # 部署 Google Apps Script (scripts/gas_us_digest.gs) 後填入 /exec 網址即可即時同步
+US_DIGEST_API = "https://script.google.com/macros/s/AKfycbzzgBPQc2mFm-1DyJt9gwaYuhTIvbktXbBHyUJxoC-Xe6HXoJQIEwWAMDsQo_AdkfvOHw/exec"
 
 def is_tw_ticker(ticker: str) -> bool:
     return bool(re.fullmatch(r"\d{4,6}[A-Za-z]?", (ticker or "").strip()))
