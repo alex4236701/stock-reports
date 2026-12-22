@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="darkreader-lock" />
+<title>PL 投資研究閱讀儀表板｜Planet Labs PBC</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #1b2538;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --text-bright: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.10);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.10);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.10);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.10);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.12);
+    --num-bg: rgba(56, 189, 248, 0.10);
+    --num-text: #7dd3fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-bright: #0f172a;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-bg: #f0f9ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #e11d48;
+    --red-bg: #fff1f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --num-bg: #e0f2fe;
+    --num-text: #0369a1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .num, .kpi-val, .val-cur-num, .sc-price, .tl-date {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    background: var(--num-bg);
+    color: var(--num-text);
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.94em;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px 0 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .stock-switcher {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ticker-pill {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  .co-name { font-size: 18px; font-weight: 700; color: var(--text-bright); }
+  .co-sub { font-size: 13px; color: var(--text-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-box {
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 180px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .ctrl-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active-mode { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .tab-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text-bright); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .main-wrap { max-width: 1260px; margin: 22px auto 72px auto; padding: 0 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .search-banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.tone-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .badge.tone-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .badge.tone-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .badge.tone-blue { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.tone-purple { background: rgba(167,139,250,0.14); color: #a78bfa; border: 1px solid rgba(167,139,250,0.38); }
+  .badge.tone-muted { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .badge.tone-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .section-label.accent { color: var(--accent); }
+  .section-label.green { color: var(--green); }
+  .section-label.red { color: var(--red); }
+  .section-label.amber { color: var(--amber); }
+
+  /* Symmetrical 3x2 KPI Grid on desktop */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.tone-green { border-top-color: var(--green); }
+  .kpi-card.tone-red { border-top-color: var(--red); }
+  .kpi-card.tone-amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 0.8125rem; color: var(--text-muted); font-weight: 600; }
+  .kpi-val { font-size: 1.625rem; font-weight: 800; color: var(--text-bright); margin: 4px 0; }
+  .kpi-card.tone-red .kpi-val { color: var(--red); }
+  .kpi-card.tone-green .kpi-val { color: var(--green); }
+  .kpi-sub { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+
+  .val-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+  .val-main-price { display: flex; align-items: center; gap: 10px; }
+  .val-cur-num { font-size: 1.875rem; font-weight: 800; color: var(--text-bright); }
+  .val-thresholds { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.84rem; color: var(--text-muted); }
+  .val-thresholds strong { color: var(--text-bright); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: #3b82f6; }
+  .dot.red { background: var(--red); }
+  .dot.purple { background: var(--purple); }
+
+  .st-ruler-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 32px; }
+  .st-ruler-legend strong { color: var(--text-bright); }
+  .st-ruler-wrap { margin: 12px 0 40px 0; }
+  .r-tail { background: rgba(124, 58, 237, 0.28); }
+  .r-panic { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+  .r-gap { background: rgba(148, 163, 184, 0.22); }
+  .purple-tick { color: var(--purple); font-weight: 700; }
+  .green-tick { color: var(--green); font-weight: 700; }
+  .red-tick { color: var(--red); font-weight: 700; }
+  .live-chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .live-chg.up { color: var(--green); }
+  .live-chg.down { color: var(--red); }
+
+  .ruler-wrap { position: relative; margin: 16px 0 38px 0; }
+  .ruler-wrap.has-row2, .st-ruler-wrap.has-row2 { margin-bottom: 62px; }
+  .ruler-wrap.has-row3, .st-ruler-wrap.has-row3 { margin-bottom: 84px; }
+  .ruler-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #fff; }
+  .r-zone { display: flex; align-items: center; justify-content: center; }
+  .r-cheap { background: linear-gradient(90deg, #059669, #10b981); }
+  .r-fair { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+  .r-hot { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .ruler-pin { position: absolute; top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+  .pin-tag { background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 10px rgba(255,255,255,0.28); }
+  .pin-line { width: 2.5px; height: 44px; background: #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  .ruler-tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--text-muted); white-space: nowrap; line-height: 1.2; }
+  .ruler-tick.tick-row2 { bottom: -46px; }
+  .ruler-tick.tick-row2::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 20px; border-left: 1px dashed currentColor; opacity: 0.45; }
+  .ruler-tick.tick-row3 { bottom: -68px; }
+  .ruler-tick.tick-row3::before { content: ''; position: absolute; left: 50%; top: -44px; width: 1px; height: 42px; border-left: 1px dashed currentColor; opacity: 0.4; }
+  .mid-tick { color: var(--accent); font-weight: 700; }
+  .val-note { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 16px; padding: 10px 14px; background: var(--card-2); border-radius: 8px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sc-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sc-name { font-size: 0.75rem; color: var(--text-muted); }
+  .sc-price { font-size: 1.125rem; font-weight: 800; color: var(--text-bright); margin: 2px 0; }
+  .sc-diff { font-size: 0.78rem; font-weight: 700; }
+  .sc-item.tone-red .sc-diff { color: var(--red); }
+  .sc-item.tone-green .sc-diff { color: var(--green); }
+  .sc-item.tone-blue .sc-diff { color: var(--accent); }
+
+  .stress-ov-panel { border-color: rgba(244, 63, 94, 0.35); background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--card)); }
+  .stress-summary-panel { border-color: rgba(244, 63, 94, 0.38); background: linear-gradient(180deg, var(--red-bg), var(--card)); }
+  .st-ov-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .st-verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-verdict-text { font-size: 1.0625rem; color: var(--text-bright); }
+  .az-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .az-item { background: var(--card-2); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; }
+  .az-item.tone-green { border-top-color: var(--green); }
+  .az-item.tone-red { border-top-color: var(--red); }
+  .az-item.tone-purple { border-top-color: var(--purple); }
+  .az-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+  .az-price { font-size: 1.3125rem; font-weight: 800; color: var(--text-bright); margin: 3px 0; }
+  .az-item.tone-green .az-price { color: var(--green); }
+  .az-item.tone-red .az-price { color: var(--red); }
+  .az-sub { font-size: 0.75rem; color: var(--text-muted); line-height: 1.45; }
+  .crash-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .crash-pill { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--red-bg); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 8px; padding: 8px 12px; font-size: 0.8125rem; }
+  .crash-name { color: var(--text); font-weight: 600; }
+  .crash-pill strong { color: var(--red); font-size: 0.91rem; }
+  .crash-diff { font-size: 0.75rem; color: var(--text-muted); }
+  .st-rf-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .st-rf-title { font-size: 0.8125rem; font-weight: 700; color: var(--amber); margin-bottom: 8px; }
+  .st-subhead { font-size: 1.03rem; color: var(--text-bright); margin: 18px 0 8px 0; line-height: 1.45; }
+  .st-source { font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 12px 0; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bull-panel { border-left: 4px solid var(--green); }
+  .bear-panel { border-left: 4px solid var(--red); }
+  .bb-list { margin: 0; padding-left: 18px; }
+  .bb-list li { margin-bottom: 10px; font-size: 0.94rem; }
+
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .tl-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tl-date { font-size: 0.78rem; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .tl-event { font-size: 0.84rem; color: var(--text); line-height: 1.5; }
+
+  .section-divider { font-size: 0.8125rem; font-weight: 700; color: var(--text-muted); margin: 22px 0 12px 0; letter-spacing: 0.5px; }
+  .stage-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+  .stage-ov-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+  .stage-ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stage-ov-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .stage-code { font-size: 0.69rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+  .stage-name { font-weight: 700; font-size: 0.97rem; color: var(--text-bright); }
+  .stage-go { margin-left: auto; font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+  .stage-ov-body p { margin: 0; font-size: 0.91rem; color: var(--text); }
+
+  .stage-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .toc-sidebar { position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .toc-title { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc-nav { display: flex; flex-direction: column; gap: 4px; }
+  .toc-link { text-decoration: none; font-size: 0.8125rem; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }
+  .toc-link:hover { color: var(--text-bright); background: var(--card-2); }
+  .toc-link.active { color: var(--accent); background: var(--accent-bg); border-left-color: var(--accent); font-weight: 700; }
+
+  .stage-main { min-width: 0; }
+  .stage-title-bar { margin-bottom: 16px; }
+  .stage-title-bar h1 { margin: 0 0 6px 0; font-size: 1.5rem; color: var(--text-bright); line-height: 1.35; }
+  .source-chip { font-size: 0.78rem; color: var(--text-muted); }
+  .meta-drawer { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-muted); }
+  .meta-drawer summary { cursor: pointer; font-weight: 600; }
+  .meta-drawer ul { margin: 8px 0 0 0; padding-left: 18px; }
+
+  .summary-panel { background: linear-gradient(180deg, var(--accent-bg), var(--card)); border-color: rgba(56, 189, 248, 0.35); }
+  .update-panel { background: linear-gradient(180deg, var(--amber-bg), var(--card)); border-color: rgba(245, 158, 11, 0.35); }
+  .content-panel h2 { margin: 0 0 14px 0; font-size: 1.19rem; color: var(--text-bright); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .lead-para { font-size: 1rem; font-weight: 600; color: var(--text-bright); margin: 0 0 14px 0; }
+  .body-para { font-size: 1rem; margin: 0 0 12px 0; }
+  .main-list { margin: 0; padding-left: 20px; font-size: 1rem; }
+  .main-list > li { margin-bottom: 12px; }
+  .sub-list { margin: 8px 0 12px 0; padding-left: 20px; }
+  .sub-list > li { margin-bottom: 6px; }
+  .leadin { color: var(--text-bright); }
+  .takeaway { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px 0; padding: 13px 16px; background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 0.94rem; }
+  .tk-icon { color: var(--accent); font-size: 0.75rem; margin-top: 4px; }
+  body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para { display: none; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .comp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+  .comp-head { font-weight: 700; color: var(--text-bright); font-size: 0.91rem; margin-bottom: 6px; }
+  .comp-body { font-size: 0.875rem; color: var(--text); line-height: 1.65; }
+
+  .table-panel { border-color: rgba(56, 189, 248, 0.28); }
+  .table-panel-title { margin: 0 0 12px 0; font-size: 1.12rem; color: var(--text-bright); }
+  .fin-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); margin: 4px 0 8px 0; }
+  .fin-table { width: 100%; border-collapse: collapse; font-size: 0.89rem; line-height: 1.55; font-variant-numeric: tabular-nums; }
+  .fin-table thead th { background: rgba(56, 189, 248, 0.08); color: var(--text-bright); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.3px; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
+  [data-theme="light"] .fin-table thead th { background: rgba(2, 132, 199, 0.08); }
+  .fin-table tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: top; word-break: break-word; }
+  .fin-table tbody tr:last-child td { border-bottom: none; }
+  .fin-table tbody tr:hover td { background: rgba(148, 163, 184, 0.06); }
+  .fin-table tbody tr.row-hl td { background: rgba(56, 189, 248, 0.07); }
+  [data-theme="light"] .fin-table tbody tr.row-hl td { background: rgba(2, 132, 199, 0.06); }
+  .fin-table td.col-key { font-weight: 700; color: var(--text-bright); }
+  .fin-table th.col-right, .fin-table td.col-right { text-align: right; white-space: nowrap; }
+  .fin-table th.col-center, .fin-table td.col-center { text-align: center; }
+  .fin-table td.cell-green { color: var(--green); font-weight: 700; }
+  .fin-table td.cell-red { color: var(--red); font-weight: 700; }
+  .fin-table td.cell-amber { color: var(--amber); font-weight: 700; }
+  .fin-table td.cell-blue { color: var(--accent); font-weight: 700; }
+  .fin-table-note { font-size: 0.81rem; color: var(--text-muted); margin-top: 8px; line-height: 1.6; }
+  @media (max-width: 640px) { .fin-table { min-width: 520px; font-size: 0.84rem; } }
+
+  .single-col { max-width: 920px; margin: 0 auto; }
+  .track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .track-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .track-head h2 { margin: 0; font-size: 1.125rem; color: var(--text-bright); border: none; padding: 0; }
+  .upd-chip { font-size: 0.75rem; color: var(--text-muted); background: var(--card-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .tr-body { display: flex; flex-direction: column; gap: 10px; font-size: 1rem; }
+  .tr-row { display: flex; gap: 12px; align-items: baseline; }
+  .tr-key { flex: 0 0 56px; font-size: 0.75rem; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+
+  .qa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .radar-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+  .radar-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px; }
+  .radar-list { display: flex; flex-direction: column; gap: 12px; }
+  .radar-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .radar-card.is-digest { opacity: 0.88; border-style: dashed; }
+  .radar-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 0.75rem; }
+  .r-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.72rem; }
+  .r-chip.kind-news { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
+  .r-chip.kind-sec { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+  .r-chip.dir-bull { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .r-chip.dir-bear { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.3); }
+  .r-chip.dir-watch { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .r-chip.dir-neu { background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .r-tag { color: var(--text-muted); font-size: 0.75rem; }
+  .r-time { margin-left: auto; color: var(--text-muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  .radar-title { font-size: 1rem; font-weight: 700; color: var(--text-bright); line-height: 1.45; margin-bottom: 4px; }
+  .radar-en { font-size: 0.78rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 8px; }
+  .radar-summary { font-size: 0.875rem; color: var(--text); line-height: 1.7; background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px 13px; margin-top: 8px; white-space: pre-wrap; }
+  .radar-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 0.75rem; color: var(--text-muted); }
+  .radar-link { color: var(--accent); text-decoration: none; font-weight: 700; }
+  .radar-link:hover { text-decoration: underline; }
+  .qa-progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 0.84rem; font-weight: 600; }
+  .qa-progress-bar { flex: 1; max-width: 260px; height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  #qaProgressFill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-pill { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 999px; font-size: 0.8125rem; cursor: pointer; font-family: inherit; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .count-chip { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); background: var(--card-2); padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .qa-list { list-style: none; padding: 0; margin: 0; font-size: 1rem; }
+  .qa-row { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .qa-row:last-child { border-bottom: none; }
+  .qa-check-wrap { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .qa-cb { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .qa-row.checked .qa-text { opacity: 0.48; text-decoration: line-through; }
+  .qa-note { margin-top: 6px; padding: 8px 12px; background: var(--card-2); border-radius: 8px; font-size: 0.84rem; color: var(--text-muted); }
+
+  .tech-panel { border-left: 4px solid var(--accent); }
+  .tech-panel.sig-BUY { border-left-color: var(--green); }
+  .tech-panel.sig-REBOUND { border-left-color: var(--accent); }
+  .tech-panel.sig-WAIT { border-left-color: var(--amber); }
+  .tech-panel.sig-SELL { border-left-color: var(--red); }
+  .tech-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tech-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tech-sig-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 800; }
+  .tech-sig-badge.sig-BUY { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .tech-sig-badge.sig-REBOUND { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .tech-sig-badge.sig-WAIT { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .tech-sig-badge.sig-SELL { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,0.35); }
+  .tech-chase-warn { font-size: 0.82rem; font-weight: 700; color: var(--amber); background: var(--amber-bg); border: 1px solid rgba(245,158,11,0.38); border-radius: 8px; padding: 7px 12px; margin-bottom: 10px; }
+  .tech-chg-chip { font-size: 0.82rem; font-weight: 700; padding: 3px 10px; border-radius: 8px; background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border); }
+  .tech-chg-chip.dir-UP { background: var(--green-bg); color: var(--green); border-color: rgba(16,185,129,0.35); }
+  .tech-chg-chip.dir-DOWN { background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.35); }
+  .tech-tv-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 700; color: var(--accent); text-decoration: none; padding: 5px 11px; border-radius: 8px; background: var(--accent-bg); border: 1px solid rgba(56,189,248,0.32); cursor: pointer; font-family: inherit; }
+  .tech-tv-btn:hover { filter: brightness(1.1); }
+  .tech-head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tech-chart-btn { background: var(--card-2); color: var(--text-bright); border-color: var(--border-strong); }
+  .tech-chart-btn.active { background: var(--accent-bg); color: var(--accent); border-color: rgba(56,189,248,0.45); }
+  .tv-chart-wrap { margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card-2); }
+  .tv-chart-box { width: 100%; height: 460px; }
+  @media (max-width: 700px) { .tv-chart-box { height: 380px; } }
+  .tech-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .tech-m { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; }
+  .tech-m-k { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+  .tech-m-v { font-size: 1.08rem; font-weight: 800; color: var(--text-bright); margin-top: 2px; }
+  .tech-m-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+  .tech-ind-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .tech-ind { font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
+  .tech-ind.tone-green { color: var(--green); background: var(--green-bg); border-color: rgba(16,185,129,0.3); }
+  .tech-ind.tone-red { color: var(--red); background: var(--red-bg); border-color: rgba(244,63,94,0.3); }
+  .tech-ind.tone-amber { color: var(--amber); background: var(--amber-bg); border-color: rgba(245,158,11,0.3); }
+  .tech-ind.tone-blue { color: var(--accent); background: var(--accent-bg); border-color: rgba(56,189,248,0.3); }
+  .tech-summary { font-size: 0.88rem; color: var(--text); background: var(--card-2); border-radius: 8px; padding: 9px 13px; border: 1px solid var(--border); }
+  .tech-meta { font-size: 0.74rem; color: var(--text-muted); margin-top: 8px; }
+
+  @media (max-width: 900px) {
+    .stage-layout { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; max-height: none; }
+    .stage-ov-grid, .bb-grid { grid-template-columns: 1fr; }
+  }
+</style>
+<link rel="stylesheet" href="../assets/reader-tools.css?v=15" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div class="identity">
+        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
+          <option value="2454.html" >2454 — 聯發科 (MediaTek)</option><option value="AAPL.html" >AAPL — Apple Inc.</option><option value="AEHR.html" >AEHR — Aehr Test Systems</option><option value="AKAM.html" >AKAM — Akamai Technologies, Inc.</option><option value="ALAB.html" >ALAB — Astera Labs, Inc.</option><option value="AMD.html" >AMD — Advanced Micro Devices, Inc.</option><option value="AMKR.html" >AMKR — Amkor Technology, Inc.</option><option value="AMZN.html" >AMZN — Amazon.com, Inc.</option><option value="APP.html" >APP — AppLovin Corporation</option><option value="ARM.html" >ARM — Arm Holdings plc</option><option value="ASX.html" >ASX — ASE Technology Holding Co., Ltd.</option><option value="AVGO.html" >AVGO — Broadcom Inc.</option><option value="BE.html" >BE — Bloom Energy Corporation</option><option value="CAT.html" >CAT — Caterpillar Inc.</option><option value="CIEN.html" >CIEN — Ciena Corporation</option><option value="COHR.html" >COHR — Coherent Corp.</option><option value="COST.html" >COST — Costco Wholesale Corporation</option><option value="CRDO.html" >CRDO — Credo Technology Group</option><option value="CRUS.html" >CRUS — Cirrus Logic, Inc.</option><option value="CSCO.html" >CSCO — Cisco Systems, Inc.</option><option value="DDOG.html" >DDOG — Datadog, Inc.</option><option value="ELMT.html" >ELMT — The Elmet Group</option><option value="ETN.html" >ETN — Eaton Corporation plc</option><option value="FFIV.html" >FFIV — F5, Inc.</option><option value="FORM.html" >FORM — FormFactor, Inc.</option><option value="FROG.html" >FROG — JFrog Ltd.</option><option value="GEV.html" >GEV — GE Vernova Inc.</option><option value="GLW.html" >GLW — Corning Incorporated</option><option value="GOOG.html" >GOOG — Alphabet Inc.</option><option value="IFNNY.html" >IFNNY — Infineon Technologies AG</option><option value="IOT.html" >IOT — Samsara Inc.</option><option value="KEYS.html" >KEYS — Keysight Technologies, Inc.</option><option value="KLAC.html" >KLAC — KLA Corporation</option><option value="LEU.html" >LEU — Centrus Energy Corp.</option><option value="LITE.html" >LITE — Lumentum Holdings Inc.</option><option value="MA.html" >MA — Mastercard Incorporated</option><option value="MDB.html" >MDB — MongoDB Inc.</option><option value="META.html" >META — Meta Platforms, Inc.</option><option value="MRVL.html" >MRVL — Marvell Technology, Inc.</option><option value="MSFT.html" >MSFT — Microsoft Corporation</option><option value="MTRN.html" >MTRN — Materion Corporation</option><option value="MTSI.html" >MTSI — MACOM Technology Solutions</option><option value="NET.html" >NET — Cloudflare, Inc.</option><option value="NVDA.html" >NVDA — NVIDIA Corporation</option><option value="ONTO.html" >ONTO — Onto Innovation Inc.</option><option value="OUST.html" >OUST — Ouster, Inc.</option><option value="PL.html" selected>PL — Planet Labs PBC</option><option value="PLTR.html" >PLTR — Palantir Technologies Inc.</option><option value="PWR.html" >PWR — Quanta Services, Inc.</option><option value="QCOM.html" >QCOM — QUALCOMM Incorporated</option><option value="RBRK.html" >RBRK — Rubrik, Inc.</option><option value="RKLB.html" >RKLB — Rocket Lab Corporation</option><option value="RSKD.html" >RSKD — Riskified Ltd.</option><option value="SAIL.html" >SAIL — SailPoint, Inc.</option><option value="SHOP.html" >SHOP — Shopify Inc.</option><option value="SMTC.html" >SMTC — Semtech Corporation</option><option value="SNOW.html" >SNOW — Snowflake Inc.</option><option value="SOLS.html" >SOLS — Solstice Advanced Materials</option><option value="SPCX.html" >SPCX — Space Exploration Technologies Corp.</option><option value="SWKS.html" >SWKS — Skyworks Solutions, Inc.</option><option value="TSLA.html" >TSLA — Tesla, Inc.</option><option value="TSM.html" >TSM — Taiwan Semiconductor Manufacturing Company Limited</option><option value="TXN.html" >TXN — Texas Instruments Incorporated</option><option value="UCTT.html" >UCTT — Ultra Clean Holdings, Inc.</option><option value="UUUU.html" >UUUU — Energy Fuels Inc.</option><option value="V.html" >V — Visa Inc.</option><option value="VIAV.html" >VIAV — Viavi Solutions Inc.</option><option value="VSH.html" >VSH — Vishay Intertechnology, Inc.</option><option value="WMT.html" >WMT — Walmart Inc.</option><option value="ZETA.html" >ZETA — Zeta Global Holdings Corp.</option>
+        </select>
+        <span class="ticker-pill mono">PL</span>
+        <span class="co-name">Planet Labs PBC</span>
+        <span class="badge tone-red" id="hdrZoneBadge">過熱區</span>
+        <span class="co-sub">每日全球衛星掃描與地球觀測資料服務商｜2026-12-22</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
+        <button class="ctrl-btn" onclick="syncLivePrice(true)" id="refreshPriceBtn">🔄 即時報價</button>
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openNotes()" id="notesTopBtn" title="開啟螢光筆與閱讀筆記">📝 筆記 (<span id="notesTopCount">0</span>)</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openSettings()" id="rtSettingsTopBtn" title="設定 Claude API 與平板同步">⚙️ AI/同步</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="ov" onclick="switchTab('ov')">總覽儀表板</button><button class="tab-btn" data-tab="s1" onclick="switchTab('s1')">第 1 階段｜基本面</button><button class="tab-btn" data-tab="s2" onclick="switchTab('s2')">第 2 階段｜對手比較</button><button class="tab-btn" data-tab="s3" onclick="switchTab('s3')">第 3 階段｜最新財報</button><button class="tab-btn" data-tab="s4" onclick="switchTab('s4')">第 4 階段｜合理價</button><button class="tab-btn" data-tab="track" onclick="switchTab('track')">追蹤清單 (9)</button><button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">待查疑問 (6)</button><button class="tab-btn" data-tab="stress" onclick="switchTab('stress')">🛡️ 反方壓測</button><button class="tab-btn" id="radarTabBtn" data-tab="radar" onclick="switchTab('radar')">📡 雷達動態</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="searchBanner" class="search-banner"></div>
+  <div id="panel-ov" class="tab-panel active">
+    <div class="ov-container">
+      <div class="kpi-grid">
+        <div class="kpi-card tone-blue" id="kpiLivePriceCard">
+          <div class="kpi-label" id="kpiLivePriceLabel">現價（2026-12-21）</div>
+          <div class="kpi-val" id="kpiLivePriceVal">$14.14</div>
+          <div class="kpi-sub" id="kpiLivePriceSub">距 5 月高點 -72.5%｜兩週急漲 +31.5%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">最新季營收（FY27 Q3）</div>
+          <div class="kpi-val">$1.071 億</div>
+          <div class="kpi-sub">年增 +31.8%｜優於共識 +2.7%</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">國防與情報占比</div>
+          <div class="kpi-val">64.2%</div>
+          <div class="kpi-sub">年增 +39.3%｜前兩大客戶占 27%</div>
+        </div>
+        
+        <div class="kpi-card tone-amber">
+          <div class="kpi-label">調整後毛利率</div>
+          <div class="kpi-val">60.8%</div>
+          <div class="kpi-sub">帳面 58.4%｜本業營業利益率 -20.7%</div>
+        </div>
+        
+        <div class="kpi-card tone-green">
+          <div class="kpi-label">淨現金部位</div>
+          <div class="kpi-val">$3.25 億</div>
+          <div class="kpi-sub">現金 $7.846 億減可轉債 $4.6 億</div>
+        </div>
+        
+        <div class="kpi-card tone-red">
+          <div class="kpi-label">剩餘 ATM 賣股額度</div>
+          <div class="kpi-val">$13.78 億</div>
+          <div class="kpi-sub">一年股數 +17.0%｜現價全賣約 +26.5%</div>
+        </div>
+        </div>
+      <section class="panel-card tech-panel" id="techSignalPanel" style="display:none"></section>
+      
+    <section class="panel-card val-panel">
+      <div class="section-label">VALUATION RULER｜合理價三區與情境對照</div>
+      <div class="val-top">
+        <div>
+          <div class="val-main-price">
+            <span class="val-cur-num" id="valCurPrice">$14.14</span>
+            <span class="badge tone-amber" id="valZoneBadge">過熱區</span>
+            <span class="live-chg mono" id="valChgBadge"></span>
+          </div>
+          <div class="source-chip" id="valDateNote" style="margin-top:4px">報告基準價 $14.14</div>
+        </div>
+        <div class="val-thresholds">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; $7.78</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>$9.36</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; $11.05</strong></div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-pin cur-pin" id="valCurPin" style="left:98.0%">
+          <div class="pin-tag" id="valCurPinTag">現價 $14.14</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-cheap" style="width:20.9%"><span>便宜區</span></div>
+          <div class="r-zone r-fair" style="width:49.5%"><span>合理區</span></div>
+          <div class="r-zone r-hot" style="width:29.5%"><span>過熱區</span></div>
+        </div>
+        <div class="ruler-tick" style="left:20.9%">$7.78</div>
+        <div class="ruler-tick mid-tick" style="left:44.8%">▲ 中樞 $9.36</div>
+        <div class="ruler-tick" style="left:70.5%">$11.05</div>
+      </div>
+      <div class='val-note'>以未來 12 個月營收 $5.35 億與 EV/Sales 中樞 5.81x（扣除 2026/1 熱潮年後過去 4 年最高）計算；現價為 9.10x，比過熱線高 +28.0%，相當於提前反映 2029 財年營收。</div>
+      <div class='sc-grid'>
+            <div class="sc-item tone-red">
+              <div class="sc-name">最傷：FY28 財測低於 $5.54 億（4.73x）</div>
+              <div class="sc-price">$8.02</div>
+              <div class="sc-diff">-43.3%</div>
+            </div>
+            
+            <div class="sc-item tone-blue">
+              <div class="sc-name">合理中樞（5.81x）</div>
+              <div class="sc-price">$9.36</div>
+              <div class="sc-diff">-33.8%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">最好：FY28 財測達 $6.00 億以上（8.76x）</div>
+              <div class="sc-price">$15.21</div>
+              <div class="sc-diff">+7.5%</div>
+            </div>
+            
+            <div class="sc-item tone-green">
+              <div class="sc-name">分析師目標價中位數（12.61x 一年後營收）</div>
+              <div class="sc-price">$24.00</div>
+              <div class="sc-diff">+69.7%</div>
+            </div>
+            </div>
+    </section>
+    
+      
+    <section class="panel-card stress-ov-panel">
+      <div class="st-ov-top">
+        <div>
+          <div class="section-label red">STRESS TEST ACTION CARD｜反方壓力測試・下單前風控行動卡</div>
+          <div class="st-verdict-row">
+            <span class="badge tone-amber">操作態度</span>
+            <strong class="st-verdict-text">等正常回檔小試</strong>
+          </div>
+          <div class="source-chip" style="margin-top:4px">基準收盤日 2026-12-21 ($14.14)，距 5 月高點 $51.40 已回檔 -72.5%，近兩週急漲 +31.5%</div>
+        </div>
+        <button class="ctrl-btn active-mode" onclick="switchTab('stress')">查看完整壓測與先跑紅線 →</button>
+      </div>
+      
+      <div class="st-ruler-legend">
+        <div><span class="dot purple"></span>極端加碼 <strong>$5.8–7</strong></div>
+        <div><span class="dot green"></span>正常試單 <strong>$7.8–9.2</strong></div>
+        <div><span class="dot blue"></span>校準中樞 <strong>$9.36</strong></div>
+        <div><span class="dot red"></span>過熱賣出 <strong>$11.5–13.5+</strong></div>
+      </div>
+      <div class="ruler-wrap st-ruler-wrap has-row2">
+        <div class="ruler-pin cur-pin" id="stCurPin" style="left:88.9%">
+          <div class="pin-tag" id="stCurPinTag">現價 $14.14</div>
+          <div class="pin-line"></div>
+        </div>
+        <div class="ruler-bar">
+          <div class="r-zone r-tail" style="width:6.8%"></div>
+          <div class="r-zone r-panic" style="width:11.8%"><span>加碼</span></div>
+          <div class="r-zone r-gap" style="width:7.9%"></div>
+          <div class="r-zone r-cheap" style="width:13.8%"><span>試單</span></div>
+          <div class="r-zone r-fair" style="width:22.6%"><span>觀望區</span></div>
+          <div class="r-zone r-hot" style="width:37.1%"><span>過熱賣出區</span></div>
+        </div>
+        <div class="ruler-tick purple-tick" style="left:12.7%">$5.8–7</div>
+        <div class="ruler-tick green-tick" style="left:33.4%">$7.8–9.2</div>
+        <div class="ruler-tick red-tick" style="left:62.9%">$11.5+</div>
+        <div class="ruler-tick mid-tick tick-row2" style="left:41.9%">▲ 中樞 $9.36</div>
+      </div>
+    
+      <div class="az-grid">
+        <div class="az-item tone-purple">
+          <div class="az-label">極端恐慌加碼區</div>
+          <div class="az-price mono">$5.80 – $7.00</div>
+          <div class="az-sub">3.37x – 4.20x｜大盤股災或停戰恐慌備案</div>
+        </div>
+        
+        <div class="az-item tone-green">
+          <div class="az-label">正常回檔試單區</div>
+          <div class="az-price mono">$7.80 – $9.20</div>
+          <div class="az-sub">4.75x – 5.71x｜先投目標倉位 1/4～1/3</div>
+        </div>
+        
+        <div class="az-item tone-blue">
+          <div class="az-label">壓測校準中樞</div>
+          <div class="az-price mono">$9.36</div>
+          <div class="az-sub">5.81x｜沿用原報告中樞，不重複打折</div>
+        </div>
+        
+        <div class="az-item tone-red">
+          <div class="az-label">過熱分批賣出區</div>
+          <div class="az-price mono">$11.50 – $13.50</div>
+          <div class="az-sub">7.28x – 8.66x｜現價已在此區上方</div>
+        </div>
+        </div>
+      <div class="crash-strip">
+        <div class="crash-pill">
+          <span class="crash-name">第一層：中度反轉（營收 -5%、4.73x）</span>
+          <strong class="mono">$7.43</strong>
+          <span class="crash-diff">現價 -47.4%</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第二層：標準循環修正（營收 -12%、4.25x）</span>
+          <strong class="mono">$6.34</strong>
+          <span class="crash-diff">現價 -55.2%</span>
+        </div>
+        
+        <div class="crash-pill">
+          <span class="crash-name">第三層：戴維斯雙殺（停滯 $4.04 億、2.00x）</span>
+          <strong class="mono">$3.09</strong>
+          <span class="crash-diff">現價 -78.2%</span>
+        </div>
+        </div>
+      <div class="st-rf-box">
+        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
+        <ul class="bb-list"><li>扣除 11 月歐洲大單後，不可取消核心訂單（RPO）9 個月蒸發 <span class='num'>$1.37 億</span>（<span class='num'>-16.1%</span>），可取消訂單反增 <span class='num'>+30.7%</span>。</li><li>自由現金流未扣融資現金流「代繳員工股票稅」（FY26 <span class='num'>$7,273 萬</span>、FY27 前三季 <span class='num'>$3,049 萬</span>），實質燒錢更深。</li><li>Q3 Non-GAAP 每股轉正 <span class='num'>$0.01</span> 全靠 <span class='num'>$771.5 萬</span>利息收入撐出，還原後調整後本業營業利益仍虧 <span class='num'>-$65.2 萬</span>。</li><li>帳上 <span class='num'>$9,899 萬</span>在建衛星尚未提列折舊，加上新廠租約暴增 <span class='num'>3 倍</span>與 Google 雲端剛性低消，2027 年毛利率面臨考驗。</li></ul>
+      </div>
+    </section>
+    
+      <div class="bb-grid">
+        <section class="panel-card bull-panel">
+          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
+          <ul class="bb-list"><li>最新季營收年增 <span class='num'>31.8%</span> 達 <span class='num'>$1.071 億</span>，國防客戶年增 <span class='num'>39.3%</span>；調整後毛利率連三季走升至 <span class='num'>60.8%</span>，全年調整後獲利預測拉高至 <span class='num'>$2,300 萬</span>～<span class='num'>$2,800 萬</span>。</li><li>11 月簽下史上最大 <span class='num'>4.508 億</span>歐元（約 <span class='num'>$4.89 億</span>）歐洲國防情報合約，預期 2027 年 1 月底總訂單遠超 <span class='num'>$10 億</span>，且合約附帶提早付款。</li><li>現金加短期投資達 <span class='num'>$7.846 億</span>，扣除 <span class='num'>0.50%</span> 低息可轉債 <span class='num'>$4.6 億</span>後淨現金約 <span class='num'>$3.25 億</span>，是對手 BlackSky（<span class='num'>$515 萬</span>）的 <span class='num'>63 倍</span>，2028 年前無還債壓力。</li><li>全球陸地每點累積 3,000 多張十年份每日歷史照片庫，老客戶年度合約金額（不含造衛星）達財年初期的 <span class='num'>115%</span>，具長期資料壁壘。</li></ul>
+        </section>
+        <section class="panel-card bear-panel">
+          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
+          <ul class="bb-list"><li>客戶高度集中且依賴單一戰事：國防占營收 <span class='num'>64.2%</span>、前兩大客戶占 <span class='num'>27%</span>；外界推論最大兩張歐洲合約靠德國援助烏克蘭，若停戰或援款變化衝擊大。</li><li>本業尚未真正賺錢：最新季帳面營業虧損 <span class='num'>$2,212 萬</span>（<span class='num'>-20.7%</span>），自由現金流 <span class='num'>-$7,205 萬</span>；調整後每股 <span class='num'>+$0.01</span> 全靠存款淨利息撐出。</li><li>稀釋壓力沉重：流通股一年增加 <span class='num'>17.0%</span>，2026 年 6 月開設的 <span class='num'>$15 億</span>市價賣股（ATM）額度仍剩約 <span class='num'>$13.78 億</span>未賣，且股票薪水占營收 <span class='num'>14.9%</span> 高於同業。</li><li>競爭升溫：BlackSky 的 35 公分衛星已量產 6 顆且本業轉正；EarthDaily 已商轉，Satellogic 1 公尺衛星 Merlin 也已升空，舊夥伴 SynMax 轉單並提告。</li></ul>
+        </section>
+      </div>
+      <section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid"><div class="tl-item"><div class="tl-date">2027-02-25（估）</div><div class="tl-event">BlackSky 財報：追蹤法國與阿聯 50 顆衛星計畫是否正式簽約</div></div><div class="tl-item"><div class="tl-date">2027-03-17～19（估）</div><div class="tl-event">Planet Q4 財報：首次公布 FY28 營收財測、Q4 現金流與 1 月底總訂單</div></div><div class="tl-item"><div class="tl-date">2027-03-18（估）</div><div class="tl-event">Satellogic 財報：追蹤 Merlin 1 公尺每日掃描衛星商轉進度</div></div><div class="tl-item"><div class="tl-date">2027-03-19</div><div class="tl-event">美國政府臨時預算到期：決定 NASA 地球科學預算版本（總統砍半 vs 參議院維持）</div></div><div class="tl-item"><div class="tl-date">2027 下半年</div><div class="tl-event">Satellogic Merlin 預計開始商業服務，直接挑戰 Planet 每日掃描老本行</div></div></div></section>
+      
+      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
+      <div class="stage-ov-grid">
+        <div class="stage-ov-card" onclick="switchTab('s1')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 01</span>
+            <span class="stage-name">基本面 5 大問題</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>生意長得比前兩年快，但大單集中在少數幾個政府。一、2026 年 8 到 10 月營收年增 <span class='num'>31.8%</span>，國防客戶占 <span class='num'>64.2%</span>：成長快是好事，太集中是壞事。二、11 月簽下史上最大的 <span class='num'>4.508 億</span>歐元合約，是好事；但買方沒公開，很可能是靠外國援助付錢的烏克蘭，要盯。三、2026 年 6 月開了最多賣 <span class='num'>15 億美元</span>新股的額度，還剩約 <span class='num'>13.78 億</span>沒賣，是壞事。大單會讓第四階段算出的合理價偏高，客戶集中和新股要往下扣。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s2')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 02</span>
+            <span class="stage-name">對手比較</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>比起 BlackSky（BKSY）、Satellogic（SATL），Planet 錢最多、訂單最大，但虧得最多。三家搶各國軍方買衛星照片的預算。一、訂單 <span class='num'>7.781 億美元</span>，是 BlackSky 的 <span class='num'>2.2 倍</span>，是好事。二、最新一季營收年增 <span class='num'>31.8%</span>，BlackSky 年增 <span class='num'>118.4%</span> 且本業小賺，是相對的壞事。三、Planet 一年股數多 <span class='num'>17.0%</span>，BlackSky 2026 年前九個月也賣了 <span class='num'>1.650 億美元</span>新股，都稀釋股東，是壞事。賺錢能力輸人，會讓第四階段的合理價往下修。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s3')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 03</span>
+            <span class="stage-name">最新財報與法說</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'>這季毛利變好，但下一季營收會比市場想的少。一、下一季營收預測中間值 <span class='num'>1.155 億美元</span>，比分析師共識少 <span class='num'>6.4%</span>，是壞事；公司說是時間延後。二、全年調整後獲利預測拉高到 2,300 萬到 <span class='num'>2,800 萬美元</span>，是好事，但帳面還在虧。三、11 月簽的 <span class='num'>4.508 億</span>歐元大單補回訂單，還會提早付款，是好事。2028 財年營收共識沒被砍，會讓第四階段算出的合理價略偏高。</p></div>
+        </div>
+        
+        <div class="stage-ov-card" onclick="switchTab('s4')">
+          <div class="stage-ov-top">
+            <span class="stage-code">STAGE 04</span>
+            <span class="stage-name">合理價格推算</span>
+            <span class="stage-go">進入全文 →</span>
+          </div>
+          <div class="stage-ov-body"><p class='body-para'><strong class='leadin'>Planet 現在偏貴：</strong>12 月 21 日收 <span class='num'>14.14 美元</span>，比過熱線還高 <span class='num'>28.0%</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>三個價位：</strong>低於 <span class='num'>7.78 美元</span>算便宜，<span class='num'>9.36 美元</span>是合理的中間點，<span class='num'>11.05 美元</span>以上算過熱。</li>
+<li><strong class='leadin'>推高價位的：</strong>未來一年營收預估多 <span class='num'>32.4%</span>，毛利率也在變好。</li>
+<li><strong class='leadin'>壓低價位的：</strong>對手 BlackSky 未來一年營收預估長 <span class='num'>39.2%</span>，比 Planet 快，市場只給它 <span class='num'>4.53 倍</span>的未來一年營收；不算 11 月才簽的歐洲大單，Planet 手上訂單連兩季變少。</li>
+<li><strong class='leadin'>前提：</strong>中間點用未來一年營收的 <span class='num'>5.81 倍</span>。這是過去五個財年年底裡，扣掉 2026 年 1 月太空股熱潮那次之後最高的，已經算得寬。</li>
+<li><strong class='leadin'>如果市場的看法對，三個價位偏低：</strong>分析師目標價中位數 <span class='num'>24 美元</span>，等於用一年後的營收算還有 <span class='num'>12.61 倍</span>，是中間點的兩倍多。</li>
+</ul></div>
+        </div>
+        </div>
+    </div>
+    </div><div id="panel-s1" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s1-sec-0" data-target="s1-sec-0">重點卡</a><a class="toc-link" href="#s1-quick-table" data-target="s1-quick-table">📊 營收結構速覽表</a><a class="toc-link" href="#s1-sec-1" data-target="s1-sec-1">公司身世和最近的轉折</a><a class="toc-link" href="#s1-sec-2" data-target="s1-sec-2">1、怎麼賺錢的？</a><a class="toc-link" href="#s1-sec-3" data-target="s1-sec-3">2、在產業鏈的哪個位置？</a><a class="toc-link" href="#s1-sec-4" data-target="s1-sec-4">3、憑什麼贏對手？</a><a class="toc-link" href="#s1-sec-5" data-target="s1-sec-5">4、財務體質好不好？</a><a class="toc-link" href="#s1-sec-6" data-target="s1-sec-6">5、未來看點與地雷？</a><a class="toc-link" href="#s1-sec-7" data-target="s1-sec-7">另外查的兩件</a><a class="toc-link" href="#s1-sec-8" data-target="s1-sec-8">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>PL 快速看懂　第一階段：快速摸底基本面 5 大核心問題</h1>
+          <div class="source-chip">來源：PL_快速看懂_第一階段_2026-12-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-22，股價用 12/21 收盤）</li><li>（財年對照：Planet 的財年從 2 月到隔年 1 月；這次用的最新一季是 2027 財年第三季，也就是 2026 年 8 月到 10 月）</li></ul>
+        </details>
+        
+        
+            <article id="s1-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>生意長得比前兩年快，但大單集中在少數幾個政府。一、2026 年 8 到 10 月營收年增 <span class='num'>31.8%</span>，國防客戶占 <span class='num'>64.2%</span>：成長快是好事，太集中是壞事。二、11 月簽下史上最大的 <span class='num'>4.508 億</span>歐元合約，是好事；但買方沒公開，很可能是靠外國援助付錢的烏克蘭，要盯。三、2026 年 6 月開了最多賣 <span class='num'>15 億美元</span>新股的額度，還剩約 <span class='num'>13.78 億</span>沒賣，是壞事。大單會讓第四階段算出的合理價偏高，客戶集中和新股要往下扣。</p>
+            </article>
+            
+    <article id="s1-quick-table" class="panel-card table-panel">
+      <div class="section-label accent">REVENUE BREAKDOWN｜營收結構速覽表</div>
+      <h2 class="table-panel-title">FY27 Q3（2026 年 8–10 月）各客戶別營收拆解</h2>
+      <div class="fin-table-wrap">
+        <table class="fin-table">
+          <colgroup><col style="width:18%"><col style="width:15%"><col style="width:10%"><col style="width:10%"><col style="width:47%"></colgroup>
+          <thead><tr><th class="col-left">客戶板塊</th><th class="col-right">最新季營收</th><th class="col-right">營收占比</th><th class="col-right">年增率</th><th class="col-left">白話定位與現況</th></tr></thead>
+          <tbody><tr class="row-hl"><td class="col-left col-key">國防與情報</td><td class="col-right">$6,874 萬</td><td class="col-right">64.2%</td><td class="col-right cell-green">+39.3%</td><td class="col-left">最大成長引擎；比前季少 15.1%（前季含瑞典衛星一次交付），占比比 FY26 多 5.6 個百分點</td></tr><tr><td class="col-left col-key">民政單位</td><td class="col-right">$2,017 萬</td><td class="col-right">18.8%</td><td class="col-right cell-amber">+7.1%</td><td class="col-left">成長最慢；NASA 看農業天災、巴西聯邦警察近 800 個機關使用</td></tr><tr><td class="col-left col-key">企業</td><td class="col-right">$1,815 萬</td><td class="col-right">17.0%</td><td class="col-right cell-green">+39.0%</td><td class="col-left">如保險科技 Suyana 用土壤濕度自動理賠乾旱</td></tr><tr class="row-hl"><td class="col-left col-key">合計</td><td class="col-right">$1.071 億</td><td class="col-right">100.0%</td><td class="col-right cell-green">+31.8%</td><td class="col-left">按地區：歐非中東 37.8%（+46.6%）、北美 35.4%（+7.8%）、亞太 22.4%（+67.6%）、拉美 4.4%</td></tr></tbody>
+        </table>
+      </div>
+      <div class="fin-table-note">資料來源：FY27 Q3 季報（10-Q）第 22 頁；FY26 全年營收 $3.077 億（國防 58.6%、民政 23.4%、企業 18.1%）。</div>
+    </article>
+    
+            <article id="s1-sec-1" class="panel-card content-panel">
+              <h2>公司身世和最近的轉折</h2>
+              <p class='lead-para'>Planet Labs PBC（紐約證交所代號 PL）自己造衛星、自己發射後每天拍地球，再把照片和分析結果賣給政府和企業。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>從 NASA 走出來的創業家：</strong>2010 年 12 月，三位前 NASA（美國太空總署）科學家在舊金山創辦這家公司，想法是用很多顆便宜的小衛星，取代少數幾顆昂貴的大衛星。2017 年它買下 Google 旗下的 Terra Bella（拍高解析照片的衛星公司）整塊生意，Google 因此成了股東，也簽了多年的影像採購約。總價查不到，查過 Planet 2017 年的公告和最新年報，都沒寫金額。</li>
+<li><strong class='leadin'>上市後先摔了一跤：</strong>2021 年 12 月它和一家空殼公司合併上市，拿到超過 <span class='num'>5.9 億美元</span>。之後成長變慢，2023 年夏天裁員約 <span class='num'>10%</span>，2024 年 6 月再裁約 <span class='num'>17%</span>。</li>
+<li><strong class='leadin'>最近最大的轉折是開始「包衛星」給政府：</strong>2025 年 1 月起，它除了賣照片，也替客戶造專用衛星，或把衛星的拍攝時間包給一個客戶。JSAT（日本衛星公司）簽了 <span class='num'>2.3 億美元</span>，接著是一張 <span class='num'>2.4 億</span>歐元的歐洲合約，2026 年 1 月瑞典軍方也買了衛星。2026 年 11 月，一個歐洲國防情報客戶再簽 <span class='num'>4.508 億</span>歐元。結果是年營收成長率從 <span class='num'>10.7%</span> 拉高到 <span class='num'>25.9%</span>，2027 財年（2026 年 2 月到 2027 年 1 月）前三季再到 <span class='num'>43.6%</span>。</li>
+<li><strong class='leadin'>股價坐了一趟雲霄飛車：</strong>2025 年 1 月底是 <span class='num'>6.10 美元</span>，2026 年 5 月 28 日收在 <span class='num'>51.40 美元</span>。6 月 5 日公司宣布最多賣 <span class='num'>15 億美元</span>新股，又預告調整後毛利率要降，當天盤中跌約 <span class='num'>25%</span>。6 月 12 日 SpaceX（馬斯克的火箭公司）上市後，漲多的太空股一起回跌，它又跌約 <span class='num'>8%</span>。之後一路跌到 11 月 20 日的 <span class='num'>10.53 美元</span>，媒體列的原因是怕新股稀釋、資金轉去買 SpaceX、美國利率升高，加上 11 月中科技股大跌。</li>
+<li><strong class='leadin'>現在的價位：</strong>2026 年 12 月 21 日收在 <span class='num'>14.14 美元</span>，比 5 月高點低 <span class='num'>72.5%</span>。12 月 18 日漲 <span class='num'>7.65%</span>、21 日漲 <span class='num'>6.88%</span>，媒體說是因為 15 顆衛星運到發射場、拿到美國海軍新約，加上資金回到太空和國防股。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-2" class="panel-card content-panel">
+              <h2>1、怎麼賺錢的？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>它賣的是「地球每天的變化」，付錢的主要是政府；最新一季每 100 元營收有 83 元來自國防和民政單位，所以政府預算比景氣更重要。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>四樣主要商品：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>每天掃描：</strong>SuperDove（一大群一起飛的小衛星）每天把全球陸地拍一遍，最細約 3.5 公尺，適合看農地、森林和港口的變化。同一張照片可以賣給很多客戶，是最早的老本行。</li>
+<li><strong class='leadin'>指定拍攝：</strong>客戶說要看哪裡，就派高解析衛星去拍。舊款是 SkySat（約 50 公分等級的高解析衛星），新款是 Pelican（接替它的新一代高解析衛星）。2026 年 10 月發射的 Pelican-12（新款的第二代）做得到 30 公分等級，數字越小看得越清楚。</li>
+<li><strong class='leadin'>氣體偵測：</strong>Tanager（能分辨 400 多個顏色波段的衛星），用來抓肉眼看不到的甲烷外洩。</li>
+<li><strong class='leadin'>專用衛星服務：</strong>替客戶造整顆衛星，或把 Pelican 的拍攝時間包給它。JSAT（日本衛星公司）的 10 顆衛星和 <span class='num'>4.508 億</span>歐元新約，都是這種生意。</li>
+</ul>
+<li><strong class='leadin'>照客戶分，國防一家獨大：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>國防與情報：</strong>最新一季 <span class='num'>6,874 萬美元</span>，占 <span class='num'>64.2%</span>，年增 <span class='num'>39.3%</span>。比前一季少 <span class='num'>15.1%</span>，前一季含一次交付瑞典衛星的收入。</li>
+<li><strong class='leadin'>民政單位：</strong><span class='num'>2,017 萬美元</span>，占 <span class='num'>18.8%</span>，年增 <span class='num'>7.1%</span>，是最慢的一塊。NASA 用它看農業和天災；巴西聯邦警察的計畫有近 800 個機關在用。</li>
+<li><strong class='leadin'>企業：</strong><span class='num'>1,815 萬美元</span>，占 <span class='num'>17.0%</span>，年增 <span class='num'>39.0%</span>。例子是保險科技公司 Suyana，用它的土壤濕度資料，乾旱到門檻就自動理賠給農民。</li>
+</ul>
+<li><strong class='leadin'>上一個完整年度的占比：</strong>2026 財年（2025 年 2 月到 2026 年 1 月）營收 <span class='num'>3.077 億美元</span>，國防 <span class='num'>58.6%</span>、民政 <span class='num'>23.4%</span>、企業 <span class='num'>18.1%</span>。到最新一季，國防又多占了 <span class='num'>5.6 個百分點</span>，代表成長主要靠國防。</li>
+<li><strong class='leadin'>照地區分，美國以外才是引擎：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>歐洲、中東和非洲：</strong>最新一季占 <span class='num'>37.8%</span>，年增 <span class='num'>46.6%</span>。各國政府搶著要自己能掌握的太空情報，烏克蘭也在這一區。</li>
+<li><strong class='leadin'>北美：</strong>占 <span class='num'>35.4%</span>，年增只有 <span class='num'>7.8%</span>。NASA 和美國國家偵察局的約，2025 年底都縮小過。</li>
+<li><strong class='leadin'>亞太：</strong>占 <span class='num'>22.4%</span>，年增 <span class='num'>67.6%</span>。JSAT 的衛星是邊造邊算營收。</li>
+<li><strong class='leadin'>拉丁美洲：</strong>占 <span class='num'>4.4%</span>。</li>
+</ul>
+<li><strong class='leadin'>景氣變差還剩多少底，公司沒講清楚：</strong>訂閱類合約有 <span class='num'>98%</span> 是會一直收的，約 <span class='num'>90%</span> 簽了一年以上，看起來很穩。但這沒算進替客戶造衛星那塊，兩塊各收多少錢，查過季報、年報、新聞稿和法說會都沒寫。最接近的數字，是按時間慢慢算進來的營收：最新一季 <span class='num'>1.065 億美元</span>，占 <span class='num'>99.5%</span>，年增 <span class='num'>33.9%</span>。造衛星也混在裡面，所以別把它當成保底。</li>
+<li><strong class='leadin'>老客戶越買越多：</strong>同一批老客戶，2026 年 10 月底的年度合約金額（不含替客戶造衛星的約）是 2026 年 2 月財年剛開始時的 <span class='num'>115%</span>，等於年初付 100 元，現在付 115 元。但客戶數從 976 家降到 897 家（2026 年 1 月底），公司說之後不再把它當重點指標。這代表成長來自少數大客戶加碼，不是客人變多。</li>
+<li><strong class='leadin'>最大合約的買方，推論是烏克蘭，公司沒證實：</strong>ARYK（獨立研究機構）認為 <span class='num'>4.508 億</span>歐元的買方很可能是烏克蘭。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>證據：</strong>執行長說這是老客戶續約；內容同樣是包 Pelican 的拍攝時間。上一張同類的 <span class='num'>2.4 億</span>歐元合約，公司 2025 年 7 月只說「德國政府出錢」；德國國防部 2026 年 2 月答覆國會時說，簽約的是烏克蘭，德國只負責付錢。上一張同樣內容的買方是烏克蘭，這次又說是老客戶續約，所以推測還是它。</li>
+<li><strong class='leadin'>反方線索：</strong>Planet 只說是歐洲國防情報客戶，買方和出錢的人都沒公開。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s1-sec-3" class="panel-card content-panel">
+              <h2>2、在產業鏈的哪個位置？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>它像一家自己買攝影機、自己裝、自己看畫面的「全球監視器公司」，從硬體做到分析都自己來；好處是同一段畫面能賣很多次，壞處是攝影機要自己先花錢買。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>上游花錢的地方：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>火箭：</strong>主要搭 SpaceX 的共乘班次上太空，也和 Exolaunch（德國發射代辦公司）、Stoke（美國火箭新創公司）、Isar（德國火箭新創公司）簽約，分散風險。</li>
+<li><strong class='leadin'>雲端：</strong>照片存在 Google 雲端，到 2028 年 1 月底還有 <span class='num'>3,785 萬美元</span>最低採購要付。</li>
+<li><strong class='leadin'>晶片：</strong>Pelican（新一代高解析衛星）裝了 NVIDIA（AI 晶片公司）的運算模組，照片在太空就先辨識，再傳回地面。</li>
+</ul>
+<li><strong class='leadin'>自己做的部分：</strong>衛星在舊金山和柏林自己組裝。柏林新廠一年最多能造 60 顆 Pelican，第一顆在德國造的預計 2027 年發射。公司說至今已送 700 多顆衛星上太空。</li>
+<li><strong class='leadin'>下游買家：</strong>美國海軍拿它看太平洋上的船，NASA 拿它看植被，巴西警察拿它抓盜採盜伐，能源公司拿它看工地和礦區。也有像 SynMax（美國海上情報公司）這種客戶，買照片加工後再賣；它在 2026 年 6 月把 Planet 告上法院（細節見第 5 題重大事件）。</li>
+<li><strong class='leadin'>這個位置代表什麼：</strong>衛星上天後，多賣一個客戶幾乎不用多花錢，所以量大時毛利率會升。但包給單一客戶的衛星，拍攝時間不能隨便再賣，賺法比較像出租，不像賣訂閱。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-4" class="panel-card content-panel">
+              <h2>3、憑什麼贏對手？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>真正難複製的是十年份的每日照片，老客戶也持續加碼；「只有我做得到」這句話正在變弱，漲價能力也還沒有單價證據。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>主要對手各打一個戰場：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Vantor（以前的 Maxar，沒上市）：</strong>美國國防的高解析照片，解析度 30 公分等級，直接和 Pelican（Planet 的高解析衛星）搶單。</li>
+<li><strong class='leadin'>BlackSky（代號 BKSY）：</strong>國防客戶要的快速重拍，解析度 35 公分，美國和海外國防部都搶。</li>
+<li><strong class='leadin'>Airbus：</strong>歐洲政府優先買歐洲貨，它靠這點搶歐洲訂單，解析度也是 30 公分等級。</li>
+<li><strong class='leadin'>Satellogic（代號 SATL）：</strong>低價賣現成衛星給政府，2026 年 12 月一顆賣 <span class='num'>1,300 萬美元</span>；新衛星 Merlin（1 公尺等級的掃描衛星）要直接打每日掃描。</li>
+<li><strong class='leadin'>是不是夥伴：</strong>四家和 Planet 有沒有合作，查過 Planet 的季報、年報和新聞都沒看到，季報把四家都列為競爭者。</li>
+</ul>
+<li><strong class='leadin'>有數字證據的護城河：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>十年照片庫：</strong>全球陸地每一點平均有 3,000 多張舊照片。對手今天開始拍，也補不回過去十年，這對訓練 AI 和比對變化很有用。</li>
+<li><strong class='leadin'>老客戶不走還加碼：</strong>老客戶年度合約金額（不含替客戶造衛星的約）是 2026 年 2 月財年剛開始時的 <span class='num'>115%</span>；前一個財年同樣算九個月，是 <span class='num'>109%</span>。</li>
+</ul>
+<li><strong class='leadin'>公司自己說的護城河，只對一半：</strong>執行長說每日掃描、高解析、AI 和專用衛星「整套只有 Planet 給得出來」。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>每日掃描已有人追上來：</strong>EarthDaily（加拿大衛星公司）說 2026 年 8 月開始商業營運，10 顆衛星上了 8 顆，全部到位後每天可拍約 <span class='num'>92%</span> 陸地。</li>
+<li><strong class='leadin'>更清楚的也在路上：</strong>Satellogic 的 Merlin 是 1 公尺等級，2026 年 10 月發射第一顆，預計 2027 年下半年能每天拍全球。Planet 也在做 Owl（1 公尺等級的下一代掃描衛星），還沒公布上線日。</li>
+<li><strong class='leadin'>30 公分不是首創：</strong>Vantor 和 Airbus 早就在賣這個等級，Planet 的第一顆是 2026 年 10 月才上去。</li>
+</ul>
+<li><strong class='leadin'>老客戶已經在找第二家：</strong>SynMax（海上情報公司）和 Planet 合作多年，2026 年 8 月起加買 EarthDaily 的每日照片，9 月又和 Satellogic 簽了海上情報的獨家約。前因是兩家鬧翻：SynMax 在 2026 年 6 月告 Planet 抄它的船隻辨識產品。這說明每日照片現在換得到別家。</li>
+<li><strong class='leadin'>漲價能力還沒看到：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>帳面毛利率：</strong>從 2025 年 8 到 10 月起，五季依序是 <span class='num'>57.3%</span>、<span class='num'>54.2%</span>、<span class='num'>53.5%</span>、<span class='num'>56.6%</span>、<span class='num'>58.4%</span>，中間連兩季下滑。</li>
+<li><strong class='leadin'>下滑的原因：</strong>公司說是替客戶造衛星的案子開始執行、有些 AI 方案要搭配合作廠商一起賣，加上新衛星開始攤提成本。</li>
+<li><strong class='leadin'>實際單價：</strong>公司沒揭露平均售價。它的官網牌價，指定拍攝每平方公里 <span class='num'>12 美元</span>，和經銷商 2025 年 7 月的價目表一樣，等於一年多沒漲。</li>
+<li><strong class='leadin'>兩種說法要分開看：</strong>執行長 2026 年 9 月說「絕對有漲價機會」，但講的是還沒上線的 Owl；季報則警告，因為競爭，平均售價可能再降。</li>
+</ul>
+<li><strong class='leadin'>市占排第幾，看你怎麼算（研究機構 GMI，2025 年營收）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>只算衛星地球觀測：</strong>Vantor <span class='num'>18.8%</span>、Airbus <span class='num'>8.0%</span>、ICEYE（芬蘭雷達衛星公司）<span class='num'>6.7%</span>，Planet 排第四，沒給數字。</li>
+<li><strong class='leadin'>只算商業觀測衛星：</strong>Vantor <span class='num'>7.50%</span>、ICEYE <span class='num'>4.62%</span>、Planet <span class='num'>4.23%</span>，它排第三。</li>
+<li><strong class='leadin'>怎麼看：</strong>兩種算法 Planet 都落在第三、第四名，離第一有距離。名次不同是因為範圍不同，第二份把 Airbus 歸到造衛星的供應商。Vantor 兩份都第一，GMI 說是靠高解析照片和美國國防的長期關係。ICEYE 的雷達不怕雲和黑夜，和 Planet 的光學照片是不同東西，所以沒列成主要對手。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s1-sec-5" class="panel-card content-panel">
+              <h2>4、財務體質好不好？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現金很多、虧損在縮，體質比兩年前好；但還沒真正賺錢，2026 財年（2025 年 2 月到 2026 年 1 月）現金流轉正，是因為客戶先付錢。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>三年加最新一季的營收和利潤率（都是財報帳面數字；營業利益率是營業損益除以營收）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2024 財年（2023 年 2 月到 2024 年 1 月）：</strong>營收 <span class='num'>2.207 億美元</span>，毛利率 <span class='num'>51.2%</span>，營業利益率 <span class='num'>-76.9%</span>。</li>
+<li><strong class='leadin'>2025 財年（2024 年 2 月到 2025 年 1 月）：</strong>營收 <span class='num'>2.444 億美元</span>，毛利率 <span class='num'>57.2%</span>，營業利益率 <span class='num'>-47.5%</span>。</li>
+<li><strong class='leadin'>2026 財年：</strong>營收 <span class='num'>3.077 億美元</span>，毛利率 <span class='num'>56.1%</span>，營業利益率 <span class='num'>-30.9%</span>。</li>
+<li><strong class='leadin'>最新一季：</strong>營收 <span class='num'>1.071 億美元</span>，毛利率 <span class='num'>58.4%</span>，營業利益率 <span class='num'>-20.7%</span>。</li>
+</ul>
+<li><strong class='leadin'>成長先慢後快，最新一季又慢下來：</strong>三個財年年增率依序是 <span class='num'>15.4%</span>、<span class='num'>10.7%</span>、<span class='num'>25.9%</span>。2027 財年前三季合計年增 <span class='num'>43.6%</span>，但最新一季降到 <span class='num'>31.8%</span>；前一季有交付瑞典衛星的收入，這一季沒有。</li>
+<li><strong class='leadin'>虧損縮小的意思：</strong>最新一季每賣 100 元，本業還虧約 21 元；2024 財年要虧約 77 元。公司愛講的「調整後獲利」<span class='num'>925 萬美元</span>，是先把股票薪水和折舊等費用加回去才有的。</li>
+<li><strong class='leadin'>自由現金流只有一年是正的（營業現金流減設備支出和自行開發軟體的支出）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>2024 財年：</strong><span class='num'>-9,312 萬美元</span>。</li>
+<li><strong class='leadin'>2025 財年：</strong><span class='num'>-6,399 萬美元</span>。</li>
+<li><strong class='leadin'>2026 財年：</strong><span class='num'>+5,287 萬美元</span>。但客戶預付款那年增加 <span class='num'>1.511 億美元</span>，扣掉它就是負的。</li>
+<li><strong class='leadin'>2027 財年前三季：</strong><span class='num'>-5,076 萬美元</span>，其中單單最新一季就是 <span class='num'>-7,205 萬美元</span>。</li>
+</ul>
+<li><strong class='leadin'>第四季要看大單的錢進來沒：</strong>公司說全年「調整後自由現金流」可能達九位數（<span class='num'>1 億美元</span>以上），這個算法不計前三季官司和解付的 1,603 萬。前三季是 <span class='num'>-3,473 萬美元</span>，等於 2026 年 11 月到 2027 年 1 月這一季至少要有約 <span class='num'>1.35 億</span>。公司說主因是新合約會提前付款。</li>
+<li><strong class='leadin'>現金很厚：</strong>現金加債券型短期投資 <span class='num'>7.846 億美元</span>，借款本金 <span class='num'>4.6 億美元</span>，相減還有約 <span class='num'>3.25 億</span>。</li>
+<li><strong class='leadin'>應收帳款沒有異常：</strong>最新一季比一年前多 <span class='num'>29.9%</span>，和營收年增 <span class='num'>31.8%</span> 差不多。</li>
+<li><strong class='leadin'>沒有股利也沒有買回：</strong>2026 財年和 2027 財年前三季都沒有花這筆錢。流通股不減反增，一年多了 <span class='num'>17.0%</span>。</li>
+</ul>
+            </article>
+            
+            <article id="s1-sec-6" class="panel-card content-panel">
+              <h2>5、未來看點與地雷？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>看點是手上訂單和新衛星，地雷是「一場戰爭、一筆援助款」撐著最大的合約，加上公司還會再發新股。</div></div>
+<p class='lead-para'><strong class='leadin'>看點：</strong>3 大動能與 3 大風險</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>動能一，手上訂單加上新合約，會超過 <span class='num'>10 億美元</span>：</strong></li>
+<ul class='sub-list'>
+<li>已簽約還沒認列的合約金額，10 月底是 <span class='num'>7.781 億美元</span>，其中 <span class='num'>49%</span> 在一年內變成營收。這個數字比 4 月底的 <span class='num'>9.06 億</span>少，等於這半年變成營收的比新簽的多。</li>
+<li>加上 11 月的 <span class='num'>4.508 億</span>歐元（約 <span class='num'>4.89 億美元</span>），公司預期 1 月底會「遠超過 <span class='num'>10 億</span>」。期限沒公布幾年，只說和 JSAT（日本衛星公司）那張類似；那張公司說約七年，粗算平均一年約 <span class='num'>7,000 萬美元</span>。營收 2027 年起才會明顯增加。</li>
+</ul>
+<li><strong class='leadin'>動能二，新衛星大量上天：</strong>Pelican（高解析衛星）第二代是 30 公分等級，12 月又有 15 顆衛星運到發射場，其中有第一顆給 JSAT 的。能拍的量變多，才有東西賣給國防客戶。</li>
+<li><strong class='leadin'>動能三，AI 讓不懂衛星的人也能用：</strong>2026 年 11 月開放 Planet AI，用一般句子就能問十年照片，先免費再收費。美國國家地理空間情報局也續用它的海上監看，下一年的約 <span class='num'>2,200 萬美元</span>。免費用戶會不會付錢，公司還沒給數字。</li>
+<li><strong class='leadin'>風險一，烏克蘭停火或援助變少：</strong>如果推論對，最大的兩張合約都靠別國出錢。研究機構 ARYK 估計兩張合起來占明年 1 月底訂單的 <span class='num'>52%</span> 到 <span class='num'>59%</span>；這是估計，不是公司數字。</li>
+<li><strong class='leadin'>風險二，衛星要先花錢蓋：</strong>大單會先付一部分錢，但公司同時蓋很多顆。2027 財年的資本支出要 <span class='num'>1 億</span>到 <span class='num'>1.15 億美元</span>，主要花在衛星和工廠，下一年已排好 60 多顆要發射。訂單延後或發射失敗，錢花了，收入卻還沒進來。</li>
+<li><strong class='leadin'>風險三，訂單變營收比想的慢：</strong>12 月 10 日公司把全年營收預測上緣從 <span class='num'>4.41 億</span>降到 <span class='num'>4.35 億美元</span>。下緣 <span class='num'>4.30 億</span>沒變。原因是訂單變成營收的時間往後，部分只買照片的合約也在改成照片加分析的方案，短期會影響營收。執行長說政府採購流程慢是最大的障礙。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>地雷：</strong>健檢固定 5 項</p>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>五項裡一項有問題、四項部分有問題；最該盯的是客戶集中，因為最大合約背後的買方沒公開。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>稀釋（部分有問題）：</strong>公司靠賣新股和發股票薪水，老股東的持分一直被攤薄。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>沒問題的一半：</strong>上市時留下的公開認股權證（可用約定價買新股的權利），2026 年 4 月已全部換完或作廢，不會再來一次。</li>
+<li><strong class='leadin'>要盯的：</strong>一年內股數多了 <span class='num'>17.0%</span>。2027 財年前三季裡，認股權證換了約 <span class='num'>1,109 萬股</span>、市價賣股約 <span class='num'>378 萬股</span>，其他還有員工股票和上市時約定加發的股票。</li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>1、還能賣的新股：</strong>2026 年 6 月開的額度共 <span class='num'>15 億美元</span>（隨時按市價賣給市場），已收 <span class='num'>1.224 億</span>，平均每股賣約 <span class='num'>32.36 美元</span>。8 到 10 月沒賣。</p>
+<p class='body-para'>還剩約 <span class='num'>13.78 億</span>。用現在的股價全賣完，約要多發 <span class='num'>9,743 萬股</span>，是現在股數的 <span class='num'>26.5%</span>。</p>
+<p class='body-para'><strong class='leadin'>2、股票薪水：</strong>最新一季占營收 <span class='num'>14.9%</span>，2026 財年是 <span class='num'>17.9%</span>。同類的 BlackSky 最近一季約 <span class='num'>11.0%</span>、同樣做太空的 Rocket Lab（火箭公司，只當參照）約 <span class='num'>6.8%</span>，Planet 偏高。</p>
+<p class='body-para'><strong class='leadin'>3、可轉債（到期能換成股票的借款）：</strong>現價下影響不大。只有一批，本金 <span class='num'>4.6 億美元</span>，2030 年 10 月到期，利率 <span class='num'>0.50%</span>。</p>
+<p class='body-para'>股價超過 <span class='num'>11.95 美元</span>，換股才划算。假設本金付現金、多的部分給股票，用現價算約多 <span class='num'>596 萬股</span>；照一開始的換股比例全部換，是 <span class='num'>3,849 萬股</span>；公司被併購等特別情況下，還可能更多。公司另外買了保護，股價在 <span class='num'>18.04 美元</span>以下時可以抵掉這部分。</p>
+<p class='body-para'><strong class='leadin'>4、績效股：</strong>主管達到營收和調整後獲利目標才拿得到，目標數只有約 <span class='num'>1.4 萬股</span>，最多發 <span class='num'>1.5 倍</span>，影響可以忽略。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>下一個檢查點：</strong>2027 年 3 月的年報，看市價賣股有沒有重新開始。</li>
+</ul>
+<li><strong class='leadin'>控制權與關係人交易（部分有問題）：</strong>兩位創辦人說了算，一般股東投票擋不下他們的決定。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>沒問題的一半：</strong>公司政策禁止高階主管拿自家股票去抵押借錢，或賭它下跌；2026 財年沒有和董事、高階主管的私人交易。</li>
+<li><strong class='leadin'>要盯的：</strong></li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>1、投票權：</strong>執行長 Will Marshall 和策略長 Robbie Schingler 持有每股 20 票的 B 股，合計約 <span class='num'>60%</span> 投票權。</p>
+<p class='body-para'><strong class='leadin'>2、Google 身兼股東、供應商和夥伴：</strong>持股約 <span class='num'>3,525 萬股</span>，占 <span class='num'>9.6%</span>；委託書（開股東會前寄給股東的說明書）和年報沒看到它有鎖定期（不能賣股的期間）。Planet 付它雲端費，最新一季 <span class='num'>820 萬美元</span>；Google 也付錢請 Planet 研發太空資料中心，已付 <span class='num'>500 萬美元</span>。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>下一個檢查點：</strong>2027 年春天的委託書。</li>
+</ul>
+<li><strong class='leadin'>客戶集中（有問題）：</strong>營收和訂單都壓在少數客戶身上，大客戶一不續約，股東馬上吃虧。</li>
+<ul class='sub-list'>
+<li>最新一季前兩大客戶占營收 <span class='num'>17%</span> 和 <span class='num'>10%</span>，2026 財年前兩大占 <span class='num'>13%</span> 和 <span class='num'>12%</span>。應收帳款更集中，前兩大占 <span class='num'>24%</span> 和 <span class='num'>10%</span>。</li>
+<li>2026 財年來自烏克蘭的營收是 <span class='num'>3,590 萬美元</span>，占 <span class='num'>11.7%</span>；那張 <span class='num'>2.4 億</span>歐元合約的錢由德國付。</li>
+<li><strong class='leadin'>能不能提前解約：</strong>訂單裡有 <span class='num'>6,270 萬美元</span>，客戶可以隨時取消；季報也說政府客戶有很大的權力可以單方面終止或修改合約。<span class='num'>4.508 億</span>歐元那張的解約條件沒公開。</li>
+<li><strong class='leadin'>下一個檢查點：</strong>1 月底的訂單金額，和年報揭露的烏克蘭占比。</li>
+</ul>
+<li><strong class='leadin'>借款與資金（部分有問題）：</strong>錢夠用，但公司選擇快速燒錢擴產，花得太快就會再賣股。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>沒問題的一半：</strong>可轉債 2030 年 10 月才到期，近一年沒有要還的大筆借款。最新一季扣掉 <span class='num'>850 萬美元</span>一次性官司和解費，一季燒約 6,355 萬，手上 <span class='num'>7.846 億</span>夠撐約 12 季。</li>
+<li><strong class='leadin'>要盯的：</strong>不能取消的承諾加起來約 <span class='num'>1.04 億美元</span>。</li>
+</ul>
+</ul>
+<p class='body-para'>1、租約總共還要付 <span class='num'>6,483 萬美元</span>，2028 財年起四年，每年約 1,000 萬上下。</p>
+<p class='body-para'>2、Google 雲端 <span class='num'>3,785 萬美元</span>，大部分在 2028 財年（2027 年 2 月到 2028 年 1 月）付，要付 3,343 萬。用量不如預期也要付，會壓毛利率。</p>
+<p class='body-para'>3、發射合約約 <span class='num'>150 萬美元</span>。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>下一個檢查點：</strong>2027 年 3 月公布的第四季現金流，看大單的提前付款進來沒。</li>
+</ul>
+<li><strong class='leadin'>重大事件（部分有問題）：</strong>公司上市時的老官司已收尾，新官司可能改變海上監看產品的賣法。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>沒問題的一半：</strong></li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>1、上市案的股東官司：</strong>空殼公司的股東說當年資訊不清楚，以 <span class='num'>1,100 萬美元</span>和解，2026 年 12 月 10 日法官核准，錢已付。</p>
+<p class='body-para'><strong class='leadin'>2、收購案的仲裁：</strong>2026 年 5 月和解並付清。</p>
+<p class='body-para'><strong class='leadin'>3、美國國際貿易委員會和專利：</strong>查過季報和網路，沒看到進行中的案子。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>稅務查核剛開始：</strong>美國國稅局正在查 2024 財年（2023 年 2 月到 2024 年 1 月）的報稅。2026 年 3 月的年報還說沒有被查，9 月的季報就寫了。這是查帳，還沒有要補稅的金額。</li>
+<li><strong class='leadin'>要盯的：</strong>SynMax（海上情報公司）告 Planet，說它拿合作時的帳號去做自己的「船隻偵測」產品。這項產品賣給海軍這類客戶，若輸了可能要改產品或停賣。最新一步是 2026 年 10 月 19 到 20 日開庭。判決結果和求償金額查不到，查過法院公告、法律媒體和新聞；Planet 否認，季報也沒列這件。</li>
+<li><strong class='leadin'>2023 年以來的併購都很小：</strong></li>
+</ul>
+</ul>
+<p class='body-para'><strong class='leadin'>1、Bedrock Research（2025 年 11 月）：</strong>只買資產，<span class='num'>600 萬美元</span>，付現金，不發新股。買的是 AI 影像辨識，和現在主推的 AI 產品方向一致。</p>
+<p class='body-para'><strong class='leadin'>2、Sinergise（2023 年 8 月）：</strong>只買資產，約 <span class='num'>4,110 萬美元</span>，現金加股票，發了約 <span class='num'>675 萬股</span>。買的是線上看圖平台，現在是 Planet 平台的底子。</p>
+<p class='body-para'><strong class='leadin'>3、Salo Sciences（2023 年 1 月）：</strong>買整家，<span class='num'>1,180 萬美元</span>，其中 800 萬是對賭款（達到目標才付的尾款）。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li>帳上的商譽（買公司時多付的錢）<span class='num'>1.419 億美元</span>，近三年沒有認列減損。</li>
+<li><strong class='leadin'>下一個檢查點：</strong>SynMax 案的禁制令（法院下令先停賣）判決。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s1-sec-7" class="panel-card content-panel">
+              <h2>另外查的兩件</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>政府決定，影響最大的三項：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>德國援助烏克蘭的預算（已定案）：</strong>2027 年編 <span class='num'>116.12 億</span>歐元，比 2026 年略多，2026 年 11 月國會通過、12 月 18 日聯邦參議院通過。還准許簽付款到 2031 年的長約。真正的變數是停戰：年底只有假日停火，美國國務卿 12 月說還沒準備好最後協議，下次會談日期未定。對 Planet 營收的影響查不到，查過季報和法說會，公司沒算過。</li>
+<li><strong class='leadin'>美國 NASA 地球科學預算（只有提案）：</strong>總統要從 <span class='num'>21.53 億</span>砍到 <span class='num'>10.21 億美元</span>，眾議院給 <span class='num'>13.25 億</span>，參議院給 <span class='num'>21.88 億</span>。現在用臨時預算撐到 2027 年 3 月 19 日，那天是下一個決定日。2025 年 NASA 就把跟 Planet 買照片的約，從每年約 2,000 萬縮到 <span class='num'>1,350 萬美元</span>。民主黨 2026 年 11 月拿下參眾兩院，2027 年 1 月 3 日就任；準備接眾議院科學委員會主席的民主黨議員 Lofgren 公開反對砍 NASA 地球科學，對這項偏有利。</li>
+<li><strong class='leadin'>美國國家偵察局買商業照片的錢（預算不公開）：</strong>公司 2025 年 12 月說，這張買每日照片的約縮小後，換算一年約 <span class='num'>2,110 萬美元</span>，約是 2026 財年營收的 <span class='num'>6.9%</span>。2026 年 6 月到期後續約多少，查過新聞稿和法說會都查不到。同一個計畫的對手 BlackSky 在 12 月 1 日續約，固定採購變三倍；執行長說大致回到 2025 年以前的水準，代表錢有回來，但先給了對手。</li>
+</ul>
+<li><strong class='leadin'>經營團隊：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>兩位創辦人從 2010 年做到現在：</strong>執行長 Will Marshall 47 歲，策略長 Robbie Schingler 47 歲。</li>
+<li><strong class='leadin'>財務長穩定：</strong>Ashley Johnson（財務長）2020 年到任，2024 年 3 月起兼總裁，近一年沒有換財務長。</li>
+<li><strong class='leadin'>接班：</strong>委託書只寫薪酬委員會負責看執行長的接班計畫，沒公布人選或時程。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s1-sec-8" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>看多的理由：</strong>最新一季營收年增 <span class='num'>31.8%</span>，國防客戶年增 <span class='num'>39.3%</span>。公司預期手上訂單會遠超過 <span class='num'>10 億美元</span>，新合約又會提前付款，蓋衛星不必全靠賣股。十年照片庫是別人補不回來的。</li>
+<li><strong class='leadin'>看空的理由：</strong>國防占營收 <span class='num'>64.2%</span>，前兩大客戶就占 <span class='num'>27%</span>。最大合約若真是烏克蘭，等於押在一場戰爭和德國的援助款上。股票一年多了 <span class='num'>17.0%</span>，還有約 <span class='num'>13.78 億美元</span>新股可以賣，而每日掃描的對手已經上天。</li>
+<li><strong class='leadin'>真正的分歧：</strong><span class='num'>4.508 億</span>歐元是因為打仗才有的生意，還是和平時各國也會買。看多的人用 JSAT（日本衛星公司）和瑞典軍方，證明客戶不只一種；看空的人會說，沒有烏克蘭，剩下的成長要重算。下一張不靠援助款的大單，會是最好的答案。</li>
+</ul>
+<p class='lead-para'>想看它和對手誰比較強，打「對手比較」；不比的話，直接打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s2" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s2-sec-0" data-target="s2-sec-0">重點卡</a><a class="toc-link" href="#s2-quick-table" data-target="s2-quick-table">📊 同業指標對照表</a><a class="toc-link" href="#s2-sec-1" data-target="s2-sec-1">三家各像什麼</a><a class="toc-link" href="#s2-sec-2" data-target="s2-sec-2">0、先找戰場：為什麼是這兩家</a><a class="toc-link" href="#s2-sec-3" data-target="s2-sec-3">1、產品與技術：一個拍得全，一個看得清</a><a class="toc-link" href="#s2-sec-4" data-target="s2-sec-4">2、客戶與搶單：Planet 訂單最大，…</a><a class="toc-link" href="#s2-sec-5" data-target="s2-sec-5">3、成長：Planet 不慢，只是對手最…</a><a class="toc-link" href="#s2-sec-6" data-target="s2-sec-6">4、賺錢能力：三家裡 Planet 虧最…</a><a class="toc-link" href="#s2-sec-7" data-target="s2-sec-7">5、財務體質與研發花多少：Planet …</a><a class="toc-link" href="#s2-sec-8" data-target="s2-sec-8">6、經營團隊與賺的錢怎麼用：Planet…</a><a class="toc-link" href="#s2-sec-9" data-target="s2-sec-9">這對第四階段代表什麼</a><a class="toc-link" href="#s2-sec-10" data-target="s2-sec-10">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>PL 快速看懂　第二階段：對手比較，兩家對手六面向逐項比</h1>
+          <div class="source-chip">來源：PL_快速看懂_第二階段_2026-12-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-22，股價用 12/21 收盤）</li><li>（財年對照：Planet 的財年從 2 月到隔年 1 月，這次用的最新一季是 2027 財年第三季，也就是 2026 年 8 月到 10 月；兩家對手的財年就是日曆年，用的是 2026 年 7 月到 9 月，早一個月）</li></ul>
+        </details>
+        
+        
+            <article id="s2-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>比起 BlackSky（BKSY）、Satellogic（SATL），Planet 錢最多、訂單最大，但虧得最多。三家搶各國軍方買衛星照片的預算。一、訂單 <span class='num'>7.781 億美元</span>，是 BlackSky 的 <span class='num'>2.2 倍</span>，是好事。二、最新一季營收年增 <span class='num'>31.8%</span>，BlackSky 年增 <span class='num'>118.4%</span> 且本業小賺，是相對的壞事。三、Planet 一年股數多 <span class='num'>17.0%</span>，BlackSky 2026 年前九個月也賣了 <span class='num'>1.650 億美元</span>新股，都稀釋股東，是壞事。賺錢能力輸人，會讓第四階段的合理價往下修。</p>
+            </article>
+            
+    <article id="s2-quick-table" class="panel-card table-panel">
+      <div class="section-label accent">PEER COMPARISON｜同業對手對照表</div>
+      <h2 class="table-panel-title">Planet Labs vs BlackSky vs Satellogic 關鍵指標橫向比較</h2>
+      <div class="fin-table-wrap">
+        <table class="fin-table">
+          <colgroup><col style="width:17%"><col style="width:16%"><col style="width:17%"><col style="width:17%"><col style="width:33%"></colgroup>
+          <thead><tr><th class="col-left">比較項目</th><th class="col-left">PL（Planet）</th><th class="col-left">BKSY（BlackSky）</th><th class="col-left">SATL（Satellogic）</th><th class="col-left">優劣判讀</th></tr></thead>
+          <tbody><tr><td class="col-left col-key">最新季營收</td><td class="col-left cell-green">$1.071 億</td><td class="col-left">$4,284 萬</td><td class="col-left">$1,604 萬</td><td class="col-left">PL 規模是 BKSY 的 2.5 倍</td></tr><tr><td class="col-left col-key">單季營收年增</td><td class="col-left cell-blue">+31.8%</td><td class="col-left cell-green">+118.4%</td><td class="col-left cell-green">+341.5%</td><td class="col-left">前九個月 PL +43.6% 贏 BKSY 的 +35.8%</td></tr><tr><td class="col-left col-key">帳面營業利益率</td><td class="col-left cell-red">-20.7%</td><td class="col-left cell-green">+0.9%</td><td class="col-left cell-amber">-14.2%</td><td class="col-left">BKSY 已率先本業轉正，PL 虧最多</td></tr><tr><td class="col-left col-key">調整後 EBITDA 率</td><td class="col-left">8.6%</td><td class="col-left cell-green">29.8%</td><td class="col-left">7.3%</td><td class="col-left">PL 未計衛星折舊，長期目標約 25%</td></tr><tr><td class="col-left col-key">未認列訂單</td><td class="col-left cell-green">$7.781 億</td><td class="col-left">$3.550 億</td><td class="col-left">$6,690 萬</td><td class="col-left">PL 不含 11 月歐洲大單已是 BKSY 2.2 倍</td></tr><tr><td class="col-left col-key">淨現金（減借款）</td><td class="col-left cell-green">$3.25 億</td><td class="col-left">$515 萬</td><td class="col-left">$8,850 萬</td><td class="col-left">PL 淨現金是 BKSY 的 63 倍，債息僅 0.50%</td></tr><tr><td class="col-left col-key">研發占營收</td><td class="col-left cell-amber">34.3%</td><td class="col-left">1.1%</td><td class="col-left">11.8%</td><td class="col-left">PL 同時養多條衛星線，費用最重</td></tr><tr><td class="col-left col-key">一年股數增加</td><td class="col-left cell-amber">+17.0%</td><td class="col-left">+15.1%</td><td class="col-left cell-red">+43.3%</td><td class="col-left">三家皆靠發新股稀釋股東養衛星</td></tr></tbody>
+        </table>
+      </div>
+      <div class="fin-table-note">資料來源：第二階段對手比較；PL 用 2026 年 8–10 月、BKSY 與 SATL 用 2026 年 7–9 月季報（皆為美國會計準則與美元）。</div>
+    </article>
+    
+            <article id="s2-sec-1" class="panel-card content-panel">
+              <h2>三家各像什麼</h2>
+              <div class='comp-grid'>
+            <div class="comp-card">
+              <div class="comp-head">Planet（PL）像每天掃街的街景車</div>
+              <div class="comp-body">全球陸地天天拍一遍，舊照片存了十年，但單張不夠細。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">BlackSky（BKSY）像隨叫隨到的空拍機</div>
+              <div class="comp-body">客戶指定一個地點，它一天去看好多次，目標是每小時看一次，而且看得清楚。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">Satellogic（SATL）像平價車廠</div>
+              <div class="comp-body">把衛星整顆便宜賣給政府，有新造的，也有已經在天上的；收到的錢再拿去造自己的「每日街景車」。</div>
+            </div>
+            
+            <div class="comp-card">
+              <div class="comp-head">比下來</div>
+              <div class="comp-body">Planet 贏在口袋（現金減借款還有約 <span class='num'>3.25 億美元</span>）和訂單，輸在賺錢能力（最新一季每賣 100 元，本業虧約 21 元，BlackSky 賺約 1 元）和高解析衛星的進度。</div>
+            </div>
+            </div>
+            </article>
+            
+            <article id="s2-sec-2" class="panel-card content-panel">
+              <h2>0、先找戰場：為什麼是這兩家</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Planet 有 <span class='num'>64.2%</span> 的營收來自國防（第一階段第 1 題），所以兩家對手都從「賣照片和衛星給各國軍方」這個戰場挑，一家代表看得更清楚，一家代表賣得更便宜。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第 1、2 題比什麼：</strong>看得多細、多久拍一次、拿到哪些政府合約。</li>
+<li><strong class='leadin'>BlackSky，威脅是看得更清楚又更會賺：</strong>政府客戶占它營收 <span class='num'>98.8%</span>。美國國家偵察局（替美國管間諜衛星的機關）有個買照片的計畫，只選了三家，它和 Planet 都在裡面。</li>
+<li><strong class='leadin'>Satellogic，威脅是更細的每日掃描，加上低價：</strong>賣衛星占營收 <span class='num'>59%</span>，賣照片和分析占 <span class='num'>41%</span>，都在同一個戰場。它的新衛星 Merlin（一次掃很寬的 1 公尺級衛星）要搶 Planet 每天掃描全球的老本行。它一顆衛星約賣 <span class='num'>1,300 萬美元</span>（第一階段第 3 題）；Planet 沒公布單顆售價，便宜多少算不出來。</li>
+<li><strong class='leadin'>這次沒比的對手：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Vantor（以前的 Maxar，美國高解析衛星公司）：</strong>市占最大，但沒上市，沒有公開財報可以比。</li>
+<li><strong class='leadin'>Airbus（歐洲飛機大廠）：</strong>衛星照片只是集團的一小塊，財報沒有拆開。</li>
+<li><strong class='leadin'>ICEYE（芬蘭雷達衛星公司）：</strong>用雷達拍，和 Planet 的照片是不同東西，也沒上市。</li>
+<li><strong class='leadin'>EarthDaily（加拿大衛星公司）：</strong>每日掃描最像 Planet，但沒上市、沒有公開數字，要盯。</li>
+</ul>
+<li><strong class='leadin'>會計準則：</strong>三家都用美國會計準則和美元，不用換匯率。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>兩家都比 Planet 小很多，最新一季營收 Planet <span class='num'>1.071 億美元</span>、BlackSky 4,284 萬、Satellogic 1,604 萬，要看的是它們有沒有先搶到 Planet 想擴張的生意。</div></div>
+            </article>
+            
+            <article id="s2-sec-3" class="panel-card content-panel">
+              <h2>1、產品與技術：一個拍得全，一個看得清</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>每天拍遍全球，目前還是 Planet 最強（公尺、公分是照片上看得出的最小細節，數字越小越清楚）；但軍方要看清楚細節時，BlackSky 的新衛星已經量產上線，Planet 的同級產品才剛升空。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Planet：</strong>每天用 SuperDove（一大群小衛星）掃一遍全球陸地，最細約 3.5 公尺，再用 Pelican（新一代高解析衛星）去看細節（第一階段第 1、3 題）。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>30 公分等級的只有一顆：</strong>前面幾顆 Pelican 約 50 公分等級，第 12 顆 2026 年 10 月才發射。公司 12 月說，它要到最後的軌道才拍得出 30 公分等級，還沒說到了沒。</li>
+<li><strong class='leadin'>下一代還沒上場：</strong>Owl（1 公尺級的掃描衛星）原本說 2026 年底前發射測試星，查過 Planet 公告、法說會和衛星追蹤網站，到 12 月初沒看到發射。</li>
+</ul>
+<li><strong class='leadin'>BlackSky：</strong>主力是 Gen-3（35 公分等級的第三代衛星），專門反覆看重要地點。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>已經有一批在用：</strong>第六顆在 2026 年 12 月 17 日開始服務，公司計畫 2027 年湊齊 12 顆。</li>
+<li><strong class='leadin'>公司說有政府背書：</strong>美國國家地理空間情報局（替美國分析衛星照片的機關）已認證 Gen-3 的照片達標。我們查過該局公告和媒體，沒看到該局自己說。</li>
+</ul>
+<li><strong class='leadin'>Satellogic：</strong>現在賣的是 NewSat（50 到 70 公分等級的小衛星），下一步是 Merlin（1 公尺級掃描衛星）。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Merlin 比 Planet 的每日照片細：</strong>1 公尺對約 3.5 公尺。第一顆在 2026 年 10 月 1 日升空，還在調校。</li>
+<li><strong class='leadin'>時程已經延後：</strong>2026 年 3 月的年報說 2027 年上半年全面營運，11 月改說下半年才開始服務和收錢。</li>
+</ul>
+<li><strong class='leadin'>對 BlackSky 判平：</strong>Planet 贏在每天拍遍全球和十年舊照片，BlackSky 贏在看得清楚的那一塊已經量產。</li>
+<li><strong class='leadin'>對 Satellogic 判贏：</strong>Planet 的每日掃描已經賣了多年，Merlin 只有一顆，還沒有收入。</li>
+<li><strong class='leadin'>專利和官司：</strong>查過三家財報、法院和美國國際貿易委員會，沒看到它們互告。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>Planet 的每日掃描還領先，但領先時間在縮短。Merlin 若在 2027 年下半年如期服務，不只會多一家每天拍全球，對方還拍得比較細。</div></div>
+            </article>
+            
+            <article id="s2-sec-4" class="panel-card content-panel">
+              <h2>2、客戶與搶單：Planet 訂單最大，但最近兩件事對對手有利</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Planet 的訂單金額最大，美國海軍和情報機關也有只找它的案子；但同一個美國計畫裡，BlackSky 剛拿到加碼，舊夥伴 SynMax（美國海上情報公司）也改和對手合作。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Planet 贏的單：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>只找它的案子：</strong>2026 年 8 月美國國家地理空間情報局（分析衛星照片的機關）給它 <span class='num'>800 萬美元</span>的全球監測約。執行長說它是唯一被考慮的廠商，美國海軍續約也只找它。</li>
+<li><strong class='leadin'>海上監看續約：</strong>同一個機關 2026 年 6 月再續一年，約 <span class='num'>2,200 萬美元</span>。</li>
+</ul>
+<li><strong class='leadin'>對 Planet 不利的事：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>國家偵察局加碼給 BlackSky：</strong>2026 年 12 月 1 日，美國國家偵察局（管間諜衛星的機關）和 BlackSky 再續一年，固定採購量變成三倍，還加買 Gen-3（35 公分等級衛星）的優先拍攝。金額沒公布，局方也沒對外證實。執行長說，這大致回到 2025 年被砍之前的水準。</li>
+<li>Planet 自己那張約 2026 年 6 月到期後續了多少，查過新聞稿和法說會都沒有，所以不能說它被砍（第一階段第 5 題）。</li>
+<li><strong class='leadin'>舊夥伴 SynMax 倒向對手：</strong>2026 年 6 月它告 Planet 抄它的船隻辨識產品（第一階段第 3 題）。兩家鬧翻後，它 8 月加買 EarthDaily（加拿大每日掃描公司）的照片，9 月又和 Satellogic 簽了海上情報獨家約。</li>
+</ul>
+</ul>
+<p class='lead-para'>上面那張 <span class='num'>2,200 萬美元</span>的海上監看約，當初是 Planet 和它一起得標、由它的軟體辨識船隻。現在換誰做，查過公告和媒體都沒看到，要盯。</p>
+<ul class='main-list detail-block'>
+<ul class='sub-list'>
+<li><strong class='leadin'>中東照片停供：</strong>伊朗戰爭期間，Planet 在 2026 年 4 月應美國政府要求，無限期停供中東照片，7 月解除一部分。我們查過媒體報導，到 12 月初沒看到全面解除。</li>
+</ul>
+</ul>
+<p class='body-para'>彭博 2026 年 4 月報導，有客戶改找歐洲和其他國家的業者。少了多少營收，我們查過季報和法說會，公司沒寫。別的美國業者也有停供，不是 Planet 獨有。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>BlackSky 的客戶：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>小試用很快變大單：</strong>一個外國國防客戶先付約 <span class='num'>10 萬美元</span>試用，四個月後在 2026 年 4 月變成一年近 <span class='num'>3,000 萬美元</span>的約。</li>
+<li><strong class='leadin'>搶進歐洲和中東：</strong>2026 年 9 月獲選為法國和阿聯 50 顆衛星計畫的高解析照片獨家供應商。目前只有小額啟動合約，正式約預計 2027 年初才簽。</li>
+<li><strong class='leadin'>客戶集中：</strong>最新一季美國聯邦政府占營收 <span class='num'>50%</span>，另外兩個外國客戶占 <span class='num'>16%</span> 和 <span class='num'>11%</span>。</li>
+</ul>
+<li><strong class='leadin'>Satellogic 的客戶：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>靠賣整顆衛星：</strong>公司說到 2026 年 12 月的十二個月內簽了五張約，共約 <span class='num'>8,000 萬美元</span>。</li>
+<li><strong class='leadin'>比 Planet 更集中：</strong>最新一季兩個大客戶約占營收 <span class='num'>79%</span>；Planet 前兩大是 <span class='num'>27%</span>。</li>
+</ul>
+<li><strong class='leadin'>綁住客戶的方法：</strong>看手上已簽約、還沒算進營收的訂單。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Planet：</strong><span class='num'>7.781 億美元</span>，其中 <span class='num'>49%</span>、約 <span class='num'>3.81 億</span>在一年內變成營收，等於 2027 財年營收預測的 <span class='num'>88%</span>。這還沒算 11 月和歐洲國防情報客戶簽的 <span class='num'>4.508 億</span>歐元（第一階段第 5 題）。</li>
+<li><strong class='leadin'>BlackSky：</strong><span class='num'>3.550 億美元</span>，排在 2027 年的只有 6,430 萬，等於 2026 年營收預測的 <span class='num'>44%</span>，剩下要靠續約和新單。</li>
+<li><strong class='leadin'>Satellogic：</strong><span class='num'>6,690 萬美元</span>。</li>
+</ul>
+<li><strong class='leadin'>對 BlackSky 判平：</strong>Planet 贏在訂單金額和一年內看得到的營收，BlackSky 贏在最近的加碼速度。</li>
+<li><strong class='leadin'>對 Satellogic 判贏：</strong>訂單多十倍以上，也沒有那麼依賴一兩個客戶。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>Planet 的訂單底子最厚，但美國情報單位最近一次加碼買高解析照片，選的是 BlackSky。</div></div>
+            </article>
+            
+            <article id="s2-sec-5" class="panel-card content-panel">
+              <h2>3、成長：Planet 不慢，只是對手最近更快</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>最新一季兩家對手都長得比 Planet 快；把時間拉到前九個月，Planet 比 BlackSky 快，但還是比 Satellogic 慢。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>最新一季的營收年增：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Planet：</strong><span class='num'>31.8%</span>。</li>
+<li><strong class='leadin'>BlackSky：</strong><span class='num'>118.4%</span>。2025 年 8、9 月美國國家偵察局（管間諜衛星的機關）剛砍過它的合約，比較的底很低；這一季還含一筆兩個月的一次性試用收入。</li>
+<li><strong class='leadin'>Satellogic：</strong><span class='num'>341.5%</span>。營收只有 <span class='num'>1,604 萬美元</span>，約九成是交貨時一次算進來的，下一季可以差很多。</li>
+</ul>
+<li><strong class='leadin'>前九個月合計的營收年增：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Planet：</strong><span class='num'>43.6%</span>。</li>
+<li><strong class='leadin'>BlackSky：</strong><span class='num'>35.8%</span>。</li>
+<li><strong class='leadin'>Satellogic：</strong><span class='num'>232.2%</span>。</li>
+</ul>
+<li><strong class='leadin'>只看政府和軍方這個戰場：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>最新一季：</strong>Planet 的國防營收年增 <span class='num'>39.3%</span>，BlackSky 的政府營收年增 <span class='num'>123.1%</span>。</li>
+<li><strong class='leadin'>前九個月：</strong>Planet 年增 <span class='num'>65.0%</span>，BlackSky 年增 <span class='num'>37.6%</span>。Planet 這段時間有交一顆衛星給瑞典軍方，把前一季所有一次認列的營收都扣掉，也還有 <span class='num'>54.0%</span>。</li>
+</ul>
+<li><strong class='leadin'>公司自己給的全年營收預測，取中間值算：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Planet：</strong>2027 財年（到 2027 年 1 月）約 <span class='num'>4.325 億美元</span>，年增 <span class='num'>40.5%</span>。</li>
+<li><strong class='leadin'>BlackSky：</strong>2026 年約 <span class='num'>1.450 億美元</span>，年增 <span class='num'>36.1%</span>。2027 年還沒給數字，只說成長會差不多；三到五年的目標是每年 <span class='num'>30%</span> 以上。</li>
+<li><strong class='leadin'>Satellogic：</strong>公司不給全年預測。</li>
+<li><strong class='leadin'>下一個檢查點：</strong>BlackSky 約 2027 年 2 月 25 日、Satellogic 約 3 月 18 日、Planet 約 3 月中下旬公布財報，三個日期都是網站估計。</li>
+</ul>
+<li><strong class='leadin'>BlackSky 在長的市場，Planet 也有賣：</strong>賣整顆衛星給想自己掌握情報的國家。Planet 有瑞典軍方和 JSAT（日本衛星公司）的約；占多少營收，我們查過季報和法說會，公司沒公布。</li>
+<li><strong class='leadin'>對 BlackSky 判平：</strong>最新一季輸、前九個月贏，全年預測差不多。</li>
+<li><strong class='leadin'>對 Satellogic 判輸：</strong>就算只看它的照片和分析，最新一季也年增 <span class='num'>108.3%</span>；但它的營收只有 Planet 的 <span class='num'>15%</span>。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>Planet 不是長得慢，是對手從低谷跳得更高。2027 年 BlackSky 比較的底變高後還能長多快，才看得出誰比較會長。</div></div>
+            </article>
+            
+            <article id="s2-sec-6" class="panel-card content-panel">
+              <h2>4、賺錢能力：三家裡 Planet 虧最多</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>這是 Planet 輸得最清楚的一題；BlackSky 本業剛開始賺錢，Satellogic 虧的比例也比較小。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>帳面營業利益率（營業損益除以營收，本業每賣 100 元賺多少）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Planet：</strong><span class='num'>-20.7%</span>。一年前是 <span class='num'>-22.6%</span>，營收多了三成，只改善約 <span class='num'>2 個百分點</span>。</li>
+<li><strong class='leadin'>BlackSky：</strong><span class='num'>+0.9%</span>，每 100 元賺約 1 元。</li>
+<li><strong class='leadin'>Satellogic：</strong><span class='num'>-14.2%</span>。</li>
+</ul>
+<li><strong class='leadin'>毛利率不能直接比：</strong>Planet 的帳面毛利率 <span class='num'>58.4%</span>，已經扣掉衛星折舊（把造衛星的錢分好幾年算成費用）；兩家對手的成本沒有扣。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>換成同一個算法：</strong>把對手所有折舊類的費用都扣掉，BlackSky 約 <span class='num'>61.3%</span>、Satellogic 約 <span class='num'>71.0%</span>，還是比 Planet 高。</li>
+<li><strong class='leadin'>BlackSky 高的原因：</strong><span class='num'>76.4%</span> 的營收是照片和分析的訂閱。公司說現在的訂閱只用掉不到兩成拍攝時間，多賣幾乎不用加成本。</li>
+</ul>
+<li><strong class='leadin'>調整後獲利（先把股票薪水和折舊等費用加回去）占營收：</strong>Planet <span class='num'>8.6%</span>、BlackSky <span class='num'>29.8%</span>、Satellogic <span class='num'>7.3%</span>。這個算法 Planet 略贏 Satellogic，但它沒算衛星折舊；衛星幾年就要換新，所以判決照帳面。</li>
+<li><strong class='leadin'>淨利不要拿來比：</strong>BlackSky 淨賺 <span class='num'>1,852 萬美元</span>、Satellogic 淨賺 2,830 萬，多半是認股權證（用約定價買股票的權利）這類東西重新估價，帳上多一筆數字，沒有收到現金。</li>
+<li><strong class='leadin'>對 BlackSky 判輸：</strong>Planet 營收是它的 <span class='num'>2.5 倍</span>，本業卻還在虧。</li>
+<li><strong class='leadin'>對 Satellogic 判輸：</strong>虧損比例比較高，但差距不大，而且對方一季的數字不穩。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>營收小很多的 BlackSky 先賺到錢了，Planet 輸在費用太重，光研發就花掉三成多的營收。</div></div>
+            </article>
+            
+            <article id="s2-sec-7" class="panel-card content-panel">
+              <h2>5、財務體質與研發花多少：Planet 口袋最深</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Planet 贏得最穩的一題，現金最多、燒錢占營收的比例最低；但三家都在靠發新股養衛星。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現金減借款還剩多少：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Planet：</strong>約 <span class='num'>3.25 億美元</span>，可轉債（到期能換成股票的借款）利率只有 <span class='num'>0.50%</span>。</li>
+<li><strong class='leadin'>BlackSky：</strong>約 <span class='num'>515 萬美元</span>，現金和借款都約 <span class='num'>2.3 億</span>，幾乎打平；可轉債利率 <span class='num'>8.25%</span>。</li>
+<li><strong class='leadin'>Satellogic：</strong>約 <span class='num'>8,850 萬美元</span>，借款是 1,800 萬的可轉債，有抵押。</li>
+</ul>
+<li><strong class='leadin'>前九個月自由現金流（做生意收到的錢減掉造衛星和設備的錢）占營收：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Planet：</strong><span class='num'>-16.0%</span>。</li>
+<li><strong class='leadin'>BlackSky：</strong><span class='num'>-50.4%</span>，2026 年正在趕造 Gen-3（35 公分等級衛星）。</li>
+<li><strong class='leadin'>Satellogic：</strong><span class='num'>-60.6%</span>，這是公司的算法，已經把賣衛星收到的錢加進來。</li>
+</ul>
+<li><strong class='leadin'>研發金額差很多：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Planet：</strong>一季 <span class='num'>3,674 萬美元</span>，占營收 <span class='num'>34.3%</span>。</li>
+<li><strong class='leadin'>BlackSky：</strong>一季 46 萬，占 <span class='num'>1.1%</span>。它有些開發由政府出錢，或算進衛星成本，所以帳面看起來特別少。</li>
+<li><strong class='leadin'>Satellogic：</strong>一季約 190 萬，占 <span class='num'>11.8%</span>。</li>
+<li><strong class='leadin'>代表什麼：</strong>Planet 同時養每日掃描、高解析、氣體偵測等好幾條線，機會多，也是虧錢的一大原因。</li>
+</ul>
+<li><strong class='leadin'>股票薪水占營收：</strong>Planet <span class='num'>14.9%</span>、BlackSky <span class='num'>11.0%</span>、Satellogic <span class='num'>14.6%</span>。</li>
+<li><strong class='leadin'>一年內股數增加：</strong>Planet <span class='num'>17.0%</span>、BlackSky <span class='num'>15.1%</span>、Satellogic <span class='num'>43.3%</span>。</li>
+<li><strong class='leadin'>還能再賣的新股，額度越大，股東之後被稀釋的風險越大：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Planet：</strong>剩約 <span class='num'>13.78 億美元</span>，三家最多（第一階段第 5 題）。</li>
+<li><strong class='leadin'>BlackSky：</strong>2026 年前九個月賣了 <span class='num'>1.650 億美元</span>，用完舊額度，又用掉一部分 5 月新開的 <span class='num'>2.5 億</span>額度，新額度還剩約四分之三。</li>
+<li><strong class='leadin'>Satellogic：</strong>2026 年 3 月開了 <span class='num'>5,000 萬美元</span>，到 9 月底沒動用。它的可轉債用 <span class='num'>1.20 美元</span>就能換一股，全換會讓股數再多約 <span class='num'>9.7%</span>。</li>
+</ul>
+<li><strong class='leadin'>季底到 2026 年 12 月 22 日：</strong>查過三家的美國證管會申報，沒看到新的發債或公司自己大筆增資。</li>
+<li><strong class='leadin'>對兩家都判贏：</strong>Planet 的淨現金是 BlackSky 的六十多倍，借錢也便宜得多。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>如果打價格戰，Planet 撐得最久。但口袋深有一部分是發新股換來的，股東已經付過代價。</div></div>
+            </article>
+            
+            <article id="s2-sec-8" class="panel-card content-panel">
+              <h2>6、經營團隊與賺的錢怎麼用：Planet 最穩，但創辦人說了算</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>Planet 的兩位創辦人從 2010 年做到現在，財務長也穩；Satellogic 正在換財務長，BlackSky 則是專業經理人帶隊。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>Planet：</strong>執行長和策略長都是創辦人，合計約六成投票權，其他股東投票擋不住他們的決定；也沒有公布接班人（第一階段第 5 題）。</li>
+<li><strong class='leadin'>BlackSky：</strong>執行長從 2019 年 1 月做到現在，不是創辦人；財務長 2022 年 6 月到任。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>併購：</strong>2026 年 11 月 24 日宣布買下 EpochGeo（美國衛星情報分析公司），已經完成。總價沒公布，查過公告和媒體，投資銀行估約 <span class='num'>990 萬美元</span>；另外最多發 <span class='num'>56.5 萬股</span>留住員工。</li>
+</ul>
+<li><strong class='leadin'>Satellogic：</strong>執行長是共同創辦人，還在位。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>財務長空缺：</strong>前一位 2026 年 8 月離職，現在是臨時財務長，公司還在找人。</li>
+<li><strong class='leadin'>請來 Planet 客戶的前局長：</strong>2026 年 9 月起的新總裁，2025 年底前是美國國家地理空間情報局（分析衛星照片的機關）的局長。要盯這個局之後會不會把單給 Satellogic。</li>
+</ul>
+<li><strong class='leadin'>錢怎麼用：</strong>三家都沒有股利和買回，錢都拿去造衛星，併購都很小。</li>
+<li><strong class='leadin'>對 BlackSky 判平：</strong>Planet 贏在創辦人還在、長期方向一致；BlackSky 贏在先做到本業賺錢。</li>
+<li><strong class='leadin'>對 Satellogic 判贏：</strong>對方財務長還沒補上。新總裁的人脈對 Planet 是威脅，但還沒看到成果。</li>
+</ul>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>這一題的結論：</strong>Planet 的團隊穩定是好事。要小心的是兩位創辦人若一直先擴張、後賺錢，其他股東也改變不了。</div></div>
+<p class='lead-para'><strong class='leadin'>結算：</strong>贏在哪兩點、輸在哪兩點</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>贏一，口袋和訂單：</strong>現金減借款約 <span class='num'>3.25 億美元</span>，訂單 <span class='num'>7.781 億美元</span>，兩項都是三家最多。</li>
+<li><strong class='leadin'>贏二，每日掃描和十年舊照片：</strong>BlackSky 不做這塊，Satellogic 的 Merlin（1 公尺級掃描衛星）2027 年下半年才開始服務。</li>
+<li><strong class='leadin'>輸一，賺錢能力：</strong>帳面營業利益率 <span class='num'>-20.7%</span>，BlackSky 已經 <span class='num'>+0.9%</span>，Satellogic 是 <span class='num'>-14.2%</span>。</li>
+<li><strong class='leadin'>輸二，高解析照片：</strong>BlackSky 的 35 公分衛星已有六顆在用，Planet 的 30 公分等級才剛上去一顆。</li>
+<li><strong class='leadin'>總評：</strong>Planet 最大、最有錢，但最不會賺；它贏的每日掃描，2027 年下半年起要面對拍得更細的對手。</li>
+<li><strong class='leadin'>護城河（別人搶不走的優勢）：</strong>Planet 最強是無形資產（別人沒有的東西，這裡是十年每日照片，第 1 題），最弱是轉換成本（客戶換供應商有多麻煩；SynMax 這家海上情報公司 2026 年就找了兩家新供應商，第 2 題），但老客戶整體還在加碼。</li>
+</ul>
+<p class='body-para'>BlackSky 最強是轉換成本，續約率 <span class='num'>95%</span> 以上；Satellogic 最強是無形資產，衛星設計不受美國武器出口管制，三到五個月就能幫客戶建好。兩項都只有公司自己說，只算中等。</p>
+            </article>
+            
+            <article id="s2-sec-9" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>可以給高一點的理由：</strong>這裡說的倍數，是市場願意用幾倍的年營收買這家公司。訂單、淨現金和十年照片，兩家對手短期追不上，所以不該因為虧損就給到最低。</li>
+<li><strong class='leadin'>該打折的地方：</strong>賺錢能力輸給 BlackSky，最新一季也長得比較慢，所以 Planet 的倍數就算比 BlackSky 高，也不該高太多；股數一年多 <span class='num'>17.0%</span>，每股價值要用增加後的股數算。</li>
+<li><strong class='leadin'>第一階段沒算進去的風險：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>中東照片停供：</strong>美國政府一句話就能讓一整區停賣，影響多少公司沒寫。</li>
+<li><strong class='leadin'>Satellogic 換了路線：</strong>它請來前情報局長，又簽下 SynMax（美國海上情報公司），直接搶 Planet 的每日掃描和海上監看。</li>
+</ul>
+<li><strong class='leadin'>沒上市的 Vantor（美國高解析衛星公司）：</strong>2026 年 12 月 15 日又拿到美國的全球 3D 地形合約，國防高解析這塊仍是它最大，會壓住 Planet 漲價的空間；沒有財報數字可以算。</li>
+<li><strong class='leadin'>接下來要盯的事：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>Satellogic 的 Merlin（1 公尺級掃描衛星）：</strong>2027 年上半年有沒有再發射，下半年有沒有開始收費。</li>
+<li><strong class='leadin'>BlackSky 的法國和阿聯計畫：</strong>正式合約約 2027 年初簽不簽。</li>
+<li><strong class='leadin'>Planet 的 Owl（下一代掃描衛星）測試星：</strong>什麼時候發射。</li>
+<li><strong class='leadin'>中東照片停供：</strong>什麼時候全面解除。</li>
+<li><strong class='leadin'>EarthDaily（加拿大每日掃描公司）：</strong>10 顆衛星什麼時候到齊。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="s2-sec-10" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>看多的理由：</strong>Planet 訂單最大、現金最多，前九個月營收年增 <span class='num'>43.6%</span>，比 BlackSky 的 <span class='num'>35.8%</span> 快。研發金額遠高於兩家對手，30 公分等級和下一代掃描衛星一旦上線，看得清楚這塊就有機會追上。</li>
+<li><strong class='leadin'>看空的理由：</strong>美國國家偵察局（管間諜衛星的機關）最近加碼給 BlackSky；營收只有 Planet 四成的 BlackSky 又先賺到錢，表示虧損不只是規模問題。等 Merlin（1 公尺級掃描衛星）上線，每日掃描也會有更細的替代品。</li>
+<li><strong class='leadin'>真正的分歧：</strong>Planet 花大錢同時做好幾條線，是在拉開距離，還是把錢花散了。</li>
+<li><strong class='leadin'>下一個答案：</strong>約 2027 年 2 月 25 日 BlackSky 的財報，看它給的 2027 年預測；接著是 Planet 約 3 月中下旬的財報，看營業虧損有沒有明顯縮小。</li>
+</ul>
+<p class='lead-para'>想看 Planet 最新一季財報好在哪、壞在哪，打「繼續看最新一季財報」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s3" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s3-sec-0" data-target="s3-sec-0">重點卡</a><a class="toc-link" href="#s3-quick-table" data-target="s3-quick-table">📊 最新財報對照表</a><a class="toc-link" href="#s3-sec-1" data-target="s3-sec-1">本季數字快覽</a><a class="toc-link" href="#s3-sec-2" data-target="s3-sec-2">財報後股價怎麼走</a><a class="toc-link" href="#s3-sec-3" data-target="s3-sec-3">1、下一季的營收，為什麼比市場想的少？</a><a class="toc-link" href="#s3-sec-4" data-target="s3-sec-4">2、賺錢能力有沒有變好？</a><a class="toc-link" href="#s3-sec-5" data-target="s3-sec-5">3、4.508 億歐元的大單，補上了什麼…</a><a class="toc-link" href="#s3-sec-6" data-target="s3-sec-6">這對第四階段代表什麼</a><a class="toc-link" href="#s3-sec-7" data-target="s3-sec-7">下一季財報看什麼</a><a class="toc-link" href="#s3-sec-8" data-target="s3-sec-8">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>PL 快速看懂　第三階段：最新一季財報與法說會，先挑三件事</h1>
+          <div class="source-chip">來源：PL_快速看懂_第三階段_2026-12-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-22，股價用 12/21 收盤）</li><li>（財年對照：Planet 的財年從 2 月到隔年 1 月；這次用的最新一季是 2027 財年第三季，也就是 2026 年 8 月到 10 月）</li></ul>
+        </details>
+        
+        
+            <article id="s3-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'>這季毛利變好，但下一季營收會比市場想的少。一、下一季營收預測中間值 <span class='num'>1.155 億美元</span>，比分析師共識少 <span class='num'>6.4%</span>，是壞事；公司說是時間延後。二、全年調整後獲利預測拉高到 2,300 萬到 <span class='num'>2,800 萬美元</span>，是好事，但帳面還在虧。三、11 月簽的 <span class='num'>4.508 億</span>歐元大單補回訂單，還會提早付款，是好事。2028 財年營收共識沒被砍，會讓第四階段算出的合理價略偏高。</p>
+            </article>
+            
+    <article id="s3-quick-table" class="panel-card table-panel">
+      <div class="section-label accent">EARNINGS SNAPSHOT｜最新財報與下季財測對照表</div>
+      <h2 class="table-panel-title">FY27 Q3 實績 vs 預期＆FY27 Q4／全年財測關鍵指標</h2>
+      <div class="fin-table-wrap">
+        <table class="fin-table">
+          <colgroup><col style="width:19%"><col style="width:17%"><col style="width:22%"><col style="width:42%"></colgroup>
+          <thead><tr><th class="col-left">關鍵指標</th><th class="col-left">最新季／財測</th><th class="col-left">預期／比較基期</th><th class="col-left">變化與白話判讀</th></tr></thead>
+          <tbody><tr><td class="col-left col-key">Q3 單季營收</td><td class="col-left cell-green">$1.071 億</td><td class="col-left">共識 $1.043 億</td><td class="col-left">優於預期 +2.7%；比前季少 7.7% 因一次交付減少</td></tr><tr><td class="col-left col-key">Q3 調整後毛利率</td><td class="col-left cell-green">60.8%</td><td class="col-left">財測 56%–58%</td><td class="col-left">連三季走升（前兩季 56.3%、58.9%），高於財測上緣</td></tr><tr><td class="col-left col-key">Q3 調整後 EPS</td><td class="col-left cell-blue">+$0.01</td><td class="col-left">共識 -$0.03</td><td class="col-left">表面轉正，但還原淨利息後調整後本業仍虧 $65 萬</td></tr><tr><td class="col-left col-key">Q3 帳面營業虧損</td><td class="col-left cell-red">-$2,212 萬</td><td class="col-left">去年同期 -$1,834 萬</td><td class="col-left">扣除官司費後 -$1,757 萬對 -$1,777 萬，幾乎沒改善</td></tr><tr><td class="col-left col-key">Q3 自由現金流</td><td class="col-left cell-red">-$7,205 萬</td><td class="col-left">去年同期 +$91 萬</td><td class="col-left">遞延收入減少 $2,933 萬、資本支出與軟體 $3,077 萬</td></tr><tr><td class="col-left col-key">Q4 營收財測</td><td class="col-left cell-amber">$1.13–$1.18 億</td><td class="col-left">財報前共識 $1.234 億</td><td class="col-left">中間值 $1.155 億比共識少 -6.4%，公司稱認列時間延後</td></tr><tr><td class="col-left col-key">FY27 全年營收財測</td><td class="col-left">$4.30–$4.35 億</td><td class="col-left">前次 $4.30–$4.41 億</td><td class="col-left">上緣微降 $600 萬；2028 財年共識維持約 $5.710 億</td></tr><tr><td class="col-left col-key">FY27 調整後獲利</td><td class="col-left cell-green">$2,300–$2,800 萬</td><td class="col-left">前次 $300–$1,000 萬</td><td class="col-left">大幅上調，但 Q4 預估僅 $100–$600 萬（比 Q3 低）</td></tr></tbody>
+        </table>
+      </div>
+      <div class="fin-table-note">資料來源：第三階段最新財報與法說會拆解（2026-12-10 公布）；下方正文保留完整白話拆解。</div>
+    </article>
+    
+            <article id="s3-sec-1" class="panel-card content-panel">
+              <h2>本季數字快覽</h2>
+              <ul class='main-list detail-block'>
+<li>本季營收（2026 年 8 到 10 月）<span class='num'>1.071 億美元</span>，比 12 月 10 日財報前共識 <span class='num'>1.043 億</span>多 <span class='num'>2.7%</span>。</li>
+<li>調整後每股賺 <span class='num'>0.01 美元</span>（不算一次性費用和股票薪水），財報前共識是虧 <span class='num'>0.03 美元</span>；共識是負數，不算百分比。</li>
+<li>下一季（2026 年 11 月到 2027 年 1 月）營收預測中間值 <span class='num'>1.155 億美元</span>，比財報前共識 <span class='num'>1.234 億</span>少 <span class='num'>6.4%</span>。</li>
+<li><strong class='leadin'>2028 財年（2027 年 2 月到 2028 年 1 月）營收共識：</strong>財報前 <span class='num'>5.707 億</span>，12 月 22 日 <span class='num'>5.710 億美元</span>，幾乎沒變。</li>
+<li><strong class='leadin'>2028 財年每股盈餘共識：</strong>從約 0 升到 <span class='num'>0.03 美元</span>；原本接近零，不算百分比。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-2" class="panel-card content-panel">
+              <h2>財報後股價怎麼走</h2>
+              <p class='lead-para'>簽下公司史上最大合約，又調高獲利預測，股價隔天為什麼還是跌？媒體說，因為下一季營收預測低於共識（分析師預估的平均）；但不到兩週就全漲回來，還多漲了一段。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>第一天跌：</strong>財報在美東 2026 年 12 月 10 日收盤後公布，12 月 11 日股價跌 <span class='num'>4.13%</span>，收 <span class='num'>11.85 美元</span>。同一天標普 500（美國大盤指數）漲 <span class='num'>0.28%</span>。</li>
+<li><strong class='leadin'>到今天反而漲：</strong>從財報前的 <span class='num'>12.36 美元</span>到 12 月 21 日的 <span class='num'>14.14 美元</span>，漲了 <span class='num'>14.4%</span>。同一段時間標普 500 漲 <span class='num'>4.3%</span>，太空類股基金 UFO 漲 <span class='num'>7.0%</span>。媒體說，12 月 18 日上漲和衛星出貨、大單有關，21 日是衛星出貨、海軍合約，加上資金回到太空和國防股（第一階段開頭段）。</li>
+<li><strong class='leadin'>期間的新消息都不大：</strong>公司沒有向美國證管會送新的重大公告，官網只發了巴西警察續約、美國海軍合約、15 顆衛星運到發射場三則新聞。海軍那張是百萬美元級，金額等級和用途都跟財報裡講過的一樣，看起來不是多出來的新訂單。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-3" class="panel-card content-panel">
+              <h2>1、下一季的營收，為什麼比市場想的少？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>公司說主要是收入晚一點才算進來；2028 財年的共識也沒被砍，但另一個原因公司沒有答清楚。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>少了多少：</strong>公司預測下一季營收 <span class='num'>1.13 億</span>到 <span class='num'>1.18 億美元</span>。中間值 <span class='num'>1.155 億</span>，比財報前共識少約 792 萬；比公司自己 9 月的全年預測倒算出來的約 <span class='num'>1.223 億</span>，也少了約 680 萬。</li>
+<li><strong class='leadin'>全年只小降：</strong>2027 財年（2026 年 2 月到 2027 年 1 月）營收預測上緣從 <span class='num'>4.41 億</span>降到 <span class='num'>4.35 億美元</span>，下緣 <span class='num'>4.30 億</span>沒動。降得少，是因為剛結束的這一季比公司自己的預測中間值多做了約 407 萬。</li>
+<li><strong class='leadin'>公司說的第一個原因，是認列時間：</strong>替客戶造衛星的收入，要等約好的進度完成或交貨才算進來。財務長在問答裡說，有些會晚一兩個月，落到再下一季，不用因此改變對明年的看法。</li>
+<li><strong class='leadin'>帳上看得到這種收入會跳動：</strong>交貨當下一次算進來的營收，前一季有 <span class='num'>1,408 萬美元</span>，含交付瑞典的衛星；這一季只剩 52 萬。所以總營收比前一季少 <span class='num'>7.7%</span>，但拿掉這塊，其餘營收多 <span class='num'>4.5%</span>。</li>
+<li><strong class='leadin'>第二個原因沒答清楚：</strong>公司說，部分只買照片的合約正改成「照片加分析」一起賣，短期會影響營收。分析師直接問，是不是會計規則或計費用量變了；財務長只回答認列時間，沒說改賣法影響多少錢。</li>
+<li><strong class='leadin'>外面怎麼看：</strong>財報後，2028 財年營收共識約 <span class='num'>5.710 億美元</span>，比 2027 財年共識多 <span class='num'>31.6%</span>。分析師沒有砍明年，但也沒有把下一季少掉的錢加到明年，所以「只是延後」還沒有得到證明。</li>
+<li><strong class='leadin'>公司的預測向來偏保守：</strong>最近 8 季有 7 季超過預測中間值，平均多 <span class='num'>7.7%</span>。照這個平均推，下一季約 <span class='num'>1.244 億美元</span>，會比財報前共識高一點；照最近一季只多 <span class='num'>4.0%</span> 推，約 <span class='num'>1.201 億</span>，還是比較低。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-4" class="panel-card content-panel">
+              <h2>2、賺錢能力有沒有變好？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>毛利確實變好，但扣掉所有費用後本業還在虧；淨損大減，幾乎全靠一筆紙上損失消失，而且公司自己預告下一季獲利會掉。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>毛利率一季比一季高：</strong>調整後毛利率是賣 100 元扣掉直接成本後剩多少，不算發給員工的股票薪水等費用。Planet 最近三季依序是 <span class='num'>56.3%</span>、<span class='num'>58.9%</span>、<span class='num'>60.8%</span>，這一季也比公司預測的 <span class='num'>56%</span> 到 <span class='num'>58%</span> 高。</li>
+<li><strong class='leadin'>公司給三個理由：</strong>規模變大、交付更有效率、這一季賣的東西組合。最後一項每季會變，公司沒說各占多少。下一季預測是 <span class='num'>59%</span> 到 <span class='num'>61%</span>，大致守在這一季的水準。</li>
+<li><strong class='leadin'>全年獲利預測拉高很多：</strong>調整後獲利是把股票薪水、折舊和部分官司費加回去的獲利，不是帳面真的賺錢。Planet 2027 財年的預測從 300 萬到 <span class='num'>1,000 萬美元</span>，拉到 2,300 萬到 2,800 萬。</li>
+<li><strong class='leadin'>但本業還在虧：</strong>最新一季帳面營業虧損 <span class='num'>2,212 萬美元</span>，一年前是 1,834 萬。兩季都不算官司費（第一階段第 5 題），是虧 1,757 萬對虧 1,777 萬，幾乎沒有改善。同時營收多了 <span class='num'>31.8%</span>；營業費用裡增加金額最多的是研發，不算股票薪水年增 <span class='num'>36.4%</span>。</li>
+<li><strong class='leadin'>淨損大減不能當成績：</strong>淨損從 5,919 萬降到 <span class='num'>1,683 萬美元</span>，少了約 4,236 萬。一年前那季有 4,347 萬的認股權證（可用約定價買新股的權利）損失：股價上漲，這些權利變值錢，會計上就算公司的損失，但沒有付現金。這一季是零。</li>
+<li><strong class='leadin'>下一季獲利會掉：</strong>調整後獲利預測只有 100 萬到 <span class='num'>600 萬美元</span>，低於這一季的 925 萬。調整後毛利率差不多、營收又比較高，照預測中間值粗算，其他費用要多約 990 萬。財務長沒有細說原因，問答裡也沒人追問。</li>
+<li><strong class='leadin'>長期目標有給，新合約的毛利沒給：</strong>財務長說，長期要把調整後獲利做到營收的約 <span class='num'>25%</span>，這一季是 <span class='num'>8.6%</span>。分析師問新合約的定價和毛利，公司只說效率在改善，沒給數字。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-5" class="panel-card content-panel">
+              <h2>3、4.508 億歐元的大單，補上了什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>它讓訂單止跌，也讓公司提早收到錢；在它簽下以前，手上訂單已經連兩季變少，最新一季還燒掉 <span class='num'>7,205 萬美元</span>。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>訂單原本在變少：</strong>已簽約還沒算進營收的金額，2026 年 4 月底是 <span class='num'>9.06 億美元</span>，7 月底 <span class='num'>8.15 億</span>，10 月底 <span class='num'>7.78 億</span>。粗算最新一季新簽約只有約 7,000 萬，是營收的 <span class='num'>0.66 倍</span>。</li>
+<li><strong class='leadin'>大單補回來：</strong>這張約 11 月才簽，約 <span class='num'>4.89 億美元</span>，不在上面的數字裡。公司預期 2027 年 1 月底訂單「遠超過 <span class='num'>10 億</span>」。問答裡沒人問，不算它，訂單為什麼變少。</li>
+<li><strong class='leadin'>最新一季燒錢：</strong>自由現金流是營業收到的現金，減掉蓋衛星等設備和軟體開發支出；Planet 這一季是 <span class='num'>-7,205 萬美元</span>，一年前是 +91 萬。金額大的有兩項：遞延收入（已向客戶開帳單、還沒算進營收的錢，不一定都收到了）在現金流量表上少了 2,933 萬，表示新開的帳單比算進營收的少；設備和軟體開發又花 3,077 萬。</li>
+<li><strong class='leadin'>下一季要大進帳：</strong>公司的正式目標是全年調整後自由現金流（不計官司和解付款）為正；加上大單提早付款，它說「可能」達一億美元以上。前三季合計是 -3,473 萬，其中上半年還是正的，全是最新一季拖下來；所以下一季要進約 3,473 萬才會轉正，要進約 <span class='num'>1.35 億</span>才到一億。</li>
+<li><strong class='leadin'>錢先進來，營收後面才算：</strong>合約的錢照固定日期付；但其中包下衛星拍攝時間的收入，要等開放給客戶用了，才分好幾年平均算。所以就算全年達到一億，也有一部分是提早收的錢，不能當成每年都有。</li>
+<li><strong class='leadin'>公司沒給的數字：</strong>分析師問大單是不是帶來約 <span class='num'>1.3 億美元</span>現金、要多做幾顆衛星，公司都沒給數字，只說期限類似 JSAT（日本衛星公司）那張，那張約七年（第一階段第 5 題）。解約條件和買方是誰，問答裡沒人問；外界推論買方是烏克蘭（第一階段第 1 題）。</li>
+<li><strong class='leadin'>外面能驗證的進度：</strong>公司說 2027 年要發射超過 60 顆衛星，火箭都訂好了。替 JSAT 造的第一顆，就在 12 月 18 日運到發射場的 15 顆裡，但搭的那班火箭最早 2027 年 2 月才飛。</li>
+<li><strong class='leadin'>更正第一階段：</strong>老客戶現在的年度合約金額，是 2026 年 2 月財年剛開始時的 <span class='num'>115%</span>，不是一年前的 <span class='num'>115%</span>；它只算照片、資料和包拍攝時間的約，不含替客戶造衛星的約。這個數字從 2 月起一路累計，7 月底是 <span class='num'>109%</span>，所以變高不代表老客戶加碼變快。第一階段第 1、3 題已經改好。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-6" class="panel-card content-panel">
+              <h2>這對第四階段代表什麼</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>驗分母（算合理價要用的營收）：</strong>2027 財年公司預測 <span class='num'>4.30 億</span>到 <span class='num'>4.35 億美元</span>，12 月 22 日共識 <span class='num'>4.338 億</span>。2028 財年共識 <span class='num'>5.710 億</span>，和財報前比幾乎沒變（第 1 題）。</li>
+<li><strong class='leadin'>中樞（合理價的中間點）往貴調的候選理由：</strong>調整後毛利率（不算股票薪水等費用）到 <span class='num'>60.8%</span>，全年調整後獲利（加回股票薪水、折舊等）預測拉高到 2,300 萬到 <span class='num'>2,800 萬美元</span>（第 2 題）。</li>
+<li><strong class='leadin'>中樞往便宜調的候選理由：</strong>不算大單，訂單連兩季變少；下一季營收預測比財報前共識少 <span class='num'>6.4%</span>（第 1、3 題）。</li>
+<li><strong class='leadin'>風險：</strong>全年一億美元現金是公司說的「可能」，不是正式目標；下一季沒進來約 <span class='num'>1.35 億</span>就到不了，低於約 3,473 萬連全年為正都做不到。公司還有約 <span class='num'>13.78 億美元</span>的新股可以賣，要盯會不會動用（第 3 題；第一階段第 5 題）。</li>
+<li><strong class='leadin'>現金、借款、股數：</strong>現金加短期投資 <span class='num'>7.846 億美元</span>，可轉債（到期能換成股票的借款）<span class='num'>4.6 億美元</span>。2026 年 12 月 7 日流通股 <span class='num'>3.671 億</span>股。財報後沒有新的發債或增資（第一階段第 4 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-7" class="panel-card content-panel">
+              <h2>下一季財報看什麼</h2>
+              <p class='lead-para'>下次財報公司還沒公布日期，照往年估在 2027 年 3 月中下旬。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>下一季營收：</strong>低於 <span class='num'>1.13 億美元</span>，就是沒達公司預測的下緣；超過 <span class='num'>1.2342 億</span>，才算回到財報前的共識。</li>
+<li><strong class='leadin'>2028 財年營收預測：</strong>中間值低於 <span class='num'>5.7095 億美元</span>，就是低於現在的共識，「只是延後」的說法就站不穩。</li>
+<li><strong class='leadin'>現金：</strong>下一季調整後自由現金流（不計官司和解付款）沒有高於 <span class='num'>0.34725 億美元</span>，公司「全年為正」的正式目標就沒達成；低於 <span class='num'>1.34725 億</span>，就到不了公司說「可能」的一億。照前三季 -3,472.5 萬算。</li>
+<li><strong class='leadin'>訂單：</strong>2027 年 1 月底低於 <span class='num'>12.671 億美元</span>，代表不算大單又變少，就是連三季。照 10 月底 <span class='num'>7.781 億</span>加大單約 <span class='num'>4.89 億</span>算，歐元匯率變動沒算進去。</li>
+<li><strong class='leadin'>調整後毛利率（不算股票薪水等費用）：</strong>低於 <span class='num'>59%</span>，就是沒達公司預測的下緣。</li>
+</ul>
+            </article>
+            
+            <article id="s3-sec-8" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>媒體說第一天跌 <span class='num'>4.13%</span>，是因為下一季營收預測比共識少 <span class='num'>6.4%</span>；到 12 月 21 日又漲到比財報前高 <span class='num'>14.4%</span>，公司沒有新的重大公告，媒體提的是衛星出貨、海軍合約和太空股回溫。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>看多的人會說：</strong>收入只是晚一點，2028 財年營收共識還在 <span class='num'>5.710 億美元</span>。調整後毛利率三季從 <span class='num'>56.3%</span> 升到 <span class='num'>60.8%</span>，史上最大的合約又會提早付款。</li>
+<li><strong class='leadin'>看空的人會說：</strong>不算大單，最新一季新簽約只有約 <span class='num'>7,000 萬美元</span>，比營收 <span class='num'>1.071 億</span>少，手上訂單會越用越少。本業還虧 2,212 萬，這一季又燒掉 7,205 萬。</li>
+<li><strong class='leadin'>真正的分歧在於：</strong>下一季少掉的營收是晚一點就補回來，還是新簽約變慢、改賣法的影響會拖更久。2027 年 3 月公司給 2028 財年預測時，會是第一個答案。</li>
+</ul>
+<p class='body-para'>要繼續的話，打「幫我算合理價」。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-s4" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">本章目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#s4-sec-0" data-target="s4-sec-0">重點卡</a><a class="toc-link" href="#s4-sec-1" data-target="s4-sec-1">現在股價在哪</a><a class="toc-link" href="#s4-sec-2" data-target="s4-sec-2">1、便宜、合理、過熱，三個價位各是多少？</a><a class="toc-link" href="#s4-sec-3" data-target="s4-sec-3">2、市場付的是明年的營收，還是後年的營收…</a><a class="toc-link" href="#s4-sec-4" data-target="s4-sec-4">3、現在買進，是在賭什麼？</a><a class="toc-link" href="#s4-sec-5" data-target="s4-sec-5">什麼時候揭曉</a><a class="toc-link" href="#s4-sec-6" data-target="s4-sec-6">看多看空，差在哪</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>PL 快速看懂　第四階段：快速看懂合理價格 4 大核心問題</h1>
+          <div class="source-chip">來源：PL_快速看懂_第四階段_2026-12-22.txt（已自動濾除研究員出處附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>查詢日期與版本修訂紀錄（2 條）</summary>
+          <ul><li>（查詢日 2026-12-22，股價用 12/21 收盤）</li><li>（財年對照：Planet 的財年從 2 月到隔年 1 月；這次用的最新一季是 2027 財年第三季，也就是 2026 年 8 月到 10 月。對手 BlackSky 和 Satellogic 用日曆年，最新一季是 2026 年 7 月到 9 月，早一個月）</li></ul>
+        </details>
+        
+        
+            <article id="s4-sec-0" class="panel-card summary-panel">
+              <div class="section-label accent">EXECUTIVE SUMMARY｜重點卡</div>
+              <p class='body-para'><strong class='leadin'>Planet 現在偏貴：</strong>12 月 21 日收 <span class='num'>14.14 美元</span>，比過熱線還高 <span class='num'>28.0%</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>三個價位：</strong>低於 <span class='num'>7.78 美元</span>算便宜，<span class='num'>9.36 美元</span>是合理的中間點，<span class='num'>11.05 美元</span>以上算過熱。</li>
+<li><strong class='leadin'>推高價位的：</strong>未來一年營收預估多 <span class='num'>32.4%</span>，毛利率也在變好。</li>
+<li><strong class='leadin'>壓低價位的：</strong>對手 BlackSky 未來一年營收預估長 <span class='num'>39.2%</span>，比 Planet 快，市場只給它 <span class='num'>4.53 倍</span>的未來一年營收；不算 11 月才簽的歐洲大單，Planet 手上訂單連兩季變少。</li>
+<li><strong class='leadin'>前提：</strong>中間點用未來一年營收的 <span class='num'>5.81 倍</span>。這是過去五個財年年底裡，扣掉 2026 年 1 月太空股熱潮那次之後最高的，已經算得寬。</li>
+<li><strong class='leadin'>如果市場的看法對，三個價位偏低：</strong>分析師目標價中位數 <span class='num'>24 美元</span>，等於用一年後的營收算還有 <span class='num'>12.61 倍</span>，是中間點的兩倍多。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-1" class="panel-card content-panel">
+              <h2>現在股價在哪</h2>
+              <p class='lead-para'>Planet（自己造衛星拍地球，把照片和分析賣給政府和企業）兩週漲了三成，離高點卻還跌七成，現在買是撿便宜，還是又追到熱潮的尾巴？</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現在多少錢：</strong>12 月 21 日收 <span class='num'>14.14 美元</span>，整家公司的股票值約 <span class='num'>51.9 億美元</span>。</li>
+<li><strong class='leadin'>從高點看很便宜：</strong>2026 年 5 月 28 日收在 <span class='num'>51.40 美元</span>，是一年來最高的收盤價，到現在跌了 <span class='num'>72.5%</span>。</li>
+<li><strong class='leadin'>從兩週前看又很燙：</strong>12 月 7 日收 <span class='num'>10.75 美元</span>，到 12 月 21 日漲了 <span class='num'>31.5%</span>；同一段時間追蹤美國大盤的基金 SPY 只漲 <span class='num'>1.4%</span>。</li>
+<li><strong class='leadin'>漲最多的三天：</strong>12 月 9 日漲 <span class='num'>9.4%</span>，媒體說是 12 月 10 日財報前一天先有人買進，公司沒有新消息。12 月 18 日漲 <span class='num'>7.6%</span>、21 日漲 <span class='num'>6.9%</span>，媒體說和 Planet 的 15 顆衛星運到發射場、美國海軍給的小合約、資金回到太空股有關（第三階段開頭段）。</li>
+<li><strong class='leadin'>現價在哪一區：</strong>在過熱區。離高點跌很多，不等於已經便宜：高點是太空股熱潮時的價格，那時候本來就很貴。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-2" class="panel-card content-panel">
+              <h2>1、便宜、合理、過熱，三個價位各是多少？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>現價在過熱區，比過熱線高 <span class='num'>28.0%</span>；要跌 <span class='num'>33.8%</span> 才到合理的中間點，跌 <span class='num'>45.0%</span> 才到便宜線。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>怎麼算出來的：</strong>未來一年營收乘上倍數，加上公司手上扣掉借款後的現金約 <span class='num'>3.25 億美元</span>，再除以總股數。所以倍數加兩成，股價不會剛好加兩成。</li>
+<li><strong class='leadin'>便宜：</strong>低於 <span class='num'>7.78 美元</span>，也就是不到 <span class='num'>4.73 倍</span>。</li>
+<li><strong class='leadin'>合理：</strong><span class='num'>7.78 美元</span>到不到 <span class='num'>11.05 美元</span>，中間點（中樞）<span class='num'>9.36 美元</span>，用 <span class='num'>5.81 倍</span>算。<span class='num'>9.36 美元</span>以下是合理偏便宜，以上是合理偏貴。</li>
+<li><strong class='leadin'>過熱：</strong><span class='num'>11.05 美元</span>以上，也就是 <span class='num'>6.97 倍</span>以上。</li>
+<li><strong class='leadin'>用哪把尺：</strong>Planet 帳面還在虧錢，不能用本益比（股價除以每股賺的錢），所以用「企業價值營收比」。企業價值是把整家公司買下來要付的錢：股票市值加借款、減現金。再除以未來一年的營收，就是市場用幾倍的年營收買它。</li>
+<li><strong class='leadin'>現在幾倍：</strong><span class='num'>9.10 倍</span>，用的是約 <span class='num'>48.7 億美元</span>的企業價值，除以 2026 年 11 月到 2027 年 10 月的營收 <span class='num'>5.35 億美元</span>。這四季裡，前兩季是分析師 12 月 22 日的平均預估；後兩季沒有現成數字，是拿全年預估自己拆的。</li>
+<li><strong class='leadin'>和自己的過去比：</strong>前五個財年年底的倍數，中位數是 <span class='num'>5.21 倍</span>；拿掉 2026 年 1 月那次太空股熱潮，剩下四次的中位數是 <span class='num'>4.73 倍</span>。熱潮那次是 <span class='num'>19.49 倍</span>。</li>
+<li><strong class='leadin'>便宜線：</strong>用沒有熱潮的中位數 <span class='num'>4.73 倍</span>，剛好也接近市場現在給 BlackSky 的 <span class='num'>4.53 倍</span>。</li>
+<li><strong class='leadin'>中間點為什麼比中位數貴：</strong>未來一年營收預估要長 <span class='num'>32.4%</span>；過去那四個年底，之後一年的成長中位數只有 <span class='num'>20.7%</span>。現在長得比平常快，所以我改用四次裡最高的 <span class='num'>5.81 倍</span>，這是我的判斷。</li>
+<li><strong class='leadin'>中間點為什麼不再更貴：</strong>有三個理由，都只用來說明「最多給到 <span class='num'>5.81 倍</span>」，沒有因此再往下調。</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>成長沒有比那次更快：</strong>給過 <span class='num'>5.81 倍</span>的那個年底（2022 年 1 月），之後一年營收長了 <span class='num'>45.8%</span>。</li>
+<li><strong class='leadin'>對手更便宜：</strong>BlackSky（賣高解析衛星照片的直接對手）未來一年營收預估長 <span class='num'>39.2%</span>，調整後獲利（不算折舊、股票薪水等）占營收也比 Planet 高，市場卻只給 <span class='num'>4.53 倍</span>。</li>
+<li><strong class='leadin'>訂單在變少：</strong>不算 11 月才簽的歐洲大單，已簽約還沒算進營收的金額，從 4 月底的 <span class='num'>9.06 億美元</span>降到 10 月底的 <span class='num'>7.78 億</span>（第三階段第 3 題）。</li>
+</ul>
+<li><strong class='leadin'>過熱線：</strong>把中間點的倍數加兩成，變成 <span class='num'>6.97 倍</span>。加兩成是我的判斷，已經比平常任何一個年底都貴。</li>
+<li><strong class='leadin'>發給員工的股票：</strong>用營收算倍數，看不到這筆成本，所以三個價位沒有扣它。最近四季約 <span class='num'>6,500 萬美元</span>，占市值 <span class='num'>1.3%</span>。要留意的是總股數一年多了 <span class='num'>17.0%</span>，每一股分到的公司變小；多出來的股票有發給員工的，也有公司賣的新股（第一階段第 4、5 題）。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-3" class="panel-card content-panel">
+              <h2>2、市場付的是明年的營收，還是後年的營收？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>三個價位最靠這個判斷。用未來一年的營收算，現價過熱；要換成 2029 財年的營收，現價才會落回合理區。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>三段期間的營收預估：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>未來一年（2026 年 11 月到 2027 年 10 月）：</strong>約 <span class='num'>5.35 億美元</span>，前面三個價位都用這個。</li>
+<li><strong class='leadin'>2028 財年（2027 年 2 月到 2028 年 1 月）：</strong>約 <span class='num'>5.71 億美元</span>。</li>
+<li><strong class='leadin'>2029 財年（2028 年 2 月到 2029 年 1 月）：</strong>約 <span class='num'>7.35 億美元</span>。</li>
+</ul>
+<li><strong class='leadin'>用未來一年算是過熱：</strong>現價是 <span class='num'>9.10 倍</span>，比過熱線的 <span class='num'>6.97 倍</span>高一截。</li>
+<li><strong class='leadin'>用 2029 財年算才勉強合理：</strong>倍數不變，中間點變成 <span class='num'>12.51 美元</span>，過熱線變成 <span class='num'>14.84 美元</span>，<span class='num'>14.14 美元</span>就落在合理偏貴。</li>
+<li><strong class='leadin'>換句話說：</strong>現在買的人，已經先付了一年多以後才會有的營收，中間不能出錯。</li>
+<li><strong class='leadin'>2029 財年的營收要靠歐洲大單：</strong>公司 11 月簽了 <span class='num'>4.508 億</span>歐元合約，讓客戶專用一批衛星的拍攝時間。公司說，2027 財年（2026 年 2 月到 2027 年 1 月）算進營收的很少，2028 財年變多，2029 財年更多（第三階段第 3 題）。衛星如果晚點上天，營收就會晚點進來。</li>
+<li><strong class='leadin'>這幾天漲的是股價，不是預估：</strong>12 月 10 日財報公布前，股價 <span class='num'>12.36 美元</span>，是 2028 財年營收預估的 <span class='num'>7.38 倍</span>；現在是 <span class='num'>8.52 倍</span>（用的年度比較晚、營收比較大，所以比 <span class='num'>9.10 倍</span>低）。這段時間營收預估幾乎沒動，所以變貴差不多都來自股價。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-4" class="panel-card content-panel">
+              <h2>3、現在買進，是在賭什麼？</h2>
+              <div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>重點：</strong>賭的是市場繼續給遠高於平常的倍數。照我用的倍數算，2027 年 3 月的財報猜錯會跌四成多，猜對只漲不到一成。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現價要成立，需要什麼：</strong>市場若只肯用中間點的 <span class='num'>5.81 倍</span>，Planet 一年要做到約 <span class='num'>8.38 億美元</span>營收，比未來一年的預估多 <span class='num'>56.5%</span>，連 2029 財年的預估都還差一截。或者一年後，市場還願意用當時未來一年營收（約 <span class='num'>6.91 億美元</span>）的 <span class='num'>7.05 倍</span>買它，仍然高過過熱線。</li>
+<li><strong class='leadin'>分析師在假設什麼：</strong>目標價中位數 <span class='num'>24 美元</span>，用同一個一年後的營收算，是 <span class='num'>12.61 倍</span>，比現在的 <span class='num'>9.10 倍</span>還高，也是我用的中間點的兩倍多。要成立，市場得繼續給遠高於平常年份的倍數。14 位分析師裡 9 位看多、5 位中立，最低和最高的目標價是 13 和 <span class='num'>50 美元</span>，看法差很大。</li>
+<li><strong class='leadin'>最傷的情況：</strong>公司 3 月會給 2028 財年營收預測的高低範圍，正中間的數字低於 <span class='num'>5.5427 億美元</span>，也就是比最悲觀的分析師還低。這會同時打掉營收預估和市場願意付的倍數。倍數從 <span class='num'>9.10 倍</span>掉回便宜線的 <span class='num'>4.73 倍</span>，股價約 <span class='num'>8 美元</span>，跌 <span class='num'>43.3%</span>。（比現在的便宜線高一點，因為那時算的是整個 2028 財年，營收比較大。）</li>
+<li><strong class='leadin'>最好的情況：</strong>正中間的數字達到 <span class='num'>5.9989 億美元</span>以上，也就是追平或超過最樂觀的分析師。那時營收要長 <span class='num'>38.3%</span>，是過去四次平常成長 <span class='num'>20.7%</span> 的將近兩倍，所以我把平常的 <span class='num'>4.73 倍</span>也照比例放大，變成 <span class='num'>8.76 倍</span>。股價約 <span class='num'>15 美元</span>，漲 <span class='num'>7.5%</span>，還是在過熱區。如果倍數只給 <span class='num'>5.81 倍</span>，只有約 <span class='num'>10 美元</span>。</li>
+<li><strong class='leadin'>為什麼「最好」比分析師的 <span class='num'>24 美元</span>低很多：</strong>這裡只算 3 月財報這一件事，倍數也只用平常年份推；市場如果真的肯給 <span class='num'>12.61 倍</span>，漲幅會大得多。</li>
+<li><strong class='leadin'>三個幅度放一起：</strong>照我的算法，回到中間點是跌 <span class='num'>33.8%</span>，最好漲 <span class='num'>7.5%</span>，最傷跌 <span class='num'>43.3%</span>。往下的空間比往上大得多。</li>
+<li><strong class='leadin'>政府預算沒有算進價位：</strong>NASA（美國太空總署，會向 Planet 買照片）和德國援助烏克蘭的預算都會影響客戶。但最近一年預算公布的那幾天，股價沒有固定方向，漲跌也常和整個太空股一起動。查過財報、法說會、國會研究處和媒體，沒有人算過會影響 Planet 多少營收。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-5" class="panel-card content-panel">
+              <h2>什麼時候揭曉</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>2027 年 2 月 25 日前後（估計，公司沒公布）：</strong>BlackSky 財報。要看法國和阿聯的 50 顆衛星計畫，有沒有正式找它供應高解析照片（第二階段第 2 題）；簽了，對 Planet 是壞消息，因為兩家在搶同一批歐洲和中東的政府客戶。</li>
+<li><strong class='leadin'>2027 年 3 月 17 到 19 日（估計，公司沒公布）：</strong>Planet 財報，第一次給 2028 財年（2027 年 2 月到 2028 年 1 月）營收預測。公司會給一個高低範圍，正中間的數字低於 <span class='num'>5.5427 億美元</span>是最傷的情況，股價可能跌到約 <span class='num'>8 美元</span>；達到 <span class='num'>5.9989 億</span>以上是最好的情況。落在兩者之間、靠近現在預估的 <span class='num'>5.71 億</span>，就是大致照預期。</li>
+<li><strong class='leadin'>2027 年 3 月 18 日前後（估計，公司沒公布）：</strong>Satellogic（賣便宜衛星和照片的對手）財報。要看 Merlin（它想用來每天拍遍地球的新衛星）有沒有照進度，照進度對 Planet 是壞消息，因為每天拍遍地球正是它的老本行。</li>
+<li><strong class='leadin'>2027 年 3 月 19 日：</strong>美國政府的臨時預算到期。NASA（美國太空總署）地球科學的預算，總統要砍、參議院不砍，到現在還沒定（第一階段第 5 題）。砍了對 Planet 是壞消息，因為 NASA 會跟它買照片；影響多少錢沒人算過。</li>
+</ul>
+            </article>
+            
+            <article id="s4-sec-6" class="panel-card content-panel">
+              <h2>看多看空，差在哪</h2>
+              <p class='lead-para'><strong class='leadin'>回到開頭的問題：</strong>離高點跌了七成多，也不算撿便宜。<span class='num'>14.14 美元</span>仍是未來一年營收的 <span class='num'>9.10 倍</span>，比過熱線高 <span class='num'>28.0%</span>。</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>看多的人會說：</strong>未來一年營收預估多 <span class='num'>32.4%</span>，調整後毛利率（不算股票薪水等費用）三季從 <span class='num'>56.3%</span> 升到 <span class='num'>60.8%</span>（第三階段第 2 題），公司最大的歐洲合約又才剛簽。分析師目標價中位數 <span class='num'>24 美元</span>。</li>
+<li><strong class='leadin'>看空的人會說：</strong>BlackSky 未來一年營收預估長 <span class='num'>39.2%</span>，比 Planet 快，卻只要 <span class='num'>4.53 倍</span>。Planet 最新一季帳面營業虧損 <span class='num'>2,212 萬美元</span>（第三階段第 2 題），股價兩週又先漲了 <span class='num'>31.5%</span>。</li>
+<li><strong class='leadin'>真正的分歧在於：</strong>該不該現在就替 2029 財年（2028 年 2 月到 2029 年 1 月）的營收先付錢。分析師估那一年有 <span class='num'>7.35 億美元</span>，用它算，現價才勉強合理；用未來一年的 <span class='num'>5.35 億</span>算，現價就是過熱。</li>
+</ul>
+<p class='body-para'><strong class='leadin'>2027 年 3 月中下旬的財報會是第一個答案：</strong>公司給的 2028 財年預測如果連分析師估的 <span class='num'>5.71 億美元</span>都不到，2029 財年的 <span class='num'>7.35 億</span>就更難相信。</p>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-track" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>PL 快速看懂：追蹤清單（共 9 項）</h1>
+        <div class="source-chip">來源：PL_快速看懂追蹤清單_2026-12-22.txt</div>
+      </div>
+      
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">法律訴訟</span>
+              <h2>1. SynMax 告 Planet 抄船隻辨識產品</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>SynMax 9 月再申請緊急禁制令，結果查不到（10-19 那場公告是審封存文件）。美國地理空間情報局 <span class='num'>2,200 萬美元</span>海上監看約原由 SynMax 辨識船隻，換誰做還不知道。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>德州商業法院 26-BC11B-0055 出現判決或禁制令時；2027-03 年報有沒有列這件</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>海上監看產品、美國海軍與情報機關合約</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">地緣援助</span>
+              <h2>2. 烏克蘭停戰與德國援助預算</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>德國 2027 年援助 <span class='num'>116.12 億</span>歐元已通過，停戰還沒談成。<span class='num'>4.508 億</span>歐元大單的買方沒公開，外界推論是烏克蘭，公司沒證實。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>停戰協議簽訂或談判日期公布時；買方身分公開時</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>兩張最大的歐洲國防合約</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">政府預算</span>
+              <h2>3. 美國 NASA 地球科學預算</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>總統提案砍到 <span class='num'>10.21 億美元</span>，眾議院給 <span class='num'>13.25 億</span>、參議院給 <span class='num'>21.88 億</span>，還沒定案。現在用臨時預算撐著。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027-03-19 臨時預算到期</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>民政單位營收、NASA 照片採購約</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">對手威脅</span>
+              <h2>4. Satellogic 的 Merlin 每日掃描衛星</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>第一顆 2026-10-01 升空，還在調校。全面服務從 2027 年上半年延到下半年，SynMax 已簽海上情報獨家約。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027-03-18（估計）Satellogic 財報；2027 年上半年下一批發射</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Planet 的每日掃描訂閱與漲價能力</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">對手威脅</span>
+              <h2>5. EarthDaily 每日掃描衛星到齊</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 年 8 月開始商業營運，10 顆上了 8 顆，全部到位後每天可拍約 <span class='num'>92%</span> 陸地。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>剩下 2 顆發射或公布大客戶時</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Planet 的每日掃描訂閱與漲價能力</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-amber">搶單競爭</span>
+              <h2>6. BlackSky 法國與阿聯 50 顆衛星計畫</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>2026 年 9 月獲選為高解析照片獨家供應商，目前只有小額啟動合約，正式約還沒簽。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>2027 年初正式簽約；2027-02-25（估計）BlackSky 財報</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>Planet 的歐洲、中東國防訂單</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-blue">新品進度</span>
+              <h2>7. Planet 下一代掃描衛星 Owl 測試星</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-12-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>原訂 2026 年底前發射，9 月法說會說正在加速；12 月 10 日法說會沒給日期、也沒人問，還查不到發射消息。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>公司宣布發射或改期時；2027-03 財報法說會</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>能不能趕在 Merlin 前面、漲價能力</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-red">監管限制</span>
+              <h2>8. 中東照片停供</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂 2026-12-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Planet 2026 年 4 月應美國政府要求停供，7 月解除一部分，到 12 月 1 日查不到全面解除。影響多少營收公司沒寫。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>公司宣布全面解除或擴大時</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>中東照片銷售、媒體與國際客戶</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+        <article class="panel-card track-card">
+          <div class="track-head">
+            <div class="track-title-wrap">
+              <span class="badge tone-purple">長期題材</span>
+              <h2>9. 公司講了但還沒有數字的長期題材</h2>
+            </div>
+            <span class='upd-chip'>更新：快速看懂第三階段 2026-12-22</span>
+          </div>
+          <div class="tr-body"><div class='tr-row'><span class='tr-key'>現況</span><div class='tr-val'>Planet AI 先免費之後收費；Google 太空資料中心 Suncatcher 第一顆試驗衛星已上天；柏林廠一年最多造 60 顆高解析衛星。三項都還沒給營收數字。</div></div><div class='tr-row'><span class='tr-key'>下次看</span><div class='tr-val'>公司給數字或時程時；2027-03 財報法說會</div></div><div class='tr-row'><span class='tr-key'>牽涉</span><div class='tr-val'>AI 產品收費、太空資料中心、替各國造衛星</div></div><div class='tr-row'><span class='tr-key'>影響</span><div class='tr-val'>合理價</div></div></div>
+        </article>
+        
+    </div>
+    </div><div id="panel-qa" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>PL 快速看懂：待查疑問清單（共 6 題）</h1>
+        <div class="source-chip">來源：PL_快速看懂疑問_2026-12-22.txt｜勾選進度自動保存在瀏覽器</div>
+      </div>
+      <div class="qa-toolbar">
+        <div class="qa-progress-wrap">
+          <span id="qaProgressText">已查核 0 / 6 題</span>
+          <div class="qa-progress-bar"><div id="qaProgressFill" style="width:0%"></div></div>
+        </div>
+        <button class="ctrl-btn" onclick="resetQA()">重設勾選</button>
+      </div>
+      <div id="alertBanner" class="alert-banner"></div>
+
+  <div class="filter-bar"><button class="filter-pill active" onclick="filterQA('ALL', this)">全部 (6)</button><button class="filter-pill" onclick="filterQA('qag-0', this)">甲 (6)</button><button class="filter-pill" onclick="filterQA('qag-1', this)">乙 (0)</button><button class="filter-pill" onclick="filterQA('qag-2', this)">丙 (0)</button><button class="filter-pill" onclick="filterQA('qag-3', this)">已結 (0)</button></div>
+      
+        <article class="panel-card qa-group" data-group="qag-0">
+          <h2>【甲】 <span class="count-chip">6 題</span></h2>
+          <ul class="qa-list">
+            <li class="qa-row" data-qid="q-1">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-1" onchange="toggleQA('q-1', this.checked)" />
+                <span class="qa-text">1、<span class='num'>4.508 億</span>歐元合約（約 <span class='num'>4.89 億美元</span>）的年限、每年認列金額、提前付款金額、解約條件與買方。公司只說歐洲國防情報客戶、期限類似 JSAT、2027 年起增加（出處：PL_2026-12-10_10-Q.pdf p52；PL_2026-12-10_法說會逐字稿.pdf p10、p11，2026-12-10）；美元金額出處：ARYK Research https://arykresearch.com/companies/pl ，2026-12-11。付款照合約固定日期，專用拍攝時間的收入等開放給客戶用後分多年平均認列（出處：PL_2026-12-10_10-Q.pdf p52）；分析師問是否帶來約 <span class='num'>1.3 億美元</span>現金，公司沒給數字（出處：法說會逐字稿 p11、p12，2026-12-10）。假設七年平均認列約一年 <span class='num'>7,000 萬美元</span>（自算：489 ÷ 7 ＝ <span class='num'>69.9 百萬美元</span>）。2026 財年烏克蘭營收 <span class='num'>3,590 萬美元</span>（出處：PL_2026-03-23_10-K.pdf p170）。要查：年報的烏克蘭營收占比、1 月底訂單金額與一年內認列比例。查清楚會改到：分母（未來十二個月營收）與客戶集中風險。公司給出年限或每年認列金額才算解決；停戰與援助預算屬外面事件，見交接檔第三項，之後看追蹤清單。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-2">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-2" onchange="toggleQA('q-2', this.checked)" />
+                <span class="qa-text">2、專用衛星服務與訂閱資料的營收、毛利率各多少。季報沒拆；只知隨時間認列營收 <span class='num'>1.065 億美元</span>，占 <span class='num'>99.5%</span>，造衛星也算在裡面（出處：PL_2026-12-10_10-Q.pdf p22；自算：106.547 ÷ 107.070）；最新一季帳面毛利率 <span class='num'>58.4%</span>（自算：62.559 ÷ 107.070，出處：同檔 p7）。要查：2027 財年年報與法說會有沒有拆兩塊的營收或毛利率。查清楚會改到：該用的倍數與分母。公司給出其中一塊的金額或比例才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-3">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-3" onchange="toggleQA('q-3', this.checked)" />
+                <span class="qa-text">3、2027 財年調整後自由現金流是否達一億美元以上。前三季 <span class='num'>-3,473 萬美元</span>（出處：PL_2026-12-10_財報新聞稿.pdf p23，2026-12-10）；公司的目標是全年為正，並說加上新大單提早付款「可能」達九位數，不是正式財測（出處：PL_2026-12-10_法說會逐字稿.pdf p5、p10）；第四季需約 <span class='num'>1.35 億美元</span>（自算：100 ＋ 34.725 ＝ <span class='num'>134.725 百萬美元</span>）。第四季資本支出預測 2,300 萬到 <span class='num'>3,800 萬美元</span>（出處：PL_2026-12-10_財報新聞稿.pdf p4），所以要到一億，不計官司和解付款的營業現金流約要 <span class='num'>1.58 億</span>到 <span class='num'>1.73 億</span>（自算：134.725 ＋ 23 ＝ 157.725；134.725 ＋ 38 ＝ <span class='num'>172.725 百萬美元</span>）。要查：第四季營業現金流、資本支出、遞延收入增加額。查清楚會改到：淨現金與未來股數。第四季實際數字出來就算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-4">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-4" onchange="toggleQA('q-4', this.checked)" />
+                <span class="qa-text">4、市價增發剩餘額度用不用、流通股數增加多少。額度 <span class='num'>15 億美元</span>，已賣 3,782,460 股、收 <span class='num'>1.224 億美元</span>，8 到 10 月沒賣（出處：PL_2026-12-10_10-Q.pdf p39，2026-12-10）；剩約 <span class='num'>13.78 億美元</span>（自算：1,500 － 122.4 ＝ <span class='num'>1,377.6 百萬美元</span>）；流通股一年多 <span class='num'>17.0%</span>（自算：367.031 ÷ 313.594 － 1，出處：同檔 p5、p7）。要查：2027-01-31 流通股數、第四季增發股數與金額。查清楚會改到：分母的股數。年報寫出第四季有沒有賣、賣多少才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-5">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-5" onchange="toggleQA('q-5', this.checked)" />
+                <span class="qa-text">5、整合方案（照片加分析一起賣）對營收的短期影響有多大、持續多久。2027 財年營收預測從 4.30 到 <span class='num'>4.41 億美元</span>改成 4.30 到 <span class='num'>4.35 億美元</span>（出處：PL_2026-09-03_財報新聞稿.pdf 財測段，2026-09-03；PL_2026-12-10_財報新聞稿.pdf p4，2026-12-10）。財務長在問答只說是認列時間、不是長期變化，沒說改方案影響多少（出處：PL_2026-12-10_法說會逐字稿.pdf p15）；第四季營收比 9 月預測倒算少約 <span class='num'>680 萬美元</span>（自算：115.5 － 122.298 ＝ <span class='num'>-6.798 百萬美元</span>）。要查：2028 財年營收預測、公司有沒有給影響金額、<span class='num'>49%</span> 一年內認列比例有沒有變（出處：PL_2026-12-10_法說會逐字稿.pdf p8、p9）。查清楚會改到：分母（未來十二個月營收）。2028 財年預測出來並說明影響才算解決。</span>
+              </label>
+            </li>
+            
+            <li class="qa-row" data-qid="q-6">
+              <label class="qa-check-wrap">
+                <input type="checkbox" class="qa-cb" data-qid="q-6" onchange="toggleQA('q-6', this.checked)" />
+                <span class="qa-text">6、美國國家偵察局商業影像合約 2026 年 6 月到期後的續約金額。公司 2025-12-10 說縮小後年化約 <span class='num'>2,110 萬美元</span>（出處：StockAnalysis 2025-12-10 法說會逐字稿 https://stockanalysis.com/stocks/pl/transcripts/384048-q3-2026 ），約占 2026 財年營收 <span class='num'>6.9%</span>（自算：21.1 ÷ 307.727）。查過 2026 年 9 月、12 月新聞稿與法說會都沒寫續約金額。要查：下次法說會或年報的美國政府營收與續約說法。查清楚會改到：分母（未來十二個月營收）。公司給出續約金額或年化金額才算解決。</span>
+              </label>
+            </li>
+            </ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-1">
+          <h2>【乙】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-2">
+          <h2>【丙】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+        <article class="panel-card qa-group" data-group="qag-3">
+          <h2>【已結】 <span class="count-chip">0 題</span></h2>
+          <ul class="qa-list"></ul>
+        </article>
+        
+    </div>
+    </div><div id="panel-stress" class="tab-panel">
+    <div class="stage-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">壓測章節目錄</div>
+        <nav class="toc-nav"><a class="toc-link" href="#stress-sec-0" data-target="stress-sec-0">開頭總評與操作態度</a><a class="toc-link" href="#stress-sec-1" data-target="stress-sec-1">一、估值假設與中樞倍數校準（沿用 Cla…</a><a class="toc-link" href="#stress-sec-2" data-target="stress-sec-2">二、財報被淡化的風險與截至研究日的新事件…</a><a class="toc-link" href="#stress-sec-3" data-target="stress-sec-3">三、分母與口徑暗坑（逐條拆解＋區分過渡現…</a><a class="toc-link" href="#stress-sec-4" data-target="stress-sec-4">四、原本的最傷情境夠不夠痛？三層真實跌幅</a><a class="toc-link" href="#stress-sec-5" data-target="stress-sec-5">五、下單前行動價位卡（強調買得到、控得住…</a></nav>
+      </aside>
+      <div class="stage-main">
+        <div class="stage-title-bar">
+          <h1>🛡️ PL（Planet Labs PBC）下單前反方壓力測試（務實風控閘門｜Gemini 版）</h1>
+          <div class="source-chip">來源：PL_反方壓力測試_2026-12-22(gemini版).txt（已自動濾除給 Claude 的審稿回饋附錄）</div>
+        </div>
+        
+        <details class="meta-drawer">
+          <summary>壓測執行資訊與股價對照（5 條）</summary>
+          <ul><li>測試日期：2026-12-22</li><li>現價基準：14.14 美元（2026-12-21 收盤；與 Claude 同日報告一致，無空窗期偏離）</li><li>52 週高點：51.40 美元（2026-05-28 收盤，迄今累計回檔 -72.5%）</li><li>兩週波段：自 2026-12-07 收盤 10.75 美元急漲至 14.14 美元（+31.5%）</li><li>最新財報：FY27 第三季（2026 年 8 至 10 月，2026-12-10 公布）</li></ul>
+        </details>
+        
+        
+            <article id="stress-sec-0" class="panel-card stress-summary-panel">
+              <div class="section-label red">STRESS TEST VERDICT｜開頭總評與操作態度</div>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原報告嚴格度評鑑：</strong>Claude 這份報告品質相當扎實、算式經程式驗算全數正確，且已果斷剔除 2026 年 1 月太空狂潮年（<span class='num'>19.49 倍</span>），拿去熱潮後 4 年最高倍數 <span class='num'>5.81 倍</span>（<span class='num'>9.36 美元</span>）當作中樞，沒有偏樂觀灌水，本報告直接沿用 <span class='num'>9.36 美元</span>中樞，不為了演黑臉重複打折。</li>
+<li><strong class='leadin'>但原報告仍有四個實戰暗坑講得太客氣：</strong>一是財報上「Non-GAAP 每股轉正 <span class='num'>0.01 美元</span>」其實本業還在虧，全靠 <span class='num'>772 萬美元</span>存款利息撐出來的；二是公司財報附註裡還有 <span class='num'>3,495 萬股</span>已發出或隨時可換的員工低價股權（不含可轉債）沒算進市值，若用庫藏股法算進去，現價其實高達 <span class='num'>9.86 倍</span>而非 <span class='num'>9.10 倍</span>；三是員工領股時公司自掏腰包代繳的所得稅（去年 7,273 萬、今年前三季 <span class='num'>3,049 萬美元</span>）全藏在融資現金流，沒算進自由現金流；四是在 11 月歐洲大單簽下來之前，不可取消的核心訂單（RPO）9 個月內其實悄悄蒸發了 <span class='num'>1.37 億美元</span>（<span class='num'>-16.1%</span>）。</li>
+<li><strong class='leadin'>目前股價是否已消化利空：</strong>雖然從 5 月熱潮高點 <span class='num'>51.40 美元</span>跌了 <span class='num'>72.5%</span>，但那是泡沫破滅後的回歸，不代表便宜。相反地，12 月 10 日財報因下季營收預測不及預期，隔天盤中一度跌到 <span class='num'>10.46 美元</span>，隨後不到兩週在沒有新增重大訂單下又被太空股熱潮硬拉 <span class='num'>31.5%</span> 到 <span class='num'>14.14 美元</span>，把未來一年多以後（2029 財年）的營收都先預支完了。</li>
+<li><strong class='leadin'>四級操作態度：</strong>【等正常回檔小試】（現價 <span class='num'>14.14 美元</span>直接略過、絕不追高，靜待回檔至 7.80 至 <span class='num'>9.20 美元</span>再小額試單）。</li>
+</ul>
+<h3 class='st-subhead'>【2027 年 3 月中下旬 Q4 財報暨 FY28 財測開獎日雙向操作劇本】</h3>
+<p class='lead-para'>因壓測試單區上緣（<span class='num'>9.20 美元</span>）低於現價逾 <span class='num'>12%</span>（<span class='num'>-34.9%</span>），為避免盲目死等踏空，開獎前不盲賭，直接盯緊 3 月中下旬財報兩套劇本：</p>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>劇本 A（回檔撿便宜）：</strong>若太空股退燒，或 3 月公布的 FY28 營收財測中間值落在 <span class='num'>5.55 億</span>至 <span class='num'>5.71 億美元</span>（略低於或僅勉強符合共識），市場殺倍數讓股價跌進 7.80 至 <span class='num'>9.20 美元</span>試單區，只要未觸及下方早期先跑紅線，就照紀律用目標倉位的 1/4 至 1/3 分批進場。</li>
+<li><strong class='leadin'>劇本 B（基本面硬扛過關、名正言順上調買點）：</strong>若 3 月財報同時交出三項硬成績單——① FY28 營收財測中間值衝破 <span class='num'>6.00 億美元</span>（超越最樂觀分析師）；② Q4 調整後自由現金流確實突破 <span class='num'>1.35 億美元</span>（全年達九位數）且說明非一次性挪移；③ 1 月底總訂單站穩 <span class='num'>13.0 億美元</span>以上（證明扣除 <span class='num'>4.89 億</span>歐洲大單後核心訂單已止跌回升），代表成長曲線與獲利拐點真被打開，屆時重算分母並名正言順上調中樞與買點，絕不死守舊價位踏空。</li>
+</ul>
+            </article>
+            
+            <article id="stress-sec-1" class="panel-card content-panel">
+              <h2>一、估值假設與中樞倍數校準（沿用 Claude 中樞 9.36 美元）</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>原中樞校準結論：</strong>沿用 Claude 中樞 <span class='num'>5.81 倍</span>未來十二個月營收（對應 <span class='num'>9.36 美元</span>，對照 Claude 中樞 <span class='num'>9.36 美元</span>）。</li>
+<li><strong class='leadin'>為什麼不調高、也不再砍一刀：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>不調高理由：</strong><span class='num'>5.81 倍</span>已經是扣除 2026 年 1 月熱潮年（<span class='num'>19.49 倍</span>）後，過去四年年底的最高倍數（2022 年 1 月底那次隔年成長 <span class='num'>45.8%</span>，市場也只給 <span class='num'>5.81 倍</span>，而現在未來一年預估成長是 <span class='num'>32.4%</span>）。</li>
+<li><strong class='leadin'>同業定錨反查：</strong>直接對手 BlackSky（BKSY，賣高解析衛星照片）並不是因為踩雷才便宜！翻查 BlackSky 2026 年第三季財報新聞稿，它單季營收年增 <span class='num'>118%</span>、本業營業利益已經轉正（<span class='num'>+0.9%</span>）、調整後 EBITDA 率高達 <span class='num'>29.9%</span>，還二度上調全年財測，市場卻只給它 <span class='num'>4.53 倍</span>未來一年營收（因規模較小、淨現金僅 <span class='num'>515 萬美元</span>且背 <span class='num'>8.25%</span> 高利債）。Claude 給 Planet <span class='num'>5.81 倍</span>，已經比成長更快、且先賺錢的對手貴了 <span class='num'>28%</span>，這 <span class='num'>28%</span> 溢價已充分反映 Planet 的 <span class='num'>3.25 億</span>淨現金與十年全球掃描護城河。</li>
+<li><strong class='leadin'>不重複打折理由：</strong>雖然若把還沒算進市值的員工低價選擇權與限制型股票（用庫藏股法加回約 <span class='num'>2,879 萬股</span>）計入，<span class='num'>5.81 倍</span>對應股價會掉到 <span class='num'>8.67 美元</span>，但因為歷史四年倍數也是用基本流通股算的，為避免口徑錯位與重複扣分，中樞維持 <span class='num'>9.36 美元</span>，把稀釋風險收斂在「不准高於中樞買進」的紀律裡。</li>
+</ul>
+<li><strong class='leadin'>融資時間錯配反查：</strong>不適用。公司唯一一筆 <span class='num'>4.6 億美元</span>可轉債是 2025 年 9 月發行的 <span class='num'>0.50%</span> 低息債，近一年無大額新發債或特別股造成估價尺失真。</li>
+<li><strong class='leadin'>現價純粹殺倍數會掉多深（假設未來十二個月營收 <span class='num'>5.35 億美元</span>完全沒被砍）：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>殺回 Claude 過熱線（<span class='num'>6.97 倍</span>）：</strong><span class='num'>11.05 美元</span>（較現價 <span class='num'>-21.9%</span>）。</li>
+<li><strong class='leadin'>殺回壓測中樞（<span class='num'>5.81 倍</span>）：</strong><span class='num'>9.35 美元</span>（較現價 <span class='num'>-33.9%</span>）。</li>
+<li><strong class='leadin'>殺回五年歷史中位數（<span class='num'>5.21 倍</span>）：</strong><span class='num'>8.47 美元</span>（較現價 <span class='num'>-40.1%</span>）。</li>
+<li><strong class='leadin'>殺回無熱潮四年中位數（<span class='num'>4.73 倍</span>）：</strong><span class='num'>7.78 美元</span>（較現價 <span class='num'>-45.0%</span>）。</li>
+<li><strong class='leadin'>殺回對手 BlackSky 現價水準（<span class='num'>4.53 倍</span>）：</strong><span class='num'>7.48 美元</span>（較現價 <span class='num'>-47.1%</span>）。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-2" class="panel-card content-panel">
+              <h2>二、財報被淡化的風險與截至研究日的新事件（附分級）</h2>
+              <h3 class='st-subhead'>1.<span class='badge tone-red'>未爆新地雷</span> 表面喊訂單破 <span class='num'>10 億</span>，實際上扣除 11 月單一歐洲大單後，不可取消的核心訂單 9 個月蒸發了 <span class='num'>1.37 億美元</span></h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司把 11 月剛簽的 <span class='num'>4.508 億</span>歐元大單當成萬靈丹，但拆開季報附註會發現，這張大單之前的 9 個月裡，最扎實的不可取消訂單其實一直在縮水，代表其他客戶的新簽約動能遠不如表面風光。</div></div>
+<ul class='main-list detail-block'>
+<li>2026 年 1 月底不可取消合約（RPO）還有 <span class='num'>8.524 億美元</span>，到 10 月底一路掉到 <span class='num'>7.154 億美元</span>，短短 9 個月蒸發 <span class='num'>1.370 億美元</span>（<span class='num'>-16.1%</span>）。</li>
+<li>同一時間，客戶可以「隨時無罰則解約」的可取消訂單，反而從 4,799 萬膨脹到 <span class='num'>6,270 萬美元</span>（<span class='num'>+30.7%</span>），訂單含金量在下滑。</li>
+<li>11 月那張 <span class='num'>4.508 億</span>歐元大單雖救回了總額，但連管理層在法說會都坦承這是「老客戶續約」且外界高度指向靠德國援款支撐的烏克蘭。若俄烏停戰或歐洲援款生變，單靠其餘客戶根本補不上這個缺口。</li>
+</ul>
+<div class='st-source'>出處：PL_2026-12-10_10-Q.pdf p65、p68；PL_2026-12-10_法說會逐字稿.pdf p10</div>
+<h3 class='st-subhead'>2.<span class='badge tone-red'>未爆新地雷</span> <span class='num'>9,899 萬美元</span>「在建衛星」還沒開始提折舊，加上廠房租約暴增 <span class='num'>3 倍</span>，2027 年毛利率將迎來硬著陸考驗</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>Q3 調整後毛利率跳到 <span class='num'>60.8%</span> 看起來很漂亮，但其實沾了「新衛星還沒上天、折舊暫時減少」的光；等 2027 年超過 60 顆新衛星密集升空商轉，折舊與新廠房租金會同時壓上損益表。</div></div>
+<ul class='main-list detail-block'>
+<li>截至 10 月底，帳上「建造中、尚未投入服務的衛星」高達 <span class='num'>9,899 萬美元</span>（比 1 月底 7,911 萬大增 <span class='num'>25.1%</span>），這筆近 <span class='num'>1 億美元</span>的硬體目前還沒開始計提折舊。</li>
+<li>今年前三季衛星折舊僅 <span class='num'>2,090 萬美元</span>，甚至比去年同期的 2,210 萬還少了 120 萬，等於給了毛利率一段暫時的蜜月期。</li>
+<li>同時因為柏林新廠與舊金山擴廠，營業租賃負債在 9 個月內從 1,560 萬暴增至 <span class='num'>4,847 萬美元</span>（<span class='num'>+210.8%</span>），2028 至 2031 財年每年固定租金將跳升到約 1,000 萬至 <span class='num'>1,150 萬美元</span>。</li>
+<li>更別提公司還背著給 Google 雲端的剛性最低消費承諾，光是 2028 財年就要硬付 <span class='num'>3,343 萬美元</span>，如果營收轉換慢一拍，固定成本會直接反噬毛利率。</li>
+</ul>
+<div class='st-source'>出處：PL_2026-12-10_10-Q.pdf p5、p29、p32、p34、p62</div>
+<h3 class='st-subhead'>3.<span class='badge tone-amber'>已知硬傷／已部分反映</span> 隱藏版稀釋大軍高達 <span class='num'>7,344 萬股</span>，加上高點狂發員工股與 <span class='num'>13.78 億美元</span>賣股大刀懸頂</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>市價算公司價值只算了 <span class='num'>3.671 億</span>基本股，但附註裡藏著一整批低價員工選擇權、限制型股票與可轉債，就算不計 <span class='num'>13.78 億</span>市價增發額度，老股東的股權也正在被悄悄切薄。</div></div>
+<ul class='main-list detail-block'>
+<li>附註 14 顯示，因為公司帳面虧損，在算每股虧損時全被排除在外的潛在普通股高達 <span class='num'>7,344 萬股</span>（占現有股本 <span class='num'>20.0%</span>）；就算先扣除有上限買權保護的 <span class='num'>3,849 萬股</span>可轉債，光是員工與舊權證就還有 <span class='num'>3,495 萬股</span>（占現有股本 <span class='num'>9.5%</span>）。</li>
+<li>其中 <span class='num'>1,320 萬股</span>已歸屬的員工選擇權，平均行使價只有 <span class='num'>5.84 美元</span>（深度價內、隨時可換），還有 <span class='num'>107 萬股</span>權證行使價 <span class='num'>9.38 美元</span>；用庫藏股法換算，現價 <span class='num'>14.14 美元</span>的真實企業價值營收比不是 <span class='num'>9.10 倍</span>，而是 <span class='num'>9.86 倍</span>。</li>
+<li>公司自己在新聞稿算「調整後每股賺 <span class='num'>0.01 美元</span>」時，分母用的稀釋股數就高達 <span class='num'>4.293 億</span>股（比基本股多出 <span class='num'>16.9%</span>）。</li>
+<li>更傷的是，今年前三季公司在股價高檔期新發出 <span class='num'>361.7 萬股</span>限制型股票，平均授予價高達 <span class='num'>25.70 美元</span>，把「還沒認列的股票薪水餘額」一口氣推高 <span class='num'>40.4%</span> 到 <span class='num'>1.365 億美元</span>，未來 2.1 年每年光這筆費用就要吃掉約 <span class='num'>6,500 萬美元</span>。</li>
+<li>此外，<span class='num'>4.6 億</span>可轉債只要股價連續 20/30 個交易日站上 <span class='num'>15.54 美元</span>（轉換價 11.95 的 <span class='num'>130%</span>）就會觸發提早轉換權，漲破 <span class='num'>18.04 美元</span>後上限買權封頂，將產生全額稀釋；外加 <span class='num'>13.78 億美元</span>隨時可賣的市價增發額度（ATM）隨時壓在頭上。</li>
+</ul>
+<div class='st-source'>出處：PL_2026-12-10_10-Q.pdf p37、p39、p40、p43、p46；PL_2026-12-10_財報新聞稿.pdf p21</div>
+<h3 class='st-subhead'><strong class='leadin'>4.<span class='badge tone-amber'>已知硬傷／已部分反映</span> 下一季營運與產品進度留下三個未解問號：</strong>Owl 測試星失蹤、改賣法財務影響避答、IRS 正在查稅</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>管理層對好消息講得很滿，但對壞消息和進度落後明顯閃避，加上美國國稅局（IRS）剛啟動查稅，代表 2027 年上半年還有不少潛在雜音。</div></div>
+<ul class='main-list detail-block'>
+<li>下一代 1 公尺掃描衛星 Owl 原訂 2026 年底前發射測試星，9 月法說會還喊正在加速，結果 12 月 10 日法說會從頭到尾沒給發射日，而對手 Satellogic 的同級衛星 Merlin 第一顆已在 10 月上天。</li>
+<li>公司把全年營收預測上緣從 <span class='num'>4.41 億</span>砍到 <span class='num'>4.35 億</span>，原因之一是部分合約從「只賣照片」改成「照片加分析」，分析師在問答中直接追問會計規則或計費影響多大，財務長卻只繞回去講衛星交付時間，完全沒回答改賣法的短缺金額。</li>
+<li>附註 13 揭露，美國國稅局（IRS）目前正在稽核公司 FY24 的稅務申報，帳上未認列稅務利益（稅務不確定準備）也從 1 月底 1,380 萬升至 <span class='num'>1,740 萬美元</span>（10-K 當時還寫無任何查稅稽核）。</li>
+<li><strong class='leadin'>跨年度併購紀律查核：</strong>近兩年僅 2025 年 11 月以 <span class='num'>600 萬美元</span>現金小額收購 Bedrock Research（AI 影像技術），與目前力推的 Planet AI 方向一致；2023 年併購的 Sinergise（4,110 萬）與 Salo（1,180 萬）目前帳上無未完成研發（IPR&amp;D）減損，商譽 <span class='num'>1.419 億美元</span>尚無立即減損警訊，但 Salo 當初對賭條款與 Sinergise 併購已結束，整體併購紀律算克制，無亂買大雷。</li>
+</ul>
+<div class='st-source'>出處：PL_2026-12-10_10-Q.pdf p45、p46；PL_2026-03-23_10-K.pdf p176、p214；PL_2026-12-10_法說會逐字稿.pdf p15；PL_2026-09-03_法說會逐字稿.pdf p6、p7</div>
+<h3 class='st-subhead'><strong class='leadin'>【公道話：</strong>被市場忽略的硬底氣】</h3>
+<h3 class='st-subhead'><strong class='leadin'>1. 歷史權證雜音已徹底歸零，且 <span class='num'>0.50%</span> 低息可轉債與上限買權條款相當聰明：</strong>過去拖累帳面淨損動輒上億美元的公開與私募認股權證，已於 2026 年 4 月全數轉換或贖回清零，還順手替公司帶回 <span class='num'>1.078 億美元</span>現金；同時 <span class='num'>4.6 億</span>可轉債利率僅 <span class='num'>0.50%</span>、2030 年 10 月才到期，並已預付 3,956 萬買好上限買權，把 11.95 至 <span class='num'>18.04 美元</span>之間的稀釋擋在門外，2028 年前毫無還債壓力。</h3>
+<div class='st-source'>出處：PL_2026-12-10_10-Q.pdf p37、p39、p40、p41</div>
+<h3 class='st-subhead'><strong class='leadin'>2. 現金部位是同業的壓倒性防線：</strong>帳上現金與短期投資合計 <span class='num'>7.846 億美元</span>（其中 <span class='num'>2.813 億</span>美債、<span class='num'>1.090 億</span>貨幣市場基金），扣掉 <span class='num'>4.6 億</span>可轉債本金後仍有 <span class='num'>3.246 億</span>淨現金，是對手 BlackSky 淨現金（<span class='num'>515 萬美元</span>）的 <span class='num'>63 倍</span>；加上 11 月歐洲大單附帶固定日期早期付款，就算短期景氣顛簸，公司也完全沒有資金斷鏈或被迫賤賣新股的生存危機。</h3>
+<div class='st-source'>出處：PL_2026-12-10_10-Q.pdf p5、p22、p52</div>
+            </article>
+            
+            <article id="stress-sec-3" class="panel-card content-panel">
+              <h2>三、分母與口徑暗坑（逐條拆解＋區分過渡現象與結構警訊）</h2>
+              <h3 class='st-subhead'>1. 自由現金流暗藏「代繳員工股票稅」黑洞，且正現金流高度仰賴客戶預付款【結構性警訊＋成長期過渡混合】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>公司愛講 FY26 自由現金流轉正、今年全年可能賺到九位數，但這兩個數字都跳過了公司自掏腰包幫員工繳稅的真金白銀，而且全靠大客戶提前付錢墊高。</div></div>
+<ul class='main-list detail-block'>
+<li>員工限制型股票歸屬時，公司會直接從庫房掏出現金幫員工代繳所得稅（Net Share Settlement），會計上這筆錢記在「融資現金流」，完全不扣自由現金流。</li>
+<li>FY26 全年帳面自由現金流是 <span class='num'>+5,287 萬美元</span>，但裡面光客戶預付款（遞延收入）就一口氣灌進 <span class='num'>1.511 億美元</span>；更驚人的是，同年幫員工代繳的股票稅就花掉 <span class='num'>7,273 萬美元</span>！扣掉這筆實付現金，FY26 其實還是倒賠 <span class='num'>-1,986 萬美元</span>（扣掉 <span class='num'>5,500 萬股</span>票薪酬則是 -213 萬）。</li>
+<li>FY27 前三季帳面自由現金流為 <span class='num'>-5,076 萬美元</span>（公司加回 1,603 萬官司和解金算成調整後 -3,473 萬），但同期融資現金流又付了 <span class='num'>3,049 萬美元</span>代繳員工股票稅！合起來前三季實際流血高達 <span class='num'>-8,125 萬美元</span>（若直接扣股票薪酬 4,948 萬則是 <span class='num'>-1.002 億美元</span>）。</li>
+<li><strong class='leadin'>客觀區分：</strong>前三季存貨從 612 萬增至 1,567 萬、預付費用增至 6,460 萬、資本支出 7,786 萬，這部分屬於「2027 年要發射 60 顆衛星前的正常先期投入」；但「每年數千萬美元代繳員工股票稅」與「少了大單預付款就立刻大失血」則是結構性警訊，絕不可把 Q4 若達 <span class='num'>1 億美元</span>預收現金流當成常態賺錢能力。</li>
+</ul>
+<div class='st-source'>出處：PL_2026-03-23_10-K.pdf p148；PL_2026-12-10_10-Q.pdf p11；PL_2026-12-10_財報新聞稿.pdf p23</div>
+<h3 class='st-subhead'>2. 「Non-GAAP 轉虧為盈」是靠存款利息撐出來的，本業其實連調整後都在虧【結構性警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>Q3 財報最大頭條是「調整後每股賺 <span class='num'>0.01 美元</span>、擊敗市場預期虧 <span class='num'>0.03 美元</span>」，但拿計算機一按，這筆獲利根本不是賣衛星照片賺來的，而是把 <span class='num'>7.85 億美元</span>現金拿去存銀行與買美債領的利息！</div></div>
+<ul class='main-list detail-block'>
+<li>Q3 帳面營業虧損 <span class='num'>-2,212.1 萬美元</span>；就算照公司最寬鬆的 Non-GAAP 口徑，把股票薪酬 1,595.8 萬、無形資產攤銷 96.3 萬、特定官司費 454.8 萬全部加回去，調整後本業營業利益還是負的 <span class='num'>-65.2 萬美元</span>（前三季合計更是虧 <span class='num'>-779.0 萬美元</span>）。</li>
+<li>最後之所以能變出「Non-GAAP 淨利 <span class='num'>+464.2 萬美元</span>（每股 <span class='num'>+0.01 美元</span>）」，全靠單季高達 <span class='num'>771.5 萬美元</span>的利息收入（扣掉 142.1 萬利息費用，淨利息貢獻 +629.4 萬；前三季淨利息貢獻 +1,500 萬）。</li>
+<li>換句話說，市場現在用 <span class='num'>51.9 億美元</span>市值買的是一家「連最寬鬆 Non-GAAP 本業都還沒賺錢、帳面每賣 100 元還虧 21 元」的公司；換算 GAAP 本益比為負值，完全無法用獲利支撐股價。</li>
+</ul>
+<div class='st-source'>出處：PL_2026-12-10_10-Q.pdf p7、p66；PL_2026-12-10_財報新聞稿.pdf p21</div>
+<h3 class='st-subhead'>3. 新增營收的邊際毛利率下滑，且研發費用靠外部補助「打折沖銷」【需緊盯的結構警訊】</h3>
+<div class='takeaway'><span class='tk-icon'>◆</span><div><strong class='leadin'>白話結論：</strong>前三季營收大衝 <span class='num'>43.6%</span>，但新增營收賺到的毛利反而比以前薄，因為公司力推的 AI 與資料解決方案必須付大筆分包費給外部夥伴；同時帳面研發費用看起來受控，是因為直接扣掉了 Google 與 NASA 的補助。</div></div>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>邊際毛利率驗算：</strong>FY27 前三季營收增加 <span class='num'>9,636.7 萬美元</span>，毛利增加 <span class='num'>5,313.7 萬美元</span>，新增營收的帳面邊際毛利率只有 <span class='num'>55.14%</span>，低於去年同期的 <span class='num'>56.79%</span>（雖 Q3 單季因交付結構與折舊略降拉高至 <span class='num'>61.88%</span>，但前三季整體仍在變薄）。</li>
+<li>成本明細顯示，前三季營業成本年增 <span class='num'>45%</span>（跑贏營收的 <span class='num'>44%</span>），其中「付給解決方案合作夥伴與分包商的費用」一口氣暴增 <span class='num'>1,060 萬美元</span>，證明整合方案的獲利結構不如純賣照片訂閱厚。</li>
+<li><strong class='leadin'>研發費用沖銷：</strong>前三季帳面研發費用 <span class='num'>1.053 億美元</span>，其實已經直接扣掉了 Google 太空資料中心補助 970 萬與 NASA 補助 370 萬（合計 1,340 萬，Q3 單季 570 萬）；若還原真實研發投入高達 <span class='num'>1.187 億美元</span>，一旦補助期滿，費用壓力會立刻浮現。</li>
+</ul>
+<div class='st-source'>出處：PL_2026-12-10_10-Q.pdf p7、p32、p34、p62</div>
+<h3 class='st-subhead'><strong class='leadin'>4. 稅務與回購檢查：</strong>無庫藏股回購、海外實付微額現金稅【產業常態噪音】</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>實付現金稅 vs 帳面稅率：</strong>公司長期虧損，美國聯邦與多數遞延所得稅資產（<span class='num'>3.58 億美元</span>）幾乎全額提列備抵（<span class='num'>3.458 億</span>），損益表每年認列的約 260 萬至 340 萬所得稅主要是歐洲等海外子公司獲利所繳（FY26 實付現金稅 <span class='num'>340.3 萬美元</span>，集中於奧地利、哥倫比亞、德國、斯洛維尼亞），帳面與實付相符，無一次性稅務灌水，但須留意上述 IRS 對 FY24 的查稅進展。</li>
+<li><strong class='leadin'>庫藏股回購：</strong>FY26 與 FY27 前三季均為 0，無回購假象，反而因增發與權證讓流通股一年大增 <span class='num'>17.0%</span>。</li>
+</ul>
+<div class='st-source'>出處：PL_2026-03-23_10-K.pdf p212、p214；PL_2026-12-10_10-Q.pdf p11、p45、p46</div>
+            </article>
+            
+            <article id="stress-sec-4" class="panel-card content-panel">
+              <h2>四、原本的最傷情境夠不夠痛？三層真實跌幅</h2>
+              <ul class='main-list detail-block'>
+<li><strong class='leadin'>檢驗 Claude 最傷情境：</strong>Claude 設的最傷情境是「FY28 營收財測低於分析師最低 <span class='num'>5.54 億</span>、倍數掉回 <span class='num'>4.73 倍</span>」，股價約 <span class='num'>8.02 美元</span>（<span class='num'>-43.3%</span>）。這其實只相當於「溫和反轉」，因為它假設營收仍然比今年成長近 <span class='num'>28%</span>，完全還沒把「烏克蘭停戰／歐洲援款縮水」或「2023 至 2024 年成長驟降到 <span class='num'>10%</span>～<span class='num'>15%</span> 時市場只給 <span class='num'>1.44 倍</span>至 <span class='num'>4.25 倍</span>」的真實歷史低潮算進去。</li>
+<li><strong class='leadin'>歷史真實跌幅對照：</strong>Planet 上一輪在 2023 至 2024 年成長從 <span class='num'>45.8%</span> 滑落到 <span class='num'>10.7%</span> 並兩度裁員時，倍數從 <span class='num'>5.81 倍</span>一路殺到 <span class='num'>1.44 倍</span>，股價跌到 <span class='num'>2.26 美元</span>；而本輪從 2026 年 5 月高點 <span class='num'>51.40 美元</span>至今已先跌了 <span class='num'>-72.5%</span>，以下三層跌幅同步列出「從現價 <span class='num'>14.14 美元</span>起算」與「從 <span class='num'>51.40 美元</span>高點累計跌幅」：</li>
+<li><strong class='leadin'>第一層：</strong>中度反轉（約 <span class='num'>7.43 美元</span>｜較現價 <span class='num'>-47.4%</span>｜從高點累計 <span class='num'>-85.5%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>觸發條件：</strong>3 月公布的 FY28 營收財測不及共識，或改賣整合方案拖累轉換速度，使未來一年營收小修 <span class='num'>5%</span> 至 <span class='num'>5.08 億美元</span>，市場倍數殺回無熱潮四年中位數 <span class='num'>4.73 倍</span>（接近 BlackSky 現價 <span class='num'>4.53 倍</span>）。</li>
+<li><strong class='leadin'>發生機率：</strong>中偏高。只要太空股情緒退燒加上財測平庸，這是完全不需要任何黑天鵝就能碰到的價位。</li>
+</ul>
+<li><strong class='leadin'>第二層：</strong>標準循環修正（約 <span class='num'>6.34 美元</span>｜較現價 <span class='num'>-55.2%</span>｜從高點累計 <span class='num'>-87.7%</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>觸發條件：</strong>美國 NASA／NRO 預算縮減、衛星發射延遲或 SynMax 官司影響海上監看合約，使未來一年營收下修 <span class='num'>12%</span> 至 <span class='num'>4.71 億美元</span>，倍數殺回 2023 年成長放緩期的 <span class='num'>4.25 倍</span>。</li>
+<li><strong class='leadin'>發生機率：</strong>中等。政府採購延宕加上新衛星折舊跳升壓低毛利，很容易引發這層修正。</li>
+</ul>
+<li><strong class='leadin'>第三層：</strong>戴維斯雙殺（約 <span class='num'>3.09 美元</span>｜較現價 <span class='num'>-78.2%</span>｜從高點累計 <span class='num'>-94.0%</span>；極端 <span class='num'>1.44 倍</span>約 <span class='num'>2.47 美元</span>）</li>
+<ul class='sub-list'>
+<li><strong class='leadin'>觸發條件：</strong>俄烏達成停戰協議且歐洲援助大幅縮減，導致最大兩張歐洲國防大單遭修改或延後，同時 Satellogic Merlin 與 EarthDaily 搶食每日掃描市占，未來一年營收停滯在過去四季水準 <span class='num'>4.04 億美元</span>（零成長），倍數殺回 <span class='num'>2.00 倍</span>（若重演 2024 年裁員谷底 <span class='num'>1.44 倍</span>則約 <span class='num'>2.47 美元</span>）。</li>
+<li><strong class='leadin'>發生機率：</strong>極端尾部風險（偏低，因帳上仍有 <span class='num'>3.25 億</span>淨現金與 JSAT 等非歐洲合約托底，但必須知道地雷全爆時會有多痛）。</li>
+</ul>
+</ul>
+            </article>
+            
+            <article id="stress-sec-5" class="panel-card content-panel">
+              <h2>五、下單前行動價位卡（強調買得到、控得住）</h2>
+              <h3 class='st-subhead'>【開獎前雙向劇本再強調】</h3>
+<p class='lead-para'>現價 <span class='num'>14.14 美元</span>已遠超壓測中樞（<span class='num'>9.36 美元</span>）與過熱賣出下緣（<span class='num'>11.50 美元</span>），開獎前絕不盲目追價。盯緊 2027 年 3 月中下旬 Q4 財報暨 FY28 財測：跌進 7.80 至 <span class='num'>9.20 美元</span>就按紀律小額接刀；若交出「FY28 營收財測中間值 &gt; <span class='num'>6.00 億</span>＋Q4 調整後 FCF &gt; <span class='num'>1.35 億</span>＋總訂單 &gt; <span class='num'>13.0 億</span>」三項硬證據，再正式上修中樞與買點。</p>
+<h3 class='st-subhead'><strong class='leadin'>【現在買不買：</strong>賠率與倉位態度】</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>現價 <span class='num'>14.14 美元</span>的往上空間 vs 往下風險：</strong></li>
+<ul class='sub-list'>
+<li><strong class='leadin'>往上空間：</strong>回到壓測中樞 <span class='num'>9.36 美元</span>是 <span class='num'>-33.8%</span>（倒賠），就算看波段過熱賣出下緣 <span class='num'>11.50 美元</span>也是 <span class='num'>-18.7%</span>、上緣 <span class='num'>13.50 美元</span>仍是 <span class='num'>-4.5%</span>（現價已經在過熱區之上）。</li>
+<li><strong class='leadin'>往下風險：</strong>中度反轉跌到 <span class='num'>7.43 美元</span>（<span class='num'>-47.4%</span>），標準循環修正跌到 <span class='num'>6.34 美元</span>（<span class='num'>-55.2%</span>）。</li>
+</ul>
+<li><strong class='leadin'>賠率結論：</strong>現價幾乎毫無正期望值，屬於典型的「替 2029 年夢想提前買單、卻由自己扛所有執行風險」。</li>
+<li><strong class='leadin'>操作態度：</strong>【等正常回檔小試】（現價零倉位觀望；若已持有者，現價已進入過熱賣出區之上，應趁資金熱潮分批減碼鎖利）。</li>
+<li><strong class='leadin'>市場現在憑什麼給這麼貴＆踏空風險坦白講：</strong>市場願意給 <span class='num'>9.10 倍</span>，是因為看中 11 月剛簽 <span class='num'>4.508 億</span>歐元大單、柏林新廠年產 60 顆與華爾街目標價中位數 <span class='num'>24 美元</span>（隱含市場直接拿 2029 財年 <span class='num'>7.35 億</span>營收去定價）。如果太空國防資金潮持續、且高倍數成為新常態，死守 <span class='num'>9.20 美元</span>以下確實會踏空，因此才特別設立上面的 3 月開獎日「劇本 B 上修門檻」作為防踏空機制。</li>
+</ul>
+<h3 class='st-subhead'>【壓測後的雙軌進場區】</h3>
+<h3 class='st-subhead'><strong class='leadin'>1. 可觸及的試單區：</strong>7.80 ～ <span class='num'>9.20 美元</span>（對照 Claude 便宜線 <span class='num'>7.78 美元</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>對應倍數：</strong>未來十二個月營收的 <span class='num'>4.75 倍</span>至 <span class='num'>5.71 倍</span>（嚴守試單上緣不超過壓測中樞 <span class='num'>9.36 美元</span>）。</li>
+<li><strong class='leadin'>白話推導與歷史可達性：</strong>11 月 20 日股價才剛跌到 <span class='num'>10.53 美元</span>，12 月 11 日財報隔天盤中也曾殺到 <span class='num'>10.46 美元</span>，這波是短短兩週被太空題材急拉 <span class='num'>31.5%</span> 到 <span class='num'>14.14 美元</span>。只要市場情緒稍微冷卻、或 3 月財測沒有驚喜，回吐這段急漲並跌破 <span class='num'>10 美元</span>進入 7.80 至 <span class='num'>9.20 美元</span>（中位數 <span class='num'>8.50 美元</span>），就能買到合理偏便宜的區間；若在 <span class='num'>8.50 美元</span>試單，往上回到中樞 <span class='num'>9.36 美元</span>有 <span class='num'>+10.1%</span>，波段反彈至過熱賣出區 11.50 至 <span class='num'>13.50 美元</span>更有 <span class='num'>+35.3%</span> 至 <span class='num'>+58.8%</span> 的健康賠率。</li>
+<li><strong class='leadin'>建議倉位與控風險：</strong>先投入目標倉位的 1/4 至 1/3（例如目標買 4 萬元，這裡先買 1 萬至 1.3 萬元），進場後靠下方早期紅線控風險，不重壓賭單邊。</li>
+</ul>
+<h3 class='st-subhead'><strong class='leadin'>2. 極端恐慌／敢加碼區：</strong>5.80 ～ <span class='num'>7.00 美元</span>（撿屍備案，不一定等得到）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>對應倍數：</strong>未來十二個月營收的 <span class='num'>3.37 倍</span>至 <span class='num'>4.20 倍</span>（已提前把 <span class='num'>12%</span> 營收下修、員工股權稀釋與 2023 年低潮倍數全部打折進去）。</li>
+<li><strong class='leadin'>定位說明：</strong>這是遇上大盤股災、俄烏停戰恐慌或預算砍單恐慌時的大安全邊際加碼區，不當作首次進場前提；只有基本面未出現結構性毀損（紅線未全破）時才敢分批加碼。</li>
+</ul>
+<h3 class='st-subhead'>【兩種賣出時機】</h3>
+<h3 class='st-subhead'><strong class='leadin'>1. 賺錢賣（過熱分批出場區）：</strong>11.50 ～ <span class='num'>13.50 美元</span>（對照 Claude 過熱線 <span class='num'>11.05 美元</span>）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>對應倍數：</strong>未來十二個月營收的 <span class='num'>7.28 倍</span>至 <span class='num'>8.66 倍</span>。</li>
+<li><strong class='leadin'>白話推導：</strong>比 Claude 過熱線 <span class='num'>11.05 美元</span>略放寬至 11.50 至 <span class='num'>13.50 美元</span>，給太空股高波動留一點呼吸空間；同時 <span class='num'>13.50 美元</span>已逼近分析師最低目標價 <span class='num'>13 美元</span>與 <span class='num'>15.54 美元</span>的可轉債提早轉換警戒門檻，且若公司在反彈回 <span class='num'>15 美元</span>以上時重啟 <span class='num'>13.78 億美元</span>市價增發（ATM），上檔會立刻湧出大量賣壓，因此 11.50 至 <span class='num'>13.50 美元</span>就是最務實的分批落袋區。</li>
+</ul>
+<h3 class='st-subhead'>2. 認錯／避險賣（早期先跑紅線｜中紅線就先減碼或走人，不等股價跌爛）</h3>
+<ul class='main-list detail-block'>
+<li><strong class='leadin'>紅線一【2027-02-25 前後｜BlackSky 財報與大單搶食】：</strong>BlackSky 正式簽下法國／阿聯 50 顆衛星高解析大單且 2027 年財測強勁，或德州商業法院對 SynMax 官司發出禁制令要求 Planet 停售／修改海上船隻辨識產品 → 代表核心國防護城河被實質撬開，立刻減碼或撤退。</li>
+<li>紅線二【2027-03-17～19 估｜Planet Q4 財報暨 FY28 財測（最關鍵）】：以下任一項踩雷即跑——① FY28 全年營收財測中間值低於 <span class='num'>5.54 億美元</span>（輸給最悲觀分析師）；② Q4 調整後自由現金流低於 <span class='num'>3,473 萬美元</span>（連「全年轉正」的正式底線都跳票）；③ 1 月底總訂單低於 <span class='num'>12.67 億美元</span>（扣除 <span class='num'>4.89 億</span>歐洲大單後核心訂單連三季萎縮）；④ 調整後毛利率跌破 <span class='num'>59%</span> 下緣。</li>
+<li>紅線三【2027-03-18～19｜Satellogic 財報與美國 NASA 預算到期】：Satellogic 宣布 1 公尺每日掃描衛星 Merlin 如期量產且搶下更多原 Planet 客戶，或 3 月 19 日美國國會正式大砍 NASA 地球科學預算（貼近總統版 <span class='num'>10.21 億</span>而非參議院版 <span class='num'>21.88 億</span>），同時 Planet 仍給不出 Owl 測試星明確發射日 → 代表每日掃描老本行與民政底盤同步鬆動。</li>
+<li><strong class='leadin'>紅線四【隨時監控 SEC 8-K／424B 與地緣政治】：</strong>① 俄烏簽署實質停戰協議且德國／歐洲宣布縮減或重新審查烏克蘭國防情報援款；② 公司在股價低於 <span class='num'>15 美元</span>時重啟 <span class='num'>13.78 億美元</span> ATM 市價賣股，或在 Q4 年報中顯示流通股再大幅稀釋逾 <span class='num'>5%</span> 以上。</li>
+</ul>
+            </article>
+            
+      </div>
+    </div>
+    </div><div id="panel-radar" class="tab-panel">
+    <div class="single-col">
+      <div class="stage-title-bar">
+        <h1>📡 PL 近期新聞與 SEC 雷達動態</h1>
+        <div class="source-chip">自動同步自 GitHub sec-radar（保留最近 30 天推播紀錄）</div>
+      </div>
+      <div class="radar-toolbar">
+        <div class="filter-bar" style="margin:0">
+          <button class="pill active" onclick="setRadarFilter('ALL', this)">全部</button>
+          <button class="pill" onclick="setRadarFilter('news', this)">📰 重要新聞</button>
+          <button class="pill" onclick="setRadarFilter('sec_alert', this)">📄 SEC 重要</button>
+          <button class="pill" onclick="setRadarFilter('sec_digest', this)">📋 SEC 例行</button>
+        </div>
+        <button class="ctrl-btn" id="radarRefreshBtn" onclick="loadStockRadar(true)">🔄 更新雷達</button>
+      </div>
+      <div id="stockRadarMeta" class="radar-meta">正在載入雷達動態…</div>
+      <div id="stockRadarList" class="radar-list"></div>
+    </div>
+        </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'stock_reader_PL_qa_v2';
+  const TOTAL_QA = 6;
+  const TICKER = 'PL';
+  const VAL_META = {"current": 14.14, "cheap": 7.78, "mid": 9.36, "hot": 11.05, "label": "過熱區", "note": "以未來 12 個月營收 $5.35 億與 EV/Sales 中樞 5.81x（扣除 2026/1 熱潮年後過去 4 年最高）計算；現價為 9.10x，比過熱線高 +28.0%，相當於提前反映 2029 財年營收。", "scenarios": [{"name": "最傷：FY28 財測低於 $5.54 億（4.73x）", "price": "$8.02", "diff": "-43.3%", "tone": "red"}, {"name": "合理中樞（5.81x）", "price": "$9.36", "diff": "-33.8%", "tone": "blue"}, {"name": "最好：FY28 財測達 $6.00 億以上（8.76x）", "price": "$15.21", "diff": "+7.5%", "tone": "green"}, {"name": "分析師目標價中位數（12.61x 一年後營收）", "price": "$24.00", "diff": "+69.7%", "tone": "green"}]};
+  const STRESS_RULER = {"current": 14.14, "panic_low": 5.8, "panic_high": 7.0, "entry_low": 7.8, "entry_high": 9.2, "mid": 9.36, "sell_low": 11.5, "sell_high": 13.5};
+
+  function classifyZone(price, cheap, mid, hot) {
+    if (price < cheap) return { label: '便宜區', tone: 'green' };
+    if (price < mid) return { label: '合理偏便宜', tone: 'blue' };
+    if (price < hot) return { label: '合理偏貴', tone: 'amber' };
+    return { label: '過熱區', tone: 'red' };
+  }
+
+  function fmtLivePrice(tk, val) {
+    if (/^\d{4,6}[A-Za-z]?$/.test(tk)) {
+      return 'NT$' + (Number.isInteger(val) ? val.toLocaleString('en-US') : val.toLocaleString('en-US', { maximumFractionDigits: 2 }));
+    }
+    return '$' + val.toFixed(2);
+  }
+
+  const LIVE_QUOTE_API = 'https://stock-quotes.yomin701.workers.dev/';
+
+  function applyStockQuote(info, isLive) {
+    if (!info || typeof info.price !== 'number') return;
+    const p = info.price;
+    const chg = typeof info.change_pct === 'number' ? info.change_pct : null;
+
+    // Update Top KPI Price Card
+    const kpiCard = document.getElementById('kpiLivePriceCard');
+    if (kpiCard) {
+      const kpiLabel = document.getElementById('kpiLivePriceLabel');
+      const kpiVal = document.getElementById('kpiLivePriceVal');
+      const kpiSub = document.getElementById('kpiLivePriceSub');
+      const sess = info.session ? `${info.session}報價` : '即時報價';
+      const timeTag = isLive ? `${sess} ${info.tw_time || info.date}` : `${info.date} 收盤`;
+      if (kpiLabel) kpiLabel.textContent = `最新股價（${timeTag}）`;
+      if (kpiVal) kpiVal.textContent = fmtLivePrice(TICKER, p);
+      if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+        const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+        kpiCard.className = 'kpi-card tone-' + z.tone;
+      }
+      if (kpiSub) {
+        const parts = [];
+        if (chg !== null) {
+          parts.push(`當日 ${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`);
+        }
+        if (VAL_META && typeof VAL_META.mid === 'number' && VAL_META.mid > 0) {
+          const diffPct = (p - VAL_META.mid) / VAL_META.mid * 100;
+          if (Math.abs(diffPct) < 0.05) {
+            parts.push('貼近合理中樞');
+          } else {
+            parts.push(`比中樞${diffPct >= 0 ? '高' : '低'} ${Math.abs(diffPct).toFixed(1)}%`);
+          }
+        }
+        if (VAL_META && typeof VAL_META.current === 'number') {
+          parts.push(`報告基準 ${fmtLivePrice(TICKER, VAL_META.current)}`);
+        }
+        if (parts.length) kpiSub.textContent = parts.join('｜');
+      }
+    }
+
+    // Update Valuation Ruler
+    if (VAL_META && VAL_META.cheap && VAL_META.hot) {
+      const lowB = VAL_META.cheap * 0.82;
+      const highB = VAL_META.hot * 1.18;
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const pin = document.getElementById('valCurPin');
+      const pinTag = document.getElementById('valCurPinTag');
+      const priceEl = document.getElementById('valCurPrice');
+      const dateNote = document.getElementById('valDateNote');
+      const chgEl = document.getElementById('valChgBadge');
+      if (pin) pin.style.left = pct.toFixed(1) + '%';
+      if (pinTag) pinTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+      if (priceEl) priceEl.textContent = fmtLivePrice(TICKER, p);
+      if (dateNote) {
+        const sess = info.session ? `${info.session}報價` : '即時報價';
+        const tag = isLive ? `${sess} ${info.tw_time || info.date}` : `最新收盤 ${info.date}`;
+        dateNote.textContent = `${tag}｜報告基準 ${fmtLivePrice(TICKER, VAL_META.current)}`;
+      }
+      if (chgEl && chg !== null) {
+        chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+        chgEl.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+      }
+      const z = classifyZone(p, VAL_META.cheap, VAL_META.mid, VAL_META.hot);
+      ['valZoneBadge', 'hdrZoneBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = z.label;
+          el.className = 'badge tone-' + z.tone;
+        }
+      });
+    }
+
+    // Update Stress Test Ruler
+    if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {
+      const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
+      const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
+      const pct = Math.max(2, Math.min(98, (p - lowB) / (highB - lowB) * 100));
+      const stPin = document.getElementById('stCurPin');
+      const stTag = document.getElementById('stCurPinTag');
+      if (stPin) stPin.style.left = pct.toFixed(1) + '%';
+      if (stTag) stTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+    }
+  }
+
+  async function syncLivePrice(force = false) {
+    const btn = document.getElementById('refreshPriceBtn');
+    if (btn && force) {
+      btn.disabled = true;
+      btn.textContent = '⏳ 更新中…';
+    }
+    if (!force) {
+      try {
+        const res = await fetch('../data/prices.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          applyStockQuote(data.prices && data.prices[TICKER], false);
+        }
+      } catch (e) {}
+    }
+    if (LIVE_QUOTE_API) {
+      try {
+        const url = `${LIVE_QUOTE_API}?tickers=${encodeURIComponent(TICKER)}${force ? '&nocache=1' : ''}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const info = data.prices && data.prices[TICKER];
+          if (info) applyStockQuote(info, true);
+        }
+      } catch (e) {}
+    }
+    if (btn && force) {
+      btn.disabled = false;
+      btn.textContent = '🔄 即時報價';
+    }
+  }
+
+  async function syncStockTechSignal() {
+    const panel = document.getElementById('techSignalPanel');
+    if (!panel) return;
+    try {
+      const res = await fetch('../data/signals.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const s = data.signals && data.signals[TICKER];
+      if (!s) return;
+      const dot = s.signal === 'BUY' ? '🟢' : (s.signal === 'REBOUND' ? '🔵' : (s.signal === 'SELL' ? '🔴' : '🟡'));
+      const tvUrl = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s.tv_symbol || TICKER)}`;
+      const chgColor = s.change_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const r3Color = s.ret_3m_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const chaseHtml = s.chase_warning && s.chase_text ? `<div class="tech-chase-warn">${s.chase_text}</div>` : '';
+      panel.className = `panel-card tech-panel sig-${s.signal}`;
+      panel.innerHTML = `
+        <div class="section-label accent">TECHNICAL SIGNAL｜日 K 線技術訊號（均線・RSI・MACD・移動停損）</div>
+        <div class="tech-head">
+          <div class="tech-head-left">
+            <span class="tech-sig-badge sig-${s.signal}">${dot} ${s.signal_label}</span>
+            <span class="tech-chg-chip dir-${s.change_dir}">${s.change_text}</span>
+          </div>
+          <div class="tech-head-right">
+            <button type="button" class="tech-tv-btn tech-chart-btn" id="toggleTvChartBtn" onclick="toggleTvChart()">📊 展開互動 K 線圖</button>
+            <a class="tech-tv-btn" href="${tvUrl}" target="_blank" rel="noopener">📈 TradingView ↗</a>
+          </div>
+        </div>
+        ${chaseHtml}
+        <div class="tech-metrics">
+          <div class="tech-m">
+            <div class="tech-m-k">收盤價（${s.date}）</div>
+            <div class="tech-m-v mono">${fmtLivePrice(TICKER, s.close)}</div>
+            <div class="tech-m-sub mono" style="color:${chgColor}">當日 ${s.change_pct >= 0 ? '+' : ''}${s.change_pct.toFixed(2)}%</div>
+          </div>
+          <div class="tech-m">
+            <div class="tech-m-k">移動停損價</div>
+            <div class="tech-m-v mono">${fmtLivePrice(TICKER, s.stop_price)}</div>
+            <div class="tech-m-sub mono" style="color:var(--red)">距現價 ${s.stop_pct.toFixed(1)}%</div>
+          </div>
+          <div class="tech-m">
+            <div class="tech-m-k">近 3 個月漲跌幅</div>
+            <div class="tech-m-v mono" style="color:${r3Color}">${s.ret_3m_pct >= 0 ? '+' : ''}${s.ret_3m_pct.toFixed(1)}%</div>
+            <div class="tech-m-sub mono">20MA ${s.ma20 ? fmtLivePrice(TICKER, s.ma20) : '—'}</div>
+          </div>
+        </div>
+        <div class="tech-ind-row">
+          <span class="tech-ind tone-${s.ma_tone}">均線：${s.ma_label}</span>
+          <span class="tech-ind tone-${s.rsi_tone} mono">RSI(14)：${s.rsi_label}</span>
+          <span class="tech-ind tone-${s.macd_tone}">MACD：${s.macd_label}</span>
+          ${s.vol_label ? `<span class="tech-ind tone-${s.vol_tone || 'muted'} mono">量能：${s.vol_label}</span>` : ''}
+        </div>
+        <div class="tech-summary">${s.summary}</div>
+        <div class="tv-chart-wrap" id="tvChartWrap" style="display:none" data-symbol="${s.tv_symbol || TICKER}">
+          <div class="tv-chart-box" id="tvChartBox"></div>
+        </div>
+        <div class="tech-meta">規則參考：${data.rule_note || ''}｜更新：${data.updated_at || ''}</div>
+      `;
+      panel.style.display = '';
+      if (window.innerWidth >= 700) {
+        toggleTvChart();
+      }
+    } catch (e) {}
+  }
+
+  let tvChartLoadedTheme = null;
+  function mountTvWidget(symbol, theme) {
+    const box = document.getElementById('tvChartBox');
+    if (!box) return;
+    box.innerHTML = '';
+    const container = document.createElement('div');
+    container.className = 'tradingview-widget-container';
+    container.style.cssText = 'height:100%;width:100%';
+    const inner = document.createElement('div');
+    inner.className = 'tradingview-widget-container__widget';
+    inner.style.cssText = 'height:calc(100% - 32px);width:100%';
+    container.appendChild(inner);
+    const script = document.createElement('script');
+    script.type = 'text/javascript';
+    script.async = true;
+    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+    script.textContent = JSON.stringify({
+      autosize: true,
+      symbol: symbol,
+      interval: 'D',
+      timezone: 'Asia/Taipei',
+      theme: theme,
+      style: '1',
+      locale: 'zh_TW',
+      allow_symbol_change: false,
+      calendar: false,
+      studies: ['STD;Bollinger_Bands', 'STD;RSI', 'STD;MACD'],
+      support_host: 'https://www.tradingview.com'
+    });
+    container.appendChild(script);
+    box.appendChild(container);
+    tvChartLoadedTheme = theme;
+  }
+
+  function toggleTvChart() {
+    const wrap = document.getElementById('tvChartWrap');
+    const btn = document.getElementById('toggleTvChartBtn');
+    if (!wrap || !btn) return;
+    const isHidden = wrap.style.display === 'none';
+    if (isHidden) {
+      wrap.style.display = '';
+      btn.classList.add('active');
+      btn.textContent = '🔼 收合 K 線圖';
+      const curTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      if (tvChartLoadedTheme !== curTheme) {
+        mountTvWidget(wrap.dataset.symbol || TICKER, curTheme);
+      }
+    } else {
+      wrap.style.display = 'none';
+      btn.classList.remove('active');
+      btn.textContent = '📊 展開互動 K 線圖';
+    }
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 淺色' : '🌙 深色';
+    const wrap = document.getElementById('tvChartWrap');
+    if (wrap && wrap.style.display !== 'none' && tvChartLoadedTheme !== next) {
+      mountTvWidget(wrap.dataset.symbol || TICKER, next);
+    }
+  }
+  function toggleSpeed() {
+    const on = document.body.classList.toggle('speed-mode');
+    const btn = document.getElementById('speedBtn');
+    btn.classList.toggle('active-mode', on);
+    btn.textContent = on ? '📖 切回全文' : '⚡ 速讀模式';
+  }
+  const FONT_STORAGE_KEY = 'stock_reader_font_idx';
+  const fontSizes = ['16px', '18.5px', '21px'];
+  const fontLabels = ['A 標準', 'A+ 放大', 'A++ 特大'];
+  let fontIdx = 0;
+  function applyFont(idx) {
+    fontIdx = ((idx % fontSizes.length) + fontSizes.length) % fontSizes.length;
+    document.documentElement.style.fontSize = fontSizes[fontIdx];
+    const btn = document.getElementById('fontBtn');
+    if (btn) btn.textContent = fontLabels[fontIdx];
+  }
+  function cycleFont() {
+    applyFont(fontIdx + 1);
+    try { localStorage.setItem(FONT_STORAGE_KEY, String(fontIdx)); } catch (e) {}
+  }
+  (function initFont() {
+    try {
+      const saved = parseInt(localStorage.getItem(FONT_STORAGE_KEY) || '0', 10);
+      if (!isNaN(saved) && saved >= 0 && saved < fontSizes.length) applyFont(saved);
+    } catch (e) {}
+  })();
+  function runSearch(q) {
+    const banner = document.getElementById('searchBanner');
+    const kw = q.trim().toLowerCase();
+    document.querySelectorAll('.panel-card').forEach(c => c.style.display = '');
+    if (!kw) { banner.style.display = 'none'; return; }
+    const labelMap = { s1:'第1階段', s2:'第2階段', s3:'第3階段', s4:'第4階段', track:'追蹤清單', qa:'待查疑問', stress:'反方壓測' };
+    let hits = [];
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      const pid = panel.id.replace('panel-', '');
+      if (pid === 'ov') return;
+      let count = 0;
+      panel.querySelectorAll('.panel-card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      if (count > 0) hits.push(`${labelMap[pid]} ${count} 段`);
+    });
+    banner.style.display = 'block';
+    banner.textContent = hits.length ? `搜尋「${q}」命中：${hits.join(' ｜ ')}（請點上方對應分頁查看）` : `找不到包含「${q}」的內容`;
+  }
+  function loadQA() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    document.querySelectorAll('.qa-cb').forEach(cb => {
+      const qid = cb.dataset.qid;
+      const checked = !!saved[qid];
+      cb.checked = checked;
+      cb.closest('.qa-row').classList.toggle('checked', checked);
+    });
+    updateQAProgress();
+  }
+  function toggleQA(qid, checked) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+    if (checked) saved[qid] = true; else delete saved[qid];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    document.querySelector(`.qa-row[data-qid="${qid}"]`).classList.toggle('checked', checked);
+    updateQAProgress();
+  }
+  function resetQA() { localStorage.removeItem(STORAGE_KEY); loadQA(); }
+  function updateQAProgress() {
+    const done = document.querySelectorAll('.qa-cb:checked').length;
+    document.getElementById('qaProgressText').textContent = `已查核 ${done} / ${TOTAL_QA} 題`;
+    const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
+    document.getElementById('qaProgressFill').style.width = pct + '%';
+  }
+  function filterQA(groupId, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.qa-group').forEach(g => {
+      g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const link = document.querySelector(`.toc-link[data-target="${id}"]`);
+        if (link) {
+          const nav = link.closest('.toc-nav');
+          nav.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      }
+    });
+  }, { rootMargin: '-120px 0px -65% 0px' });
+  document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  loadQA();
+  syncLivePrice();
+  syncStockTechSignal();
+  if (location.hash === '#radar' && document.getElementById('panel-radar')) {
+    switchTab('radar');
+  }
+
+  const RADAR_BASE = 'https://raw.githubusercontent.com/alex4236701/sec-radar/main';
+  let stockRadarItems = [];
+  let stockRadarFilter = 'ALL';
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function fmtRadarSummary(s) {
+    return escHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  }
+  function dirClass(d) {
+    if (d === '利多') return 'dir-bull';
+    if (d === '利空') return 'dir-bear';
+    if (d === '中性') return 'dir-neu';
+    return 'dir-watch';
+  }
+  function setRadarFilter(f, btn) {
+    stockRadarFilter = f;
+    const bar = btn && btn.parentElement;
+    if (bar) bar.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderStockRadar();
+  }
+  function renderStockRadar() {
+    const listEl = document.getElementById('stockRadarList');
+    const metaEl = document.getElementById('stockRadarMeta');
+    if (!listEl) return;
+    const filtered = stockRadarItems.filter(it => {
+      if (stockRadarFilter === 'news') return it.kind === 'news';
+      if (stockRadarFilter === 'sec_alert') return it.kind === 'sec' && it.tier !== 'digest';
+      if (stockRadarFilter === 'sec_digest') return it.kind === 'sec' && it.tier === 'digest';
+      return true;
+    });
+    if (metaEl) {
+      metaEl.textContent = `共 ${stockRadarItems.length} 則近期動態（目前顯示 ${filtered.length} 則）`;
+    }
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="panel-card" style="color:var(--text-muted)">近 30 天內沒有符合條件的新聞或 SEC 申報紀錄。</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map(it => {
+      const kindLabel = it.kind === 'news' ? '📰 新聞' : (it.tier === 'digest' ? '📋 SEC 例行' : '📄 SEC 重要');
+      const kindCls = it.kind === 'news' ? 'kind-news' : 'kind-sec';
+      const enHtml = (it.title_en && it.title_en !== it.title_zh) ? `<div class="radar-en">${escHtml(it.title_en)}</div>` : '';
+      const sumHtml = it.summary ? `<div class="radar-summary">${fmtRadarSummary(it.summary)}</div>` : '';
+      const linkHtml = it.url ? `<a class="radar-link" href="${escHtml(it.url)}" target="_blank" rel="noopener">查看原文 ↗</a>` : '<span></span>';
+      return `<article class="radar-card ${it.tier === 'digest' ? 'is-digest' : ''}">
+        <div class="radar-top">
+          <span class="r-chip ${kindCls}">${kindLabel}</span>
+          <span class="r-chip ${dirClass(it.direction)}">${escHtml(it.direction || '留意')}</span>
+          <span class="r-tag">${escHtml(it.tag || '')}</span>
+          <span class="r-time">${escHtml(it.time || '')}</span>
+        </div>
+        <div class="radar-title">${escHtml(it.title_zh || it.title_en || '（無標題）')}</div>
+        ${enHtml}${sumHtml}
+        <div class="radar-foot">
+          <span>來源：${escHtml(it.source_name || (it.kind === 'sec' ? 'SEC EDGAR' : 'News Radar'))}</span>
+          ${linkHtml}
+        </div>
+      </article>`;
+    }).join('');
+  }
+  async function fetchRadarFeeds(force = false) {
+    const cacheKey = 'secRadarFeedCacheV1';
+    if (!force) {
+      try {
+        const raw = sessionStorage.getItem(cacheKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Date.now() - parsed.ts < 5 * 60 * 1000 && Array.isArray(parsed.items)) return parsed;
+        }
+      } catch (e) {}
+    }
+    const qs = '?t=' + Date.now();
+    const [rNews, rSec] = await Promise.all([
+      fetch(`${RADAR_BASE}/web_feed_news.json${qs}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })),
+      fetch(`${RADAR_BASE}/web_feed_sec.json${qs}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] }))
+    ]);
+    const merged = [...(rNews.items || []), ...(rSec.items || [])];
+    merged.sort((a, b) => String(b.ts || b.time || '').localeCompare(String(a.ts || a.time || '')));
+    const pack = { ts: Date.now(), items: merged, newsUpd: rNews.updated_at || '', secUpd: rSec.updated_at || '' };
+    try { sessionStorage.setItem(cacheKey, JSON.stringify(pack)); } catch (e) {}
+    return pack;
+  }
+  async function loadStockRadar(force = false) {
+    const btn = document.getElementById('radarRefreshBtn');
+    const tabBtn = document.getElementById('radarTabBtn');
+    if (!tabBtn) return;
+    if (btn && force) { btn.disabled = true; btn.textContent = '⏳ 更新中…'; }
+    try {
+      const pack = await fetchRadarFeeds(force);
+      stockRadarItems = pack.items.filter(x => String(x.ticker || '').toUpperCase() === TICKER);
+      const alertCnt = stockRadarItems.filter(x => x.tier !== 'digest').length;
+      tabBtn.textContent = stockRadarItems.length ? `📡 雷達動態 (${alertCnt || stockRadarItems.length})` : '📡 雷達動態';
+      renderStockRadar();
+    } catch (e) {
+      const metaEl = document.getElementById('stockRadarMeta');
+      if (metaEl) metaEl.textContent = '雷達資料暫時無法連線，請稍後重試。';
+    } finally {
+      if (btn && force) { btn.disabled = false; btn.textContent = '🔄 更新雷達'; }
+    }
+  }
+  loadStockRadar(false);
+</script>
+<script>
+  window.__REPORT_CTX__ = {"ticker": "PL", "companyName": "Planet Labs PBC", "subtitle": "每日全球衛星掃描與地球觀測資料服務商", "reportDate": "2026-12-22"};
+</script>
+<script src="../assets/reader-tools.js?v=16"></script>
+</body>
+</html>
