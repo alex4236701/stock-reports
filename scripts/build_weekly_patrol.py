@@ -8,14 +8,35 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import datetime
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OVERVIEWS_DIR = REPO_ROOT / "data" / "overviews"
 STOCKS_DIR = REPO_ROOT / "stocks"
 US_RESEARCH_ROOT = Path(r"C:\Users\yomin\OneDrive\Desktop\美股個股 基本面研究PDF資料")
+TW_RESEARCH_ROOT = Path(r"C:\Users\yomin\OneDrive\Desktop\台灣個股 基本面研究PDF資料")
 PATROL_SUMMARY_DIR = US_RESEARCH_ROOT / "每週巡查總表"
+TW_PATROL_SUMMARY_DIR = TW_RESEARCH_ROOT / "每週巡查總表"
 MAX_WEEKS = 12
+
+
+def is_tw_ticker(ticker: str) -> bool:
+    return bool(re.fullmatch(r"\d{4,6}[A-Za-z]?", (ticker or "").strip()))
+
+
+def _extract_date_from_name(path: Path) -> str:
+    m = re.search(r"(\d{4}-\d{2}-\d{2})", path.name)
+    return m.group(1) if m else ""
+
+
+def _iso_week_key(date_str: str) -> tuple[int, int] | str:
+    try:
+        dt = datetime.strptime(date_str, "%Y-%m-%d")
+        iso = dt.isocalendar()
+        return (iso.year, iso.week)
+    except ValueError:
+        return date_str
 
 
 def find_merged_summaries(limit: int = MAX_WEEKS) -> list[Path]:
@@ -23,6 +44,17 @@ def find_merged_summaries(limit: int = MAX_WEEKS) -> list[Path]:
         return []
     candidates = sorted(
         PATROL_SUMMARY_DIR.glob("Gemini巡查總表_*_全部彙整.txt"),
+        key=lambda p: p.name,
+        reverse=True,
+    )
+    return candidates[:limit]
+
+
+def find_tw_merged_summaries(limit: int = MAX_WEEKS) -> list[Path]:
+    if not TW_PATROL_SUMMARY_DIR.exists():
+        return []
+    candidates = sorted(
+        TW_PATROL_SUMMARY_DIR.glob("Gemini台股巡查總表_*_全部彙整.txt"),
         key=lambda p: p.name,
         reverse=True,
     )
@@ -50,7 +82,8 @@ def normalize_zone(raw: str) -> tuple[str, str]:
 
 def extract_zone_from_patrol(ticker: str, target_date: str = "") -> tuple[str, str]:
     """Read Gemini巡查結果_*.txt (matching target_date if available, else latest) to get valuation zone."""
-    patrol_dir = US_RESEARCH_ROOT / ticker / "每週巡查"
+    research_root = TW_RESEARCH_ROOT if is_tw_ticker(ticker) else US_RESEARCH_ROOT
+    patrol_dir = research_root / ticker / "每週巡查"
     if patrol_dir.exists():
         files = sorted(patrol_dir.rglob("*Gemini巡查結果*.txt"), key=lambda p: p.name, reverse=True)
         # Prefer file matching or just before target_date when rendering historical weeks
@@ -195,12 +228,62 @@ def parse_merged_summary(summary_path: Path) -> dict:
     }
 
 
+def load_combined_weeks(limit: int = MAX_WEEKS) -> list[dict]:
+    """Load US and TW weekly merged summaries and combine same-ISO-week reports."""
+    all_files = find_merged_summaries(limit=limit * 2) + find_tw_merged_summaries(limit=limit * 2)
+    if not all_files:
+        return []
+
+    cat_order = {"recalc": 0, "incomplete": 1, "notify": 2, "ok": 3}
+    buckets: dict[tuple[int, int] | str, dict] = {}
+
+    for p in sorted(all_files, key=lambda x: (_extract_date_from_name(x), x.name)):
+        parsed = parse_merged_summary(p)
+        wk = _iso_week_key(parsed["date"])
+        if wk not in buckets:
+            buckets[wk] = {
+                "date": parsed["date"],
+                "items_by_ticker": {},
+                "hp_by_ticker": {},
+            }
+        b = buckets[wk]
+        if parsed["date"] > b["date"]:
+            b["date"] = parsed["date"]
+        for it in parsed["items"]:
+            b["items_by_ticker"][it["ticker"]] = it
+        for hp in parsed["hp"]:
+            b["hp_by_ticker"][hp["ticker"]] = hp
+
+    weeks = []
+    for b in buckets.values():
+        items = sorted(
+            b["items_by_ticker"].values(),
+            key=lambda x: (cat_order.get(x["cat"], 9), x["ticker"]),
+        )
+        hp_list = list(b["hp_by_ticker"].values())
+        weeks.append({
+            "date": b["date"],
+            "items": items,
+            "hp": hp_list,
+            "counts": {
+                "total": len(items),
+                "recalc": sum(1 for x in items if x["cat"] == "recalc"),
+                "hp": len(hp_list),
+                "notify": sum(1 for x in items if x["cat"] == "notify"),
+                "ok": sum(1 for x in items if x["cat"] == "ok"),
+            },
+        })
+
+    weeks.sort(key=lambda w: w["date"], reverse=True)
+    return weeks[:limit]
+
+
 def get_weekly_patrol_badge() -> str:
     """Return short badge text for portal index tab, e.g. '🔴 3重算 (⚡ 13重點)'."""
-    summary_path = find_latest_merged_summary()
-    if not summary_path:
+    weeks = load_combined_weeks(limit=1)
+    if not weeks:
         return ""
-    data = parse_merged_summary(summary_path)
+    data = weeks[0]
     c_recalc = data["counts"]["recalc"]
     c_hp = data["counts"]["hp"]
     if c_recalc > 0 and c_hp > 0:
@@ -213,12 +296,11 @@ def get_weekly_patrol_badge() -> str:
 
 
 def render_weekly_patrol() -> Path | None:
-    summary_files = find_merged_summaries(limit=MAX_WEEKS)
-    if not summary_files:
+    weeks = load_combined_weeks(limit=MAX_WEEKS)
+    if not weeks:
         print("[weekly-patrol] No merged patrol summary found, skipping.")
         return None
 
-    weeks = [parse_merged_summary(p) for p in summary_files]
     latest = weeks[0]
     weeks_json = json.dumps(weeks, ensure_ascii=False)
 
