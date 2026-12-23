@@ -4031,6 +4031,12 @@ def render_portal_index(registry: list[dict]):
         }}
         atTop = false;
       }}
+      const plainHeading = line.replace(/^#+\\s*/, '').replace(/\\*\\*/g, '').trim();
+      if (/^資料說明(?:$|[\\s：:])/.test(plainHeading)) {{
+        if (inUl) {{ out.push('</ul>'); inUl = false; }}
+        while (out.length && out[out.length - 1] === '<hr>') out.pop();
+        break;
+      }}
       if (line === '---' || line === '***' || line === '___') {{
         if (inUl) {{ out.push('</ul>'); inUl = false; }}
         out.push('<hr>');
@@ -4054,10 +4060,6 @@ def render_portal_index(registry: list[dict]):
         if (inUl) {{ out.push('</ul>'); inUl = false; }}
         const rest = line.replace(/^(?:\\*\\*)?來源[：:](?:\\*\\*)?\\s*/, '');
         out.push(`<div class="dg-source">來源：${{inlineFmt(rest)}}</div>`);
-      }} else if (/^(?:\\*\\*)?資料說明[：:](?:\\*\\*)?\\s*/.test(line)) {{
-        if (inUl) {{ out.push('</ul>'); inUl = false; }}
-        const rest = line.replace(/^(?:\\*\\*)?資料說明[：:](?:\\*\\*)?\\s*/, '');
-        out.push(`<div class="dg-footnote"><strong>資料說明：</strong>${{inlineFmt(rest)}}</div>`);
       }} else {{
         if (inUl) {{ out.push('</ul>'); inUl = false; }}
         out.push(`<p>${{inlineFmt(line)}}</p>`);
@@ -4065,6 +4067,27 @@ def render_portal_index(registry: list[dict]):
     }}
     if (inUl) out.push('</ul>');
     return out.join('');
+  }}
+  function formatTaipeiTime(val) {{
+    if (!val) return '';
+    const s = String(val).trim();
+    const d = new Date(s);
+    if (!isNaN(d.getTime()) && /T\\d{{2}}:\\d{{2}}/.test(s)) {{
+      const parts = new Intl.DateTimeFormat('en-CA', {{
+        timeZone: 'Asia/Taipei',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }}).formatToParts(d);
+      const map = {{}};
+      for (const p of parts) map[p.type] = p.value;
+      const hh = map.hour === '24' ? '00' : map.hour;
+      return `${{map.year}}-${{map.month}}-${{map.day}} ${{hh}}:${{map.minute}}`;
+    }}
+    return s.replace('T', ' ').slice(0, 16);
   }}
   function renderPortalUsDigest() {{
     const listEl = document.getElementById('portalDigestList');
@@ -4100,7 +4123,7 @@ def render_portal_index(registry: list[dict]):
       const slotCls = sc === 'AM' ? 'slot-am' : 'slot-pm';
       const slotTag = sc === 'AM' ? '🌅 早上' : (sc === 'PM' ? '🌙 晚上' : '📄 摘要');
       const docLink = it.url ? `<a class="dr-doc-link" href="${{escHtml(it.url)}}" target="_blank" rel="noopener">開啟 Google 文件 ↗</a>` : '';
-      const modStr = it.modified ? String(it.modified).replace('T', ' ').slice(0, 16) : (it.time || '');
+      const modStr = it.modified ? formatTaipeiTime(it.modified) : (it.time || '');
       return `<article class="dr-card">
         <div class="dr-head">
           <div>
@@ -4127,7 +4150,7 @@ def render_portal_index(registry: list[dict]):
       populatePDigestDateSelector(pUsDigests);
       if (badge) badge.textContent = String(Math.min(2, pUsDigests.length));
       if (updEl && data.updated_at) {{
-        updEl.textContent = `最後同步：${{String(data.updated_at).replace('T', ' ').slice(0, 16)}}${{sourceLabel ? '（' + sourceLabel + '）' : ''}}`;
+        updEl.textContent = `最後同步：${{formatTaipeiTime(data.updated_at)}}${{sourceLabel ? '（' + sourceLabel + '）' : ''}}`;
       }}
       if (curPortalTab === 'digest') renderPortalUsDigest();
       return true;
