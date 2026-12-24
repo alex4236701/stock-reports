@@ -2805,8 +2805,8 @@ def render_portal_index(registry: list[dict]):
   .sc-foot {{ display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); padding-top: 10px; border-top: 1px solid var(--border); }}
   .sc-open {{ color: var(--accent); font-weight: 700; }}
 
-  .portal-tabs {{ display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }}
-  .portal-tab {{ background: var(--card); color: var(--text-muted); border: 1px solid var(--border); padding: 9px 16px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.15s; }}
+  .portal-tabs {{ display: flex; gap: 7px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }}
+  .portal-tab {{ background: var(--card); color: var(--text-muted); border: 1px solid var(--border); padding: 8px 13px; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; white-space: nowrap; }}
   .portal-tab:hover {{ color: var(--text-bright); border-color: var(--border-strong); }}
   .portal-tab.active {{ background: var(--accent-bg); color: var(--accent); border-color: rgba(56,189,248,0.45); }}
   .pt-badge {{ font-size: 11.5px; padding: 1px 7px; border-radius: 999px; background: var(--card-2); color: var(--text-muted); font-variant-numeric: tabular-nums; }}
@@ -2976,7 +2976,9 @@ def render_portal_index(registry: list[dict]):
   .ev-co {{ font-size: 13.5px; font-weight: 700; color: var(--text-bright); }}
   .ev-hold-badge {{ display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.42); }}
   [data-theme="light"] .ev-hold-badge {{ background: #fef3c7; color: #b45309; border-color: #f59e0b; }}
-  .ev-price-tag {{ font-size: 12px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }}
+  .ev-price-tag {{ font-size: 12.5px; font-weight: 800; color: var(--text-bright); font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 4px; }}
+  .ev-price-tag .up {{ color: var(--green); font-weight: 700; }}
+  .ev-price-tag .down {{ color: var(--red); font-weight: 700; }}
   .ev-top-right {{ margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }}
   .ev-cat {{ font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); }}
   .ev-cat.cat-earnings {{ background: var(--accent-bg); color: var(--accent); border-color: rgba(56,189,248,0.35); }}
@@ -3012,7 +3014,7 @@ def render_portal_index(registry: list[dict]):
 <main class="container">
   <div class="portal-tabs">
     <button class="portal-tab active" id="ptab-stocks" onclick="switchPortalTab('stocks')">📊 個股研究總覽 <span class="pt-badge">{total_stocks}</span></button>
-    <button class="portal-tab" id="ptab-events" onclick="switchPortalTab('events')">📅 本週事件提醒 <span class="pt-badge" id="portalEventsBadge">…</span></button>
+    <button class="portal-tab" id="ptab-events" onclick="switchPortalTab('events')">📅 未來事件提醒 <span class="pt-badge" id="portalEventsBadge">…</span></button>
     <button class="portal-tab" id="ptab-signals" onclick="switchPortalTab('signals')">📈 K線技術訊號 <span class="pt-badge" id="portalSigBadge">…</span></button>
     <button class="portal-tab" id="ptab-radar" onclick="switchPortalTab('radar')">📋 早晚雷達整理報告 <span class="pt-badge" id="portalRadarBadge">…</span></button>
     <button class="portal-tab" id="ptab-digest" onclick="switchPortalTab('digest')">🌍 早晚美股摘要 <span class="pt-badge" id="portalDigestBadge">…</span></button>
@@ -3388,6 +3390,7 @@ def render_portal_index(registry: list[dict]):
     sortAndRenderAlerts();
     updateModeCounts();
     applyFilter();
+    if (typeof curPortalTab !== 'undefined' && curPortalTab === 'events') renderPortalEvents();
   }}
 
   const LIVE_QUOTE_API = '{LIVE_QUOTE_API}';
@@ -4351,7 +4354,7 @@ def render_portal_index(registry: list[dict]):
       valKey = 'NEAR';
       valLabel = `快到試單 +${{dist.toFixed(1)}}%`;
     }}
-    const priceEl = card.querySelector('.sc-price');
+    const priceEl = card.querySelector('.sc-cur');
     const chgEl = card.querySelector('.sc-chg');
     return {{
       valKey,
@@ -4381,9 +4384,12 @@ def render_portal_index(registry: list[dict]):
     if (ev.source === 'report' && ev.yahoo_date && ev.yahoo_date !== ev.sort_date) {{
       yfDiffHtml = `<span class="ev-yf-diff" title="Yahoo Finance 最新顯示日期與研究報告不同">📡 Yahoo 排程：${{escHtml(ev.yahoo_date)}}</span>`;
     }}
-    const dateSub = ev.date_kind === 'fuzzy'
-      ? `區間標註：<strong>${{escHtml(ev.date_raw)}}</strong>（預估涵蓋 ${{escHtml(ev.window_start)}} ～ ${{escHtml(ev.window_end)}}）`
-      : `日期標註：${{escHtml(ev.date_raw)}}`;
+    let dateSub = '';
+    if (ev.date_kind === 'fuzzy') {{
+      dateSub = `區間標註：<strong>${{escHtml(ev.date_raw)}}</strong>（預估涵蓋 ${{escHtml(ev.window_start)}} ～ ${{escHtml(ev.window_end)}}）`;
+    }} else if (ev.date_raw && ev.date_raw !== ev.sort_date) {{
+      dateSub = `原文日期：${{escHtml(ev.date_raw)}}`;
+    }}
     return `<article class="ev-card ${{cm.cls}}${{ev.is_holding ? ' is-holding' : ''}}">
       <div class="ev-top">
         <a class="r-tk mono" href="stocks/${{encodeURIComponent(ev.ticker)}}.html">${{escHtml(ev.ticker)}}</a>
@@ -4535,7 +4541,10 @@ def render_portal_index(registry: list[dict]):
       const end7 = addDaysIso(todayIso, 7);
       const exact7 = (pEventsData.events || []).filter(ev => ev.date_kind === 'exact' && (ev.window_end || ev.sort_date) >= todayIso && (ev.window_start || ev.sort_date) <= end7).length;
       const fuzzy7 = (pEventsData.events || []).filter(ev => ev.date_kind === 'fuzzy' && (ev.window_end || ev.sort_date) >= todayIso && (ev.window_start || ev.sort_date) <= end7).length;
-      if (badge) badge.textContent = fuzzy7 > 0 ? `7天・${{exact7}} (+${{fuzzy7}}區間)` : `7天・${{exact7}}`;
+      if (badge) {{
+        badge.textContent = `7天・${{exact7}}`;
+        badge.title = fuzzy7 > 0 ? `未來 7 天精確事件 ${{exact7}} 筆，另有 ${{fuzzy7}} 筆區間／模糊提醒` : `未來 7 天精確事件 ${{exact7}} 筆`;
+      }}
       if (updEl && pEventsData.updated_at) {{
         const st = pEventsData.stats || {{}};
         updEl.textContent = `事件同步：${{pEventsData.updated_at}}（報告 ${{st.report_events || 0}} 筆 ＋ Yahoo 補齊 ${{st.yahoo_added || 0}} 筆）`;
