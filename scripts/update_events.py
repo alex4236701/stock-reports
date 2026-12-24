@@ -19,6 +19,8 @@ HOLDINGS_LOCAL_PATHS = [
     Path(r"C:\Users\yomin\sec-radar\holdings.txt"),
     Path(r"C:\Users\yomin\OneDrive\Desktop\sec-radar-main\holdings.txt"),
 ]
+US_RESEARCH_DIR = Path(r"C:\Users\yomin\OneDrive\Desktop\美股個股 基本面研究PDF資料")
+TW_RESEARCH_DIR = Path(r"C:\Users\yomin\OneDrive\Desktop\台灣個股 基本面研究PDF資料")
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 
@@ -322,6 +324,120 @@ def load_cached_yahoo() -> dict:
         return {}
 
 
+def load_cached_tracking() -> dict:
+    if not EVENTS_PATH.exists():
+        return {}
+    try:
+        old = json.loads(EVENTS_PATH.read_text(encoding="utf-8"))
+        return old.get("tracking_cache") or {}
+    except Exception:
+        return {}
+
+
+def parse_tracking_txt(txt: str) -> list[dict]:
+    items = []
+    blocks = re.split(r"\n(?=\d+\.\s+)", txt)
+    for b in blocks:
+        m = re.match(r"^(\d+)\.\s+(.+)", b.strip())
+        if not m:
+            continue
+        title = m.group(2).strip()
+
+        def grab(lbl: str) -> str:
+            mm = re.search(rf"(?:^|\n)[\s　]*{lbl}[：:]\s*(.+)", b)
+            return mm.group(1).strip() if mm else ""
+
+        cur = grab("現況") or grab("目前現況")
+        nxt = grab("下次看")
+        inv = grab("牽涉") or grab("涉及的資產或業務") or grab("涉及")
+        imp = grab("影響") or grab("影響哪幾步")
+        if cur or nxt or inv or imp:
+            items.append({
+                "title": title,
+                "status": cur,
+                "next": nxt,
+                "involves": inv,
+                "impact": imp,
+            })
+    if items:
+        return items
+
+    for line in txt.splitlines():
+        if "｜" in line and re.match(r"^\s*\d+\s*｜", line):
+            parts = [p.strip() for p in line.split("｜")]
+            if len(parts) >= 4:
+                items.append({
+                    "title": parts[1],
+                    "status": parts[2] if len(parts) > 2 else "",
+                    "next": "",
+                    "involves": parts[3] if len(parts) > 3 else "",
+                    "impact": parts[4] if len(parts) > 4 else "",
+                })
+    return items
+
+
+def load_all_tracking_items(tickers: list[str]) -> dict:
+    cached = load_cached_tracking()
+    result = dict(cached)
+    local_hits = 0
+    for t in tickers:
+        base = TW_RESEARCH_DIR if is_tw_ticker(t) else US_RESEARCH_DIR
+        tdir = base / t
+        if not tdir.is_dir():
+            continue
+        cands = sorted(tdir.glob("*追蹤清單*.txt"))
+        if not cands:
+            continue
+        try:
+            txt = cands[-1].read_text(encoding="utf-8", errors="ignore")
+            parsed = parse_tracking_txt(txt)
+            if parsed:
+                result[t] = parsed
+                local_hits += 1
+        except Exception:
+            continue
+    if local_hits:
+        print(f"[events] loaded tracking details from local research folders: {local_hits} / {len(tickers)} tickers")
+    elif result:
+        print(f"[events] reusing cached tracking details: {len(result)} tickers")
+    return result
+
+
+def _match_tokens(s: str) -> set[str]:
+    s = str(s or "").lower()
+    en = set(re.findall(r"[a-z0-9]{2,}", s))
+    zh = "".join(re.findall(r"[\u4e00-\u9fff]+", s))
+    bi = {zh[i : i + 2] for i in range(len(zh) - 1)}
+    return en | bi
+
+
+def match_tracking_detail(ev_text: str, sort_date: str, date_raw: str, candidates: list[dict]) -> dict | None:
+    if not candidates:
+        return None
+    et = _match_tokens(ev_text)
+    best_sc = 0
+    best_it = None
+    ym = date_raw[:7] if len(date_raw) >= 7 else ""
+    for it in candidates:
+        hay = f"{it.get('title', '')} {it.get('status', '')} {it.get('next', '')} {it.get('involves', '')}"
+        sc = len(et & _match_tokens(hay))
+        if sort_date and sort_date in hay:
+            sc += 8
+        elif ym and ym in hay:
+            sc += 3
+        if sc > best_sc:
+            best_sc = sc
+            best_it = it
+    if best_sc >= 3 and best_it:
+        return {
+            "title": best_it.get("title", ""),
+            "status": best_it.get("status", ""),
+            "involves": best_it.get("involves", ""),
+            "impact": best_it.get("impact", ""),
+        }
+    return None
+
+
 def main():
     local_only = "--local-only" in sys.argv
 
@@ -342,6 +458,7 @@ def main():
     tickers = sorted(overviews.keys())
     holdings_list, holdings_src = load_holdings()
     holdings_set = set(holdings_list)
+    tracking_map = load_all_tracking_items(tickers)
 
     if local_only:
         yahoo_map = load_cached_yahoo()
@@ -362,8 +479,10 @@ def main():
     for t in tickers:
         ov = overviews[t]
         cname = ov.get("company_name") or t
+        csub = ov.get("subtitle") or ""
         is_hold = t in holdings_set
         tl = ov.get("timeline") or []
+        t_cands = tracking_map.get(t, [])
         t_evs = []
         for idx, item in enumerate(tl):
             raw_date = str(item.get("date") or "").strip()
@@ -372,10 +491,12 @@ def main():
                 continue
             parsed = parse_timeline_date(raw_date)
             cat = classify_event(ev_text)
+            detail = match_tracking_detail(ev_text, parsed["sort_date"], raw_date, t_cands)
             ev_obj = {
                 "id": f"rpt-{t}-{idx}",
                 "ticker": t,
                 "company_name": cname,
+                "company_subtitle": csub,
                 "date_raw": raw_date,
                 "date_kind": parsed["date_kind"],
                 "sort_date": parsed["sort_date"],
@@ -385,6 +506,7 @@ def main():
                 "date_note": parsed["date_note"],
                 "category": cat,
                 "event": ev_text,
+                "detail": detail,
                 "source": "report",
                 "is_holding": is_hold,
                 "yahoo_date": None,
@@ -406,6 +528,7 @@ def main():
         if t not in overviews:
             continue
         cname = overviews[t].get("company_name") or t
+        csub = overviews[t].get("subtitle") or ""
         is_hold = t in holdings_set
         rep_evs = ticker_report_events.get(t, [])
 
@@ -436,6 +559,7 @@ def main():
                         "id": f"yf-earn-{t}-{ed}",
                         "ticker": t,
                         "company_name": cname,
+                        "company_subtitle": csub,
                         "date_raw": disp,
                         "date_kind": "exact",
                         "sort_date": ed,
@@ -445,6 +569,7 @@ def main():
                         "date_note": "官方排程" if ed == ed_end else "排程區間",
                         "category": "earnings",
                         "event": f"Yahoo Finance 官方排程：預計公布下一季財報（{disp}）",
+                        "detail": None,
                         "source": "yahoo",
                         "is_holding": is_hold,
                         "yahoo_date": disp,
@@ -469,6 +594,7 @@ def main():
                     "id": f"yf-div-{t}-{ex_div}",
                     "ticker": t,
                     "company_name": cname,
+                    "company_subtitle": csub,
                     "date_raw": ex_div,
                     "date_kind": "exact",
                     "sort_date": ex_div,
@@ -478,6 +604,7 @@ def main():
                     "date_note": "除息日",
                     "category": "dividend",
                     "event": f"Yahoo Finance 官方排程：除息日（{ex_div}）",
+                    "detail": None,
                     "source": "yahoo",
                     "is_holding": is_hold,
                     "yahoo_date": ex_div,
@@ -499,6 +626,7 @@ def main():
             "tickers_covered": len(tickers),
         },
         "yahoo_cache": yahoo_map,
+        "tracking_cache": tracking_map,
         "events": events,
     }
     EVENTS_PATH.parent.mkdir(parents=True, exist_ok=True)

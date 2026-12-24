@@ -450,7 +450,13 @@
   .ev-src { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border); }
   .ev-src.is-yahoo { background: rgba(168,85,247,0.14); color: #c084fc; border-color: rgba(168,85,247,0.35); }
   .ev-yf-diff { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 7px; background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
-  .ev-text { font-size: 14px; color: var(--text-bright); line-height: 1.6; }
+  .ev-text { font-size: 14.5px; font-weight: 700; color: var(--text-bright); line-height: 1.55; }
+  .ev-co-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; margin-top: -2px; }
+  .ev-detail-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; line-height: 1.62; color: var(--text); }
+  .ev-detail-row { display: flex; gap: 8px; align-items: baseline; }
+  .ev-detail-lbl { flex-shrink: 0; font-size: 11.5px; font-weight: 800; color: var(--accent); min-width: 58px; }
+  .ev-detail-lbl.lbl-imp { color: var(--amber); }
+  .ev-detail-lbl.lbl-inv { color: var(--text-muted); }
   .ev-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); flex-wrap: wrap; }
   .ev-fuzzy-sec { margin-top: 24px; padding-top: 16px; border-top: 1px dashed var(--border-strong); }
   .ev-fuzzy-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -487,7 +493,7 @@
   <div class="stats-row">
     <div class="stat-box"><div class="stat-k">已收錄個股</div><div class="stat-v mono">93 檔</div></div>
     <div class="stat-box"><div class="stat-k">已完成反方壓測</div><div class="stat-v mono">93 檔</div></div>
-    <div class="stat-box"><div class="stat-k">最後更新時間</div><div class="stat-v mono" style="font-size:18px;margin-top:6px">2026-12-24 22:04</div></div>
+    <div class="stat-box"><div class="stat-k">最後更新時間</div><div class="stat-v mono" style="font-size:18px;margin-top:6px">2026-12-24 22:18</div></div>
   </div>
 
   <div id="alertBanner" class="alert-banner"></div>
@@ -7886,6 +7892,7 @@
           <button class="f-btn ev-rbtn" onclick="setEvRange('PAST7', this)">⏪ 近 7 天已過</button>
         </div>
         <div class="right-tools">
+          <button class="f-btn active" id="evDetailToggleBtn" onclick="toggleEvDetails()" title="切換是否顯示追蹤清單的完整白話背景說明">📖 背景詳情：開</button>
           <select id="evSourceSel" class="sort-select" onchange="renderPortalEvents()">
             <option value="ALL">來源：研究報告＋Yahoo 官方</option>
             <option value="report">僅研究報告時間軸</option>
@@ -9096,6 +9103,17 @@
   let evRange = '7D';
   let evFocus = 'ALL';
   let evCat = 'ALL';
+  let evShowDetails = true;
+
+  function toggleEvDetails() {
+    evShowDetails = !evShowDetails;
+    const btn = document.getElementById('evDetailToggleBtn');
+    if (btn) {
+      btn.classList.toggle('active', evShowDetails);
+      btn.textContent = evShowDetails ? '📖 背景詳情：開' : '📖 背景詳情：關';
+    }
+    renderPortalEvents();
+  }
 
   function setEvRange(r, btn) {
     evRange = r;
@@ -9193,6 +9211,15 @@
     } else if (ev.date_raw && ev.date_raw !== ev.sort_date) {
       dateSub = `原文日期：${escHtml(ev.date_raw)}`;
     }
+    const subHtml = ev.company_subtitle ? `<div class="ev-co-sub">${escHtml(ev.company_subtitle)}</div>` : '';
+    let detailHtml = '';
+    if (evShowDetails && ev.detail) {
+      const rows = [];
+      if (ev.detail.status) rows.push(`<div class="ev-detail-row"><span class="ev-detail-lbl">背景現況</span><span>${escHtml(ev.detail.status)}</span></div>`);
+      if (ev.detail.involves) rows.push(`<div class="ev-detail-row"><span class="ev-detail-lbl lbl-inv">牽涉業務</span><span>${escHtml(ev.detail.involves)}</span></div>`);
+      if (ev.detail.impact) rows.push(`<div class="ev-detail-row"><span class="ev-detail-lbl lbl-imp">估值影響</span><span>${escHtml(ev.detail.impact)}</span></div>`);
+      if (rows.length) detailHtml = `<div class="ev-detail-box">${rows.join('')}</div>`;
+    }
     return `<article class="ev-card ${cm.cls}${ev.is_holding ? ' is-holding' : ''}">
       <div class="ev-top">
         <a class="r-tk mono" href="stocks/${encodeURIComponent(ev.ticker)}.html">${escHtml(ev.ticker)}</a>
@@ -9207,7 +9234,9 @@
           ${srcHtml}
         </div>
       </div>
+      ${subHtml}
       <div class="ev-text">${escHtml(ev.event)}</div>
+      ${detailHtml}
       <div class="ev-foot">
         <span class="mono">${dateSub}</span>
         <a class="radar-link" href="stocks/${encodeURIComponent(ev.ticker)}.html">開啟個股儀表板 →</a>
@@ -9263,7 +9292,8 @@
         if (m.valKey !== 'BUY' && m.valKey !== 'NEAR') continue;
       }
       if (q) {
-        const hay = `${ev.ticker} ${ev.company_name || ''} ${ev.event || ''} ${ev.date_raw || ''}`.toLowerCase();
+        const dt = ev.detail ? `${ev.detail.title || ''} ${ev.detail.status || ''} ${ev.detail.involves || ''}` : '';
+        const hay = `${ev.ticker} ${ev.company_name || ''} ${ev.company_subtitle || ''} ${ev.event || ''} ${dt} ${ev.date_raw || ''}`.toLowerCase();
         if (!hay.includes(q)) continue;
       }
       if (ev.date_kind === 'exact') {
