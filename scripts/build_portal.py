@@ -2948,6 +2948,50 @@ def render_portal_index(registry: list[dict]):
   .tv-modal-close {{ background: var(--card-2); color: var(--text-bright); border: 1px solid var(--border-strong); border-radius: 8px; padding: 5px 12px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }}
   .tv-modal-close:hover {{ border-color: var(--red); color: var(--red); }}
   .tv-modal-body {{ flex: 1; min-height: 0; background: var(--bg); }}
+
+  .ev-stats {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }}
+  .ev-stat-box {{ background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; box-shadow: var(--shadow); }}
+  .ev-stat-k {{ font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }}
+  .ev-stat-v {{ font-size: 22px; font-weight: 800; color: var(--text-bright); font-variant-numeric: tabular-nums; }}
+  .ev-stat-sub {{ font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }}
+  .ev-controls {{ display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }}
+  .ev-ctrl-row {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }}
+  .ev-day-group {{ margin-bottom: 20px; }}
+  .ev-day-head {{ display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }}
+  .ev-day-date {{ font-size: 15px; font-weight: 800; color: var(--text-bright); font-variant-numeric: tabular-nums; }}
+  .ev-day-pill {{ font-size: 11.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border-strong); }}
+  .ev-day-pill.is-today {{ background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.4); }}
+  .ev-day-pill.is-soon {{ background: var(--amber-bg); color: var(--amber); border-color: rgba(245,158,11,0.4); }}
+  .ev-day-pill.is-past {{ opacity: 0.7; }}
+  .ev-day-cnt {{ margin-left: auto; font-size: 12px; color: var(--text-muted); }}
+  .ev-list {{ display: flex; flex-direction: column; gap: 10px; }}
+  .ev-card {{ background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; padding: 13px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; transition: border-color 0.14s, transform 0.12s; }}
+  .ev-card:hover {{ border-color: var(--accent); transform: translateY(-1px); }}
+  .ev-card.cat-earnings {{ border-left-color: #38bdf8; }}
+  .ev-card.cat-policy {{ border-left-color: #f43f5e; }}
+  .ev-card.cat-dividend {{ border-left-color: #10b981; }}
+  .ev-card.cat-milestone {{ border-left-color: #a78bfa; }}
+  .ev-card.is-holding {{ box-shadow: 0 0 0 1px rgba(245,158,11,0.28), var(--shadow); }}
+  .ev-top {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
+  .ev-co {{ font-size: 13.5px; font-weight: 700; color: var(--text-bright); }}
+  .ev-hold-badge {{ display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.42); }}
+  [data-theme="light"] .ev-hold-badge {{ background: #fef3c7; color: #b45309; border-color: #f59e0b; }}
+  .ev-price-tag {{ font-size: 12px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }}
+  .ev-top-right {{ margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }}
+  .ev-cat {{ font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); }}
+  .ev-cat.cat-earnings {{ background: var(--accent-bg); color: var(--accent); border-color: rgba(56,189,248,0.35); }}
+  .ev-cat.cat-policy {{ background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.35); }}
+  .ev-cat.cat-dividend {{ background: var(--green-bg); color: var(--green); border-color: rgba(16,185,129,0.35); }}
+  .ev-cat.cat-milestone {{ background: rgba(167,139,250,0.14); color: #a78bfa; border-color: rgba(167,139,250,0.35); }}
+  .ev-src {{ font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border); }}
+  .ev-src.is-yahoo {{ background: rgba(168,85,247,0.14); color: #c084fc; border-color: rgba(168,85,247,0.35); }}
+  .ev-yf-diff {{ font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 7px; background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }}
+  .ev-text {{ font-size: 14px; color: var(--text-bright); line-height: 1.6; }}
+  .ev-foot {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); flex-wrap: wrap; }}
+  .ev-fuzzy-sec {{ margin-top: 24px; padding-top: 16px; border-top: 1px dashed var(--border-strong); }}
+  .ev-fuzzy-head {{ display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }}
+  .ev-fuzzy-title {{ font-size: 15px; font-weight: 800; color: var(--amber); }}
+  .ev-empty {{ background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 30px 20px; text-align: center; color: var(--text-muted); font-size: 14px; }}
 </style>
 </head>
 <body>
@@ -2968,6 +3012,7 @@ def render_portal_index(registry: list[dict]):
 <main class="container">
   <div class="portal-tabs">
     <button class="portal-tab active" id="ptab-stocks" onclick="switchPortalTab('stocks')">📊 個股研究總覽 <span class="pt-badge">{total_stocks}</span></button>
+    <button class="portal-tab" id="ptab-events" onclick="switchPortalTab('events')">📅 本週事件提醒 <span class="pt-badge" id="portalEventsBadge">…</span></button>
     <button class="portal-tab" id="ptab-signals" onclick="switchPortalTab('signals')">📈 K線技術訊號 <span class="pt-badge" id="portalSigBadge">…</span></button>
     <button class="portal-tab" id="ptab-radar" onclick="switchPortalTab('radar')">📋 早晚雷達整理報告 <span class="pt-badge" id="portalRadarBadge">…</span></button>
     <button class="portal-tab" id="ptab-digest" onclick="switchPortalTab('digest')">🌍 早晚美股摘要 <span class="pt-badge" id="portalDigestBadge">…</span></button>
@@ -3019,6 +3064,52 @@ def render_portal_index(registry: list[dict]):
   <div class="cards-grid" id="cardsGrid">
     {cards_html}
   </div>
+  </div>
+
+  <div id="portalEventsView" style="display:none">
+    <div class="ev-stats" id="evStatsRow">
+      <div class="ev-stat-box"><div class="ev-stat-k">本區間精確事件</div><div class="ev-stat-v" id="evStatExact">-</div><div class="ev-stat-sub" id="evStatRangeSub">未來 7 天</div></div>
+      <div class="ev-stat-box"><div class="ev-stat-k">涵蓋區間／預估提醒</div><div class="ev-stat-v" id="evStatFuzzy">-</div><div class="ev-stat-sub">上／中／下旬等模糊日</div></div>
+      <div class="ev-stat-box"><div class="ev-stat-k">★ 我的持股事件</div><div class="ev-stat-v" id="evStatHold" style="color:var(--amber)">-</div><div class="ev-stat-sub" id="evStatHoldSub">同步自 sec-radar</div></div>
+      <div class="ev-stat-box"><div class="ev-stat-k">🟢 試單 / 🟡 快到試單</div><div class="ev-stat-v" id="evStatBuy" style="color:var(--green)">-</div><div class="ev-stat-sub">估值便宜區連動</div></div>
+    </div>
+    <div class="ev-controls">
+      <div class="ev-ctrl-row">
+        <div class="filter-bar">
+          <button class="f-btn ev-rbtn active" onclick="setEvRange('7D', this)">📅 未來 7 天</button>
+          <button class="f-btn ev-rbtn" onclick="setEvRange('14D', this)">📆 未來 14 天</button>
+          <button class="f-btn ev-rbtn" onclick="setEvRange('30D', this)">🗓️ 未來 30 天</button>
+          <button class="f-btn ev-rbtn" onclick="setEvRange('ALL', this)">📋 全部未來事件</button>
+          <button class="f-btn ev-rbtn" onclick="setEvRange('PAST7', this)">⏪ 近 7 天已過</button>
+        </div>
+        <div class="right-tools">
+          <select id="evSourceSel" class="sort-select" onchange="renderPortalEvents()">
+            <option value="ALL">來源：研究報告＋Yahoo 官方</option>
+            <option value="report">僅研究報告時間軸</option>
+            <option value="yahoo">僅 Yahoo 自動補齊</option>
+          </select>
+        </div>
+      </div>
+      <div class="ev-ctrl-row">
+        <div class="filter-bar">
+          <button class="f-btn ev-fbtn active" onclick="setEvFocus('ALL', this)">全部標的</button>
+          <button class="f-btn ev-fbtn" id="evHoldFilterBtn" onclick="setEvFocus('HOLD', this)">★ 只看我的持股</button>
+          <button class="f-btn ev-fbtn" onclick="setEvFocus('BUYNEAR', this)">🟢 試單 / 🟡 快到試單</button>
+        </div>
+        <div class="filter-bar">
+          <button class="f-btn ev-cbtn active" onclick="setEvCat('ALL', this)">全部分類</button>
+          <button class="f-btn ev-cbtn" onclick="setEvCat('earnings', this)">📊 財報 / 法說</button>
+          <button class="f-btn ev-cbtn" onclick="setEvCat('policy', this)">⚖️ 法規 / 訴訟</button>
+          <button class="f-btn ev-cbtn" onclick="setEvCat('dividend', this)">💰 除息 / 營收</button>
+          <button class="f-btn ev-cbtn" onclick="setEvCat('milestone', this)">🚀 營運 / 會議</button>
+        </div>
+      </div>
+    </div>
+    <div class="result-meta">
+      <span id="evShownCount">正在載入 93 檔追蹤清單事件…</span>
+      <span id="evUpdatedAt" class="mono" style="font-size:12px"></span>
+    </div>
+    <div id="portalEventsBody"></div>
   </div>
 
   <div id="portalRadarView" style="display:none">
@@ -3429,19 +3520,23 @@ def render_portal_index(registry: list[dict]):
   function switchPortalTab(tab) {{
     curPortalTab = tab;
     document.getElementById('portalStocksView').style.display = tab === 'stocks' ? '' : 'none';
+    document.getElementById('portalEventsView').style.display = tab === 'events' ? '' : 'none';
     document.getElementById('portalSignalsView').style.display = tab === 'signals' ? '' : 'none';
     document.getElementById('portalRadarView').style.display = tab === 'radar' ? '' : 'none';
     document.getElementById('portalDigestView').style.display = tab === 'digest' ? '' : 'none';
     document.getElementById('ptab-stocks').classList.toggle('active', tab === 'stocks');
+    document.getElementById('ptab-events').classList.toggle('active', tab === 'events');
     document.getElementById('ptab-signals').classList.toggle('active', tab === 'signals');
     document.getElementById('ptab-radar').classList.toggle('active', tab === 'radar');
     document.getElementById('ptab-digest').classList.toggle('active', tab === 'digest');
+    if (tab === 'events') renderPortalEvents();
     if (tab === 'radar') renderPortalDailyReports();
     if (tab === 'digest') renderPortalUsDigest();
     if (tab === 'signals') renderPortalSignals();
   }}
   function onSearchInput() {{
     applyFilter();
+    if (curPortalTab === 'events') renderPortalEvents();
     if (curPortalTab === 'radar') renderPortalDailyReports();
     if (curPortalTab === 'digest') renderPortalUsDigest();
     if (curPortalTab === 'signals') renderPortalSignals();
@@ -4191,11 +4286,277 @@ def render_portal_index(registry: list[dict]):
     }}
   }}
 
+  let pEventsData = null;
+  let evRange = '7D';
+  let evFocus = 'ALL';
+  let evCat = 'ALL';
+
+  function setEvRange(r, btn) {{
+    evRange = r;
+    document.querySelectorAll('.ev-rbtn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderPortalEvents();
+  }}
+  function setEvFocus(f, btn) {{
+    evFocus = f;
+    document.querySelectorAll('.ev-fbtn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderPortalEvents();
+  }}
+  function setEvCat(c, btn) {{
+    evCat = c;
+    document.querySelectorAll('.ev-cbtn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderPortalEvents();
+  }}
+  function getTaipeiTodayIso() {{
+    const now = new Date();
+    const tw = new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 60000);
+    const y = tw.getFullYear();
+    const m = String(tw.getMonth() + 1).padStart(2, '0');
+    const d = String(tw.getDate()).padStart(2, '0');
+    return `${{y}}-${{m}}-${{d}}`;
+  }}
+  function addDaysIso(iso, days) {{
+    const [y, m, d] = iso.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d + days));
+    return dt.toISOString().slice(0, 10);
+  }}
+  function diffDaysIso(a, b) {{
+    const [ay, am, ad] = a.split('-').map(Number);
+    const [by, bm, bd] = b.split('-').map(Number);
+    return Math.round((Date.UTC(ay, am - 1, ad) - Date.UTC(by, bm - 1, bd)) / 86400000);
+  }}
+  function fmtDayHeading(iso, todayIso) {{
+    const [y, m, d] = iso.split('-').map(Number);
+    const wd = ['週日','週一','週二','週三','週四','週五','週六'][new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+    const diff = diffDaysIso(iso, todayIso);
+    let rel = '';
+    let pillCls = '';
+    if (diff === 0) {{ rel = '今天'; pillCls = 'is-today'; }}
+    else if (diff === 1) {{ rel = '明天'; pillCls = 'is-soon'; }}
+    else if (diff === 2) {{ rel = '後天'; pillCls = 'is-soon'; }}
+    else if (diff > 2) {{ rel = `${{diff}} 天後`; pillCls = diff <= 7 ? 'is-soon' : ''; }}
+    else {{ rel = `${{-diff}} 天前`; pillCls = 'is-past'; }}
+    return {{ label: `${{iso}}（${{wd}}）`, rel, pillCls }};
+  }}
+  function getStockLiveMeta(ticker) {{
+    const card = document.querySelector(`.stock-card[data-ticker="${{ticker}}"]`);
+    if (!card) return {{ valKey: 'NONE', valLabel: '', price: '', chg: '', chgCls: '' }};
+    const act = card.dataset.action || 'WAIT';
+    const dist = parseFloat(card.dataset.dist || '999');
+    let valKey = act;
+    let valLabel = act === 'BUY' ? '試單' : (act === 'SELL' ? '過熱' : '觀望');
+    if (act === 'WAIT' && dist > 0 && dist <= 5.0) {{
+      valKey = 'NEAR';
+      valLabel = `快到試單 +${{dist.toFixed(1)}}%`;
+    }}
+    const priceEl = card.querySelector('.sc-price');
+    const chgEl = card.querySelector('.sc-chg');
+    return {{
+      valKey,
+      valLabel,
+      price: priceEl ? priceEl.textContent.trim() : '',
+      chg: chgEl ? chgEl.textContent.trim() : '',
+      chgCls: chgEl ? (chgEl.classList.contains('up') ? 'up' : (chgEl.classList.contains('down') ? 'down' : '')) : '',
+    }};
+  }}
+  function evCategoryMeta(cat) {{
+    if (cat === 'earnings') return {{ label: '📊 財報 / 法說', cls: 'cat-earnings' }};
+    if (cat === 'policy') return {{ label: '⚖️ 法規 / 訴訟', cls: 'cat-policy' }};
+    if (cat === 'dividend') return {{ label: '💰 除息 / 營收', cls: 'cat-dividend' }};
+    return {{ label: '🚀 營運 / 會議', cls: 'cat-milestone' }};
+  }}
+  function renderEventCardHtml(ev) {{
+    const meta = getStockLiveMeta(ev.ticker);
+    const cm = evCategoryMeta(ev.category);
+    const holdHtml = ev.is_holding ? '<span class="ev-hold-badge">★ 持股</span>' : '';
+    const valHtml = meta.valLabel ? `<span class="sig-val-pill val-${{meta.valKey}}">${{escHtml(meta.valLabel)}}</span>` : '';
+    const priceHtml = meta.price ? `<span class="ev-price-tag">${{escHtml(meta.price)}} <span class="${{meta.chgCls}}">${{escHtml(meta.chg)}}</span></span>` : '';
+    const srcHtml = ev.source === 'yahoo'
+      ? '<span class="ev-src is-yahoo">📡 Yahoo 自動補齊</span>'
+      : '<span class="ev-src">📘 研究報告</span>';
+    const noteHtml = ev.date_note ? `<span class="ev-src">${{escHtml(ev.date_note)}}</span>` : '';
+    let yfDiffHtml = '';
+    if (ev.source === 'report' && ev.yahoo_date && ev.yahoo_date !== ev.sort_date) {{
+      yfDiffHtml = `<span class="ev-yf-diff" title="Yahoo Finance 最新顯示日期與研究報告不同">📡 Yahoo 排程：${{escHtml(ev.yahoo_date)}}</span>`;
+    }}
+    const dateSub = ev.date_kind === 'fuzzy'
+      ? `區間標註：<strong>${{escHtml(ev.date_raw)}}</strong>（預估涵蓋 ${{escHtml(ev.window_start)}} ～ ${{escHtml(ev.window_end)}}）`
+      : `日期標註：${{escHtml(ev.date_raw)}}`;
+    return `<article class="ev-card ${{cm.cls}}${{ev.is_holding ? ' is-holding' : ''}}">
+      <div class="ev-top">
+        <a class="r-tk mono" href="stocks/${{encodeURIComponent(ev.ticker)}}.html">${{escHtml(ev.ticker)}}</a>
+        <span class="ev-co">${{escHtml(ev.company_name || ev.ticker)}}</span>
+        ${{holdHtml}}
+        ${{valHtml}}
+        ${{priceHtml}}
+        <div class="ev-top-right">
+          ${{yfDiffHtml}}
+          ${{noteHtml}}
+          <span class="ev-cat ${{cm.cls}}">${{cm.label}}</span>
+          ${{srcHtml}}
+        </div>
+      </div>
+      <div class="ev-text">${{escHtml(ev.event)}}</div>
+      <div class="ev-foot">
+        <span class="mono">${{dateSub}}</span>
+        <a class="radar-link" href="stocks/${{encodeURIComponent(ev.ticker)}}.html">開啟個股儀表板 →</a>
+      </div>
+    </article>`;
+  }}
+  function renderPortalEvents() {{
+    const bodyEl = document.getElementById('portalEventsBody');
+    const cntEl = document.getElementById('evShownCount');
+    if (!bodyEl) return;
+    if (!pEventsData || !Array.isArray(pEventsData.events)) {{
+      bodyEl.innerHTML = '<div class="ev-empty">正在載入事件資料…</div>';
+      return;
+    }}
+    const todayIso = getTaipeiTodayIso();
+    const end7 = addDaysIso(todayIso, 7);
+    const end14 = addDaysIso(todayIso, 14);
+    const end30 = addDaysIso(todayIso, 30);
+    const past7 = addDaysIso(todayIso, -7);
+
+    let winStart = todayIso;
+    let winEnd = end7;
+    let rangeLabel = `未來 7 天（${{todayIso}} ～ ${{end7}}）`;
+    if (evRange === '14D') {{ winEnd = end14; rangeLabel = `未來 14 天（${{todayIso}} ～ ${{end14}}）`; }}
+    else if (evRange === '30D') {{ winEnd = end30; rangeLabel = `未來 30 天（${{todayIso}} ～ ${{end30}}）`; }}
+    else if (evRange === 'ALL') {{ winEnd = '2099-12-31'; rangeLabel = `所有未來事件（${{todayIso}} 起）`; }}
+    else if (evRange === 'PAST7') {{ winStart = past7; winEnd = addDaysIso(todayIso, -1); rangeLabel = `近 7 天已過（${{winStart}} ～ ${{winEnd}}）`; }}
+
+    const q = (document.getElementById('qBox')?.value || '').trim().toLowerCase();
+    const srcSel = document.getElementById('evSourceSel')?.value || 'ALL';
+
+    const matchTimeExact = (ev) => {{
+      const s = ev.window_start || ev.sort_date;
+      const e = ev.window_end || ev.sort_date;
+      return e >= winStart && s <= winEnd;
+    }};
+    const matchTimeFuzzy = (ev) => {{
+      if (evRange === 'PAST7') return false;
+      const s = ev.window_start || ev.sort_date;
+      const e = ev.window_end || ev.sort_date;
+      if (evRange === 'ALL') return e >= todayIso;
+      return e >= winStart && s <= winEnd;
+    }};
+
+    const exactList = [];
+    const fuzzyList = [];
+    for (const ev of pEventsData.events) {{
+      if (srcSel !== 'ALL' && ev.source !== srcSel) continue;
+      if (evCat !== 'ALL' && ev.category !== evCat) continue;
+      if (evFocus === 'HOLD' && !ev.is_holding) continue;
+      if (evFocus === 'BUYNEAR') {{
+        const m = getStockLiveMeta(ev.ticker);
+        if (m.valKey !== 'BUY' && m.valKey !== 'NEAR') continue;
+      }}
+      if (q) {{
+        const hay = `${{ev.ticker}} ${{ev.company_name || ''}} ${{ev.event || ''}} ${{ev.date_raw || ''}}`.toLowerCase();
+        if (!hay.includes(q)) continue;
+      }}
+      if (ev.date_kind === 'exact') {{
+        if (matchTimeExact(ev)) exactList.push(ev);
+      }} else {{
+        if (matchTimeFuzzy(ev)) fuzzyList.push(ev);
+      }}
+    }}
+
+    const combined = exactList.concat(fuzzyList);
+    const holdCnt = combined.filter(e => e.is_holding).length;
+    const buyNearCnt = combined.filter(e => {{
+      const m = getStockLiveMeta(e.ticker);
+      return m.valKey === 'BUY' || m.valKey === 'NEAR';
+    }}).length;
+
+    const elExact = document.getElementById('evStatExact');
+    const elFuzzy = document.getElementById('evStatFuzzy');
+    const elHold = document.getElementById('evStatHold');
+    const elBuy = document.getElementById('evStatBuy');
+    const elRangeSub = document.getElementById('evStatRangeSub');
+    if (elExact) elExact.textContent = `${{exactList.length}} 筆`;
+    if (elFuzzy) elFuzzy.textContent = `${{fuzzyList.length}} 筆`;
+    if (elHold) elHold.textContent = `${{holdCnt}} 筆`;
+    if (elBuy) elBuy.textContent = `${{buyNearCnt}} 筆`;
+    if (elRangeSub) elRangeSub.textContent = rangeLabel;
+
+    if (cntEl) {{
+      cntEl.textContent = `${{rangeLabel}}｜精確事件 ${{exactList.length}} 筆、區間提醒 ${{fuzzyList.length}} 筆`;
+    }}
+
+    let htmlParts = [];
+    if (exactList.length) {{
+      const groups = new Map();
+      for (const ev of exactList) {{
+        const k = ev.sort_date;
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(ev);
+      }}
+      const keys = Array.from(groups.keys()).sort((a, b) => evRange === 'PAST7' ? b.localeCompare(a) : a.localeCompare(b));
+      for (const k of keys) {{
+        const items = groups.get(k);
+        const dh = fmtDayHeading(k, todayIso);
+        htmlParts.push(`<section class="ev-day-group">
+          <div class="ev-day-head">
+            <span class="ev-day-date">${{escHtml(dh.label)}}</span>
+            <span class="ev-day-pill ${{dh.pillCls}}">${{escHtml(dh.rel)}}</span>
+            <span class="ev-day-cnt">${{items.length}} 筆事件</span>
+          </div>
+          <div class="ev-list">${{items.map(renderEventCardHtml).join('')}}</div>
+        </section>`);
+      }}
+    }} else {{
+      htmlParts.push(`<div class="ev-empty">這個篩選條件下目前沒有精確日期事件${{fuzzyList.length ? '（請看下方區間／預估提醒）' : '，可切換「未來 14 天」或放寬篩選條件'}}。</div>`);
+    }}
+
+    if (fuzzyList.length) {{
+      htmlParts.push(`<section class="ev-fuzzy-sec">
+        <div class="ev-fuzzy-head">
+          <div class="ev-fuzzy-title">🗓️ 區間／模糊日期提醒（涵蓋本查詢期間，共 ${{fuzzyList.length}} 筆）</div>
+          <span style="font-size:12px;color:var(--text-muted)">研究報告標註為「上旬／中旬／月初」等非精確日，避免漏接</span>
+        </div>
+        <div class="ev-list">${{fuzzyList.map(renderEventCardHtml).join('')}}</div>
+      </section>`);
+    }}
+
+    bodyEl.innerHTML = htmlParts.join('');
+  }}
+  async function loadPortalEvents() {{
+    const badge = document.getElementById('portalEventsBadge');
+    const updEl = document.getElementById('evUpdatedAt');
+    const holdSub = document.getElementById('evStatHoldSub');
+    try {{
+      const res = await fetch('data/events.json?t=' + Date.now(), {{ cache: 'no-store' }});
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      pEventsData = await res.json();
+      const todayIso = getTaipeiTodayIso();
+      const end7 = addDaysIso(todayIso, 7);
+      const exact7 = (pEventsData.events || []).filter(ev => ev.date_kind === 'exact' && (ev.window_end || ev.sort_date) >= todayIso && (ev.window_start || ev.sort_date) <= end7).length;
+      const fuzzy7 = (pEventsData.events || []).filter(ev => ev.date_kind === 'fuzzy' && (ev.window_end || ev.sort_date) >= todayIso && (ev.window_start || ev.sort_date) <= end7).length;
+      if (badge) badge.textContent = fuzzy7 > 0 ? `7天・${{exact7}} (+${{fuzzy7}}區間)` : `7天・${{exact7}}`;
+      if (updEl && pEventsData.updated_at) {{
+        const st = pEventsData.stats || {{}};
+        updEl.textContent = `事件同步：${{pEventsData.updated_at}}（報告 ${{st.report_events || 0}} 筆 ＋ Yahoo 補齊 ${{st.yahoo_added || 0}} 筆）`;
+      }}
+      if (holdSub && pEventsData.holdings) {{
+        holdSub.textContent = `已同步 ${{pEventsData.holdings.length}} 檔（${{pEventsData.holdings_source || 'sec-radar'}}）`;
+      }}
+      if (curPortalTab === 'events') renderPortalEvents();
+    }} catch (e) {{
+      if (badge) badge.textContent = '!';
+      const cntEl = document.getElementById('evShownCount');
+      if (cntEl) cntEl.textContent = '事件資料載入失敗，請稍後重新整理。';
+    }}
+  }}
+
   updateModeCounts();
   loadPortalCardRadarBadges();
   loadPortalDailyReports(false);
   loadPortalUsDigest(false);
   loadPortalTechSignals();
+  loadPortalEvents();
 </script>
 </body>
 </html>
@@ -4236,6 +4597,11 @@ def main():
         render_weekly_patrol()
     except Exception as exc:
         print(f"[weekly-patrol] skipped: {exc}")
+    try:
+        import subprocess
+        subprocess.run([sys.executable, str(REPO_ROOT / "scripts" / "update_events.py"), "--local-only"], check=False)
+    except Exception as exc:
+        print(f"[events] skipped: {exc}")
 
 if __name__ == "__main__":
     main()
