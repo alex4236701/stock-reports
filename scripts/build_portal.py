@@ -2246,7 +2246,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     "reportDate": ov.get("report_date", "")
   }, ensure_ascii=False)};
 </script>
-<script src="../assets/reader-tools.js?v=16"></script>
+<script src="../assets/reader-tools.js?v=17"></script>
 </body>
 </html>
 """

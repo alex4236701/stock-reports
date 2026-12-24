@@ -150,7 +150,7 @@
   function loadSettings() {
     const defaults = {
       claudeApiKey: '',
-      claudeModel: 'claude-sonnet-5-5',
+      claudeModel: 'claude-sonnet-5-6',
       claudeCustomModel: '',
       claudeWebSearch: true,
       gistToken: '',
@@ -197,7 +197,7 @@
   }
 
   function getActiveModel() {
-    return (settings.claudeCustomModel || '').trim() || settings.claudeModel || 'claude-sonnet-5-5';
+    return (settings.claudeCustomModel || '').trim() || settings.claudeModel || 'claude-sonnet-5-6';
   }
 
   /* ---------- UI Injection ---------- */
@@ -360,7 +360,8 @@
           <div class="rt-field">
             <label for="rtSetClaudeModel">Claude 模型</label>
             <select id="rtSetClaudeModel">
-              <option value="claude-sonnet-5-5">Claude Sonnet 5.5（推薦・速度與白話講解最佳平衡）</option>
+              <option value="claude-sonnet-5-6">Claude Sonnet 5.6（推薦・最新主力，速度與白話講解最佳平衡）</option>
+              <option value="claude-sonnet-5-5">Claude Sonnet 5.5（上一代）</option>
               <option value="claude-haiku-5-5">Claude Haiku 5.5（最快・費用最省）</option>
               <option value="claude-opus-5-5">Claude Opus 5.5（旗艦深度推理・費用較高）</option>
               <option value="claude-sonnet-4-5">Claude Sonnet 4.5（舊版）</option>
@@ -1363,8 +1364,8 @@
   function openSettingsModal() {
     document.getElementById('rtSetClaudeKey').value = settings.claudeApiKey || '';
     const modelSel = document.getElementById('rtSetClaudeModel');
-    const savedModel = settings.claudeModel || 'claude-sonnet-5-5';
-    modelSel.value = Array.from(modelSel.options).some(o => o.value === savedModel) ? savedModel : 'claude-sonnet-5-5';
+    const savedModel = settings.claudeModel || 'claude-sonnet-5-6';
+    modelSel.value = Array.from(modelSel.options).some(o => o.value === savedModel) ? savedModel : 'claude-sonnet-5-6';
     document.getElementById('rtSetClaudeCustom').value = settings.claudeCustomModel || '';
     document.getElementById('rtSetGistToken').value = settings.gistToken || '';
     document.getElementById('rtSetGistId').value = settings.gistId || '';
