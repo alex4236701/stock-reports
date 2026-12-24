@@ -4396,7 +4396,9 @@ def render_portal_index(registry: list[dict]):
     const priceHtml = meta.price ? `<span class="ev-price-tag">${{escHtml(meta.price)}} <span class="${{meta.chgCls}}">${{escHtml(meta.chg)}}</span></span>` : '';
     const srcHtml = ev.source === 'yahoo'
       ? '<span class="ev-src is-yahoo">📡 Yahoo 自動補齊</span>'
-      : '<span class="ev-src">📘 研究報告</span>';
+      : (ev.source === 'tracking'
+        ? '<span class="ev-src">📝 追蹤清單同步</span>'
+        : '<span class="ev-src">📘 研究報告</span>');
     const noteHtml = ev.date_note ? `<span class="ev-src">${{escHtml(ev.date_note)}}</span>` : '';
     let yfDiffHtml = '';
     if (ev.source === 'report' && ev.yahoo_date && ev.yahoo_date !== ev.sort_date) {{
@@ -4481,7 +4483,8 @@ def render_portal_index(registry: list[dict]):
     const exactList = [];
     const fuzzyList = [];
     for (const ev of pEventsData.events) {{
-      if (srcSel !== 'ALL' && ev.source !== srcSel) continue;
+      if (srcSel === 'report' && ev.source === 'yahoo') continue;
+      if (srcSel === 'yahoo' && ev.source !== 'yahoo') continue;
       if (evCat !== 'ALL' && ev.category !== evCat) continue;
       if (evFocus === 'HOLD' && !ev.is_holding) continue;
       if (evFocus === 'BUYNEAR') {{

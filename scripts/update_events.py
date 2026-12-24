@@ -523,6 +523,75 @@ def main():
 
     yahoo_added = 0
     yahoo_linked = 0
+    tracking_added = 0
+
+    # Auto-add future exact dates written in tracking list's "下次看：" if not already in report timeline
+    for t in tickers:
+        ov = overviews[t]
+        cname = ov.get("company_name") or t
+        csub = ov.get("subtitle") or ""
+        is_hold = t in holdings_set
+        rep_evs = ticker_report_events.get(t, [])
+        t_cands = tracking_map.get(t, [])
+        seen_trk_keys = set()
+        for it in t_cands:
+            nxt = str(it.get("next") or "").strip()
+            if not nxt:
+                continue
+            for m_dt in re.finditer(r"(\d{4})[-/](\d{1,2})[-/](\d{1,2})", nxt):
+                y, mo, d = int(m_dt.group(1)), int(m_dt.group(2)), int(m_dt.group(3))
+                iso = safe_date(y, mo, d)
+                if iso < yahoo_cutoff:
+                    continue
+                key = (iso, it.get("title", ""))
+                if key in seen_trk_keys:
+                    continue
+                # Skip if report timeline already covers this date (or same tracking topic within 14 days)
+                already = False
+                for rev in rep_evs:
+                    if rev["date_kind"] == "exact" and days_diff(rev["sort_date"], iso) <= 2:
+                        # Same day or adjacent: check if same topic or already matched this tracking item
+                        if (rev.get("detail") or {}).get("title") == it.get("title"):
+                            already = True
+                            break
+                        if len(_match_tokens(rev["event"]) & _match_tokens(f"{it.get('title', '')} {nxt}")) >= 2:
+                            already = True
+                            break
+                    elif (rev.get("detail") or {}).get("title") == it.get("title") and rev["date_kind"] == "exact" and days_diff(rev["sort_date"], iso) <= 14:
+                        already = True
+                        break
+                if already:
+                    continue
+                seen_trk_keys.add(key)
+                ev_text = f"{it.get('title', '')}：{nxt}" if it.get("title") else nxt
+                cat = classify_event(ev_text)
+                ev_obj = {
+                    "id": f"trk-{t}-{iso}-{len(seen_trk_keys)}",
+                    "ticker": t,
+                    "company_name": cname,
+                    "company_subtitle": csub,
+                    "date_raw": iso,
+                    "date_kind": "exact",
+                    "sort_date": iso,
+                    "window_start": iso,
+                    "window_end": iso,
+                    "is_est": any(k in nxt for k in ("估", "前後", "約", "暫定")),
+                    "date_note": "追蹤清單",
+                    "category": cat,
+                    "event": ev_text,
+                    "detail": {
+                        "title": it.get("title", ""),
+                        "status": it.get("status", ""),
+                        "involves": it.get("involves", ""),
+                        "impact": it.get("impact", ""),
+                    },
+                    "source": "tracking",
+                    "is_holding": is_hold,
+                    "yahoo_date": None,
+                }
+                rep_evs.append(ev_obj)
+                events.append(ev_obj)
+                tracking_added += 1
 
     for t, cal in yahoo_map.items():
         if t not in overviews:
@@ -621,6 +690,7 @@ def main():
         "stats": {
             "total": len(events),
             "report_events": sum(1 for e in events if e["source"] == "report"),
+            "tracking_added": tracking_added,
             "yahoo_added": yahoo_added,
             "yahoo_linked": yahoo_linked,
             "tickers_covered": len(tickers),
@@ -633,7 +703,7 @@ def main():
     EVENTS_PATH.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
     print(
         f"[OK] Saved {EVENTS_PATH}: {len(events)} total "
-        f"(report={out['stats']['report_events']}, yahoo_added={yahoo_added}, yahoo_linked={yahoo_linked}, "
+        f"(report={out['stats']['report_events']}, tracking_added={tracking_added}, yahoo_added={yahoo_added}, yahoo_linked={yahoo_linked}, "
         f"holdings={len(holdings_list)} via {holdings_src})"
     )
 
