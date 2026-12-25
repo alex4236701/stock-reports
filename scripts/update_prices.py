@@ -52,7 +52,8 @@ def fetch_ticker_price(ticker: str) -> dict | None:
             if info:
                 return info
         return None
-    return fetch_yahoo_chart(ticker, is_tw=False)
+    yahoo_ticker = ticker.replace(".", "-")
+    return fetch_yahoo_chart(yahoo_ticker, is_tw=False)
 
 def main():
     if not REGISTRY_PATH.exists():

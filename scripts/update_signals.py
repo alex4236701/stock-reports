@@ -32,9 +32,9 @@ SECTOR_MAP = {
     # 電力／工業／特材 (8)
     "ETN": "電力／工業／特材", "GEV": "電力／工業／特材", "PWR": "電力／工業／特材", "BE": "電力／工業／特材",
     "CAT": "電力／工業／特材", "SOLS": "電力／工業／特材", "MTRN": "電力／工業／特材", "ELMT": "電力／工業／特材",
-    # 消費／金融 (6)
+    # 消費／金融 (7)
     "AAPL": "消費／金融", "COST": "消費／金融", "WMT": "消費／金融",
-    "V": "消費／金融", "MA": "消費／金融", "RSKD": "消費／金融",
+    "V": "消費／金融", "MA": "消費／金融", "RSKD": "消費／金融", "BRK.B": "消費／金融",
     # 航太／自駕 (4)
     "TSLA": "航太／自駕", "RKLB": "航太／自駕", "SPCX": "航太／自駕", "OUST": "航太／自駕",
 }
@@ -136,7 +136,8 @@ def fetch_ticker_ohlcv(ticker: str) -> dict | None:
                 info["tv_symbol"] = f"{'TWSE' if suffix == '.TW' else 'TPEX'}:{ticker}"
                 return info
         return None
-    info = fetch_yahoo_ohlcv(ticker, is_tw=False)
+    yahoo_ticker = ticker.replace(".", "-")
+    info = fetch_yahoo_ohlcv(yahoo_ticker, is_tw=False)
     if info:
         info["tv_symbol"] = ticker
     return info
