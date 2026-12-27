@@ -67,6 +67,16 @@
   .save-line{color:var(--red);font-weight:700;font-size:13.5px}
   .note{color:#7a4b00;background:#fff4e0;border-radius:8px;padding:6px 9px;font-size:13px;line-height:1.45}
   .sub{color:var(--muted);font-size:12.5px;line-height:1.5}
+  .card-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+  .cmp{flex:0 0 auto;border:1.5px solid var(--blue);background:#eef6fd;color:var(--blue-dark);border-radius:999px;min-height:38px;padding:6px 16px;font-size:14px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .cmp:active{transform:scale(.95)}
+  .cmp[aria-expanded="true"]{background:var(--blue);color:#fff}
+  #cmpMenu{position:fixed;z-index:80;width:208px;background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.45);padding:6px;display:none}
+  #cmpMenu.open{display:block}
+  #cmpMenu a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;font-weight:700;font-size:15px;padding:11px 12px;border-radius:8px}
+  #cmpMenu a:hover,#cmpMenu a:active{background:#eef6fd}
+  #cmpMenu a .go{color:#8a97a8;font-size:13px}
+  #cmpMenu .cmp-note{color:var(--muted);font-size:11.5px;line-height:1.45;padding:6px 12px 8px;border-top:1px solid #e6edf5;margin-top:4px}
   .empty,.error{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 20px;margin:26px auto;max-width:640px;line-height:1.7}
   .error code{background:#0a1424;padding:2px 7px;border-radius:6px}
   footer{color:#8fa8c4;font-size:12.5px;line-height:1.7;max-width:1400px;margin:0 auto;padding:0 16px 44px}
@@ -145,6 +155,7 @@
   <div id="thumb" role="slider" aria-label="捲動位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></div>
 </div>
 <div id="railTip"></div>
+<div id="cmpMenu" role="menu" aria-label="比價平台"></div>
 <button id="toTop" aria-label="回到頂部">↑</button>
 
 <script>
@@ -287,13 +298,85 @@ function card(it){
     <div class="body">
       <a class="name" href="${esc(it.productUrl)}" target="_blank" rel="noopener">${esc(it.name)}</a>
       ${priceBlock}
-      <div class="sub">${it.channel === "warehouse" ? "僅賣場" : "賣場／線上雙通路"} · ${esc(it.category)}<br>
-      ${wave ? `${esc(wave.label)} ${fmtShort(it.discountStart)}–${fmtShort(it.discountEnd)}` : ""} · ITEM ${esc(it.code)}</div>
+      <div class="card-foot">
+        <div class="sub">${it.channel === "warehouse" ? "僅賣場" : "賣場／線上雙通路"} · ${esc(it.category)}<br>
+        ${wave ? `${esc(wave.label)} ${fmtShort(it.discountStart)}–${fmtShort(it.discountEnd)}` : ""} · ITEM ${esc(it.code)}</div>
+        <button class="cmp" data-name="${esc(it.name)}" aria-haspopup="menu" aria-expanded="false"
+          aria-label="比價 ${esc(it.name)}">比價</button>
+      </div>
     </div>
   </article>`;
 }
 
+/* ---------- 比價 ---------- */
+function cleanKeyword(name){
+  let s = String(name || "").replace(/\s+/g, " ").trim();
+  s = s.replace(/[（(][^）)]*[）)]/g, " ")                       // 去括號內容，如 (US)
+       .replace(/\d+(?:\.\d+)?\s*公分\s*[xX×]\s*\d+(?:\.\d+)?\s*公分/g, " ")  // 去尺寸 70公分 X 130公分
+       .replace(/[:：]\s*\d+(?:\.\d+)?\s*[-~～]\s*\d+(?:\.\d+)?/g, " ")        // 去尺寸範圍 :9-11.5
+       .replace(/\s+/g, " ").trim();
+  const tailPatterns = [
+    /\s*[xX×]\s*\d+(?:\.\d+)?\s*(?:入|包|盒|組|支|片|條|捲|罐|瓶|雙|件|個|袋|桶|箱)?$/,
+    /\s*\d+(?:\.\d+)?\s*(?:公克|公斤|毫升|公升|公分|公尺|吋|入|包|支|片|盒|組|條|捲|罐|瓶|雙|件|個|袋|桶|箱|抽|枚|顆|粒|錠|蓋次)$/,
+    /\s*(?:組合包|組合組|每盒|每包|美國尺寸|尺寸)$/,
+    /\s+[xX×]\s*$/,
+    /[\s\-–—:：/+]+$/
+  ];
+  let changed = true;
+  while(changed){
+    changed = false;
+    for(const re of tailPatterns){
+      const next = s.replace(re, "").trim();
+      if(next !== s){ s = next; changed = true; }
+    }
+  }
+  return s.length >= 2 ? s : String(name || "").trim();
+}
+const cmpMenu = $("#cmpMenu");
+let cmpBtn = null;
+function closeCmp(){
+  cmpMenu.classList.remove("open");
+  if(cmpBtn) cmpBtn.setAttribute("aria-expanded", "false");
+  cmpBtn = null;
+}
+function openCmp(btn){
+  const kw = encodeURIComponent(cleanKeyword(btn.dataset.name));
+  const links = [
+    ["momo 購物", `https://www.momoshop.com.tw/search/searchShop.jsp?keyword=${kw}`],
+    ["PChome 24h", `https://24h.pchome.com.tw/search/?q=${kw}`],
+    ["蝦皮購物", `https://shopee.tw/search?keyword=${kw}`]
+  ];
+  cmpMenu.innerHTML = links.map(([label, href]) =>
+    `<a role="menuitem" href="${href}" target="_blank" rel="noopener">${label}<span class="go">↗</span></a>`
+  ).join("") + `<div class="cmp-note">規格可能不同，請留意單位價格</div>`;
+  cmpMenu.classList.add("open");
+  const r = btn.getBoundingClientRect();
+  const mw = cmpMenu.offsetWidth, mh = cmpMenu.offsetHeight;
+  let left = Math.min(r.left, innerWidth - mw - 40);
+  left = Math.max(8, left);
+  let top = r.bottom + 6;
+  if(top + mh > innerHeight - 8) top = Math.max(8, r.top - mh - 6);
+  cmpMenu.style.left = left + "px";
+  cmpMenu.style.top = top + "px";
+  cmpBtn = btn;
+  btn.setAttribute("aria-expanded", "true");
+}
+document.addEventListener("click", e => {
+  const btn = e.target.closest(".cmp");
+  if(btn){
+    e.preventDefault(); e.stopPropagation();
+    if(cmpBtn === btn) closeCmp(); else { closeCmp(); openCmp(btn); }
+    return;
+  }
+  if(!e.target.closest("#cmpMenu")) closeCmp();
+});
+cmpMenu.addEventListener("click", e => { if(e.target.closest("a")) closeCmp(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeCmp(); });
+addEventListener("scroll", () => { if(cmpBtn) closeCmp(); }, {passive:true});
+addEventListener("resize", () => { if(cmpBtn) closeCmp(); });
+
 function render(){
+  closeCmp();
   const items = sorted(filtered());
   const main = $("#main");
   if(!items.length){
