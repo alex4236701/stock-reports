@@ -93,6 +93,11 @@ th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
 .r.old .tm,.warnt{color:var(--warn)}
 .why{color:var(--warn);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .r .na{color:var(--warn);grid-column:2/5;text-align:right;font-size:13px}
+.spark{margin-top:8px;padding:7px 8px 4px;border-radius:7px;background:rgba(11,15,23,0.45);border:1px solid var(--line)}
+.spark-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:3px;font-size:11px;color:var(--ink2)}
+.spark-h b{color:var(--ink);font-size:12px}
+.spark svg{display:block;width:100%;height:78px;cursor:crosshair}
+.spark text{fill:var(--ink3);font-size:10px}
 footer{font-size:12px;color:var(--ink3);display:flex;flex-wrap:wrap;gap:4px 18px}
 footer .bad{color:var(--warn)}
 #tip{position:fixed;z-index:9;pointer-events:none;max-width:310px;background:#0b0e13;border:1px solid #465064;
@@ -368,8 +373,53 @@ function drawSide(){
         if(r.tv)L.push("點一下開 TradingView");b.append("\n"+L.join("\n"))});
       G.append(e);
     }
+    if(g.spark&&g.spark.points&&g.spark.points.length>1){
+      const pts=g.spark.points,first=pts[0],last=pts[pts.length-1];
+      const chgPct=(last.v/first.v-1)*100;
+      const sp=el("div","spark"),sh=el("div","spark-h");
+      sh.append(el("span","",g.spark.title));
+      const stat=el("span","");
+      stat.append(el("b","",fmt(last.v,1))," ",el("span",cls(chgPct),"("+sgn(chgPct,1,"%")+")"));
+      sh.append(stat);
+      const svg=S("svg",{role:"img","aria-label":g.spark.title});
+      sp.append(sh,svg);G.append(sp);
+      requestAnimationFrame(()=>drawSpark(svg,pts));
+    }
     box.append(G);
   }
+}
+function drawSpark(svg,pts){
+  const W=svg.clientWidth||320,H=svg.clientHeight||78;svg.replaceChildren();
+  if(!pts.length||W<60)return;
+  const R=36,B=15,T=5,pw=W-R,ph=H-B-T;
+  const vals=pts.map(p=>p.v),lo=Math.min(...vals),hi=Math.max(...vals);
+  const Y=v=>T+(hi-v)/(hi-lo||1)*ph,X=i=>i/(pts.length-1)*pw;
+  for(const v of[hi,(hi+lo)/2,lo]){
+    svg.append(S("line",{x1:0,x2:pw,y1:Y(v),y2:Y(v),stroke:"#263147","stroke-dasharray":"2 2"}));
+    svg.append(S("text",{x:pw+4,y:Math.min(H-B,Math.max(9,Y(v)+3))},fmt(v,0)));
+  }
+  const stepIdx=Math.max(1,Math.floor(pts.length/4));
+  for(let i=0;i<pts.length;i+=stepIdx){
+    const d=pts[i].d;
+    svg.append(S("text",{x:Math.min(pw-14,Math.max(14,X(i))),y:H-3,"text-anchor":"middle"},(+d.slice(5,7))+"/"+ (+d.slice(8))));
+  }
+  const linePts=pts.map((p,i)=>X(i).toFixed(1)+","+Y(p.v).toFixed(1)).join(" ");
+  const areaPts=linePts+" "+pw.toFixed(1)+","+(H-B).toFixed(1)+" 0,"+(H-B).toFixed(1);
+  svg.append(S("polygon",{points:areaPts,fill:"rgba(138,184,255,0.14)"}));
+  svg.append(S("polyline",{points:linePts,fill:"none",stroke:"var(--ma)","stroke-width":1.8,"stroke-linejoin":"round"}));
+  const cross=S("line",{y1:T,y2:H-B,stroke:"#aeb8c9","stroke-dasharray":"3 3",visibility:"hidden"});
+  const dot=S("circle",{r:3.2,fill:"var(--ma)",stroke:"#0b0f17","stroke-width":1.5,visibility:"hidden"});
+  svg.append(cross,dot);
+  svg.onpointermove=ev=>{
+    const rect=svg.getBoundingClientRect();
+    const frac=Math.max(0,Math.min(1,(ev.clientX-rect.left)/pw));
+    const i=Math.round(frac*(pts.length-1)),p=pts[i],first=pts[0];
+    const diff=(p.v/first.v-1)*100;
+    cross.setAttribute("x1",X(i));cross.setAttribute("x2",X(i));cross.setAttribute("visibility","visible");
+    dot.setAttribute("cx",X(i));dot.setAttribute("cy",Y(p.v));dot.setAttribute("visibility","visible");
+    showTip(b=>{b.append(el("b","","稀土指數 "+fmt(p.v,2)));b.append("\n日期："+p.d+"\n較一年前起點："+sgn(diff,1,"%")+"\n（中國稀土行業協會綜合指數）")},ev.clientX,ev.clientY);
+  };
+  svg.onpointerleave=()=>{cross.setAttribute("visibility","hidden");dot.setAttribute("visibility","hidden");tip.hidden=true};
 }
 
 /* ── 週 K 線 ── */
@@ -476,7 +526,7 @@ async function loadData(manual){
   }
 }
 $("refreshBtn").onclick=()=>loadData(true);
-let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(D){drawMap();drawCharts()}},60)}).observe($("app"));
+let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(D){drawMap();drawCharts();drawSide()}},60)}).observe($("app"));
 loadData(false);
 setInterval(()=>loadData(false),300000);
 </script>

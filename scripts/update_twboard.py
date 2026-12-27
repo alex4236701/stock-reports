@@ -661,12 +661,25 @@ def fetch_rare():
     home = step("開協會首頁", RARE_SITE + "/").decode("utf-8", "replace")
     m = re.search(r"更新时间[：:\s]*(\d{4}-\d{2}-\d{2})", home)
     ajax = {"Referer": RARE_SITE + "/", "X-Requested-With": "XMLHttpRequest"}
+
+    # 順便抓近一年「中國稀土價格綜合指數」走勢
+    idx_points = []
+    try:
+        time.sleep(0.8)
+        idx_raw = step("要走勢圖", RARE_SITE + "/price/priceIndex.json", headers=ajax)
+        idx_js = json.loads(idx_raw.decode("utf-8-sig", "replace"))
+        for pt in (idx_js.get("data") or {}).get("priceIndex") or []:
+            d_str = str(pt.get("baseName") or "").strip()
+            v_num = num(pt.get("value"))
+            if d_str and v_num is not None:
+                idx_points.append({"d": d_str, "v": round(v_num, 2)})
+    except Exception:
+        # 走勢圖失敗不影響主價格表，沿用舊快取
+        idx_points = (RARE.data or {}).get("index") or []
+
     raw = b""
     for again in (False, True):
         time.sleep(1)
-        if again:
-            step("要走勢圖", RARE_SITE + "/price/priceIndex.json", headers=ajax)
-            time.sleep(1)
         raw = step("要價格表", RARE_SITE + "/price/loadGridData.json", headers=ajax)
         try:
             js = json.loads(raw.decode("utf-8-sig", "replace"))
@@ -674,7 +687,11 @@ def fetch_rare():
             raise FetchError(f"價格表看不懂，開頭是「{plain(raw[:300].decode('utf-8', 'replace'))[:40]}」")
         items = parse_rare(js)
         if items:
-            RARE.good({"date": m.group(1) if m else None, "items": items})
+            RARE.good({
+                "date": m.group(1) if m else None,
+                "items": items,
+                "index": idx_points or ((RARE.data or {}).get("index") or []),
+            })
             return
     raise FetchError(
         f"協會網站回了空白的價格表（試了 2 次，記號 {sum('ac-rei' in c.domain for c in cj)} 個）"
@@ -846,16 +863,18 @@ def build_global():
         if not q:
             return row(code, name, "", tip_s, err=RARE.err or ("協會的表裡找不到這一項" if ra else None))
         tip_s += f"\n協會公布的參考價是 {q['lo']:,.1f}～{q['hi']:,.1f} 人民幣/公斤，這裡顯示中間值。"
+        sub_txt = "人民幣/公斤"
         if cny.get("price"):
             fx_cny = cny["price"]
             u_mid, u_lo, u_hi = q["mid"] / fx_cny, q["lo"] / fx_cny, q["hi"] / fx_cny
+            sub_txt = f"≈${u_mid:,.1f}/kg"
             tip_s += f"\n換算約 {u_mid:,.1f} 美元/公斤（區間 {u_lo:,.1f}～{u_hi:,.1f}，依匯率 1 美元＝{fx_cny:.3f} 人民幣）。"
             if code in ("R007", "R040"):
                 tip_s += "\n對照參考：美國國防部給 MP Materials 的鐠釹保底價為 110 美元/公斤。"
         tip_s += "\n漲跌是協會自己算的，和前一次公布比。"
         if not rt:
             tip_s += "\n這次沒抓到公布日期。"
-        return dict(row(code, name, "", tip_s, q["mid"], 1, "", q["pct"], rt, RARE.err, "pct", True), sub="人民幣/公斤")
+        return dict(row(code, name, "", tip_s, q["mid"], 1, "", q["pct"], rt, RARE.err, "pct", True), sub=sub_txt)
 
     y_info = {"src": "Yahoo", "note": "可能延遲 10～20 分鐘"}
     return [
@@ -896,8 +915,9 @@ def build_global():
             yrow("PL=F", "白金", "NYMEX:PL1!", "汽車觸媒和首飾會用到。", 1, sub="美元/盎司"),
             yrow("ALI=F", "鋁", "COMEX:ALI1!", "包裝、汽車、建材都用。這個期貨交易比較少，價格可能較久才動一次。", 0, sub="美元/噸"),
         ]),
-        {"title": "稀土", "src": "中國稀土行業協會", "note": "每個工作日公布", "retry": None,
-         "rows": [rrow(c) for c in RARE_ITEMS]},
+        {"title": "稀土", "src": "中國稀土協會", "note": "人民幣/公斤・每個工作日", "retry": None,
+         "rows": [rrow(c) for c in RARE_ITEMS],
+         "spark": {"title": "中國稀土價格綜合指數（近一年）", "points": ra.get("index") or []}},
         dict(y_info, title="農產品", rows=[
             yrow("ZC=F", "玉米", "CBOT:ZC1!", "飼料的主要原料。1 蒲式耳玉米大約 25 公斤。", 2, sub="美分/蒲式耳"),
             yrow("ZW=F", "小麥", "CBOT:ZW1!", "麵粉的原料。1 蒲式耳小麥大約 27 公斤。", 2, sub="美分/蒲式耳"),
