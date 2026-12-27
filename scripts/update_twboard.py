@@ -400,7 +400,31 @@ def fetch_holdings():
                     seen.add(sc)
                     items.append({"code": sc, "name": m.group(1).strip(), "weight": w})
             if len(items) >= 15:
-                out[code] = {"date": ldate, "items": items}
+                old_rec = prev.get(code) or {}
+                old_items = old_rec.get("items") or []
+                changes = list(old_rec.get("changes") or [])
+                if old_items:
+                    old_map = {x["code"]: x["name"] for x in old_items}
+                    new_map = {x["code"]: x["name"] for x in items}
+                    added = [{"code": c, "name": new_map[c]} for c in sorted(set(new_map) - set(old_map))]
+                    removed = [{"code": c, "name": old_map[c]} for c in sorted(set(old_map) - set(new_map))]
+                    if added or removed:
+                        if changes and changes[0].get("date") == ldate:
+                            ex_a = {x["code"]: x["name"] for x in changes[0].get("added") or []}
+                            ex_r = {x["code"]: x["name"] for x in changes[0].get("removed") or []}
+                            for x in added:
+                                ex_a[x["code"]] = x["name"]
+                            for x in removed:
+                                ex_r[x["code"]] = x["name"]
+                            changes[0] = {
+                                "date": ldate,
+                                "added": [{"code": c, "name": n} for c, n in sorted(ex_a.items())],
+                                "removed": [{"code": c, "name": n} for c, n in sorted(ex_r.items())],
+                            }
+                        else:
+                            changes.insert(0, {"date": ldate, "added": added, "removed": removed})
+                        changes = changes[:10]
+                out[code] = {"date": ldate, "items": items, "changes": changes}
                 ok += 1
         except Exception:
             pass
@@ -913,6 +937,15 @@ def build_heat_for(etf_code: str, etf_name: str):
     rank = sorted(have, key=lambda t: t["contrib"], reverse=True)
     mini = lambda t: {"code": t["code"], "name": t["name"], "contrib": t["contrib"], "pct": t["pct"]}
     etf_info_map = data.get("etf_info") or {}
+    recent_changes = []
+    today_d = now_tw().date()
+    for ch in (h_rec or {}).get("changes") or []:
+        try:
+            cd = dt.date.fromisoformat(ch["date"])
+            if (today_d - cd).days <= 14:
+                recent_changes.append(ch)
+        except Exception:
+            pass
     return {
         "code": etf_code,
         "etf_name": etf_name,
@@ -938,6 +971,7 @@ def build_heat_for(etf_code: str, etf_name: str):
         "list_old": False,
         "list_note": "",
         "etf_info": etf_info_map.get(etf_code),
+        "recent_changes": recent_changes,
     }
 
 

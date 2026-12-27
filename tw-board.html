@@ -54,6 +54,8 @@ h2{font-size:14px;margin:0;font-weight:700}
   background:rgba(11,15,23,0.55);border:1px solid var(--line);font-size:12px;color:var(--ink2);white-space:nowrap}
 .etf-pill b{color:var(--ink);font-weight:700}
 .etf-pill b.up{color:var(--up)} .etf-pill b.down{color:var(--down)}
+.chg-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:7px;cursor:default;
+  background:rgba(255,198,92,0.12);border:1px solid rgba(255,198,92,0.4);font-size:12px;font-weight:700;color:var(--warn);white-space:nowrap}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .seg button{border:0;background:transparent;color:var(--ink2);font:inherit;font-size:12px;padding:3px 10px;cursor:pointer}
 .seg button[aria-pressed=true]{background:#334155;color:#fff}
@@ -160,6 +162,7 @@ footer .bad{color:var(--warn)}
       <h2 id="heatTitle">0050 成分股熱力圖</h2>
       <span class="etf-tabs" id="etfTabs" role="group" aria-label="切換 ETF"></span>
       <span class="etf-pill" id="etf50" hidden tabindex="0"></span>
+      <span class="chg-pill" id="etfChg" hidden tabindex="0"></span>
       <span class="muted" id="heatnote"></span>
       <span class="grow"></span>
       <span class="seg" id="segSize"><button data-v="easy">好讀大小</button><button data-v="real">真實權重比例</button></span>
@@ -582,6 +585,29 @@ function drawTop(){
       });
     }
   }else{ep.hidden=true}
+  const cp=$("etfChg"),rc=h.recent_changes||[];
+  if(rc.length){
+    const addN=rc.reduce((s,c)=>s+(c.added||[]).length,0);
+    const remN=rc.reduce((s,c)=>s+(c.removed||[]).length,0);
+    cp.hidden=false;
+    cp.textContent="🔄 近期換股 "+(addN?"+"+addN:"")+(addN&&remN?" / ":"")+(remN?"-"+remN:"");
+    if(!cp.dataset.tipBound){
+      cp.dataset.tipBound="1";
+      bindTip(cp,b=>{
+        const H=curHeat(),list=(H&&H.recent_changes)||[];if(!list.length)return;
+        b.append(el("b","",(H.code||"")+" 近 14 天成分股異動"));
+        const L=[];
+        for(const c of list){
+          const parts=[];
+          if(c.added&&c.added.length)parts.push("新納入："+c.added.map(x=>x.name+"("+x.code+")").join("、"));
+          if(c.removed&&c.removed.length)parts.push("已剔除："+c.removed.map(x=>x.name+"("+x.code+")").join("、"));
+          L.push("【"+c.date+"】\n"+parts.join("\n"));
+        }
+        L.push("（依每日實際持股變動自動比對）");
+        b.append("\n"+L.join("\n"));
+      });
+    }
+  }else{cp.hidden=true}
   $("legnote").textContent="紅漲綠跌（%）。"+(sizeMode==="real"?"方塊大小照 "+code+" 真實持股權重比例。":"方塊越大持股權重越高，差距有壓縮，小權重股才看得清楚。");
   const f=$("foot");f.replaceChildren(el("span","","資料來源"));
   for(const s of D.sources){
