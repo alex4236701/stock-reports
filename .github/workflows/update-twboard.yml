@@ -1,0 +1,46 @@
+name: Update Taiwan & Global Board
+
+on:
+  schedule:
+    # Mon-Fri 09:15-13:45 Taipei time (01:15-05:45 UTC) every 30 mins
+    - cron: '15,45 1-5 * * 1-5'
+    # Mon-Fri 15:35 Taipei time (07:35 UTC) after TWSE institutional flow release
+    - cron: '35 7 * * 1-5'
+    # Tue-Sat 06:35 Taipei time (Mon-Fri 22:35 UTC) after US market close
+    - cron: '35 22 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-twboard
+  cancel-in-progress: true
+
+jobs:
+  update-twboard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Fetch Taiwan & global board snapshot
+        run: python scripts/update_twboard.py
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/twboard.json data/twboard_cache.json
+          if git diff --staged --quiet; then
+            echo "No twboard changes to commit."
+          else
+            git commit -m "chore: update Taiwan & global board snapshot"
+            git pull --rebase
+            git push
+          fi
