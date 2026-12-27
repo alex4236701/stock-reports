@@ -3527,6 +3527,11 @@ def render_portal_index(registry: list[dict]):
   let pUsDigests = [];
   let pDigestDate = 'LATEST';
   let pDigestSlot = 'ALL';
+  let pDigestLastSyncMs = 0;
+  let pDigestSyncing = false;
+  let pDigestFullLoaded = false;
+  let pDigestFullLoading = false;
+  const DIGEST_STALE_MS = 5 * 60 * 1000;
 
   function switchPortalTab(tab) {{
     curPortalTab = tab;
@@ -3542,7 +3547,10 @@ def render_portal_index(registry: list[dict]):
     document.getElementById('ptab-digest').classList.toggle('active', tab === 'digest');
     if (tab === 'events') renderPortalEvents();
     if (tab === 'radar') renderPortalDailyReports();
-    if (tab === 'digest') renderPortalUsDigest();
+    if (tab === 'digest') {{
+      renderPortalUsDigest();
+      maybeAutoSyncUsDigest();
+    }}
     if (tab === 'signals') renderPortalSignals();
   }}
   function onSearchInput() {{
@@ -4245,14 +4253,66 @@ def render_portal_index(registry: list[dict]):
       </article>`;
     }}).join('');
   }}
+  function mergeDigestItems(incoming, existing) {{
+    const seen = new Set();
+    const merged = [];
+    for (const it of [...(incoming || []), ...(existing || [])]) {{
+      const key = it && (it.id || `${{it.date || ''}}_${{it.slot_code || it.slot || ''}}_${{it.title || ''}}`);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      merged.push(it);
+    }}
+    merged.sort((a, b) => {{
+      const da = String(a.date || '');
+      const db = String(b.date || '');
+      if (da !== db) return db.localeCompare(da);
+      const sa = (a.slot_code === 'PM' || a.slot === '晚上') ? 1 : 0;
+      const sb = (b.slot_code === 'PM' || b.slot === '晚上') ? 1 : 0;
+      if (sa !== sb) return sb - sa;
+      return String(b.modified || '').localeCompare(String(a.modified || ''));
+    }});
+    return merged;
+  }}
+  function loadPortalUsDigestFullBg(force = false) {{
+    if (!US_DIGEST_API || pDigestFullLoading) return;
+    pDigestFullLoading = true;
+    const sep = US_DIGEST_API.includes('?') ? '&' : '?';
+    const url = `${{US_DIGEST_API}}${{sep}}${{force ? 'nocache=1&' : ''}}t=${{Date.now()}}`;
+    fetch(url, {{ cache: 'no-store' }})
+      .then(res => (res.ok ? res.json() : null))
+      .then(liveData => {{
+        if (!liveData || !Array.isArray(liveData.items) || !liveData.items.length) return;
+        pUsDigests = mergeDigestItems(liveData.items, pUsDigests);
+        pDigestFullLoaded = true;
+        pDigestLastSyncMs = Date.now();
+        populatePDigestDateSelector(pUsDigests);
+        const badge = document.getElementById('portalDigestBadge');
+        if (badge) badge.textContent = String(Math.min(2, pUsDigests.length));
+        const updEl = document.getElementById('portalDigestUpdated');
+        if (updEl && liveData.updated_at) {{
+          updEl.textContent = `最後同步：${{formatTaipeiTime(liveData.updated_at)}}（Google 文件即時同步）`;
+        }}
+        if (curPortalTab === 'digest') renderPortalUsDigest();
+      }})
+      .catch(() => {{}})
+      .finally(() => {{ pDigestFullLoading = false; }});
+  }}
+  function maybeAutoSyncUsDigest() {{
+    if (!US_DIGEST_API || pDigestSyncing) return;
+    if (!pDigestLastSyncMs || (Date.now() - pDigestLastSyncMs) >= DIGEST_STALE_MS) {{
+      loadPortalUsDigest(false);
+    }}
+  }}
   async function loadPortalUsDigest(force = false) {{
+    if (pDigestSyncing && !force) return;
+    pDigestSyncing = true;
     const btn = document.getElementById('portalDigestRefreshBtn');
     const badge = document.getElementById('portalDigestBadge');
     const updEl = document.getElementById('portalDigestUpdated');
-    if (btn && force) {{ btn.disabled = true; btn.textContent = '⏳ 同步中…'; }}
-    const applyDigestPayload = (data, sourceLabel) => {{
+    if (btn) {{ btn.disabled = true; btn.textContent = '⏳ 同步中…'; }}
+    const applyDigestPayload = (data, sourceLabel, mergeMode = false) => {{
       if (!data || !Array.isArray(data.items) || !data.items.length) return false;
-      pUsDigests = data.items;
+      pUsDigests = mergeMode ? mergeDigestItems(data.items, pUsDigests) : data.items;
       populatePDigestDateSelector(pUsDigests);
       if (badge) badge.textContent = String(Math.min(2, pUsDigests.length));
       if (updEl && data.updated_at) {{
@@ -4262,28 +4322,35 @@ def render_portal_index(registry: list[dict]):
       return true;
     }};
     try {{
-      if (!force) {{
+      if (!force && !pUsDigests.length) {{
         try {{
           const resLocal = await fetch('data/us_digest.json?t=' + Date.now(), {{ cache: 'no-store' }});
           if (resLocal.ok) {{
             const localData = await resLocal.json();
-            applyDigestPayload(localData, US_DIGEST_API ? '快取' : '靜態快取');
+            applyDigestPayload(localData, US_DIGEST_API ? '靜態快取・即時同步中…' : '靜態快取', false);
           }}
         }} catch (e) {{}}
       }}
       if (US_DIGEST_API) {{
         const sep = US_DIGEST_API.includes('?') ? '&' : '?';
-        const url = `${{US_DIGEST_API}}${{sep}}${{force ? 'nocache=1&' : ''}}t=${{Date.now()}}`;
-        const resLive = await fetch(url, {{ cache: 'no-store' }});
-        if (resLive.ok) {{
-          const liveData = await resLive.json();
-          applyDigestPayload(liveData, 'Google 文件即時同步');
+        // 第一階段：只抓最新早＋晚 2 份（小於 GAS 快取上限、1~5 秒完成），避免 28 份超時或被平板中斷
+        const fastUrl = `${{US_DIGEST_API}}${{sep}}limit=2&${{force ? 'nocache=1&' : ''}}t=${{Date.now()}}`;
+        const resFast = await fetch(fastUrl, {{ cache: 'no-store' }});
+        if (!resFast.ok) throw new Error('HTTP ' + resFast.status);
+        const fastData = await resFast.json();
+        const ok = applyDigestPayload(fastData, 'Google 文件即時同步', pUsDigests.length > 0);
+        if (ok) {{
+          pDigestLastSyncMs = Date.now();
+          // 第二階段：背景補齊歷史日期（不卡住畫面與更新按鈕）
+          if (!pDigestFullLoaded || force) {{
+            loadPortalUsDigestFullBg(force);
+          }}
         }}
       }} else if (force) {{
         const resLocal = await fetch('data/us_digest.json?t=' + Date.now(), {{ cache: 'no-store' }});
         if (resLocal.ok) {{
           const localData = await resLocal.json();
-          applyDigestPayload(localData, '靜態快取');
+          applyDigestPayload(localData, '靜態快取', false);
         }}
       }}
     }} catch (e) {{
@@ -4291,9 +4358,12 @@ def render_portal_index(registry: list[dict]):
         if (badge) badge.textContent = '!';
         const cntEl = document.getElementById('portalDigestCount');
         if (cntEl) cntEl.textContent = '早晚美股摘要暫時無法連線，請稍後重試。';
+      }} else if (updEl && !pDigestLastSyncMs) {{
+        updEl.textContent = '即時同步失敗，目前顯示舊快取（請點「更新摘要」重試）';
       }}
     }} finally {{
-      if (btn && force) {{ btn.disabled = false; btn.textContent = '🔄 更新摘要'; }}
+      pDigestSyncing = false;
+      if (btn) {{ btn.disabled = false; btn.textContent = '🔄 更新摘要'; }}
     }}
   }}
 
@@ -4600,6 +4670,15 @@ def render_portal_index(registry: list[dict]):
   loadPortalUsDigest(false);
   loadPortalTechSignals();
   loadPortalEvents();
+
+  // 平板／手機常駐分頁從背景喚醒、Safari bfcache 恢復、或網路重連時自動檢查更新
+  document.addEventListener('visibilitychange', () => {{
+    if (document.visibilityState === 'visible') maybeAutoSyncUsDigest();
+  }});
+  window.addEventListener('pageshow', e => {{
+    if (e.persisted) maybeAutoSyncUsDigest();
+  }});
+  window.addEventListener('online', () => maybeAutoSyncUsDigest());
 </script>
 </body>
 </html>
