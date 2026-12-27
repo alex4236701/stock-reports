@@ -366,7 +366,24 @@ def fetch_mis():
     if not items and not taiex:
         raise FetchError("回傳的內容看不懂，可能網站改版")
     dates = [i["date"] for i in items.values() if i["date"]] or ([taiex["date"]] if taiex else [])
-    MIS.good({"items": items, "taiex": taiex, "date": max(dates) if dates else ""})
+    etf50 = (MIS.data or {}).get("etf50")
+    try:
+        etf_js = get_json(opener, f"https://mis.twse.com.tw/stock/data/all_etf.txt?_={int(time.time() * 1000)}", timeout=15)
+        for grp in etf_js.get("a1") or []:
+            for m in grp.get("msgArray") or []:
+                if str(m.get("a") or "").strip() == "0050":
+                    etf50 = {
+                        "price": num(m.get("e")),
+                        "nav": num(m.get("f")),
+                        "premium": num(m.get("g")),
+                        "prev_nav": num(m.get("h")),
+                        "date": str(m.get("i") or ""),
+                        "time": str(m.get("j") or ""),
+                    }
+                    break
+    except Exception:
+        pass
+    MIS.good({"items": items, "taiex": taiex, "date": max(dates) if dates else "", "etf50": etf50})
 
 
 # ───────────────────────── 證交所：法人、股數、停牌 ─────────────────────────
@@ -799,6 +816,7 @@ def build_heat():
         "next_review": NEXT_REVIEW.isoformat(),
         "list_old": now_tw().date() > NEXT_REVIEW,
         "list_note": LIST_NOTE,
+        "etf50": data.get("etf50"),
     }
 
 

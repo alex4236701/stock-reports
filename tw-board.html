@@ -46,6 +46,10 @@ h2{font-size:14px;margin:0;font-weight:700}
 .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--ink2)}
 .heat{display:flex;flex-direction:column;gap:8px}
 .hh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.etf-pill{display:inline-flex;align-items:center;gap:10px;padding:2px 10px;border-radius:7px;
+  background:rgba(11,15,23,0.55);border:1px solid var(--line);font-size:12px;color:var(--ink2);white-space:nowrap}
+.etf-pill b{color:var(--ink);font-weight:700}
+.etf-pill b.up{color:var(--up)} .etf-pill b.down{color:var(--down)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .seg button{border:0;background:transparent;color:var(--ink2);font:inherit;font-size:12px;padding:3px 10px;cursor:pointer}
 .seg button[aria-pressed=true]{background:#334155;color:#fff}
@@ -145,6 +149,7 @@ footer .bad{color:var(--warn)}
   <section class="panel heat">
     <div class="hh">
       <h2>0050 成分股熱力圖</h2>
+      <span class="etf-pill" id="etf50" hidden tabindex="0"></span>
       <span class="muted" id="heatnote"></span>
       <span class="grow"></span>
       <span class="seg" id="segSize"><button data-v="easy">好讀大小</button><button data-v="real">真實市值比例</button></span>
@@ -528,6 +533,27 @@ function drawTop(){
   if(h.list_note)W.push(h.list_note+"。");
   $("warn").hidden=!W.length;$("warn").textContent=W.join("　");
   $("heatnote").textContent="名單日期 "+h.list_date+"・雲端定時快照（盤中每 30 分鐘、收盤與美股盤後自動更新）";
+  const ep=$("etf50"),e5=h.etf50;
+  if(e5&&(e5.nav!=null||e5.premium!=null)){
+    ep.hidden=false;ep.replaceChildren();
+    if(e5.price!=null){ep.append("0050 市價 ",el("b","",fmt(e5.price,2)),"　")}
+    if(e5.nav!=null){ep.append("預估淨值 ",el("b","",fmt(e5.nav,2)),"　")}
+    if(e5.premium!=null){ep.append("折溢價 ",el("b",cls(e5.premium),sgn(e5.premium,2,"%")))}
+    if(!ep.dataset.tipBound){
+      ep.dataset.tipBound="1";
+      bindTip(ep,b=>{
+        const x=D.heat.etf50;if(!x)return;
+        b.append(el("b","","0050（元大台灣50）淨值與折溢價"));
+        const L=[];
+        if(x.price!=null)L.push("成交市價："+fmt(x.price,2)+" 元");
+        if(x.nav!=null)L.push("即時預估淨值："+fmt(x.nav,2)+" 元");
+        if(x.premium!=null)L.push("折溢價："+sgn(x.premium,2,"%")+(x.premium>0?"（溢價：市價比淨值貴）":x.premium<0?"（折價：市價比淨值便宜）":"（與淨值一致）"));
+        if(x.prev_nav!=null)L.push("前一營業日淨值："+fmt(x.prev_nav,2)+" 元");
+        if(x.date)L.push("資料時間："+ymd(x.date)+" "+(x.time||"")+"（證交所）");
+        b.append("\n"+L.join("\n"));
+      });
+    }
+  }else{ep.hidden=true}
   $("legnote").textContent="紅漲綠跌（%）。"+(h.cap_mode?(sizeMode==="real"?"方塊大小照真實市值比例。":"方塊越大市值越大，差距有壓縮，小公司才看得清楚。")
     :"還沒拿到發行股數，方塊大小先用 "+h.list_date+" 的 0050 權重。");
   const f=$("foot");f.replaceChildren(el("span","","資料來源"));
