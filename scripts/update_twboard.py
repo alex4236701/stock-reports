@@ -838,13 +838,20 @@ def build_global():
 
     ra = RARE.data or {}
     rt = ts_of(ra["date"]) if ra.get("date") else None
+    cny = yq("CNY=X")
 
     def rrow(code):
         _, name, tip_s = RARE_ITEMS[code]
         q = (ra.get("items") or {}).get(code)
         if not q:
             return row(code, name, "", tip_s, err=RARE.err or ("協會的表裡找不到這一項" if ra else None))
-        tip_s += f"\n協會公布的參考價是 {q['lo']:,.1f}～{q['hi']:,.1f}，這裡顯示中間值。"
+        tip_s += f"\n協會公布的參考價是 {q['lo']:,.1f}～{q['hi']:,.1f} 人民幣/公斤，這裡顯示中間值。"
+        if cny.get("price"):
+            fx_cny = cny["price"]
+            u_mid, u_lo, u_hi = q["mid"] / fx_cny, q["lo"] / fx_cny, q["hi"] / fx_cny
+            tip_s += f"\n換算約 {u_mid:,.1f} 美元/公斤（區間 {u_lo:,.1f}～{u_hi:,.1f}，依匯率 1 美元＝{fx_cny:.3f} 人民幣）。"
+            if code in ("R007", "R040"):
+                tip_s += "\n對照參考：美國國防部給 MP Materials 的鐠釹保底價為 110 美元/公斤。"
         tip_s += "\n漲跌是協會自己算的，和前一次公布比。"
         if not rt:
             tip_s += "\n這次沒抓到公布日期。"
