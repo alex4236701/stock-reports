@@ -523,11 +523,11 @@ def render_weekly_patrol() -> Path | None:
 
 <main class="wrap">
   <div class="kpis">
+    <div class="kpi" onclick="setTab('all')"><div class="label">巡檢總檔數</div><div class="val mono" id="kpiTotal">0</div></div>
     <div class="kpi red" onclick="setTab('recalc')"><div class="label">建議重算</div><div class="val mono" id="kpiRecalc">0</div></div>
     <div class="kpi amber" onclick="setTab('hp')"><div class="label">高優先重點事件</div><div class="val mono" id="kpiHp">0</div></div>
     <div class="kpi blue" onclick="setTab('notify')"><div class="label">有通知，不用重算</div><div class="val mono" id="kpiNotify">0</div></div>
     <div class="kpi green" onclick="setTab('ok')"><div class="label">沒事，不用重算</div><div class="val mono" id="kpiOk">0</div></div>
-    <div class="kpi" onclick="setTab('all')"><div class="label">巡檢總檔數</div><div class="val mono" id="kpiTotal">0</div></div>
   </div>
 
   <div class="themes-box" id="themesBox" style="display:none"></div>
