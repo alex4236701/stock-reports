@@ -115,12 +115,17 @@ th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
 .spark text{fill:var(--ink3);font-size:10px}
 footer{font-size:12px;color:var(--ink3);display:flex;flex-wrap:wrap;gap:4px 18px}
 footer .bad{color:var(--warn)}
-#tip{position:fixed;z-index:9;pointer-events:none;max-width:340px;background:#0b0e13;border:1px solid #465064;
-  border-radius:8px;padding:8px 11px;font-size:13px;white-space:pre-line;box-shadow:0 6px 22px #0009}
+#tip{position:fixed;z-index:20;pointer-events:none;max-width:min(340px,calc(100vw - 16px));background:#0b0e13;border:1px solid #465064;
+  border-radius:10px;padding:9px 12px;font-size:13px;white-space:pre-line;box-shadow:0 8px 28px #000c}
+#tip.pinned{pointer-events:auto;border-color:var(--accent)}
 #tip b{font-size:15px}
+.tip-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:7px;border-top:1px solid var(--line)}
+.tip-foot a{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;background:rgba(56,189,248,0.15);
+  border:1px solid rgba(56,189,248,0.45);color:var(--accent);font-size:12px;font-weight:700}
+.tip-foot button{padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:#1b2436;color:var(--ink2);font:inherit;font-size:12px;cursor:pointer}
 .tip-chart{margin:7px 0 5px;padding:6px 7px 3px;border-radius:6px;background:#121826;border:1px solid #263147}
 .tip-chart-h{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:var(--ink2);margin-bottom:2px}
-.tip-chart svg{display:block;width:296px;height:74px}
+.tip-chart svg{display:block;width:100%;max-width:296px;height:74px}
 .tip-chart text{fill:var(--ink3);font-size:10px}
 @media (min-width:1180px){
   .app{grid-template-columns:372px minmax(0,1fr);grid-template-rows:auto auto auto minmax(430px,1fr) auto auto;min-height:100vh}
@@ -201,19 +206,52 @@ const ymd=s=>s&&s.length===8?(+s.slice(4,6))+"/"+(+s.slice(6)):"";
 const tvLink=s=>"https://www.tradingview.com/chart/?symbol="+encodeURIComponent(s);
 function link(e,sym){if(sym){e.href=tvLink(sym);e.target="_blank";e.rel="noopener noreferrer"}}
 
-/* ── 提示框 ── */
+/* ── 提示框（電腦滑鼠懸停＋平板/手機點擊釘選） ── */
 const tip=$("tip");
-function showTip(build,x,y){
-  tip.replaceChildren();build(tip);tip.hidden=false;
+let tipPinned=false, lastTouchAt=0;
+const isTouchUi=()=>matchMedia("(hover: none)").matches||(Date.now()-lastTouchAt<800);
+function hideTip(){tip.hidden=true;tip.classList.remove("pinned");tipPinned=false}
+function showTip(build,x,y,pinHref){
+  tip.replaceChildren();build(tip);
+  const pin=pinHref!==undefined;
+  tipPinned=pin;
+  tip.classList.toggle("pinned",pin);
+  if(pin){
+    const ft=el("div","tip-foot");
+    if(pinHref){
+      const a=el("a","","開啟 TradingView ↗");
+      a.href=pinHref;a.target="_blank";a.rel="noopener noreferrer";
+      ft.append(a);
+    }else{ft.append(el("span","",""))}
+    const clsBtn=el("button","","關閉");
+    clsBtn.type="button";clsBtn.onclick=ev=>{ev.stopPropagation();hideTip()};
+    ft.append(clsBtn);
+    tip.append(ft);
+  }
+  tip.hidden=false;
   const r=tip.getBoundingClientRect(),W=innerWidth,H=innerHeight;
-  let l=x+14,t=y+14;if(l+r.width>W-8)l=x-r.width-14;if(t+r.height>H-8)t=y-r.height-14;
+  let l=pin?Math.min(Math.max(8,x-r.width/2),W-r.width-8):x+14;
+  let t=y+14;
+  if(!pin&&l+r.width>W-8)l=x-r.width-14;
+  if(t+r.height>H-8)t=y-r.height-14;
   tip.style.left=Math.max(8,l)+"px";tip.style.top=Math.max(8,t)+"px";
 }
+document.addEventListener("pointerdown",ev=>{
+  if(ev.pointerType==="touch")lastTouchAt=Date.now();
+  if(tipPinned&&!tip.contains(ev.target))hideTip();
+},true);
 function bindTip(e,build){
-  e.addEventListener("pointermove",ev=>showTip(build,ev.clientX,ev.clientY));
-  e.addEventListener("pointerleave",()=>tip.hidden=true);
-  e.addEventListener("focus",()=>{if(!e.matches(":focus-visible"))return;const r=e.getBoundingClientRect();showTip(build,r.left+r.width/2,r.top+r.height/2)});
-  e.addEventListener("blur",()=>tip.hidden=true);
+  e.addEventListener("pointermove",ev=>{if(ev.pointerType==="mouse"&&!tipPinned)showTip(build,ev.clientX,ev.clientY)});
+  e.addEventListener("pointerleave",ev=>{if(ev.pointerType==="mouse"&&!tipPinned)hideTip()});
+  e.addEventListener("click",ev=>{
+    if(!isTouchUi())return;
+    ev.preventDefault();ev.stopPropagation();
+    const rect=e.getBoundingClientRect();
+    const cx=ev.clientX||rect.left+rect.width/2,cy=ev.clientY||rect.bottom;
+    showTip(build,cx,cy,e.tagName==="A"&&e.href?e.href:"");
+  });
+  e.addEventListener("focus",()=>{if(!e.matches(":focus-visible")||isTouchUi())return;const r=e.getBoundingClientRect();showTip(build,r.left+r.width/2,r.top+r.height/2)});
+  e.addEventListener("blur",()=>{if(!tipPinned)hideTip()});
 }
 
 /* ── 顏色：紅漲綠跌，越深漲跌越多，到 7% 封頂 ── */
@@ -474,16 +512,18 @@ function drawSpark(svg,pts){
   const cross=S("line",{y1:T,y2:H-B,stroke:"#aeb8c9","stroke-dasharray":"3 3",visibility:"hidden"});
   const dot=S("circle",{r:3.2,fill:"var(--ma)",stroke:"#0b0f17","stroke-width":1.5,visibility:"hidden"});
   svg.append(cross,dot);
-  svg.onpointermove=ev=>{
+  const onSvgPtr=ev=>{
     const rect=svg.getBoundingClientRect();
     const frac=Math.max(0,Math.min(1,(ev.clientX-rect.left)/pw));
     const i=Math.round(frac*(pts.length-1)),p=pts[i],first=pts[0];
     const diff=(p.v/first.v-1)*100;
     cross.setAttribute("x1",X(i));cross.setAttribute("x2",X(i));cross.setAttribute("visibility","visible");
     dot.setAttribute("cx",X(i));dot.setAttribute("cy",Y(p.v));dot.setAttribute("visibility","visible");
-    showTip(b=>{b.append(el("b","","稀土指數 "+fmt(p.v,2)));b.append("\n日期："+p.d+"\n較一年前起點："+sgn(diff,1,"%")+"\n（中國稀土行業協會綜合指數）")},ev.clientX,ev.clientY);
+    showTip(b=>{b.append(el("b","","稀土指數 "+fmt(p.v,2)));b.append("\n日期："+p.d+"\n較一年前起點："+sgn(diff,1,"%")+"\n（中國稀土行業協會綜合指數）")},ev.clientX,ev.clientY,ev.pointerType==="touch"?"":undefined);
   };
-  svg.onpointerleave=()=>{cross.setAttribute("visibility","hidden");dot.setAttribute("visibility","hidden");tip.hidden=true};
+  svg.onpointermove=ev=>{if(ev.pointerType==="mouse")onSvgPtr(ev)};
+  svg.onpointerdown=ev=>{if(ev.pointerType==="touch"){ev.stopPropagation();onSvgPtr(ev)}};
+  svg.onpointerleave=ev=>{if(ev.pointerType==="mouse"){cross.setAttribute("visibility","hidden");dot.setAttribute("visibility","hidden");hideTip()}};
 }
 
 /* ── 週 K 線 ── */
@@ -530,14 +570,16 @@ function drawK(svg,c){
   const pts=w.map((d,i)=>d.ma?X(i).toFixed(1)+","+Y(d.ma).toFixed(1):null).filter(Boolean);
   if(pts.length>1)svg.append(S("polyline",{points:pts.join(" "),fill:"none",stroke:"var(--ma)","stroke-width":2,"stroke-linejoin":"round"}));
   const cross=S("line",{y1:T,y2:H-B,stroke:"#aeb8c9","stroke-dasharray":"3 3",visibility:"hidden"});svg.append(cross);
-  svg.onpointermove=ev=>{
+  const onKPtr=ev=>{
     const i=Math.max(0,Math.min(w.length-1,Math.floor((ev.clientX-svg.getBoundingClientRect().left)/step))),d=w[i];
     cross.setAttribute("x1",X(i));cross.setAttribute("x2",X(i));cross.setAttribute("visibility","visible");
     const f=s=>(+s.slice(5,7))+"/"+(+s.slice(8));
     showTip(b=>{b.append(el("b","","收 "+fmt(d.c,2)));b.append("\n"+d.d.slice(0,4)+" 年 "+f(d.d)+(d.to!==d.d?"～"+f(d.to):"")+
-      "\n開 "+fmt(d.o,2)+"\n高 "+fmt(d.h,2)+"\n低 "+fmt(d.l,2)+(d.ma?"\n20 週平均 "+fmt(d.ma,2):""))},ev.clientX,ev.clientY);
+      "\n開 "+fmt(d.o,2)+"\n高 "+fmt(d.h,2)+"\n低 "+fmt(d.l,2)+(d.ma?"\n20 週平均 "+fmt(d.ma,2):""))},ev.clientX,ev.clientY,ev.pointerType==="touch"?"":undefined);
   };
-  svg.onpointerleave=()=>{cross.setAttribute("visibility","hidden");tip.hidden=true};
+  svg.onpointermove=ev=>{if(ev.pointerType==="mouse")onKPtr(ev)};
+  svg.onpointerdown=ev=>{if(ev.pointerType==="touch"){ev.stopPropagation();onKPtr(ev)}};
+  svg.onpointerleave=ev=>{if(ev.pointerType==="mouse"){cross.setAttribute("visibility","hidden");hideTip()}};
 }
 
 /* ── 上方狀態、下方來源 ── */
