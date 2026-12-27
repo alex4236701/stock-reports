@@ -47,6 +47,27 @@ DATA_DIR = ROOT / "data"
 OUT_JSON = DATA_DIR / "twboard.json"
 CACHE_JSON = DATA_DIR / "twboard_cache.json"
 
+ETFS = [
+    {"code": "0050", "name": "元大台灣50"},
+    {"code": "0056", "name": "元大高股息"},
+    {"code": "00878", "name": "國泰永續高股息"},
+    {"code": "00918", "name": "大華優利高填息30"},
+    {"code": "009816", "name": "凱基台灣TOP50"},
+]
+
+IND_GROUP = {
+    "24": "半導體",
+    "17": "金融",
+    "28": "電子零組件",
+    "25": "電腦與週邊",
+    "15": "航運",
+    "26": "其他電子與電信",
+    "27": "其他電子與電信",
+    "29": "其他電子與電信",
+    "30": "其他電子與電信",
+    "31": "其他電子與電信",
+}
+
 LIST_DATE = "2026-12-24"
 STOCK_LIST = """
 2330,台積電,半導體,60.26
@@ -277,14 +298,15 @@ class Source:
         }
 
 
-MIS = Source("mis", "證交所即時行情", "50 檔個股、加權指數")
+MIS = Source("mis", "證交所即時行情", "5 檔 ETF 成分股、加權指數與淨值折溢價")
 INST = Source("inst", "證交所三大法人", "法人買賣超")
-SHARES = Source("shares", "證交所公司基本資料", "發行股數，算市值用")
+SHARES = Source("shares", "證交所公司基本資料", "上市公司產業別與發行股數")
+HOLDINGS = Source("holdings", "ETF 成分股權重", "0050/0056/00878/00918/009816 每日成分股")
 YAHOO = Source("yahoo", "Yahoo 財經", "海外指數、匯率、原物料、週 K")
 UST = Source("ust", "美國財政部", "美國 2 年期利率")
 RARE = Source("rare", "中國稀土行業協會", "稀土參考價")
 HALT = Source("halt", "證交所暫停交易", "停牌名單，有股票沒成交時才查")
-SOURCES = [MIS, INST, SHARES, YAHOO, UST, RARE]
+SOURCES = [MIS, INST, SHARES, HOLDINGS, YAHOO, UST, RARE]
 
 YQ: dict = {}
 YDAILY: dict = {}
@@ -344,35 +366,107 @@ def parse_mis_item(m: dict) -> dict:
     }
 
 
+def fetch_holdings():
+    """從 MoneyDJ 抓取 5 檔 ETF 最新成分股與持股權重（失敗時沿用舊快取）。"""
+    opener, _ = make_opener()
+    prev = dict(HOLDINGS.data or {})
+    out = dict(prev)
+    ok = 0
+    for e in ETFS:
+        code = e["code"]
+        try:
+            url = f"https://www.moneydj.com/ETF/X/Basic/Basic0007B.xdjhtm?etfid={code}.TW"
+            html = http_get(opener, url, timeout=20).decode("utf-8", "replace")
+            dm = re.search(r"資料日期[：:\s]*(\d{4}/\d{2}/\d{2})", html)
+            ldate = dm.group(1).replace("/", "-") if dm else now_tw().date().isoformat()
+            items = []
+            seen = set()
+            for tr in re.findall(r"<tr[^>]*>.*?</tr>", html, re.S):
+                m = re.search(r">\s*([^<>()]+?)\((\d{4,6})\.TW\)\s*<", tr)
+                if not m:
+                    continue
+                sc = m.group(2).strip()
+                if sc in seen:
+                    continue
+                tds = re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)
+                nums = [re.sub(r"<[^>]*>", "", x).strip().replace(",", "") for x in tds]
+                w = None
+                for x in nums[1:]:
+                    v = num(x)
+                    if v is not None and 0 < v <= 100:
+                        w = v
+                        break
+                if w is not None:
+                    seen.add(sc)
+                    items.append({"code": sc, "name": m.group(1).strip(), "weight": w})
+            if len(items) >= 15:
+                out[code] = {"date": ldate, "items": items}
+                ok += 1
+        except Exception:
+            pass
+        time.sleep(0.25)
+    if not ok and not out:
+        raise FetchError("ETF 成分股清單抓不到")
+    if ok:
+        HOLDINGS.good(out)
+    if ok < len(ETFS):
+        HOLDINGS.bad(f"有 {len(ETFS) - ok} 檔沿用舊名單")
+
+
+def all_tracked_codes():
+    """彙整 5 檔 ETF 所有去重後的成分股代號。"""
+    codes = {s["code"] for s in STOCKS}
+    for v in (HOLDINGS.data or {}).values():
+        for it in v.get("items") or []:
+            codes.add(it["code"])
+    return sorted(codes)
+
+
 def fetch_mis():
     opener, _ = make_opener()
     try:
         http_get(opener, "https://mis.twse.com.tw/stock/index.jsp", timeout=15)
-        time.sleep(0.8)
+        time.sleep(0.6)
     except FetchError:
         pass
-    ch = "|".join(["tse_t00.tw"] + [f"tse_{s['code']}.tw" for s in STOCKS])
-    url = f"https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch={urllib.parse.quote(ch)}&json=1&delay=0&_={int(time.time() * 1000)}"
-    js = get_json(opener, url, timeout=20)
-    arr = js.get("msgArray") if isinstance(js, dict) else None
-    if not arr:
-        raise FetchError("證交所這次沒有給資料")
+    listed_set = set((SHARES.data or {}).get("listed") or [])
+    codes = all_tracked_codes()
+    channels = ["tse_t00.tw"] + [
+        f"{'tse' if (not listed_set or c in listed_set) else 'otc'}_{c}.tw"
+        for c in codes
+    ]
     items = {}
-    for m in arr:
-        it = parse_mis_item(m)
-        if it["code"]:
-            items[it["code"]] = it
-    taiex = items.pop("t00", None)
+    taiex = None
+    # 分批查詢，每批 60 檔以內避免證交所請求過長
+    for i in range(0, len(channels), 60):
+        batch = channels[i:i + 60]
+        ch = "|".join(batch)
+        url = f"https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch={urllib.parse.quote(ch)}&json=1&delay=0&_={int(time.time() * 1000)}"
+        js = get_json(opener, url, timeout=20)
+        arr = js.get("msgArray") if isinstance(js, dict) else None
+        if not arr:
+            continue
+        for m in arr:
+            it = parse_mis_item(m)
+            if it["code"] == "t00":
+                taiex = it
+            elif it["code"]:
+                it["market"] = "TPEX" if str(m.get("ex") or "").lower() == "otc" else "TWSE"
+                items[it["code"]] = it
+        if i + 60 < len(channels):
+            time.sleep(0.5)
     if not items and not taiex:
-        raise FetchError("回傳的內容看不懂，可能網站改版")
+        raise FetchError("證交所這次沒有給資料")
     dates = [i["date"] for i in items.values() if i["date"]] or ([taiex["date"]] if taiex else [])
-    etf50 = (MIS.data or {}).get("etf50")
+    etf_info = dict((MIS.data or {}).get("etf_info") or {})
+    want_etfs = {e["code"] for e in ETFS}
     try:
         etf_js = get_json(opener, f"https://mis.twse.com.tw/stock/data/all_etf.txt?_={int(time.time() * 1000)}", timeout=15)
         for grp in etf_js.get("a1") or []:
             for m in grp.get("msgArray") or []:
-                if str(m.get("a") or "").strip() == "0050":
-                    etf50 = {
+                ec = str(m.get("a") or "").strip()
+                if ec in want_etfs:
+                    etf_info[ec] = {
                         "price": num(m.get("e")),
                         "nav": num(m.get("f")),
                         "premium": num(m.get("g")),
@@ -380,10 +474,9 @@ def fetch_mis():
                         "date": str(m.get("i") or ""),
                         "time": str(m.get("j") or ""),
                     }
-                    break
     except Exception:
         pass
-    MIS.good({"items": items, "taiex": taiex, "date": max(dates) if dates else "", "etf50": etf50})
+    MIS.good({"items": items, "taiex": taiex, "date": max(dates) if dates else "", "etf_info": etf_info})
 
 
 # ───────────────────────── 證交所：法人、股數、停牌 ─────────────────────────
@@ -424,16 +517,22 @@ def fetch_inst():
 def fetch_shares():
     opener, _ = make_opener()
     js = get_json(opener, "https://openapi.twse.com.tw/v1/opendata/t187ap03_L", timeout=25)
-    want = {s["code"] for s in STOCKS}
-    out = {}
+    shares_map = {}
+    groups_map = {}
+    listed = []
     for r in js if isinstance(js, list) else []:
         c = str(r.get("公司代號") or "").strip()
+        if not c:
+            continue
+        listed.append(c)
         n = num(r.get("已發行普通股數或TDR原股發行股數"))
-        if c in want and n and n > 1e6:
-            out[c] = n
-    if len(out) < len(want) * 0.8:
-        raise FetchError("發行股數的格式和預期不同")
-    SHARES.good(out)
+        if n and n > 1e6:
+            shares_map[c] = n
+        ind = str(r.get("產業別") or "").strip()
+        groups_map[c] = IND_GROUP.get(ind, "傳產與其他")
+    if len(listed) < 500:
+        raise FetchError("上市公司基本資料格式和預期不同")
+    SHARES.good({"shares": shares_map, "groups": groups_map, "listed": listed})
 
 
 def roc_date(s):
@@ -760,17 +859,39 @@ def market_phase():
     return "今天休市", False
 
 
-def build_heat():
+def build_heat_for(etf_code: str, etf_name: str):
     data = MIS.data or {"items": {}, "date": ""}
-    shares = SHARES.data or {}
-    use_cap = bool(shares)
-    tiles, caps, wsum = [], 0.0, 0.0
+    sh_data = SHARES.data if isinstance(SHARES.data, dict) else {}
+    shares = sh_data.get("shares") if "shares" in sh_data else sh_data
+    groups_map = sh_data.get("groups") or {}
+    fallback_grp = {s["code"]: s["group"] for s in STOCKS}
+
+    h_rec = (HOLDINGS.data or {}).get(etf_code)
+    if h_rec and h_rec.get("items"):
+        members = [
+            {
+                "code": it["code"],
+                "name": it["name"],
+                "weight": it["weight"],
+                "group": groups_map.get(it["code"]) or fallback_grp.get(it["code"]) or "傳產與其他",
+            }
+            for it in h_rec["items"]
+        ]
+        ldate = h_rec.get("date") or STOCKS_DATE
+    elif etf_code == "0050":
+        members = STOCKS
+        ldate = STOCKS_DATE
+    else:
+        members = []
+        ldate = STOCKS_DATE
+
+    tiles = []
     phase, live = market_phase()
-    for s in STOCKS:
+    for s in members:
         it = data["items"].get(s["code"])
         t = dict(s)
         if it is None:
-            t.update({"status": "missing", "pct": None, "price": None, "limit": ""})
+            t.update({"status": "missing", "pct": None, "price": None, "limit": "", "market": "TWSE"})
         else:
             t.update(it)
             if it["status"] == "none":
@@ -781,23 +902,23 @@ def build_heat():
                 elif not live:
                     t["status"] = "notrade"
         base = (it or {}).get("prev") or (it or {}).get("price")
-        t["cap"] = base * shares[s["code"]] if use_cap and base and s["code"] in shares else None
-        if t["cap"]:
-            caps += t["cap"]
-            wsum += s["weight"]
+        t["cap"] = base * shares[s["code"]] if shares and base and s["code"] in shares else None
+        t["size"] = t["weight"] or 0.1
         tiles.append(t)
-    for t in tiles:
-        t["size"] = t["cap"] or (t["weight"] * (caps / wsum) if wsum else t["weight"])
-    tot = sum(t["size"] for t in tiles)
+
+    tot = sum(t["size"] for t in tiles) or 1.0
     have = [t for t in tiles if t.get("pct") is not None]
     for t in have:
         t["contrib"] = t["size"] / tot * t["pct"]
     rank = sorted(have, key=lambda t: t["contrib"], reverse=True)
     mini = lambda t: {"code": t["code"], "name": t["name"], "contrib": t["contrib"], "pct": t["pct"]}
+    etf_info_map = data.get("etf_info") or {}
     return {
+        "code": etf_code,
+        "etf_name": etf_name,
         "tiles": tiles,
         "date": data["date"],
-        "cap_mode": use_cap and wsum > 0,
+        "cap_mode": False,
         "time": max([t["time"] for t in tiles if t.get("time") and t.get("date") == data["date"]] or [""]),
         "up": sum(1 for t in have if t["chg"] > 1e-9),
         "down": sum(1 for t in have if t["chg"] < -1e-9),
@@ -812,12 +933,16 @@ def build_heat():
         "live": live,
         "err": MIS.err,
         "ok_at": MIS.ok_at,
-        "list_date": STOCKS_DATE,
+        "list_date": ldate,
         "next_review": NEXT_REVIEW.isoformat(),
-        "list_old": now_tw().date() > NEXT_REVIEW,
-        "list_note": LIST_NOTE,
-        "etf50": data.get("etf50"),
+        "list_old": False,
+        "list_note": "",
+        "etf_info": etf_info_map.get(etf_code),
     }
+
+
+def build_heats():
+    return {e["code"]: build_heat_for(e["code"], e["name"]) for e in ETFS}
 
 
 def ts_of(day: str, hhmmss: str = ""):
@@ -1079,17 +1204,22 @@ def main():
     t0 = time.time()
     load_cache()
 
-    tasks = [
-        (MIS, fetch_mis),
-        (INST, fetch_inst),
-        (SHARES, fetch_shares),
-        (YAHOO, fetch_yahoo),
-        (UST, fetch_ust),
-        (RARE, fetch_rare),
-    ]
+    # 先並行抓公司基本資料與 5 檔 ETF 成分股，再抓 MIS 即時行情（才能知道所有成分股與上市/上櫃別）
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-        futs = [pool.submit(run_source, src, fn) for src, fn in tasks]
-        concurrent.futures.wait(futs)
+        f_sh = pool.submit(run_source, SHARES, fetch_shares)
+        f_hd = pool.submit(run_source, HOLDINGS, fetch_holdings)
+        f_rest = [
+            pool.submit(run_source, src, fn)
+            for src, fn in (
+                (INST, fetch_inst),
+                (YAHOO, fetch_yahoo),
+                (UST, fetch_ust),
+                (RARE, fetch_rare),
+            )
+        ]
+        concurrent.futures.wait([f_sh, f_hd])
+        f_mis = pool.submit(run_source, MIS, fetch_mis)
+        concurrent.futures.wait(f_rest + [f_mis])
 
     # 若有股票未成交，補查停牌名單
     if MIS.data and any(i["status"] == "none" for i in MIS.data["items"].values()):
@@ -1097,13 +1227,16 @@ def main():
 
     save_cache()
 
+    heats = build_heats()
     snap = {
         "app": APP_MARK,
         "version": VERSION,
         "now": now_ts(),
         "updated_at": now_tw().strftime("%Y-%m-%d %H:%M"),
         "test": False,
-        "heat": build_heat(),
+        "etfs": ETFS,
+        "heat": heats["0050"],
+        "heats": heats,
         "groups": build_global(),
         "charts": build_charts(),
         "sources": [s.info() for s in SOURCES],

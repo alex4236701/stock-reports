@@ -53,6 +53,11 @@ h2{font-size:14px;margin:0;font-weight:700}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .seg button{border:0;background:transparent;color:var(--ink2);font:inherit;font-size:12px;padding:3px 10px;cursor:pointer}
 .seg button[aria-pressed=true]{background:#334155;color:#fff}
+.etf-tabs{display:inline-flex;flex-wrap:wrap;gap:4px}
+.etf-tabs button{border:1px solid var(--line);background:rgba(11,15,23,0.45);color:var(--ink2);font:inherit;
+  font-size:12px;font-weight:700;padding:3px 9px;border-radius:7px;cursor:pointer;transition:border-color .15s,background .15s}
+.etf-tabs button:hover{border-color:var(--accent);color:var(--ink)}
+.etf-tabs button[aria-pressed=true]{background:rgba(56,189,248,0.16);border-color:var(--accent);color:var(--accent)}
 #map{position:relative;height:560px}
 .sector{position:absolute;font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;line-height:18px;height:18px}
 .sector b{color:var(--ink);font-weight:700}
@@ -148,11 +153,12 @@ footer .bad{color:var(--warn)}
   <section class="panel breadth" id="breadth" aria-label="漲跌家數"></section>
   <section class="panel heat">
     <div class="hh">
-      <h2>0050 成分股熱力圖</h2>
+      <h2 id="heatTitle">0050 成分股熱力圖</h2>
+      <span class="etf-tabs" id="etfTabs" role="group" aria-label="切換 ETF"></span>
       <span class="etf-pill" id="etf50" hidden tabindex="0"></span>
       <span class="muted" id="heatnote"></span>
       <span class="grow"></span>
-      <span class="seg" id="segSize"><button data-v="easy">好讀大小</button><button data-v="real">真實市值比例</button></span>
+      <span class="seg" id="segSize"><button data-v="easy">好讀大小</button><button data-v="real">真實權重比例</button></span>
       <span class="seg" id="segView"><button data-v="map">熱力圖</button><button data-v="list">清單</button></span>
     </div>
     <div id="map"></div>
@@ -169,7 +175,8 @@ footer .bad{color:var(--warn)}
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const store={get(k,d){try{return localStorage.getItem("twb_"+k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem("twb_"+k,v)}catch(e){}}};
-let D=null, sizeMode=store.get("size","easy"), view=store.get("view","map");
+let D=null, sizeMode=store.get("size","easy"), view=store.get("view","map"), curEtf=store.get("etf","0050");
+const curHeat=()=>D&&D.heats&&D.heats[curEtf]?D.heats[curEtf]:(D?D.heat:null);
 
 /* ── 數字與時間 ── */
 const fmt=(v,d)=>v==null?"":v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -243,10 +250,12 @@ function pctTexts(t){
 }
 const tiles={},heads={};
 function tileTip(code){return box=>{
-  const t=D.heat.tiles.find(x=>x.code===code);if(!t)return;
+  const H=curHeat();if(!H)return;
+  const t=H.tiles.find(x=>x.code===code);if(!t)return;
   box.append(el("b","",t.name+"　"+t.code));
   const L=[];
   if(t.price!=null)L.push((t.status==="est"?"約 ":"")+fmt(t.price,2)+" 元　"+sgn(t.chg,2)+"（"+sgn(t.pct,2,"%")+"）");
+  if(t.weight!=null)L.push((H.code||"0050")+" 持股權重："+fmt(t.weight,2)+"%");
   if(t.limit)L.push(t.limit==="up"?"漲到今天的上限（漲停）":"跌到今天的下限（跌停）");
   if(t.status==="est")L.push("快照當下沒有成交價，先用買賣掛單推估。");
   if(t.status==="none")L.push("開盤到快照當下還沒有成交。");
@@ -263,9 +272,9 @@ function tileTip(code){return box=>{
   box.append("\n"+L.join("\n"));
 }}
 function drawMap(){
-  const box=$("map"),W=box.clientWidth,H=box.clientHeight;if(!D||!W||!H||view!=="map")return;
+  const box=$("map"),W=box.clientWidth,H=box.clientHeight,heat=curHeat();if(!heat||!W||!H||view!=="map")return;
   const pow=sizeMode==="real"?1:.5,by={};
-  for(const t of D.heat.tiles)(by[t.group]=by[t.group]||[]).push(t);
+  for(const t of heat.tiles)(by[t.group]=by[t.group]||[]).push(t);
   const secs=Object.entries(by).map(([g,ts])=>({g,ts:ts.map(t=>({t,a:Math.pow(t.size,pow)}))}));
   for(const s of secs)s.a=s.ts.reduce((x,i)=>x+i.a,0);
   const seenT=new Set(),seenS=new Set();
@@ -285,8 +294,9 @@ function drawMap(){
       let e=tiles[t.code];
       if(!e){
         e=tiles[t.code]=el("a","tile");e.append(el("span","n"),el("span","p"));
-        link(e,"TWSE:"+t.code);bindTip(e,tileTip(t.code));box.append(e);
+        bindTip(e,tileTip(t.code));box.append(e);
       }
+      link(e,(t.market||"TWSE")+":"+t.code);
       seenT.add(t.code);
       Object.assign(e.style,{left:R.x+"px",top:R.y+"px",width:w+"px",height:h+"px"});
       e.className="tile"+(t.pct==null?" off":"")+(t.limit?" lim":"");
@@ -318,13 +328,14 @@ function drawMap(){
   for(const g in heads)if(!seenS.has(g)){heads[g].remove();delete heads[g]}
 }
 function drawList(){
-  if(view!=="list")return;
+  const heat=curHeat();if(view!=="list"||!heat)return;
   const tb=el("table"),hr=el("tr");
-  for(const h of["代號","名稱","股價","漲跌","漲跌幅","最高","最低","成交張數","時間"])hr.append(el("th","",h));
+  for(const h of["代號","名稱","權重","股價","漲跌","漲跌幅","最高","最低","成交張數","時間"])hr.append(el("th","",h));
   const th=el("thead");th.append(hr);const b=el("tbody");
-  for(const t of D.heat.tiles.slice().sort((a,b)=>(b.pct??-99)-(a.pct??-99))){
-    const r=el("tr"),a=el("a","",t.name);link(a,"TWSE:"+t.code);const nm=el("td");nm.append(a);
-    r.append(el("td","",t.code),nm,el("td","",t.price==null?"—":(t.status==="est"?"約 ":"")+fmt(t.price,2)),
+  for(const t of heat.tiles.slice().sort((a,b)=>(b.pct??-99)-(a.pct??-99))){
+    const r=el("tr"),a=el("a","",t.name);link(a,(t.market||"TWSE")+":"+t.code);const nm=el("td");nm.append(a);
+    r.append(el("td","",t.code),nm,el("td","",t.weight!=null?fmt(t.weight,2)+"%":"—"),
+      el("td","",t.price==null?"—":(t.status==="est"?"約 ":"")+fmt(t.price,2)),
       el("td",cls(t.chg),sgn(t.chg,2)),el("td",cls(t.pct),pctTexts(t)[0]),
       el("td","",fmt(t.high,2)),el("td","",fmt(t.low,2)),el("td","",fmt(t.vol,0)),el("td","",t.time||""));
     b.append(r);
@@ -334,8 +345,8 @@ function drawList(){
 
 /* ── 漲跌家數 ── */
 function drawBreadth(){
-  const h=D.heat,box=$("breadth");box.replaceChildren();
-  if(!h.date){box.append(el("span",h.err?"warnt":"muted",h.err?"漲跌家數抓不到":"漲跌家數讀取中…"));return}
+  const h=curHeat(),box=$("breadth");box.replaceChildren();
+  if(!h||!h.date){box.append(el("span",h&&h.err?"warnt":"muted",h&&h.err?"漲跌家數抓不到":"漲跌家數讀取中…"));return}
   const cnt=(n,name,c)=>{const e=el("span","count "+c);e.append(name,el("b","",n));return e};
   box.append(cnt(h.up,"上漲","up"),cnt(h.flat,"平盤","flat"),cnt(h.down,"下跌","down"));
   if(h.none)box.append(cnt(h.none,"沒有成交價","muted"));
@@ -347,12 +358,12 @@ function drawBreadth(){
   const mv=el("div","movers");
   const grp=(label,arr)=>{if(!arr.length)return;const s=el("span");s.append(el("em","",label));
     arr.forEach((t,i)=>{if(i)s.append("、");s.append(t.name+" ",el("b",cls(t.contrib),sgn(t.contrib,2)))});mv.append(s)};
-  if(h.total!=null){const s=el("span");s.append(el("em","","50 檔合計（依市值）"),el("b",cls(h.total),sgn(h.total,2,"%")));mv.append(s)}
+  if(h.total!=null){const s=el("span");s.append(el("em","",(h.code||"0050")+" 成分股合計（依權重）"),el("b",cls(h.total),sgn(h.total,2,"%")));mv.append(s)}
   grp("拉最多",h.pull);grp("拖最多",h.drag);
   if(mv.children.length){
     mv.tabIndex=0;
-    bindTip(mv,b=>{b.append(el("b","","誰在拉、誰在拖"));b.append("\n把 50 檔依市值合起來看，今天合計 "+sgn(h.total,2,"%")+
-      "。\n名字後面的數字是那一檔貢獻了其中幾個百分點，公司越大、漲跌越多，影響越大。\n這是看板自己用市值估算的，和 0050 的實際漲跌會有一點差。")});
+    bindTip(mv,b=>{b.append(el("b","","誰在拉、誰在拖"));b.append("\n把 "+(h.code||"0050")+" 全部 "+h.tiles.length+" 檔成分股依最新持股權重合起來看，今天合計 "+sgn(h.total,2,"%")+
+      "。\n名字後面的數字是那一檔貢獻了其中幾個百分點，持股權重越大、漲跌越多，影響越大。");});
     box.append(mv);
   }
 }
@@ -521,7 +532,8 @@ function drawK(svg,c){
 
 /* ── 上方狀態、下方來源 ── */
 function drawTop(){
-  const h=D.heat,p=$("phase");p.textContent=h.phase;p.classList.toggle("live",h.live);
+  const h=curHeat();if(!h)return;
+  const p=$("phase");p.textContent=h.phase;p.classList.toggle("live",h.live);
   $("when").textContent=h.date?"台股資料 "+ymd(h.date)+" "+(h.time||""):"";
   $("snapTime").textContent=D.updated_at?"雲端快照："+D.updated_at+"（台灣時間）":"";
   $("app").classList.toggle("stale",!!h.err&&!!h.date);
@@ -529,21 +541,30 @@ function drawTop(){
   if(h.err)W.push(h.date?"最近一次台股報價更新失敗，目前保留 "+(h.ok_at?full(h.ok_at):"")+" 抓到的資料（"+h.err+"）。":"台股報價抓不到："+h.err+"。");
   const y=D.sources.find(s=>s.key==="yahoo");
   if(y&&y.err&&!y.err.startsWith("有 "))W.push("Yahoo："+y.err+"。");
-  if(h.list_old)W.push("0050 名單是 "+h.list_date+" 的，"+h.next_review+" 有例行換股，名單可能已經過期。");
-  if(h.list_note)W.push(h.list_note+"。");
   $("warn").hidden=!W.length;$("warn").textContent=W.join("　");
-  $("heatnote").textContent="名單日期 "+h.list_date+"・雲端定時快照（盤中每 30 分鐘、收盤與美股盤後自動更新）";
-  const ep=$("etf50"),e5=h.etf50;
+  const code=h.code||"0050";
+  $("heatTitle").textContent=code+" 成分股熱力圖";
+  const tabs=$("etfTabs");tabs.replaceChildren();
+  const list=D.etfs||[{code:"0050",name:"元大台灣50"}];
+  for(const e of list){
+    const btn=el("button","",e.code);
+    btn.title=e.code+" "+e.name;
+    btn.setAttribute("aria-pressed",e.code===code?"true":"false");
+    btn.onclick=()=>{curEtf=e.code;store.set("etf",e.code);tip.hidden=true;drawTop();drawBreadth();drawMap();drawList()};
+    tabs.append(btn);
+  }
+  $("heatnote").textContent="持股日期 "+h.list_date+"・"+h.tiles.length+" 檔・雲端定時快照";
+  const ep=$("etf50"),e5=h.etf_info||h.etf50;
   if(e5&&(e5.nav!=null||e5.premium!=null)){
     ep.hidden=false;ep.replaceChildren();
-    if(e5.price!=null){ep.append("0050 市價 ",el("b","",fmt(e5.price,2)),"　")}
+    if(e5.price!=null){ep.append("市價 ",el("b","",fmt(e5.price,2)),"　")}
     if(e5.nav!=null){ep.append("預估淨值 ",el("b","",fmt(e5.nav,2)),"　")}
     if(e5.premium!=null){ep.append("折溢價 ",el("b",cls(e5.premium),sgn(e5.premium,2,"%")))}
     if(!ep.dataset.tipBound){
       ep.dataset.tipBound="1";
       bindTip(ep,b=>{
-        const x=D.heat.etf50;if(!x)return;
-        b.append(el("b","","0050（元大台灣50）淨值與折溢價"));
+        const H=curHeat(),x=H&&(H.etf_info||H.etf50);if(!x)return;
+        b.append(el("b","",(H.code||"0050")+"（"+(H.etf_name||"元大台灣50")+"）淨值與折溢價"));
         const L=[];
         if(x.price!=null)L.push("成交市價："+fmt(x.price,2)+" 元");
         if(x.nav!=null)L.push("即時預估淨值："+fmt(x.nav,2)+" 元");
@@ -554,8 +575,7 @@ function drawTop(){
       });
     }
   }else{ep.hidden=true}
-  $("legnote").textContent="紅漲綠跌（%）。"+(h.cap_mode?(sizeMode==="real"?"方塊大小照真實市值比例。":"方塊越大市值越大，差距有壓縮，小公司才看得清楚。")
-    :"還沒拿到發行股數，方塊大小先用 "+h.list_date+" 的 0050 權重。");
+  $("legnote").textContent="紅漲綠跌（%）。"+(sizeMode==="real"?"方塊大小照 "+code+" 真實持股權重比例。":"方塊越大持股權重越高，差距有壓縮，小權重股才看得清楚。");
   const f=$("foot");f.replaceChildren(el("span","","資料來源"));
   for(const s of D.sources){
     const t=s.err?(s.err.startsWith("有 ")?s.err:s.has?"更新失敗（保留舊值）":"抓不到"):s.ok_at?full(s.ok_at)+" 抓到":"尚無資料";
