@@ -130,11 +130,52 @@ def parse_tracking(text: str):
     title = lines[0].strip()
     meta = []
     items = []
+    groups = []
+    closed = []
+    cur_group = None
     cur = None
     headers = None
+    in_closed = False
+
+    def flush_cur():
+        nonlocal cur
+        if cur is not None:
+            items.append(cur)
+            if cur_group is not None:
+                cur_group["items"].append(cur)
+            cur = None
+
     for line in lines[1:]:
         s = line.strip()
         if not s:
+            continue
+        if s in ("已結束", "【已結束】"):
+            flush_cur()
+            in_closed = True
+            continue
+        if in_closed:
+            parts = [p.strip() for p in s.split("｜")]
+            if len(parts) >= 2:
+                m_c = re.match(r"^(\d+)[\.、]\s*(.+)$", parts[0])
+                closed.append({
+                    "num": m_c.group(1) if m_c else "",
+                    "title": m_c.group(2) if m_c else parts[0],
+                    "result": parts[1],
+                    "date": parts[2] if len(parts) >= 3 else "",
+                    "raw": s,
+                })
+            else:
+                closed.append({"num": "", "title": s, "result": "", "date": "", "raw": s})
+            continue
+        m_tier = re.match(r"^【(甲|乙|丙)】\s*(.*)$", s)
+        if m_tier:
+            flush_cur()
+            cur_group = {
+                "tier": m_tier.group(1),
+                "desc": m_tier.group(2).strip(),
+                "items": [],
+            }
+            groups.append(cur_group)
             continue
         if "｜" in s:
             cols = [c.strip() for c in s.split("｜")]
@@ -142,23 +183,23 @@ def parse_tracking(text: str):
                 headers = cols
                 continue
             if cols and re.match(r"^\d+$", cols[0]):
-                if cur:
-                    items.append(cur)
-                    cur = None
+                flush_cur()
                 item_fields = []
                 for idx_c in range(2, len(cols)):
                     label = headers[idx_c] if headers and idx_c < len(headers) else ""
                     item_fields.append((label, cols[idx_c]))
-                items.append({
+                item_obj = {
                     "num": cols[0],
                     "title": cols[1] if len(cols) > 1 else "",
                     "fields": item_fields,
-                })
+                }
+                items.append(item_obj)
+                if cur_group is not None:
+                    cur_group["items"].append(item_obj)
                 continue
         m = re.match(r"^(\d+)[\.、]\s*(.+)$", s)
         if m:
-            if cur:
-                items.append(cur)
+            flush_cur()
             cur = {"num": m.group(1), "title": m.group(2), "fields": []}
         elif cur is not None:
             if "：" in s:
@@ -168,9 +209,8 @@ def parse_tracking(text: str):
                 cur["fields"].append(("", s))
         else:
             meta.append(s)
-    if cur:
-        items.append(cur)
-    return {"title": title, "meta": meta, "items": items}
+    flush_cur()
+    return {"title": title, "meta": meta, "items": items, "groups": groups, "closed": closed}
 
 def parse_questions(text: str):
     lines = text.split("\n")
@@ -1020,7 +1060,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
         if files[k]:
             stages[k] = parse_stage(read_text(files[k]))
 
-    track_data = parse_tracking(read_text(files["track"])) if files["track"] else {"title": "追蹤清單", "meta": [], "items": []}
+    track_data = parse_tracking(read_text(files["track"])) if files["track"] else {"title": "追蹤清單", "meta": [], "items": [], "groups": [], "closed": []}
     qa_data = parse_questions(read_text(files["qa"])) if files["qa"] else {"title": "待查疑問", "meta": [], "groups": []}
     stress_data = parse_stress_test(read_text(files["stress"])) if files["stress"] else None
 
@@ -1116,8 +1156,8 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     """
 
     tags_map = ov.get("tracking_tags", {})
-    track_cards = ""
-    for it in track_data["items"]:
+
+    def render_track_card(it, tier_tone: str = "") -> str:
         tag_info = tags_map.get(str(it["num"]), {"label": "追蹤事件", "tone": "blue"})
         rows = ""
         upd_badge = ""
@@ -1128,8 +1168,9 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
                 rows += f"<div class='tr-row'><span class='tr-key'>{html.escape(fk)}</span><div class='tr-val'>{highlight_numbers(html.escape(fv))}</div></div>"
             else:
                 rows += f"<p>{highlight_numbers(html.escape(fv))}</p>"
-        track_cards += f"""
-        <article class="panel-card track-card">
+        tier_cls = f" tier-card-{tier_tone}" if tier_tone else ""
+        return f"""
+        <article class="panel-card track-card{tier_cls}">
           <div class="track-head">
             <div class="track-title-wrap">
               <span class="badge tone-{tag_info['tone']}">{html.escape(tag_info['label'])}</span>
@@ -1140,13 +1181,81 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
           <div class="tr-body">{rows}</div>
         </article>
         """
+
+    tier_style_map = {
+        "甲": ("red", "高影響"),
+        "乙": ("amber", "財務／倍數"),
+        "丙": ("blue", "先觀察"),
+    }
+    track_filter_bar = ""
+    track_body_html = ""
+    if track_data.get("groups"):
+        track_pills = [f'<button class="filter-pill active" onclick="filterTrack(\'ALL\', this)">全部 ({total_track})</button>']
+        for gi, g in enumerate(track_data["groups"]):
+            g_id = f"trkg-{gi}"
+            tier = g["tier"]
+            t_tone, t_short = tier_style_map.get(tier, ("blue", ""))
+            g_count = len(g["items"])
+            track_pills.append(
+                f'<button class="filter-pill pill-{t_tone}" onclick="filterTrack(\'{g_id}\', this)">【{html.escape(tier)}】{t_short} ({g_count})</button>'
+            )
+            cards_in_group = "".join(render_track_card(it, t_tone) for it in g["items"])
+            if not cards_in_group:
+                cards_in_group = '<div class="panel-card track-empty">目前無此級別事件。</div>'
+            track_body_html += f"""
+            <section class="track-tier-section" data-tgroup="{g_id}">
+              <div class="track-tier-head tier-{t_tone}">
+                <div class="track-tier-left">
+                  <span class="badge tone-{t_tone} track-tier-badge">【{html.escape(tier)}】</span>
+                  <span class="track-tier-desc">{html.escape(g['desc'])}</span>
+                </div>
+                <span class="count-chip">{g_count} 件</span>
+              </div>
+              {cards_in_group}
+            </section>
+            """
+        if track_data.get("closed"):
+            track_pills.append(
+                f'<button class="filter-pill" onclick="filterTrack(\'trkg-closed\', this)">已結束 ({len(track_data["closed"])})</button>'
+            )
+        track_filter_bar = f'<div class="filter-bar">{"".join(track_pills)}</div>'
+    else:
+        track_body_html = "".join(render_track_card(it) for it in track_data["items"])
+
+    closed_html = ""
+    if track_data.get("closed"):
+        closed_rows = ""
+        for c in track_data["closed"]:
+            prefix = f"{html.escape(c['num'])}. " if c["num"] else ""
+            res_part = f"<span class='track-closed-res'>{highlight_numbers(html.escape(c['result']))}</span>" if c["result"] else ""
+            date_part = f"<span class='upd-chip'>{html.escape(c['date'])}</span>" if c["date"] else ""
+            closed_rows += f"""
+            <li class="track-closed-row">
+              <div class="track-closed-main">
+                <strong>{prefix}{html.escape(c['title'])}</strong>
+                {res_part}
+              </div>
+              {date_part}
+            </li>
+            """
+        closed_html = f"""
+        <section class="track-tier-section" data-tgroup="trkg-closed">
+          <div class="panel-card track-closed-box">
+            <h2>已結束 <span class="count-chip">{len(track_data['closed'])} 件</span></h2>
+            <ul class="track-closed-list">{closed_rows}</ul>
+          </div>
+        </section>
+        """
+
     track_html = f"""
     <div class="single-col">
       <div class="stage-title-bar">
         <h1>{html.escape(track_data['title'])}（共 {total_track} 項）</h1>
         <div class="source-chip">來源：{html.escape(files['track'].name if files['track'] else '無')}</div>
       </div>
-      {track_cards if track_cards else '<div class="panel-card">目前尚無追蹤清單項目。</div>'}
+      {track_filter_bar}
+      {track_body_html if track_body_html else '<div class="panel-card">目前尚無追蹤清單項目。</div>'}
+      {closed_html}
     </div>
     """
 
@@ -1636,6 +1745,26 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   @media (max-width: 640px) {{ .fin-table {{ min-width: 520px; font-size: 0.84rem; }} }}
 
   .single-col {{ max-width: 920px; margin: 0 auto; }}
+  .track-tier-section {{ margin-bottom: 24px; }}
+  .track-tier-head {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; margin-bottom: 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); border-left-width: 4px; }}
+  .track-tier-head.tier-red {{ border-left-color: var(--red); background: linear-gradient(90deg, rgba(244,63,94,0.10), var(--card) 42%); }}
+  .track-tier-head.tier-amber {{ border-left-color: var(--amber); background: linear-gradient(90deg, rgba(245,158,11,0.10), var(--card) 42%); }}
+  .track-tier-head.tier-blue {{ border-left-color: var(--accent); background: linear-gradient(90deg, rgba(56,189,248,0.08), var(--card) 42%); }}
+  .track-tier-left {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1; min-width: 0; }}
+  .track-tier-badge {{ font-size: 0.85rem; padding: 3px 10px; letter-spacing: 0.02em; }}
+  .track-tier-desc {{ font-size: 0.92rem; font-weight: 600; color: var(--text-bright); line-height: 1.5; }}
+  .track-card.tier-card-red {{ border-left: 3px solid rgba(244,63,94,0.55); }}
+  .track-card.tier-card-amber {{ border-left: 3px solid rgba(245,158,11,0.50); }}
+  .track-card.tier-card-blue {{ border-left: 3px solid rgba(56,189,248,0.40); }}
+  .track-empty {{ font-size: 0.9rem; color: var(--text-muted); text-align: center; padding: 16px; }}
+  .track-closed-box {{ opacity: 0.85; border-style: dashed; }}
+  .track-closed-list {{ list-style: none; padding: 0; margin: 10px 0 0 0; }}
+  .track-closed-row {{ display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; padding: 9px 0; border-bottom: 1px dashed var(--border); font-size: 0.92rem; }}
+  .track-closed-row:last-child {{ border-bottom: none; }}
+  .track-closed-main {{ display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 200px; }}
+  .track-closed-res {{ color: var(--text-muted); font-size: 0.86rem; }}
+  .filter-pill.pill-red.active, .filter-pill.pill-red:hover {{ border-color: var(--red); color: var(--red); background: var(--red-bg); }}
+  .filter-pill.pill-amber.active, .filter-pill.pill-amber:hover {{ border-color: var(--amber); color: var(--amber); background: var(--amber-bg); }}
   .track-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }}
   .track-title-wrap {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
   .track-head h2 {{ margin: 0; font-size: 1.125rem; color: var(--text-bright); border: none; padding: 0; }}
@@ -2106,8 +2235,15 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     const pct = TOTAL_QA ? Math.round(done / TOTAL_QA * 100) : 0;
     document.getElementById('qaProgressFill').style.width = pct + '%';
   }}
+  function filterTrack(groupId, btn) {{
+    document.querySelectorAll('#panel-track .filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('#panel-track .track-tier-section').forEach(s => {{
+      s.style.display = (groupId === 'ALL' || s.dataset.tgroup === groupId) ? '' : 'none';
+    }});
+  }}
   function filterQA(groupId, btn) {{
-    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('#panel-qa .filter-pill').forEach(p => p.classList.remove('active'));
     btn.classList.add('active');
     document.querySelectorAll('.qa-group').forEach(g => {{
       g.style.display = (groupId === 'ALL' || g.dataset.group === groupId) ? '' : 'none';
