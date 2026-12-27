@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>好市多每週特價清單｜賣場售價</title>
+<meta name="description" content="好市多台灣優惠護照特價清單：賣場現場售價、依波段分組、每週自動更新。">
+<style>
+  :root{
+    --blue:#1b7fc1; --blue-dark:#0f5d8f; --red:#d92d20; --orange:#f79009;
+    --bg:#0b1526; --panel:#12233d; --card:#ffffff; --ink:#14213d; --muted:#5b6b82;
+    --chip:#1c3355; --chip-on:#2ea3e8; --line:#24466e;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:#eaf2fb;padding-right:34px}
+  a{color:inherit}
+  header{background:linear-gradient(135deg,var(--blue),var(--blue-dark));padding:18px 20px 14px}
+  header .kicker{font-size:13px;opacity:.9;letter-spacing:.04em}
+  header h1{margin:2px 0 4px;font-size:clamp(22px,4.5vw,34px);line-height:1.15}
+  header h1 .accent{color:#ffe08a}
+  header .meta{font-size:13px;opacity:.95;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+  header .meta a{background:rgba(255,255,255,.18);padding:3px 10px;border-radius:999px;text-decoration:none;font-weight:600}
+  .controls{position:sticky;top:0;z-index:30;background:rgba(11,21,38,.97);padding:10px 14px 8px;border-bottom:1px solid var(--line)}
+  .row1{display:flex;gap:8px;align-items:center}
+  .search{flex:1;display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:42px}
+  .search input{flex:1;background:none;border:0;outline:0;color:#fff;font-size:16px;min-width:0}
+  .search input::placeholder{color:#8fa8c4}
+  select{background:var(--panel);color:#fff;border:1px solid var(--line);border-radius:999px;min-height:42px;padding:0 10px;font-size:14px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--chip);color:#dbeafe;border-radius:999px;padding:7px 13px;font-size:13.5px;cursor:pointer;white-space:nowrap}
+  .chip.on{background:var(--chip-on);border-color:var(--chip-on);color:#fff;font-weight:700}
+  main{max-width:1400px;margin:0 auto;padding:6px 14px 60px}
+  section.wave{scroll-margin-top:150px}
+  .wave-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:22px 2px 10px}
+  .wave-head h2{margin:0;font-size:21px}
+  .wave-head .when{color:#9db8d6;font-size:13.5px}
+  .badge-weekday{background:var(--orange);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  @media(max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:820px){.grid{grid-template-columns:repeat(2,1fr)}}
+  .card{background:var(--card);color:var(--ink);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+  .visual{position:relative;min-height:118px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;color:#fff;text-align:center;padding:14px 10px;text-decoration:none}
+  .visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .visual .cat{font-size:13px;font-weight:700;letter-spacing:.12em;opacity:.95}
+  .visual .off{font-size:34px;font-weight:900;line-height:1.05}
+  .visual .off small{font-size:15px;font-weight:700}
+  .visual .save{font-size:13.5px;font-weight:700;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 10px}
+  .visual .tag{position:absolute;top:8px;left:8px;background:var(--orange);color:#fff;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;z-index:2}
+  .body{padding:11px 13px 13px;display:flex;flex-direction:column;gap:5px;flex:1}
+  .name{font-size:15.5px;font-weight:700;line-height:1.35;text-decoration:none}
+  .name:hover{text-decoration:underline}
+  .price-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:auto}
+  .price{color:var(--red);font-size:27px;font-weight:900;line-height:1}
+  .base{color:#8a97a8;text-decoration:line-through;font-size:15px}
+  .save-line{color:var(--red);font-weight:700;font-size:13.5px}
+  .note{color:#7a4b00;background:#fff4e0;border-radius:8px;padding:6px 9px;font-size:13px;line-height:1.45}
+  .sub{color:var(--muted);font-size:12.5px;line-height:1.5}
+  .empty,.error{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 20px;margin:26px auto;max-width:640px;line-height:1.7}
+  .error code{background:#0a1424;padding:2px 7px;border-radius:6px}
+  footer{color:#8fa8c4;font-size:12.5px;line-height:1.7;max-width:1400px;margin:0 auto;padding:0 16px 44px}
+  /* 右側卷軸 */
+  #rail{position:fixed;right:6px;top:70px;bottom:26px;width:22px;z-index:50}
+  #track{position:absolute;right:8px;top:0;bottom:0;width:6px;border-radius:999px;background:rgba(255,255,255,.18);cursor:pointer}
+  #thumb{position:absolute;right:3px;width:16px;min-height:44px;border-radius:999px;background:var(--chip-on);box-shadow:0 1px 6px rgba(0,0,0,.5);cursor:grab;touch-action:none}
+  #thumb:active{cursor:grabbing}
+  .tick{position:absolute;right:1px;width:20px;height:20px;margin-top:-10px;border:0;background:none;cursor:pointer;padding:0}
+  .tick::after{content:"";position:absolute;right:5px;top:7px;width:10px;height:6px;border-radius:3px;background:#ffd166}
+  .tick.active::after{background:var(--red)}
+  #railTip{position:fixed;right:36px;z-index:51;background:#fff;color:var(--ink);font-size:12.5px;font-weight:700;border-radius:8px;padding:4px 10px;box-shadow:0 2px 10px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .15s;white-space:nowrap}
+  #toTop{position:fixed;right:38px;bottom:18px;z-index:50;width:44px;height:44px;border-radius:50%;border:0;background:var(--chip-on);color:#fff;font-size:19px;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.45);display:none}
+  @media(max-width:640px){
+    body{padding-right:26px}
+    header{padding:12px 14px 10px}
+    header h1{font-size:21px}
+    .controls{padding:8px 10px 6px}
+    main{padding:2px 10px 54px}
+    section.wave{scroll-margin-top:138px}
+    .grid{grid-template-columns:1fr;gap:10px}
+    .card{flex-direction:row}
+    .visual{flex:0 0 104px;min-height:0;padding:10px 6px}
+    .visual .off{font-size:25px}
+    .visual .cat{font-size:11.5px}
+    .visual .save{font-size:11.5px;padding:1px 7px}
+    .body{padding:10px 12px}
+    .name{font-size:15px}
+    .price{font-size:24px}
+    #rail{right:2px;top:60px}
+    #toTop{right:32px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker" id="passportLine">好市多台灣優惠護照</div>
+  <h1 id="titleLine">好市多每週特價清單</h1>
+  <div class="meta">
+    <span id="updatedLine">載入中…</span>
+    <span>賣場現場售價 · 每週自動更新</span>
+    <a id="pdfLink" href="#" target="_blank" rel="noopener" hidden>護照 PDF</a>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="row1">
+    <label class="search"><input id="q" type="search" placeholder="搜尋商品名稱或編號" aria-label="搜尋商品名稱或編號"></label>
+    <select id="sort" aria-label="排序方式">
+      <option value="wave">波段順序</option>
+      <option value="pct">折扣 % 最高</option>
+      <option value="save">省最多</option>
+      <option value="price">賣場價低到高</option>
+    </select>
+  </div>
+  <div class="chips" id="waveChips" aria-label="波段篩選"></div>
+  <div class="chips" id="catChips" aria-label="分類篩選"></div>
+</div>
+
+<main id="main"><div class="empty">清單載入中…</div></main>
+
+<footer>
+  價格為好市多賣場現場售價（【賣場售價】），以官方優惠護照 DM 為準；線上購物價格可能不同，本清單不含線上限定商品。
+  商品實際品項、價格與庫存以賣場現場為準。點商品名稱可連到好市多官網商品頁。
+</footer>
+
+<div id="rail" aria-label="快速捲動卷軸">
+  <div id="track"></div>
+  <div id="thumb" role="slider" aria-label="捲動位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></div>
+</div>
+<div id="railTip"></div>
+<button id="toTop" aria-label="回到頂部">↑</button>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const state = { data:null, wave:"all", cat:"all", q:"", sort:"wave" };
+const CAT_COLORS = {
+  "食品飲料":"linear-gradient(135deg,#e8590c,#f08c00)",
+  "保健美容":"linear-gradient(135deg,#0ca678,#20c997)",
+  "3C家電":"linear-gradient(135deg,#1971c2,#4dabf7)",
+  "生活用品":"linear-gradient(135deg,#6741d9,#9775fa)",
+  "酒類":"linear-gradient(135deg,#862e9c,#cc5de8)",
+  "家居傢俱":"linear-gradient(135deg,#a61e4d,#f06595)",
+  "寵物用品":"linear-gradient(135deg,#2b8a3e,#69db7c)",
+  "汽車輪胎":"linear-gradient(135deg,#343a40,#868e96)",
+  "服飾鞋包":"linear-gradient(135deg,#c2255c,#faa2c1)"
+};
+const fmtDate = iso => {
+  if(!iso) return "";
+  const [y,m,d] = iso.split("-").map(Number);
+  return `${y}/${m}/${d}`;
+};
+const fmtShort = iso => {
+  if(!iso) return "";
+  const [,m,d] = iso.split("-").map(Number);
+  return `${m}/${d}`;
+};
+const money = n => "$" + Number(n).toLocaleString("zh-TW");
+const pct = it => (it.basePrice && it.discount) ? Math.round(it.discount / it.basePrice * 100) : null;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function load(){
+  try{
+    const res = await fetch("data.json", {cache:"no-store"});
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    state.data = await res.json();
+    renderHeader(); renderChips(); render();
+  }catch(err){
+    $("#main").innerHTML = `<div class="error"><strong>清單載入失敗。</strong><br>
+      如果你是在電腦上直接打開這個檔案（file://），瀏覽器會擋下讀取 data.json；
+      請改用網頁伺服器開啟，例如在此資料夾執行 <code>python3 -m http.server</code> 後開
+      <code>http://localhost:8000</code>。部署到 GitHub Pages 後則可直接瀏覽。<br>
+      <span style="color:#8fa8c4">錯誤：${esc(err.message)}</span></div>`;
+    $("#updatedLine").textContent = "載入失敗";
+  }
+}
+
+function renderHeader(){
+  const d = state.data;
+  const maxPct = Math.max(0, ...d.items.map(it => pct(it) || 0));
+  $("#passportLine").textContent = `優惠護照 ${fmtDate(d.passportStart)} – ${fmtDate(d.passportEnd)}`;
+  $("#titleLine").innerHTML = `${d.waves.length} 個波段 · ${d.totalItems} 樣賣場優惠 <span class="accent">最高省 ${maxPct}%</span>`;
+  const updated = new Date(d.updatedAt);
+  $("#updatedLine").textContent = "最後更新 " + updated.toLocaleString("zh-TW", {
+    timeZone:"Asia/Taipei", year:"numeric", month:"long", day:"numeric",
+    hour:"numeric", minute:"2-digit"
+  });
+  if(d.pdfUrl){ const a = $("#pdfLink"); a.href = d.pdfUrl; a.hidden = false; }
+}
+
+function chip(label, value, group){
+  const b = document.createElement("button");
+  b.className = "chip" + (state[group] === value ? " on" : "");
+  b.textContent = label;
+  b.onclick = () => {
+    state[group] = value;
+    renderChips(); render();
+    b.scrollIntoView({behavior:"smooth", inline:"center", block:"nearest"});
+  };
+  return b;
+}
+function renderChips(){
+  const d = state.data;
+  const wc = $("#waveChips"); wc.innerHTML = "";
+  wc.appendChild(chip(`全部波段 ${d.totalItems}`, "all", "wave"));
+  for(const w of d.waves)
+    wc.appendChild(chip(`${w.label} ${fmtShort(w.startDate)}–${fmtShort(w.endDate)} · ${w.itemCount}`, w.waveKey, "wave"));
+  const cats = {};
+  for(const it of d.items) cats[it.category] = (cats[it.category] || 0) + 1;
+  const cc = $("#catChips"); cc.innerHTML = "";
+  cc.appendChild(chip("全部分類", "all", "cat"));
+  for(const [cat, n] of Object.entries(cats).sort((a,b) => b[1]-a[1]))
+    cc.appendChild(chip(`${cat} ${n}`, cat, "cat"));
+}
+
+function filtered(){
+  const q = state.q.trim().toLowerCase();
+  return state.data.items.filter(it =>
+    (state.wave === "all" || it.waveKey === state.wave) &&
+    (state.cat === "all" || it.category === state.cat) &&
+    (!q || it.name.toLowerCase().includes(q) || String(it.code).includes(q))
+  );
+}
+function sorted(items){
+  const arr = [...items];
+  if(state.sort === "pct") arr.sort((a,b) => (pct(b)||-1) - (pct(a)||-1));
+  else if(state.sort === "save") arr.sort((a,b) => (b.discount||-1) - (a.discount||-1));
+  else if(state.sort === "price") arr.sort((a,b) =>
+    (a.salePrice ?? Infinity) - (b.salePrice ?? Infinity));
+  else arr.sort((a,b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+  return arr;
+}
+
+function card(it){
+  const p = pct(it);
+  const wave = state.data.waves.find(w => w.waveKey === it.waveKey);
+  const visualInner = it.imageUrl
+    ? `<img src="${esc(it.imageUrl)}" alt="${esc(it.name)}" loading="lazy">`
+    : `<div class="cat">${esc(it.category)}</div>
+       ${p !== null ? `<div class="off">省 ${p}<small>%</small></div>` : `<div class="off">特價</div>`}
+       ${it.discount ? `<div class="save">省 ${money(it.discount)}</div>` : ""}`;
+  const priceBlock = it.salePrice !== null && it.salePrice !== undefined
+    ? `<div class="price-row"><span class="price">${money(it.salePrice)}</span>
+       ${it.basePrice ? `<span class="base">${money(it.basePrice)}</span>` : ""}</div>
+       ${it.discount ? `<div class="save-line">省 ${money(it.discount)}${p !== null ? ` · ${p}%` : ""}</div>` : ""}`
+    : `<div class="note">${esc(it.priceNote || "售價以賣場標示為準")}</div>`;
+  return `<article class="card">
+    <a class="visual" href="${esc(it.productUrl)}" target="_blank" rel="noopener"
+       style="background:${CAT_COLORS[it.category] || "linear-gradient(135deg,#1971c2,#4dabf7)"}"
+       aria-label="${esc(it.name)} 官網商品頁">
+      ${it.weekdayOnly ? `<span class="tag">平日限定</span>` : ""}${visualInner}
+    </a>
+    <div class="body">
+      <a class="name" href="${esc(it.productUrl)}" target="_blank" rel="noopener">${esc(it.name)}</a>
+      ${priceBlock}
+      <div class="sub">${it.channel === "warehouse" ? "僅賣場" : "賣場／線上雙通路"} · ${esc(it.category)}<br>
+      ${wave ? `${esc(wave.label)} ${fmtShort(it.discountStart)}–${fmtShort(it.discountEnd)}` : ""} · ITEM ${esc(it.code)}</div>
+    </div>
+  </article>`;
+}
+
+function render(){
+  const items = sorted(filtered());
+  const main = $("#main");
+  if(!items.length){
+    main.innerHTML = `<div class="empty">找不到符合的商品，換個關鍵字或清除篩選試試。</div>`;
+    buildTicks(); updateRail(); return;
+  }
+  if(state.sort === "wave"){
+    let html = "";
+    for(const w of state.data.waves){
+      const group = items.filter(it => it.waveKey === w.waveKey);
+      if(!group.length) continue;
+      const weekday = group.some(it => it.weekdayOnly);
+      html += `<section class="wave" id="wave-${esc(w.waveKey)}" data-label="${esc(w.label)} ${fmtShort(w.startDate)}–${fmtShort(w.endDate)}">
+        <div class="wave-head"><h2>${esc(w.label)}</h2>
+        <span class="when">${fmtDate(w.startDate)} – ${fmtDate(w.endDate)} · ${group.length} 樣</span>
+        ${weekday ? `<span class="badge-weekday">僅週一至週五</span>` : ""}</div>
+        <div class="grid">${group.map(card).join("")}</div></section>`;
+    }
+    main.innerHTML = html;
+  }else{
+    const labels = {pct:"折扣 % 最高", save:"省最多", price:"賣場價低到高"};
+    main.innerHTML = `<section class="wave" data-label="${labels[state.sort]}">
+      <div class="wave-head"><h2>${labels[state.sort]}</h2>
+      <span class="when">共 ${items.length} 樣</span></div>
+      <div class="grid">${items.map(card).join("")}</div></section>`;
+  }
+  buildTicks(); updateRail();
+}
+
+/* ---------- 右側卷軸 ---------- */
+const rail = $("#rail"), track = $("#track"), thumb = $("#thumb"),
+      tip = $("#railTip"), toTop = $("#toTop");
+let tickEls = [];
+
+function docMax(){ return Math.max(1, document.documentElement.scrollHeight - innerHeight); }
+function buildTicks(){
+  tickEls.forEach(t => t.remove()); tickEls = [];
+  const sections = [...document.querySelectorAll("section.wave")];
+  if(sections.length < 2) return;
+  for(const sec of sections){
+    const t = document.createElement("button");
+    t.className = "tick"; t.dataset.target = sec.id;
+    t.setAttribute("aria-label", "跳到 " + sec.dataset.label);
+    t.onclick = () => {
+      sec.scrollIntoView({behavior:"smooth"});
+      showTip(sec.dataset.label, tickTop(t));
+    };
+    rail.appendChild(t); tickEls.push(t);
+  }
+  positionTicks();
+}
+function tickTop(t){ return t.getBoundingClientRect().top; }
+function positionTicks(){
+  const max = docMax(), h = rail.clientHeight;
+  for(const t of tickEls){
+    const sec = document.getElementById(t.dataset.target);
+    if(!sec) continue;
+    const y = sec.getBoundingClientRect().top + scrollY;
+    t.style.top = Math.min(h - 4, Math.max(4, y / (max + innerHeight) * h)) + "px";
+  }
+}
+function showTip(text, clientY){
+  tip.textContent = text;
+  tip.style.top = Math.max(8, Math.min(innerHeight - 40, clientY - 12)) + "px";
+  tip.style.opacity = "1";
+  clearTimeout(showTip._t);
+  showTip._t = setTimeout(() => tip.style.opacity = "0", 1400);
+}
+function updateRail(){
+  const max = docMax(), ratio = Math.min(1, scrollY / max);
+  const h = rail.clientHeight;
+  const thumbH = Math.max(44, h * innerHeight / document.documentElement.scrollHeight);
+  thumb.style.height = thumbH + "px";
+  thumb.style.top = (ratio * (h - thumbH)) + "px";
+  thumb.setAttribute("aria-valuenow", Math.round(ratio * 100));
+  toTop.style.display = scrollY > 600 ? "block" : "none";
+  let current = null;
+  for(const t of tickEls){
+    const sec = document.getElementById(t.dataset.target);
+    if(sec && sec.getBoundingClientRect().top <= 170) current = t;
+  }
+  tickEls.forEach(t => t.classList.toggle("active", t === current));
+}
+function seek(clientY){
+  const rect = rail.getBoundingClientRect();
+  const ratio = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
+  scrollTo({top: ratio * docMax(), behavior:"instant"});
+  const sections = [...document.querySelectorAll("section.wave")];
+  let label = Math.round(ratio * 100) + "%";
+  for(const sec of sections)
+    if(sec.getBoundingClientRect().top <= 170) label = sec.dataset.label + " · " + Math.round(ratio * 100) + "%";
+  showTip(label, clientY);
+}
+let dragging = false;
+thumb.addEventListener("pointerdown", e => { dragging = true; thumb.setPointerCapture(e.pointerId); seek(e.clientY); });
+thumb.addEventListener("pointermove", e => { if(dragging) seek(e.clientY); });
+thumb.addEventListener("pointerup", () => dragging = false);
+track.addEventListener("pointerdown", e => seek(e.clientY));
+thumb.addEventListener("keydown", e => {
+  if(e.key === "ArrowDown"){ scrollBy({top: innerHeight * .8}); e.preventDefault(); }
+  if(e.key === "ArrowUp"){ scrollBy({top: -innerHeight * .8}); e.preventDefault(); }
+  if(e.key === "End"){ scrollTo({top: docMax()}); e.preventDefault(); }
+  if(e.key === "Home"){ scrollTo({top: 0}); e.preventDefault(); }
+});
+toTop.onclick = () => scrollTo({top:0, behavior:"smooth"});
+addEventListener("scroll", updateRail, {passive:true});
+addEventListener("resize", () => { positionTicks(); updateRail(); });
+
+$("#q").addEventListener("input", e => { state.q = e.target.value; render(); });
+$("#sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+
+load();
+</script>
+</body>
+</html>
