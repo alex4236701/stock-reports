@@ -867,7 +867,7 @@ def build_global():
         if cny.get("price"):
             fx_cny = cny["price"]
             u_mid, u_lo, u_hi = q["mid"] / fx_cny, q["lo"] / fx_cny, q["hi"] / fx_cny
-            sub_txt = f"≈${u_mid:,.1f}/kg"
+            sub_txt = f"≈{u_mid:,.1f}美元/kg"
             tip_s += f"\n換算約 {u_mid:,.1f} 美元/公斤（區間 {u_lo:,.1f}～{u_hi:,.1f}，依匯率 1 美元＝{fx_cny:.3f} 人民幣）。"
             if code in ("R007", "R040"):
                 tip_s += "\n對照參考：美國國防部給 MP Materials 的鐠釹保底價為 110 美元/公斤。"
