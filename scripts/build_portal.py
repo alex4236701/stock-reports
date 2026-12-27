@@ -2467,7 +2467,7 @@ def render_portal_index(registry: list[dict]):
                   <span style="color:#f43f5e">賣出 {fmt_price(sr['sell_low'], r['ticker'], compact=True)}+</span>
                 </div>
                 """
-                stress_chip = f'<div class="stress-tag"><div>🛡️ 反方壓測行動區間{entry_txt}</div>{st_mini_bar}</div>'
+                stress_chip = f'<div class="stress-tag"><div>🛡️ 反方壓測行動區間</div>{st_mini_bar}</div>'
             else:
                 # No stress ruler (e.g. "直接略過" with no general entry zone):
                 # Read action_zones from overview JSON to show clear panic / skipped-entry / sell summary.
