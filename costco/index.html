@@ -31,6 +31,7 @@
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--chip);color:#dbeafe;border-radius:999px;padding:7px 13px;font-size:13.5px;cursor:pointer;white-space:nowrap}
   .chip.on{background:var(--chip-on);border-color:var(--chip-on);color:#fff;font-weight:700}
+  .chip.fav-chip.on{background:var(--red);border-color:var(--red)}
   main{max-width:1400px;margin:0 auto;padding:6px 14px 60px}
   section.wave{scroll-margin-top:150px}
   .wave-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:22px 2px 10px}
@@ -52,6 +53,11 @@
   .visual .tag{position:absolute;top:8px;left:8px;background:var(--orange);color:#fff;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;z-index:2}
   /* DM 圖磚本身已有完整價格資訊，有圖時不疊加徽章以免蓋住圖磚文字；圖片載入失敗退回色塊（移除 has-img）時徽章自動恢復 */
   .visual.has-img .tag,.visual.has-img .off-badge{display:none}
+  .visual-link{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;color:#fff;text-align:center;text-decoration:none;padding:14px 10px}
+  .visual.has-img .visual-link{padding:0}
+  .fav{position:absolute;top:8px;right:8px;z-index:3;width:38px;height:38px;border:0;border-radius:50%;background:rgba(11,21,38,.55);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent}
+  .fav:active{transform:scale(.92)}
+  .fav.on{color:#ff3b30;background:rgba(255,255,255,.92);box-shadow:0 1px 6px rgba(0,0,0,.35)}
   .body{padding:11px 13px 13px;display:flex;flex-direction:column;gap:5px;flex:1}
   .name{font-size:15.5px;font-weight:700;line-height:1.35;text-decoration:none}
   .name:hover{text-decoration:underline}
@@ -79,6 +85,10 @@
     header{padding:12px 14px 10px}
     header h1{font-size:21px}
     .controls{padding:8px 10px 6px}
+    .row1{flex-wrap:wrap}
+    .search{flex:1 1 180px}
+    select{max-width:118px}
+    .fav-chip{order:3}
     main{padding:2px 10px 54px}
     section.wave{scroll-margin-top:138px}
     .grid{grid-template-columns:1fr;gap:10px}
@@ -117,6 +127,7 @@
       <option value="save">省最多</option>
       <option value="price">賣場價低到高</option>
     </select>
+    <button class="chip fav-chip" id="favChip" aria-pressed="false">♥ 只看想買 (0)</button>
   </div>
   <div class="chips" id="waveChips" aria-label="波段篩選"></div>
   <div class="chips" id="catChips" aria-label="分類篩選"></div>
@@ -139,7 +150,16 @@
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
-const state = { data:null, wave:"all", cat:"all", q:"", sort:"wave" };
+const state = { data:null, wave:"all", cat:"all", q:"", sort:"wave", favOnly:false };
+const FAV_KEY = "costco-favorites";
+const favorites = new Set((() => { try{ return JSON.parse(localStorage.getItem(FAV_KEY)) || []; }catch(e){ return []; } })().map(String));
+function saveFavorites(){ try{ localStorage.setItem(FAV_KEY, JSON.stringify([...favorites])); }catch(e){} }
+function updateFavChip(){
+  const b = $("#favChip");
+  b.textContent = `♥ 只看想買 (${favorites.size})`;
+  b.classList.toggle("on", state.favOnly);
+  b.setAttribute("aria-pressed", state.favOnly ? "true" : "false");
+}
 const CAT_COLORS = {
   "食品飲料":"linear-gradient(135deg,#e8590c,#f08c00)",
   "保健美容":"linear-gradient(135deg,#0ca678,#20c997)",
@@ -224,6 +244,7 @@ function filtered(){
   return state.data.items.filter(it =>
     (state.wave === "all" || it.waveKey === state.wave) &&
     (state.cat === "all" || it.category === state.cat) &&
+    (!state.favOnly || favorites.has(String(it.code))) &&
     (!q || it.name.toLowerCase().includes(q) || String(it.code).includes(q))
   );
 }
@@ -252,12 +273,17 @@ function card(it){
        ${it.basePrice ? `<span class="base">${money(it.basePrice)}</span>` : ""}</div>
        ${it.discount ? `<div class="save-line">省 ${money(it.discount)}${p !== null ? ` · ${p}%` : ""}</div>` : ""}`
     : `<div class="note">${esc(it.priceNote || "售價以賣場標示為準")}</div>`;
+  const isFav = favorites.has(String(it.code));
   return `<article class="card">
-    <a class="visual${it.imageUrl ? " has-img" : ""}" href="${esc(it.productUrl)}" target="_blank" rel="noopener"
-       style="background:${CAT_COLORS[it.category] || "linear-gradient(135deg,#1971c2,#4dabf7)"}"
-       aria-label="${esc(it.name)} 官網商品頁">
-      ${it.weekdayOnly ? `<span class="tag">平日限定</span>` : ""}${visualInner}
-    </a>
+    <div class="visual${it.imageUrl ? " has-img" : ""}"
+       style="background:${CAT_COLORS[it.category] || "linear-gradient(135deg,#1971c2,#4dabf7)"}">
+      <a class="visual-link" href="${esc(it.productUrl)}" target="_blank" rel="noopener"
+         aria-label="${esc(it.name)} 官網商品頁">
+        ${it.weekdayOnly ? `<span class="tag">平日限定</span>` : ""}${visualInner}
+      </a>
+      <button class="fav${isFav ? " on" : ""}" data-code="${esc(it.code)}"
+        aria-label="${isFav ? "取消想買" : "加入想買"}" aria-pressed="${isFav}">${isFav ? "♥" : "♡"}</button>
+    </div>
     <div class="body">
       <a class="name" href="${esc(it.productUrl)}" target="_blank" rel="noopener">${esc(it.name)}</a>
       ${priceBlock}
@@ -271,7 +297,9 @@ function render(){
   const items = sorted(filtered());
   const main = $("#main");
   if(!items.length){
-    main.innerHTML = `<div class="empty">找不到符合的商品，換個關鍵字或清除篩選試試。</div>`;
+    main.innerHTML = state.favOnly && favorites.size === 0
+      ? `<div class="empty">還沒有想買的商品，點卡片右上角愛心加入 ♥</div>`
+      : `<div class="empty">找不到符合的商品，換個關鍵字或清除篩選試試。</div>`;
     buildTicks(); updateRail(); return;
   }
   if(state.sort === "wave"){
@@ -379,6 +407,24 @@ addEventListener("resize", () => { positionTicks(); updateRail(); });
 $("#q").addEventListener("input", e => { state.q = e.target.value; render(); });
 $("#sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
 
+$("#main").addEventListener("click", e => {
+  const btn = e.target.closest(".fav");
+  if(!btn) return;
+  e.preventDefault(); e.stopPropagation();
+  const code = String(btn.dataset.code);
+  if(favorites.has(code)) favorites.delete(code); else favorites.add(code);
+  saveFavorites(); updateFavChip();
+  if(state.favOnly) render();
+  else{
+    const on = favorites.has(code);
+    btn.classList.toggle("on", on);
+    btn.textContent = on ? "♥" : "♡";
+    btn.setAttribute("aria-label", on ? "取消想買" : "加入想買");
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+});
+$("#favChip").addEventListener("click", () => { state.favOnly = !state.favOnly; updateFavChip(); render(); });
+updateFavChip();
 load();
 </script>
 </body>
