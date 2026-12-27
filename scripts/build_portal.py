@@ -4608,10 +4608,19 @@ def render_portal_index(registry: list[dict]):
     print(f"Rendered portal index: {REPO_ROOT / 'index.html'}")
 
 def main():
-    target_tickers = [t.upper() for t in sys.argv[1:]] if len(sys.argv) > 1 else []
+    raw_args = sys.argv[1:]
+    patrol_only = "--patrol-only" in raw_args
+    target_tickers = [t.upper() for t in raw_args if not t.startswith("--")]
     existing_reg = []
     if REGISTRY_PATH.exists():
         existing_reg = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+
+    if patrol_only:
+        from build_weekly_patrol import render_weekly_patrol
+        render_weekly_patrol()
+        render_portal_index(existing_reg)
+        return
+
     reg_map = {r["ticker"]: r for r in existing_reg}
 
     # Discover all tickers with overview JSONs so switcher is always complete
