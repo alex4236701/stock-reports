@@ -33,6 +33,10 @@
   .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--chip);color:#dbeafe;border-radius:999px;padding:7px 13px;font-size:13.5px;cursor:pointer;white-space:nowrap}
   .chip.on{background:var(--chip-on);border-color:var(--chip-on);color:#fff;font-weight:700}
   .chip.fav-chip.on{background:var(--red);border-color:var(--red)}
+  .chip.share-chip{border-color:#3d6ea5;background:#17365c;color:#dbeafe;font-weight:700;height:42px;max-height:42px;line-height:1;padding-top:0;padding-bottom:0;align-self:center}
+  .chip.share-chip.empty{opacity:.45}
+  #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);z-index:90;background:#fff;color:var(--ink);font-size:14.5px;font-weight:700;border-radius:999px;padding:11px 18px;box-shadow:0 6px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 48px);text-align:center}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
   main{max-width:1400px;margin:0 auto;padding:6px 14px 60px}
   section.wave{scroll-margin-top:150px}
   .wave-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:22px 2px 10px}
@@ -101,6 +105,7 @@
     .search{flex:1 1 180px}
     select{max-width:118px}
     .fav-chip{order:3}
+    .share-chip{order:4}
     main{padding:2px 10px 54px}
     section.wave{scroll-margin-top:138px}
     .grid{grid-template-columns:1fr;gap:10px}
@@ -141,6 +146,7 @@
       <option value="price">賣場價低到高</option>
     </select>
     <button class="chip fav-chip" id="favChip" aria-pressed="false">♥ 只看想買 (0)</button>
+    <button class="chip share-chip empty" id="shareChip">分享清單</button>
   </div>
   <div class="chips" id="waveChips" aria-label="波段篩選"></div>
   <div class="chips" id="catChips" aria-label="分類篩選"></div>
@@ -159,6 +165,7 @@
 </div>
 <div id="railTip"></div>
 <div id="cmpMenu" role="menu" aria-label="比價平台"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <button id="toTop" aria-label="回到頂部">↑</button>
 
 <script>
@@ -173,6 +180,50 @@ function updateFavChip(){
   b.textContent = `♥ 只看想買 (${favorites.size})`;
   b.classList.toggle("on", state.favOnly);
   b.setAttribute("aria-pressed", state.favOnly ? "true" : "false");
+  $("#shareChip").classList.toggle("empty", favorites.size === 0);
+}
+let toastTimer = null;
+function showToast(text){
+  const t = $("#toast");
+  t.textContent = text;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+async function shareFavorites(){
+  if(favorites.size === 0){ showToast("先點愛心收藏商品，再分享清單"); return; }
+  const url = "https://alex4236701.github.io/stock-reports/costco/?fav=" +
+    [...favorites].map(encodeURIComponent).join(",");
+  if(navigator.share){
+    try{
+      await navigator.share({title:"好市多賣場會員優惠｜我的想買清單", text:"我的好市多想買清單，點開自動匯入：", url});
+      return;
+    }catch(err){
+      if(err && err.name === "AbortError") return;
+    }
+  }
+  try{
+    await navigator.clipboard.writeText(url);
+    showToast("連結已複製，傳到手機點開即可匯入");
+  }catch(err){
+    prompt("複製這個連結，傳到手機點開即可匯入想買清單：", url);
+  }
+}
+function importFavoritesFromUrl(){
+  const params = new URLSearchParams(location.search);
+  if(!params.has("fav")) return;
+  const valid = new Set(state.data.items.map(it => String(it.code)));
+  const codes = [...new Set((params.get("fav") || "").split(",").map(s => s.trim()).filter(Boolean))]
+    .filter(code => valid.has(code));
+  params.delete("fav");
+  const qs = params.toString();
+  history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+  if(!codes.length) return;
+  codes.forEach(code => favorites.add(code));
+  saveFavorites();
+  state.favOnly = true;
+  updateFavChip();
+  showToast(`已匯入 ${codes.length} 樣想買商品`);
 }
 const CAT_COLORS = {
   "食品飲料":"linear-gradient(135deg,#e8590c,#f08c00)",
@@ -204,6 +255,7 @@ async function load(){
     const res = await fetch("data.json", {cache:"no-store"});
     if(!res.ok) throw new Error("HTTP " + res.status);
     state.data = await res.json();
+    importFavoritesFromUrl();
     renderHeader(); renderChips(); render();
   }catch(err){
     $("#main").innerHTML = `<div class="error"><strong>清單載入失敗。</strong><br>
@@ -510,6 +562,7 @@ $("#main").addEventListener("click", e => {
   }
 });
 $("#favChip").addEventListener("click", () => { state.favOnly = !state.favOnly; updateFavChip(); render(); });
+$("#shareChip").addEventListener("click", shareFavorites);
 updateFavChip();
 load();
 </script>
