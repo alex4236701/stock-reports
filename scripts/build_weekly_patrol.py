@@ -144,9 +144,13 @@ def parse_merged_summary(summary_path: Path) -> dict:
     section = None
     items = []
     high_priority = []
+    themes = []
 
     for raw in lines:
         line = raw.strip()
+        if line.startswith("【本週跨股共同事件】"):
+            section = "themes"
+            continue
         if line.startswith("【建議重算】"):
             section = "recalc"
             continue
@@ -183,6 +187,16 @@ def parse_merged_summary(summary_path: Path) -> dict:
                 "ztone": ztone,
                 "hasPage": t in existing_pages,
             })
+        elif section == "themes" and len(parts) >= 2:
+            title = parts[0]
+            raw_tickers = re.sub(r"^影響\s*\d+\s*檔[：:]?\s*", "", parts[1])
+            t_list = [x.strip().upper() for x in re.split(r"[、,，\s]+", raw_tickers) if x.strip()]
+            summary = "｜".join(parts[2:]) if len(parts) >= 3 else ""
+            themes.append({
+                "title": title,
+                "tickers": t_list,
+                "summary": summary,
+            })
         elif section == "hp" and len(parts) >= 2:
             t, raw_note = parts[0].upper(), "｜".join(parts[1:])
             clean_note, is_close = clean_event_text(raw_note)
@@ -218,6 +232,7 @@ def parse_merged_summary(summary_path: Path) -> dict:
         "date": report_date,
         "items": items,
         "hp": high_priority,
+        "themes": themes,
         "counts": {
             "total": len(items),
             "recalc": sum(1 for x in items if x["cat"] == "recalc"),
@@ -245,6 +260,7 @@ def load_combined_weeks(limit: int = MAX_WEEKS) -> list[dict]:
                 "date": parsed["date"],
                 "items_by_ticker": {},
                 "hp_by_ticker": {},
+                "themes": [],
             }
         b = buckets[wk]
         if parsed["date"] > b["date"]:
@@ -253,6 +269,9 @@ def load_combined_weeks(limit: int = MAX_WEEKS) -> list[dict]:
             b["items_by_ticker"][it["ticker"]] = it
         for hp in parsed["hp"]:
             b["hp_by_ticker"][hp["ticker"]] = hp
+        for th in parsed.get("themes", []):
+            if th not in b["themes"]:
+                b["themes"].append(th)
 
     weeks = []
     for b in buckets.values():
@@ -265,6 +284,7 @@ def load_combined_weeks(limit: int = MAX_WEEKS) -> list[dict]:
             "date": b["date"],
             "items": items,
             "hp": hp_list,
+            "themes": b["themes"],
             "counts": {
                 "total": len(items),
                 "recalc": sum(1 for x in items if x["cat"] == "recalc"),
@@ -436,6 +456,39 @@ def render_weekly_patrol() -> Path | None:
   .zbadge.tone-muted { background: var(--card-2); color: var(--text-muted); }
   .note { font-size: 0.9rem; color: var(--text); }
   .count-hint { font-size: 0.8rem; color: var(--text-muted); }
+  .themes-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent); border-radius: 12px;
+    padding: 13px 16px; margin-bottom: 16px;
+  }
+  .themes-head {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 10px;
+  }
+  .themes-title { font-size: 0.9rem; font-weight: 800; color: var(--text-bright); }
+  .themes-grid { display: flex; flex-direction: column; gap: 9px; }
+  .theme-card {
+    background: var(--card-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 13px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .theme-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56,189,248,0.28); }
+  .theme-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .theme-name { font-size: 0.92rem; font-weight: 700; color: var(--text-bright); }
+  .theme-filter-btn {
+    border: 1px solid var(--border); background: var(--card); color: var(--accent);
+    border-radius: 999px; padding: 3px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+  }
+  .theme-filter-btn.active { background: var(--accent-bg); border-color: var(--accent); }
+  .theme-summary { font-size: 0.84rem; color: var(--text-muted); }
+  .theme-tickers { display: flex; flex-wrap: wrap; gap: 5px; }
+  .theme-tk {
+    font-size: 0.76rem; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    text-decoration: none;
+  }
+  a.theme-tk { color: var(--accent); }
+  a.theme-tk:hover { border-color: var(--accent); }
   @media (max-width: 740px) {
     .wrap { padding: 14px 12px 48px; }
     .topbar { padding: 12px 14px; }
@@ -468,6 +521,8 @@ def render_weekly_patrol() -> Path | None:
     <div class="kpi" onclick="setTab('all')"><div class="label">巡檢總檔數</div><div class="val mono" id="kpiTotal">0</div></div>
   </div>
 
+  <div class="themes-box" id="themesBox" style="display:none"></div>
+
   <div class="controls">
     <div class="tabs" id="tabs">
       <button class="tab tab-recalc active" data-filter="recalc" id="tabRecalc">🔴 建議重算 (0)</button>
@@ -498,6 +553,7 @@ const WEEKS = __WEEKS__;
 let weekIdx = 0;
 let currentTab = 'recalc';
 let currentZone = 'all';
+let activeThemeIdx = -1;
 
 const badgeLabel = {
   recalc: '🔴 建議重算',
@@ -530,9 +586,62 @@ function initWeekSelector() {
   }).join('');
   sel.addEventListener('change', function() {
     weekIdx = parseInt(sel.value, 10) || 0;
+    activeThemeIdx = -1;
     syncWeekHeader();
+    renderThemes();
     render();
   });
+}
+
+function toggleThemeFilter(idx) {
+  if (activeThemeIdx === idx) {
+    activeThemeIdx = -1;
+  } else {
+    activeThemeIdx = idx;
+    if (currentTab !== 'all') {
+      currentTab = 'all';
+      document.querySelectorAll('.tab').forEach(function(b) {
+        b.classList.toggle('active', b.dataset.filter === 'all');
+      });
+    }
+  }
+  renderThemes();
+  render();
+}
+
+function renderThemes() {
+  const w = WEEKS[weekIdx];
+  const box = document.getElementById('themesBox');
+  const themes = w.themes || [];
+  if (!themes.length) {
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }
+  const pageMap = {};
+  (w.items || []).forEach(function(it) { pageMap[it.ticker] = !!it.hasPage; });
+  box.style.display = '';
+  box.innerHTML = '<div class="themes-head">'
+    + '<div class="themes-title">📌 本週跨股共同大事（' + themes.length + ' 項）</div>'
+    + (activeThemeIdx >= 0 ? '<button class="theme-filter-btn active" onclick="toggleThemeFilter(' + activeThemeIdx + ')">✕ 清除主題篩選</button>' : '')
+    + '</div>'
+    + '<div class="themes-grid">' + themes.map(function(th, i) {
+      const isAct = activeThemeIdx === i;
+      const pills = (th.tickers || []).map(function(tk) {
+        return pageMap[tk]
+          ? '<a class="theme-tk mono" href="stocks/' + encodeURIComponent(tk) + '.html">' + esc(tk) + '</a>'
+          : '<span class="theme-tk mono">' + esc(tk) + '</span>';
+      }).join('');
+      return '<div class="theme-card' + (isAct ? ' active' : '') + '">'
+        + '<div class="theme-top">'
+        + '<div class="theme-name">' + esc(th.title) + '</div>'
+        + '<button class="theme-filter-btn' + (isAct ? ' active' : '') + '" onclick="toggleThemeFilter(' + i + ')">'
+        + (isAct ? '✓ 已篩選 ' : '篩選 ') + (th.tickers || []).length + ' 檔</button>'
+        + '</div>'
+        + (th.summary ? '<div class="theme-summary">' + esc(th.summary) + '</div>' : '')
+        + '<div class="theme-tickers">' + pills + '</div>'
+        + '</div>';
+    }).join('') + '</div>';
 }
 
 function syncWeekHeader() {
@@ -555,9 +664,11 @@ function syncWeekHeader() {
 
 function setTab(tab) {
   currentTab = tab;
+  activeThemeIdx = -1;
   document.querySelectorAll('.tab').forEach(function(b) {
     b.classList.toggle('active', b.dataset.filter === tab);
   });
+  renderThemes();
   render();
 }
 
@@ -573,6 +684,11 @@ function render() {
         .map(function(x) { return Object.assign({}, x, { tagKind: x.cat, isRecalc: x.cat === 'recalc' }); });
 
   rows = rows.filter(function(x) { return matchZone(x.zone || '', currentZone); });
+
+  if (activeThemeIdx >= 0 && w.themes && w.themes[activeThemeIdx]) {
+    const allowed = new Set(w.themes[activeThemeIdx].tickers || []);
+    rows = rows.filter(function(x) { return allowed.has(x.ticker); });
+  }
 
   if (q) {
     rows = rows.filter(function(x) {
@@ -628,6 +744,7 @@ function toggleTheme() {
 initTheme();
 initWeekSelector();
 syncWeekHeader();
+renderThemes();
 render();
 </script>
 </body>
