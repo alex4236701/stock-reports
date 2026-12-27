@@ -288,6 +288,7 @@ SOURCES = [MIS, INST, SHARES, YAHOO, UST, RARE]
 
 YQ: dict = {}
 YDAILY: dict = {}
+YHIST: dict = {}
 LAST_TRADE: dict = {}
 
 
@@ -521,9 +522,22 @@ def parse_chart(js: dict, sym: str):
     )
 
 
+def weekly_close(bars, digits: int = 4):
+    """將日線壓縮成最近 52 週的每週收盤點 [YYYY-MM-DD, value]，供滑鼠懸停走勢圖使用。"""
+    weeks = []
+    for b in bars:
+        key = b["d"].isocalendar()[:2]
+        pt = [b["d"].isoformat(), round(b["c"], digits)]
+        if weeks and weeks[-1][0] == key:
+            weeks[-1] = (key, pt)
+        else:
+            weeks.append((key, pt))
+    return [p for _, p in weeks[-52:]]
+
+
 def fetch_yahoo():
     opener, _ = make_opener()
-    jobs = [(s, "10d") for s in QUOTE_SYMS] + [(s, "2y") for s in INDEX_SYMS]
+    jobs = [(s, "1y") for s in QUOTE_SYMS] + [(s, "2y") for s in INDEX_SYMS]
     ok = fails = 0
     first_err = None
     for idx, (sym, rng) in enumerate(jobs):
@@ -531,7 +545,13 @@ def fetch_yahoo():
             url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym, safe='')}?range={rng}&interval=1d"
             js = get_json(opener, url, timeout=20)
             quote, bars = parse_chart(js, sym)
+            if sym == "^TNX":
+                for b in bars:
+                    if b["c"] > 25:
+                        b["c"] = b["c"] / 10
             YQ[sym] = quote
+            if bars:
+                YHIST[sym] = weekly_close(bars, 4 if sym.endswith("=X") else 3)
             if rng == "2y":
                 YDAILY[sym] = bars
             ok += 1
@@ -598,15 +618,17 @@ def fetch_ust():
                 continue
             if v is not None:
                 rows.append((d, v))
-        if len(rows) >= 2:
+        if len(rows) >= 260:
             break
     if not rows:
         raise FetchError("財政部資料的格式和預期不同")
     rows.sort(reverse=True)
+    asc_bars = [{"d": d, "c": v} for d, v in reversed(rows)]
     UST.good({
         "date": rows[0][0].isoformat(),
         "value": rows[0][1],
         "prev": rows[1][1] if len(rows) > 1 else None,
+        "hist": weekly_close(asc_bars, 3),
     })
 
 
@@ -792,12 +814,15 @@ def yq(sym: str):
     return YQ.get(sym) or {"price": None, "t": None, "pct": None, "err": YAHOO.err}
 
 
-def row(key, name, tv, tip, value=None, digits=2, unit="", pct=None, t=None, err=None, kind="pct", day_only=False):
-    return {
+def row(key, name, tv, tip, value=None, digits=2, unit="", pct=None, t=None, err=None, kind="pct", day_only=False, hist=None):
+    out = {
         "key": key, "name": name, "tv": tv, "tip": tip, "value": value,
         "digits": digits, "unit": unit, "pct": pct, "t": t, "err": err,
         "kind": kind, "day_only": day_only,
     }
+    if hist and len(hist) > 1:
+        out["hist"] = hist
+    return out
 
 
 def yrow(sym, name, tv, tip, digits=2, unit="", kind="pct", sub=""):
@@ -807,18 +832,21 @@ def yrow(sym, name, tv, tip, digits=2, unit="", kind="pct", sub=""):
         v = q["price"] - q["prev"] if q.get("prev") and q["price"] is not None else None
     if q.get("prev_date") and q["price"] is not None:
         tip += f"\n漲跌是和 {q['prev_date'][5:].replace('-', '/')} 的收盤比。"
-    return dict(row(sym, name, tv, tip, q["price"], digits, unit, v, q["t"], q.get("err"), kind), sub=sub)
+    return dict(row(sym, name, tv, tip, q["price"], digits, unit, v, q["t"], q.get("err"), kind, hist=YHIST.get(sym)), sub=sub)
 
 
 def cross(sym, name, tv, tip, digits):
     a, b = yq("TWD=X"), yq(sym)
+    ha = dict(YHIST.get("TWD=X") or [])
+    hb = YHIST.get(sym) or []
+    hist = [[d, round(ha[d] / v, digits)] for d, v in hb if d in ha and v]
     if a["price"] and b["price"]:
         v = a["price"] / b["price"]
         pct = None
         if a.get("prev") and b.get("prev"):
             pct = (v / (a["prev"] / b["prev"]) - 1) * 100
-        return row(sym, name, tv, tip, v, digits, "", pct, min(a["t"], b["t"]), a.get("err") or b.get("err"))
-    return row(sym, name, tv, tip, err=a.get("err") or b.get("err"))
+        return row(sym, name, tv, tip, v, digits, "", pct, min(a["t"], b["t"]), a.get("err") or b.get("err"), hist=hist)
+    return row(sym, name, tv, tip, err=a.get("err") or b.get("err"), hist=hist)
 
 
 def build_global():
@@ -851,6 +879,7 @@ def build_global():
         u.get("value"), 2, "%",
         (u["value"] - u["prev"]) if u.get("prev") is not None else None,
         ts_of(u["date"]) if u else None, UST.err, "diff", True,
+        hist=u.get("hist"),
     )
 
     ra = RARE.data or {}
@@ -980,6 +1009,7 @@ def load_cache():
     for s in SOURCES + [HALT]:
         s.load_cache(raw.get("sources", {}).get(s.key))
     YQ.update(raw.get("yq") or {})
+    YHIST.update(raw.get("yhist") or {})
     LAST_TRADE.update(raw.get("last_trade") or {})
     for sym, bars in (raw.get("ydaily") or {}).items():
         parsed = []
@@ -1007,6 +1037,7 @@ def save_cache():
     payload = {
         "sources": {s.key: s.to_cache() for s in SOURCES + [HALT]},
         "yq": YQ,
+        "yhist": YHIST,
         "ydaily": ydaily_ser,
         "last_trade": LAST_TRADE,
     }
