@@ -418,6 +418,15 @@ def render_weekly_patrol() -> Path | None:
     background: var(--red); border-color: var(--red); color: #ffffff;
     box-shadow: 0 0 14px rgba(244,63,94,0.45);
   }
+  .tab.tab-hp {
+    background: var(--amber-bg); border-color: rgba(245,158,11,0.58); color: var(--amber);
+    font-weight: 800; box-shadow: 0 0 0 1px rgba(245,158,11,0.22);
+  }
+  .tab.tab-hp:hover { border-color: var(--amber); filter: brightness(1.08); }
+  .tab.tab-hp.active {
+    background: var(--amber); border-color: var(--amber); color: #111827;
+    box-shadow: 0 0 14px rgba(245,158,11,0.45);
+  }
   .zbtn { padding: 4px 11px; font-size: 0.78rem; }
   .zbtn.active { background: var(--card-2); border-color: var(--border-strong); color: var(--text-bright); }
   .search {
@@ -525,11 +534,11 @@ def render_weekly_patrol() -> Path | None:
 
   <div class="controls">
     <div class="tabs" id="tabs">
-      <button class="tab tab-recalc active" data-filter="recalc" id="tabRecalc">🔴 建議重算 (0)</button>
-      <button class="tab" data-filter="hp" id="tabHp">高優先重點 (0)</button>
+      <button class="tab" data-filter="all" id="tabAll">全部 (0)</button>
+      <button class="tab tab-recalc" data-filter="recalc" id="tabRecalc">🔴 建議重算 (0)</button>
+      <button class="tab tab-hp" data-filter="hp" id="tabHp">⚡ 高優先重點 (0)</button>
       <button class="tab" data-filter="notify" id="tabNotify">有通知 (0)</button>
       <button class="tab" data-filter="ok" id="tabOk">沒事 (0)</button>
-      <button class="tab" data-filter="all" id="tabAll">全部 (0)</button>
     </div>
     <input class="search" id="search" type="search" placeholder="搜尋代號、區間或事件關鍵字…" />
   </div>
@@ -656,7 +665,7 @@ function syncWeekHeader() {
   document.getElementById('kpiOk').textContent = c.ok;
   document.getElementById('kpiTotal').textContent = c.total;
   document.getElementById('tabRecalc').textContent = '🔴 建議重算 (' + c.recalc + ')';
-  document.getElementById('tabHp').textContent = '高優先重點 (' + c.hp + ')';
+  document.getElementById('tabHp').textContent = '⚡ 高優先重點 (' + c.hp + ')';
   document.getElementById('tabNotify').textContent = '有通知 (' + c.notify + ')';
   document.getElementById('tabOk').textContent = '沒事 (' + c.ok + ')';
   document.getElementById('tabAll').textContent = '全部 (' + c.total + ')';
@@ -744,8 +753,11 @@ function toggleTheme() {
 initTheme();
 initWeekSelector();
 syncWeekHeader();
-renderThemes();
-render();
+(function() {
+  const c0 = (WEEKS[0] && WEEKS[0].counts) || {};
+  const initTab = c0.recalc > 0 ? 'recalc' : (c0.hp > 0 ? 'hp' : 'all');
+  setTab(initTab);
+})();
 </script>
 </body>
 </html>
