@@ -2467,7 +2467,45 @@ def render_portal_index(registry: list[dict]):
                   <span style="color:#f43f5e">賣出 {fmt_price(sr['sell_low'], r['ticker'], compact=True)}+</span>
                 </div>
                 """
-            stress_chip = f'<div class="stress-tag"><div>🛡️ 反方壓測行動區間{entry_txt}</div>{st_mini_bar}</div>'
+                stress_chip = f'<div class="stress-tag"><div>🛡️ 反方壓測行動區間{entry_txt}</div>{st_mini_bar}</div>'
+            else:
+                # No stress ruler (e.g. "直接略過" with no general entry zone):
+                # Read action_zones from overview JSON to show clear panic / skipped-entry / sell summary.
+                st_title = f"🛡️ 反方壓測行動區間{entry_txt}"
+                ov_path = OVERVIEWS_DIR / f"{r['ticker']}.json"
+                panic_str = ""
+                sell_str = ""
+                verdict_raw = r.get("stress_verdict", "")
+                if ov_path.exists():
+                    try:
+                        ov_obj = json.loads(ov_path.read_text(encoding="utf-8"))
+                        st_obj = ov_obj.get("stress_test") or {}
+                        verdict_raw = verdict_raw or st_obj.get("verdict", "")
+                        for z in st_obj.get("action_zones") or []:
+                            zl = z.get("label", "")
+                            zp = (z.get("price") or "").replace(" – ", "–")
+                            if ("加碼" in zl or "恐慌" in zl) and not panic_str:
+                                panic_str = zp
+                            elif "賣出" in zl and not sell_str:
+                                sell_str = zp
+                    except Exception:
+                        pass
+                short_verdict = verdict_raw.split("（")[0].split("(")[0].strip() if verdict_raw else ""
+                if short_verdict:
+                    st_title = f"🛡️ 反方壓測｜{html.escape(short_verdict)}（不設一般試單）"
+                zone_spans = []
+                list_spans = []
+                if panic_str:
+                    zone_spans.append(f'<span style="color:#a78bfa">恐慌加碼 {html.escape(panic_str)}</span>')
+                    list_spans.append(f"<span class='lz-item' style='color:#a78bfa'>恐慌加碼 {html.escape(panic_str)}</span>")
+                zone_spans.append('<span style="color:#f59e0b">一般試單 不設</span>')
+                list_spans.append("<span class='lz-item' style='color:#f59e0b'>一般試單 不設</span>")
+                if sell_str:
+                    zone_spans.append(f'<span style="color:#f43f5e">賣出 {html.escape(sell_str)}</span>')
+                    list_spans.append(f"<span class='lz-item' style='color:#f43f5e'>賣出 {html.escape(sell_str)}</span>")
+                st_mini_bar = f'<div class="mini-labels mono" style="margin-top:6px">{"".join(zone_spans)}</div>'
+                list_zones_txt = "".join(list_spans)
+                stress_chip = f'<div class="stress-tag"><div>{st_title}</div>{st_mini_bar}</div>'
 
         price_str = fmt_price(r['current_price'], r['ticker']) if r.get("current_price") is not None else "-"
         ov_file = OVERVIEWS_DIR / f"{r['ticker']}.json"
