@@ -884,13 +884,14 @@ def _parse_te_uranium(html: str):
             if v is not None:
                 pct = -v if m_chg.group(1).lower() == "down" else v
 
-    m_tr = re.search(r'<tr[^>]*>.*?/commodity/uranium.*?</tr>', html, re.S | re.I)
-    if m_tr:
+    for tr_inner in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S | re.I):
+        if "/commodity/uranium" not in tr_inner.lower():
+            continue
         cells = [
             re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", c)).strip()
-            for c in re.findall(r"<td[^>]*>(.*?)</td>", m_tr.group(0), re.S | re.I)
+            for c in re.findall(r"<td[^>]*>(.*?)</td>", tr_inner, re.S | re.I)
         ]
-        if len(cells) >= 4:
+        if len(cells) >= 4 and "uranium" in cells[0].lower():
             p2 = num(cells[1])
             if p2 is not None:
                 price = p2
@@ -898,17 +899,18 @@ def _parse_te_uranium(html: str):
             v2 = num(pct_txt)
             if v2 is not None:
                 pct = v2
-        if not day_iso and len(cells) >= 7:
-            m_md = re.match(r"([A-Za-z]{3})/(\d{1,2})", cells[6])
-            if m_md:
-                try:
-                    today = now_tw().date()
-                    d_try = dt.datetime.strptime(f"{m_md.group(1)} {m_md.group(2)} {today.year}", "%b %d %Y").date()
-                    if (d_try - today).days > 14:
-                        d_try = d_try.replace(year=today.year - 1)
-                    day_iso = d_try.isoformat()
-                except ValueError:
-                    pass
+            if not day_iso and len(cells) >= 7:
+                m_md = re.match(r"([A-Za-z]{3})/(\d{1,2})", cells[6])
+                if m_md:
+                    try:
+                        today = now_tw().date()
+                        d_try = dt.datetime.strptime(f"{m_md.group(1)} {m_md.group(2)} {today.year}", "%b %d %Y").date()
+                        if (d_try - today).days > 14:
+                            d_try = d_try.replace(year=today.year - 1)
+                        day_iso = d_try.isoformat()
+                    except ValueError:
+                        pass
+            break
 
     if price is None:
         m_js = re.search(r'TEChartsMeta\s*=\s*(\[.*?\]);', html, re.S)
