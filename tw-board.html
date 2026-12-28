@@ -668,18 +668,24 @@ seg("segSize",()=>sizeMode,v=>{sizeMode=v;store.set("size",v)});
 seg("segView",()=>view,v=>{view=v;store.set("view",v)});
 applyView();
 
+let lastFetchAt=0;
 async function loadData(manual){
   const btn=$("refreshBtn");
   if(manual&&btn){btn.disabled=true;btn.textContent="載入中…"}
   try{
-    const r=await fetch("./data/twboard.json?t="+Date.now(),{cache:"no-store"});
+    lastFetchAt=Date.now();
+    const r=await fetch("./data/twboard.json?t="+lastFetchAt,{cache:"no-store"});
     if(!r.ok)throw new Error("HTTP "+r.status);
-    D=await r.json();
-    drawAll();
+    const nextD=await r.json();
+    const changed=!D||manual||nextD.now!==D.now||nextD.updated_at!==D.updated_at;
+    D=nextD;
+    if(changed)drawAll();
   }catch(e){
-    $("warn").hidden=false;
-    $("phase").textContent="載入失敗";
-    $("warn").textContent="無法讀取看板資料（./data/twboard.json），請稍後按「重新載入」再試。";
+    if(!D||manual){
+      $("warn").hidden=false;
+      $("phase").textContent="載入失敗";
+      $("warn").textContent="無法讀取看板資料（./data/twboard.json），請稍後按「重新載入」再試。";
+    }
   }finally{
     if(manual&&btn){btn.disabled=false;btn.textContent="🔄 重新載入"}
   }
@@ -687,7 +693,8 @@ async function loadData(manual){
 $("refreshBtn").onclick=()=>loadData(true);
 let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(D){drawMap();drawCharts();drawSide()}},60)}).observe($("app"));
 loadData(false);
-setInterval(()=>loadData(false),300000);
+setInterval(()=>{if(!document.hidden)loadData(false)},300000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastFetchAt>=300000)loadData(false)});
 </script>
 </body>
 </html>
