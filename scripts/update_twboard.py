@@ -305,8 +305,9 @@ HOLDINGS = Source("holdings", "ETF 成分股權重", "0050/0056/00878/00918/0098
 YAHOO = Source("yahoo", "Yahoo 財經", "海外指數、匯率、原物料、週 K")
 UST = Source("ust", "美國財政部", "美國 2 年期利率")
 RARE = Source("rare", "中國稀土行業協會", "稀土參考價")
+URANIUM = Source("uranium", "國際鈾價", "TradingEconomics 鈾現貨價與 Cameco 月線／長約價")
 HALT = Source("halt", "證交所暫停交易", "停牌名單，有股票沒成交時才查")
-SOURCES = [MIS, INST, SHARES, HOLDINGS, YAHOO, UST, RARE]
+SOURCES = [MIS, INST, SHARES, HOLDINGS, YAHOO, UST, RARE, URANIUM]
 
 YQ: dict = {}
 YDAILY: dict = {}
@@ -860,6 +861,139 @@ def fetch_rare():
     )
 
 
+# ───────────────────────── 國際鈾價（U3O8） ─────────────────────────
+
+def _parse_te_uranium(html: str):
+    """從 TradingEconomics 鈾價頁面解析最新現貨價、漲跌幅與日期。"""
+    price = pct = None
+    day_iso = None
+
+    m_meta = re.search(r'<meta[^>]+name="description"[^>]+content="([^"]+)"', html, re.I)
+    if m_meta:
+        desc = m_meta.group(1)
+        m_p = re.search(r"to\s+([\d,.]+)\s+USD/Lbs\s+on\s+([A-Za-z]+\s+\d{1,2},\s+\d{4})", desc, re.I)
+        if m_p:
+            price = num(m_p.group(1))
+            try:
+                day_iso = dt.datetime.strptime(m_p.group(2), "%B %d, %Y").date().isoformat()
+            except ValueError:
+                pass
+        m_chg = re.search(r"(up|down)\s+([\d.]+)%\s+from\s+the\s+previous\s+day", desc, re.I)
+        if m_chg:
+            v = num(m_chg.group(2))
+            if v is not None:
+                pct = -v if m_chg.group(1).lower() == "down" else v
+
+    m_tr = re.search(r'<tr[^>]*>.*?/commodity/uranium.*?</tr>', html, re.S | re.I)
+    if m_tr:
+        cells = [
+            re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", c)).strip()
+            for c in re.findall(r"<td[^>]*>(.*?)</td>", m_tr.group(0), re.S | re.I)
+        ]
+        if len(cells) >= 4:
+            p2 = num(cells[1])
+            if p2 is not None:
+                price = p2
+            pct_txt = cells[3].replace("%", "").strip()
+            v2 = num(pct_txt)
+            if v2 is not None:
+                pct = v2
+        if not day_iso and len(cells) >= 7:
+            m_md = re.match(r"([A-Za-z]{3})/(\d{1,2})", cells[6])
+            if m_md:
+                try:
+                    today = now_tw().date()
+                    d_try = dt.datetime.strptime(f"{m_md.group(1)} {m_md.group(2)} {today.year}", "%b %d %Y").date()
+                    if (d_try - today).days > 14:
+                        d_try = d_try.replace(year=today.year - 1)
+                    day_iso = d_try.isoformat()
+                except ValueError:
+                    pass
+
+    if price is None:
+        m_js = re.search(r'TEChartsMeta\s*=\s*(\[.*?\]);', html, re.S)
+        if m_js:
+            try:
+                arr = json.loads(m_js.group(1))
+                if arr and isinstance(arr[0], dict):
+                    price = num(arr[0].get("last") or arr[0].get("value"))
+            except Exception:
+                pass
+    return price, pct, day_iso
+
+
+def _parse_cameco_uranium(html: str):
+    """從 Cameco 官網解析歷史月度 U3O8 現貨價與最新核電廠長約價。"""
+    by_date = {}
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S | re.I):
+        cells = [
+            re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", c)).strip()
+            for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.S | re.I)
+        ]
+        if len(cells) >= 2 and re.match(r"^\d{4}/\d{2}/\d{2}$", cells[0]):
+            d_iso = cells[0].replace("/", "-")
+            spot = num(cells[1])
+            lt = num(cells[2]) if len(cells) >= 3 else None
+            if spot is not None:
+                by_date[d_iso] = (spot, lt)
+    ordered = sorted(by_date.items())
+    hist = [[d, round(spot, 2)] for d, (spot, _) in ordered[-13:]]
+    lt_price = lt_date = None
+    for d, (_, lt) in reversed(ordered):
+        if lt is not None:
+            lt_price, lt_date = round(lt, 2), d
+            break
+    last_spot = ordered[-1][1][0] if ordered else None
+    last_date = ordered[-1][0] if ordered else None
+    return hist, lt_price, lt_date, last_spot, last_date
+
+
+def fetch_uranium():
+    opener, _ = make_opener()
+    price = pct = day_iso = None
+    hist, lt_price, lt_date, cam_spot, cam_date = [], None, None, None, None
+    errs = []
+
+    try:
+        te_html = http_get(opener, "https://tradingeconomics.com/commodity/uranium", timeout=20).decode("utf-8", "ignore")
+        price, pct, day_iso = _parse_te_uranium(te_html)
+    except FetchError as e:
+        errs.append(f"TradingEconomics：{e}")
+
+    try:
+        cam_html = http_get(opener, "https://www.cameco.com/invest/markets/uranium-price", timeout=20).decode("utf-8", "ignore")
+        hist, lt_price, lt_date, cam_spot, cam_date = _parse_cameco_uranium(cam_html)
+    except FetchError as e:
+        errs.append(f"Cameco：{e}")
+
+    if price is None and cam_spot is not None:
+        price, day_iso = cam_spot, cam_date
+        if len(hist) >= 2 and hist[-2][1]:
+            pct = (hist[-1][1] / hist[-2][1] - 1) * 100
+
+    if price is None:
+        raise FetchError("；".join(errs) or "抓不到國際鈾價")
+
+    if hist and day_iso and day_iso > hist[-1][0]:
+        hist.append([day_iso, round(price, 2)])
+    elif not hist and URANIUM.data and URANIUM.data.get("hist"):
+        hist = list(URANIUM.data["hist"])
+        if day_iso and hist and day_iso > hist[-1][0]:
+            hist.append([day_iso, round(price, 2)])
+    if lt_price is None and URANIUM.data:
+        lt_price = URANIUM.data.get("lt_price")
+        lt_date = URANIUM.data.get("lt_date")
+
+    URANIUM.good({
+        "price": round(price, 2),
+        "pct": round(pct, 2) if pct is not None else None,
+        "date": day_iso,
+        "hist": hist,
+        "lt_price": lt_price,
+        "lt_date": lt_date,
+    })
+
+
 # ───────────────────────── 組裝看板 JSON ─────────────────────────
 
 def market_phase():
@@ -1082,6 +1216,25 @@ def build_global():
             tip_s += "\n這次沒抓到公布日期。"
         return dict(row(code, name, "", tip_s, q["mid"], 1, "", q["pct"], rt, RARE.err, "pct", True), sub=sub_txt)
 
+    ur = URANIUM.data or {}
+    ur_tip = (
+        "八氧化三鈾（U₃O₈），核能發電燃料的國際計價基準。\n"
+        "最新現貨價來自 TradingEconomics，近一年月線與長約價來自全球最大上市鈾礦商 Cameco（卡梅科）。"
+    )
+    if ur.get("lt_price") is not None:
+        lt_ym = (ur.get("lt_date") or "")[:7].replace("-", "/")
+        ur_tip += f"\n最新核電廠長約價：{ur['lt_price']:,.2f} 美元/磅" + (f"（{lt_ym}）" if lt_ym else "") + "。"
+    ur_row = dict(
+        row(
+            "uranium", "鈾（U₃O₈）", "https://tradingeconomics.com/commodity/uranium", ur_tip,
+            ur.get("price"), 2, "", ur.get("pct"),
+            ts_of(ur["date"]) if ur.get("date") else None,
+            URANIUM.err, "pct", True, hist=ur.get("hist"),
+        ),
+        sub="美元/磅",
+        hist_label="近一年走勢（月線＋最新價）",
+    )
+
     y_info = {"src": "Yahoo", "note": "可能延遲 10～20 分鐘"}
     return [
         dict(y_info, title="亞股、期貨、比特幣", rows=[
@@ -1113,6 +1266,7 @@ def build_global():
             yrow("BZ=F", "布蘭特原油", "NYMEX:BZ1!", "歐洲和亞洲多半看這個油價。", 2, sub="美元/桶"),
             yrow("NG=F", "天然氣", "NYMEX:NG1!", "發電和暖氣用。MMBtu 是熱量單位，等於百萬英熱單位。", 3, sub="美元/MMBtu"),
             yrow("RB=F", "汽油 RBOB", "NYMEX:RB1!", "美國的汽油期貨。", 3, sub="美元/加侖"),
+            ur_row,
         ]),
         dict(y_info, title="金屬", rows=[
             yrow("GC=F", "黃金", "COMEX:GC1!", "大家不安時常買的避險商品。", 1, sub="美元/盎司"),
@@ -1239,7 +1393,7 @@ def main():
     load_cache()
 
     # 先並行抓公司基本資料與 5 檔 ETF 成分股，再抓 MIS 即時行情（才能知道所有成分股與上市/上櫃別）
-    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=7) as pool:
         f_sh = pool.submit(run_source, SHARES, fetch_shares)
         f_hd = pool.submit(run_source, HOLDINGS, fetch_holdings)
         f_rest = [
@@ -1249,6 +1403,7 @@ def main():
                 (YAHOO, fetch_yahoo),
                 (UST, fetch_ust),
                 (RARE, fetch_rare),
+                (URANIUM, fetch_uranium),
             )
         ]
         concurrent.futures.wait([f_sh, f_hd])

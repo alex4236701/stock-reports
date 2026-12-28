@@ -203,7 +203,7 @@ const sameDay=(a,b)=>Math.floor((a+TW)/86400)===Math.floor((b+TW)/86400);
 const stamp=(s,now)=>sameDay(s,now)?hm(s):md(s);
 const full=s=>md(s)+" "+hm(s);
 const ymd=s=>s&&s.length===8?(+s.slice(4,6))+"/"+(+s.slice(6)):"";
-const tvLink=s=>"https://www.tradingview.com/chart/?symbol="+encodeURIComponent(s);
+const tvLink=s=>/^https?:\/\//i.test(s)?s:"https://www.tradingview.com/chart/?symbol="+encodeURIComponent(s);
 function link(e,sym){if(sym){e.href=tvLink(sym);e.target="_blank";e.rel="noopener noreferrer"}}
 
 /* ── 提示框（電腦滑鼠懸停＋平板/手機點擊釘選） ── */
@@ -219,7 +219,7 @@ function showTip(build,x,y,pinHref){
   if(pin){
     const ft=el("div","tip-foot");
     if(pinHref){
-      const a=el("a","","開啟 TradingView ↗");
+      const a=el("a","",pinHref.includes("tradingview.com")?"開啟 TradingView ↗":"開啟詳細走勢 ↗");
       a.href=pinHref;a.target="_blank";a.rel="noopener noreferrer";
       ft.append(a);
     }else{ft.append(el("span","",""))}
@@ -441,7 +441,7 @@ function drawSide(){
         const L=[r.tip];
         if(r.t)L.push("資料時間 "+(r.day_only?md(r.t):full(r.t))+"（台灣時間）");
         if(r.err)L.push((r.value==null?"抓不到：":"本次更新失敗，保留舊數字：")+r.err);
-        if(r.tv)L.push("點一下開 TradingView");b.append("\n"+L.join("\n"));
+        if(r.tv)L.push(/^https?:\/\//i.test(r.tv)?"點一下開詳細走勢頁":"點一下開 TradingView");b.append("\n"+L.join("\n"));
       });
       G.append(e);
     }
@@ -465,7 +465,7 @@ function buildTipChart(r){
   const chg=r.kind==="diff"?(last-first):((last/first-1)*100);
   const chgStr=r.kind==="diff"?sgn(chg,2," 百分點"):sgn(chg,1,"%");
   const wrap=el("div","tip-chart"),hd=el("div","tip-chart-h");
-  hd.append(el("span","","近一年週走勢（"+pts.length+" 週）"),el("span",cls(chg),"1Y "+chgStr));
+  hd.append(el("span","",r.hist_label||("近一年週走勢（"+pts.length+" 週）")),el("span",cls(chg),"1Y "+chgStr));
   const W=296,H=74,R=44,B=14,T=5,pw=W-R,ph=H-B-T;
   const vals=pts.map(p=>p[1]),lo=Math.min(...vals),hi=Math.max(...vals);
   const Y=v=>T+(hi-v)/(hi-lo||1)*ph,X=i=>i/(pts.length-1)*pw;
