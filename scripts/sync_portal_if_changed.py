@@ -6,12 +6,39 @@ r"""
 """
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
 
 REPO_ROOT = Path(r"C:\Users\yomin\stock-reports")
+TARGET_PATHS = ["data/events.json", "data/registry.json", "index.html", "weekly-patrol.html", "stocks/"]
+TIMESTAMP_LINE_PATTERNS = (
+    re.compile(r'^\s*"updated_at"\s*:\s*"[^"]*"\s*,?\s*$'),
+    re.compile(r'最後更新時間'),
+)
+
+
+def is_timestamp_only_line(content: str) -> bool:
+    return any(p.search(content) for p in TIMESTAMP_LINE_PATTERNS)
+
+
+def has_substantive_changes() -> bool:
+    # 1. 有未追蹤的新檔案（例如新增個股頁面）一律視為實質變動
+    untracked = run(["git", "ls-files", "--others", "--exclude-standard", "--", *TARGET_PATHS])
+    if any(ln.strip() for ln in untracked.stdout.splitlines()):
+        return True
+
+    # 2. 檢查已追蹤檔案的 diff，忽略純時間戳行（updated_at / 最後更新時間）
+    diff_proc = run(["git", "diff", "-U0", "--", *TARGET_PATHS])
+    for line in diff_proc.stdout.splitlines():
+        if line.startswith(("+++ ", "--- ")):
+            continue
+        if line.startswith(("+", "-")):
+            if not is_timestamp_only_line(line[1:]):
+                return True
+    return False
 
 
 def run(cmd: list[str], check: bool = True) -> subprocess.CompletedProcess:
@@ -30,14 +57,19 @@ def main():
     run(["git", "pull", "--rebase", "--autostash", "origin", "main"])
     run([sys.executable, "-X", "utf8", str(REPO_ROOT / "scripts" / "build_portal.py")])
 
-    st = run(["git", "status", "--porcelain"])
+    st = run(["git", "status", "--porcelain", "--", *TARGET_PATHS])
     changed_lines = [ln.strip() for ln in st.stdout.splitlines() if ln.strip()]
     if not changed_lines:
         print("[OK] 網站已是最新，無任何檔案變動，不需推送。")
         return
 
-    print(f"[INFO] 偵測到 {len(changed_lines)} 個檔案更新，準備提交並推送至 GitHub Pages...")
-    run(["git", "add", "data/events.json", "data/registry.json", "index.html", "weekly-patrol.html", "stocks/"])
+    if not has_substantive_changes():
+        print("[OK] 僅偵測到時間戳（updated_at／最後更新時間）變動，無實質內容更新；還原時間戳並略過推送。")
+        run(["git", "checkout", "--", *TARGET_PATHS])
+        return
+
+    print(f"[INFO] 偵測到 {len(changed_lines)} 個檔案有實質更新，準備提交並推送至 GitHub Pages...")
+    run(["git", "add", *TARGET_PATHS])
 
     diff_check = run(["git", "diff", "--cached", "--quiet"], check=False)
     if diff_check.returncode == 0:
