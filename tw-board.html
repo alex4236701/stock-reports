@@ -69,10 +69,15 @@ h2{font-size:14px;margin:0;font-weight:700}
 .etf-tabs button.us-tab[aria-pressed=true]{background:rgba(167,139,250,0.18);border-color:#a78bfa;color:#c4b5fd}
 .etf-badge.us{background:rgba(167,139,250,0.14);border-color:rgba(167,139,250,0.45)}
 .etf-badge.us b{color:#c4b5fd}
+.us-mode .breadth,.us-mode .heat{--up:#4fc98a;--down:#ff7a80;--c-up:#1f9d5c;--c-down:#e2434e}
+.rep-dot{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 4px #000b;pointer-events:none}
+.rep-dot.green{background:#10b981}.rep-dot.blue{background:#38bdf8}.rep-dot.amber{background:#f59e0b}.rep-dot.red{background:#f43f5e}
+.rep-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:5px;font-size:11px;font-weight:700;vertical-align:middle}
+.rep-tag.green{background:rgba(16,185,129,0.18);color:#34d399;border:1px solid rgba(16,185,129,0.45)}
+.rep-tag.blue{background:rgba(56,189,248,0.16);color:#38bdf8;border:1px solid rgba(56,189,248,0.45)}
+.rep-tag.amber{background:rgba(245,158,11,0.18);color:#fbbf24;border:1px solid rgba(245,158,11,0.45)}
+.rep-tag.red{background:rgba(244,63,94,0.18);color:#fb7185;border:1px solid rgba(244,63,94,0.45)}
 #map{position:relative;height:560px}
-#usHeat{position:relative;height:560px;border-radius:6px;overflow:hidden;background:#131722}
-.tv-slot{position:absolute;inset:0;width:100%;height:100%}
-.tv-slot .tradingview-widget-container{width:100%;height:100%}
 .sector{position:absolute;font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;line-height:18px;height:18px}
 .sector b{color:var(--ink);font-weight:700}
 .tile{position:absolute;border-radius:4px;overflow:hidden;color:#fff;display:flex;flex-direction:column;
@@ -146,7 +151,7 @@ footer .bad{color:var(--warn)}
   header,#bars,footer{grid-column:1/-1}
   .side{grid-column:1;grid-row:3/6}
   .breadth,.heat,.charts{grid-column:2}
-  #map,#list,#usHeat{flex:1 1 0;height:auto;min-height:480px}
+  #map,#list{flex:1 1 0;height:auto;min-height:340px}
 }
 @media (max-width:1179px){
   .side{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 28px}
@@ -155,7 +160,6 @@ footer .bad{color:var(--warn)}
 @media (max-width:760px){
   .charts{grid-template-columns:minmax(0,1fr)}
   #map,#list{height:680px}
-  #usHeat{height:620px}
   .app{padding:10px}
   .ramp i{width:30px}
 }
@@ -190,7 +194,6 @@ footer .bad{color:var(--warn)}
     </div>
     <div id="map"></div>
     <div id="list" hidden></div>
-    <div id="usHeat" hidden></div>
     <div class="legend"><span class="ramp" id="ramp" aria-hidden="true"></span><span id="legnote"></span></div>
   </section>
   <aside class="panel side" id="side" aria-label="全球指標"></aside>
@@ -204,52 +207,12 @@ const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const store={get(k,d){try{return localStorage.getItem("twb_"+k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem("twb_"+k,v)}catch(e){}}};
 let D=null, sizeMode=store.get("size","easy"), view=store.get("view","map"), curEtf=store.get("etf","0050"), sparkRange="1y";
-const US_HEATS={
-  DJI:{code:"DJI",label:"🇺🇸 Dow 30",title:"道瓊 30 成分股熱力圖",name:"道瓊工業 30 指數",dataSource:"DJI"},
-  NASDAQ100:{code:"NASDAQ100",label:"🇺🇸 Nasdaq 100",title:"那斯達克 100 成分股熱力圖",name:"那斯達克 100 指數",dataSource:"NASDAQ100"},
-};
-const isUsHeat=()=>!!US_HEATS[curEtf];
 const curHeat=()=>{
   if(!D)return null;
   if(D.heats&&D.heats[curEtf])return D.heats[curEtf];
   return (D.heats&&D.heats["0050"])||D.heat||null;
 };
-const tvSlots={};
-function ensureUsWidget(code){
-  const u=US_HEATS[code];if(!u)return;
-  const host=$("usHeat");
-  for(const k in tvSlots)tvSlots[k].hidden=k!==code;
-  if(tvSlots[code])return;
-  const slot=el("div","tv-slot");
-  const wrap=el("div","tradingview-widget-container");
-  const wEl=el("div","tradingview-widget-container__widget");
-  wrap.append(wEl);
-  const sc=document.createElement("script");
-  sc.type="text/javascript";
-  sc.async=true;
-  sc.src="https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js";
-  sc.textContent=JSON.stringify({
-    exchanges:[],
-    dataSource:u.dataSource,
-    grouping:"sector",
-    blockSize:"market_cap_basic",
-    blockColor:"change",
-    locale:"zh_TW",
-    symbolUrl:"",
-    colorTheme:"dark",
-    hasTopBar:false,
-    isDataSetEnabled:false,
-    isZoomEnabled:true,
-    hasSymbolTooltip:true,
-    isMonoSize:false,
-    width:"100%",
-    height:"100%"
-  });
-  wrap.append(sc);
-  slot.append(wrap);
-  host.append(slot);
-  tvSlots[code]=slot;
-}
+const isUsHeat=()=>{const h=curHeat();return !!(h&&h.us)};
 
 /* ── 數字與時間 ── */
 const fmt=(v,d)=>v==null?"":v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -279,11 +242,14 @@ function showTip(build,x,y,pinHref){
   tip.classList.toggle("pinned",pin);
   if(pin){
     const ft=el("div","tip-foot");
+    const links=el("span","");links.style.display="flex";links.style.gap="6px";links.style.flexWrap="wrap";
     if(pinHref){
-      const a=el("a","",pinHref.includes("tradingview.com")?"開啟 TradingView ↗":"開啟詳細走勢 ↗");
+      const isRep=pinHref.startsWith("stocks/");
+      const a=el("a","",isRep?"📘 開啟研究報告 ↗":pinHref.includes("tradingview.com")?"開啟 TradingView ↗":"開啟詳細走勢 ↗");
       a.href=pinHref;a.target="_blank";a.rel="noopener noreferrer";
-      ft.append(a);
-    }else{ft.append(el("span","",""))}
+      links.append(a);
+    }
+    ft.append(links);
     const clsBtn=el("button","","關閉");
     clsBtn.type="button";clsBtn.onclick=ev=>{ev.stopPropagation();hideTip()};
     ft.append(clsBtn);
@@ -317,13 +283,25 @@ function bindTip(e,build,opts){
   e.addEventListener("blur",()=>{if(!tipPinned)hideTip()});
 }
 
-/* ── 顏色：紅漲綠跌，越深漲跌越多，到 7% 封頂 ── */
+/* ── 顏色：台股紅漲綠跌（7%封頂）、美股綠漲紅跌（5%封頂） ── */
 const MID=[61,67,80],RED=[211,34,47],GRN=[12,128,67];
-function color(p){
-  const t=Math.pow(Math.min(Math.abs(p),7)/7,.7),c=p>=0?RED:GRN;
+function color(p,us){
+  const cap=us?5:7,t=Math.pow(Math.min(Math.abs(p),cap)/cap,.7);
+  const c=us?(p>=0?GRN:RED):(p>=0?RED:GRN);
   return"rgb("+MID.map((m,i)=>Math.round(m+(c[i]-m)*t)).join(",")+")";
 }
-for(const v of[-7,-5,-3,-1,0,1,3,5,7]){const i=el("i","",(v>0?"+":"")+v+(Math.abs(v)===7?"↑":""));if(v===-7)i.textContent="-7↓";i.style.background=color(v);$("ramp").append(i)}
+function drawRamp(us){
+  const r=$("ramp");r.replaceChildren();
+  const vals=us?[-5,-3,-2,-1,0,1,2,3,5]:[-7,-5,-3,-1,0,1,3,5,7];
+  const cap=us?5:7;
+  for(const v of vals){
+    const i=el("i","",(v>0?"+":"")+v+(Math.abs(v)===cap?"↑":""));
+    if(v===-cap)i.textContent="-"+cap+"↓";
+    i.style.background=color(v,us);
+    r.append(i);
+  }
+}
+drawRamp(false);
 
 /* ── 熱力圖排版（squarify） ── */
 function squarify(items,x,y,w,h){
@@ -360,28 +338,43 @@ const tiles={},heads={};
 function tileTip(code){return box=>{
   const H=curHeat();if(!H)return;
   const t=H.tiles.find(x=>x.code===code);if(!t)return;
-  box.append(el("b","",t.name+"　"+t.code));
+  const us=!!H.us;
+  box.append(el("b","",us?(t.code+(t.full_name&&t.full_name!==t.code?"　"+t.full_name:"")):(t.name+"　"+t.code)));
+  if(t.report){
+    const tag=el("span","rep-tag "+(t.report.tone||"blue"),"📘 "+t.report.badge);
+    box.append(tag);
+  }
   const L=[];
-  if(t.price!=null)L.push((t.status==="est"?"約 ":"")+fmt(t.price,2)+" 元　"+sgn(t.chg,2)+"（"+sgn(t.pct,2,"%")+"）");
-  if(t.weight!=null)L.push((H.code||"0050")+" 持股權重："+fmt(t.weight,2)+"%");
+  if(t.price!=null){
+    if(us)L.push("$"+fmt(t.price,2)+"　"+sgn(t.chg,2)+"（"+sgn(t.pct,2,"%")+"）");
+    else L.push((t.status==="est"?"約 ":"")+fmt(t.price,2)+" 元　"+sgn(t.chg,2)+"（"+sgn(t.pct,2,"%")+"）");
+  }
+  if(t.report){
+    const midStr=t.report.mid!=null?(us?"$"+fmt(t.report.mid,2):fmt(t.report.mid,1)+" 元"):"";
+    L.push("我的研究報告："+t.report.badge+(midStr?"｜合理中樞 "+midStr:""));
+  }
+  if(t.weight!=null)L.push((H.code||"0050")+(us?" 指數權重：":" 持股權重：")+fmt(t.weight,2)+"%");
   if(t.limit)L.push(t.limit==="up"?"漲到今天的上限（漲停）":"跌到今天的下限（跌停）");
   if(t.status==="est")L.push("快照當下沒有成交價，先用買賣掛單推估。");
   if(t.status==="none")L.push("開盤到快照當下還沒有成交。");
   if(t.status==="pre")L.push("還沒開盤，9:00 開始才有成交價。");
   if(t.status==="notrade")L.push("這一天沒有成交，也可能是停牌。");
   if(t.status==="halt")L.push("證交所公告暫停交易。");
-  if(t.status==="missing")L.push("這次證交所沒有給這檔的資料。");
-  if(t.high!=null&&t.low!=null)L.push("最高 "+fmt(t.high,2)+"　最低 "+fmt(t.low,2));
-  if(t.vol!=null&&t.vol>0)L.push("成交 "+fmt(t.vol,0)+" 張");
-  if(t.prev!=null)L.push("昨收 "+fmt(t.prev,2));
-  if(t.cap)L.push("市值約 "+(t.cap>=1e12?fmt(t.cap/1e12,2)+" 兆":fmt(t.cap/1e8,0)+" 億")+"元");
-  if(t.date)L.push("資料時間 "+ymd(t.date)+" "+(t.time||""));
-  L.push("點一下開 TradingView");
+  if(t.status==="missing")L.push(us?"這次 Yahoo 沒有給這檔的資料。":"這次證交所沒有給這檔的資料。");
+  if(t.high!=null&&t.low!=null)L.push("最高 "+(us?"$":"")+fmt(t.high,2)+"　最低 "+(us?"$":"")+fmt(t.low,2));
+  if(t.vol!=null&&t.vol>0)L.push(us?("成交 "+(t.vol>=1e6?fmt(t.vol/1e6,2)+" 百萬股":fmt(t.vol/1e3,0)+" 千股")):("成交 "+fmt(t.vol,0)+" 張"));
+  if(t.prev!=null)L.push("昨收 "+(us?"$":"")+fmt(t.prev,2));
+  if(t.cap){
+    if(us)L.push("市值約 "+(t.cap>=1e12?"$"+fmt(t.cap/1e12,2)+" 兆":"$"+fmt(t.cap/1e9,1)+" 十億"));
+    else L.push("市值約 "+(t.cap>=1e12?fmt(t.cap/1e12,2)+" 兆":fmt(t.cap/1e8,0)+" 億")+"元");
+  }
+  if(t.date)L.push("資料時間 "+ymd(t.date)+" "+(t.time||"")+(us?"（台灣時間）":""));
+  L.push(t.report?"點一下開你的個股研究報告":"點一下開 TradingView");
   box.append("\n"+L.join("\n"));
 }}
 function drawMap(){
-  if(isUsHeat())return;
   const box=$("map"),W=box.clientWidth,H=box.clientHeight,heat=curHeat();if(!heat||!W||!H||view!=="map")return;
+  const us=!!heat.us;
   const pow=sizeMode==="real"?1:.5,by={};
   for(const t of heat.tiles)(by[t.group]=by[t.group]||[]).push(t);
   const secs=Object.entries(by).map(([g,ts])=>({g,ts:ts.map(t=>({t,a:Math.pow(t.size,pow)}))}));
@@ -402,15 +395,18 @@ function drawMap(){
       const t=R.i.t,w=Math.max(0,R.w-2),h=Math.max(0,R.h-2);
       let e=tiles[t.code];
       if(!e){
-        e=tiles[t.code]=el("a","tile");e.append(el("span","n"),el("span","p"));
+        e=tiles[t.code]=el("a","tile");e.append(el("span","n"),el("span","p"),el("i","rep-dot"));
         bindTip(e,tileTip(t.code));box.append(e);
       }
-      link(e,(t.market||"TWSE")+":"+t.code);
+      if(t.report){e.href=t.report.url;e.target="_blank";e.rel="noopener noreferrer"}
+      else{link(e,(t.market||(us?"NASDAQ":"TWSE"))+":"+t.code)}
       seenT.add(t.code);
       Object.assign(e.style,{left:R.x+"px",top:R.y+"px",width:w+"px",height:h+"px"});
       e.className="tile"+(t.pct==null?" off":"")+(t.limit?" lim":"");
-      e.style.backgroundColor=t.pct==null?"":color(t.pct);
-      const P=pctTexts(t),[n,p]=e.children;
+      e.style.backgroundColor=t.pct==null?"":color(t.pct,us);
+      const P=pctTexts(t),[n,p,dot]=e.children;
+      dot.hidden=!t.report||w<26||h<22;
+      if(t.report)dot.className="rep-dot "+(t.report.tone||"blue");
       e.setAttribute("aria-label",t.name+" "+P[0]);
       const iw=w-6,ih=h-4;let fs=Math.min(30,Math.floor(h*.34));
       while(fs>10&&textW(t.name,fs,1)>iw)fs--;
@@ -437,17 +433,22 @@ function drawMap(){
   for(const g in heads)if(!seenS.has(g)){heads[g].remove();delete heads[g]}
 }
 function drawList(){
-  if(isUsHeat())return;
   const heat=curHeat();if(view!=="list"||!heat)return;
+  const us=!!heat.us;
   const tb=el("table"),hr=el("tr");
-  for(const h of["代號","名稱","權重","股價","漲跌","漲跌幅","最高","最低","成交張數","時間"])hr.append(el("th","",h));
+  for(const h of["代號","名稱","權重",us?"股價($)":"股價","漲跌","漲跌幅","最高","最低",us?"成交量":"成交張數","時間"])hr.append(el("th","",h));
   const th=el("thead");th.append(hr);const b=el("tbody");
   for(const t of heat.tiles.slice().sort((a,b)=>(b.pct??-99)-(a.pct??-99))){
-    const r=el("tr"),a=el("a","",t.name);link(a,(t.market||"TWSE")+":"+t.code);const nm=el("td");nm.append(a);
+    const r=el("tr"),a=el("a","",us?(t.full_name||t.name):t.name);
+    if(t.report){a.href=t.report.url;a.target="_blank";a.rel="noopener noreferrer"}
+    else{link(a,(t.market||(us?"NASDAQ":"TWSE"))+":"+t.code)}
+    const nm=el("td");nm.append(a);
+    if(t.report)nm.append(el("span","rep-tag "+(t.report.tone||"blue"),t.report.badge));
+    const volStr=t.vol==null?"":(us?(t.vol>=1e6?fmt(t.vol/1e6,2)+"M":fmt(t.vol/1e3,0)+"K"):fmt(t.vol,0));
     r.append(el("td","",t.code),nm,el("td","",t.weight!=null?fmt(t.weight,2)+"%":"—"),
       el("td","",t.price==null?"—":(t.status==="est"?"約 ":"")+fmt(t.price,2)),
       el("td",cls(t.chg),sgn(t.chg,2)),el("td",cls(t.pct),pctTexts(t)[0]),
-      el("td","",fmt(t.high,2)),el("td","",fmt(t.low,2)),el("td","",fmt(t.vol,0)),el("td","",t.time||""));
+      el("td","",fmt(t.high,2)),el("td","",fmt(t.low,2)),el("td","",volStr),el("td","",t.time||""));
     b.append(r);
   }
   tb.append(th,b);const box=$("list"),y=box.scrollTop;box.replaceChildren(tb);box.scrollTop=y;
@@ -455,19 +456,11 @@ function drawList(){
 
 /* ── 漲跌家數 ── */
 function drawBreadth(){
-  const box=$("breadth");box.replaceChildren();
-  if(isUsHeat()){
-    const u=US_HEATS[curEtf];
-    const badge=el("span","etf-badge us");
-    badge.append(el("b","",u.label),el("span","",u.name));
-    box.append(badge);
-    box.append(el("span","muted","TradingView 官方即時熱力圖・美股採綠漲紅跌（與台股相反）・支援滾輪縮放，點方塊可開個股詳細走勢。"));
-    return;
-  }
-  const h=curHeat();
+  const h=curHeat(),box=$("breadth");box.replaceChildren();
   if(!h||!h.date){box.append(el("span",h&&h.err?"warnt":"muted",h&&h.err?"漲跌家數抓不到":"漲跌家數讀取中…"));return}
-  const badge=el("span","etf-badge");
-  badge.append(el("b","",h.code||"0050"),el("span","",h.etf_name||"元大台灣50"));
+  const us=!!h.us;
+  const badge=el("span","etf-badge"+(us?" us":""));
+  badge.append(el("b","",us?("🇺🇸 "+(h.code==="DJI"?"Dow 30":"Nasdaq 100")):(h.code||"0050")),el("span","",h.etf_name||"元大台灣50"));
   box.append(badge);
   const cnt=(n,name,c)=>{const e=el("span","count "+c);e.append(name,el("b","",n));return e};
   box.append(cnt(h.up,"上漲","up"),cnt(h.flat,"平盤","flat"),cnt(h.down,"下跌","down"));
@@ -752,41 +745,41 @@ function drawK(svg,c){
 /* ── 上方狀態、下方來源 ── */
 function drawTop(){
   const h=curHeat();if(!h)return;
+  const usMode=!!h.us;
+  $("app").classList.toggle("us-mode",usMode);
+  drawRamp(usMode);
   const p=$("phase");p.textContent=h.phase;p.classList.toggle("live",h.live);
-  $("when").textContent=h.date?"台股資料 "+ymd(h.date)+" "+(h.time||""):"";
+  $("when").textContent=h.date?((usMode?"美股資料 ":"台股資料 ")+ymd(h.date)+" "+(h.time||"")):"";
   $("snapTime").textContent=D.updated_at?"雲端快照："+D.updated_at+"（台灣時間）":"";
   $("app").classList.toggle("stale",!!h.err&&!!h.date);
   const W=[];
-  if(h.err)W.push(h.date?"最近一次台股報價更新失敗，目前保留 "+(h.ok_at?full(h.ok_at):"")+" 抓到的資料（"+h.err+"）。":"台股報價抓不到："+h.err+"。");
+  if(h.err)W.push(h.date?"最近一次報價更新失敗，目前保留 "+(h.ok_at?full(h.ok_at):"")+" 抓到的資料（"+h.err+"）。":"報價抓不到："+h.err+"。");
   const y=D.sources.find(s=>s.key==="yahoo");
   if(y&&y.err&&!y.err.startsWith("有 "))W.push("Yahoo："+y.err+"。");
   $("warn").hidden=!W.length;$("warn").textContent=W.join("　");
-  const usMode=isUsHeat();
-  const code=usMode?curEtf:(h.code||"0050");
-  $("heatTitle").textContent=usMode?US_HEATS[curEtf].title:(code+" 成分股熱力圖");
+  const code=h.code||"0050";
+  $("heatTitle").textContent=usMode?((code==="DJI"?"道瓊 30":"那斯達克 100")+" 成分股熱力圖"):(code+" 成分股熱力圖");
   const tabs=$("etfTabs");tabs.replaceChildren();
   const list=D.etfs||[{code:"0050",name:"元大台灣50"}];
   for(const e of list){
     const btn=el("button","",e.code);
     btn.title=e.code+" "+e.name;
-    btn.setAttribute("aria-pressed",!usMode&&e.code===code?"true":"false");
-    btn.onclick=()=>{curEtf=e.code;store.set("etf",e.code);tip.hidden=true;applyView();drawTop();drawBreadth();drawMap();drawList()};
+    btn.setAttribute("aria-pressed",e.code===code?"true":"false");
+    btn.onclick=()=>{curEtf=e.code;store.set("etf",e.code);tip.hidden=true;drawTop();drawBreadth();drawMap();drawList()};
     tabs.append(btn);
   }
-  tabs.append(el("span","tab-sep"));
-  for(const u of Object.values(US_HEATS)){
-    const btn=el("button","us-tab",u.label);
-    btn.title=u.name+"（TradingView 即時熱力圖）";
-    btn.setAttribute("aria-pressed",usMode&&u.code===curEtf?"true":"false");
-    btn.onclick=()=>{curEtf=u.code;store.set("etf",u.code);tip.hidden=true;applyView();drawTop();drawBreadth()};
-    tabs.append(btn);
+  const usList=D.us_indices||[];
+  if(usList.length){
+    tabs.append(el("span","tab-sep"));
+    for(const u of usList){
+      const btn=el("button","us-tab","🇺🇸 "+(u.label||u.code));
+      btn.title=u.name+"（Yahoo 即時快照・點擊已研究個股可開報告）";
+      btn.setAttribute("aria-pressed",u.code===code?"true":"false");
+      btn.onclick=()=>{curEtf=u.code;store.set("etf",u.code);tip.hidden=true;drawTop();drawBreadth();drawMap();drawList()};
+      tabs.append(btn);
+    }
   }
-  if(usMode){
-    $("heatnote").textContent="TradingView 即時小工具・依市值大小與單日漲跌幅著色";
-    $("etf50").hidden=true;
-    $("etfChg").hidden=true;
-  }else{
-  $("heatnote").textContent="持股日期 "+h.list_date+"・"+h.tiles.length+" 檔・雲端定時快照";
+  $("heatnote").textContent=(usMode?"成分日期 ":"持股日期 ")+h.list_date+"・"+h.tiles.length+" 檔・雲端定時快照";
   const ep=$("etf50"),e5=h.etf_info||h.etf50;
   if(e5&&(e5.nav!=null||e5.premium!=null)){
     ep.hidden=false;ep.replaceChildren();
@@ -831,8 +824,9 @@ function drawTop(){
       });
     }
   }else{cp.hidden=true}
-  }
-  $("legnote").textContent="紅漲綠跌（%）。"+(sizeMode==="real"?"方塊大小照 "+code+" 真實持股權重比例。":"方塊越大持股權重越高，差距有壓縮，小權重股才看得清楚。");
+  $("legnote").textContent=(usMode?"美股綠漲紅跌（%）。":"紅漲綠跌（%）。")+
+    (sizeMode==="real"?("方塊大小照 "+code+(usMode?" 真實市值比例。":" 真實持股權重比例。")):("方塊越大"+(usMode?"市值越高":"持股權重越高")+"，差距有壓縮，小公司才看得清楚。"))+
+    "右上角圓點代表你已寫過研究報告（點擊直達）。";
   const f=$("foot");f.replaceChildren(el("span","","資料來源"));
   for(const s of D.sources){
     const t=s.err?(s.err.startsWith("有 ")?s.err:s.has?"更新失敗（保留舊值）":"抓不到"):s.ok_at?full(s.ok_at)+" 抓到":"尚無資料";
@@ -845,17 +839,7 @@ function seg(id,get,set){
   const s=$(id),upd=()=>{for(const b of s.children)b.setAttribute("aria-pressed",b.dataset.v===get())};
   s.onclick=e=>{const v=e.target.dataset.v;if(v){set(v);upd();applyView();drawAll()}};upd();
 }
-function applyView(){
-  const usMode=isUsHeat();
-  $("usHeat").hidden=!usMode;
-  $("map").hidden=usMode||view!=="map";
-  $("list").hidden=usMode||view!=="list";
-  $("segSize").hidden=usMode||view!=="map";
-  $("segView").hidden=usMode;
-  document.querySelector(".legend").hidden=usMode||view!=="map";
-  tip.hidden=true;
-  if(usMode)ensureUsWidget(curEtf);
-}
+function applyView(){$("map").hidden=view!=="map";$("list").hidden=view!=="list";$("segSize").hidden=view!=="map";document.querySelector(".legend").hidden=view!=="map";tip.hidden=true}
 seg("segSize",()=>sizeMode,v=>{sizeMode=v;store.set("size",v)});
 seg("segView",()=>view,v=>{view=v;store.set("view",v)});
 applyView();

@@ -21,6 +21,7 @@ from __future__ import annotations
 import concurrent.futures
 import csv
 import datetime as dt
+import html as html_mod
 import http.cookiejar
 import io
 import json
@@ -54,6 +55,62 @@ ETFS = [
     {"code": "00918", "name": "大華優利高填息30"},
     {"code": "009816", "name": "凱基台灣TOP50"},
 ]
+
+US_INDICES = [
+    {"code": "DJI", "name": "道瓊工業 30", "label": "Dow 30", "url": "https://www.slickcharts.com/dowjones"},
+    {"code": "NASDAQ100", "name": "那斯達克 100", "label": "Nasdaq 100", "url": "https://www.slickcharts.com/nasdaq100"},
+]
+
+US_SECTOR_MAP = {
+    # 半導體
+    "NVDA": "半導體", "AVGO": "半導體", "AMD": "半導體", "MU": "半導體", "ASML": "半導體",
+    "INTC": "半導體", "TXN": "半導體", "QCOM": "半導體", "AMAT": "半導體", "LRCX": "半導體",
+    "KLAC": "半導體", "ADI": "半導體", "ARM": "半導體", "MRVL": "半導體", "SNPS": "半導體",
+    "CDNS": "半導體", "MPWR": "半導體", "NXPI": "半導體", "ALAB": "半導體", "TER": "半導體",
+    "ON": "半導體", "MCHP": "半導體", "GFS": "半導體",
+    # 軟體與雲端
+    "MSFT": "軟體與雲端", "PLTR": "軟體與雲端", "CRM": "軟體與雲端", "IBM": "軟體與雲端",
+    "PANW": "軟體與雲端", "CRWD": "軟體與雲端", "FTNT": "軟體與雲端", "ADBE": "軟體與雲端",
+    "INTU": "軟體與雲端", "SHOP": "軟體與雲端", "DDOG": "軟體與雲端", "ADSK": "軟體與雲端",
+    "WDAY": "軟體與雲端", "ADP": "軟體與雲端", "PAYX": "軟體與雲端", "APP": "軟體與雲端",
+    "ANT": "軟體與雲端", "NBIS": "軟體與雲端", "MSTR": "軟體與雲端", "ROP": "軟體與雲端",
+    "TRI": "軟體與雲端", "TEAM": "軟體與雲端", "ZS": "軟體與雲端", "CTSH": "軟體與雲端",
+    "ANSS": "軟體與雲端",
+    # 硬體與通訊
+    "AAPL": "硬體與通訊", "CSCO": "硬體與通訊", "STX": "硬體與通訊", "WDC": "硬體與通訊",
+    "SNDK": "硬體與通訊", "LITE": "硬體與通訊", "TMUS": "硬體與通訊", "CMCSA": "硬體與通訊",
+    "VZ": "硬體與通訊",
+    # 網路與媒體
+    "GOOGL": "網路與媒體", "GOOG": "網路與媒體", "META": "網路與媒體", "NFLX": "網路與媒體",
+    "DIS": "網路與媒體", "TTWO": "網路與媒體", "EA": "網路與媒體", "CHTR": "網路與媒體",
+    "WBD": "網路與媒體", "TTD": "網路與媒體",
+    # 消費與零售
+    "AMZN": "消費與零售", "TSLA": "消費與零售", "WMT": "消費與零售", "COST": "消費與零售",
+    "HD": "消費與零售", "MCD": "消費與零售", "PG": "消費與零售", "KO": "消費與零售",
+    "PEP": "消費與零售", "NKE": "消費與零售", "PDD": "消費與零售", "MELI": "消費與零售",
+    "BKNG": "消費與零售", "ABNB": "消費與零售", "SBUX": "消費與零售", "MAR": "消費與零售",
+    "HLT": "消費與零售", "DASH": "消費與零售", "ORLY": "消費與零售", "ROST": "消費與零售",
+    "GM": "消費與零售", "MNST": "消費與零售", "MDLZ": "消費與零售", "KMB": "消費與零售",
+    "CCEP": "消費與零售", "KDP": "消費與零售", "LULU": "消費與零售", "KHC": "消費與零售",
+    "DLTR": "消費與零售", "CPRT": "消費與零售",
+    # 金融
+    "JPM": "金融", "V": "金融", "GS": "金融", "AXP": "金融", "TRV": "金融",
+    "PYPL": "金融", "COIN": "金融",
+    # 醫療生技
+    "UNH": "醫療生技", "JNJ": "醫療生技", "MRK": "醫療生技", "AMGN": "醫療生技",
+    "GILD": "醫療生技", "ISRG": "醫療生技", "VRTX": "醫療生技", "REGN": "醫療生技",
+    "MRNA": "醫療生技", "IDXX": "醫療生技", "GEHC": "醫療生技", "MDLN": "醫療生技",
+    "AZN": "醫療生技", "BIIB": "醫療生技", "DXCM": "醫療生技", "ILMN": "醫療生技",
+    # 工業、航太、能源與公用
+    "CAT": "工業能源與公用", "HON": "工業能源與公用", "HONA": "工業能源與公用",
+    "BA": "工業能源與公用", "MMM": "工業能源與公用", "SHW": "工業能源與公用",
+    "CVX": "工業能源與公用", "SPCX": "工業能源與公用", "RKLB": "工業能源與公用",
+    "AXON": "工業能源與公用", "LIN": "工業能源與公用", "CSX": "工業能源與公用",
+    "CTAS": "工業能源與公用", "FAST": "工業能源與公用", "PCAR": "工業能源與公用",
+    "FER": "工業能源與公用", "CEG": "工業能源與公用", "AEP": "工業能源與公用",
+    "XEL": "工業能源與公用", "EXC": "工業能源與公用", "FANG": "工業能源與公用",
+    "BKR": "工業能源與公用", "ODFL": "工業能源與公用", "GEV": "工業能源與公用",
+}
 
 IND_GROUP = {
     "24": "半導體",
@@ -307,7 +364,9 @@ UST = Source("ust", "美國財政部", "美國 2 年期利率")
 RARE = Source("rare", "中國稀土行業協會", "稀土參考價")
 URANIUM = Source("uranium", "國際鈾價", "TradingEconomics 鈾現貨價與 Cameco 月線／長約價")
 HALT = Source("halt", "證交所暫停交易", "停牌名單，有股票沒成交時才查")
-SOURCES = [MIS, INST, SHARES, HOLDINGS, YAHOO, UST, RARE, URANIUM]
+US_HOLDINGS = Source("us_holdings", "美股指數成分股", "Dow 30 與 Nasdaq 100 最新成分股與權重（Slickcharts）")
+US_QUOTES = Source("us_quotes", "美股即時報價", "Dow 30 與 Nasdaq 100 成分股行情與市值（Yahoo 財經）")
+SOURCES = [MIS, INST, SHARES, HOLDINGS, YAHOO, UST, RARE, URANIUM, US_HOLDINGS, US_QUOTES]
 
 YQ: dict = {}
 YDAILY: dict = {}
@@ -1017,6 +1076,284 @@ def fetch_uranium():
 
 # ───────────────────────── 組裝看板 JSON ─────────────────────────
 
+def _parse_slickcharts(html: str) -> list[dict]:
+    m = re.search(r"<table[^>]*>(.*?)</table>", html, re.S)
+    if not m:
+        return []
+    rows = re.findall(r"<tr[^>]*>(.*?)</tr>", m.group(1), re.S)
+    out = []
+    seen = set()
+    for r in rows[1:]:
+        cells = [
+            re.sub(r"\s+", " ", html_mod.unescape(re.sub(r"<[^>]+>", "", c))).strip()
+            for c in re.findall(r"<td[^>]*>(.*?)</td>", r, re.S)
+        ]
+        if len(cells) < 4:
+            continue
+        sym = cells[2].strip().upper()
+        if not sym or sym in seen:
+            continue
+        wt = num(cells[3].replace("%", "").strip())
+        seen.add(sym)
+        out.append({
+            "code": sym,
+            "name": cells[1].strip() or sym,
+            "weight": round(wt, 2) if wt is not None else 0.0,
+        })
+    return out
+
+
+def fetch_us_holdings():
+    opener, _ = make_opener()
+    prev_all = dict(US_HOLDINGS.data or {})
+    res = dict(prev_all)
+    today_s = now_tw().strftime("%Y-%m-%d")
+    ok = 0
+    first_err = None
+    for idx in US_INDICES:
+        code = idx["code"]
+        try:
+            raw = http_get(opener, idx["url"], timeout=20).decode("utf-8", "ignore")
+            items = _parse_slickcharts(raw)
+            if len(items) < 20:
+                raise FetchError(f"{code} 成分股筆數異常（{len(items)}）")
+            old_rec = prev_all.get(code) or {}
+            changes = list(old_rec.get("changes") or [])
+            old_items = old_rec.get("items") or []
+            if old_items:
+                old_map = {x["code"]: x["name"] for x in old_items}
+                new_map = {x["code"]: x["name"] for x in items}
+                added = [{"code": c, "name": new_map[c]} for c in sorted(new_map.keys() - old_map.keys())]
+                removed = [{"code": c, "name": old_map[c]} for c in sorted(old_map.keys() - new_map.keys())]
+                if added or removed:
+                    changes = [c for c in changes if c.get("date") != today_s]
+                    changes.append({"date": today_s, "added": added, "removed": removed})
+                    changes = changes[-10:]
+            res[code] = {"date": today_s, "items": items, "changes": changes}
+            ok += 1
+        except FetchError as e:
+            first_err = first_err or e
+        except Exception as e:
+            first_err = first_err or FetchError(f"{code} 解析失敗：{e}")
+    if not ok:
+        raise first_err or FetchError("抓不到美股成分股")
+    US_HOLDINGS.good(res)
+    if first_err:
+        US_HOLDINGS.bad(f"部分指數沿用舊清單（{first_err}）")
+
+
+def _us_exchange_prefix(exch: str) -> str:
+    e = (exch or "").upper()
+    if any(k in e for k in ("NMS", "NGM", "NCM", "NAS", "NDQ")):
+        return "NASDAQ"
+    if any(k in e for k in ("NYQ", "NYSE", "PCX", "ASE", "BTS")):
+        return "NYSE"
+    return "NASDAQ"
+
+
+def fetch_us_quotes():
+    hd = US_HOLDINGS.data or {}
+    syms = sorted({
+        it["code"]
+        for rec in hd.values()
+        for it in (rec.get("items") or [])
+        if it.get("code")
+    })
+    if not syms:
+        raise FetchError("尚無美股成分股清單")
+
+    opener, _ = make_opener()
+    prev_items = dict((US_QUOTES.data or {}).get("items") or {})
+    items = dict(prev_items)
+    ok = 0
+
+    # 優先使用 Yahoo Finance v7/finance/quote（帶 crumb，一次批次抓完）
+    try:
+        try:
+            opener.open(urllib.request.Request("https://fc.yahoo.com", headers={"User-Agent": UA}), timeout=10)
+        except Exception:
+            pass
+        crumb = http_get(opener, "https://query2.finance.yahoo.com/v1/test/getcrumb", timeout=10).decode("utf-8", "ignore").strip()
+        if not crumb or "<" in crumb:
+            raise FetchError("Yahoo crumb 取得失敗")
+        # 每批最多 60 檔，避免 URL 過長
+        for i in range(0, len(syms), 60):
+            batch = syms[i:i + 60]
+            q_syms = ",".join(urllib.parse.quote(s.replace(".", "-"), safe="") for s in batch)
+            url = f"https://query2.finance.yahoo.com/v7/finance/quote?symbols={q_syms}&crumb={urllib.parse.quote(crumb, safe='')}"
+            js = get_json(opener, url, timeout=20)
+            results = (js.get("quoteResponse") or {}).get("result") or []
+            for r in results:
+                sym = (r.get("symbol") or "").upper().replace("-", ".")
+                if sym not in syms and (r.get("symbol") or "").upper() in syms:
+                    sym = (r.get("symbol") or "").upper()
+                price = num(r.get("regularMarketPrice"))
+                prev = num(r.get("regularMarketPreviousClose"))
+                chg = num(r.get("regularMarketChange"))
+                pct = num(r.get("regularMarketChangePercent"))
+                if price is not None and prev and chg is None:
+                    chg = price - prev
+                if chg is not None and prev and pct is None:
+                    pct = chg / prev * 100.0
+                mt = r.get("regularMarketTime")
+                t_str = ""
+                d_str = ""
+                if mt:
+                    dt_tw = dt.datetime.fromtimestamp(mt, TAIPEI)
+                    d_str = dt_tw.strftime("%Y%m%d")
+                    t_str = dt_tw.strftime("%H:%M")
+                items[sym] = {
+                    "price": price,
+                    "prev": prev,
+                    "chg": chg,
+                    "pct": pct,
+                    "high": num(r.get("regularMarketDayHigh")),
+                    "low": num(r.get("regularMarketDayLow")),
+                    "vol": num(r.get("regularMarketVolume")),
+                    "cap": num(r.get("marketCap")),
+                    "t": mt,
+                    "date": d_str,
+                    "time": t_str,
+                    "state": r.get("marketState") or "",
+                    "market": _us_exchange_prefix(r.get("exchange") or r.get("fullExchangeName") or ""),
+                    "status": "trade" if price is not None else "missing",
+                    "limit": "",
+                }
+                if price is not None:
+                    ok += 1
+    except Exception as e:
+        if not ok:
+            raise FetchError(f"Yahoo 美股批次報價失敗：{e}")
+
+    if not ok:
+        raise FetchError("Yahoo 沒有回傳美股報價")
+    US_QUOTES.good({"items": items, "updated_at": now_ts()})
+
+
+def load_registry_map() -> dict:
+    reg_path = DATA_DIR / "registry.json"
+    if not reg_path.exists():
+        return {}
+    try:
+        arr = json.loads(reg_path.read_text(encoding="utf-8"))
+        out = {}
+        for x in arr:
+            tk = str(x.get("ticker") or "").upper()
+            if tk:
+                out[tk] = {
+                    "url": f"stocks/{tk}.html",
+                    "badge": x.get("status_badge") or "",
+                    "tone": x.get("status_tone") or "blue",
+                    "mid": x.get("mid"),
+                    "cheap": x.get("cheap"),
+                    "hot": x.get("hot"),
+                }
+        return out
+    except Exception:
+        return {}
+
+
+def us_market_phase(items: dict):
+    states = [v.get("state") for v in items.values() if v.get("state")]
+    if not states:
+        return ("資料中斷" if US_QUOTES.err else "尚無資料"), False
+    if "REGULAR" in states:
+        return "美股盤中快照", True
+    if "PRE" in states or "PREPRE" in states:
+        return "美股盤前", False
+    if "POST" in states or "POSTPOST" in states:
+        return "美股盤後", False
+    return "美股已收盤", False
+
+
+def build_us_heat_for(idx_code: str, idx_name: str, reg_map: dict):
+    h_rec = (US_HOLDINGS.data or {}).get(idx_code) or {}
+    members = h_rec.get("items") or []
+    ldate = h_rec.get("date") or ""
+    q_items = (US_QUOTES.data or {}).get("items") or {}
+    phase, live = us_market_phase(q_items)
+
+    tiles = []
+    latest_t = 0
+    for s in members:
+        code = s["code"]
+        it = q_items.get(code)
+        t = {
+            "code": code,
+            "name": code,
+            "full_name": s.get("name") or code,
+            "weight": s.get("weight"),
+            "group": US_SECTOR_MAP.get(code) or "其他",
+            "us": True,
+        }
+        if it is None:
+            t.update({"status": "missing", "pct": None, "price": None, "limit": "", "market": "NASDAQ"})
+        else:
+            t.update(it)
+            if (it.get("t") or 0) > latest_t:
+                latest_t = it["t"]
+        # 美股方塊大小以市值為主（與 Finviz 一致）；沒抓到市值時退回權重
+        cap = t.get("cap")
+        t["size"] = (cap / 1e9) if cap and cap > 0 else max(t.get("weight") or 0.5, 0.5)
+        if code in reg_map:
+            t["report"] = reg_map[code]
+        tiles.append(t)
+
+    # 拉抬／拖累計算依指數權重（與台股 ETF 一致）
+    have = [t for t in tiles if t.get("pct") is not None]
+    w_tot = sum((t.get("weight") or 0) for t in tiles) or 1.0
+    for t in have:
+        t["contrib"] = (t.get("weight") or 0) / w_tot * t["pct"]
+    rank = sorted(have, key=lambda t: t["contrib"], reverse=True)
+    mini = lambda t: {"code": t["code"], "name": t["code"], "contrib": t["contrib"], "pct": t["pct"]}
+
+    recent_changes = []
+    today_d = now_tw().date()
+    for ch in h_rec.get("changes") or []:
+        try:
+            cd = dt.date.fromisoformat(ch["date"])
+            if (today_d - cd).days <= 14:
+                recent_changes.append(ch)
+        except Exception:
+            pass
+
+    d_str = ""
+    t_str = ""
+    if latest_t:
+        dt_tw = dt.datetime.fromtimestamp(latest_t, TAIPEI)
+        d_str = dt_tw.strftime("%Y%m%d")
+        t_str = dt_tw.strftime("%H:%M")
+
+    return {
+        "code": idx_code,
+        "etf_name": idx_name,
+        "us": True,
+        "tiles": tiles,
+        "date": d_str,
+        "cap_mode": True,
+        "time": t_str,
+        "up": sum(1 for t in have if (t.get("chg") or 0) > 1e-9),
+        "down": sum(1 for t in have if (t.get("chg") or 0) < -1e-9),
+        "flat": sum(1 for t in have if abs(t.get("chg") or 0) <= 1e-9),
+        "none": len(tiles) - len(have),
+        "limit_up": 0,
+        "limit_down": 0,
+        "total": sum(t["contrib"] for t in have) if have else None,
+        "pull": [mini(t) for t in rank[:3] if t["contrib"] > 0],
+        "drag": [mini(t) for t in rank[::-1][:3] if t["contrib"] < 0],
+        "phase": phase,
+        "live": live,
+        "err": US_QUOTES.err or US_HOLDINGS.err,
+        "ok_at": US_QUOTES.ok_at,
+        "list_date": ldate,
+        "next_review": "",
+        "list_old": False,
+        "list_note": "",
+        "etf_info": None,
+        "recent_changes": recent_changes,
+    }
+
+
 def market_phase():
     n = now_tw()
     hm, today = n.hour * 100 + n.minute, n.strftime("%Y%m%d")
@@ -1038,7 +1375,7 @@ def market_phase():
     return "今天休市", False
 
 
-def build_heat_for(etf_code: str, etf_name: str):
+def build_heat_for(etf_code: str, etf_name: str, reg_map: dict | None = None):
     data = MIS.data or {"items": {}, "date": ""}
     sh_data = SHARES.data if isinstance(SHARES.data, dict) else {}
     shares = sh_data.get("shares") if "shares" in sh_data else sh_data
@@ -1083,6 +1420,8 @@ def build_heat_for(etf_code: str, etf_name: str):
         base = (it or {}).get("prev") or (it or {}).get("price")
         t["cap"] = base * shares[s["code"]] if shares and base and s["code"] in shares else None
         t["size"] = t["weight"] or 0.1
+        if reg_map and s["code"] in reg_map:
+            t["report"] = reg_map[s["code"]]
         tiles.append(t)
 
     tot = sum(t["size"] for t in tiles) or 1.0
@@ -1131,7 +1470,11 @@ def build_heat_for(etf_code: str, etf_name: str):
 
 
 def build_heats():
-    return {e["code"]: build_heat_for(e["code"], e["name"]) for e in ETFS}
+    reg_map = load_registry_map()
+    out = {e["code"]: build_heat_for(e["code"], e["name"], reg_map) for e in ETFS}
+    for u in US_INDICES:
+        out[u["code"]] = build_us_heat_for(u["code"], u["name"], reg_map)
+    return out
 
 
 def ts_of(day: str, hhmmss: str = ""):
@@ -1420,10 +1763,11 @@ def main():
     t0 = time.time()
     load_cache()
 
-    # 先並行抓公司基本資料與 5 檔 ETF 成分股，再抓 MIS 即時行情（才能知道所有成分股與上市/上櫃別）
-    with concurrent.futures.ThreadPoolExecutor(max_workers=7) as pool:
+    # 先並行抓公司基本資料、台股 5 檔 ETF 成分股與美股指數成分股，再抓台股 MIS 與美股批次行情
+    with concurrent.futures.ThreadPoolExecutor(max_workers=9) as pool:
         f_sh = pool.submit(run_source, SHARES, fetch_shares)
         f_hd = pool.submit(run_source, HOLDINGS, fetch_holdings)
+        f_uhd = pool.submit(run_source, US_HOLDINGS, fetch_us_holdings)
         f_rest = [
             pool.submit(run_source, src, fn)
             for src, fn in (
@@ -1436,7 +1780,9 @@ def main():
         ]
         concurrent.futures.wait([f_sh, f_hd])
         f_mis = pool.submit(run_source, MIS, fetch_mis)
-        concurrent.futures.wait(f_rest + [f_mis])
+        concurrent.futures.wait([f_uhd])
+        f_usq = pool.submit(run_source, US_QUOTES, fetch_us_quotes)
+        concurrent.futures.wait(f_rest + [f_mis, f_usq])
 
     # 若有股票未成交，補查停牌名單
     if MIS.data and any(i["status"] == "none" for i in MIS.data["items"].values()):
@@ -1452,6 +1798,7 @@ def main():
         "updated_at": now_tw().strftime("%Y-%m-%d %H:%M"),
         "test": False,
         "etfs": ETFS,
+        "us_indices": [{"code": u["code"], "name": u["name"], "label": u["label"]} for u in US_INDICES],
         "heat": heats["0050"],
         "heats": heats,
         "groups": build_global(),
