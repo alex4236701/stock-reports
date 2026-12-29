@@ -3228,7 +3228,8 @@ def render_portal_index(registry: list[dict]):
            data-search="{html.escape((r['ticker'] + ' ' + r['company_name'] + ' ' + r['subtitle'] + ' ' + sector).lower())}"
            data-action="{action_cat}"
            data-stress="{'1' if r.get('has_stress_test') else '0'}"
-           data-radar7="0">
+           data-radar7="0"
+           data-fav="0">
           <div class="sc-top">
             <div class="sc-id">
               <div class="sc-left-col">
@@ -3238,6 +3239,7 @@ def render_portal_index(registry: list[dict]):
               <div class="sc-title-wrap">
                 <div class="sc-co-row">
                   <span class="sc-co">{html.escape(r['company_name'])}</span>
+                  <button type="button" class="fav-star-btn" title="加入／移除我的最愛" aria-label="加入我的最愛" onclick="toggleFav(event, '{html.escape(r['ticker'])}')">☆</button>
                   <span class="sec-pill">{html.escape(sector)}</span>
                 </div>
                 <div class="sc-sub">{html.escape(compact_subtitle(r['subtitle']))}</div>
@@ -3622,6 +3624,16 @@ def render_portal_index(registry: list[dict]):
   #radarFilterBtn {{ background: rgba(139,92,246,0.22); border-color: #a855f7; color: #f3e8ff; font-weight: 800; box-shadow: 0 0 10px rgba(168,85,247,0.32); }}
   #radarFilterBtn:hover {{ background: rgba(139,92,246,0.35); border-color: #d8b4fe; color: #ffffff; }}
   #radarFilterBtn.active {{ background: linear-gradient(135deg, #7c3aed, #a855f7); border-color: #e9d5ff; color: #ffffff; box-shadow: 0 0 14px rgba(168,85,247,0.68); }}
+  #favFilterBtn {{ background: rgba(245,158,11,0.18); border-color: #f59e0b; color: #fef3c7; font-weight: 800; box-shadow: 0 0 10px rgba(245,158,11,0.30); }}
+  #favFilterBtn:hover {{ background: rgba(245,158,11,0.32); border-color: #fcd34d; color: #ffffff; }}
+  #favFilterBtn.active {{ background: linear-gradient(135deg, #d97706, #f59e0b); border-color: #fef08a; color: #ffffff; box-shadow: 0 0 14px rgba(245,158,11,0.68); }}
+  [data-theme="light"] #favFilterBtn {{ background: #fef3c7; border-color: #f59e0b; color: #b45309; box-shadow: 0 0 8px rgba(245,158,11,0.22); }}
+  [data-theme="light"] #favFilterBtn:hover {{ background: #fde68a; border-color: #d97706; color: #92400e; }}
+  [data-theme="light"] #favFilterBtn.active {{ background: linear-gradient(135deg, #d97706, #f59e0b); border-color: #b45309; color: #ffffff; }}
+  .fav-star-btn {{ background: transparent; border: 1px solid transparent; color: var(--text-muted); font-size: 16px; line-height: 1; padding: 2px 5px; border-radius: 6px; cursor: pointer; transition: transform 0.12s, color 0.15s, background 0.15s; flex-shrink: 0; }}
+  .fav-star-btn:hover {{ color: #fbbf24; background: rgba(245,158,11,0.14); transform: scale(1.15); }}
+  .fav-star-btn.is-fav {{ color: #fbbf24; text-shadow: 0 0 8px rgba(245,158,11,0.55); }}
+  [data-theme="light"] .fav-star-btn.is-fav {{ color: #d97706; text-shadow: none; }}
 
   .dr-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; box-shadow: var(--shadow); }}
   .dr-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }}
@@ -3848,6 +3860,7 @@ def render_portal_index(registry: list[dict]):
       <button class="f-btn" id="modeBtnWait" onclick="setMode('WAIT', this)">🔵 觀望 / 合理</button>
       <button class="f-btn" id="modeBtnSell" onclick="setMode('SELL', this)">🔴 賣出 / 過熱</button>
       <button class="f-btn" id="radarFilterBtn" onclick="setMode('RADAR7', this)">📡 近 7 天有雷達</button>
+      <button class="f-btn" id="favFilterBtn" onclick="setMode('FAV', this)">⭐ 我的最愛 (0)</button>
     </div>
     <div class="right-tools">
       <select id="sortSel" class="sort-select" onchange="applySort()">
@@ -4081,6 +4094,7 @@ def render_portal_index(registry: list[dict]):
       const dist = parseFloat(card.dataset.dist || '999');
       if (curMode === 'NEAR') matchMode = (act === 'WAIT' && dist <= 5.0);
       else if (curMode === 'RADAR7') matchMode = parseInt(card.dataset.radar7 || '0', 10) > 0;
+      else if (curMode === 'FAV') matchMode = card.dataset.fav === '1';
       else if (curMode !== 'ALL') matchMode = act === curMode;
       const vis = matchKw && matchSector && matchMode;
       card.style.display = vis ? '' : 'none';
@@ -4322,6 +4336,47 @@ def render_portal_index(registry: list[dict]):
   }}
 
   let curPortalTab = 'stocks';
+  const FAV_STORAGE_KEY = 'portalFavTickers';
+  function getFavSet() {{
+    try {{
+      const raw = JSON.parse(localStorage.getItem(FAV_STORAGE_KEY) || '[]');
+      if (Array.isArray(raw)) return new Set(raw.map(x => String(x).toUpperCase()));
+    }} catch(e) {{}}
+    return new Set();
+  }}
+  function saveFavSet(setObj) {{
+    try {{ localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(Array.from(setObj))); }} catch(e) {{}}
+  }}
+  function syncFavUI() {{
+    const favs = getFavSet();
+    let count = 0;
+    document.querySelectorAll('.stock-card').forEach(card => {{
+      const tk = (card.dataset.ticker || '').toUpperCase();
+      const isFav = favs.has(tk);
+      card.dataset.fav = isFav ? '1' : '0';
+      if (isFav) count++;
+      const btn = card.querySelector('.fav-star-btn');
+      if (btn) {{
+        btn.classList.toggle('is-fav', isFav);
+        btn.textContent = isFav ? '★' : '☆';
+        btn.title = isFav ? '從我的最愛移除' : '加入我的最愛';
+        btn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+      }}
+    }});
+    const fBtn = document.getElementById('favFilterBtn');
+    if (fBtn) fBtn.textContent = `⭐ 我的最愛 (${{count}})`;
+  }}
+  function toggleFav(e, ticker) {{
+    if (e) {{ e.preventDefault(); e.stopPropagation(); }}
+    const tk = String(ticker || '').toUpperCase();
+    const favs = getFavSet();
+    if (favs.has(tk)) favs.delete(tk);
+    else favs.add(tk);
+    saveFavSet(favs);
+    syncFavUI();
+    if (curMode === 'FAV') applyFilter();
+  }}
+  syncFavUI();
   try {{
     const savedV = localStorage.getItem('portalView');
     if (savedV === 'list') setView('list');
