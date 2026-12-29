@@ -3229,6 +3229,7 @@ def render_portal_index(registry: list[dict]):
            data-action="{action_cat}"
            data-stress="{'1' if r.get('has_stress_test') else '0'}"
            data-radar7="0"
+           data-radar24="0"
            data-fav="0">
           <div class="sc-top">
             <div class="sc-id">
@@ -3621,9 +3622,30 @@ def render_portal_index(registry: list[dict]):
   .radar-lamp.is-hot {{ background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #111827; border: 1.5px solid #fde68a; animation: radarPulseHot 1.6s infinite; }}
   .radar-lamp.is-hot:hover {{ transform: scale(1.08); filter: brightness(1.08); }}
   .radar-lamp.is-hot .rl-dot {{ background: #dc2626; animation: none; box-shadow: 0 0 4px rgba(220,38,38,0.8); }}
-  #radarFilterBtn {{ background: rgba(139,92,246,0.22); border-color: #a855f7; color: #f3e8ff; font-weight: 800; box-shadow: 0 0 10px rgba(168,85,247,0.32); }}
+  @keyframes radar24Pulse {{
+    0% {{ box-shadow: 0 0 0 0 rgba(249,115,22,0.75), 0 0 12px rgba(239,68,68,0.48); }}
+    70% {{ box-shadow: 0 0 0 7px rgba(249,115,22,0), 0 0 16px rgba(239,68,68,0.32); }}
+    100% {{ box-shadow: 0 0 0 0 rgba(249,115,22,0), 0 0 12px rgba(239,68,68,0.48); }}
+  }}
+  .radar-pill-group {{ display: inline-flex; align-items: stretch; border-radius: 999px; padding: 2px; background: rgba(15,23,42,0.65); border: 1px solid rgba(168,85,247,0.38); gap: 2px; }}
+  [data-theme="light"] .radar-pill-group {{ background: rgba(241,245,249,0.9); border-color: rgba(139,92,246,0.35); }}
+  .radar-pill-group .rpg-btn {{ padding: 5px 12px; font-size: 13px; border-width: 1px; }}
+  .radar-pill-group .rpg-24h {{ border-radius: 999px 6px 6px 999px; background: rgba(148,163,184,0.08); border-color: transparent; color: var(--text-muted); font-weight: 700; }}
+  .radar-pill-group .rpg-24h:hover {{ background: rgba(249,115,22,0.20); border-color: rgba(251,146,60,0.65); color: #ffedd5; }}
+  .radar-pill-group .rpg-24h.has-hot {{ background: rgba(234,88,12,0.28); border-color: #fb923c; color: #ffedd5; font-weight: 800; animation: radar24Pulse 1.9s infinite; }}
+  .radar-pill-group .rpg-24h.has-hot:hover {{ background: rgba(234,88,12,0.44); border-color: #fdba74; color: #ffffff; }}
+  .radar-pill-group .rpg-24h.active {{ background: linear-gradient(135deg, #ea580c, #ef4444); border-color: #fed7aa; color: #ffffff; font-weight: 800; box-shadow: 0 0 14px rgba(239,68,68,0.72); animation: none; }}
+  [data-theme="light"] .radar-pill-group .rpg-24h {{ color: #64748b; background: transparent; }}
+  [data-theme="light"] .radar-pill-group .rpg-24h.has-hot {{ background: #ffedd5; border-color: #f97316; color: #c2410c; }}
+  [data-theme="light"] .radar-pill-group .rpg-24h.has-hot:hover {{ background: #fed7aa; border-color: #ea580c; color: #9a3412; }}
+  [data-theme="light"] .radar-pill-group .rpg-24h.active {{ background: linear-gradient(135deg, #ea580c, #ef4444); border-color: #c2410c; color: #ffffff; }}
+  .radar-pill-group .rpg-7d {{ border-radius: 6px 999px 999px 6px; }}
+  #radarFilterBtn {{ background: rgba(139,92,246,0.22); border-color: rgba(168,85,247,0.75); color: #f3e8ff; font-weight: 800; box-shadow: 0 0 8px rgba(168,85,247,0.28); }}
   #radarFilterBtn:hover {{ background: rgba(139,92,246,0.35); border-color: #d8b4fe; color: #ffffff; }}
   #radarFilterBtn.active {{ background: linear-gradient(135deg, #7c3aed, #a855f7); border-color: #e9d5ff; color: #ffffff; box-shadow: 0 0 14px rgba(168,85,247,0.68); }}
+  [data-theme="light"] #radarFilterBtn {{ background: #f3e8ff; border-color: #a855f7; color: #6b21a8; box-shadow: none; }}
+  [data-theme="light"] #radarFilterBtn:hover {{ background: #e9d5ff; color: #581c87; }}
+  [data-theme="light"] #radarFilterBtn.active {{ background: linear-gradient(135deg, #7c3aed, #a855f7); border-color: #6b21a8; color: #ffffff; }}
   #favFilterBtn {{ background: rgba(245,158,11,0.18); border-color: #f59e0b; color: #fef3c7; font-weight: 800; box-shadow: 0 0 10px rgba(245,158,11,0.30); }}
   #favFilterBtn:hover {{ background: rgba(245,158,11,0.32); border-color: #fcd34d; color: #ffffff; }}
   #favFilterBtn.active {{ background: linear-gradient(135deg, #d97706, #f59e0b); border-color: #fef08a; color: #ffffff; box-shadow: 0 0 14px rgba(245,158,11,0.68); }}
@@ -3860,7 +3882,10 @@ def render_portal_index(registry: list[dict]):
       <button class="f-btn" id="modeBtnNear" onclick="setMode('NEAR', this)">🟡 快到試單 5% 內</button>
       <button class="f-btn" id="modeBtnWait" onclick="setMode('WAIT', this)">🔵 觀望 / 合理</button>
       <button class="f-btn" id="modeBtnSell" onclick="setMode('SELL', this)">🔴 賣出 / 過熱</button>
-      <button class="f-btn" id="radarFilterBtn" onclick="setMode('RADAR7', this)">📡 近 7 天有雷達</button>
+      <div class="radar-pill-group" role="group" aria-label="雷達篩選">
+        <button class="f-btn rpg-btn rpg-24h" id="radar24FilterBtn" onclick="setMode('RADAR24', this)">🔥 24h 雷達 (0)</button>
+        <button class="f-btn rpg-btn rpg-7d" id="radarFilterBtn" onclick="setMode('RADAR7', this)">📡 7 天 (0)</button>
+      </div>
       <button class="f-btn" id="favFilterBtn" onclick="setMode('FAV', this)">⭐ 我的最愛 (0)</button>
     </div>
     <div class="right-tools">
@@ -4094,6 +4119,7 @@ def render_portal_index(registry: list[dict]):
       const act = card.dataset.action || 'WAIT';
       const dist = parseFloat(card.dataset.dist || '999');
       if (curMode === 'NEAR') matchMode = (act === 'WAIT' && dist <= 5.0);
+      else if (curMode === 'RADAR24') matchMode = parseInt(card.dataset.radar24 || '0', 10) > 0;
       else if (curMode === 'RADAR7') matchMode = parseInt(card.dataset.radar7 || '0', 10) > 0;
       else if (curMode === 'FAV') matchMode = card.dataset.fav === '1';
       else if (curMode !== 'ALL') matchMode = act === curMode;
@@ -4605,12 +4631,14 @@ def render_portal_index(registry: list[dict]):
         (byTicker[tk] = byTicker[tk] || []).push(it);
       }}
       let litStocks = 0;
+      let hotStocks = 0;
       document.querySelectorAll('.stock-card').forEach(card => {{
         const tk = (card.dataset.ticker || '').toUpperCase();
         const evs = byTicker[tk] || [];
         card.dataset.radar7 = String(evs.length);
         const lamp = card.querySelector('.radar-lamp');
         if (!evs.length) {{
+          card.dataset.radar24 = '0';
           if (lamp) lamp.style.display = 'none';
           return;
         }}
@@ -4620,7 +4648,9 @@ def render_portal_index(registry: list[dict]):
           const t = Date.parse(x.ts || x.time || '');
           return !isNaN(t) && t >= hotCutoff;
         }}).length;
+        card.dataset.radar24 = String(hotCnt);
         const isHot = hotCnt > 0;
+        if (isHot) hotStocks++;
         const nNews = evs.filter(x => x.kind === 'news').length;
         const nSec = evs.filter(x => x.kind === 'sec').length;
         const parts = [];
@@ -4634,9 +4664,14 @@ def render_portal_index(registry: list[dict]):
           lamp.style.display = 'inline-flex';
         }}
       }});
+      const f24Btn = document.getElementById('radar24FilterBtn');
+      if (f24Btn) {{
+        f24Btn.textContent = `🔥 24h 雷達 (${{hotStocks}})`;
+        f24Btn.classList.toggle('has-hot', hotStocks > 0);
+      }}
       const fBtn = document.getElementById('radarFilterBtn');
-      if (fBtn) fBtn.textContent = `📡 近 7 天有雷達 (${{litStocks}})`;
-      if (curMode === 'RADAR7') applyFilter();
+      if (fBtn) fBtn.textContent = `📡 7 天 (${{litStocks}})`;
+      if (curMode === 'RADAR7' || curMode === 'RADAR24') applyFilter();
     }} catch (e) {{}}
   }}
   async function loadPortalDailyReports(force = false) {{
