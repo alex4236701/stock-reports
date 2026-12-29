@@ -109,8 +109,9 @@ th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
 .why{color:var(--warn);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .r .na{color:var(--warn);grid-column:2/5;text-align:right;font-size:13px}
 .spark{margin-top:8px;padding:7px 8px 4px;border-radius:7px;background:rgba(11,15,23,0.45);border:1px solid var(--line)}
-.spark-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:3px;font-size:11px;color:var(--ink2)}
+.spark-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px;font-size:11px;color:var(--ink2)}
 .spark-h b{color:var(--ink);font-size:12px}
+.spark .tip-tabs{margin-bottom:4px}
 .spark svg{display:block;width:100%;height:78px;cursor:crosshair}
 .spark text{fill:var(--ink3);font-size:10px}
 footer{font-size:12px;color:var(--ink3);display:flex;flex-wrap:wrap;gap:4px 18px}
@@ -192,7 +193,7 @@ footer .bad{color:var(--warn)}
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const store={get(k,d){try{return localStorage.getItem("twb_"+k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem("twb_"+k,v)}catch(e){}}};
-let D=null, sizeMode=store.get("size","easy"), view=store.get("view","map"), curEtf=store.get("etf","0050");
+let D=null, sizeMode=store.get("size","easy"), view=store.get("view","map"), curEtf=store.get("etf","0050"), sparkRange="1y";
 const curHeat=()=>D&&D.heats&&D.heats[curEtf]?D.heats[curEtf]:(D?D.heat:null);
 
 /* ── 數字與時間 ── */
@@ -457,16 +458,27 @@ function drawSide(){
       G.append(e);
     }
     if(g.spark&&g.spark.points&&g.spark.points.length>1){
-      const pts=g.spark.points,first=pts[0],last=pts[pts.length-1];
-      const chgPct=(last.v/first.v-1)*100;
-      const sp=el("div","spark"),sh=el("div","spark-h");
-      sh.append(el("span","",g.spark.title));
-      const stat=el("span","");
-      stat.append(el("b","",fmt(last.v,1))," ",el("span",cls(chgPct),"("+sgn(chgPct,1,"%")+")"));
-      sh.append(stat);
+      const allPts=g.spark.points,baseTitle=g.spark.title.replace(/（近一年）$/,"");
+      const sp=el("div","spark"),sh=el("div","spark-h"),ttl=el("span",""),stat=el("span","");
+      sh.append(ttl,stat);
+      const tabs=el("div","tip-tabs");
       const svg=S("svg",{role:"img","aria-label":g.spark.title});
-      sp.append(sh,svg);G.append(sp);
-      requestAnimationFrame(()=>drawSpark(svg,pts));
+      const renderSp=()=>{
+        const {pts,periodLabel,baseLabel}=sliceSparkPts(allPts,sparkRange);
+        const first=pts[0],last=pts[pts.length-1],chgPct=(last.v/first.v-1)*100;
+        ttl.textContent=baseTitle+"（"+periodLabel+"）";
+        stat.replaceChildren(el("b","",fmt(last.v,1))," ",el("span",cls(chgPct),"("+sgn(chgPct,1,"%")+")"));
+        for(const b of tabs.children)b.setAttribute("aria-pressed",b.dataset.m===sparkRange?"true":"false");
+        drawSpark(svg,pts,baseLabel);
+      };
+      for(const[m,t]of[["1w","1 週"],["1m","1 個月"],["1y","1 年"]]){
+        const btn=el("button","",t);
+        btn.type="button";btn.dataset.m=m;
+        btn.onclick=()=>{sparkRange=m;renderSp()};
+        tabs.append(btn);
+      }
+      sp.append(sh,tabs,svg);G.append(sp);
+      requestAnimationFrame(renderSp);
     }
     box.append(G);
   }
@@ -551,18 +563,40 @@ function buildTipChart(r,pinned){
   draw();
   return wrap;
 }
-function drawSpark(svg,pts){
+function sliceSparkPts(allPts,mode){
+  if(mode==="1w"||mode==="1m"){
+    const dayMs=86400000,days=mode==="1w"?7:30;
+    const lastMs=Date.parse(allPts[allPts.length-1].d+"T00:00:00Z");
+    const cutoff=lastMs-days*dayMs;
+    let idx=allPts.findIndex(p=>Date.parse(p.d+"T00:00:00Z")>=cutoff);
+    if(idx>0&&Date.parse(allPts[idx].d+"T00:00:00Z")>cutoff)idx--;
+    if(idx<0)idx=0;
+    let pts=allPts.slice(idx);
+    if(mode==="1w"&&pts.length<4)pts=allPts.slice(-Math.min(5,allPts.length));
+    if(mode==="1m"&&pts.length<10)pts=allPts.slice(-Math.min(22,allPts.length));
+    return{
+      pts,
+      periodLabel:mode==="1w"?"近一週":"近一個月",
+      baseLabel:mode==="1w"?"較一週前起點":"較一個月前起點",
+    };
+  }
+  return{pts:allPts,periodLabel:"近一年",baseLabel:"較一年前起點"};
+}
+function drawSpark(svg,pts,baseLabel="較一年前起點"){
   const W=svg.clientWidth||320,H=svg.clientHeight||78;svg.replaceChildren();
   if(!pts.length||W<60)return;
   const R=36,B=15,T=5,pw=W-R,ph=H-B-T;
   const vals=pts.map(p=>p.v),lo=Math.min(...vals),hi=Math.max(...vals);
-  const Y=v=>T+(hi-v)/(hi-lo||1)*ph,X=i=>i/(pts.length-1)*pw;
+  const Y=v=>T+(hi-v)/(hi-lo||1)*ph,X=i=>pts.length===1?0:i/(pts.length-1)*pw;
+  const yDgt=(hi-lo)<10?1:0;
   for(const v of[hi,(hi+lo)/2,lo]){
     svg.append(S("line",{x1:0,x2:pw,y1:Y(v),y2:Y(v),stroke:"#263147","stroke-dasharray":"2 2"}));
-    svg.append(S("text",{x:pw+4,y:Math.min(H-B,Math.max(9,Y(v)+3))},fmt(v,0)));
+    svg.append(S("text",{x:pw+4,y:Math.min(H-B,Math.max(9,Y(v)+3))},fmt(v,yDgt)));
   }
-  const stepIdx=Math.max(1,Math.floor(pts.length/4));
-  for(let i=0;i<pts.length;i+=stepIdx){
+  const tickCount=Math.min(5,pts.length);
+  const tickSet=new Set();
+  for(let k=0;k<tickCount;k++)tickSet.add(Math.round(k*(pts.length-1)/(tickCount-1||1)));
+  for(const i of tickSet){
     const d=pts[i].d;
     svg.append(S("text",{x:Math.min(pw-14,Math.max(14,X(i))),y:H-3,"text-anchor":"middle"},(+d.slice(5,7))+"/"+ (+d.slice(8))));
   }
@@ -580,11 +614,11 @@ function drawSpark(svg,pts){
     const diff=(p.v/first.v-1)*100;
     cross.setAttribute("x1",X(i));cross.setAttribute("x2",X(i));cross.setAttribute("visibility","visible");
     dot.setAttribute("cx",X(i));dot.setAttribute("cy",Y(p.v));dot.setAttribute("visibility","visible");
-    showTip(b=>{b.append(el("b","","稀土指數 "+fmt(p.v,2)));b.append("\n日期："+p.d+"\n較一年前起點："+sgn(diff,1,"%")+"\n（中國稀土行業協會綜合指數）")},ev.clientX,ev.clientY,ev.pointerType==="touch"?"":undefined);
+    showTip(b=>{b.append(el("b","","稀土指數 "+fmt(p.v,2)));b.append("\n日期："+p.d+"\n"+baseLabel+"："+sgn(diff,1,"%")+"\n（中國稀土行業協會綜合指數）")},ev.clientX,ev.clientY,ev.pointerType==="touch"?"":undefined);
   };
-  svg.onpointermove=ev=>{if(ev.pointerType==="mouse")onSvgPtr(ev)};
+  svg.onpointermove=ev=>{if(ev.pointerType==="mouse"&&!tipPinned)onSvgPtr(ev)};
   svg.onpointerdown=ev=>{if(ev.pointerType==="touch"){ev.stopPropagation();onSvgPtr(ev)}};
-  svg.onpointerleave=ev=>{if(ev.pointerType==="mouse"){cross.setAttribute("visibility","hidden");dot.setAttribute("visibility","hidden");hideTip()}};
+  svg.onpointerleave=ev=>{if(ev.pointerType==="mouse"){cross.setAttribute("visibility","hidden");dot.setAttribute("visibility","hidden");if(!tipPinned)hideTip()}};
 }
 
 /* ── 週 K 線 ── */
