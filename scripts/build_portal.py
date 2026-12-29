@@ -594,24 +594,40 @@ def render_lines_html(lines: list[str], mark_lead_para: bool = False) -> str:
     return "\n".join(out)
 
 def render_competitors_section(lines: list[str]) -> str:
-    cards = []
+    card_objs = []
     footer = []
     for raw in lines:
         s = raw.strip()
         if not s:
             continue
-        if s.startswith("・"):
+        is_sub = bool(card_objs) and (raw.startswith(("　", " ", "\t")) or s.startswith(("－", "-", "—", "–")))
+        if s.startswith("・") and not raw.startswith(("　", " ", "\t")):
             content = s[1:].strip()
             head, body = content.split("：", 1) if "：" in content else (content, "")
-            cards.append(f"""
-            <div class="comp-card">
-              <div class="comp-head">{highlight_numbers(html.escape(head))}</div>
-              <div class="comp-body">{highlight_numbers(html.escape(body))}</div>
-            </div>
-            """)
+            card_objs.append({"head": head, "body": body, "subs": []})
+        elif is_sub:
+            sub_txt = re.sub(r"^[－\-—–・]\s*", "", s)
+            card_objs[-1]["subs"].append(sub_txt)
         else:
             footer.append(f"<div class='takeaway'><span class='tk-icon'>◆</span><div>{format_rich_html(s)}</div></div>")
-    return f"<div class='comp-grid'>{''.join(cards)}</div>{''.join(footer)}"
+
+    cards_html = []
+    for c in card_objs:
+        subs_html = ""
+        if c["subs"]:
+            li_items = []
+            for st in c["subs"]:
+                cls = "comp-sub-win" if st.startswith("贏") else ("comp-sub-lose" if st.startswith("輸") else "")
+                li_items.append(f"<li class='{cls}'>{format_rich_html(st)}</li>")
+            subs_html = f"<ul class='comp-subs'>{''.join(li_items)}</ul>"
+        cards_html.append(f"""
+            <div class="comp-card">
+              <div class="comp-head">{highlight_numbers(html.escape(c['head']))}</div>
+              <div class="comp-body">{highlight_numbers(html.escape(c['body']))}</div>
+              {subs_html}
+            </div>
+        """)
+    return f"<div class='comp-grid'>{''.join(cards_html)}</div>{''.join(footer)}"
 
 def render_stress_lines_html(lines: list[str]) -> str:
     out = []
@@ -1718,10 +1734,15 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   .tk-icon {{ color: var(--accent); font-size: 0.75rem; margin-top: 4px; }}
   body.speed-mode .content-panel .detail-block, body.speed-mode .content-panel .body-para {{ display: none; }}
 
-  .comp-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }}
-  .comp-card {{ background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }}
+  .comp-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 12px; }}
+  .comp-card {{ background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; display: flex; flex-direction: column; }}
   .comp-head {{ font-weight: 700; color: var(--text-bright); font-size: 0.91rem; margin-bottom: 6px; }}
   .comp-body {{ font-size: 0.875rem; color: var(--text); line-height: 1.65; }}
+  .comp-subs {{ list-style: none; margin: 10px 0 0 0; padding: 10px 0 0 0; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 7px; font-size: 0.84rem; line-height: 1.6; color: var(--text); }}
+  .comp-subs li {{ position: relative; padding-left: 12px; }}
+  .comp-subs li::before {{ content: "•"; position: absolute; left: 0; top: 0; color: var(--muted); font-weight: 700; }}
+  .comp-subs li.comp-sub-win::before {{ content: "▲"; font-size: 0.65rem; top: 3px; color: var(--green); }}
+  .comp-subs li.comp-sub-lose::before {{ content: "▼"; font-size: 0.65rem; top: 3px; color: var(--red); }}
 
   .table-panel {{ border-color: rgba(56, 189, 248, 0.28); }}
   .table-panel-title {{ margin: 0 0 12px 0; font-size: 1.12rem; color: var(--text-bright); }}
