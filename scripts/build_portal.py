@@ -3234,12 +3234,12 @@ def render_portal_index(registry: list[dict]):
             <div class="sc-id">
               <div class="sc-left-col">
                 <span class="ticker-pill mono">{html.escape(r['ticker'])}</span>
+                <button type="button" class="fav-star-btn" title="加入／移除我的最愛" aria-label="加入我的最愛" onclick="toggleFav(event, '{html.escape(r['ticker'])}')">☆</button>
                 <span class="radar-lamp" role="button" tabindex="0" title="點此直接查看該股雷達動態" style="display:none" onclick="openStockRadar(event, '{html.escape(r['ticker'])}')"></span>
               </div>
               <div class="sc-title-wrap">
                 <div class="sc-co-row">
                   <span class="sc-co">{html.escape(r['company_name'])}</span>
-                  <button type="button" class="fav-star-btn" title="加入／移除我的最愛" aria-label="加入我的最愛" onclick="toggleFav(event, '{html.escape(r['ticker'])}')">☆</button>
                   <span class="sec-pill">{html.escape(sector)}</span>
                 </div>
                 <div class="sc-sub">{html.escape(compact_subtitle(r['subtitle']))}</div>
@@ -3630,10 +3630,11 @@ def render_portal_index(registry: list[dict]):
   [data-theme="light"] #favFilterBtn {{ background: #fef3c7; border-color: #f59e0b; color: #b45309; box-shadow: 0 0 8px rgba(245,158,11,0.22); }}
   [data-theme="light"] #favFilterBtn:hover {{ background: #fde68a; border-color: #d97706; color: #92400e; }}
   [data-theme="light"] #favFilterBtn.active {{ background: linear-gradient(135deg, #d97706, #f59e0b); border-color: #b45309; color: #ffffff; }}
-  .fav-star-btn {{ background: transparent; border: 1px solid transparent; color: var(--text-muted); font-size: 16px; line-height: 1; padding: 2px 5px; border-radius: 6px; cursor: pointer; transition: transform 0.12s, color 0.15s, background 0.15s; flex-shrink: 0; }}
-  .fav-star-btn:hover {{ color: #fbbf24; background: rgba(245,158,11,0.14); transform: scale(1.15); }}
-  .fav-star-btn.is-fav {{ color: #fbbf24; text-shadow: 0 0 8px rgba(245,158,11,0.55); }}
-  [data-theme="light"] .fav-star-btn.is-fav {{ color: #d97706; text-shadow: none; }}
+  .fav-star-btn {{ display: inline-flex; align-items: center; justify-content: center; min-width: 44px; background: rgba(148,163,184,0.06); border: 1px solid var(--border); color: var(--text-muted); font-size: 16px; line-height: 1; padding: 3px 10px; border-radius: 7px; cursor: pointer; transition: transform 0.12s, color 0.15s, background 0.15s, border-color 0.15s; flex-shrink: 0; }}
+  .fav-star-btn:hover {{ color: #fbbf24; background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.45); transform: scale(1.06); }}
+  .fav-star-btn.is-fav {{ color: #fbbf24; background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.48); text-shadow: 0 0 8px rgba(245,158,11,0.55); }}
+  [data-theme="light"] .fav-star-btn.is-fav {{ color: #d97706; background: #fef3c7; border-color: #f59e0b; text-shadow: none; }}
+  .cards-grid.list-view .fav-star-btn {{ order: -1; min-width: 30px; padding: 4px 6px; font-size: 15px; }}
 
   .dr-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; box-shadow: var(--shadow); }}
   .dr-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }}
