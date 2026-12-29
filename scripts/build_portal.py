@@ -1251,7 +1251,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
         "s1": pick_file("s1", [r"第[1一]階段"]),
         "s2": pick_file("s2", [r"第[2二]階段"]),
         "s3": pick_file("s3", [r"第[3三]階段"]),
-        "s4": pick_file("s4", [r"第[4四]階段"]),
+        "s4": pick_file("s4", [r"第[4四]階段", r"重算合理價"]),
         "track": find_latest_file(ticker_dir, [r"追蹤清單"]) or pick_file("track", [r"追蹤清單"]),
         "qa": pick_file("qa", [r"疑問"]),
         "stress": pick_file("stress", [r"壓力測試"]),
