@@ -3827,7 +3827,7 @@ def render_portal_index(registry: list[dict]):
     <button class="portal-tab" id="ptab-radar" onclick="switchPortalTab('radar')">📋 早晚雷達整理報告 <span class="pt-badge" id="portalRadarBadge">…</span></button>
     <button class="portal-tab" id="ptab-digest" onclick="switchPortalTab('digest')">🌍 早晚美股摘要 <span class="pt-badge" id="portalDigestBadge">…</span></button>
     <a class="portal-tab" href="weekly-patrol.html" style="text-decoration:none">🗓️ 每週巡檢快報{weekly_badge_html}</a>
-    <a class="portal-tab" href="tw-board.html" style="text-decoration:none">🗺️ 台股ETF熱力圖與全球原物料資訊</a>
+    <a class="portal-tab" href="tw-board.html" style="text-decoration:none">🗺️ 台美股熱力圖與全球原物料資訊</a>
   </div>
   </div>
 
