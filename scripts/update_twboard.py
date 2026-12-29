@@ -995,11 +995,21 @@ def fetch_uranium():
         lt_price = URANIUM.data.get("lt_price")
         lt_date = URANIUM.data.get("lt_date")
 
+    daily_map = {}
+    if URANIUM.data and isinstance(URANIUM.data.get("hist_d"), list):
+        for item in URANIUM.data["hist_d"]:
+            if isinstance(item, list) and len(item) == 2 and isinstance(item[0], str) and item[1] is not None:
+                daily_map[item[0]] = round(float(item[1]), 2)
+    rec_day = day_iso or now_tw().date().isoformat()
+    daily_map[rec_day] = round(price, 2)
+    hist_d = [[d, daily_map[d]] for d in sorted(daily_map)[-45:]]
+
     URANIUM.good({
         "price": round(price, 2),
         "pct": round(pct, 2) if pct is not None else None,
         "date": day_iso,
         "hist": hist,
+        "hist_d": hist_d,
         "lt_price": lt_price,
         "lt_date": lt_date,
     })
@@ -1245,7 +1255,7 @@ def build_global():
             "uranium", "鈾（U₃O₈）", "https://tradingeconomics.com/commodity/uranium", ur_tip,
             ur.get("price"), 2, "", ur.get("pct"),
             ts_of(ur["date"]) if ur.get("date") else None,
-            URANIUM.err, "pct", True, hist=ur.get("hist"),
+            URANIUM.err, "pct", True, hist=ur.get("hist"), hist_d=ur.get("hist_d"),
         ),
         sub="美元/磅",
         hist_label="近一年走勢（月線＋最新價）",
