@@ -1633,7 +1633,7 @@ def build_global():
         dict(y_info, title="能源", rows=[
             yrow("CL=F", "WTI 原油", "NYMEX:CL1!", "美國的原油期貨。", 2, sub="美元/桶"),
             yrow("BZ=F", "布蘭特原油", "NYMEX:BZ1!", "歐洲和亞洲多半看這個油價。", 2, sub="美元/桶"),
-            yrow("NG=F", "天然氣", "NYMEX:NG1!", "發電和暖氣用。MMBtu 是熱量單位，等於百萬英熱單位。", 3, sub="美元/MMBtu"),
+            yrow("NG=F", "天然氣", "NYMEX:NG1!", "發電和暖氣用。MMBtu 是熱量單位，等於百萬英熱單位。月底期貨換月時，報價與走勢可能出現跳空。", 3, sub="美元/MMBtu"),
             yrow("RB=F", "汽油 RBOB", "NYMEX:RB1!", "美國的汽油期貨。", 3, sub="美元/加侖"),
             ur_row,
         ]),
