@@ -381,6 +381,87 @@ NUM_PATTERN = re.compile(
 def highlight_numbers(escaped_text: str) -> str:
     return NUM_PATTERN.sub(r"<span class='num'>\1</span>", escaped_text)
 
+def bold_numbers_clean(escaped_text: str) -> str:
+    """Clean high-contrast numeric emphasis for overview prose (no blue pill clutter)."""
+    return NUM_PATTERN.sub(r"<strong class='num-clean'>\1</strong>", escaped_text)
+
+def format_ov_bullet_clean(text: str, badge_html: str = "") -> str:
+    esc = html.escape(text)
+    if "：" in esc:
+        left, right = esc.split("：", 1)
+        if 1 <= len(left) <= 38 and "。" not in left:
+            return (
+                f"<div class='bb-item-head'>{badge_html}<strong class='bb-lead'>{bold_numbers_clean(left)}</strong></div>"
+                f"<div class='bb-item-body'>{bold_numbers_clean(right)}</div>"
+            )
+    return f"<div class='bb-item-body'>{badge_html}{bold_numbers_clean(esc)}</div>"
+
+def merge_bear_and_red_flags(bear_points: list[str], red_flags: list[str]) -> list[tuple[str, str]]:
+    """Merge bear_points and stress_test red_flags without duplication.
+    Returns list of (text, badge_label) where badge_label is '' or '🛡️ 壓測紅線' / '🛡️ 壓測暗坑'.
+    """
+    if not red_flags:
+        return [(b, "") for b in bear_points]
+
+    def extract_tokens(s: str) -> set[str]:
+        nums = set(re.findall(r"\d+(?:\.\d+)?%?", s))
+        en = set(w.lower() for w in re.findall(r"[A-Za-z][A-Za-z0-9]{2,}", s))
+        zh = re.sub(r"[^\u4e00-\u9fff]", "", s)
+        zh_grams = {zh[i:i+3] for i in range(max(0, len(zh) - 2))}
+        return nums | en | zh_grams
+
+    rf_tokens = [extract_tokens(r) for r in red_flags]
+    matched_rfs: set[int] = set()
+    merged: list[tuple[str, str]] = []
+
+    for b in bear_points:
+        bt = extract_tokens(b)
+        is_rf = False
+        for idx, rft in enumerate(rf_tokens):
+            overlap = bt & rft
+            if len(overlap) >= 2:
+                is_rf = True
+                matched_rfs.add(idx)
+        merged.append((b, "🛡️ 壓測紅線" if is_rf else ""))
+
+    for idx, rf in enumerate(red_flags):
+        if idx not in matched_rfs:
+            merged.append((rf, "🛡️ 壓測暗坑"))
+    return merged
+
+def smart_break_stage_summary(lines: list[str]) -> str:
+    """Break dense stage summary paragraphs into scannable semantic lines WITHOUT altering original text."""
+    raw_paras = [l.strip() for l in lines if l.strip()]
+    if not raw_paras:
+        return ""
+    rows = []
+    for p_idx, para in enumerate(raw_paras):
+        clean_p = para.lstrip("・").strip()
+        parts = [s for s in re.split(r"(?<=。)\s*", clean_p) if s]
+        for s_idx, sent in enumerate(parts):
+            tone = "neutral"
+            tag = ""
+            if any(sent.startswith(k) for k in ("好的一面", "好事", "好消息", "利多", "優點")):
+                tone, tag = "pos", "利多"
+            elif any(sent.startswith(k) for k in ("壞的一面", "另一個壞的一面", "壞事", "相對的壞事", "壞消息", "風險", "警訊")) or "偏壞" in sent[:10]:
+                tone, tag = "neg", "風險"
+            elif "中性" in sent[:10] or "偏中性" in sent[:10]:
+                tone, tag = "mid", "中性"
+            elif any(sent.startswith(k) for k in ("所以", "這些會讓", "前提：", "這代表", "結論", "因此")):
+                tone, tag = "concl", "結論"
+            elif p_idx == 0 and s_idx == 0:
+                tone = "lead"
+            esc = bold_numbers_clean(html.escape(sent))
+            if tone == "lead":
+                rows.append(f"<p class='st-lead-line'>{esc}</p>")
+            elif tone == "concl":
+                rows.append(f"<div class='st-concl-line'><span class='st-dot dot-blue'></span><span>{esc}</span></div>")
+            else:
+                dot_cls = "dot-green" if tone == "pos" else ("dot-red" if tone == "neg" else "dot-amber")
+                tag_html = f"<span class='st-mini-tag tag-{tone}'>{tag}</span>" if tag else ""
+                rows.append(f"<div class='st-point-line'><span class='st-dot {dot_cls}'></span><div>{tag_html}{esc}</div></div>")
+    return "\n".join(rows)
+
 def format_rich_html(text: str) -> str:
     esc = html.escape(text)
     if "：" in esc:
@@ -868,7 +949,68 @@ def build_stress_ruler_html(rl: dict, ticker: str = "") -> str:
       </div>
     """
 
-def build_stress_overview_card(st_ov: dict, ticker: str = "") -> str:
+def build_valuation_drawer_inner(vz: dict, ticker: str = "") -> str:
+    if not vz:
+        return ""
+    low_bound = round(vz["cheap"] * 0.82, 1)
+    high_bound = round(vz["hot"] * 1.18, 1)
+    span = high_bound - low_bound if high_bound > low_bound else 1
+    def pct(val):
+        return max(2, min(98, (val - low_bound) / span * 100))
+
+    p_cheap = pct(vz["cheap"])
+    p_mid = pct(vz["mid"])
+    p_hot = pct(vz["hot"])
+    p_cur = pct(vz["current"])
+
+    scenarios_html = ""
+    if vz.get("scenarios"):
+        sc_items = []
+        for sc in vz["scenarios"]:
+            tone = sc.get("tone", "blue")
+            sc_items.append(f"""
+            <div class="sc-item tone-{tone}">
+              <div class="sc-name">{html.escape(sc['name'])}</div>
+              <div class="sc-price">{html.escape(sc['price'])}</div>
+              <div class="sc-diff">{html.escape(sc['diff'])}</div>
+            </div>
+            """)
+        scenarios_html = f"<div class='sc-grid'>{''.join(sc_items)}</div>"
+
+    note_html = f"<div class='val-note'>{html.escape(vz['note'])}</div>" if vz.get("note") else ""
+    val_ticks_html, val_max_row = render_staggered_ticks([
+        {"pos": p_cheap, "cls": "", "text": fmt_price(vz['cheap'], ticker), "prefer_low": False},
+        {"pos": p_mid,   "cls": "mid-tick", "text": f"▲ 中樞 {fmt_price(vz['mid'], ticker)}", "prefer_low": True},
+        {"pos": p_hot,   "cls": "", "text": fmt_price(vz['hot'], ticker), "prefer_low": False},
+    ])
+    val_wrap_cls = "ruler-wrap" + (f" has-row{val_max_row + 1}" if val_max_row > 0 else "")
+
+    return f"""
+      <div class="orig-val-body">
+        <div class="val-thresholds" style="margin-bottom:26px">
+          <div><span class="dot green"></span>便宜線 <strong>&lt; {fmt_price(vz['cheap'], ticker)}</strong></div>
+          <div><span class="dot blue"></span>合理中樞 <strong>{fmt_price(vz['mid'], ticker)}</strong></div>
+          <div><span class="dot red"></span>過熱線 <strong>&ge; {fmt_price(vz['hot'], ticker)}</strong></div>
+          <div style="margin-left:auto;font-size:0.78rem" id="valDateNote">報告基準價 {fmt_price(vz['current'], ticker)}</div>
+        </div>
+        <div class="{val_wrap_cls}">
+          <div class="ruler-pin cur-pin" id="valCurPin" style="left:{p_cur:.1f}%">
+            <div class="pin-tag" id="valCurPinTag">現價 {fmt_price(vz['current'], ticker)}</div>
+            <div class="pin-line"></div>
+          </div>
+          <div class="ruler-bar">
+            <div class="r-zone r-cheap" style="width:{p_cheap:.1f}%"><span>便宜區</span></div>
+            <div class="r-zone r-fair" style="width:{p_hot - p_cheap:.1f}%"><span>合理區</span></div>
+            <div class="r-zone r-hot" style="width:{100 - p_hot:.1f}%"><span>過熱區</span></div>
+          </div>
+          {val_ticks_html}
+        </div>
+        {note_html}
+        {scenarios_html}
+      </div>
+    """
+
+def build_stress_overview_card(st_ov: dict, ticker: str = "", vz: dict | None = None, as_hero: bool = False) -> str:
     if not st_ov:
         return ""
     ruler_html = build_stress_ruler_html(st_ov.get("ruler"), ticker)
@@ -891,7 +1033,47 @@ def build_stress_overview_card(st_ov: dict, ticker: str = "") -> str:
           <span class="crash-diff">{html.escape(c['diff'])}</span>
         </div>
         """
-    rf_li = "".join(f"<li>{highlight_numbers(html.escape(x))}</li>" for x in st_ov.get("red_flags", []))
+    if as_hero:
+        cur_p_val = (st_ov.get("ruler") or {}).get("current") or (vz or {}).get("current")
+        cur_p_str = fmt_price(cur_p_val, ticker) if cur_p_val is not None else "-"
+        drawer_html = ""
+        if vz:
+            drawer_html = f"""
+      <details class="orig-val-drawer">
+        <summary>
+          <span>📐 對照：原第 4 階段合理價估算與最傷／最好情境（點此展開原版三區尺）</span>
+          <span class="orig-val-summary-nums mono">便宜 &lt; {fmt_price(vz['cheap'], ticker)} ｜ 中樞 {fmt_price(vz['mid'], ticker)} ｜ 過熱 &ge; {fmt_price(vz['hot'], ticker)} ▾</span>
+        </summary>
+        {build_valuation_drawer_inner(vz, ticker)}
+      </details>
+            """
+        return f"""
+    <section class="panel-card hero-action-panel">
+      <div class="hero-top">
+        <div>
+          <div class="section-label accent" style="margin-bottom:4px">PRIMARY ACTION RULER｜反方壓測校準・實戰價位尺</div>
+          <div class="hero-price-row">
+            <span class="hero-price mono" id="heroCurPrice">{cur_p_str}</span>
+            <span class="live-chg mono" id="heroChgBadge"></span>
+            <span class="badge tone-{st_ov.get('verdict_tone','blue')}" id="heroActionPosBadge">計算落點中…</span>
+          </div>
+          <div class="source-chip" id="heroPriceMeta">{html.escape(st_ov.get('base_price_note',''))}</div>
+        </div>
+        <div class="hero-verdict-box">
+          <div class="hero-action-pill">
+            <span class="badge tone-{st_ov.get('verdict_tone','amber')}">操作態度</span>
+            <span>{html.escape(st_ov.get('verdict',''))}</span>
+          </div>
+          <button class="ctrl-btn active-mode" onclick="switchTab('stress')" style="font-size:12.5px">查看完整反方壓測與先跑紅線 →</button>
+        </div>
+      </div>
+      {ruler_html}
+      <div class="az-grid">{zones_html}</div>
+      <div class="crash-strip">{crash_html}</div>
+      {drawer_html}
+    </section>
+        """
+
     return f"""
     <section class="panel-card stress-ov-panel">
       <div class="st-ov-top">
@@ -908,10 +1090,6 @@ def build_stress_overview_card(st_ov: dict, ticker: str = "") -> str:
       {ruler_html}
       <div class="az-grid">{zones_html}</div>
       <div class="crash-strip">{crash_html}</div>
-      <div class="st-rf-box">
-        <div class="st-rf-title">壓測挖出的關鍵暗坑</div>
-        <ul class="bb-list">{rf_li}</ul>
-      </div>
     </section>
     """
 
@@ -1120,12 +1298,36 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
         </div>
         """
 
-    bull_li = "".join(f"<li>{highlight_numbers(html.escape(x))}</li>" for x in ov.get("bull_points", []))
-    bear_li = "".join(f"<li>{highlight_numbers(html.escape(x))}</li>" for x in ov.get("bear_points", []))
-    tl_items = "".join(
-        f'<div class="tl-item"><div class="tl-date">{html.escape(t["date"])}</div><div class="tl-event">{html.escape(t["event"])}</div></div>'
-        for t in ov.get("timeline", [])
+    bull_li = "".join(f"<li class='bb-clean-item'>{format_ov_bullet_clean(x)}</li>" for x in ov.get("bull_points", []))
+    st_ov_data = ov.get("stress_test") if (stress_data and ov.get("stress_test")) else None
+    merged_bears = merge_bear_and_red_flags(
+        ov.get("bear_points", []),
+        (st_ov_data or {}).get("red_flags", []),
     )
+    bear_li = "".join(
+        f"<li class='bb-clean-item'>{format_ov_bullet_clean(txt, f'<span class=\"rf-mini-badge\">{html.escape(b_lbl)}</span>' if b_lbl else '')}</li>"
+        for txt, b_lbl in merged_bears
+    )
+
+    tl_cards = []
+    for t in ov.get("timeline", []):
+        d = t.get("date", "")
+        ev = t.get("event", "")
+        if "：" in ev:
+            ev_head, ev_body = ev.split("：", 1)
+            ev_html = f"<div class='tl2-title'>{html.escape(ev_head)}</div><div class='tl2-desc'>{bold_numbers_clean(html.escape(ev_body))}</div>"
+        else:
+            ev_html = f"<div class='tl2-desc'>{bold_numbers_clean(html.escape(ev))}</div>"
+        tl_cards.append(f"""
+        <div class="tl2-card" data-date="{html.escape(d)}">
+          <div class="tl2-top">
+            <span class="tl2-date mono">{html.escape(d)}</span>
+            <span class="tl2-countdown"></span>
+          </div>
+          {ev_html}
+        </div>
+        """)
+    tl_items = "".join(tl_cards)
 
     s4_upd = next((s for s in stages["s4"]["sections"] if s["type"] == "updates"), None) if "s4" in stages else None
     ov_upd_html = ""
@@ -1137,45 +1339,94 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
         </section>
         """
 
+    stage_hints = {
+        "s1": "商業模式、營收結構與核心護城河",
+        "s2": "主要競爭對手橫向指標與優劣勢",
+        "s3": "最新一季財報實績與法說會重點",
+        "s4": "估值邏輯、合理區間與情境推算",
+    }
     st_cards = ""
     for k, code, label in [("s1", "STAGE 01", "基本面 5 大問題"), ("s2", "STAGE 02", "對手比較"), ("s3", "STAGE 03", "最新財報與法說"), ("s4", "STAGE 04", "合理價格推算")]:
         if k not in stages:
             continue
         sum_sec = next((s for s in stages[k]["sections"] if s["type"] == "summary"), None)
-        body = render_lines_html(sum_sec["lines"]) if sum_sec else ""
+        body = smart_break_stage_summary(sum_sec["lines"]) if sum_sec else ""
         st_cards += f"""
-        <div class="stage-ov-card" onclick="switchTab('{k}')">
+        <div class="stage-ov-card v2-stage-card" onclick="switchTab('{k}')">
           <div class="stage-ov-top">
             <span class="stage-code">{code}</span>
             <span class="stage-name">{label}</span>
             <span class="stage-go">進入全文 →</span>
           </div>
-          <div class="stage-ov-body">{body}</div>
+          <div class="stage-compact-hint">{stage_hints[k]}</div>
+          <div class="stage-ov-body v2-stage-body">{body}</div>
         </div>
         """
 
-    tl_section = f'<section class="panel-card"><div class="section-label accent">CATALYST CALENDAR｜接下來關鍵驗證時間表</div><div class="tl-grid">{tl_items}</div></section>' if tl_items else ""
+    has_hero_stress = bool(
+        st_ov_data
+        and st_ov_data.get("ruler")
+        and all(k in st_ov_data["ruler"] for k in ("current", "panic_low", "panic_high", "entry_low", "entry_high", "mid", "sell_low", "sell_high"))
+    )
+    if has_hero_stress:
+        primary_val_html = build_stress_overview_card(st_ov_data, ticker, vz=ov.get("valuation"), as_hero=True)
+    else:
+        primary_val_html = build_valuation_html(ov.get("valuation"), ticker) + (
+            build_stress_overview_card(st_ov_data, ticker, as_hero=False) if st_ov_data else ""
+        )
+
+    tl_section = ""
+    if tl_items:
+        tl_section = f"""
+      <div class="layer-head">
+        <div class="layer-title"><span class="layer-num">3</span>何時回來檢驗｜CATALYST TIMELINE</div>
+      </div>
+      <section class="panel-card">
+        <div class="tl2-grid">{tl_items}</div>
+      </section>
+        """
+
+    stage_layer_num = "4" if tl_items else "3"
+    stage_section = ""
+    if st_cards:
+        stage_section = f"""
+      <div class="layer-head">
+        <div class="layer-title"><span class="layer-num">{stage_layer_num}</span>深入閱讀各階段｜STAGE BRIEFING</div>
+        <div class="mode-switch" role="group" aria-label="切換重點卡顯示模式">
+          <button type="button" class="ms-btn active" id="btnStageExpanded" onclick="setStageMode('expanded')">展開清爽斷句版</button>
+          <button type="button" class="ms-btn" id="btnStageCompact" onclick="setStageMode('compact')">精簡 4 格入口</button>
+        </div>
+      </div>
+      <div class="stage-ov-grid" id="stageOvGrid">{st_cards}</div>
+        """
+
+    bear_sec_title = "BEAR CASE｜核心風險與壓測挖出的暗坑" if st_ov_data else "BEAR CASE｜主要風險與財務警訊"
+    layer2_title = "核心多空與壓測紅線｜BULL VS BEAR（已去重）" if st_ov_data else "核心多空論點｜BULL VS BEAR"
 
     overview_html = f"""
     <div class="ov-container">
+      <div class="layer-head" style="margin-top:0">
+        <div class="layer-title"><span class="layer-num">1</span>現況與下單決策｜ACTION &amp; VALUATION</div>
+      </div>
       <div class="kpi-grid">{kpi_html}</div>
-      <section class="panel-card tech-panel" id="techSignalPanel" style="display:none"></section>
-      {build_valuation_html(ov.get('valuation'), ticker)}
-      {build_stress_overview_card(ov.get('stress_test'), ticker) if (stress_data and ov.get('stress_test')) else ''}
+      {primary_val_html}
+      <section class="panel-card tech-panel v2-compact" id="techSignalPanel" style="display:none"></section>
+      <div class="layer-head">
+        <div class="layer-title"><span class="layer-num">2</span>{layer2_title}</div>
+      </div>
       <div class="bb-grid">
         <section class="panel-card bull-panel">
-          <div class="section-label green">BULL CASE｜核心亮點與多頭支撐</div>
-          <ul class="bb-list">{bull_li}</ul>
+          <div class="section-label green">BULL CASE｜多頭支撐</div>
+          <ul class="bb-clean-list">{bull_li}</ul>
         </section>
         <section class="panel-card bear-panel">
-          <div class="section-label red">BEAR CASE｜主要風險與財務警訊</div>
-          <ul class="bb-list">{bear_li}</ul>
+          <div class="section-label red">{bear_sec_title}</div>
+          <ul class="bb-clean-list">{bear_li}</ul>
         </section>
       </div>
       {tl_section}
       {ov_upd_html}
-      <div class="section-divider">各階段重點卡（點擊直接跳轉全文）</div>
-      <div class="stage-ov-grid">{st_cards}</div>
+      {stage_section}
     </div>
     """
 
@@ -1953,6 +2204,112 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     }}
     .filter-pill {{ min-height: 38px; padding: 7px 12px; display: inline-flex; align-items: center; }}
   }}
+  /* ===== OVERVIEW V2 REFINEMENTS ===== */
+  .topbar {{ transition: box-shadow 0.2s ease; }}
+  .topbar .header-row {{ transition: max-height 0.22s ease, opacity 0.18s ease, margin 0.2s ease; max-height: 220px; }}
+  .topbar.scrolled-slim:not(.mobile-tools-open) .header-row {{ max-height: 0; opacity: 0; margin-bottom: 0; overflow: hidden; pointer-events: none; }}
+  .topbar.scrolled-slim:not(.mobile-tools-open) .topbar-inner {{ padding-top: 2px; }}
+  .topbar.scrolled-slim {{ box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32); }}
+
+  .settings-wrap {{ position: relative; }}
+  .settings-menu {{
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    min-width: 215px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 8px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    z-index: 95;
+    flex-direction: column;
+    gap: 4px;
+  }}
+  .settings-menu.open {{ display: flex; }}
+  .settings-menu .ctrl-btn {{ width: 100%; text-align: left; background: transparent; border-color: transparent; padding: 8px 11px; }}
+  .settings-menu .ctrl-btn:hover {{ background: var(--card-2); border-color: var(--border); }}
+
+  .layer-head {{ display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 0 12px 0; flex-wrap: wrap; }}
+  .layer-title {{ display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.6px; color: var(--text-muted); text-transform: uppercase; }}
+  .layer-num {{ display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 6px; background: var(--accent-bg); color: var(--accent); font-size: 0.72rem; font-weight: 800; }}
+
+  .num-clean {{ color: var(--text-bright); font-weight: 700; font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace; font-variant-numeric: tabular-nums; }}
+
+  .hero-action-panel {{ border: 1px solid rgba(56, 189, 248, 0.28); background: linear-gradient(180deg, rgba(56, 189, 248, 0.05), var(--card) 32%); }}
+  .hero-top {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }}
+  .hero-price-row {{ display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 4px 0 6px 0; }}
+  .hero-price {{ font-size: 1.95rem; font-weight: 800; color: var(--text-bright); line-height: 1.1; }}
+  .hero-verdict-box {{ display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }}
+  @media (max-width: 720px) {{ .hero-verdict-box {{ align-items: flex-start; }} }}
+  .hero-action-pill {{ display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 10px; background: var(--accent-bg); border: 1px solid rgba(56, 189, 248, 0.38); color: var(--text-bright); font-weight: 700; font-size: 0.93rem; flex-wrap: wrap; }}
+
+  .orig-val-drawer {{ margin-top: 14px; background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }}
+  .orig-val-drawer summary {{ list-style: none; cursor: pointer; padding: 11px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.84rem; font-weight: 600; color: var(--text-muted); transition: background 0.15s, color 0.15s; }}
+  .orig-val-drawer summary::-webkit-details-marker {{ display: none; }}
+  .orig-val-drawer summary:hover {{ background: rgba(148, 163, 184, 0.06); color: var(--text-bright); }}
+  .orig-val-drawer[open] summary {{ border-bottom: 1px solid var(--border); color: var(--text-bright); }}
+  .orig-val-summary-nums {{ font-size: 0.8rem; color: var(--text); }}
+  .orig-val-body {{ padding: 18px 16px 14px 16px; }}
+
+  .tech-panel.v2-compact {{ padding: 16px 22px; }}
+  .tech-panel.v2-compact .tech-head {{ margin-bottom: 10px; }}
+  .tech-compact-strip {{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; font-size: 0.84rem; }}
+  .tc-stat {{ display: inline-flex; align-items: baseline; gap: 6px; }}
+  .tc-k {{ color: var(--text-muted); font-size: 0.76rem; font-weight: 600; }}
+  .tc-v {{ color: var(--text-bright); font-weight: 800; }}
+  .tc-div {{ width: 1px; height: 16px; background: var(--border-strong); }}
+
+  .bb-clean-list {{ list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 13px; }}
+  .bb-clean-item {{ padding-bottom: 12px; border-bottom: 1px dashed var(--border); }}
+  .bb-clean-item:last-child {{ padding-bottom: 0; border-bottom: none; }}
+  .bb-item-head {{ display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 3px; }}
+  .bb-lead {{ font-size: 0.96rem; color: var(--text-bright); font-weight: 700; }}
+  .bb-item-body {{ font-size: 0.9rem; color: var(--text); line-height: 1.68; }}
+  .rf-mini-badge {{ display: inline-flex; align-items: center; font-size: 0.7rem; font-weight: 800; padding: 1px 7px; border-radius: 6px; background: var(--red-bg); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.35); white-space: nowrap; }}
+
+  .tl2-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }}
+  @media (max-width: 780px) {{ .tl2-grid {{ grid-template-columns: 1fr; }} }}
+  .tl2-card {{ background: var(--card-2); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; padding: 13px 16px; display: flex; flex-direction: column; gap: 4px; }}
+  .tl2-card.is-soon {{ border-left-color: var(--amber); background: linear-gradient(90deg, rgba(245, 158, 11, 0.08), var(--card-2) 38%); border-color: rgba(245, 158, 11, 0.32); }}
+  .tl2-card.is-past {{ opacity: 0.55; border-left-color: var(--text-muted); }}
+  .tl2-top {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }}
+  .tl2-date {{ font-size: 0.8rem; font-weight: 800; color: var(--accent); }}
+  .tl2-card.is-soon .tl2-date {{ color: var(--amber); }}
+  .tl2-countdown {{ font-size: 0.74rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; }}
+  .tl2-card.is-soon .tl2-countdown {{ background: var(--amber-bg); border-color: rgba(245, 158, 11, 0.4); color: var(--amber); }}
+  .tl2-title {{ font-size: 0.92rem; font-weight: 700; color: var(--text-bright); line-height: 1.4; }}
+  .tl2-desc {{ font-size: 0.85rem; color: var(--text); line-height: 1.6; }}
+
+  .v2-stage-body {{ display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }}
+  .st-lead-line {{ margin: 0 0 2px 0; font-size: 0.93rem; font-weight: 600; color: var(--text-bright); line-height: 1.6; }}
+  .st-point-line, .st-concl-line {{ display: flex; align-items: flex-start; gap: 8px; font-size: 0.88rem; line-height: 1.62; color: var(--text); }}
+  .st-concl-line {{ margin-top: 2px; padding: 7px 10px; border-radius: 8px; background: var(--accent-bg); color: var(--text-bright); font-weight: 500; }}
+  .st-dot {{ width: 7px; height: 7px; border-radius: 50%; margin-top: 9px; flex-shrink: 0; }}
+  .dot-green {{ background: var(--green); }}
+  .dot-red {{ background: var(--red); }}
+  .dot-amber {{ background: var(--amber); }}
+  .dot-blue {{ background: var(--accent); }}
+  .st-mini-tag {{ display: inline-block; font-size: 0.7rem; font-weight: 800; padding: 0 6px; border-radius: 4px; margin-right: 6px; vertical-align: 1px; }}
+  .tag-pos {{ background: var(--green-bg); color: var(--green); }}
+  .tag-neg {{ background: var(--red-bg); color: var(--red); }}
+  .tag-mid {{ background: var(--amber-bg); color: var(--amber); }}
+  .stage-compact-hint {{ display: none; font-size: 0.84rem; color: var(--text-muted); margin-top: 4px; }}
+  .stage-ov-grid.is-compact {{ grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }}
+  @media (max-width: 960px) {{ .stage-ov-grid.is-compact {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
+  @media (max-width: 560px) {{ .stage-ov-grid.is-compact {{ grid-template-columns: 1fr; }} }}
+  .stage-ov-grid.is-compact .v2-stage-body {{ display: none; }}
+  .stage-ov-grid.is-compact .stage-compact-hint {{ display: block; }}
+  .stage-ov-grid.is-compact .v2-stage-card {{ padding: 15px 17px; }}
+  .mode-switch {{ display: inline-flex; background: var(--card); border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; }}
+  .ms-btn {{ background: transparent; border: none; color: var(--text-muted); padding: 5px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: inherit; }}
+  .ms-btn.active {{ background: var(--accent-bg); color: var(--accent); }}
+  @media (max-width: 640px) {{
+    .settings-wrap {{ width: 100%; }}
+    .settings-menu {{ position: static; box-shadow: none; border-radius: 8px; margin-top: 6px; }}
+    .tc-div {{ display: none; }}
+  }}
 </style>
 <link rel="stylesheet" href="../assets/reader-tools.css?v=16" />
 </head>
@@ -1974,11 +2331,16 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
       <div class="controls">
         <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
         <button class="ctrl-btn" onclick="syncLivePrice(true)" id="refreshPriceBtn">🔄 即時報價</button>
-        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
-        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
         <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openNotes()" id="notesTopBtn" title="開啟螢光筆與閱讀筆記">📝 筆記 (<span id="notesTopCount">0</span>)</button>
-        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openSettings()" id="rtSettingsTopBtn" title="設定 Claude API 與平板同步">⚙️ AI/同步</button>
-        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+        <div class="settings-wrap">
+          <button type="button" class="ctrl-btn" id="settingsToggleBtn" onclick="toggleSettingsMenu(event)">⚙️ 設定 ▾</button>
+          <div class="settings-menu" id="settingsMenu">
+            <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+            <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+            <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openSettings()" id="rtSettingsTopBtn" title="設定 Claude API 與平板同步">⚙️ AI/同步</button>
+            <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="tab-nav-wrap">
@@ -2088,7 +2450,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
       }});
     }}
 
-    // Update Stress Test Ruler
+    // Update Stress Test Ruler & Hero Action Card
     if (STRESS_RULER && STRESS_RULER.panic_low && STRESS_RULER.sell_high) {{
       const lowB = Math.min(STRESS_RULER.panic_low * 0.88, STRESS_RULER.current * 0.90);
       const highB = Math.max(STRESS_RULER.sell_high * 1.06, STRESS_RULER.current * 1.08);
@@ -2097,6 +2459,31 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
       const stTag = document.getElementById('stCurPinTag');
       if (stPin) stPin.style.left = pct.toFixed(1) + '%';
       if (stTag) stTag.textContent = '現價 ' + fmtLivePrice(TICKER, p);
+
+      const heroPrice = document.getElementById('heroCurPrice');
+      if (heroPrice) heroPrice.textContent = fmtLivePrice(TICKER, p);
+      const heroChg = document.getElementById('heroChgBadge');
+      if (heroChg && chg !== null) {{
+        heroChg.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+        heroChg.className = 'live-chg mono ' + (chg >= 0 ? 'up' : 'down');
+      }}
+      const posBadge = document.getElementById('heroActionPosBadge');
+      if (posBadge) {{
+        let lbl = '', tn = 'blue';
+        if (p <= STRESS_RULER.panic_high) {{
+          lbl = '✦ 已落入極端加碼區'; tn = 'purple';
+        }} else if (p <= STRESS_RULER.entry_high) {{
+          lbl = '🟢 已落入正常試單區'; tn = 'green';
+        }} else if (p >= STRESS_RULER.sell_low) {{
+          lbl = '🔴 已進入過熱賣出區'; tn = 'red';
+        }} else {{
+          const diff = ((STRESS_RULER.entry_high / p - 1) * 100).toFixed(1);
+          lbl = `目前在觀望區｜距試單上限 ${{fmtLivePrice(TICKER, STRESS_RULER.entry_high)}} (${{diff}}%)`;
+          tn = 'blue';
+        }}
+        posBadge.textContent = lbl;
+        posBadge.className = 'badge tone-' + tn;
+      }}
     }}
   }}
 
@@ -2146,11 +2533,13 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
       const chgColor = s.change_pct >= 0 ? 'var(--green)' : 'var(--red)';
       const r3Color = s.ret_3m_pct >= 0 ? 'var(--green)' : 'var(--red)';
       const chaseHtml = s.chase_warning && s.chase_text ? `<div class="tech-chase-warn">${{s.chase_text}}</div>` : '';
-      panel.className = `panel-card tech-panel sig-${{s.signal}}`;
+      panel.className = `panel-card tech-panel v2-compact sig-${{s.signal}}`;
+      const ma20Str = s.ma20 ? fmtLivePrice(TICKER, s.ma20) : '—';
+      const ma60Str = s.ma60 ? fmtLivePrice(TICKER, s.ma60) : '—';
       panel.innerHTML = `
-        <div class="section-label accent">TECHNICAL SIGNAL｜日 K 線技術訊號（均線・RSI・MACD・移動停損）</div>
         <div class="tech-head">
           <div class="tech-head-left">
+            <span class="section-label accent" style="margin:0">TECHNICAL SIGNAL</span>
             <span class="tech-sig-badge sig-${{s.signal}}">${{dot}} ${{s.signal_label}}</span>
             <span class="tech-chg-chip dir-${{s.change_dir}}">${{s.change_text}}</span>
           </div>
@@ -2160,28 +2549,19 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
           </div>
         </div>
         ${{chaseHtml}}
-        <div class="tech-metrics">
-          <div class="tech-m">
-            <div class="tech-m-k">收盤價（${{s.date}}）</div>
-            <div class="tech-m-v mono">${{fmtLivePrice(TICKER, s.close)}}</div>
-            <div class="tech-m-sub mono" style="color:${{chgColor}}">當日 ${{s.change_pct >= 0 ? '+' : ''}}${{s.change_pct.toFixed(2)}}%</div>
-          </div>
-          <div class="tech-m">
-            <div class="tech-m-k">移動停損價</div>
-            <div class="tech-m-v mono">${{fmtLivePrice(TICKER, s.stop_price)}}</div>
-            <div class="tech-m-sub mono" style="color:var(--red)">距現價 ${{s.stop_pct.toFixed(1)}}%</div>
-          </div>
-          <div class="tech-m">
-            <div class="tech-m-k">近 3 個月漲跌幅</div>
-            <div class="tech-m-v mono" style="color:${{r3Color}}">${{s.ret_3m_pct >= 0 ? '+' : ''}}${{s.ret_3m_pct.toFixed(1)}}%</div>
-            <div class="tech-m-sub mono">20MA ${{s.ma20 ? fmtLivePrice(TICKER, s.ma20) : '—'}}</div>
-          </div>
-        </div>
-        <div class="tech-ind-row">
-          <span class="tech-ind tone-${{s.ma_tone}}">均線：${{s.ma_label}}</span>
-          <span class="tech-ind tone-${{s.rsi_tone}} mono">RSI(14)：${{s.rsi_label}}</span>
-          <span class="tech-ind tone-${{s.macd_tone}}">MACD：${{s.macd_label}}</span>
-          ${{s.vol_label ? `<span class="tech-ind tone-${{s.vol_tone || 'muted'}} mono">量能：${{s.vol_label}}</span>` : ''}}
+        <div class="tech-compact-strip">
+          <div class="tc-stat"><span class="tc-k">收盤（${{s.date}}）</span><span class="tc-v mono">${{fmtLivePrice(TICKER, s.close)}}</span><span class="mono" style="color:${{chgColor}};font-size:0.78rem">${{s.change_pct >= 0 ? '+' : ''}}${{s.change_pct.toFixed(2)}}%</span></div>
+          <span class="tc-div"></span>
+          <div class="tc-stat"><span class="tc-k">移動停損</span><span class="tc-v mono">${{fmtLivePrice(TICKER, s.stop_price)}}</span><span class="mono" style="color:var(--red);font-size:0.78rem">(${{s.stop_pct.toFixed(1)}}%)</span></div>
+          <span class="tc-div"></span>
+          <div class="tc-stat"><span class="tc-k">近 3 月</span><span class="tc-v mono" style="color:${{r3Color}}">${{s.ret_3m_pct >= 0 ? '+' : ''}}${{s.ret_3m_pct.toFixed(1)}}%</span></div>
+          <span class="tc-div"></span>
+          <div class="tc-stat"><span class="tc-k">20MA / 60MA</span><span class="tc-v mono">${{ma20Str}} / ${{ma60Str}}</span></div>
+          <span class="tc-div"></span>
+          <span class="tech-ind tone-${{s.ma_tone}}">${{s.ma_label}}</span>
+          <span class="tech-ind tone-${{s.rsi_tone}} mono">RSI ${{s.rsi_label}}</span>
+          <span class="tech-ind tone-${{s.macd_tone}}">MACD ${{s.macd_label}}</span>
+          ${{s.vol_label ? `<span class="tech-ind tone-${{s.vol_tone || 'muted'}} mono">${{s.vol_label}}</span>` : ''}}
         </div>
         <div class="tech-summary">${{s.summary}}</div>
         <div class="tv-chart-wrap" id="tvChartWrap" style="display:none" data-symbol="${{s.tv_symbol || TICKER}}">
@@ -2377,6 +2757,80 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     }});
   }}, {{ rootMargin: '-120px 0px -65% 0px' }});
   document.querySelectorAll('.stage-main article[id]').forEach(el => observer.observe(el));
+  function toggleSettingsMenu(e) {{
+    if (e) e.stopPropagation();
+    const menu = document.getElementById('settingsMenu');
+    if (menu) menu.classList.toggle('open');
+  }}
+  document.addEventListener('click', () => {{
+    const menu = document.getElementById('settingsMenu');
+    if (menu) menu.classList.remove('open');
+  }});
+
+  let _lastScrollY = 0;
+  window.addEventListener('scroll', () => {{
+    const y = window.scrollY || 0;
+    const hdr = document.getElementById('reportTopbar');
+    if (!hdr) return;
+    if (y > 95 && y > _lastScrollY + 8) {{
+      hdr.classList.add('scrolled-slim');
+      const menu = document.getElementById('settingsMenu');
+      if (menu) menu.classList.remove('open');
+    }} else if (y < 50 || y < _lastScrollY - 14) {{
+      hdr.classList.remove('scrolled-slim');
+    }}
+    _lastScrollY = y;
+  }}, {{ passive: true }});
+
+  function updateTimelineCountdowns() {{
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    document.querySelectorAll('.tl2-card').forEach(card => {{
+      const raw = (card.dataset.date || '').trim();
+      const badge = card.querySelector('.tl2-countdown');
+      if (!badge) return;
+      const m = raw.match(/^(\\d{{4}})-(\\d{{2}})-(\\d{{2}})$/);
+      if (!m) {{
+        badge.textContent = '季度追蹤';
+        return;
+      }}
+      const target = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const days = Math.round((target - today) / 86400000);
+      if (days < 0) {{
+        card.classList.add('is-past');
+        badge.textContent = `已過 ${{Math.abs(days)}} 天`;
+      }} else if (days === 0) {{
+        card.classList.add('is-soon');
+        badge.textContent = '🔥 就是今天';
+      }} else if (days <= 30) {{
+        card.classList.add('is-soon');
+        badge.textContent = `🔥 倒數 ${{days}} 天`;
+      }} else {{
+        badge.textContent = `還有 ${{days}} 天`;
+      }}
+    }});
+  }}
+
+  const STAGE_MODE_KEY = 'stock_reader_stage_brief_mode';
+  function setStageMode(mode) {{
+    const grid = document.getElementById('stageOvGrid');
+    const bExp = document.getElementById('btnStageExpanded');
+    const bCmp = document.getElementById('btnStageCompact');
+    if (!grid) return;
+    const isCompact = mode === 'compact';
+    grid.classList.toggle('is-compact', isCompact);
+    if (bExp) bExp.classList.toggle('active', !isCompact);
+    if (bCmp) bCmp.classList.toggle('active', isCompact);
+    try {{ localStorage.setItem(STAGE_MODE_KEY, mode); }} catch (e) {{}}
+  }}
+  (function initOverviewEnhancements() {{
+    updateTimelineCountdowns();
+    try {{
+      const savedMode = localStorage.getItem(STAGE_MODE_KEY);
+      if (savedMode === 'compact' || savedMode === 'expanded') setStageMode(savedMode);
+    }} catch (e) {{}}
+  }})();
+
   loadQA();
   syncLivePrice();
   syncStockTechSignal();
