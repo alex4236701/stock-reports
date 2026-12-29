@@ -312,6 +312,7 @@ SOURCES = [MIS, INST, SHARES, HOLDINGS, YAHOO, UST, RARE, URANIUM]
 YQ: dict = {}
 YDAILY: dict = {}
 YHIST: dict = {}
+YHIST_D: dict = {}
 LAST_TRADE: dict = {}
 
 
@@ -663,6 +664,11 @@ def parse_chart(js: dict, sym: str):
     )
 
 
+def daily_close(bars, digits: int = 4, limit: int = 35):
+    """取最近 N 個交易日的每日收盤點 [YYYY-MM-DD, value]，供 1 週／1 個月走勢圖使用。"""
+    return [[b["d"].isoformat(), round(b["c"], digits)] for b in bars[-limit:]]
+
+
 def weekly_close(bars, digits: int = 4):
     """將日線壓縮成最近 52 週的每週收盤點 [YYYY-MM-DD, value]，供滑鼠懸停走勢圖使用。"""
     weeks = []
@@ -692,7 +698,9 @@ def fetch_yahoo():
                         b["c"] = b["c"] / 10
             YQ[sym] = quote
             if bars:
-                YHIST[sym] = weekly_close(bars, 4 if sym.endswith("=X") else 3)
+                dgt = 4 if sym.endswith("=X") else 3
+                YHIST[sym] = weekly_close(bars, dgt)
+                YHIST_D[sym] = daily_close(bars, dgt)
             if rng == "2y":
                 YDAILY[sym] = bars
             ok += 1
@@ -770,6 +778,7 @@ def fetch_ust():
         "value": rows[0][1],
         "prev": rows[1][1] if len(rows) > 1 else None,
         "hist": weekly_close(asc_bars, 3),
+        "hist_d": daily_close(asc_bars, 3),
     })
 
 
@@ -1127,7 +1136,7 @@ def yq(sym: str):
     return YQ.get(sym) or {"price": None, "t": None, "pct": None, "err": YAHOO.err}
 
 
-def row(key, name, tv, tip, value=None, digits=2, unit="", pct=None, t=None, err=None, kind="pct", day_only=False, hist=None):
+def row(key, name, tv, tip, value=None, digits=2, unit="", pct=None, t=None, err=None, kind="pct", day_only=False, hist=None, hist_d=None):
     out = {
         "key": key, "name": name, "tv": tv, "tip": tip, "value": value,
         "digits": digits, "unit": unit, "pct": pct, "t": t, "err": err,
@@ -1135,6 +1144,8 @@ def row(key, name, tv, tip, value=None, digits=2, unit="", pct=None, t=None, err
     }
     if hist and len(hist) > 1:
         out["hist"] = hist
+    if hist_d and len(hist_d) > 1:
+        out["hist_d"] = hist_d
     return out
 
 
@@ -1145,7 +1156,7 @@ def yrow(sym, name, tv, tip, digits=2, unit="", kind="pct", sub=""):
         v = q["price"] - q["prev"] if q.get("prev") and q["price"] is not None else None
     if q.get("prev_date") and q["price"] is not None:
         tip += f"\n漲跌是和 {q['prev_date'][5:].replace('-', '/')} 的收盤比。"
-    return dict(row(sym, name, tv, tip, q["price"], digits, unit, v, q["t"], q.get("err"), kind, hist=YHIST.get(sym)), sub=sub)
+    return dict(row(sym, name, tv, tip, q["price"], digits, unit, v, q["t"], q.get("err"), kind, hist=YHIST.get(sym), hist_d=YHIST_D.get(sym)), sub=sub)
 
 
 def cross(sym, name, tv, tip, digits):
@@ -1153,13 +1164,16 @@ def cross(sym, name, tv, tip, digits):
     ha = dict(YHIST.get("TWD=X") or [])
     hb = YHIST.get(sym) or []
     hist = [[d, round(ha[d] / v, digits)] for d, v in hb if d in ha and v]
+    da = dict(YHIST_D.get("TWD=X") or [])
+    db = YHIST_D.get(sym) or []
+    hist_d = [[d, round(da[d] / v, digits)] for d, v in db if d in da and v]
     if a["price"] and b["price"]:
         v = a["price"] / b["price"]
         pct = None
         if a.get("prev") and b.get("prev"):
             pct = (v / (a["prev"] / b["prev"]) - 1) * 100
-        return row(sym, name, tv, tip, v, digits, "", pct, min(a["t"], b["t"]), a.get("err") or b.get("err"), hist=hist)
-    return row(sym, name, tv, tip, err=a.get("err") or b.get("err"), hist=hist)
+        return row(sym, name, tv, tip, v, digits, "", pct, min(a["t"], b["t"]), a.get("err") or b.get("err"), hist=hist, hist_d=hist_d)
+    return row(sym, name, tv, tip, err=a.get("err") or b.get("err"), hist=hist, hist_d=hist_d)
 
 
 def build_global():
@@ -1192,7 +1206,7 @@ def build_global():
         u.get("value"), 2, "%",
         (u["value"] - u["prev"]) if u.get("prev") is not None else None,
         ts_of(u["date"]) if u else None, UST.err, "diff", True,
-        hist=u.get("hist"),
+        hist=u.get("hist"), hist_d=u.get("hist_d"),
     )
 
     ra = RARE.data or {}
@@ -1343,6 +1357,7 @@ def load_cache():
         s.load_cache(raw.get("sources", {}).get(s.key))
     YQ.update(raw.get("yq") or {})
     YHIST.update(raw.get("yhist") or {})
+    YHIST_D.update(raw.get("yhist_d") or {})
     LAST_TRADE.update(raw.get("last_trade") or {})
     for sym, bars in (raw.get("ydaily") or {}).items():
         parsed = []
@@ -1371,6 +1386,7 @@ def save_cache():
         "sources": {s.key: s.to_cache() for s in SOURCES + [HALT]},
         "yq": YQ,
         "yhist": YHIST,
+        "yhist_d": YHIST_D,
         "ydaily": ydaily_ser,
         "last_trade": LAST_TRADE,
     }
