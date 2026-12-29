@@ -441,6 +441,7 @@ def render_markdown_table(table_lines: list[str]) -> str:
         body_rows.append(f"<tr>{''.join(tds)}</tr>")
 
     return f"""
+    <div class="fin-table-hint">← 左右滑動查看完整表格 →</div>
     <div class="fin-table-wrap">
       <table class="fin-table">
         <thead><tr>{th_html}</tr></thead>
@@ -506,6 +507,7 @@ def render_stage_table_card(sec_id: str, tbl: dict) -> str:
     <article id="{sec_id}" class="panel-card table-panel">
       <div class="section-label accent">{html.escape(label)}</div>
       <h2 class="table-panel-title">{html.escape(title)}</h2>
+      <div class="fin-table-hint">← 左右滑動查看完整表格 →</div>
       <div class="fin-table-wrap">
         <table class="fin-table">
           {colgroup_html}
@@ -981,7 +983,10 @@ def build_stage_tab(key: str, st: dict, filename: str, stage_table: dict | None 
     return f"""
     <div class="stage-layout">
       <aside class="toc-sidebar">
-        <div class="toc-title">本章目錄</div>
+        <button type="button" class="toc-title" onclick="this.closest('.toc-sidebar').classList.toggle('toc-open')">
+          <span>本章目錄（{len(toc_links)} 節）</span>
+          <span class="toc-chevron" aria-hidden="true">▾</span>
+        </button>
         <nav class="toc-nav">{''.join(toc_links)}</nav>
       </aside>
       <div class="stage-main">
@@ -1031,7 +1036,10 @@ def build_stress_tab(st: dict, filename: str) -> str:
     return f"""
     <div class="stage-layout">
       <aside class="toc-sidebar">
-        <div class="toc-title">壓測章節目錄</div>
+        <button type="button" class="toc-title" onclick="this.closest('.toc-sidebar').classList.toggle('toc-open')">
+          <span>壓測章節目錄（{len(toc_links)} 節）</span>
+          <span class="toc-chevron" aria-hidden="true">▾</span>
+        </button>
         <nav class="toc-nav">{''.join(toc_links)}</nav>
       </aside>
       <div class="stage-main">
@@ -1525,7 +1533,25 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   .ctrl-btn:hover {{ border-color: var(--accent); color: var(--accent); }}
   .ctrl-btn.active-mode {{ background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }}
 
-  .tab-nav {{ display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }}
+  .tab-nav-wrap {{ position: relative; }}
+  .tab-nav {{ display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }}
+  .tab-nav::-webkit-scrollbar {{ display: none; }}
+  .tab-nav-wrap::after {{
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 32px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--bg-elev));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }}
+  .mobile-tools-btn {{ display: none; }}
+  .toc-title {{ width: 100%; display: flex; align-items: center; justify-content: space-between; background: transparent; border: none; border-bottom: 1px solid var(--border); padding: 0 0 8px 0; text-align: left; font-family: inherit; cursor: default; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; }}
+  .toc-chevron {{ display: none; font-size: 0.9rem; transition: transform 0.18s ease; }}
+  .fin-table-hint {{ display: none; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px; letter-spacing: 0.3px; }}
   .tab-btn {{
     border: none;
     background: transparent;
@@ -1706,7 +1732,6 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
 
   .stage-layout {{ display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 24px; align-items: start; }}
   .toc-sidebar {{ position: sticky; top: 118px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }}
-  .toc-title {{ font-size: 0.72rem; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }}
   .toc-nav {{ display: flex; flex-direction: column; gap: 4px; }}
   .toc-link {{ text-decoration: none; font-size: 0.8125rem; color: var(--text-muted); padding: 6px 10px; border-radius: 7px; line-height: 1.45; border-left: 2px solid transparent; transition: all 0.15s; }}
   .toc-link:hover {{ color: var(--text-bright); background: var(--card-2); }}
@@ -1870,25 +1895,80 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   .tech-meta {{ font-size: 0.74rem; color: var(--text-muted); margin-top: 8px; }}
 
   @media (max-width: 900px) {{
-    .stage-layout {{ grid-template-columns: 1fr; }}
-    .toc-sidebar {{ position: static; max-height: none; }}
+    .stage-layout {{ grid-template-columns: 1fr; gap: 14px; }}
+    .toc-sidebar {{ position: static; max-height: none; padding: 10px 14px; }}
+    .toc-title {{ cursor: pointer; margin-bottom: 0; padding-bottom: 0; border-bottom: none; min-height: 36px; font-size: 0.84rem; color: var(--text-bright); }}
+    .toc-chevron {{ display: inline-block; }}
+    .toc-sidebar.toc-open .toc-title {{ margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }}
+    .toc-sidebar.toc-open .toc-chevron {{ transform: rotate(180deg); }}
+    .toc-sidebar:not(.toc-open) .toc-nav {{ display: none; }}
+    .toc-link {{ min-height: 40px; display: flex; align-items: center; }}
     .stage-ov-grid, .bb-grid {{ grid-template-columns: 1fr; }}
   }}
+  @media (max-width: 640px) {{
+    .topbar-inner {{ padding: 8px 10px 0 10px; }}
+    .header-row {{ margin-bottom: 4px; gap: 6px; }}
+    .identity {{ width: 100%; flex-wrap: nowrap; gap: 6px; }}
+    .topbar.mobile-tools-open .identity {{ flex-wrap: wrap; }}
+    .back-btn {{ min-height: 38px; padding: 6px 9px; display: inline-flex; align-items: center; flex-shrink: 0; font-size: 12.5px; white-space: nowrap; }}
+    .stock-switcher {{ height: 38px; flex: 1 1 auto; min-width: 0; max-width: 100%; font-size: 13px; padding: 6px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+    .ticker-pill, .co-name, .co-sub {{ display: none; }}
+    .topbar.mobile-tools-open .co-sub {{ display: block; width: 100%; font-size: 12px; line-height: 1.5; margin-top: 2px; }}
+    #hdrZoneBadge {{ flex-shrink: 0; font-size: 11.5px; padding: 3px 8px; white-space: nowrap; }}
+    .mobile-tools-btn {{ display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-height: 38px; padding: 6px 10px; white-space: nowrap; }}
+    .controls {{ display: none; width: 100%; padding: 6px 0 8px 0; border-top: 1px solid var(--border); gap: 6px; }}
+    .topbar.mobile-tools-open .controls {{ display: flex; }}
+    .controls .search-box {{ width: 100%; flex: 1 1 100%; min-height: 40px; }}
+    .controls .ctrl-btn {{ min-height: 38px; padding: 6px 10px; font-size: 12.5px; }}
+    .tab-nav-wrap::after {{ opacity: 1; }}
+    .tab-nav {{ padding-right: 24px; }}
+    .tab-btn {{ min-height: 42px; padding: 9px 12px; font-size: 13.5px; }}
+    .main-wrap {{ padding: 0 8px; margin: 12px auto 72px auto; }}
+    .panel-card {{ padding: 15px 14px; border-radius: 12px; margin-bottom: 12px; }}
+    .stage-title-bar h1 {{ font-size: 1.3rem; }}
+    .takeaway {{ padding: 11px 12px; gap: 8px; }}
+    .content-panel .num, .summary-panel .num, .stress-summary-panel .num, .update-panel .num, .bb-list .num, .tr-body .num {{
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      font-weight: 700;
+    }}
+    .fin-table-hint {{ display: block; }}
+    .fin-table-wrap {{ position: relative; }}
+    .fin-table thead th:first-child,
+    .fin-table tbody td:first-child {{
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--card-2);
+      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.16);
+      max-width: 128px;
+    }}
+    .fin-table thead th:first-child {{
+      z-index: 3;
+      background: var(--card);
+    }}
+    .fin-table tbody tr.row-hl td:first-child {{
+      background: var(--card);
+    }}
+    .filter-pill {{ min-height: 38px; padding: 7px 12px; display: inline-flex; align-items: center; }}
+  }}
 </style>
-<link rel="stylesheet" href="../assets/reader-tools.css?v=15" />
+<link rel="stylesheet" href="../assets/reader-tools.css?v=16" />
 </head>
 <body>
-<header class="topbar">
+<header class="topbar" id="reportTopbar">
   <div class="topbar-inner">
     <div class="header-row">
       <div class="identity">
-        <a class="back-btn" href="../index.html">← 總覽大廳</a>
+        <a class="back-btn" href="../index.html">← 總覽</a>
         <select class="stock-switcher" onchange="if(this.value) location.href=this.value" title="快速切換其他個股">
           {switcher_opts}
         </select>
         <span class="ticker-pill mono">{html.escape(ticker)}</span>
         <span class="co-name">{html.escape(ov.get('company_name',''))}</span>
         <span class="badge tone-{ov.get('status_tone','amber')}" id="hdrZoneBadge">{html.escape(ov.get('status_badge',''))}</span>
+        <button type="button" class="ctrl-btn mobile-tools-btn" id="mobileToolsBtn" onclick="toggleMobileTools()" aria-expanded="false">🛠️ 工具</button>
         <span class="co-sub">{html.escape(ov.get('subtitle',''))}｜{html.escape(ov.get('report_date',''))}</span>
       </div>
       <div class="controls">
@@ -1901,9 +1981,11 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
         <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
       </div>
     </div>
-    <nav class="tab-nav">
-      {''.join(tab_btns)}
-    </nav>
+    <div class="tab-nav-wrap">
+      <nav class="tab-nav">
+        {''.join(tab_btns)}
+      </nav>
+    </div>
   </div>
 </header>
 
@@ -2168,6 +2250,17 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     }}
   }}
 
+  function toggleMobileTools() {{
+    const hdr = document.getElementById('reportTopbar');
+    const btn = document.getElementById('mobileToolsBtn');
+    if (!hdr) return;
+    const open = hdr.classList.toggle('mobile-tools-open');
+    if (btn) {{
+      btn.classList.toggle('active-mode', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.textContent = open ? '✕ 收合' : '🛠️ 工具';
+    }}
+  }}
   function switchTab(id) {{
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
@@ -2821,7 +2914,7 @@ def render_portal_index(registry: list[dict]):
   .v-btn.active {{ background: var(--accent-bg); color: var(--accent); }}
   .result-meta {{ font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }}
 
-  .cards-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 18px; }}
+  .cards-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(350px, 100%), 1fr)); gap: 18px; }}
   .cards-grid.list-view {{ display: flex; flex-direction: column; gap: 8px; }}
   .stock-card {{
     display: flex;
@@ -2966,6 +3059,30 @@ def render_portal_index(registry: list[dict]):
   .ab-chip.entry {{ background: var(--green-bg); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.45); }}
   .ab-chip.near {{ background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.45); }}
   .ab-chip.sell {{ background: var(--red-bg); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.45); }}
+  .ab-more-btn {{
+    background: var(--card-2);
+    border: 1px solid var(--border-strong);
+    color: var(--accent);
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+  }}
+  .ab-group.ab-collapsed .ab-extra {{ display: none; }}
+  .portal-tabs-wrap {{ position: relative; }}
+  .portal-tabs-wrap::after {{
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 10px;
+    width: 30px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--bg));
+    opacity: 0;
+  }}
   .sc-top {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }}
   .sc-id {{ display: flex; align-items: flex-start; gap: 11px; min-width: 0; flex: 1; }}
   .sc-left-col {{ display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }}
@@ -3088,7 +3205,7 @@ def render_portal_index(registry: list[dict]):
   .sc-tech-pill.sig-SELL {{ background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.35); }}
 
   .sig-rule-bar {{ background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }}
-  .sig-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }}
+  .sig-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 16px; }}
   .sig-card {{ background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--amber); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; transition: transform 0.14s, border-color 0.14s; }}
   .sig-card:hover {{ transform: translateY(-2px); border-color: var(--accent); }}
   .sig-card.sig-BUY {{ border-left-color: var(--green); }}
@@ -3195,6 +3312,41 @@ def render_portal_index(registry: list[dict]):
   .ev-fuzzy-head {{ display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }}
   .ev-fuzzy-title {{ font-size: 15px; font-weight: 800; color: var(--amber); }}
   .ev-empty {{ background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 30px 20px; text-align: center; color: var(--text-muted); font-size: 14px; }}
+  @media (max-width: 640px) {{
+    .topbar {{ padding: 12px 12px; }}
+    .topbar-inner {{ gap: 10px; }}
+    .portal-title {{ font-size: 17.5px; }}
+    .portal-sub {{ font-size: 12px; }}
+    .controls {{ width: 100%; gap: 8px; }}
+    .search-box {{ width: 100%; flex: 1 1 100%; min-height: 42px; font-size: 14px; }}
+    .ctrl-btn {{ min-height: 40px; padding: 7px 12px; flex: 1 1 auto; }}
+    .container {{ padding: 0 10px; margin: 14px auto 48px auto; }}
+    .portal-tabs-wrap::after {{ opacity: 1; }}
+    .portal-tabs {{ flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-right: 24px; margin-bottom: 12px; }}
+    .portal-tabs::-webkit-scrollbar {{ display: none; }}
+    .portal-tab {{ flex-shrink: 0; min-height: 42px; padding: 8px 12px; font-size: 13px; }}
+    .stats-row {{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }}
+    .stat-box {{ padding: 10px 8px; border-radius: 10px; }}
+    .stat-k {{ font-size: 11px; }}
+    .stat-v {{ font-size: 15px !important; margin-top: 3px !important; }}
+    .alert-banner {{ padding: 10px 12px; gap: 8px; margin-bottom: 12px; }}
+    .ab-chip {{ min-height: 34px; padding: 5px 10px; display: inline-flex; align-items: center; font-size: 12.5px; }}
+    .ab-more-btn {{ min-height: 34px; padding: 5px 11px; display: inline-flex; align-items: center; }}
+    .toolbar-row {{ gap: 8px; }}
+    .filter-bar {{ width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }}
+    .filter-bar::-webkit-scrollbar {{ display: none; }}
+    .f-btn {{ flex-shrink: 0; min-height: 38px; padding: 7px 12px; }}
+    .sector-bar {{ flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 10px; margin-bottom: 12px; }}
+    .sector-bar::-webkit-scrollbar {{ display: none; }}
+    .s-btn {{ flex-shrink: 0; min-height: 36px; padding: 6px 11px; }}
+    .right-tools {{ width: 100%; justify-content: space-between; }}
+    .sort-select {{ flex: 1 1 auto; min-height: 40px; }}
+    .v-btn {{ min-height: 38px; padding: 7px 12px; }}
+    .cards-grid {{ gap: 12px; }}
+    .stock-card {{ padding: 15px 14px; border-radius: 12px; gap: 11px; }}
+    .cards-grid.list-view .stock-card {{ padding: 12px 12px; }}
+    .cards-grid.list-view .sc-sub {{ max-width: 100%; }}
+  }}
 </style>
 </head>
 <body>
@@ -3213,6 +3365,7 @@ def render_portal_index(registry: list[dict]):
 </header>
 
 <main class="container">
+  <div class="portal-tabs-wrap">
   <div class="portal-tabs">
     <button class="portal-tab active" id="ptab-stocks" onclick="switchPortalTab('stocks')">📊 個股研究總覽 <span class="pt-badge">{total_stocks}</span></button>
     <button class="portal-tab" id="ptab-events" onclick="switchPortalTab('events')">📅 未來事件提醒 <span class="pt-badge" id="portalEventsBadge">…</span></button>
@@ -3221,6 +3374,7 @@ def render_portal_index(registry: list[dict]):
     <button class="portal-tab" id="ptab-digest" onclick="switchPortalTab('digest')">🌍 早晚美股摘要 <span class="pt-badge" id="portalDigestBadge">…</span></button>
     <a class="portal-tab" href="weekly-patrol.html" style="text-decoration:none">🗓️ 每週巡檢快報{weekly_badge_html}</a>
     <a class="portal-tab" href="tw-board.html" style="text-decoration:none">🗺️ 台股ETF熱力圖與全球原物料資訊</a>
+  </div>
   </div>
 
   <div id="portalStocksView">
@@ -3689,24 +3843,31 @@ def render_portal_index(registry: list[dict]):
       banner.style.display = 'none';
       return;
     }}
+    const isMobile = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+    const maxPreview = isMobile ? 6 : 18;
+    function renderAbGroup(title, list, cls) {{
+      const over = list.length > maxPreview;
+      const chips = list.map((x, idx) => {{
+        const extraCls = (over && idx >= maxPreview) ? ' ab-extra' : '';
+        const titleAttr = x.dist !== undefined ? ` title="距試單區約 +${{x.dist.toFixed(1)}}%"` : '';
+        return `<a class="ab-chip ${{cls}} mono${{extraCls}}" href="${{x.href}}"${{titleAttr}}>${{x.tk}}</a>`;
+      }}).join('');
+      const moreBtn = over
+        ? `<button type="button" class="ab-more-btn" onclick="const g=this.closest('.ab-group');const c=g.classList.toggle('ab-collapsed');this.textContent=c?'+${{list.length - maxPreview}} 展開':'收合'">+${{list.length - maxPreview}} 展開</button>`
+        : '';
+      return `<div class="ab-group${{over ? ' ab-collapsed' : ''}}"><span class="ab-title">${{title}}</span>${{chips}}${{moreBtn}}</div>`;
+    }}
     let htmlParts = [];
-    if (panicList.length) {{
-      htmlParts.push(`<div class="ab-group"><span class="ab-title">🟣 加碼區：</span>${{panicList.map(x => `<a class="ab-chip panic mono" href="${{x.href}}">${{x.tk}}</a>`).join('')}}</div>`);
-    }}
-    if (entryList.length) {{
-      htmlParts.push(`<div class="ab-group"><span class="ab-title">🟢 試單／便宜區：</span>${{entryList.map(x => `<a class="ab-chip entry mono" href="${{x.href}}">${{x.tk}}</a>`).join('')}}</div>`);
-    }}
-    if (nearList.length) {{
-      htmlParts.push(`<div class="ab-group"><span class="ab-title">🟡 快到試單 (5% 內)：</span>${{nearList.map(x => `<a class="ab-chip near mono" href="${{x.href}}" title="距試單區約 +${{x.dist.toFixed(1)}}%">${{x.tk}}</a>`).join('')}}</div>`);
-    }}
-    if (sellList.length) {{
-      htmlParts.push(`<div class="ab-group"><span class="ab-title">🔴 賣出／過熱區：</span>${{sellList.map(x => `<a class="ab-chip sell mono" href="${{x.href}}">${{x.tk}}</a>`).join('')}}</div>`);
-    }}
+    if (panicList.length) htmlParts.push(renderAbGroup('🟣 加碼區：', panicList, 'panic'));
+    if (entryList.length) htmlParts.push(renderAbGroup('🟢 試單／便宜區：', entryList, 'entry'));
+    if (nearList.length) htmlParts.push(renderAbGroup('🟡 快到試單 (5% 內)：', nearList, 'near'));
+    if (sellList.length) htmlParts.push(renderAbGroup('🔴 賣出／過熱區：', sellList, 'sell'));
     banner.innerHTML = htmlParts.join('');
     banner.classList.toggle('has-panic', panicList.length > 0);
     banner.style.display = 'flex';
   }}
 
+  let curPortalTab = 'stocks';
   try {{
     const savedV = localStorage.getItem('portalView');
     if (savedV === 'list') setView('list');
@@ -3716,7 +3877,6 @@ def render_portal_index(registry: list[dict]):
   const RADAR_BASE = '{RADAR_FEED_BASE}';
   const US_DIGEST_API = '{US_DIGEST_API}';
   const REPORTED_TICKERS = new Set(Array.from(document.querySelectorAll('.stock-card')).map(c => (c.dataset.ticker || '').toUpperCase()));
-  let curPortalTab = 'stocks';
   let pDailyReports = [];
   let pRadarKind = 'ALL';
   let pUsDigests = [];
