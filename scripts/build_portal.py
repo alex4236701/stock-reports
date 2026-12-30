@@ -3840,6 +3840,18 @@ def render_portal_index(registry: list[dict]):
   .ev-detail-lbl {{ flex-shrink: 0; font-size: 11.5px; font-weight: 800; color: var(--accent); min-width: 58px; }}
   .ev-detail-lbl.lbl-imp {{ color: var(--amber); }}
   .ev-detail-lbl.lbl-inv {{ color: var(--text-muted); }}
+  .ev-res-box {{ background: rgba(56,189,248,0.06); border: 1px solid rgba(56,189,248,0.28); border-radius: 9px; padding: 9px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.58; color: var(--text); }}
+  .ev-res-box.tone-green {{ background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.34); }}
+  .ev-res-box.tone-red {{ background: rgba(244,63,94,0.08); border-color: rgba(244,63,94,0.34); }}
+  .ev-res-box.tone-blue {{ background: rgba(56,189,248,0.08); border-color: rgba(56,189,248,0.32); }}
+  .ev-res-box.tone-amber {{ background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.32); }}
+  .ev-res-box.tone-muted {{ background: var(--card-2); border-color: var(--border); }}
+  .ev-res-head {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }}
+  .ev-res-badge {{ font-size: 12px; font-weight: 800; color: var(--text-bright); }}
+  .ev-res-meta {{ font-size: 11px; color: var(--text-muted); }}
+  .ev-res-links {{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }}
+  .ev-res-link {{ display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--accent); background: var(--accent-bg); border: 1px solid rgba(56,189,248,0.35); padding: 3px 9px; border-radius: 7px; text-decoration: none; }}
+  .ev-res-link:hover {{ filter: brightness(1.12); text-decoration: none; }}
   .ev-foot {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); flex-wrap: wrap; }}
   .ev-fuzzy-sec {{ margin-top: 24px; padding-top: 16px; border-top: 1px dashed var(--border-strong); }}
   .ev-fuzzy-head {{ display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }}
@@ -5431,6 +5443,7 @@ def render_portal_index(registry: list[dict]):
   }}
 
   let pEventsData = null;
+  let pEventResultsMap = {{}};
   let evRange = '7D';
   let evFocus = 'ALL';
   let evCat = 'ALL';
@@ -5553,6 +5566,22 @@ def render_portal_index(registry: list[dict]):
       if (ev.detail.impact) rows.push(`<div class="ev-detail-row"><span class="ev-detail-lbl lbl-imp">估值影響</span><span>${{escHtml(ev.detail.impact)}}</span></div>`);
       if (rows.length) detailHtml = `<div class="ev-detail-box">${{rows.join('')}}</div>`;
     }}
+    let resHtml = '';
+    const evRes = pEventResultsMap[ev.id];
+    if (evRes) {{
+      const toneCls = 'tone-' + (evRes.tone || 'muted');
+      const linksHtml = (evRes.links || []).length
+        ? `<div class="ev-res-links">${{evRes.links.map(lk => `<a class="ev-res-link" href="${{escHtml(lk.url)}}" target="_blank" rel="noopener">📄 ${{escHtml(lk.label)}} ↗</a>`).join('')}}</div>`
+        : '';
+      resHtml = `<div class="ev-res-box ${{toneCls}}">
+        <div class="ev-res-head">
+          <span class="ev-res-badge">${{escHtml(evRes.badge || '自動查核')}}</span>
+          <span class="ev-res-meta mono">${{escHtml(evRes.source || '')}}${{evRes.checked_at ? '・查核 ' + escHtml(evRes.checked_at) : ''}}</span>
+        </div>
+        <div>${{escHtml(evRes.summary || '')}}</div>
+        ${{linksHtml}}
+      </div>`;
+    }}
     return `<article class="ev-card ${{cm.cls}}${{ev.is_holding ? ' is-holding' : ''}}">
       <div class="ev-top">
         <a class="r-tk mono" href="stocks/${{encodeURIComponent(ev.ticker)}}.html">${{escHtml(ev.ticker)}}</a>
@@ -5570,6 +5599,7 @@ def render_portal_index(registry: list[dict]):
       ${{subHtml}}
       <div class="ev-text">${{escHtml(ev.event)}}</div>
       ${{detailHtml}}
+      ${{resHtml}}
       <div class="ev-foot">
         <span class="mono">${{dateSub}}</span>
         <a class="radar-link" href="stocks/${{encodeURIComponent(ev.ticker)}}.html">開啟個股儀表板 →</a>
@@ -5701,9 +5731,18 @@ def render_portal_index(registry: list[dict]):
     const updEl = document.getElementById('evUpdatedAt');
     const holdSub = document.getElementById('evStatHoldSub');
     try {{
-      const res = await fetch('data/events.json?t=' + Date.now(), {{ cache: 'no-store' }});
+      const [res, resOut] = await Promise.all([
+        fetch('data/events.json?t=' + Date.now(), {{ cache: 'no-store' }}),
+        fetch('data/event_results.json?t=' + Date.now(), {{ cache: 'no-store' }}).catch(() => null),
+      ]);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       pEventsData = await res.json();
+      if (resOut && resOut.ok) {{
+        try {{
+          const rJson = await resOut.json();
+          pEventResultsMap = rJson.results || {{}};
+        }} catch (_e) {{ pEventResultsMap = {{}}; }}
+      }}
       const todayIso = getTaipeiTodayIso();
       const end7 = addDaysIso(todayIso, 7);
       const exact7 = (pEventsData.events || []).filter(ev => ev.date_kind === 'exact' && (ev.window_end || ev.sort_date) >= todayIso && (ev.window_start || ev.sort_date) <= end7).length;
