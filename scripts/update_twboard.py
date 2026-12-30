@@ -1804,9 +1804,25 @@ def build_global():
             hist_label="近一年現貨走勢（DRAMeXchange）",
         )
 
+    taiex = (MIS.data or {}).get("taiex")
+    if taiex and taiex.get("price") is not None:
+        twii_tip = "台灣證券交易所加權股價指數（大盤），台積電權重最大。\n最新報價來自證交所即時行情，走勢線來自 Yahoo 財經。"
+        if taiex.get("chg") is not None:
+            twii_tip += f"\n今日漲跌點數：{taiex['chg']:+,.2f} 點。"
+        twii_row = row(
+            "^TWII", "台股加權指數", "TWSE:TAIEX", twii_tip,
+            taiex["price"], 2, "", taiex.get("pct"),
+            ts_of(taiex["date"], taiex.get("time") or "") if taiex.get("date") else None,
+            MIS.err, "pct", False,
+            hist=YHIST.get("^TWII"), hist_d=YHIST_D.get("^TWII"),
+        )
+    else:
+        twii_row = yrow("^TWII", "台股加權指數", "TWSE:TAIEX", "台灣證券交易所加權股價指數（大盤），台積電權重最大。")
+
     y_info = {"src": "Yahoo", "note": "可能延遲 10～20 分鐘"}
     return [
         dict(y_info, title="亞股、期貨、比特幣", rows=[
+            twii_row,
             yrow("^N225", "日經 225", "TVC:NI225", "日本最有代表性的 225 檔股票。"),
             yrow("^KS11", "韓國 KOSPI", "KRX:KOSPI", "韓國大盤，三星和 SK 海力士占很大。"),
             yrow("NQ=F", "小那斯達克期貨", "CME_MINI:NQ1!", "美國科技股的期貨，幾乎整天交易，可以先看出美股開盤前的方向。"),
