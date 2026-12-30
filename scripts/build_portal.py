@@ -3832,6 +3832,12 @@ def render_portal_index(registry: list[dict]):
   .ev-cat.cat-milestone {{ background: rgba(167,139,250,0.14); color: #a78bfa; border-color: rgba(167,139,250,0.35); }}
   .ev-src {{ font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--card-2); color: var(--text-muted); border: 1px solid var(--border); }}
   .ev-src.is-yahoo {{ background: rgba(168,85,247,0.14); color: #c084fc; border-color: rgba(168,85,247,0.35); }}
+  .ev-tier {{ display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); }}
+  .ev-tier.tier-A {{ background: rgba(244,63,94,0.16); color: #fb7185; border-color: rgba(244,63,94,0.45); }}
+  .ev-tier.tier-B {{ background: rgba(245,158,11,0.14); color: #fbbf24; border-color: rgba(245,158,11,0.38); }}
+  .ev-tier.tier-C {{ background: var(--card-2); color: var(--text-muted); border-color: var(--border); opacity: 0.85; }}
+  [data-theme="light"] .ev-tier.tier-A {{ background: #ffe4e6; color: #be123c; border-color: #fda4af; }}
+  [data-theme="light"] .ev-tier.tier-B {{ background: #fef3c7; color: #b45309; border-color: #fcd34d; }}
   .ev-yf-diff {{ font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 7px; background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }}
   .ev-text {{ font-size: 14.5px; font-weight: 700; color: var(--text-bright); line-height: 1.55; }}
   .ev-co-sub {{ font-size: 12px; color: var(--text-muted); line-height: 1.45; margin-top: -2px; }}
@@ -4000,10 +4006,17 @@ def render_portal_index(registry: list[dict]):
       </div>
       <div class="ev-ctrl-row">
         <div class="filter-bar">
+          <button class="f-btn ev-tbtn active" id="evTierBtnA" onclick="setEvTier('A', this)" title="持股或試單／快到試單區的高衝擊事件（財報、重大法規／併購／合約／融資）">🔴 甲級必看</button>
+          <button class="f-btn ev-tbtn" id="evTierBtnAB" onclick="setEvTier('AB', this)" title="顯示甲級與乙級，自動隱藏除息、季底結帳等低噪音丙級事件">🟡 甲＋乙級（藏丙級）</button>
+          <button class="f-btn ev-tbtn" id="evTierBtnALL" onclick="setEvTier('ALL', this)" title="顯示全部事件（含除息等丙級事件）">📋 全部（含丙級）</button>
+        </div>
+        <div class="filter-bar">
           <button class="f-btn ev-fbtn active" onclick="setEvFocus('ALL', this)">全部標的</button>
           <button class="f-btn ev-fbtn" id="evHoldFilterBtn" onclick="setEvFocus('HOLD', this)">★ 只看我的持股</button>
           <button class="f-btn ev-fbtn" onclick="setEvFocus('BUYNEAR', this)">🟢 試單 / 🟡 快到試單</button>
         </div>
+      </div>
+      <div class="ev-ctrl-row">
         <div class="filter-bar">
           <button class="f-btn ev-cbtn active" onclick="setEvCat('ALL', this)">全部分類</button>
           <button class="f-btn ev-cbtn" onclick="setEvCat('earnings', this)">📊 財報 / 法說</button>
@@ -5445,9 +5458,50 @@ def render_portal_index(registry: list[dict]):
   let pEventsData = null;
   let pEventResultsMap = {{}};
   let evRange = '7D';
+  let evTier = 'A';
   let evFocus = 'ALL';
   let evCat = 'ALL';
   let evShowDetails = true;
+
+  function setEvTier(t, btn) {{
+    evTier = t;
+    document.querySelectorAll('.ev-tbtn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    else {{
+      const mapId = t === 'A' ? 'evTierBtnA' : (t === 'AB' ? 'evTierBtnAB' : 'evTierBtnALL');
+      document.getElementById(mapId)?.classList.add('active');
+    }}
+    renderPortalEvents();
+  }}
+
+  function getEventTier(ev, meta) {{
+    const txt = `${{ev.event || ''}} ${{(ev.detail && ev.detail.title) || ''}}`;
+    // Respect explicit manual tags if written in report
+    if (/[\\[【]甲級[\\]】]|^甲級[：:]/.test(txt)) return {{ tier: 'A', label: '🔴 甲級', tip: '報告手動標註甲級' }};
+    if (/[\\[【]乙級[\\]】]|^乙級[：:]/.test(txt)) return {{ tier: 'B', label: '🟡 乙級', tip: '報告手動標註乙級' }};
+    if (/[\\[【]丙級[\\]】]|^丙級[：:]/.test(txt)) return {{ tier: 'C', label: '⚪ 丙級', tip: '報告手動標註丙級' }};
+
+    // Tier C: Ex-dividend / fiscal quarter-end noise
+    if (ev.category === 'dividend' && (/除息|配息|股利/.test(txt) || ev.date_note === '除息日')) {{
+      return {{ tier: 'C', label: '⚪ 丙級', tip: '除息／配息例行事件（預設隱藏）' }};
+    }}
+    if (/會計季度結束|財季結束|季度結束|季底結帳/.test(txt)) {{
+      return {{ tier: 'C', label: '⚪ 丙級', tip: '會計季底結帳日，尚未公布財報（預設隱藏）' }};
+    }}
+
+    const isLowImpact = /研討會|論壇|展覽|博覽會|CES|Computex|退休|股東會/.test(txt);
+    const isHighImpact = ev.category === 'earnings' || /關稅|301|232|出口管制|FDA|裁決|判決|最高法院|反壟斷|併購|收購|合併|出售|分拆|法案|抵稅|投資抵減|融資|貸款|破產|違約|解約|量產|出貨|大客戶|合約|訂單|停工|審查|聽證會|禁令|財報|法說|業績|財測|10-K|10-Q/.test(txt);
+    const m = meta || getStockLiveMeta(ev.ticker);
+    const isFocused = Boolean(ev.is_holding) || m.valKey === 'BUY' || m.valKey === 'NEAR';
+
+    if (isFocused && isHighImpact && !isLowImpact) {{
+      return {{ tier: 'A', label: '🔴 甲級', tip: '持股或試單／快到試單區之高衝擊事件' }};
+    }}
+    if (isLowImpact && !isFocused) {{
+      return {{ tier: 'C', label: '⚪ 丙級', tip: '非核心標的之一般性會議／人事事件' }};
+    }}
+    return {{ tier: 'B', label: '🟡 乙級', tip: '觀察名單重大事件，或核心標的一般里程碑' }};
+  }}
 
   function toggleEvDetails() {{
     evShowDetails = !evShowDetails;
@@ -5538,6 +5592,8 @@ def render_portal_index(registry: list[dict]):
   function renderEventCardHtml(ev) {{
     const meta = getStockLiveMeta(ev.ticker);
     const cm = evCategoryMeta(ev.category);
+    const tm = getEventTier(ev, meta);
+    const tierHtml = `<span class="ev-tier tier-${{tm.tier}}" title="${{escHtml(tm.tip)}}">${{tm.label}}</span>`;
     const holdHtml = ev.is_holding ? '<span class="ev-hold-badge">★ 持股</span>' : '';
     const valHtml = meta.valLabel ? `<span class="sig-val-pill val-${{meta.valKey}}">${{escHtml(meta.valLabel)}}</span>` : '';
     const priceHtml = meta.price ? `<span class="ev-price-tag">${{escHtml(meta.price)}} <span class="${{meta.chgCls}}">${{escHtml(meta.chg)}}</span></span>` : '';
@@ -5590,6 +5646,7 @@ def render_portal_index(registry: list[dict]):
         ${{valHtml}}
         ${{priceHtml}}
         <div class="ev-top-right">
+          ${{tierHtml}}
           ${{yfDiffHtml}}
           ${{noteHtml}}
           <span class="ev-cat ${{cm.cls}}">${{cm.label}}</span>
@@ -5646,25 +5703,26 @@ def render_portal_index(registry: list[dict]):
 
     const exactList = [];
     const fuzzyList = [];
+    let hiddenByTier = 0;
     for (const ev of pEventsData.events) {{
       if (srcSel === 'report' && ev.source === 'yahoo') continue;
       if (srcSel === 'yahoo' && ev.source !== 'yahoo') continue;
       if (evCat !== 'ALL' && ev.category !== evCat) continue;
+      const m = getStockLiveMeta(ev.ticker);
       if (evFocus === 'HOLD' && !ev.is_holding) continue;
-      if (evFocus === 'BUYNEAR') {{
-        const m = getStockLiveMeta(ev.ticker);
-        if (m.valKey !== 'BUY' && m.valKey !== 'NEAR') continue;
-      }}
+      if (evFocus === 'BUYNEAR' && m.valKey !== 'BUY' && m.valKey !== 'NEAR') continue;
       if (q) {{
         const dt = ev.detail ? `${{ev.detail.title || ''}} ${{ev.detail.status || ''}} ${{ev.detail.involves || ''}}` : '';
         const hay = `${{ev.ticker}} ${{ev.company_name || ''}} ${{ev.company_subtitle || ''}} ${{ev.event || ''}} ${{dt}} ${{ev.date_raw || ''}}`.toLowerCase();
         if (!hay.includes(q)) continue;
       }}
-      if (ev.date_kind === 'exact') {{
-        if (matchTimeExact(ev)) exactList.push(ev);
-      }} else {{
-        if (matchTimeFuzzy(ev)) fuzzyList.push(ev);
-      }}
+      const inTime = ev.date_kind === 'exact' ? matchTimeExact(ev) : matchTimeFuzzy(ev);
+      if (!inTime) continue;
+      const tm = getEventTier(ev, m);
+      if (evTier === 'A' && tm.tier !== 'A') {{ hiddenByTier++; continue; }}
+      if (evTier === 'AB' && tm.tier === 'C') {{ hiddenByTier++; continue; }}
+      if (ev.date_kind === 'exact') exactList.push(ev);
+      else fuzzyList.push(ev);
     }}
 
     const combined = exactList.concat(fuzzyList);
@@ -5686,7 +5744,9 @@ def render_portal_index(registry: list[dict]):
     if (elRangeSub) elRangeSub.textContent = rangeLabel;
 
     if (cntEl) {{
-      cntEl.textContent = `${{rangeLabel}}｜精確事件 ${{exactList.length}} 筆、區間提醒 ${{fuzzyList.length}} 筆`;
+      const tierTxt = evTier === 'A' ? '🔴 甲級必看' : (evTier === 'AB' ? '🟡 甲＋乙級' : '全部等級');
+      const hidTxt = hiddenByTier > 0 ? `（已折疊其餘 ${{hiddenByTier}} 筆）` : '';
+      cntEl.textContent = `${{rangeLabel}}｜${{tierTxt}}：精確 ${{exactList.length}} 筆、區間 ${{fuzzyList.length}} 筆 ${{hidTxt}}`;
     }}
 
     let htmlParts = [];
@@ -5711,7 +5771,10 @@ def render_portal_index(registry: list[dict]):
         </section>`);
       }}
     }} else {{
-      htmlParts.push(`<div class="ev-empty">這個篩選條件下目前沒有精確日期事件${{fuzzyList.length ? '（請看下方區間／預估提醒）' : '，可切換「未來 14 天」或放寬篩選條件'}}。</div>`);
+      const quickBtn = evTier === 'A' && hiddenByTier > 0
+        ? ` <button class="f-btn" style="margin-left:8px" onclick="setEvTier('AB')">查看「甲＋乙級」（+${{hiddenByTier}} 筆）</button>`
+        : '';
+      htmlParts.push(`<div class="ev-empty">這個篩選條件下目前沒有精確日期事件${{fuzzyList.length ? '（請看下方區間／預估提醒）' : '，可切換時間區間或放寬分級篩選'}}。${{quickBtn}}</div>`);
     }}
 
     if (fuzzyList.length) {{
@@ -5745,11 +5808,13 @@ def render_portal_index(registry: list[dict]):
       }}
       const todayIso = getTaipeiTodayIso();
       const end7 = addDaysIso(todayIso, 7);
-      const exact7 = (pEventsData.events || []).filter(ev => ev.date_kind === 'exact' && (ev.window_end || ev.sort_date) >= todayIso && (ev.window_start || ev.sort_date) <= end7).length;
+      const exact7List = (pEventsData.events || []).filter(ev => ev.date_kind === 'exact' && (ev.window_end || ev.sort_date) >= todayIso && (ev.window_start || ev.sort_date) <= end7);
+      const exact7 = exact7List.length;
+      const tierA7 = exact7List.filter(ev => getEventTier(ev).tier === 'A').length;
       const fuzzy7 = (pEventsData.events || []).filter(ev => ev.date_kind === 'fuzzy' && (ev.window_end || ev.sort_date) >= todayIso && (ev.window_start || ev.sort_date) <= end7).length;
       if (badge) {{
-        badge.textContent = `7天・${{exact7}}`;
-        badge.title = fuzzy7 > 0 ? `未來 7 天精確事件 ${{exact7}} 筆，另有 ${{fuzzy7}} 筆區間／模糊提醒` : `未來 7 天精確事件 ${{exact7}} 筆`;
+        badge.textContent = `7天・甲${{tierA7}}`;
+        badge.title = `未來 7 天甲級必看 ${{tierA7}} 筆（全等級精確事件 ${{exact7}} 筆${{fuzzy7 > 0 ? `，區間提醒 ${{fuzzy7}} 筆` : ''}}）`;
       }}
       if (updEl && pEventsData.updated_at) {{
         const st = pEventsData.stats || {{}};
