@@ -47,6 +47,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 OUT_JSON = DATA_DIR / "twboard.json"
 CACHE_JSON = DATA_DIR / "twboard_cache.json"
+DRAM_HIST_JSON = DATA_DIR / "dram_history.json"
 
 ETFS = [
     {"code": "0050", "name": "元大台灣50"},
@@ -363,10 +364,11 @@ YAHOO = Source("yahoo", "Yahoo 財經", "海外指數、匯率、原物料、週
 UST = Source("ust", "美國財政部", "美國 2 年期利率")
 RARE = Source("rare", "中國稀土行業協會", "稀土參考價")
 URANIUM = Source("uranium", "國際鈾價", "TradingEconomics 鈾現貨價與 Cameco 月線／長約價")
+DRAM = Source("dram", "DRAMeXchange 記憶體", "DRAM 與 NAND 現貨價（DDR5 / DDR4 / 伺服器 RDIMM / 512Gb TLC 晶圓）")
 HALT = Source("halt", "證交所暫停交易", "停牌名單，有股票沒成交時才查")
 US_HOLDINGS = Source("us_holdings", "美股指數成分股", "Dow 30 與 Nasdaq 100 最新成分股與權重（Slickcharts）")
 US_QUOTES = Source("us_quotes", "美股即時報價", "Dow 30 與 Nasdaq 100 成分股行情與市值（Yahoo 財經）")
-SOURCES = [MIS, INST, SHARES, HOLDINGS, YAHOO, UST, RARE, URANIUM, US_HOLDINGS, US_QUOTES]
+SOURCES = [MIS, INST, SHARES, HOLDINGS, YAHOO, UST, RARE, URANIUM, DRAM, US_HOLDINGS, US_QUOTES]
 
 YQ: dict = {}
 YDAILY: dict = {}
@@ -1074,6 +1076,181 @@ def fetch_uranium():
     })
 
 
+# ───────────────────────── 記憶體現貨價（DRAMeXchange） ─────────────────────────
+
+DRAM_ITEMS = (
+    (
+        "ddr5_16g",
+        "DDR5 16Gb",
+        "美元/顆",
+        2,
+        "DDR5 16Gb (2Gx8) 4800/5600",
+        "DRAM Spot Price",
+        "新世代主力 DRAM 顆粒現貨價（2Gx8 4800/5600）。對 MU（美光）、SK 海力士最敏感的傳統 DRAM 景氣風向球，通常領先合約價 1～2 個月反映供需鬆緊。",
+    ),
+    (
+        "ddr5_rdimm_32g",
+        "DDR5 RDIMM 32GB",
+        "美元/條",
+        0,
+        "DDR5 RDIMM 32GB",
+        "Module Spot Price",
+        "伺服器用 DDR5 記憶體模組現貨價（每週更新）。最貼近 AI 與資料中心伺服器拉貨溫度，直接關聯 MU（美光）與 SK 海力士的伺服器業務。",
+    ),
+    (
+        "ddr4_16g",
+        "DDR4 16Gb",
+        "美元/顆",
+        2,
+        "DDR4 16Gb (2Gx8) 3200",
+        "DRAM Spot Price",
+        "成熟世代 DRAM 顆粒現貨價（2Gx8 3200）。用來觀察舊世代庫存有沒有在殺價拖累大盤，或跟著景氣同步走強（也影響南亞科等台廠）。",
+    ),
+    (
+        "nand_512g_tlc",
+        "NAND 512Gb TLC",
+        "美元/晶圓",
+        2,
+        "512Gb TLC",
+        "Wafer Spot Price",
+        "現代高容量 SSD 核心原料（3D TLC NAND 晶圓現貨價）。最直接反映 SNDK（SanDisk）以及 MU、SK 海力士的快閃記憶體景氣，比舊款 SLC/MLC 顆粒更有參考價值。",
+    ),
+)
+
+_DRAM_MONTHS = {
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+}
+
+
+def _parse_dram_update(text: str):
+    m = re.search(
+        r"Last\s+Update:\s*([A-Za-z]{3})\.?\s*(\d{1,2})\s+(\d{4})(?:\s+(\d{1,2}:\d{2}))?",
+        text,
+        re.I,
+    )
+    if not m:
+        return None, ""
+    mon = _DRAM_MONTHS.get(m.group(1).lower())
+    if not mon:
+        return None, ""
+    try:
+        day_iso = dt.date(int(m.group(3)), mon, int(m.group(2))).isoformat()
+    except ValueError:
+        return None, ""
+    hm = (m.group(4) or "")
+    return day_iso, (hm + ":00" if hm else "")
+
+
+def _parse_dram_homepage(html: str):
+    sec_dates = {}
+    for sec in ("DRAM Spot Price", "Module Spot Price", "Wafer Spot Price", "Flash Spot Price"):
+        for m in re.finditer(re.escape(sec), html):
+            d_iso, hhmmss = _parse_dram_update(html[m.start():m.start() + 500])
+            if d_iso:
+                sec_dates[sec] = (d_iso, hhmmss)
+                break
+
+    items = {}
+    for key, _name, _sub, _digits, kw, sec, _tip in DRAM_ITEMS:
+        idx = html.find(kw)
+        if idx == -1:
+            continue
+        tr_end = html.find("</tr>", idx)
+        if tr_end == -1:
+            tr_end = idx + 1200
+        seg = html[idx:tr_end]
+        cells = [
+            re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip()
+            for c in re.findall(r"<td[^>]*>([\s\S]*?)</td>", seg)
+        ]
+        if len(cells) < 5:
+            continue
+        avg = num(cells[4])
+        if avg is None or avg <= 0:
+            continue
+        hi = num(cells[0])
+        lo = num(cells[1])
+        pct = num((cells[5] if len(cells) >= 6 else "").replace("%", ""))
+        d_iso, hhmmss = sec_dates.get(sec) or (now_tw().date().isoformat(), "")
+        items[key] = {
+            "price": round(avg, 3),
+            "high": round(hi, 3) if hi is not None else None,
+            "low": round(lo, 3) if lo is not None else None,
+            "pct": round(pct, 2) if pct is not None else None,
+            "date": d_iso,
+            "time": hhmmss,
+        }
+    return items
+
+
+def _build_dram_series(day_map: dict):
+    ordered = sorted(
+        (d, round(float(v), 3))
+        for d, v in day_map.items()
+        if isinstance(d, str) and v is not None
+    )
+    if not ordered:
+        return [], []
+    # 近一年週線（每 ISO 週取該週最後一筆，並確保最新一天在結尾）
+    wk_map = {}
+    for d, v in ordered:
+        try:
+            iso_wk = dt.date.fromisoformat(d).isocalendar()[:2]
+            wk_map[iso_wk] = [d, v]
+        except ValueError:
+            pass
+    hist = [wk_map[k] for k in sorted(wk_map)[-53:]]
+    if hist and ordered[-1][0] > hist[-1][0]:
+        hist.append([ordered[-1][0], ordered[-1][1]])
+    cutoff_d = (now_tw().date() - dt.timedelta(days=45)).isoformat()
+    hist_d = [[d, v] for d, v in ordered if d >= cutoff_d]
+    return hist, hist_d
+
+
+def fetch_dram():
+    opener, _ = make_opener()
+    seed_hist = {}
+    if DRAM_HIST_JSON.exists():
+        try:
+            seed_hist = json.loads(DRAM_HIST_JSON.read_text(encoding="utf-8")) or {}
+        except Exception:
+            seed_hist = {}
+
+    prev_data = DRAM.data or {}
+    prev_hist = prev_data.get("history") or {}
+    merged_hist = {}
+    for key, *_ in DRAM_ITEMS:
+        dm = {}
+        for src_map in (seed_hist.get(key) or {}, prev_hist.get(key) or {}):
+            if isinstance(src_map, dict):
+                for d, v in src_map.items():
+                    if isinstance(d, str) and v is not None:
+                        dm[d] = round(float(v), 3)
+        merged_hist[key] = dm
+
+    raw = http_get(opener, "https://www.dramexchange.com/", timeout=20).decode("utf-8", "ignore")
+    items = _parse_dram_homepage(raw)
+    if not items:
+        raise FetchError("DRAMeXchange 頁面裡找不到記憶體現貨報價表")
+
+    cutoff = (now_tw().date() - dt.timedelta(days=420)).isoformat()
+    for key, q in items.items():
+        dm = merged_hist.setdefault(key, {})
+        if q.get("date") and q.get("price") is not None:
+            dm[q["date"]] = q["price"]
+        # 只保留近 420 天
+        merged_hist[key] = {d: v for d, v in sorted(dm.items()) if d >= cutoff}
+        hist, hist_d = _build_dram_series(merged_hist[key])
+        q["hist"] = hist
+        q["hist_d"] = hist_d
+
+    DRAM.good({
+        "items": items,
+        "history": merged_hist,
+    })
+
+
 # ───────────────────────── 組裝看板 JSON ─────────────────────────
 
 def _parse_slickcharts(html: str) -> list[dict]:
@@ -1604,6 +1781,29 @@ def build_global():
         hist_label="近一年走勢（月線＋最新價）",
     )
 
+    dram_all = DRAM.data or {}
+    dram_items_data = dram_all.get("items") or {}
+
+    def drow(spec):
+        key, name, sub_u, digits, _kw, _sec, tip_s = spec
+        q = dram_items_data.get(key)
+        if not q:
+            return dict(row(key, name, "https://www.dramexchange.com/", tip_s, digits=digits, err=DRAM.err, day_only=True), sub=sub_u)
+        full_tip = tip_s
+        if q.get("low") is not None and q.get("high") is not None:
+            full_tip += f"\n最新現貨區間：{q['low']:,.2f}～{q['high']:,.2f} 美元（均價 {q['price']:,.3f}）。"
+        full_tip += "\n註：現貨價偏向通路成交，通常領先合約價 1～2 個月；不含 HBM 長約。"
+        dt_ts = ts_of(q["date"], q.get("time") or "") if q.get("date") else None
+        return dict(
+            row(
+                key, name, "https://www.dramexchange.com/", full_tip,
+                q.get("price"), digits, "", q.get("pct"), dt_ts, DRAM.err, "pct", True,
+                hist=q.get("hist"), hist_d=q.get("hist_d"),
+            ),
+            sub=sub_u,
+            hist_label="近一年現貨走勢（DRAMeXchange）",
+        )
+
     y_info = {"src": "Yahoo", "note": "可能延遲 10～20 分鐘"}
     return [
         dict(y_info, title="亞股、期貨、比特幣", rows=[
@@ -1647,6 +1847,8 @@ def build_global():
         {"title": "稀土", "src": "中國稀土協會", "note": "人民幣/公斤・每個工作日", "retry": None,
          "rows": [rrow(c) for c in RARE_ITEMS],
          "spark": {"title": "中國稀土價格綜合指數（近一年）", "points": ra.get("index") or []}},
+        {"title": "記憶體現貨", "src": "DRAMeXchange", "note": "美元・MU / SNDK / SKHY 景氣指標",
+         "rows": [drow(spec) for spec in DRAM_ITEMS]},
         dict(y_info, title="農產品", rows=[
             yrow("ZC=F", "玉米", "CBOT:ZC1!", "飼料的主要原料。1 蒲式耳玉米大約 25 公斤。", 2, sub="美分/蒲式耳"),
             yrow("ZW=F", "小麥", "CBOT:ZW1!", "麵粉的原料。1 蒲式耳小麥大約 27 公斤。", 2, sub="美分/蒲式耳"),
@@ -1776,6 +1978,7 @@ def main():
                 (UST, fetch_ust),
                 (RARE, fetch_rare),
                 (URANIUM, fetch_uranium),
+                (DRAM, fetch_dram),
             )
         ]
         concurrent.futures.wait([f_sh, f_hd])
