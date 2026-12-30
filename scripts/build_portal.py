@@ -3622,6 +3622,28 @@ def render_portal_index(registry: list[dict]):
   .radar-lamp.is-hot {{ background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #111827; border: 1.5px solid #fde68a; animation: radarPulseHot 1.6s infinite; }}
   .radar-lamp.is-hot:hover {{ transform: scale(1.08); filter: brightness(1.08); }}
   .radar-lamp.is-hot .rl-dot {{ background: #dc2626; animation: none; box-shadow: 0 0 4px rgba(220,38,38,0.8); }}
+  #radarLampTip {{ position: fixed; z-index: 9999; pointer-events: none; display: none; width: min(440px, calc(100vw - 24px)); background: rgba(15, 23, 42, 0.97); color: #e2e8f0; border: 1px solid rgba(251, 191, 36, 0.55); border-radius: 12px; padding: 11px 13px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255,255,255,0.05) inset; backdrop-filter: blur(10px); font-size: 12.5px; line-height: 1.48; }}
+  #radarLampTip.is-7d {{ border-color: rgba(168, 85, 247, 0.55); }}
+  #radarLampTip .rlt-head {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 7px; margin-bottom: 7px; border-bottom: 1px solid rgba(148, 163, 184, 0.22); font-size: 12px; font-weight: 700; color: #fde68a; }}
+  #radarLampTip.is-7d .rlt-head {{ color: #d8b4fe; }}
+  #radarLampTip .rlt-sub {{ font-weight: 500; color: #94a3b8; font-size: 11.5px; }}
+  #radarLampTip .rlt-list {{ display: flex; flex-direction: column; gap: 7px; }}
+  #radarLampTip .rlt-item {{ display: flex; align-items: flex-start; gap: 7px; }}
+  #radarLampTip .rlt-tag {{ flex-shrink: 0; font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 5px; margin-top: 1px; letter-spacing: 0.02em; }}
+  #radarLampTip .rlt-tag.news {{ background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }}
+  #radarLampTip .rlt-tag.sec {{ background: rgba(251, 146, 60, 0.18); color: #fdba74; border: 1px solid rgba(251, 146, 60, 0.4); }}
+  #radarLampTip .rlt-text {{ flex: 1; min-width: 0; color: #f1f5f9; word-break: break-word; }}
+  #radarLampTip .rlt-time {{ color: #94a3b8; font-size: 11px; margin-left: 6px; white-space: nowrap; }}
+  #radarLampTip .rlt-more {{ margin-top: 6px; font-size: 11.5px; color: #94a3b8; }}
+  #radarLampTip .rlt-foot {{ margin-top: 8px; padding-top: 6px; border-top: 1px dashed rgba(148, 163, 184, 0.22); font-size: 11px; color: #94a3b8; text-align: right; }}
+  [data-theme="light"] #radarLampTip {{ background: rgba(255, 255, 255, 0.98); color: #0f172a; border-color: rgba(217, 119, 6, 0.55); box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16); }}
+  [data-theme="light"] #radarLampTip.is-7d {{ border-color: rgba(124, 58, 237, 0.45); }}
+  [data-theme="light"] #radarLampTip .rlt-head {{ color: #b45309; border-bottom-color: rgba(148, 163, 184, 0.28); }}
+  [data-theme="light"] #radarLampTip.is-7d .rlt-head {{ color: #6d28d9; }}
+  [data-theme="light"] #radarLampTip .rlt-text {{ color: #0f172a; }}
+  [data-theme="light"] #radarLampTip .rlt-sub, [data-theme="light"] #radarLampTip .rlt-time, [data-theme="light"] #radarLampTip .rlt-more, [data-theme="light"] #radarLampTip .rlt-foot {{ color: #64748b; }}
+  [data-theme="light"] #radarLampTip .rlt-tag.news {{ background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }}
+  [data-theme="light"] #radarLampTip .rlt-tag.sec {{ background: #ffedd5; color: #c2410c; border-color: #fdba74; }}
   @keyframes radar24Pulse {{
     0% {{ box-shadow: 0 0 0 0 rgba(249,115,22,0.75), 0 0 12px rgba(239,68,68,0.48); }}
     70% {{ box-shadow: 0 0 0 7px rgba(249,115,22,0), 0 0 16px rgba(239,68,68,0.32); }}
@@ -4611,6 +4633,83 @@ def render_portal_index(registry: list[dict]):
     window.location.href = `stocks/${{encodeURIComponent(tk)}}.html#radar`;
   }}
 
+  const radarLampInfoMap = {{}};
+  let radarLampTipEl = null;
+  function getRadarLampTip() {{
+    if (!radarLampTipEl) {{
+      radarLampTipEl = document.createElement('div');
+      radarLampTipEl.id = 'radarLampTip';
+      document.body.appendChild(radarLampTipEl);
+      window.addEventListener('scroll', hideRadarLampTip, {{ passive: true }});
+      window.addEventListener('resize', hideRadarLampTip, {{ passive: true }});
+    }}
+    return radarLampTipEl;
+  }}
+  function fmtRadarRelTime(tsStr) {{
+    const ms = Date.parse(tsStr || '');
+    if (isNaN(ms)) return '';
+    const diffMin = Math.max(0, Math.round((Date.now() - ms) / 60000));
+    if (diffMin < 60) return diffMin <= 1 ? '剛剛' : `${{diffMin}} 分鐘前`;
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return `${{diffHr}} 小時前`;
+    const d = new Date(ms);
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${{mm}}/${{dd}}`;
+  }}
+  function showRadarLampTip(lamp, tk) {{
+    const info = radarLampInfoMap[tk];
+    if (!info) return;
+    const tip = getRadarLampTip();
+    const {{ isHot, hotEvs, allEvs, parts }} = info;
+    const listEvs = isHot ? hotEvs : allEvs;
+    const MAX_SHOW = 8;
+    const shown = listEvs.slice(0, MAX_SHOW);
+    const extraInScope = listEvs.length - shown.length;
+    const older7d = isHot ? (allEvs.length - hotEvs.length) : 0;
+    const headLeft = isHot ? `🔥 24 小時內：${{hotEvs.length}} 則` : `📡 近 7 天：${{allEvs.length}} 則`;
+    const headRight = isHot
+      ? `近 7 天共 ${{allEvs.length}} 則（${{parts.join('、')}}）`
+      : `${{parts.join('、')}}`;
+    const itemsHtml = shown.map((ev, idx) => {{
+      const isSec = ev.kind === 'sec';
+      const tagCls = isSec ? 'sec' : 'news';
+      const tagTxt = isSec ? 'SEC' : '新聞';
+      const title = escHtml(ev.title_zh || ev.title_en || '（無標題）');
+      const rel = fmtRadarRelTime(ev.ts || ev.time || '');
+      return `<div class="rlt-item"><span class="rlt-tag ${{tagCls}}">${{idx + 1}}. ${{tagTxt}}</span><div class="rlt-text">${{title}}${{rel ? `<span class="rlt-time">${{escHtml(rel)}}</span>` : ''}}</div></div>`;
+    }}).join('');
+    let moreHtml = '';
+    if (extraInScope > 0) {{
+      moreHtml += `<div class="rlt-more">…尚有 ${{extraInScope}} 則未展開</div>`;
+    }}
+    if (older7d > 0) {{
+      moreHtml += `<div class="rlt-more">另有 ${{older7d}} 則近 7 天較早消息，點此查看全部</div>`;
+    }}
+    tip.classList.toggle('is-7d', !isHot);
+    tip.innerHTML = `<div class="rlt-head"><span>${{headLeft}}</span><span class="rlt-sub">${{escHtml(headRight)}}</span></div><div class="rlt-list">${{itemsHtml}}</div>${{moreHtml}}<div class="rlt-foot">點此直達雷達動態分頁 →</div>`;
+    tip.style.display = 'block';
+    const rect = lamp.getBoundingClientRect();
+    const tw = tip.offsetWidth;
+    const th = tip.offsetHeight;
+    const pad = 10;
+    let left = rect.right + 10;
+    if (left + tw > window.innerWidth - pad) {{
+      left = Math.max(pad, Math.min(rect.left, window.innerWidth - tw - pad));
+    }}
+    let top = rect.bottom + 8;
+    if (rect.right + 10 + tw <= window.innerWidth - pad && rect.top + th <= window.innerHeight - pad) {{
+      top = Math.max(pad, rect.top - 4);
+    }} else if (top + th > window.innerHeight - pad) {{
+      top = Math.max(pad, rect.top - th - 8);
+    }}
+    tip.style.left = `${{Math.round(left)}}px`;
+    tip.style.top = `${{Math.round(top)}}px`;
+  }}
+  function hideRadarLampTip() {{
+    if (radarLampTipEl) radarLampTipEl.style.display = 'none';
+  }}
+
   async function loadPortalCardRadarBadges() {{
     try {{
       const qs = '?t=' + Date.now();
@@ -4639,15 +4738,17 @@ def render_portal_index(registry: list[dict]):
         const lamp = card.querySelector('.radar-lamp');
         if (!evs.length) {{
           card.dataset.radar24 = '0';
+          delete radarLampInfoMap[tk];
           if (lamp) lamp.style.display = 'none';
           return;
         }}
         litStocks++;
         evs.sort((a, b) => String(b.ts || b.time || '').localeCompare(String(a.ts || a.time || '')));
-        const hotCnt = evs.filter(x => {{
+        const hotEvs = evs.filter(x => {{
           const t = Date.parse(x.ts || x.time || '');
           return !isNaN(t) && t >= hotCutoff;
-        }}).length;
+        }});
+        const hotCnt = hotEvs.length;
         card.dataset.radar24 = String(hotCnt);
         const isHot = hotCnt > 0;
         if (isHot) hotStocks++;
@@ -4657,10 +4758,17 @@ def render_portal_index(registry: list[dict]):
         if (nNews) parts.push(`新聞 ${{nNews}} 則`);
         if (nSec) parts.push(`SEC ${{nSec}} 則`);
         if (lamp) {{
-          const latestTitle = evs[0].title_zh || evs[0].title_en || '';
+          radarLampInfoMap[tk] = {{ isHot, hotEvs, allEvs: evs, parts }};
           lamp.classList.toggle('is-hot', isHot);
           lamp.innerHTML = `<span class="rl-dot"></span><span>${{isHot ? ('24h · ' + hotCnt) : ('7天 · ' + evs.length)}}</span>`;
-          lamp.title = `${{isHot ? ('24 小時內：' + hotCnt + ' 則｜') : ''}}近 7 天共 ${{evs.length}} 則（${{parts.join('、')}}）\n最新：${{latestTitle}}\n（點此直達雷達動態分頁）`;
+          lamp.removeAttribute('title');
+          if (!lamp.dataset.tipBound) {{
+            lamp.dataset.tipBound = '1';
+            lamp.addEventListener('mouseenter', () => showRadarLampTip(lamp, tk));
+            lamp.addEventListener('mouseleave', hideRadarLampTip);
+            lamp.addEventListener('focus', () => showRadarLampTip(lamp, tk));
+            lamp.addEventListener('blur', hideRadarLampTip);
+          }}
           lamp.style.display = 'inline-flex';
         }}
       }});
