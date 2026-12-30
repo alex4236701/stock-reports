@@ -3690,16 +3690,16 @@ def render_portal_index(registry: list[dict]):
   [data-theme="light"] #radarFilterBtn {{ background: #f3e8ff; border-color: #a855f7; color: #6b21a8; box-shadow: none; }}
   [data-theme="light"] #radarFilterBtn:hover {{ background: #e9d5ff; color: #581c87; }}
   [data-theme="light"] #radarFilterBtn.active {{ background: linear-gradient(135deg, #7c3aed, #a855f7); border-color: #6b21a8; color: #ffffff; }}
-  #favFilterBtn {{ background: rgba(245,158,11,0.18); border-color: #f59e0b; color: #fef3c7; font-weight: 800; box-shadow: 0 0 10px rgba(245,158,11,0.30); }}
-  #favFilterBtn:hover {{ background: rgba(245,158,11,0.32); border-color: #fcd34d; color: #ffffff; }}
-  #favFilterBtn.active {{ background: linear-gradient(135deg, #d97706, #f59e0b); border-color: #fef08a; color: #ffffff; box-shadow: 0 0 14px rgba(245,158,11,0.68); }}
-  [data-theme="light"] #favFilterBtn {{ background: #fef3c7; border-color: #f59e0b; color: #b45309; box-shadow: 0 0 8px rgba(245,158,11,0.22); }}
-  [data-theme="light"] #favFilterBtn:hover {{ background: #fde68a; border-color: #d97706; color: #92400e; }}
-  [data-theme="light"] #favFilterBtn.active {{ background: linear-gradient(135deg, #d97706, #f59e0b); border-color: #b45309; color: #ffffff; }}
+  #favFilterBtn {{ background: rgba(236,72,153,0.20); border-color: #f472b6; color: #fce7f3; font-weight: 800; box-shadow: 0 0 10px rgba(236,72,153,0.34); }}
+  #favFilterBtn:hover {{ background: rgba(236,72,153,0.36); border-color: #f9a8d4; color: #ffffff; }}
+  #favFilterBtn.active {{ background: linear-gradient(135deg, #db2777, #ec4899); border-color: #fbcfe8; color: #ffffff; box-shadow: 0 0 14px rgba(236,72,153,0.72); }}
+  [data-theme="light"] #favFilterBtn {{ background: #fce7f3; border-color: #ec4899; color: #be185d; box-shadow: 0 0 8px rgba(236,72,153,0.22); }}
+  [data-theme="light"] #favFilterBtn:hover {{ background: #fbcfe8; border-color: #db2777; color: #9d174d; }}
+  [data-theme="light"] #favFilterBtn.active {{ background: linear-gradient(135deg, #db2777, #ec4899); border-color: #9d174d; color: #ffffff; }}
   .fav-star-btn {{ display: inline-flex; align-items: center; justify-content: center; min-width: 44px; background: rgba(148,163,184,0.06); border: 1px solid var(--border); color: var(--text-muted); font-size: 16px; line-height: 1; padding: 3px 10px; border-radius: 7px; cursor: pointer; transition: transform 0.12s, color 0.15s, background 0.15s, border-color 0.15s; flex-shrink: 0; }}
-  .fav-star-btn:hover {{ color: #fbbf24; background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.45); transform: scale(1.06); }}
-  .fav-star-btn.is-fav {{ color: #fbbf24; background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.48); text-shadow: 0 0 8px rgba(245,158,11,0.55); }}
-  [data-theme="light"] .fav-star-btn.is-fav {{ color: #d97706; background: #fef3c7; border-color: #f59e0b; text-shadow: none; }}
+  .fav-star-btn:hover {{ color: #f472b6; background: rgba(236,72,153,0.16); border-color: rgba(244,114,182,0.50); transform: scale(1.06); }}
+  .fav-star-btn.is-fav {{ color: #f472b6; background: rgba(236,72,153,0.18); border-color: rgba(244,114,182,0.55); text-shadow: 0 0 8px rgba(236,72,153,0.58); }}
+  [data-theme="light"] .fav-star-btn.is-fav {{ color: #db2777; background: #fce7f3; border-color: #ec4899; text-shadow: none; }}
   .cards-grid.list-view .fav-star-btn {{ order: -1; min-width: 30px; padding: 4px 6px; font-size: 15px; }}
 
   .dr-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; box-shadow: var(--shadow); }}
