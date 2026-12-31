@@ -651,9 +651,9 @@ def is_halted(code: str, day: str) -> bool:
 
 INDEX_SYMS = ["^TWII", "^IXIC", "^SOX"]
 QUOTE_SYMS = [
-    "^N225", "^KS11", "NQ=F", "BTC-USD", "TSM", "TWD=X", "CNY=X", "JPY=X",
+    "^N225", "^KS11", "NQ=F", "BTC-USD", "TSM", "TWD=X", "CNY=X", "JPY=X", "EURUSD=X",
     "DX-Y.NYB", "^TNX", "^VIX", "CL=F", "BZ=F", "NG=F", "TTF=F", "RB=F",
-    "GC=F", "SI=F", "HG=F", "PL=F", "ALI=F", "ZC=F", "ZW=F", "ZS=F", "KC=F", "SB=F",
+    "GC=F", "SI=F", "HG=F", "PL=F", "PA=F", "ALI=F", "ZC=F", "ZW=F", "ZS=F", "KC=F", "SB=F",
 ]
 
 
@@ -1921,6 +1921,54 @@ def build_global():
         "ALI=F", comex_to_ton=1.0, digits=0,
     )
 
+    # 銅（紐約 COMEX）由美元/磅自動換算成美元/公噸，方便直接與倫敦 LME 比較
+    LB_PER_TON = 2204.62262
+    hg_q = yq("HG=F")
+    hg_tip = "美國市場的銅期貨，工業用量大、常拿來看景氣。遇到美國關稅預期或搶運囤貨時，會比倫敦銅明顯貴出一截。"
+    if hg_q.get("price") is not None:
+        hg_val = hg_q["price"] * LB_PER_TON
+        hg_tip += f"\n原報價 {hg_q['price']:.3f} 美元/磅，已自動乘上 2,204.62 換算成美元/公噸，方便與下方倫敦 LME 銅直接比較。"
+    else:
+        hg_val = None
+    if hg_q.get("prev_date") and hg_q.get("price") is not None:
+        hg_tip += f"\n漲跌是和 {hg_q['prev_date'][5:].replace('-', '/')} 的收盤比。"
+    hg_hist = [[d, round(v * LB_PER_TON, 0)] for d, v in (YHIST.get("HG=F") or []) if v is not None]
+    hg_hist_d = [[d, round(v * LB_PER_TON, 0)] for d, v in (YHIST_D.get("HG=F") or []) if v is not None]
+    comex_cu_row = dict(
+        row("HG=F", "銅（紐約 COMEX）", "COMEX:HG1!", hg_tip, hg_val, 0, "", hg_q.get("pct"), hg_q.get("t"), hg_q.get("err"), hist=hg_hist, hist_d=hg_hist_d),
+        sub="美元/公噸",
+    )
+
+    # 天然氣（歐洲 TTF）由歐元/MWh 自動換算成美元/MMBtu，方便直接與美國 HH 比較
+    MMBTU_PER_MWH = 3.412141633
+    ttf_q = yq("TTF=F")
+    eur_q = yq("EURUSD=X")
+    ng_q = yq("NG=F")
+    ttf_tip = "荷蘭 TTF 歐洲天然氣基準期貨。天然氣跨洲運輸成本高，歐洲與亞洲氣價常和美國脫鉤，更能反映歐洲能源壓力與全球 LNG 搶氣狀況。"
+    if ttf_q.get("price") is not None and eur_q.get("price"):
+        fx_eur = eur_q["price"]
+        ttf_val = ttf_q["price"] * fx_eur / MMBTU_PER_MWH
+        ttf_sub = "$/MMBtu"
+        ttf_tip += f"\n原報價 {ttf_q['price']:.2f} 歐元/MWh，依匯率 1 歐元＝{fx_eur:.4f} 美元與 1 MWh＝3.412 MMBtu 自動換算成美元/MMBtu。"
+        if ng_q.get("price"):
+            ratio = ttf_val / ng_q["price"]
+            ttf_tip += f"\n目前約為美國天然氣（{ng_q['price']:.3f} $/MMBtu）的 {ratio:.1f} 倍。"
+        eur_h = dict(YHIST.get("EURUSD=X") or [])
+        eur_hd = dict(YHIST_D.get("EURUSD=X") or [])
+        ttf_hist = [[d, round(v * eur_h.get(d, fx_eur) / MMBTU_PER_MWH, 2)] for d, v in (YHIST.get("TTF=F") or []) if v is not None]
+        ttf_hist_d = [[d, round(v * eur_hd.get(d, fx_eur) / MMBTU_PER_MWH, 2)] for d, v in (YHIST_D.get("TTF=F") or []) if v is not None]
+    else:
+        ttf_val = ttf_q.get("price")
+        ttf_sub = "歐元/MWh"
+        ttf_hist = YHIST.get("TTF=F")
+        ttf_hist_d = YHIST_D.get("TTF=F")
+    if ttf_q.get("prev_date") and ttf_q.get("price") is not None:
+        ttf_tip += f"\n漲跌依原歐元報價計算，和 {ttf_q['prev_date'][5:].replace('-', '/')} 的收盤比。"
+    ttf_row = dict(
+        row("TTF=F", "天然氣（歐洲 TTF）", "ICEENDEX:TTF1!", ttf_tip, ttf_val, 2, "", ttf_q.get("pct"), ttf_q.get("t"), ttf_q.get("err"), hist=ttf_hist, hist_d=ttf_hist_d),
+        sub=ttf_sub,
+    )
+
     dram_all = DRAM.data or {}
     dram_items_data = dram_all.get("items") or {}
 
@@ -1989,18 +2037,19 @@ def build_global():
         dict(y_info, title="能源", rows=[
             yrow("CL=F", "WTI 原油", "NYMEX:CL1!", "美國的原油期貨。", 2, sub="美元/桶"),
             yrow("BZ=F", "布蘭特原油", "NYMEX:BZ1!", "歐洲和亞洲多半看這個油價。", 2, sub="美元/桶"),
-            yrow("NG=F", "天然氣（美國 HH）", "NYMEX:NG1!", "美國亨利港（Henry Hub）天然氣期貨，反映美國本土供需與氣候。MMBtu 為百萬英熱單位；月底換月時報價可能跳空。", 3, sub="美元/MMBtu"),
-            yrow("TTF=F", "天然氣（歐洲 TTF）", "ICEENDEX:TTF1!", "荷蘭 TTF 歐洲天然氣基準期貨。天然氣跨洲運輸成本高，歐洲與亞洲氣價常和美國脫鉤，更能反映歐洲能源壓力與全球 LNG 搶氣狀況。", 2, sub="歐元/MWh"),
+            yrow("NG=F", "天然氣（美國 HH）", "NYMEX:NG1!", "美國亨利港（Henry Hub）天然氣期貨，反映美國本土供需與氣候。MMBtu 為百萬英熱單位；月底換月時報價可能跳空。", 3, sub="$/MMBtu"),
+            ttf_row,
             yrow("RB=F", "汽油 RBOB", "NYMEX:RB1!", "美國的汽油期貨。", 3, sub="美元/加侖"),
             ur_row,
         ]),
         dict(y_info, title="金屬", rows=[
             yrow("GC=F", "黃金", "COMEX:GC1!", "大家不安時常買的避險商品。", 1, sub="美元/盎司"),
             yrow("SI=F", "白銀", "COMEX:SI1!", "一半像黃金，一半是工業用料。", 2, sub="美元/盎司"),
-            yrow("HG=F", "銅（紐約 COMEX）", "COMEX:HG1!", "美國市場的銅期貨，工業用量大、常拿來看景氣。遇到美國關稅預期或搶運囤貨時，會比倫敦銅明顯貴出一截。", 3, sub="美元/磅"),
+            comex_cu_row,
             lme_cu_row,
             yrow("PL=F", "白金", "NYMEX:PL1!", "汽車觸媒和首飾會用到。", 1, sub="美元/盎司"),
-            yrow("ALI=F", "鋁（紐約 COMEX）", "COMEX:ALI1!", "美國的鋁期貨。這個期貨交易量比較少，價格可能較久才動一次，國際報價多半看下方倫敦 LME 鋁。", 0, sub="美元/噸"),
+            yrow("PA=F", "鈀金", "NYMEX:PA1!", "主要用在汽油車排氣觸媒轉化器，也用在電子元件和化工觸媒。", 1, sub="美元/盎司"),
+            yrow("ALI=F", "鋁（紐約 COMEX）", "COMEX:ALI1!", "美國的鋁期貨。這個期貨交易量比較少，價格可能較久才動一次，國際報價多半看下方倫敦 LME 鋁。", 0, sub="美元/公噸"),
             lme_al_row,
         ]),
         {"title": "稀土", "src": "中國稀土協會", "note": "人民幣/公斤・每個工作日", "retry": None,
