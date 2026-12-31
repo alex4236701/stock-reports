@@ -1896,8 +1896,8 @@ def build_global():
             spread_pct = (us_ton / q["price"] - 1) * 100
             sign = "+" if spread_pct >= 0 else ""
             tip_s += (
-                f"\n紐約 vs 倫敦價差：紐約期貨換算約 {us_ton:,.0f} 美元/公噸，"
-                f"相對倫敦{('溢價' if spread_pct >= 0 else '折價')} {sign}{spread_pct:.1f}%。"
+                f"\n紐約最新 vs 倫敦官方價差：紐約期貨換算約 {us_ton:,.0f} 美元/公噸，"
+                f"相對倫敦{('溢價' if spread_pct >= 0 else '折價')} {sign}{spread_pct:.1f}%（含盤中時間差）。"
             )
         tip_s += "\n資料來自德國金屬貿易商 Westmetall（每個倫敦交易日更新官方收盤價，非盤中即時）。"
         return dict(
@@ -1939,6 +1939,48 @@ def build_global():
         row("HG=F", "銅（紐約 COMEX）", "COMEX:HG1!", hg_tip, hg_val, 0, "", hg_q.get("pct"), hg_q.get("t"), hg_q.get("err"), hist=hg_hist, hist_d=hg_hist_d),
         sub="$/公噸",
     )
+
+    # 美倫銅價差（嚴格對齊同一交易日收盤：紐約 COMEX 日收盤 − 倫敦 LME 日收盤，避免盤中時間差誤判）
+    lme_cu_q = lme_all.get("cu") or {}
+    lme_cu_hd = dict(lme_cu_q.get("hist_d") or [])
+    hg_hd_map = dict(hg_hist_d)
+    common_cu_days = sorted(set(lme_cu_hd.keys()) & set(hg_hd_map.keys()))
+    cu_spread_hd = [[d, round(hg_hd_map[d] - lme_cu_hd[d], 1)] for d in common_cu_days]
+    # 週線取每週最後一個共同交易日
+    cu_spread_wk_map = {}
+    for d, v in cu_spread_hd:
+        iso = dt.date.fromisoformat(d).isocalendar()
+        cu_spread_wk_map[(iso[0], iso[1])] = [d, v]
+    cu_spread_h = [cu_spread_wk_map[k] for k in sorted(cu_spread_wk_map.keys())]
+    if common_cu_days:
+        last_d = common_cu_days[-1]
+        c_close = hg_hd_map[last_d]
+        l_close = lme_cu_hd[last_d]
+        sp_ton = c_close - l_close
+        sp_lb = sp_ton / LB_PER_TON
+        sp_pct = (c_close / l_close - 1) * 100 if l_close else 0.0
+        sp_sign = "+" if sp_ton >= 0 else ""
+        sp_tip = (
+            f"嚴格對齊同一交易日（{last_d}）收盤計算：紐約 COMEX 收盤 − 倫敦 LME 官方收盤，消除盤中時間差。\n"
+            f"・{last_d} 紐約 COMEX：{c_close:,.0f} 美元/公噸（{c_close / LB_PER_TON:.3f} 美元/磅）\n"
+            f"・{last_d} 倫敦 LME：{l_close:,.1f} 美元/公噸（{l_close / LB_PER_TON:.3f} 美元/磅）\n"
+            f"・同日價差：{sp_sign}{sp_ton:,.0f} 美元/公噸（約 {sp_sign}{sp_lb:.2f} 美元/磅，{sp_sign}{sp_pct:.2f}%）\n"
+            "關稅觀察線：連續守在 +770 美元/公噸（+0.35 美元/磅）以上代表美國關稅溢價具實質支撐；點開可看近一年走勢。"
+        )
+        cu_spread_row = dict(
+            row(
+                "cu_spread", "　美倫銅價差", "", sp_tip,
+                sp_ton, 0, "", None, ts_of(last_d), None,
+                "signed", True, hist=cu_spread_h, hist_d=cu_spread_hd,
+            ),
+            sub="同日 $/公噸",
+            hist_label="近一年同日收盤價差（美元/公噸）",
+        )
+    else:
+        cu_spread_row = dict(
+            row("cu_spread", "　美倫銅價差", "", "紐約 COMEX 與倫敦 LME 同日收盤價差（資料不足時暫停顯示）。", err=LME.err or hg_q.get("err"), kind="signed", day_only=True),
+            sub="同日 $/公噸",
+        )
 
     # 天然氣（歐洲 TTF）由歐元/MWh 自動換算成美元/MMBtu，方便直接與美國 HH 比較
     MMBTU_PER_MWH = 3.412141633
@@ -2050,6 +2092,7 @@ def build_global():
             yrow("PA=F", "鈀金", "NYMEX:PA1!", "主要用在汽油車排氣觸媒轉化器，也用在電子元件和化工觸媒。", 1, sub="美元/盎司"),
             comex_cu_row,
             lme_cu_row,
+            cu_spread_row,
             yrow("ALI=F", "鋁（紐約 COMEX）", "COMEX:ALI1!", "美國的鋁期貨。這個期貨交易量比較少，價格可能較久才動一次，國際報價多半看下方倫敦 LME 鋁。", 0, sub="$/公噸"),
             lme_al_row,
         ]),
