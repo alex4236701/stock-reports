@@ -365,10 +365,11 @@ UST = Source("ust", "美國財政部", "美國 2 年期利率")
 RARE = Source("rare", "中國稀土行業協會", "稀土參考價")
 URANIUM = Source("uranium", "國際鈾價", "TradingEconomics 鈾現貨價與 Cameco 月線／長約價")
 DRAM = Source("dram", "DRAMeXchange 記憶體", "DRAM 與 NAND 現貨價（DDR5 / DDR4 / 伺服器 RDIMM / 512Gb TLC 晶圓）")
+LME = Source("lme", "倫敦金屬（LME）", "Westmetall 公布的 LME 銅、鋁每日官方結算價與庫存")
 HALT = Source("halt", "證交所暫停交易", "停牌名單，有股票沒成交時才查")
 US_HOLDINGS = Source("us_holdings", "美股指數成分股", "Dow 30 與 Nasdaq 100 最新成分股與權重（Slickcharts）")
 US_QUOTES = Source("us_quotes", "美股即時報價", "Dow 30 與 Nasdaq 100 成分股行情與市值（Yahoo 財經）")
-SOURCES = [MIS, INST, SHARES, HOLDINGS, YAHOO, UST, RARE, URANIUM, DRAM, US_HOLDINGS, US_QUOTES]
+SOURCES = [MIS, INST, SHARES, HOLDINGS, YAHOO, UST, RARE, URANIUM, DRAM, LME, US_HOLDINGS, US_QUOTES]
 
 YQ: dict = {}
 YDAILY: dict = {}
@@ -651,7 +652,7 @@ def is_halted(code: str, day: str) -> bool:
 INDEX_SYMS = ["^TWII", "^IXIC", "^SOX"]
 QUOTE_SYMS = [
     "^N225", "^KS11", "NQ=F", "BTC-USD", "TSM", "TWD=X", "CNY=X", "JPY=X",
-    "DX-Y.NYB", "^TNX", "^VIX", "CL=F", "BZ=F", "NG=F", "RB=F",
+    "DX-Y.NYB", "^TNX", "^VIX", "CL=F", "BZ=F", "NG=F", "TTF=F", "RB=F",
     "GC=F", "SI=F", "HG=F", "PL=F", "ALI=F", "ZC=F", "ZW=F", "ZS=F", "KC=F", "SB=F",
 ]
 
@@ -1074,6 +1075,104 @@ def fetch_uranium():
         "lt_price": lt_price,
         "lt_date": lt_date,
     })
+
+
+# ───────────────────────── 倫敦金屬交易所（Westmetall LME） ─────────────────────────
+
+LME_URLS = {
+    "cu": "https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash",
+    "al": "https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash",
+}
+
+
+def _parse_westmetall_table(html: str):
+    """解析 Westmetall LME 每日官方表格，回傳按日期升冪排列的紀錄 dict。"""
+    by_date = {}
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S | re.I):
+        cells = [
+            re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", c)).strip()
+            for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S | re.I)
+        ]
+        if len(cells) < 4:
+            continue
+        try:
+            d_iso = dt.datetime.strptime(cells[0], "%d. %B %Y").date().isoformat()
+        except ValueError:
+            continue
+        cash = num(cells[1])
+        m3 = num(cells[2])
+        stock = num(cells[3])
+        price = m3 if m3 is not None else cash
+        if price is None:
+            continue
+        by_date[d_iso] = {
+            "price": round(price, 2),
+            "cash": round(cash, 2) if cash is not None else None,
+            "m3": round(m3, 2) if m3 is not None else None,
+            "stock": int(round(stock)) if stock is not None else None,
+        }
+    return by_date
+
+
+def fetch_lme():
+    opener, _ = make_opener()
+    prev_all = LME.data if isinstance(LME.data, dict) else {}
+    out = {}
+    errs = []
+
+    for key, url in LME_URLS.items():
+        try:
+            html = http_get(opener, url, timeout=20).decode("utf-8", "ignore")
+            parsed = _parse_westmetall_table(html)
+            if not parsed:
+                raise FetchError("表格解析不到有效報價")
+        except FetchError as e:
+            errs.append(f"LME {key.upper()}：{e}")
+            if key in prev_all:
+                out[key] = prev_all[key]
+            continue
+
+        # 合併舊快取歷史，避免 1 月初換年時當年度表格只有幾筆資料
+        merged = {}
+        old_item = prev_all.get(key) or {}
+        for item in old_item.get("all_hist") or []:
+            if isinstance(item, list) and len(item) == 2 and isinstance(item[0], str) and item[1] is not None:
+                merged[item[0]] = round(float(item[1]), 2)
+        for d_iso, rec in parsed.items():
+            merged[d_iso] = rec["price"]
+
+        ordered_dates = sorted(merged.keys())[-260:]
+        all_hist = [[d, merged[d]] for d in ordered_dates]
+        hist_d = all_hist[-45:]
+
+        # 近一年每週取該週最後一個交易日作為週線走勢
+        wk_map = {}
+        for d, v in all_hist:
+            iso_yr, iso_wk, _ = dt.date.fromisoformat(d).isocalendar()
+            wk_map[(iso_yr, iso_wk)] = [d, v]
+        hist = [wk_map[k] for k in sorted(wk_map.keys())[-53:]]
+
+        latest_d = sorted(parsed.keys())[-1]
+        latest = parsed[latest_d]
+        pct = None
+        if len(all_hist) >= 2 and all_hist[-1][0] == latest_d and all_hist[-2][1]:
+            pct = round((all_hist[-1][1] / all_hist[-2][1] - 1) * 100, 2)
+
+        out[key] = {
+            "price": latest["price"],
+            "cash": latest["cash"],
+            "m3": latest["m3"],
+            "stock": latest["stock"],
+            "pct": pct,
+            "date": latest_d,
+            "hist": hist,
+            "hist_d": hist_d,
+            "all_hist": all_hist,
+        }
+
+    if not out:
+        raise FetchError("；".join(errs) or "抓不到 LME 金屬報價")
+    LME.good(out)
 
 
 # ───────────────────────── 記憶體現貨價（DRAMeXchange） ─────────────────────────
@@ -1781,6 +1880,47 @@ def build_global():
         hist_label="近一年走勢（月線＋最新價）",
     )
 
+    lme_all = LME.data if isinstance(LME.data, dict) else {}
+
+    def _lme_row(key, row_id, name, base_tip, comex_sym, comex_to_ton=1.0, digits=0):
+        q = lme_all.get(key) or {}
+        tip_s = base_tip
+        if q.get("cash") is not None:
+            tip_s += f"\nLME 現貨結算價：{q['cash']:,.2f} 美元/公噸（主價顯示國際最常看的 3 個月期貨價）。"
+        if q.get("stock") is not None:
+            tip_s += f"\nLME 交易所庫存：{q['stock']:,} 公噸。"
+        cq = yq(comex_sym)
+        if q.get("price") and cq.get("price"):
+            us_ton = cq["price"] * comex_to_ton
+            spread_pct = (us_ton / q["price"] - 1) * 100
+            sign = "+" if spread_pct >= 0 else ""
+            tip_s += (
+                f"\n紐約 vs 倫敦價差：紐約期貨換算約 {us_ton:,.0f} 美元/公噸，"
+                f"相對倫敦{('溢價' if spread_pct >= 0 else '折價')} {sign}{spread_pct:.1f}%。"
+            )
+        tip_s += "\n資料來自德國金屬貿易商 Westmetall（每個倫敦交易日更新官方收盤價，非盤中即時）。"
+        return dict(
+            row(
+                row_id, name, LME_URLS[key], tip_s,
+                q.get("price"), digits, "", q.get("pct"),
+                ts_of(q["date"]) if q.get("date") else None,
+                LME.err, "pct", True, hist=q.get("hist"), hist_d=q.get("hist_d"),
+            ),
+            sub="美元/公噸",
+            hist_label="近一年走勢（週線）",
+        )
+
+    lme_cu_row = _lme_row(
+        "cu", "lme_cu", "銅（倫敦 LME）",
+        "倫敦金屬交易所（LME）3 個月銅期貨，代表美國以外的國際主要基準銅價，最能反映全球真實供需。",
+        "HG=F", comex_to_ton=2204.62262, digits=0,
+    )
+    lme_al_row = _lme_row(
+        "al", "lme_al", "鋁（倫敦 LME）",
+        "倫敦金屬交易所（LME）3 個月鋁期貨，國際鋁價主要基準，流動性遠高於紐約 COMEX 鋁。",
+        "ALI=F", comex_to_ton=1.0, digits=0,
+    )
+
     dram_all = DRAM.data or {}
     dram_items_data = dram_all.get("items") or {}
 
@@ -1849,16 +1989,19 @@ def build_global():
         dict(y_info, title="能源", rows=[
             yrow("CL=F", "WTI 原油", "NYMEX:CL1!", "美國的原油期貨。", 2, sub="美元/桶"),
             yrow("BZ=F", "布蘭特原油", "NYMEX:BZ1!", "歐洲和亞洲多半看這個油價。", 2, sub="美元/桶"),
-            yrow("NG=F", "天然氣", "NYMEX:NG1!", "發電和暖氣用。MMBtu 是熱量單位，等於百萬英熱單位。月底期貨換月時，報價與走勢可能出現跳空。", 3, sub="美元/MMBtu"),
+            yrow("NG=F", "天然氣（美國 HH）", "NYMEX:NG1!", "美國亨利港（Henry Hub）天然氣期貨，反映美國本土供需與氣候。MMBtu 為百萬英熱單位；月底換月時報價可能跳空。", 3, sub="美元/MMBtu"),
+            yrow("TTF=F", "天然氣（歐洲 TTF）", "ICEENDEX:TTF1!", "荷蘭 TTF 歐洲天然氣基準期貨。天然氣跨洲運輸成本高，歐洲與亞洲氣價常和美國脫鉤，更能反映歐洲能源壓力與全球 LNG 搶氣狀況。", 2, sub="歐元/MWh"),
             yrow("RB=F", "汽油 RBOB", "NYMEX:RB1!", "美國的汽油期貨。", 3, sub="美元/加侖"),
             ur_row,
         ]),
         dict(y_info, title="金屬", rows=[
             yrow("GC=F", "黃金", "COMEX:GC1!", "大家不安時常買的避險商品。", 1, sub="美元/盎司"),
             yrow("SI=F", "白銀", "COMEX:SI1!", "一半像黃金，一半是工業用料。", 2, sub="美元/盎司"),
-            yrow("HG=F", "銅", "COMEX:HG1!", "工業用量大，常拿來看景氣。", 3, sub="美元/磅"),
+            yrow("HG=F", "銅（紐約 COMEX）", "COMEX:HG1!", "美國市場的銅期貨，工業用量大、常拿來看景氣。遇到美國關稅預期或搶運囤貨時，會比倫敦銅明顯貴出一截。", 3, sub="美元/磅"),
+            lme_cu_row,
             yrow("PL=F", "白金", "NYMEX:PL1!", "汽車觸媒和首飾會用到。", 1, sub="美元/盎司"),
-            yrow("ALI=F", "鋁", "COMEX:ALI1!", "包裝、汽車、建材都用。這個期貨交易比較少，價格可能較久才動一次。", 0, sub="美元/噸"),
+            yrow("ALI=F", "鋁（紐約 COMEX）", "COMEX:ALI1!", "美國的鋁期貨。這個期貨交易量比較少，價格可能較久才動一次，國際報價多半看下方倫敦 LME 鋁。", 0, sub="美元/噸"),
+            lme_al_row,
         ]),
         {"title": "稀土", "src": "中國稀土協會", "note": "人民幣/公斤・每個工作日", "retry": None,
          "rows": [rrow(c) for c in RARE_ITEMS],
@@ -1995,6 +2138,7 @@ def main():
                 (RARE, fetch_rare),
                 (URANIUM, fetch_uranium),
                 (DRAM, fetch_dram),
+                (LME, fetch_lme),
             )
         ]
         concurrent.futures.wait([f_sh, f_hd])
