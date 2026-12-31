@@ -1869,6 +1869,7 @@ def build_global():
     if ur.get("lt_price") is not None:
         lt_ym = (ur.get("lt_date") or "")[:7].replace("-", "/")
         ur_tip += f"\n最新核電廠長約價：{ur['lt_price']:,.2f} 美元/磅" + (f"（{lt_ym}）" if lt_ym else "") + "。"
+    ur_sub = f"現貨｜長約{ur['lt_price']:,.1f}" if ur.get("lt_price") is not None else "美元/磅"
     ur_row = dict(
         row(
             "uranium", "鈾（U₃O₈）", "https://tradingeconomics.com/commodity/uranium", ur_tip,
@@ -1876,7 +1877,7 @@ def build_global():
             ts_of(ur["date"]) if ur.get("date") else None,
             URANIUM.err, "pct", True, hist=ur.get("hist"), hist_d=ur.get("hist_d"),
         ),
-        sub="美元/磅",
+        sub=ur_sub,
         hist_label="近一年走勢（月線＋最新價）",
     )
 
