@@ -1907,7 +1907,7 @@ def build_global():
                 ts_of(q["date"]) if q.get("date") else None,
                 LME.err, "pct", True, hist=q.get("hist"), hist_d=q.get("hist_d"),
             ),
-            sub="美元/公噸",
+            sub="$/公噸",
             hist_label="近一年走勢（週線）",
         )
 
@@ -1937,7 +1937,7 @@ def build_global():
     hg_hist_d = [[d, round(v * LB_PER_TON, 0)] for d, v in (YHIST_D.get("HG=F") or []) if v is not None]
     comex_cu_row = dict(
         row("HG=F", "銅（紐約 COMEX）", "COMEX:HG1!", hg_tip, hg_val, 0, "", hg_q.get("pct"), hg_q.get("t"), hg_q.get("err"), hist=hg_hist, hist_d=hg_hist_d),
-        sub="美元/公噸",
+        sub="$/公噸",
     )
 
     # 天然氣（歐洲 TTF）由歐元/MWh 自動換算成美元/MMBtu，方便直接與美國 HH 比較
@@ -2046,11 +2046,11 @@ def build_global():
         dict(y_info, title="金屬", rows=[
             yrow("GC=F", "黃金", "COMEX:GC1!", "大家不安時常買的避險商品。", 1, sub="美元/盎司"),
             yrow("SI=F", "白銀", "COMEX:SI1!", "一半像黃金，一半是工業用料。", 2, sub="美元/盎司"),
-            comex_cu_row,
-            lme_cu_row,
             yrow("PL=F", "白金", "NYMEX:PL1!", "汽車觸媒和首飾會用到。", 1, sub="美元/盎司"),
             yrow("PA=F", "鈀金", "NYMEX:PA1!", "主要用在汽油車排氣觸媒轉化器，也用在電子元件和化工觸媒。", 1, sub="美元/盎司"),
-            yrow("ALI=F", "鋁（紐約 COMEX）", "COMEX:ALI1!", "美國的鋁期貨。這個期貨交易量比較少，價格可能較久才動一次，國際報價多半看下方倫敦 LME 鋁。", 0, sub="美元/公噸"),
+            comex_cu_row,
+            lme_cu_row,
+            yrow("ALI=F", "鋁（紐約 COMEX）", "COMEX:ALI1!", "美國的鋁期貨。這個期貨交易量比較少，價格可能較久才動一次，國際報價多半看下方倫敦 LME 鋁。", 0, sub="$/公噸"),
             lme_al_row,
         ]),
         {"title": "稀土", "src": "中國稀土協會", "note": "人民幣/公斤・每個工作日", "retry": None,
