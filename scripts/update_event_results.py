@@ -1,6 +1,7 @@
 import concurrent.futures
 import http.cookiejar
 import json
+import os
 import re
 import time
 import urllib.parse
@@ -17,8 +18,9 @@ UA_BROWSER = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 )
-# SEC EDGAR requires a descriptive User-Agent with valid contact email
-UA_SEC = "StockReports alex4236701@gmail.com"
+# SEC EDGAR 要求連線標頭附聯絡方式。這個儲存庫是公開的，不把真的信箱寫在這裡：
+# 想用自己的信箱，到 GitHub Secrets 新增 SEC_USER_AGENT；沒設就用下面的中性格式。
+UA_SEC = os.environ.get("SEC_USER_AGENT") or "StockReports/1.0 research-reports@example.com"
 
 # Plain-Chinese translation for common SEC 8-K item codes
 ITEM_8K_MAP = {
