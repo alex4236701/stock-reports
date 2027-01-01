@@ -189,7 +189,6 @@ footer .bad{color:var(--warn)}
       <span class="chg-pill" id="etfChg" hidden tabindex="0"></span>
       <span class="muted" id="heatnote"></span>
       <span class="grow"></span>
-      <span class="seg" id="segSpark" title="懸浮卡片迷你走勢圖週期（也可按鍵盤 1/2/3/4 切換）"><button data-v="1m">1M</button><button data-v="3m">3M</button><button data-v="6m">6M</button><button data-v="1y">1Y</button></span>
       <span class="seg" id="segSize"><button data-v="easy">好讀大小</button><button data-v="real">真實權重比例</button></span>
       <span class="seg" id="segView"><button data-v="map">熱力圖</button><button data-v="list">清單</button></span>
     </div>
@@ -246,7 +245,7 @@ function showTip(build,x,y,pinHref){
     const ft=el("div","tip-foot");
     const links=el("span","");links.style.display="flex";links.style.gap="6px";links.style.flexWrap="wrap";
     if(pinHref){
-      const isRep=pinHref.startsWith("stocks/");
+      const isRep=pinHref.startsWith("stocks/")||pinHref.includes("/stocks/");
       const a=el("a","",isRep?"📘 開啟研究報告 ↗":pinHref.includes("tradingview.com")?"開啟 TradingView ↗":"開啟詳細走勢 ↗");
       a.href=pinHref;a.target="_blank";a.rel="noopener noreferrer";
       links.append(a);
@@ -370,48 +369,66 @@ function sliceTileSpark(rawPts,mode,curPrice,curDate){
   }
   return{pts,meta};
 }
-function buildTileSparkChart(t,us){
+function buildTileSparkChart(t,us,pinned){
   if(!SPARKS||!SPARKS[t.code])return null;
-  const res=sliceTileSpark(SPARKS[t.code],tileSpark,t.price,t.date);
-  if(!res||res.pts.length<2)return null;
-  const {pts,meta}=res;
-  const first=pts[0][1],last=pts[pts.length-1][1];
-  const chg=(last/first-1)*100;
-  const vals=pts.map(p=>p[1]),lo=Math.min(...vals),hi=Math.max(...vals);
-  const upCol=us?"#4fc98a":"#ff7a80",dnCol=us?"#ff7a80":"#4fc98a";
-  const upFill=us?"rgba(79,201,138,0.16)":"rgba(255,122,128,0.16)";
-  const dnFill=us?"rgba(255,122,128,0.16)":"rgba(79,201,138,0.16)";
-  const isUp=chg>=0,col=isUp?upCol:dnCol,fill=isUp?upFill:dnFill;
-  const dgt=hi>=1000?0:(hi>=100?1:2);
-  const pfx=us?"$":"";
-  const wrap=el("div","tip-chart");
-  const hd=el("div","tip-chart-h");
-  const left=el("span","",meta.label+"（高 "+pfx+fmt(hi,dgt)+" / 低 "+pfx+fmt(lo,dgt)+"）");
-  const right=el("span","",meta.tag+" "+sgn(chg,1,"%"));
-  right.style.color=col;right.style.fontWeight="700";
-  hd.append(left,right);
-  const W=296,H=76,R=46,B=14,T=5,pw=W-R,ph=H-B-T;
-  const Y=v=>T+(hi-v)/(hi-lo||1)*ph,X=i=>i/(pts.length-1)*pw;
-  const svg=S("svg",{viewBox:"0 0 "+W+" "+H,width:W,height:H});
-  for(const v of[hi,(hi+lo)/2,lo]){
-    svg.append(S("line",{x1:0,x2:pw,y1:Y(v),y2:Y(v),stroke:"#263147","stroke-dasharray":"2 2"}));
-    svg.append(S("text",{x:pw+4,y:Math.min(H-B,Math.max(9,Y(v)+3))},pfx+fmt(v,dgt)));
+  const rawPts=SPARKS[t.code];
+  if(!rawPts||rawPts.length<2)return null;
+  const wrap=el("div","tip-chart"),hd=el("div","tip-chart-h"),svgBox=el("div");
+  const tabs=pinned?el("div","tip-tabs"):null;
+  const draw=()=>{
+    const res=sliceTileSpark(rawPts,tileSpark,t.price,t.date);
+    if(!res||res.pts.length<2)return;
+    const {pts,meta}=res;
+    const first=pts[0][1],last=pts[pts.length-1][1];
+    const chg=(last/first-1)*100;
+    const vals=pts.map(p=>p[1]),lo=Math.min(...vals),hi=Math.max(...vals);
+    const upCol=us?"#4fc98a":"#ff7a80",dnCol=us?"#ff7a80":"#4fc98a";
+    const upFill=us?"rgba(79,201,138,0.16)":"rgba(255,122,128,0.16)";
+    const dnFill=us?"rgba(255,122,128,0.16)":"rgba(79,201,138,0.16)";
+    const isUp=chg>=0,col=isUp?upCol:dnCol,fill=isUp?upFill:dnFill;
+    const dgt=hi>=1000?0:(hi>=100?1:2);
+    const pfx=us?"$":"";
+    const left=el("span","",meta.label+"（高 "+pfx+fmt(hi,dgt)+" / 低 "+pfx+fmt(lo,dgt)+"）");
+    const right=el("span","",meta.tag+" "+sgn(chg,1,"%"));
+    right.style.color=col;right.style.fontWeight="700";
+    hd.replaceChildren(left,right);
+    const W=296,H=76,R=46,B=14,T=5,pw=W-R,ph=H-B-T;
+    const Y=v=>T+(hi-v)/(hi-lo||1)*ph,X=i=>i/(pts.length-1)*pw;
+    const svg=S("svg",{viewBox:"0 0 "+W+" "+H,width:W,height:H});
+    for(const v of[hi,(hi+lo)/2,lo]){
+      svg.append(S("line",{x1:0,x2:pw,y1:Y(v),y2:Y(v),stroke:"#263147","stroke-dasharray":"2 2"}));
+      svg.append(S("text",{x:pw+4,y:Math.min(H-B,Math.max(9,Y(v)+3))},pfx+fmt(v,dgt)));
+    }
+    svg.append(S("line",{x1:0,x2:pw,y1:Y(first),y2:Y(first),stroke:"rgba(255,255,255,0.22)","stroke-dasharray":"3 3"}));
+    const idxs=pts.length<=2?[0,pts.length-1]:[0,Math.floor(pts.length/2),pts.length-1];
+    for(const i of idxs){
+      const d=pts[i][0];
+      svg.append(S("text",{x:Math.min(pw-14,Math.max(14,X(i))),y:H-2,"text-anchor":"middle"},(+d.slice(5,7))+"/"+(+d.slice(8))));
+    }
+    const linePts=pts.map((p,i)=>X(i).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ");
+    const areaPts=linePts+" "+pw.toFixed(1)+","+(H-B).toFixed(1)+" 0,"+(H-B).toFixed(1);
+    svg.append(S("polygon",{points:areaPts,fill:fill}));
+    svg.append(S("polyline",{points:linePts,fill:"none",stroke:col,"stroke-width":1.8,"stroke-linejoin":"round"}));
+    svg.append(S("circle",{cx:X(pts.length-1),cy:Y(last),r:2.8,fill:col}));
+    svgBox.replaceChildren(svg);
+    if(tabs){
+      for(const b of tabs.children)b.setAttribute("aria-pressed",b.dataset.m===tileSpark?"true":"false");
+    }
+  };
+  if(tabs){
+    for(const[m,lbl]of[["1m","1M"],["3m","3M"],["6m","6M"],["1y","1Y"]]){
+      const btn=el("button","",lbl);
+      btn.type="button";btn.dataset.m=m;
+      btn.onclick=ev=>{ev.stopPropagation();tileSpark=m;store.set("tileSpark",m);draw()};
+      tabs.append(btn);
+    }
+    wrap.append(tabs);
   }
-  svg.append(S("line",{x1:0,x2:pw,y1:Y(first),y2:Y(first),stroke:"rgba(255,255,255,0.22)","stroke-dasharray":"3 3"}));
-  const idxs=pts.length<=2?[0,pts.length-1]:[0,Math.floor(pts.length/2),pts.length-1];
-  for(const i of idxs){
-    const d=pts[i][0];
-    svg.append(S("text",{x:Math.min(pw-14,Math.max(14,X(i))),y:H-2,"text-anchor":"middle"},(+d.slice(5,7))+"/"+(+d.slice(8))));
-  }
-  const linePts=pts.map((p,i)=>X(i).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ");
-  const areaPts=linePts+" "+pw.toFixed(1)+","+(H-B).toFixed(1)+" 0,"+(H-B).toFixed(1);
-  svg.append(S("polygon",{points:areaPts,fill:fill}));
-  svg.append(S("polyline",{points:linePts,fill:"none",stroke:col,"stroke-width":1.8,"stroke-linejoin":"round"}));
-  svg.append(S("circle",{cx:X(pts.length-1),cy:Y(last),r:2.8,fill:col}));
-  wrap.append(hd,svg);
+  wrap.append(hd,svgBox);
+  draw();
   return wrap;
 }
-function tileTip(code){return box=>{
+function tileTip(code){return(box,pinned)=>{
   const H=curHeat();if(!H)return;
   const t=H.tiles.find(x=>x.code===code);if(!t)return;
   const us=!!H.us;
@@ -420,7 +437,7 @@ function tileTip(code){return box=>{
     const tag=el("span","rep-tag "+(t.report.tone||"blue"),"📘 "+t.report.badge);
     box.append(tag);
   }
-  const spChart=buildTileSparkChart(t,us);
+  const spChart=buildTileSparkChart(t,us,pinned);
   if(spChart)box.append(spChart);
   const L=[];
   if(t.price!=null){
@@ -447,7 +464,7 @@ function tileTip(code){return box=>{
     else L.push("市值約 "+(t.cap>=1e12?fmt(t.cap/1e12,2)+" 兆":fmt(t.cap/1e8,0)+" 億")+"元");
   }
   if(t.date)L.push("資料時間 "+ymd(t.date)+" "+(t.time||"")+(us?"（台灣時間）":""));
-  L.push(t.report?"點一下開你的個股研究報告":"點一下開 TradingView");
+  if(!pinned)L.push(t.report?"點一下固定卡片，可切換走勢或開研究報告":"點一下固定卡片，可切換 1M／3M／6M／1Y 走勢");
   box.append((spChart?"":"\n")+L.join("\n"));
 }}
 function drawMap(){
@@ -474,7 +491,7 @@ function drawMap(){
       let e=tiles[t.code];
       if(!e){
         e=tiles[t.code]=el("a","tile");e.append(el("span","n"),el("span","p"),el("i","rep-dot"));
-        bindTip(e,tileTip(t.code));box.append(e);
+        bindTip(e,tileTip(t.code),{pinOnClick:true});box.append(e);
       }
       if(t.report){e.href=t.report.url;e.target="_blank";e.rel="noopener noreferrer"}
       else{link(e,(t.market||(us?"NASDAQ":"TWSE"))+":"+t.code)}
@@ -917,12 +934,9 @@ function seg(id,get,set){
   const s=$(id),upd=()=>{for(const b of s.children)b.setAttribute("aria-pressed",b.dataset.v===get())};
   s.onclick=e=>{const v=e.target.dataset.v;if(v){set(v);upd();applyView();drawAll()}};upd();
 }
-function applyView(){$("map").hidden=view!=="map";$("list").hidden=view!=="list";$("segSize").hidden=view!=="map";$("segSpark").hidden=view!=="map";document.querySelector(".legend").hidden=view!=="map";tip.hidden=true}
+function applyView(){$("map").hidden=view!=="map";$("list").hidden=view!=="list";$("segSize").hidden=view!=="map";document.querySelector(".legend").hidden=view!=="map";tip.hidden=true}
 seg("segSize",()=>sizeMode,v=>{sizeMode=v;store.set("size",v)});
 seg("segView",()=>view,v=>{view=v;store.set("view",v)});
-const updSegSpark=()=>{for(const b of $("segSpark").children)b.setAttribute("aria-pressed",b.dataset.v===tileSpark)};
-$("segSpark").onclick=e=>{const v=e.target.dataset.v;if(v){tileSpark=v;store.set("tileSpark",v);updSegSpark()}};
-updSegSpark();
 document.addEventListener("keydown",ev=>{
   if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
   const tag=(ev.target&&ev.target.tagName)||"";
@@ -930,7 +944,7 @@ document.addEventListener("keydown",ev=>{
   const map={"1":"1m","2":"3m","3":"6m","4":"1y"};
   const next=map[ev.key];
   if(!next)return;
-  tileSpark=next;store.set("tileSpark",next);updSegSpark();
+  tileSpark=next;store.set("tileSpark",next);
   if(!tip.hidden&&lastTipCtx)showTip(lastTipCtx.build,lastTipCtx.x,lastTipCtx.y,lastTipCtx.pinHref);
 });
 applyView();
