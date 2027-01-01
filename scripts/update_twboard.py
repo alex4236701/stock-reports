@@ -48,6 +48,7 @@ DATA_DIR = ROOT / "data"
 OUT_JSON = DATA_DIR / "twboard.json"
 CACHE_JSON = DATA_DIR / "twboard_cache.json"
 DRAM_HIST_JSON = DATA_DIR / "dram_history.json"
+SPARK_JSON = DATA_DIR / "sparklines.json"
 
 ETFS = [
     {"code": "0050", "name": "元大台灣50"},
@@ -2213,6 +2214,145 @@ def run_source(src: Source, fn):
         traceback.print_exc()
 
 
+def _norm_ymd(s: str | None) -> str:
+    if not s:
+        return ""
+    s = str(s).strip()
+    if len(s) == 8 and s.isdigit():
+        return f"{s[:4]}-{s[4:6]}-{s[6:8]}"
+    return s[:10]
+
+
+def update_sparklines(heats: dict):
+    """抓熱力圖所有不重複台美股近 1 年日收盤價，寫入 data/sparklines.json。
+    平日盤中不重抓（僅於新交易日或有新換入個股時補抓），節省雲端請求與執行時間。"""
+    t0 = time.time()
+    # 收集所有不重複個股代碼與對應 Yahoo 代號
+    sym_map: dict[str, tuple[str, bool]] = {}  # code -> (yahoo_sym, is_us)
+    tw_cur_date = ""
+    us_cur_date = ""
+    for h in (heats or {}).values():
+        is_us = bool(h.get("us"))
+        hd = _norm_ymd(h.get("date"))
+        if is_us and hd > us_cur_date:
+            us_cur_date = hd
+        elif not is_us and hd > tw_cur_date:
+            tw_cur_date = hd
+        for tile in (h.get("tiles") or []):
+            code = tile.get("code")
+            if not code:
+                continue
+            if is_us:
+                ysym = code.replace(".", "-")
+            else:
+                suffix = ".TWO" if tile.get("market") == "TPEX" else ".TW"
+                ysym = f"{code}{suffix}"
+            sym_map[code] = (ysym, is_us)
+
+    if not sym_map:
+        return
+
+    # 讀入既有 sparklines.json（若存在）
+    existing: dict[str, list[tuple[str, float]]] = {}
+    prev_tw_date = ""
+    prev_us_date = ""
+    if SPARK_JSON.exists():
+        try:
+            raw = json.loads(SPARK_JSON.read_text(encoding="utf-8"))
+            dates = raw.get("dates") or []
+            prev_tw_date = raw.get("tw_date") or ""
+            prev_us_date = raw.get("us_date") or ""
+            for code, rec in (raw.get("series") or {}).items():
+                idxs = rec.get("i") or []
+                closes = rec.get("c") or []
+                pts = []
+                for idx, val in zip(idxs, closes):
+                    if 0 <= idx < len(dates) and val is not None:
+                        pts.append((dates[idx], float(val)))
+                if pts:
+                    existing[code] = pts
+        except Exception:
+            pass
+
+    force = os.environ.get("FORCE_SPARKLINES") == "1"
+    need_tw = force or not prev_tw_date or (tw_cur_date and tw_cur_date > prev_tw_date)
+    need_us = force or not prev_us_date or (us_cur_date and us_cur_date > prev_us_date)
+
+    to_fetch: list[tuple[str, str, bool]] = []
+    for code, (ysym, is_us) in sorted(sym_map.items()):
+        if code not in existing or (is_us and need_us) or (not is_us and need_tw):
+            to_fetch.append((code, ysym, is_us))
+
+    if not to_fetch and SPARK_JSON.exists():
+        print(f"[twboard] sparklines: up-to-date ({len(existing)} stocks, 0 requests)")
+        return
+
+    opener, _ = make_opener()
+    us_tz = dt.timezone(dt.timedelta(hours=-5))
+    ysym_to_meta = {ysym: (code, is_us) for code, ysym, is_us in to_fetch}
+    ysyms = [ysym for _, ysym, _ in to_fetch]
+    fetched_ok = 0
+
+    for i in range(0, len(ysyms), 20):
+        batch = ysyms[i:i + 20]
+        q = ",".join(urllib.parse.quote(s, safe="") for s in batch)
+        url = f"https://query1.finance.yahoo.com/v8/finance/spark?symbols={q}&range=1y&interval=1d"
+        try:
+            js = get_json(opener, url, timeout=20)
+        except Exception as e:
+            print(f"[twboard] sparklines batch {i//20 + 1} FAIL: {e}")
+            continue
+        if not isinstance(js, dict):
+            continue
+        for ysym, rec in js.items():
+            meta = ysym_to_meta.get(ysym)
+            if not meta or not isinstance(rec, dict):
+                continue
+            code, is_us = meta
+            ts_list = rec.get("timestamp") or []
+            cl_list = rec.get("close") or []
+            tz = us_tz if is_us else TAIPEI
+            by_day: dict[str, float] = {}
+            for ts, cl in zip(ts_list, cl_list):
+                if ts is None or cl is None:
+                    continue
+                try:
+                    val = round(float(cl), 2)
+                    if math.isnan(val) or math.isinf(val) or val <= 0:
+                        continue
+                    d_str = dt.datetime.fromtimestamp(int(ts), tz).strftime("%Y-%m-%d")
+                    by_day[d_str] = val
+                except Exception:
+                    continue
+            if len(by_day) >= 2:
+                existing[code] = sorted(by_day.items())
+                fetched_ok += 1
+
+    # 只保留目前熱力圖成分股，並壓縮成共用 dates 索引表
+    active_series = {c: existing[c] for c in sym_map if c in existing}
+    all_dates = sorted({d for pts in active_series.values() for d, _ in pts})
+    date_idx = {d: idx for idx, d in enumerate(all_dates)}
+    packed = {
+        code: {
+            "i": [date_idx[d] for d, _ in pts],
+            "c": [v for _, v in pts],
+        }
+        for code, pts in sorted(active_series.items())
+    }
+    payload = {
+        "updated_at": now_tw().strftime("%Y-%m-%d %H:%M"),
+        "tw_date": tw_cur_date or prev_tw_date,
+        "us_date": us_cur_date or prev_us_date,
+        "dates": all_dates,
+        "series": packed,
+    }
+    SPARK_JSON.write_text(
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+    print(f"[twboard] sparklines: fetched {fetched_ok}/{len(to_fetch)}, total {len(packed)} stocks in {time.time() - t0:.1f}s")
+
+
 def main():
     t0 = time.time()
     load_cache()
@@ -2247,6 +2387,11 @@ def main():
     save_cache()
 
     heats = build_heats()
+    try:
+        update_sparklines(heats)
+    except Exception as e:
+        print(f"[twboard] sparklines: ERROR ({e})")
+        traceback.print_exc()
     snap = {
         "app": APP_MARK,
         "version": VERSION,

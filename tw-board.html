@@ -189,6 +189,7 @@ footer .bad{color:var(--warn)}
       <span class="chg-pill" id="etfChg" hidden tabindex="0"></span>
       <span class="muted" id="heatnote"></span>
       <span class="grow"></span>
+      <span class="seg" id="segSpark" title="懸浮卡片迷你走勢圖週期（也可按鍵盤 1/2/3/4 切換）"><button data-v="1m">1M</button><button data-v="3m">3M</button><button data-v="6m">6M</button><button data-v="1y">1Y</button></span>
       <span class="seg" id="segSize"><button data-v="easy">好讀大小</button><button data-v="real">真實權重比例</button></span>
       <span class="seg" id="segView"><button data-v="map">熱力圖</button><button data-v="list">清單</button></span>
     </div>
@@ -206,7 +207,7 @@ footer .bad{color:var(--warn)}
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const store={get(k,d){try{return localStorage.getItem("twb_"+k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem("twb_"+k,v)}catch(e){}}};
-let D=null, sizeMode=store.get("size","easy"), view=store.get("view","map"), curEtf=store.get("etf","0050"), sparkRange="1y";
+let D=null, sizeMode=store.get("size","easy"), view=store.get("view","map"), curEtf=store.get("etf","0050"), sparkRange="1y", tileSpark=store.get("tileSpark","3m"), SPARKS=null;
 const curHeat=()=>{
   if(!D)return null;
   if(D.heats&&D.heats[curEtf])return D.heats[curEtf];
@@ -232,10 +233,11 @@ function link(e,sym){if(sym){e.href=tvLink(sym);e.target="_blank";e.rel="noopene
 
 /* ── 提示框（電腦滑鼠懸停＋平板/手機點擊釘選） ── */
 const tip=$("tip");
-let tipPinned=false, lastTouchAt=0;
+let tipPinned=false, lastTouchAt=0, lastTipCtx=null;
 const isTouchUi=()=>matchMedia("(hover: none)").matches||(Date.now()-lastTouchAt<800);
-function hideTip(){tip.hidden=true;tip.classList.remove("pinned");tipPinned=false}
+function hideTip(){tip.hidden=true;tip.classList.remove("pinned");tipPinned=false;lastTipCtx=null}
 function showTip(build,x,y,pinHref){
+  lastTipCtx={build,x,y,pinHref};
   const pin=pinHref!==undefined;
   tip.replaceChildren();build(tip,pin);
   tipPinned=pin;
@@ -335,6 +337,80 @@ function pctTexts(t){
   return t.status==="est"?["約 "+s,sgn(t.pct,1,"%")]:[s,sgn(t.pct,1,"%")];
 }
 const tiles={},heads={};
+const TILE_SPARK_META={
+  "1m":{days:30,label:"近 1 個月",tag:"1M"},
+  "3m":{days:90,label:"近 3 個月",tag:"3M"},
+  "6m":{days:180,label:"近半年",tag:"6M"},
+  "1y":{days:370,label:"近 1 年",tag:"1Y"},
+};
+function normYmdStr(s){
+  if(!s)return"";
+  s=String(s).trim();
+  return /^\d{8}$/.test(s)?(s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6,8)):s.slice(0,10);
+}
+function sliceTileSpark(rawPts,mode,curPrice,curDate){
+  if(!rawPts||rawPts.length<2)return null;
+  let all=rawPts;
+  const cd=normYmdStr(curDate);
+  if(curPrice!=null&&curPrice>0&&cd){
+    const lastD=rawPts[rawPts.length-1][0];
+    if(cd>lastD)all=rawPts.concat([[cd,curPrice]]);
+    else if(cd===lastD&&rawPts[rawPts.length-1][1]!==curPrice)all=rawPts.slice(0,-1).concat([[cd,curPrice]]);
+  }
+  const meta=TILE_SPARK_META[mode]||TILE_SPARK_META["3m"];
+  let pts=all;
+  if(mode!=="1y"){
+    const lastMs=Date.parse(all[all.length-1][0]+"T00:00:00Z");
+    const cutoff=lastMs-meta.days*86400000;
+    let idx=all.findIndex(p=>Date.parse(p[0]+"T00:00:00Z")>=cutoff);
+    if(idx>0&&Date.parse(all[idx][0]+"T00:00:00Z")>cutoff)idx--;
+    if(idx<0)idx=0;
+    pts=all.slice(idx);
+    if(pts.length<2)pts=all.slice(-Math.min(22,all.length));
+  }
+  return{pts,meta};
+}
+function buildTileSparkChart(t,us){
+  if(!SPARKS||!SPARKS[t.code])return null;
+  const res=sliceTileSpark(SPARKS[t.code],tileSpark,t.price,t.date);
+  if(!res||res.pts.length<2)return null;
+  const {pts,meta}=res;
+  const first=pts[0][1],last=pts[pts.length-1][1];
+  const chg=(last/first-1)*100;
+  const vals=pts.map(p=>p[1]),lo=Math.min(...vals),hi=Math.max(...vals);
+  const upCol=us?"#4fc98a":"#ff7a80",dnCol=us?"#ff7a80":"#4fc98a";
+  const upFill=us?"rgba(79,201,138,0.16)":"rgba(255,122,128,0.16)";
+  const dnFill=us?"rgba(255,122,128,0.16)":"rgba(79,201,138,0.16)";
+  const isUp=chg>=0,col=isUp?upCol:dnCol,fill=isUp?upFill:dnFill;
+  const dgt=hi>=1000?0:(hi>=100?1:2);
+  const pfx=us?"$":"";
+  const wrap=el("div","tip-chart");
+  const hd=el("div","tip-chart-h");
+  const left=el("span","",meta.label+"（高 "+pfx+fmt(hi,dgt)+" / 低 "+pfx+fmt(lo,dgt)+"）");
+  const right=el("span","",meta.tag+" "+sgn(chg,1,"%"));
+  right.style.color=col;right.style.fontWeight="700";
+  hd.append(left,right);
+  const W=296,H=76,R=46,B=14,T=5,pw=W-R,ph=H-B-T;
+  const Y=v=>T+(hi-v)/(hi-lo||1)*ph,X=i=>i/(pts.length-1)*pw;
+  const svg=S("svg",{viewBox:"0 0 "+W+" "+H,width:W,height:H});
+  for(const v of[hi,(hi+lo)/2,lo]){
+    svg.append(S("line",{x1:0,x2:pw,y1:Y(v),y2:Y(v),stroke:"#263147","stroke-dasharray":"2 2"}));
+    svg.append(S("text",{x:pw+4,y:Math.min(H-B,Math.max(9,Y(v)+3))},pfx+fmt(v,dgt)));
+  }
+  svg.append(S("line",{x1:0,x2:pw,y1:Y(first),y2:Y(first),stroke:"rgba(255,255,255,0.22)","stroke-dasharray":"3 3"}));
+  const idxs=pts.length<=2?[0,pts.length-1]:[0,Math.floor(pts.length/2),pts.length-1];
+  for(const i of idxs){
+    const d=pts[i][0];
+    svg.append(S("text",{x:Math.min(pw-14,Math.max(14,X(i))),y:H-2,"text-anchor":"middle"},(+d.slice(5,7))+"/"+(+d.slice(8))));
+  }
+  const linePts=pts.map((p,i)=>X(i).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ");
+  const areaPts=linePts+" "+pw.toFixed(1)+","+(H-B).toFixed(1)+" 0,"+(H-B).toFixed(1);
+  svg.append(S("polygon",{points:areaPts,fill:fill}));
+  svg.append(S("polyline",{points:linePts,fill:"none",stroke:col,"stroke-width":1.8,"stroke-linejoin":"round"}));
+  svg.append(S("circle",{cx:X(pts.length-1),cy:Y(last),r:2.8,fill:col}));
+  wrap.append(hd,svg);
+  return wrap;
+}
 function tileTip(code){return box=>{
   const H=curHeat();if(!H)return;
   const t=H.tiles.find(x=>x.code===code);if(!t)return;
@@ -344,6 +420,8 @@ function tileTip(code){return box=>{
     const tag=el("span","rep-tag "+(t.report.tone||"blue"),"📘 "+t.report.badge);
     box.append(tag);
   }
+  const spChart=buildTileSparkChart(t,us);
+  if(spChart)box.append(spChart);
   const L=[];
   if(t.price!=null){
     if(us)L.push("$"+fmt(t.price,2)+"　"+sgn(t.chg,2)+"（"+sgn(t.pct,2,"%")+"）");
@@ -370,7 +448,7 @@ function tileTip(code){return box=>{
   }
   if(t.date)L.push("資料時間 "+ymd(t.date)+" "+(t.time||"")+(us?"（台灣時間）":""));
   L.push(t.report?"點一下開你的個股研究報告":"點一下開 TradingView");
-  box.append("\n"+L.join("\n"));
+  box.append((spChart?"":"\n")+L.join("\n"));
 }}
 function drawMap(){
   const box=$("map"),W=box.clientWidth,H=box.clientHeight,heat=curHeat();if(!heat||!W||!H||view!=="map")return;
@@ -839,10 +917,41 @@ function seg(id,get,set){
   const s=$(id),upd=()=>{for(const b of s.children)b.setAttribute("aria-pressed",b.dataset.v===get())};
   s.onclick=e=>{const v=e.target.dataset.v;if(v){set(v);upd();applyView();drawAll()}};upd();
 }
-function applyView(){$("map").hidden=view!=="map";$("list").hidden=view!=="list";$("segSize").hidden=view!=="map";document.querySelector(".legend").hidden=view!=="map";tip.hidden=true}
+function applyView(){$("map").hidden=view!=="map";$("list").hidden=view!=="list";$("segSize").hidden=view!=="map";$("segSpark").hidden=view!=="map";document.querySelector(".legend").hidden=view!=="map";tip.hidden=true}
 seg("segSize",()=>sizeMode,v=>{sizeMode=v;store.set("size",v)});
 seg("segView",()=>view,v=>{view=v;store.set("view",v)});
+const updSegSpark=()=>{for(const b of $("segSpark").children)b.setAttribute("aria-pressed",b.dataset.v===tileSpark)};
+$("segSpark").onclick=e=>{const v=e.target.dataset.v;if(v){tileSpark=v;store.set("tileSpark",v);updSegSpark()}};
+updSegSpark();
+document.addEventListener("keydown",ev=>{
+  if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
+  const tag=(ev.target&&ev.target.tagName)||"";
+  if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
+  const map={"1":"1m","2":"3m","3":"6m","4":"1y"};
+  const next=map[ev.key];
+  if(!next)return;
+  tileSpark=next;store.set("tileSpark",next);updSegSpark();
+  if(!tip.hidden&&lastTipCtx)showTip(lastTipCtx.build,lastTipCtx.x,lastTipCtx.y,lastTipCtx.pinHref);
+});
 applyView();
+
+async function loadSparks(){
+  try{
+    const r=await fetch("./data/sparklines.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)return;
+    const raw=await r.json();
+    const dates=raw.dates||[],series=raw.series||{},out={};
+    for(const code in series){
+      const rec=series[code],idxs=rec.i||[],cs=rec.c||[],pts=[];
+      for(let k=0;k<idxs.length;k++){
+        const d=dates[idxs[k]],v=cs[k];
+        if(d&&v!=null)pts.push([d,v]);
+      }
+      if(pts.length>=2)out[code]=pts;
+    }
+    SPARKS=out;
+  }catch(e){}
+}
 
 let lastFetchAt=0;
 async function loadData(manual){
@@ -869,6 +978,7 @@ async function loadData(manual){
 $("refreshBtn").onclick=()=>loadData(true);
 let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(D){drawMap();drawCharts();drawSide()}},60)}).observe($("app"));
 loadData(false);
+loadSparks();
 setInterval(()=>{if(!document.hidden)loadData(false)},300000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastFetchAt>=300000)loadData(false)});
 </script>
