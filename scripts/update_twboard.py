@@ -1991,7 +1991,7 @@ def build_global():
     if ttf_q.get("price") is not None and eur_q.get("price"):
         fx_eur = eur_q["price"]
         ttf_val = ttf_q["price"] * fx_eur / MMBTU_PER_MWH
-        ttf_sub = "$/MMBtu"
+        ttf_sub = f"$/MMBtu · {ttf_q['price']:.1f}€"
         ttf_tip += f"\n原報價 {ttf_q['price']:.2f} 歐元/MWh，依匯率 1 歐元＝{fx_eur:.4f} 美元與 1 MWh＝3.412 MMBtu 自動換算成美元/MMBtu。"
         if ng_q.get("price"):
             ratio = ttf_val / ng_q["price"]
@@ -2008,7 +2008,7 @@ def build_global():
     if ttf_q.get("prev_date") and ttf_q.get("price") is not None:
         ttf_tip += f"\n漲跌依原歐元報價計算，和 {ttf_q['prev_date'][5:].replace('-', '/')} 的收盤比。"
     ttf_row = dict(
-        row("TTF=F", "天然氣（歐洲 TTF）", "ICEENDEX:TTF1!", ttf_tip, ttf_val, 2, "", ttf_q.get("pct"), ttf_q.get("t"), ttf_q.get("err"), hist=ttf_hist, hist_d=ttf_hist_d),
+        row("TTF=F", "歐天然氣 TTF", "ICEENDEX:TTF1!", ttf_tip, ttf_val, 2, "", ttf_q.get("pct"), ttf_q.get("t"), ttf_q.get("err"), hist=ttf_hist, hist_d=ttf_hist_d),
         sub=ttf_sub,
     )
 
@@ -2080,7 +2080,7 @@ def build_global():
         dict(y_info, title="能源", rows=[
             yrow("CL=F", "WTI 原油", "NYMEX:CL1!", "美國的原油期貨。", 2, sub="美元/桶"),
             yrow("BZ=F", "布蘭特原油", "NYMEX:BZ1!", "歐洲和亞洲多半看這個油價。", 2, sub="美元/桶"),
-            yrow("NG=F", "天然氣（美國 HH）", "NYMEX:NG1!", "美國亨利港（Henry Hub）天然氣期貨，反映美國本土供需與氣候。MMBtu 為百萬英熱單位；月底換月時報價可能跳空。", 3, sub="$/MMBtu"),
+            yrow("NG=F", "美天然氣 HH", "NYMEX:NG1!", "美國亨利港（Henry Hub）天然氣期貨，反映美國本土供需與氣候。MMBtu 為百萬英熱單位；月底換月時報價可能跳空。", 3, sub="$/MMBtu"),
             ttf_row,
             yrow("RB=F", "汽油 RBOB", "NYMEX:RB1!", "美國的汽油期貨。", 3, sub="美元/加侖"),
             ur_row,
