@@ -654,7 +654,7 @@ INDEX_SYMS = ["^TWII", "^IXIC", "^SOX"]
 QUOTE_SYMS = [
     "^N225", "^KS11", "NQ=F", "BTC-USD", "TSM", "TWD=X", "CNY=X", "JPY=X", "EURUSD=X",
     "DX-Y.NYB", "^TNX", "^VIX", "CL=F", "BZ=F", "NG=F", "TTF=F", "RB=F",
-    "GC=F", "SI=F", "HG=F", "PL=F", "PA=F", "ALI=F", "ZC=F", "ZW=F", "ZS=F", "KC=F", "SB=F",
+    "GC=F", "SI=F", "HG=F", "PL=F", "PA=F", "AUP=F", "ZC=F", "ZW=F", "ZS=F", "KC=F", "SB=F",
 ]
 
 
@@ -1891,15 +1891,16 @@ def build_global():
             tip_s += f"\nLME 現貨結算價：{q['cash']:,.2f} 美元/公噸（主價顯示國際最常看的 3 個月期貨價）。"
         if q.get("stock") is not None:
             tip_s += f"\nLME 交易所庫存：{q['stock']:,} 公噸。"
-        cq = yq(comex_sym)
-        if q.get("price") and cq.get("price"):
-            us_ton = cq["price"] * comex_to_ton
-            spread_pct = (us_ton / q["price"] - 1) * 100
-            sign = "+" if spread_pct >= 0 else ""
-            tip_s += (
-                f"\n紐約最新 vs 倫敦官方價差：紐約期貨換算約 {us_ton:,.0f} 美元/公噸，"
-                f"相對倫敦{('溢價' if spread_pct >= 0 else '折價')} {sign}{spread_pct:.1f}%（含盤中時間差）。"
-            )
+        if comex_sym:
+            cq = yq(comex_sym)
+            if q.get("price") and cq.get("price"):
+                us_ton = cq["price"] * comex_to_ton
+                spread_pct = (us_ton / q["price"] - 1) * 100
+                sign = "+" if spread_pct >= 0 else ""
+                tip_s += (
+                    f"\n紐約最新 vs 倫敦官方價差：紐約期貨換算約 {us_ton:,.0f} 美元/公噸，"
+                    f"相對倫敦{('溢價' if spread_pct >= 0 else '折價')} {sign}{spread_pct:.1f}%（含盤中時間差）。"
+                )
         tip_s += "\n資料來自德國金屬貿易商 Westmetall（每個倫敦交易日更新官方收盤價，非盤中即時）。"
         return dict(
             row(
@@ -1919,8 +1920,8 @@ def build_global():
     )
     lme_al_row = _lme_row(
         "al", "lme_al", "鋁（倫敦 LME）",
-        "倫敦金屬交易所（LME）3 個月鋁期貨，國際鋁價主要基準，流動性遠高於紐約 COMEX 鋁。",
-        "ALI=F", comex_to_ton=1.0, digits=0,
+        "倫敦金屬交易所（LME）3 個月鋁期貨，代表美國以外的國際主要基準鋁價，最能反映全球真實供需。",
+        None, digits=0,
     )
 
     # 銅（紐約 COMEX）由美元/磅自動換算成美元/公噸，方便直接與倫敦 LME 比較
@@ -1982,6 +1983,72 @@ def build_global():
             row("cu_spread", "　美倫銅價差", "", "紐約 COMEX 與倫敦 LME 同日收盤價差（資料不足時暫停顯示）。", err=LME.err or hg_q.get("err"), kind="signed", day_only=True),
             sub="同日 $/公噸",
         )
+
+    # 美國本土鋁價（同日對齊：倫敦 LME 官方收盤 ＋ 美國中西部鋁溢價 COMEX AUP=F）與美倫鋁價差
+    aup_q = yq("AUP=F")
+    aup_hist_d = [[d, round(v * LB_PER_TON, 1)] for d, v in (YHIST_D.get("AUP=F") or []) if v is not None]
+    aup_hist = [[d, round(v * LB_PER_TON, 1)] for d, v in (YHIST.get("AUP=F") or []) if v is not None]
+    lme_al_q = lme_all.get("al") or {}
+    lme_al_hd = dict(lme_al_q.get("hist_d") or [])
+    aup_hd_map = dict(aup_hist_d)
+    common_al_days = sorted(set(lme_al_hd.keys()) & set(aup_hd_map.keys()))
+    us_al_hd = [[d, round(lme_al_hd[d] + aup_hd_map[d], 1)] for d in common_al_days]
+    us_al_wk_map = {}
+    for d, v in us_al_hd:
+        iso = dt.date.fromisoformat(d).isocalendar()
+        us_al_wk_map[(iso[0], iso[1])] = [d, v]
+    us_al_h = [us_al_wk_map[k] for k in sorted(us_al_wk_map.keys())]
+    if common_al_days:
+        al_last_d = common_al_days[-1]
+        al_lme_c = lme_al_hd[al_last_d]
+        al_prem_c = aup_hd_map[al_last_d]
+        al_us_c = al_lme_c + al_prem_c
+        al_us_pct = ((us_al_hd[-1][1] / us_al_hd[-2][1] - 1) * 100) if len(us_al_hd) >= 2 and us_al_hd[-2][1] else None
+        al_prem_pct = (al_prem_c / al_lme_c * 100) if al_lme_c else 0.0
+        al_us_tip = (
+            f"美國本土實際到廠鋁價（All-in）推算，嚴格對齊同一交易日（{al_last_d}）收盤計算：\n"
+            f"・{al_last_d} 倫敦 LME 基準：{al_lme_c:,.0f} 美元/公噸\n"
+            f"・{al_last_d} 美國中西部溢價：+{al_prem_c:,.0f} 美元/公噸（約 {al_prem_c / LB_PER_TON:.3f} 美元/磅）\n"
+            f"・合計美國本土鋁價：{al_us_c:,.0f} 美元/公噸（相對倫敦溢價 +{al_prem_pct:.1f}%）\n"
+            "說明：此口徑與美國鋁業（Alcoa）、世紀鋁業（Century Aluminum）等美國本土鋁廠實際售價基準一致，能真實反映美國鋁關稅與本土供需。"
+        )
+        us_al_row = dict(
+            row(
+                "us_al", "鋁（美國本土推算）", "", al_us_tip,
+                al_us_c, 0, "", al_us_pct, ts_of(al_last_d), None,
+                "pct", True, hist=us_al_h, hist_d=us_al_hd,
+            ),
+            sub="$/公噸",
+            hist_label="近一年美國本土推算鋁價（美元/公噸）",
+        )
+    else:
+        us_al_row = dict(
+            row("us_al", "鋁（美國本土推算）", "", "倫敦 LME 鋁價加上美國中西部鋁溢價（資料不足時暫停顯示）。", err=LME.err or aup_q.get("err"), kind="pct", day_only=True),
+            sub="$/公噸",
+        )
+
+    aup_val = aup_q["price"] * LB_PER_TON if aup_q.get("price") is not None else None
+    aup_tip = (
+        "美國中西部鋁交易溢價期貨（COMEX AUP），代表將鋁交貨至美國中西部並完稅後的加價幅度，即美國本土鋁價高於倫敦 LME 基礎鋁價的真實價差。"
+    )
+    if aup_q.get("price") is not None:
+        aup_tip += f"\n原報價 {aup_q['price']:.3f} 美元/磅，已自動乘上 2,204.62 換算成美元/公噸。"
+    if common_al_days and lme_al_hd[common_al_days[-1]]:
+        _d = common_al_days[-1]
+        _p = aup_hd_map[_d] / lme_al_hd[_d] * 100
+        aup_tip += f"\n最近同日（{_d}）相對倫敦 LME 官方鋁價溢價約 +{_p:.1f}%。"
+    if aup_q.get("prev_date") and aup_q.get("price") is not None:
+        aup_tip += f"\n漲跌是和 {aup_q['prev_date'][5:].replace('-', '/')} 的收盤比。"
+    aup_tip += "\n註：傳統紐約 COMEX 鋁期貨（ALI）為未完稅保稅倉交割、價格幾乎等同倫敦 LME，故本看板改以中西部溢價追蹤美國關稅價差。"
+    al_spread_row = dict(
+        row(
+            "al_spread", "　美倫鋁價差", "COMEX:AUP1!", aup_tip,
+            aup_val, 0, "", aup_q.get("pct"), aup_q.get("t"), aup_q.get("err"),
+            "signed", False, hist=aup_hist, hist_d=aup_hist_d,
+        ),
+        sub="中西部 $/公噸",
+        hist_label="近一年美國中西部鋁溢價（美元/公噸）",
+    )
 
     # 天然氣（歐洲 TTF）由歐元/MWh 自動換算成美元/MMBtu，方便直接與美國 HH 比較
     MMBTU_PER_MWH = 3.412141633
@@ -2094,8 +2161,9 @@ def build_global():
             comex_cu_row,
             lme_cu_row,
             cu_spread_row,
-            yrow("ALI=F", "鋁（紐約 COMEX）", "COMEX:ALI1!", "美國的鋁期貨。這個期貨交易量比較少，價格可能較久才動一次，國際報價多半看下方倫敦 LME 鋁。", 0, sub="$/公噸"),
+            us_al_row,
             lme_al_row,
+            al_spread_row,
         ]),
         {"title": "稀土", "src": "中國稀土協會", "note": "人民幣/公斤・每個工作日", "retry": None,
          "rows": [rrow(c) for c in RARE_ITEMS],
