@@ -3096,6 +3096,28 @@ def compact_subtitle(s: str) -> str:
     out = re.sub(r"[，、；\s]+$", "", out).strip()
     return out or s
 
+def short_report_date(raw: str) -> str:
+    s = (raw or "").strip()
+    if not s:
+        return ""
+    full_dates = re.findall(r"(20\d{2})[-/](\d{1,2})[-/](\d{1,2})", s)
+    candidates = []
+    base_year = int(full_dates[0][0]) if full_dates else 2026
+    base_month = int(full_dates[0][1]) if full_dates else 1
+    for y, m, d in full_dates:
+        y, m, d = int(y), int(m), int(d)
+        if 1 <= m <= 12 and 1 <= d <= 31:
+            candidates.append(f"{y:04d}-{m:02d}-{d:02d}")
+    s_rem = re.sub(r"20\d{2}[-/]\d{1,2}[-/]\d{1,2}", " ", s)
+    for m, d in re.findall(r"(?<!\d)(\d{1,2})[-/](\d{1,2})(?!\d)", s_rem):
+        m, d = int(m), int(d)
+        if 1 <= m <= 12 and 1 <= d <= 31:
+            y = base_year + 1 if (base_month >= 10 and m <= 3) else base_year
+            candidates.append(f"{y:04d}-{m:02d}-{d:02d}")
+    if candidates:
+        return max(candidates)
+    return re.split(r"[（(]", s)[0].strip()
+
 def render_portal_index(registry: list[dict]):
     total_stocks = len(registry)
     total_stress = sum(1 for r in registry if r.get("has_stress_test"))
@@ -3311,7 +3333,7 @@ def render_portal_index(registry: list[dict]):
             {stress_chip}
           </div>
           <div class="sc-foot">
-            <span class="sc-date">資料基準：{html.escape(r.get('report_date',''))}</span>
+            <span class="sc-date" title="資料基準：{html.escape(r.get('report_date',''))}">報告日期：{html.escape(short_report_date(r.get('report_date','')))}</span>
             <span class="sc-open">開啟儀表板 →</span>
           </div>
         </a>
@@ -3622,8 +3644,9 @@ def render_portal_index(registry: list[dict]):
   .mini-labels {{ display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-muted); margin-top: -6px; }}
 
   .stress-tag {{ background: var(--red-bg); border: 1px solid rgba(244,63,94,0.28); color: var(--text-bright); font-size: 12.5px; font-weight: 600; padding: 6px 11px; border-radius: 8px; }}
-  .sc-foot {{ display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); padding-top: 10px; border-top: 1px solid var(--border); }}
-  .sc-open {{ color: var(--accent); font-weight: 700; }}
+  .sc-foot {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); padding-top: 10px; border-top: 1px solid var(--border); }}
+  .sc-date {{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+  .sc-open {{ color: var(--accent); font-weight: 700; flex-shrink: 0; white-space: nowrap; }}
 
   .portal-tabs {{ display: flex; gap: 7px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }}
   .portal-tab {{ background: var(--card); color: var(--text-muted); border: 1px solid var(--border); padding: 8px 13px; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; white-space: nowrap; }}
@@ -4352,12 +4375,6 @@ def render_portal_index(registry: list[dict]):
       }}
       card.dataset.prio = String(prio);
       card.dataset.dist = dist.toFixed(2);
-      const dEl = card.querySelector('.sc-date');
-      if (dEl) {{
-        const chg = typeof info.change_pct === 'number' ? ` (${{info.change_pct >= 0 ? '+' : ''}}${{info.change_pct.toFixed(2)}}%)` : '';
-        const sess = info.session || '即時報價';
-        dEl.textContent = isLive ? `${{sess}}：${{info.tw_time || info.date}}${{chg}}` : `最新收盤：${{info.date}}${{chg}}`;
-      }}
     }});
     sortAndRenderAlerts();
     updateModeCounts();
