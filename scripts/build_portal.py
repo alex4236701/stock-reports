@@ -2694,6 +2694,31 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
       window.location.reload();
     }}
   }}
+
+  const DR_FONT_KEY = 'portal_dr_font_v1';
+  const DR_FONT_PRESETS = [
+    {{ label: 'A 標準', size: '14.5px', lh: '1.75' }},
+    {{ label: 'A+ 放大', size: '16.5px', lh: '1.82' }},
+    {{ label: 'A++ 特大', size: '18.5px', lh: '1.88' }}
+  ];
+  let drFontIdx = 0;
+  function applyDrFont(idx) {{
+    drFontIdx = ((idx % DR_FONT_PRESETS.length) + DR_FONT_PRESETS.length) % DR_FONT_PRESETS.length;
+    const p = DR_FONT_PRESETS[drFontIdx];
+    document.documentElement.style.setProperty('--dr-font', p.size);
+    document.documentElement.style.setProperty('--dr-lh', p.lh);
+    document.querySelectorAll('.dr-font-btn').forEach(b => {{ b.textContent = p.label; }});
+  }}
+  function cycleDrFont() {{
+    applyDrFont(drFontIdx + 1);
+    try {{ localStorage.setItem(DR_FONT_KEY, String(drFontIdx)); }} catch (e) {{}}
+  }}
+  (function initDrFont() {{
+    try {{
+      const saved = parseInt(localStorage.getItem(DR_FONT_KEY) || '0', 10);
+      if (!isNaN(saved) && saved >= 0 && saved < DR_FONT_PRESETS.length) applyDrFont(saved);
+    }} catch (e) {{}}
+  }})();
   function toggleSpeed() {{
     const on = document.body.classList.toggle('speed-mode');
     const btn = document.getElementById('speedBtn');
@@ -3829,9 +3854,9 @@ def render_portal_index(registry: list[dict]):
   .dr-title {{ font-size: 19px; font-weight: 800; color: var(--text-bright); margin: 0 0 4px 0; }}
   .dr-meta {{ font-size: 12.5px; color: var(--text-muted); }}
   .dr-tickers {{ display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }}
-  .dr-body {{ font-size: 14.5px; line-height: 1.75; color: var(--text); }}
-  .dr-body h1 {{ color: var(--text-bright); margin: 14px 0 8px 0; font-size: 18px; font-weight: 800; }}
-  .dr-body h2, .dr-body h3 {{ color: var(--text-bright); margin: 16px 0 8px 0; font-size: 16px; border-bottom: 1px solid var(--border); padding-bottom: 5px; }}
+  .dr-body {{ font-size: var(--dr-font, 14.5px); line-height: var(--dr-lh, 1.75); color: var(--text); }}
+  .dr-body h1 {{ color: var(--text-bright); margin: 14px 0 8px 0; font-size: calc(var(--dr-font, 14.5px) + 3.5px); font-weight: 800; }}
+  .dr-body h2, .dr-body h3 {{ color: var(--text-bright); margin: 16px 0 8px 0; font-size: calc(var(--dr-font, 14.5px) + 1.5px); border-bottom: 1px solid var(--border); padding-bottom: 5px; }}
   .dr-body hr {{ border: none; border-top: 1px solid var(--border); margin: 16px 0; }}
   .dr-body p {{ margin: 0 0 10px 0; }}
   .dr-body ul {{ margin: 0 0 12px 0; padding-left: 20px; }}
@@ -4184,6 +4209,7 @@ def render_portal_index(registry: list[dict]):
         <select id="portalRadarDateSel" class="sort-select" onchange="onPRadarDateChange()" title="選擇要查看的報告日期">
           <option value="LATEST">📅 最新早晚報告</option>
         </select>
+        <button class="ctrl-btn dr-font-btn" onclick="cycleDrFont()" title="切換報告閱讀字體大小">A 標準</button>
         <button class="ctrl-btn" id="portalRadarRefreshBtn" onclick="loadPortalDailyReports(true)">🔄 更新報告</button>
       </div>
     </div>
@@ -4205,6 +4231,7 @@ def render_portal_index(registry: list[dict]):
         <select id="portalDigestDateSel" class="sort-select" onchange="onPDigestDateChange()" title="選擇要查看的摘要日期">
           <option value="LATEST">📅 最新早晚（預設）</option>
         </select>
+        <button class="ctrl-btn dr-font-btn" onclick="cycleDrFont()" title="切換摘要閱讀字體大小">A 標準</button>
         <button class="ctrl-btn" id="portalDigestRefreshBtn" onclick="loadPortalUsDigest(true)">🔄 更新摘要</button>
       </div>
     </div>
@@ -4384,6 +4411,31 @@ def render_portal_index(registry: list[dict]):
       window.location.reload();
     }}
   }}
+
+  const DR_FONT_KEY = 'portal_dr_font_v1';
+  const DR_FONT_PRESETS = [
+    {{ label: 'A 標準', size: '14.5px', lh: '1.75' }},
+    {{ label: 'A+ 放大', size: '16.5px', lh: '1.82' }},
+    {{ label: 'A++ 特大', size: '18.5px', lh: '1.88' }}
+  ];
+  let drFontIdx = 0;
+  function applyDrFont(idx) {{
+    drFontIdx = ((idx % DR_FONT_PRESETS.length) + DR_FONT_PRESETS.length) % DR_FONT_PRESETS.length;
+    const p = DR_FONT_PRESETS[drFontIdx];
+    document.documentElement.style.setProperty('--dr-font', p.size);
+    document.documentElement.style.setProperty('--dr-lh', p.lh);
+    document.querySelectorAll('.dr-font-btn').forEach(b => {{ b.textContent = p.label; }});
+  }}
+  function cycleDrFont() {{
+    applyDrFont(drFontIdx + 1);
+    try {{ localStorage.setItem(DR_FONT_KEY, String(drFontIdx)); }} catch (e) {{}}
+  }}
+  (function initDrFont() {{
+    try {{
+      const saved = parseInt(localStorage.getItem(DR_FONT_KEY) || '0', 10);
+      if (!isNaN(saved) && saved >= 0 && saved < DR_FONT_PRESETS.length) applyDrFont(saved);
+    }} catch (e) {{}}
+  }})();
 
   function applyPricesData(data, isLive = false) {{
     const prices = (data && data.prices) ? data.prices : {{}};
