@@ -4023,9 +4023,9 @@ def render_portal_index(registry: list[dict]):
   <div class="portal-tabs">
     <button class="portal-tab active" id="ptab-stocks" onclick="switchPortalTab('stocks')">📊 個股研究總覽 <span class="pt-badge">{total_stocks}</span></button>
     <button class="portal-tab" id="ptab-events" onclick="switchPortalTab('events')">📅 未來事件提醒 <span class="pt-badge" id="portalEventsBadge">…</span></button>
-    <button class="portal-tab" id="ptab-signals" onclick="switchPortalTab('signals')">📈 K線技術訊號 <span class="pt-badge" id="portalSigBadge">…</span></button>
-    <button class="portal-tab" id="ptab-radar" onclick="switchPortalTab('radar')">📋 早晚雷達整理報告 <span class="pt-badge" id="portalRadarBadge">…</span></button>
     <button class="portal-tab" id="ptab-digest" onclick="switchPortalTab('digest')">🌍 早晚美股摘要 <span class="pt-badge" id="portalDigestBadge">…</span></button>
+    <button class="portal-tab" id="ptab-radar" onclick="switchPortalTab('radar')">📋 早晚雷達整理報告 <span class="pt-badge" id="portalRadarBadge">…</span></button>
+    <button class="portal-tab" id="ptab-signals" onclick="switchPortalTab('signals')">📈 K線技術訊號 <span class="pt-badge" id="portalSigBadge">…</span></button>
     <a class="portal-tab" href="weekly-patrol.html" style="text-decoration:none">🗓️ 每週巡檢快報{weekly_badge_html}</a>
     <a class="portal-tab" href="tw-board.html" style="text-decoration:none">🗺️ 台美股熱力圖與全球原物料資訊</a>
   </div>
