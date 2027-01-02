@@ -3187,6 +3187,22 @@ def render_portal_index(registry: list[dict]):
                     f"<span class='lz-item' style='color:#10b981'>試單 {fmt_range(sr['entry_low'], sr['entry_high'], r['ticker'])}</span>"
                     f"<span class='lz-item' style='color:#f43f5e'>賣出 {fmt_price(sr['sell_low'], r['ticker'], compact=True)}+</span>"
                 )
+                has_sr_right = (
+                    sr.get("right_low") is not None
+                    and sr.get("right_high") is not None
+                    and sr["right_low"] < sr["right_high"]
+                    and sr["right_low"] >= sr["entry_high"]
+                    and sr["right_high"] <= sr["sell_low"]
+                )
+                if has_sr_right:
+                    p_rl, p_rh = spct(sr["right_low"]), spct(sr["right_high"])
+                    mb_wait_html = (
+                        f'<div class="mb-fair" style="width:{max(0,p_rl-p_eh):.1f}%"></div>'
+                        f'<div class="mb-right" style="width:{max(0,p_rh-p_rl):.1f}%"></div>'
+                        f'<div class="mb-fair" style="width:{max(0,p_sl-p_rh):.1f}%"></div>'
+                    )
+                else:
+                    mb_wait_html = f'<div class="mb-fair" style="width:{max(0,p_sl-p_eh):.1f}%"></div>'
                 st_mini_bar = f"""
                 <div class="mini-ruler" style="margin-top:6px">
                   <div class="mini-bar">
@@ -3194,7 +3210,7 @@ def render_portal_index(registry: list[dict]):
                     <div class="mb-panic" style="width:{max(0,p_ph-p_pl):.1f}%"></div>
                     <div class="mb-gap" style="width:{max(0,p_el-p_ph):.1f}%"></div>
                     <div class="mb-cheap" style="width:{max(0,p_eh-p_el):.1f}%"></div>
-                    <div class="mb-fair" style="width:{max(0,p_sl-p_eh):.1f}%"></div>
+                    {mb_wait_html}
                     <div class="mb-hot" style="width:{max(0,100-p_sl):.1f}%"></div>
                   </div>
                   <div class="mini-dot st-mini-dot" style="left:{p_sc:.1f}%"></div>
@@ -3600,6 +3616,7 @@ def render_portal_index(registry: list[dict]):
   .mb-hot {{ background: #f43f5e; }}
   .mb-tail {{ background: rgba(124, 58, 237, 0.28); }}
   .mb-panic {{ background: #8b5cf6; }}
+  .mb-right {{ background: #f59e0b; }}
   .mb-gap {{ background: rgba(148, 163, 184, 0.22); }}
   .mini-dot {{ position: absolute; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--text-bright); border: 3px solid var(--bg); transform: translateX(-50%); }}
   .mini-labels {{ display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-muted); margin-top: -6px; }}
