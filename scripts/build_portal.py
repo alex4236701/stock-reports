@@ -2203,11 +2203,9 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     .mobile-tools-btn {{ display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-height: 38px; padding: 6px 10px; white-space: nowrap; }}
     .controls {{ display: none; width: 100%; padding: 6px 0 8px 0; border-top: 1px solid var(--border); gap: 6px; }}
     .topbar.mobile-tools-open .header-row {{ max-height: 600px; }}
-    .topbar.mobile-tools-open .controls {{ display: flex; flex-wrap: wrap; }}
-    .controls .search-box {{ width: 100%; flex: 1 1 100%; min-height: 40px; }}
-    .controls > .ctrl-btn {{ flex: 1 1 0; min-height: 38px; padding: 6px 6px; font-size: 12px; white-space: nowrap; justify-content: center; }}
-    .controls .settings-wrap {{ flex: 1 1 0; display: flex; }}
-    .controls .settings-wrap > .ctrl-btn {{ width: 100%; min-height: 38px; padding: 6px 6px; font-size: 12px; white-space: nowrap; justify-content: center; }}
+    .topbar.mobile-tools-open .controls {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }}
+    .controls .search-box {{ grid-column: 1 / -1; width: 100%; min-height: 40px; }}
+    .controls > .ctrl-btn {{ width: 100%; min-width: 0; min-height: 36px; padding: 6px 4px; font-size: 11.5px; white-space: nowrap; justify-content: center; }}
     .tab-nav-wrap::after {{ opacity: 1; }}
     .tab-nav {{ padding-right: 24px; }}
     .tab-btn {{ min-height: 42px; padding: 9px 12px; font-size: 13.5px; }}
@@ -2369,15 +2367,10 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
         <input id="searchBox" class="search-box" type="search" placeholder="全報告搜尋關鍵字…" oninput="runSearch(this.value)" />
         <button class="ctrl-btn" onclick="syncLivePrice(true)" id="refreshPriceBtn">🔄 即時報價</button>
         <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openNotes()" id="notesTopBtn" title="開啟螢光筆與閱讀筆記">📝 筆記 (<span id="notesTopCount">0</span>)</button>
-        <div class="settings-wrap">
-          <button type="button" class="ctrl-btn" id="settingsToggleBtn" onclick="toggleSettingsMenu(event)">⚙️ 設定 ▾</button>
-          <div class="settings-menu" id="settingsMenu">
-            <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
-            <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
-            <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openSettings()" id="rtSettingsTopBtn" title="設定 Claude API 與平板同步">⚙️ AI/同步</button>
-            <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
-          </div>
-        </div>
+        <button class="ctrl-btn" id="speedBtn" onclick="toggleSpeed()">⚡ 速讀模式</button>
+        <button class="ctrl-btn" onclick="cycleFont()" id="fontBtn">A 字體</button>
+        <button class="ctrl-btn" onclick="window.__RT__ && window.__RT__.openSettings()" id="rtSettingsTopBtn" title="設定 Claude API 與平板同步">⚙️ AI/同步</button>
+        <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">☀️ 淺色</button>
       </div>
     </div>
     <div class="tab-nav-wrap">
