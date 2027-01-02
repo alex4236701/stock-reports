@@ -10,60 +10,7 @@ REGISTRY_PATH = REPO_ROOT / "data" / "registry.json"
 WATCHLIST_PATH = REPO_ROOT / "data" / "watchlist.json"
 SIGNALS_PATH = REPO_ROOT / "data" / "signals.json"
 
-SECTOR_MAP = {
-    # AI 晶片／半導體 (11)
-    "NVDA": "AI 晶片／半導體", "AMD": "AI 晶片／半導體", "TSM": "AI 晶片／半導體", "AVGO": "AI 晶片／半導體",
-    "ARM": "AI 晶片／半導體", "QCOM": "AI 晶片／半導體", "TXN": "AI 晶片／半導體",
-    "CRUS": "AI 晶片／半導體", "SWKS": "AI 晶片／半導體", "IFNNY": "AI 晶片／半導體", "VSH": "AI 晶片／半導體",
-    # 設備／封測／量測 (8)
-    "KLAC": "設備／封測／量測", "ONTO": "設備／封測／量測", "AEHR": "設備／封測／量測", "UCTT": "設備／封測／量測",
-    "AMKR": "設備／封測／量測", "ASX": "設備／封測／量測", "KEYS": "設備／封測／量測", "FORM": "設備／封測／量測",
-    # 光通訊／互連 (11)
-    "COHR": "光通訊／互連", "LITE": "光通訊／互連", "GLW": "光通訊／互連", "ALAB": "光通訊／互連",
-    "CRDO": "光通訊／互連", "MRVL": "光通訊／互連", "MTSI": "光通訊／互連", "SMTC": "光通訊／互連",
-    "CIEN": "光通訊／互連", "CSCO": "光通訊／互連", "VIAV": "光通訊／互連",
-    # 雲端巨頭／電商廣告 (6)
-    "MSFT": "雲端巨頭／電商廣告", "GOOG": "雲端巨頭／電商廣告", "AMZN": "雲端巨頭／電商廣告",
-    "SHOP": "雲端巨頭／電商廣告", "APP": "雲端巨頭／電商廣告", "ZETA": "雲端巨頭／電商廣告",
-    # 企業軟體／資安 (11)
-    "PLTR": "企業軟體／資安", "SNOW": "企業軟體／資安", "MDB": "企業軟體／資安", "DDOG": "企業軟體／資安",
-    "NET": "企業軟體／資安", "FROG": "企業軟體／資安", "RBRK": "企業軟體／資安", "SAIL": "企業軟體／資安",
-    "FFIV": "企業軟體／資安", "AKAM": "企業軟體／資安", "IOT": "企業軟體／資安",
-    # 電力／工業／特材 (8)
-    "ETN": "電力／工業／特材", "GEV": "電力／工業／特材", "PWR": "電力／工業／特材", "BE": "電力／工業／特材",
-    "CAT": "電力／工業／特材", "SOLS": "電力／工業／特材", "MTRN": "電力／工業／特材", "ELMT": "電力／工業／特材",
-    # 消費／金融 (7)
-    "AAPL": "消費／金融", "COST": "消費／金融", "WMT": "消費／金融",
-    "V": "消費／金融", "MA": "消費／金融", "RSKD": "消費／金融", "BRK.B": "消費／金融",
-    # 航太／自駕 (4)
-    "TSLA": "航太／自駕", "RKLB": "航太／自駕", "SPCX": "航太／自駕", "OUST": "航太／自駕",
-}
-
-
-def classify_sector(ticker: str, subtitle: str = "") -> str:
-    tk = (ticker or "").strip().upper()
-    if re.fullmatch(r"\d{4,6}[A-Za-z]?", tk):
-        return "台股"
-    if tk in SECTOR_MAP:
-        return SECTOR_MAP[tk]
-    s = subtitle or ""
-    if any(k in s for k in ("健保", "醫療", "醫院", "製藥", "生技", "手術機器人", "生命科學")):
-        return "醫療／健保"
-    if any(k in s for k in ("光通訊", "光纖", "雷射", "光模組", "電纜", "互連", "光學")):
-        return "光通訊／互連"
-    if any(k in s for k in ("火箭", "衛星", "太空", "電動車", "自駕", "機器人", "光達", "無人機")):
-        return "航太／自駕"
-    if any(k in s for k in ("支付", "刷卡", "銀行", "金融", "防盜刷", "信用卡", "量販", "零售", "超市", "消費電子")):
-        return "消費／金融"
-    if any(k in s for k in ("電力", "電網", "渦輪", "電池", "配電", "機械", "冷媒", "能源", "發電", "金屬", "礦", "特材", "核能", "環保", "廢棄物")):
-        return "電力／工業／特材"
-    if any(k in s for k in ("設備", "封測", "封裝", "量測", "檢測", "老化測試", "管路", "清洗")):
-        return "設備／封測／量測"
-    if any(k in s for k in ("資安", "網路安全", "資料庫", "資料倉儲", "可觀測", "監控", "備份", "身分治理", "作業系統", "邊緣運算", "軟體")):
-        return "企業軟體／資安"
-    if any(k in s for k in ("電商", "廣告", "搜尋", "行銷", "雲端")):
-        return "雲端巨頭／電商廣告"
-    return "AI 晶片／半導體"
+from build_portal import SECTOR_MAP, classify_sector
 
 
 def is_tw_ticker(ticker: str) -> bool:
