@@ -2690,6 +2690,18 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
       mountTvWidget(wrap.dataset.symbol || TICKER, next);
     }}
   }}
+
+  function forceReloadPage() {{
+    const btn = document.getElementById('reloadPageBtn');
+    if (btn) {{ btn.disabled = true; btn.textContent = '⏳ 重整中…'; }}
+    try {{
+      const u = new URL(window.location.href);
+      u.searchParams.set('_r', String(Date.now()));
+      window.location.replace(u.toString());
+    }} catch (e) {{
+      window.location.reload();
+    }}
+  }}
   function toggleSpeed() {{
     const on = document.body.classList.toggle('speed-mode');
     const btn = document.getElementById('speedBtn');
@@ -3977,7 +3989,7 @@ def render_portal_index(registry: list[dict]):
     .portal-sub {{ font-size: 12px; }}
     .controls {{ width: 100%; gap: 8px; }}
     .search-box {{ width: 100%; flex: 1 1 100%; min-height: 42px; font-size: 14px; }}
-    .ctrl-btn {{ min-height: 40px; padding: 7px 12px; flex: 1 1 auto; }}
+    .ctrl-btn {{ min-height: 40px; padding: 7px 8px; font-size: 12.5px; white-space: nowrap; flex: 1 1 auto; }}
     .container {{ padding: 0 10px; margin: 14px auto 48px auto; }}
     .portal-tabs-wrap::after {{ display: none; }}
     .portal-tabs {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; overflow-x: visible; padding-right: 0; margin-bottom: 12px; }}
@@ -4029,6 +4041,7 @@ def render_portal_index(registry: list[dict]):
     <div class="controls">
       <input id="qBox" class="search-box" type="search" placeholder="搜尋代號、名稱、新聞或 SEC 關鍵字…" oninput="onSearchInput()" />
       <button class="ctrl-btn" id="refreshAllBtn" onclick="fetchLivePortalQuotes(true)">🔄 更新報價</button>
+      <button class="ctrl-btn" id="reloadPageBtn" onclick="forceReloadPage()" title="強制重新載入最新網頁與資料（破除手機快取）">🔁 重整網頁</button>
       <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">☀️ 淺色</button>
     </div>
   </div>
@@ -4354,6 +4367,18 @@ def render_portal_index(registry: list[dict]):
     const wrap = document.getElementById('tvChartWrap');
     if (wrap && wrap.style.display !== 'none' && tvChartLoadedTheme !== next) {{
       mountTvWidget(wrap.dataset.symbol || TICKER, next);
+    }}
+  }}
+
+  function forceReloadPage() {{
+    const btn = document.getElementById('reloadPageBtn');
+    if (btn) {{ btn.disabled = true; btn.textContent = '⏳ 重整中…'; }}
+    try {{
+      const u = new URL(window.location.href);
+      u.searchParams.set('_r', String(Date.now()));
+      window.location.replace(u.toString());
+    }} catch (e) {{
+      window.location.reload();
     }}
   }}
 
