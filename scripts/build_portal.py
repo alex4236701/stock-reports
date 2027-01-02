@@ -2202,9 +2202,12 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
     #hdrZoneBadge {{ flex-shrink: 0; font-size: 11.5px; padding: 3px 8px; white-space: nowrap; }}
     .mobile-tools-btn {{ display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-height: 38px; padding: 6px 10px; white-space: nowrap; }}
     .controls {{ display: none; width: 100%; padding: 6px 0 8px 0; border-top: 1px solid var(--border); gap: 6px; }}
-    .topbar.mobile-tools-open .controls {{ display: flex; }}
+    .topbar.mobile-tools-open .header-row {{ max-height: 600px; }}
+    .topbar.mobile-tools-open .controls {{ display: flex; flex-wrap: wrap; }}
     .controls .search-box {{ width: 100%; flex: 1 1 100%; min-height: 40px; }}
-    .controls .ctrl-btn {{ min-height: 38px; padding: 6px 10px; font-size: 12.5px; }}
+    .controls > .ctrl-btn {{ flex: 1 1 0; min-height: 38px; padding: 6px 6px; font-size: 12px; white-space: nowrap; justify-content: center; }}
+    .controls .settings-wrap {{ flex: 1 1 0; display: flex; }}
+    .controls .settings-wrap > .ctrl-btn {{ width: 100%; min-height: 38px; padding: 6px 6px; font-size: 12px; white-space: nowrap; justify-content: center; }}
     .tab-nav-wrap::after {{ opacity: 1; }}
     .tab-nav {{ padding-right: 24px; }}
     .tab-btn {{ min-height: 42px; padding: 9px 12px; font-size: 13.5px; }}
@@ -2240,7 +2243,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   }}
   /* ===== OVERVIEW V2 REFINEMENTS ===== */
   .topbar {{ transition: box-shadow 0.2s ease; }}
-  .topbar .header-row {{ transition: max-height 0.22s ease, opacity 0.18s ease, margin 0.2s ease; max-height: 220px; }}
+  .topbar .header-row {{ transition: max-height 0.22s ease, opacity 0.18s ease, margin 0.2s ease; max-height: 520px; }}
   .topbar.scrolled-slim:not(.mobile-tools-open) .header-row {{ max-height: 0; opacity: 0; margin-bottom: 0; overflow: hidden; pointer-events: none; }}
   .topbar.scrolled-slim:not(.mobile-tools-open) .topbar-inner {{ padding-top: 2px; }}
   .topbar.scrolled-slim {{ box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32); }}
