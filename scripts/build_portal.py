@@ -3354,8 +3354,10 @@ def render_portal_index(registry: list[dict]):
                 <span class="sc-cur mono">{price_str}</span>
                 <span class="sc-chg mono"></span>
               </div>
-              <span class="badge tone-{badge_tone}">{html.escape(badge_label)}</span>
-              <span class="sc-tech-pill" style="display:none"></span>
+              <div class="sc-badges-row">
+                <span class="badge tone-{badge_tone}">{html.escape(badge_label)}</span>
+                <span class="sc-tech-pill" style="display:none"></span>
+              </div>
             </div>
           </div>
           <div class="sc-visuals">
@@ -3494,6 +3496,7 @@ def render_portal_index(registry: list[dict]):
   .sc-co-row {{ display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }}
   .sec-pill {{ font-size: 11px; font-weight: 700; color: var(--text-muted); background: var(--card-2); border: 1px solid var(--border); padding: 1px 7px; border-radius: 6px; white-space: nowrap; }}
   .sc-cur-row {{ display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; }}
+  .sc-badges-row {{ display: contents; }}
   .sc-chg {{ font-size: 12px; font-weight: 700; }}
   .sc-chg.up {{ color: var(--green); }}
   .sc-chg.dn {{ color: var(--red); }}
@@ -3998,8 +4001,21 @@ def render_portal_index(registry: list[dict]):
     .v-btn {{ min-height: 38px; padding: 7px 12px; }}
     .cards-grid {{ gap: 12px; }}
     .stock-card {{ padding: 15px 14px; border-radius: 12px; gap: 11px; }}
-    .cards-grid.list-view .stock-card {{ padding: 12px 12px; }}
-    .cards-grid.list-view .sc-sub {{ max-width: 100%; }}
+    .cards-grid.list-view .stock-card {{ padding: 10px 11px; border-radius: 10px; }}
+    .cards-grid.list-view .sc-top {{ display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px; align-items: center; }}
+    .cards-grid.list-view .sc-id,
+    .cards-grid.list-view .sc-title-wrap,
+    .cards-grid.list-view .sc-price-box {{ display: contents; }}
+    .cards-grid.list-view .sc-left-col {{ grid-column: 1; grid-row: 1; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }}
+    .cards-grid.list-view .fav-star-btn {{ min-width: 26px; padding: 2px 5px; font-size: 13px; }}
+    .cards-grid.list-view .ticker-pill {{ padding: 2px 8px; font-size: 12.5px; min-width: 54px; }}
+    .cards-grid.list-view .sc-cur-row {{ grid-column: 2; grid-row: 1; justify-content: flex-end; gap: 5px; white-space: nowrap; }}
+    .cards-grid.list-view .sc-cur {{ font-size: 15.5px; }}
+    .cards-grid.list-view .sc-chg {{ font-size: 11.5px; }}
+    .cards-grid.list-view .sc-co-row {{ display: none; }}
+    .cards-grid.list-view .sc-sub {{ grid-column: 1 / -1; grid-row: 2; margin-top: 0; font-size: 12px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }}
+    .cards-grid.list-view .sc-badges-row {{ grid-column: 1 / -1; grid-row: 3; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }}
+    .cards-grid.list-view .sc-list-zones {{ grid-column: 1 / -1; grid-row: 4; display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 12px; padding-top: 6px; margin-top: 1px; border-top: 1px dashed var(--border); }}
   }}
 </style>
 </head>
