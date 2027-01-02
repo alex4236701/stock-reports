@@ -3685,7 +3685,18 @@ def render_portal_index(registry: list[dict]):
   .mb-panic {{ background: #8b5cf6; }}
   .mb-right {{ background: #f59e0b; }}
   .mb-gap {{ background: rgba(148, 163, 184, 0.22); }}
-  .mini-dot {{ position: absolute; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--text-bright); border: 3px solid var(--bg); transform: translateX(-50%); }}
+  @keyframes miniDotRing {{
+    0% {{ transform: scale(1); opacity: 0.78; }}
+    70%, 100% {{ transform: scale(2.35); opacity: 0; }}
+  }}
+  @keyframes miniDotGlow {{
+    0%, 100% {{ box-shadow: 0 0 0 0 var(--dot-glow, rgba(248, 250, 252, 0.72)); }}
+    50% {{ box-shadow: 0 0 10px 2px var(--dot-glow, rgba(248, 250, 252, 0.72)); }}
+  }}
+  .mini-dot {{ position: absolute; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--text-bright); border: 3px solid var(--bg); transform: translateX(-50%); z-index: 2; --dot-glow: rgba(248, 250, 252, 0.72); animation: miniDotGlow 2.4s ease-in-out infinite; }}
+  .mini-dot::after {{ content: ""; position: absolute; inset: -3px; border-radius: 50%; background: var(--dot-glow, rgba(248, 250, 252, 0.72)); pointer-events: none; z-index: -1; animation: miniDotRing 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) infinite; }}
+  [data-theme="light"] .mini-dot {{ --dot-glow: rgba(15, 23, 42, 0.38); }}
+  @media (prefers-reduced-motion: reduce) {{ .mini-dot, .mini-dot::after {{ animation: none; }} }}
   .mini-labels {{ display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-muted); margin-top: -6px; }}
 
   .stress-tag {{ background: var(--red-bg); border: 1px solid rgba(244,63,94,0.28); color: var(--text-bright); font-size: 12.5px; font-weight: 600; padding: 6px 11px; border-radius: 8px; }}
