@@ -907,22 +907,52 @@ def build_stress_ruler_html(rl: dict, ticker: str = "") -> str:
     p_sl = pct(rl["sell_low"])
     p_cur = pct(rl["current"])
 
+    has_right = (
+        rl.get("right_low") is not None
+        and rl.get("right_high") is not None
+        and rl["right_low"] < rl["right_high"]
+        and rl["right_low"] >= rl["entry_high"]
+        and rl["right_high"] <= rl["sell_low"]
+    )
+    right_label = rl.get("right_label") or "右側1/5"
+
     w_tail = p_pl
     w_panic = max(0, p_ph - p_pl)
     w_gap = max(0, p_el - p_ph)
     w_entry = max(0, p_eh - p_el)
-    w_wait = max(0, p_sl - p_eh)
     w_sell = max(0, 100.0 - p_sl)
 
     c_panic = p_pl + w_panic / 2
     c_entry = p_el + w_entry / 2
 
-    st_ticks_html, st_max_row = render_staggered_ticks([
+    tick_items = [
         {"pos": c_panic, "cls": "purple-tick", "text": fmt_range(rl['panic_low'], rl['panic_high'], ticker), "prefer_low": False},
         {"pos": c_entry, "cls": "green-tick",  "text": fmt_range(rl['entry_low'], rl['entry_high'], ticker), "prefer_low": False},
         {"pos": p_mid,   "cls": "mid-tick",    "text": f"▲ 中樞 {fmt_price(rl['mid'], ticker)}", "prefer_low": True},
-        {"pos": p_sl,    "cls": "red-tick",    "text": f"{fmt_price(rl['sell_low'], ticker, compact=True)}+", "prefer_low": False},
-    ])
+    ]
+
+    if has_right:
+        p_rl = pct(rl["right_low"])
+        p_rh = pct(rl["right_high"])
+        w_wait1 = max(0, p_rl - p_eh)
+        w_right = max(0, p_rh - p_rl)
+        w_wait2 = max(0, p_sl - p_rh)
+        c_right = p_rl + w_right / 2
+        tick_items.append({"pos": c_right, "cls": "amber-tick", "text": fmt_range(rl['right_low'], rl['right_high'], ticker), "prefer_low": False})
+        right_legend_html = f'<div><span class="dot amber"></span>{html.escape(right_label)} <strong>{fmt_range(rl["right_low"], rl["right_high"], ticker)}</strong></div>'
+        right_short = "折現" if "折現" in right_label else "右側"
+        wait_zones_html = (
+            f'<div class="r-zone r-fair" style="width:{w_wait1:.1f}%"></div>'
+            f'<div class="r-zone r-right" style="width:{w_right:.1f}%"><span>{right_short}</span></div>'
+            f'<div class="r-zone r-fair" style="width:{w_wait2:.1f}%"><span>觀望區</span></div>'
+        )
+    else:
+        w_wait = max(0, p_sl - p_eh)
+        right_legend_html = ""
+        wait_zones_html = f'<div class="r-zone r-fair" style="width:{w_wait:.1f}%"><span>觀望區</span></div>'
+
+    tick_items.append({"pos": p_sl, "cls": "red-tick", "text": f"{fmt_price(rl['sell_low'], ticker, compact=True)}+", "prefer_low": False})
+    st_ticks_html, st_max_row = render_staggered_ticks(tick_items)
     st_wrap_cls = "ruler-wrap st-ruler-wrap" + (f" has-row{st_max_row + 1}" if st_max_row > 0 else "")
 
     return f"""
@@ -930,6 +960,7 @@ def build_stress_ruler_html(rl: dict, ticker: str = "") -> str:
         <div><span class="dot purple"></span>極端加碼 <strong>{fmt_range(rl['panic_low'], rl['panic_high'], ticker)}</strong></div>
         <div><span class="dot green"></span>正常試單 <strong>{fmt_range(rl['entry_low'], rl['entry_high'], ticker)}</strong></div>
         <div><span class="dot blue"></span>校準中樞 <strong>{fmt_price(rl['mid'], ticker)}</strong></div>
+        {right_legend_html}
         <div><span class="dot red"></span>過熱賣出 <strong>{fmt_range(rl['sell_low'], rl['sell_high'], ticker)}+</strong></div>
       </div>
       <div class="{st_wrap_cls}">
@@ -942,7 +973,7 @@ def build_stress_ruler_html(rl: dict, ticker: str = "") -> str:
           <div class="r-zone r-panic" style="width:{w_panic:.1f}%"><span>加碼</span></div>
           <div class="r-zone r-gap" style="width:{w_gap:.1f}%"></div>
           <div class="r-zone r-cheap" style="width:{w_entry:.1f}%"><span>試單</span></div>
-          <div class="r-zone r-fair" style="width:{w_wait:.1f}%"><span>觀望區</span></div>
+          {wait_zones_html}
           <div class="r-zone r-hot" style="width:{w_sell:.1f}%"><span>過熱賣出區</span></div>
         </div>
         {st_ticks_html}
@@ -1891,6 +1922,7 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   .val-thresholds strong {{ color: var(--text-bright); }}
   .dot {{ display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }}
   .dot.green {{ background: var(--green); }}
+  .dot.amber {{ background: var(--amber); }}
   .dot.blue {{ background: #3b82f6; }}
   .dot.red {{ background: var(--red); }}
   .dot.purple {{ background: var(--purple); }}
@@ -1900,9 +1932,11 @@ def render_stock_page(ticker: str, all_tickers: list[dict]):
   .st-ruler-wrap {{ margin: 12px 0 40px 0; }}
   .r-tail {{ background: rgba(124, 58, 237, 0.28); }}
   .r-panic {{ background: linear-gradient(90deg, #7c3aed, #8b5cf6); }}
+  .r-right {{ background: linear-gradient(90deg, #d97706, #f59e0b); color: #fff; }}
   .r-gap {{ background: rgba(148, 163, 184, 0.22); }}
   .purple-tick {{ color: var(--purple); font-weight: 700; }}
   .green-tick {{ color: var(--green); font-weight: 700; }}
+  .amber-tick {{ color: var(--amber); font-weight: 700; }}
   .red-tick {{ color: var(--red); font-weight: 700; }}
   .live-chg {{ font-size: 13px; font-weight: 700; margin-left: 4px; }}
   .live-chg.up {{ color: var(--green); }}
